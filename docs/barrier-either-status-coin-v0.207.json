@@ -1,0 +1,388 @@
+{
+ "format": "kyuura-barrier-either-status-coin/1",
+ "date": "2026-11-29",
+ "base": {
+  "commit": "16f10fe29f426770b2f035197911ced4f55fba47",
+  "branch": "claude/barrier-either-status-coin",
+  "engine_version": "0.207.0",
+  "commits": {
+   "fix": "cd57260",
+   "version_0_207_0": "881fff0d8bab3142470a64b4b49b22865d261932"
+  }
+ },
+ "target_cards": {
+  "PMCG1-006": "ドガース くさいガス（草草・10・「おもて」ならどく・「うら」ならこんらん。DamageThenPoisonOrConfuse）",
+  "PR1-086": "ドガース くさいガス（同じ）"
+ },
+ "reading": "against Barrier, an attack whose heads and tails effects and damage all reach only the opponent's active: accept, flip once, Barrier prevents the damage and the effect of the chosen branch, the turn passes; same card-text based processing as v0.204-v0.206; no direct ruling of the time found",
+ "scope": {
+  "changed": "Status.barrier_effect_coin_path no longer excludes a tails effect (otherwise); both branches are effects on this element's target (the opponent's active) and every other element is damage to the opponent's active",
+  "registrations": {
+   "DamageThenStatusByCoin": 9,
+   "DamageThenPoisonOrConfuse": 4,
+   "StatusByCoinWithoutDamage": 4,
+   "DamageThenPoisonOrParalyze": 2
+  },
+  "unchanged": [
+   "attacks with effects on the user or other Pokemon (Poison Tackle, Mysterious Fire)",
+   "success coins",
+   "non-Barrier voids (Neutral Shield etc.)"
+  ]
+ },
+ "probe_before": {
+  "foul_gas_pmcg1:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pmcg1:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    10
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 40,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": true
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pr1:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pmcg1:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pmcg1:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [
+    10
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 30,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": true,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pr1:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "same_shape_no_damage:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:lick:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:poison_tackle_user_damage:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "probe_after": {
+  "foul_gas_pmcg1:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pmcg1:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    10
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 40,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": true
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pr1:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pmcg1:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pmcg1:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [
+    10
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 30,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": true,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "foul_gas_pr1:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "same_shape_no_damage:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:lick:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:poison_tackle_user_damage:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "tests": {
+  "related_modules": 149,
+  "related_failed_before_expectation_updates": [
+   "tests.test_barrier_effect_coin_v0_204",
+   "tests.test_barrier_effect_only_coin_v0_206",
+   "tests.test_barrier_resume_coin_bonus_v0_34",
+   "tests.test_bench_switch_combined_v0_38",
+   "tests.test_coin_failure_status_flight_v0_107",
+   "tests.test_damage_modifiers_condition_bonuses_v0_108",
+   "tests.test_fifteen_reused_effects_v0_37",
+   "tests.test_heal_counter_status_v0_41",
+   "tests.test_held_cards_v0_31_stops",
+   "tests.test_non_pack_effect_reuse_v0_70"
+  ],
+  "rerun_after_updates": {
+   "modules": 11,
+   "exit_0": 11
+  },
+  "rejection_examples": "tests that used Foul Gas as the Barrier rejection example now use Poison Tackle (rollback / state checks kept)",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}
