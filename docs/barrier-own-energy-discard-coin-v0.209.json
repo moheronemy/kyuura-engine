@@ -1,0 +1,659 @@
+{
+ "format": "kyuura-barrier-own-energy-discard-coin/1",
+ "date": "2026-11-29",
+ "base": {
+  "commit": "d284d6386215ded2e3c74c6e08c267203a10591d",
+  "branch": "claude/barrier-own-energy-discard-coin",
+  "engine_version": "0.209.0",
+  "commits": {
+   "fix": "0ac9732",
+   "version_0_209_0": "fb632b2dcf5029a06375ff1fd14e770990f5fc67"
+  }
+ },
+ "target_card": {
+  "PRN-044": "ひかるミュウ ふしぎなほのお（超炎・20・「自分についている「炎」エネルギーカードを1枚トラッシュし、コインを投げる。「おもて」なら相手を「こんらん」状態に、「うら」なら相手を「ねむり」状態にする。(トラッシュできないとき、このワザは失敗する。)」。DiscardEnergyThenCoinConfuseElseSleep = DiscardOwnEnergy(fire, 1, fail), Damage(OPP printed), Status(confusion, heads; otherwise sleep))"
+ },
+ "conditions": {
+  "discard": "the user's own fire energy, 1 card, before the coin; not conditioned on the coin or on anything done to the opponent (the attack fails only if it cannot discard)",
+  "heads": "confusion on the opponent's active",
+  "tails": "sleep on the opponent's active",
+  "damage": "20 to the opponent's active (no condition)"
+ },
+ "reading": "against Barrier: accept, discard the fire energy as printed, Barrier prevents the damage and the status of the chosen branch, one coin, the turn passes; same card-text based processing as v0.204-v0.208; no direct ruling of the time found",
+ "scope": {
+  "changed": "Status.barrier_effect_coin_path also allows a DiscardOwnEnergy element with a fixed positive count, no whole-attack / element coin, no count by coin, not any-number / excess-over-cost / deck-limit, effect timing and fail-when-lacking",
+  "registrations": {
+   "DiscardEnergyThenCoinConfuseElseSleep": 1
+  },
+  "unchanged": [
+   "self effects conditioned on dealing damage (Rest: UNRESOLVED_EFFECT_AFTER_NO_DAMAGE)",
+   "Bone Club (removes the user's bone counter; HC3)",
+   "success coins",
+   "non-Barrier voids"
+  ]
+ },
+ "probe_before": {
+  "mysterious_fire:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "attacker_energy": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "damage_events": [
+    40
+   ],
+   "effect_prevented": 0,
+   "defender": null,
+   "attacker_damage": 0,
+   "knock_outs": [
+    1
+   ],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage",
+    "knock_out"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "attacker_energy": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "damage_events": [
+    40
+   ],
+   "effect_prevented": 0,
+   "defender": null,
+   "attacker_damage": 0,
+   "knock_outs": [
+    1
+   ],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage",
+    "knock_out"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:no_barrier:undamaged_defender:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    40
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 40,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": true,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:no_barrier:undamaged_defender:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "pokemon_check",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    40
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 40,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "coin_flip",
+    "sleep_check",
+    "special_conditions_removed",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:barrier:two_fire:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "attacker_energy": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:poison_tackle:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    20
+   ],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 20,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "damage",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "attacker_energy": 2,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:rest:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "attacker_energy": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "probe_after": {
+  "mysterious_fire:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "damage_events": [
+    40
+   ],
+   "effect_prevented": 0,
+   "defender": null,
+   "attacker_damage": 0,
+   "knock_outs": [
+    1
+   ],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage",
+    "knock_out"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "damage_events": [
+    40
+   ],
+   "effect_prevented": 0,
+   "defender": null,
+   "attacker_damage": 0,
+   "knock_outs": [
+    1
+   ],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage",
+    "knock_out"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:no_barrier:undamaged_defender:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    40
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 40,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": true,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:no_barrier:undamaged_defender:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "pokemon_check",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    40
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 40,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "coin_flip",
+    "sleep_check",
+    "special_conditions_removed",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 1,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "mysterious_fire:barrier:two_fire:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "attacker_energy": 2,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:poison_tackle:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    20
+   ],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 20,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "damage",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "attacker_energy": 2,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:rest:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "attacker_energy": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "tests": {
+  "related_modules": 152,
+  "related_failed_before_expectation_updates": [
+   "tests.test_barrier_effect_coin_v0_204",
+   "tests.test_barrier_effect_only_coin_v0_206",
+   "tests.test_barrier_either_status_coin_v0_207",
+   "tests.test_barrier_resume_coin_bonus_v0_34",
+   "tests.test_fifteen_reused_effects_v0_37",
+   "tests.test_held_cards_v0_31_stops"
+  ],
+  "rerun_after_updates": {
+   "modules": 7,
+   "exit_0": 7
+  },
+  "rejection_examples": "Mysterious Fire rejection examples: Bone Club in v0.204 / v0.206 / v0.207 and a new v0.31 case (HC3; rollback checked in the newest format); Rest in v0.31 / v0.34 / v0.37 (their format-10 snapshots cannot hold markers; rollback checks kept)",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}
