@@ -1550,7 +1550,8 @@ class Coin(Element):
 
         枚数が決まっていて（``count``。エネルギー・場の数で決まらない）、ワザのほかの要素がどれも、相手の対戦ポケモンへの、条件がないかこのコインの面で決まるダメージ
         （目安の数字か、このコインの「おもて」で追加する ``PrintedPlusBonus``）と特殊状態の要素（入れ替え・ダメージ・前の結果の条件なし）・マヒの再付与の確かめで、特殊状態の
-        要素が少なくとも 1 つあるとき（［とつぜんどく］・［しんけいどく］・［ねばりつく］・［あやしいおどり］・［オーロラウェーブ］・［フラッシュアイ］）。コインは通常どおり
+        要素が少なくとも 1 つあるとき（［とつぜんどく］・［しんけいどく］・［ねばりつく］・［あやしいおどり］・［オーロラウェーブ］・［フラッシュアイ］。v0.212 から、「おもて」の数 ×
+        決まった量のダメージ（``HeadsOfCoin``）のあとに「おもて」の数で特殊状態を決める［クロスアタック］・［サンダーニードル］も）。コインは通常どおり
         投げ、バリアーがダメージと効果を無効にする（v0.204〜v0.210 と同じ、カード文面に基づく処理）。ワザの成否のコイン（``FailOnTails``）・入れ替え・自分への処理は
         この経路ではない。"""
         if (run.redirect is not None or self.per_attached is not None or self.per_opponent_energy or self.per_own_typed is not None
@@ -1692,7 +1693,10 @@ class FailOnTails(Element):
 
 
 def _whole_coin_barrier_element(element, coin: str) -> bool:
-    """v0.211: ``Coin.barrier_whole_coin_path`` で、ワザに並んでよい要素か（相手の対戦ポケモンだけへの、このコインか条件なしのダメージ・特殊状態と、確かめの要素）。"""
+    """v0.211: ``Coin.barrier_whole_coin_path`` で、ワザに並んでよい要素か（相手の対戦ポケモンだけへの、このコインか条件なしのダメージ・特殊状態と、確かめの要素）。
+
+    v0.212（docs/barrier-coin-count-status-v0.212.md）から、ダメージの値に、このコインの「おもて」の数 × 決まった量（``HeadsOfCoin``。［クロスアタック］・［サンダーニードル］の
+    「「おもて」の数×20のダメージ」）も。"""
     if isinstance(element, ReparalysisGuard):
         return True
     gate = getattr(element, "gate", None)
@@ -1701,7 +1705,7 @@ def _whole_coin_barrier_element(element, coin: str) -> bool:
     if isinstance(element, Damage):
         return (element.target == OPP and element.local_gate is None and element.coin_name is None and element.requires is None and element.names is None
                 and element.color_filter is None and element.marker is None and not element.has_power and element.exclude_type is None and not element.energy_cards
-                and (type(element.base) is Printed or (type(element.base) is PrintedPlusBonus and element.base.coin == coin)))
+                and (type(element.base) is Printed or (type(element.base) in (PrintedPlusBonus, HeadsOfCoin) and element.base.coin == coin)))
     if isinstance(element, Status):
         return (element.target == OPP and element.local_coin is None and element.after_switch is None and element.after_damage is None
                 and element.if_result is None)

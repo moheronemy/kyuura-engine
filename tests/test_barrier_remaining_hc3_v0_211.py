@@ -134,7 +134,9 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(whole, {"DamageThenPoisonAndParalyzeOnHeads": 3, "DamageThenPoisonAndConfuseOnHeads": 1, "CoinBonusDamageAndParalyze": 3,
                                  "DamageThenPoisonAndConfuseOnAllHeads": 1, "DamageThenConfuseOnAnyHeads": 1, "DamageThenPoisonAndStatusByTwoCoins": 1,
                                  "CoinBonusDamageAndConfuse": 2, "DamageThenParalyzeOrSleepByTwoCoins": 1, "CoinBonusOnHeadsElseParalyze": 1,
-                                 "ThreeCoinsStatusByHeads": 1})
+                                 "ThreeCoinsStatusByHeads": 1,
+                                 # v0.212（docs/barrier-coin-count-status-v0.212.md）: 「おもて」の数 × 20 のダメージ（HeadsOfCoin）の 2 つも同じ経路
+                                 "CoinsTimesDamageThenConfuseIfAtLeast": 1, "CoinsTimesDamageThenParalyzeIfAtLeast": 1})
 
     def test_no_card_id_branch_in_engine_or_resolution(self):
         for path in [ROOT / "kyuura_engine" / "engine.py", *sorted((ROOT / "kyuura_engine" / "resolution").glob("*.py"))]:
