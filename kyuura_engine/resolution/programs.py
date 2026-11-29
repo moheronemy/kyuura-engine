@@ -2198,7 +2198,8 @@ class Status(Element):
         """v0.204（docs/barrier-effect-coin-v0.204.md）: バリアーの相手にもこの要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない。カード ID で分けない）。
 
         相手の対戦ポケモンへの、この要素のコインで特殊状態を決める要素（「うら」の効果・ワザ全体のコイン・前の結果・入れ替え・ダメージのあとの条件・特殊などくのない形）で、
-        同じワザの前の要素に相手へのダメージの要素があり（ダメージのあとの追加効果）、ほかの要素がどれも相手へのダメージの要素のとき。コインでダメージの量・ワザの成否を決める
+        同じワザの前の要素に相手へのダメージの要素があり（ダメージのあとの追加効果）、ほかの要素がどれも相手へのダメージの要素のとき。v0.206 から、ワザ全体がこの要素だけのとき
+        （ダメージのない効果のコイン）も。コインでダメージの量・ワザの成否を決める
         経路、自分への効果（自分へのダメージ・自分のマーカー・自分の特殊状態を含むワザ）、別の対象への処理はこの経路ではない。"""
         if (self.target != OPP or self.local_coin is None or self.otherwise is not None or self.gate is not None or self.if_result is not None
                 or self.after_switch is not None or self.after_damage is not None or self.poison_damage is not None or self.poison_multiplier != 1):
@@ -2206,7 +2207,11 @@ class Status(Element):
         if run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self:
             return False
         others = [element for element in run.program if element is not self]
-        return bool(others) and all(isinstance(element, Damage) and element.target == OPP for element in others) and run.program.index(self) > 0
+        if not others:
+            # v0.206（docs/barrier-effect-only-coin-v0.206.md）: ワザ全体がこの要素だけ（登録でダメージのない、コインで相手の対戦ポケモンへの特殊状態だけを決めるワザ。
+            # ［なめる］など）でも、バリアーの相手にコインを 1 回投げ、バリアーが効果を無効にする
+            return True
+        return all(isinstance(element, Damage) and element.target == OPP for element in others) and run.program.index(self) > 0
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):

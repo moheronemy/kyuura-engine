@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import unittest
 
-from kyuura_engine import EngineError, ResolveDecision, UnsupportedError, UseAttack, UsePokemonPower
+from kyuura_engine import EndTurn, EngineError, ResolveDecision, UnsupportedError, UseAttack, UsePokemonPower
 from kyuura_engine.resolution import PREFLIGHT_MODES
 from tests.helpers import (
     BASE_GASTLY,
@@ -139,8 +139,22 @@ class HeldCardStopTest(StopTestCase):
         self.assert_proceeds(play(state, UseAttack(0, 1), [first()]), UseAttack(1, 0), coins=((H,),))
 
     def test_hc3_effect_coin_against_barrier(self):
-        """HC3: 「ワザをうけない」状態（バリアー）のポケモンへの効果だけを決めるコイン（うたう・さいみんガス）を投げるかは決められない。バリアーが
-        なければ止めない。"""
+        """HC3: 「ワザをうけない」状態（バリアー）のポケモンへの効果だけを決めるコインを投げるかは決められない。バリアーがなければ止めない。v0.206 から、ダメージの
+        ない効果のコインだけのワザ（うたう・さいみんガス）はコインを投げて効果を与えない（下の ``test_effect_only_coin_against_barrier_flips``）。止めるままの例は、
+        「うら」の効果のあるくさいガスと、自分へのダメージのあるどくばりタックル（docs/barrier-effect-only-coin-v0.206.md）。"""
+        for card, index, energy, below in (("PMCG1-006", 0, (GRASS, GRASS), None), ("PMCG6-012", 0, (GRASS, FIRE), "PMCG6-003")):
+            state = build_test_state([
+                {"active": mon(MEWTWO, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
+                {"active": mon(card, energy, **({"evolved_from": below} if below else {})), "bench": [RATTATA]},
+            ], turn_number=TURN)
+            barrier = play(state, UseAttack(0, 1), [first()])
+            with self.subTest(card=card):
+                self.assert_stops(barrier, UseAttack(1, index), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+                no_barrier = play(state, EndTurn(0))  # v0.206: 番を終える（バリアーはない。くさいガス・どくばりタックルのポケモンは超に弱く、サイコキネシスではきぜつする）
+                self.assert_proceeds(no_barrier, UseAttack(1, index))
+
+    def test_effect_only_coin_against_barrier_flips(self):
+        """v0.206: うたう・さいみんガス（ダメージのない「おもて」ならねむり）は、バリアーの相手にもコインを 1 回投げ、ねむりにしない。"""
         for card, index, energy in ((CLEFAIRY, 0, (FIRE,)), (BASE_GASTLY, 0, (PSYCHIC,))):
             state = build_test_state([
                 {"active": mon(MEWTWO, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
@@ -148,9 +162,8 @@ class HeldCardStopTest(StopTestCase):
             ], turn_number=TURN)
             barrier = play(state, UseAttack(0, 1), [first()])
             with self.subTest(card=card):
-                self.assert_stops(barrier, UseAttack(1, index), "UNRESOLVED_PREVENTED_EFFECT_COIN")
-                no_barrier = play(state, UseAttack(0, 0))  # サイコキネシスで番を終える（バリアーはない）
-                self.assert_proceeds(no_barrier, UseAttack(1, index))
+                after = play(with_coin_results(barrier, H), UseAttack(1, index))
+                self.assertFalse(after.players[0].active.conditions.asleep)
 
     def test_hc4_extra_water_with_colorless(self):
         """HC4: 第4弾のコダックの「みずでっぽう」（水無）で、多い水エネルギーの数が読み方（無色を水で払うか）で変わるときだけ止める。"""
