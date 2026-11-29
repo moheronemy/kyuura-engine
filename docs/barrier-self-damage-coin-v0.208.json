@@ -1,0 +1,552 @@
+{
+ "format": "kyuura-barrier-self-damage-coin/1",
+ "date": "2026-11-29",
+ "base": {
+  "commit": "bff356d26772b8907908966bebd07ea63d88369c",
+  "branch": "claude/barrier-self-damage-coin",
+  "engine_version": "0.208.0",
+  "commits": {
+   "fix": "9915d99",
+   "version_0_208_0": "b6f95b8de14761eeefff59533befd4f6185b2687"
+  }
+ },
+ "target_card": {
+  "PMCG6-012": "サカキのニドリーナ どくばりタックル（草無・30・「自分にも20ダメージ。コインを投げて「おもて」なら、相手を「どく」状態にする。」。DamageAndSelfDamageThenPoisonOnHeads = Damage(OPP 30), Damage(SELF 20), Status(poison, heads))"
+ },
+ "self_damage_condition": "「自分にも20ダメージ」 has no condition on the coin or on the opponent receiving damage: it is dealt even when Barrier makes the damage to the opponent 0",
+ "reading": "against Barrier: accept, process in the printed order (damage to the opponent prevented, 20 to the user, flip once, poison prevented on heads), the turn passes (or the existing knock-out processing when the self damage knocks the user out); same card-text based processing as v0.204-v0.207; no direct ruling of the time found",
+ "scope": {
+  "changed": "Status.barrier_effect_coin_path also allows, among the other elements, self damage of a fixed amount without a whole-attack coin, element coin, previous-result requirement or coin name; at least one damage element to the opponent is still required and the order is unchanged",
+  "registrations": {
+   "DamageAndSelfDamageThenPoisonOnHeads": 1
+  },
+  "unchanged": [
+   "self effects conditioned on dealing damage (Rest: UNRESOLVED_EFFECT_AFTER_NO_DAMAGE)",
+   "Mysterious Fire (discards the user's energy; HC3)",
+   "success coins",
+   "non-Barrier voids"
+  ]
+ },
+ "probe_before": {
+  "poison_tackle:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    30,
+    20
+   ],
+   "effect_prevented": 0,
+   "defender": null,
+   "attacker_damage": 20,
+   "knock_outs": [
+    1
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "poison_damage",
+    "knock_out"
+   ],
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [
+    30,
+    20
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 50,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 20,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage",
+    "damage",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:barrier:self_knock_out:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:no_barrier:self_knock_out:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    30,
+    20
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 50,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": true
+   },
+   "attacker_damage": null,
+   "knock_outs": [
+    0
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "knock_out"
+   ],
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:foul_gas:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:petal_dance_user_effect:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:sky_attack_success_coin:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "probe_after": {
+  "poison_tackle:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    20
+   ],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 20,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "damage",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    30,
+    20
+   ],
+   "effect_prevented": 0,
+   "defender": null,
+   "attacker_damage": 20,
+   "knock_outs": [
+    1
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "poison_damage",
+    "knock_out"
+   ],
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [
+    20
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 20,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "damage",
+    "coin_flip",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [
+    30,
+    20
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 50,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 20,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage",
+    "damage",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:barrier:self_knock_out:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    20
+   ],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": null,
+   "knock_outs": [
+    0
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "damage",
+    "coin_flip",
+    "effect_prevented",
+    "knock_out"
+   ],
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_tackle:no_barrier:self_knock_out:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    30,
+    20
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 50,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": true
+   },
+   "attacker_damage": null,
+   "knock_outs": [
+    0
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "knock_out"
+   ],
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:foul_gas:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:petal_dance_user_effect:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:sky_attack_success_coin:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "tests": {
+  "related_modules": 150,
+  "related_failed_before_expectation_updates": [
+   "tests.test_barrier_effect_coin_v0_204",
+   "tests.test_barrier_effect_only_coin_v0_206",
+   "tests.test_barrier_either_status_coin_v0_207",
+   "tests.test_barrier_resume_coin_bonus_v0_34",
+   "tests.test_bench_switch_combined_v0_38",
+   "tests.test_fifteen_reused_effects_v0_37",
+   "tests.test_held_cards_v0_31_stops"
+  ],
+  "related_run_note": "the first runner stopped at its time budget after 120 modules; the other 30 ran separately (out/checks_related_rest)",
+  "rerun_after_updates": {
+   "modules": 8,
+   "exit_0": 8
+  },
+  "rejection_examples": "tests that used Poison Tackle as the Barrier rejection example now use Mysterious Fire (rollback / state checks kept); v0.38's Poison Tackle case asserts acceptance",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}
