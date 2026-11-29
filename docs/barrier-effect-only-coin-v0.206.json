@@ -1,0 +1,511 @@
+{
+ "format": "kyuura-barrier-effect-only-coin/1",
+ "date": "2026-11-29",
+ "base": {
+  "commit": "3c2420c87b58a45eb5c09d811f851b203672edf1",
+  "branch": "claude/barrier-effect-only-coin",
+  "engine_version": "0.206.0",
+  "commits": {
+   "fix": "3920b54",
+   "version_0_206_0": "0e3ce5f234bbcb4319db6ed864f516fb4e792f19"
+  }
+ },
+ "target_cards": {
+  "ES1-030": "ベロリンガ なめる（ParalyzeOnHeadsWithoutDamage。ダメージなし・「おもて」ならマヒ）",
+  "QSG-042": "ベロリンガ なめる（同じ）"
+ },
+ "reading": "against Barrier, an attack whose whole processing is one effect coin on the opponent's active (no damage): accept, flip once as usual, give no effect on either side, the turn passes; same card-text based processing as v0.204 (Wrap); no direct ruling of the time found",
+ "scope": {
+  "changed": "Status.barrier_effect_coin_path also when the attack has no other element (existing Barrier check prevented_effect_coin(allow_barrier))",
+  "registrations": {
+   "ParalyzeOnHeadsWithoutDamage": 6,
+   "SleepOnHeadsWithoutDamage": 8,
+   "ConfuseOnHeadsWithoutDamage": 12,
+   "PoisonOnHeadsWithoutDamage": 1
+  },
+  "unchanged": [
+   "Foul Gas (tails effect)",
+   "attacks with effects on the user or other Pokemon",
+   "success coins",
+   "non-Barrier voids"
+  ]
+ },
+ "probe_before": {
+  "lick_es1:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "lick_es1:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": true,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "lick_es1:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "lick_es1:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "lick_qsg:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sing_same_shape:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:wrap:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:quick_attack:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:rock_throw:barrier:hht": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:foul_gas_otherwise:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:poison_tackle_user_damage:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:petal_dance_user_effect:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:sky_attack_success_coin:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "probe_after": {
+  "lick_es1:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "lick_es1:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": true,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "lick_es1:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "lick_es1:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "lick_qsg:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sing_same_shape:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:wrap:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:quick_attack:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "regression:rock_throw:barrier:hht": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:foul_gas_otherwise:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:poison_tackle_user_damage:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:petal_dance_user_effect:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "out_of_scope:sky_attack_success_coin:barrier": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "tests": {
+  "related_modules": 139,
+  "related_failed_before_expectation_updates": [
+   "tests.test_fifteen_reused_effects_v0_37",
+   "tests.test_fifteen_reused_effects_v0_37_games",
+   "tests.test_held_cards_v0_31_stops"
+  ],
+  "rerun_after_updates": {
+   "modules": 6,
+   "exit_0": 6
+  },
+  "v0_37_games": "48 games: 45 equal attempt by attempt, 3 diverge where the in-scope attack becomes selectable on the same board; the natural HC3 occurrence removed from the list",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}
