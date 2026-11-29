@@ -88,8 +88,9 @@ class BarrierEffectOnlyCoinTest(unittest.TestCase):
 class ScopeTest(unittest.TestCase):
     def test_user_effect_attack_still_stops(self):
         # v0.207（docs/barrier-either-status-coin-v0.207.md）: くさいガス（「うら」の効果）も投げるようになった（tests/test_barrier_either_status_coin_v0_207.py）。止めるままの例はどくばりタックル
+        # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
         with self.assertRaises(EngineError) as caught:
-            attack(board({"card": "PMCG6-012", "energy": [G, C], "evolved_from": "PMCG6-003"}), H)
+            apply_command(with_coin_results(board({"card": "PRN-044", "energy": [P, "PMCG1-098"]}), H), UseAttack(0, 1))
         self.assertEqual(caught.exception.code, HC3)
 
     def test_affected_registrations(self):

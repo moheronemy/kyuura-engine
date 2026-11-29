@@ -2200,7 +2200,7 @@ class Status(Element):
         相手の対戦ポケモンへの、この要素のコインで特殊状態を決める要素（「うら」の効果・ワザ全体のコイン・前の結果・入れ替え・ダメージのあとの条件・特殊などくのない形）で、
         同じワザの前の要素に相手へのダメージの要素があり（ダメージのあとの追加効果）、ほかの要素がどれも相手へのダメージの要素のとき。v0.206 から、ワザ全体がこの要素だけのとき
         （ダメージのない効果のコイン）も。v0.207（docs/barrier-either-status-coin-v0.207.md）から、「うら」の効果（``otherwise``。［くさいガス］の「おもて」ならどく・「うら」なら
-        こんらん）のある要素も（どちらの枝もこの要素の対象（相手の対戦ポケモン）への効果）。コインでダメージの量・ワザの成否を決める
+        こんらん）のある要素も（どちらの枝もこの要素の対象（相手の対戦ポケモン）への効果）。v0.208 から、相手への処理を条件にしない、決まった量の自分へのダメージ（［どくばりタックル］）が並ぶワザも。コインでダメージの量・ワザの成否を決める
         経路、自分への効果（自分へのダメージ・自分のマーカー・自分の特殊状態を含むワザ）、別の対象への処理はこの経路ではない。"""
         if (self.target != OPP or self.local_coin is None or self.gate is not None or self.if_result is not None
                 or self.after_switch is not None or self.after_damage is not None or self.poison_damage is not None or self.poison_multiplier != 1):
@@ -2212,7 +2212,19 @@ class Status(Element):
             # v0.206（docs/barrier-effect-only-coin-v0.206.md）: ワザ全体がこの要素だけ（登録でダメージのない、コインで相手の対戦ポケモンへの特殊状態だけを決めるワザ。
             # ［なめる］など）でも、バリアーの相手にコインを 1 回投げ、バリアーが効果を無効にする
             return True
-        return all(isinstance(element, Damage) and element.target == OPP for element in others) and run.program.index(self) > 0
+        # v0.208（docs/barrier-self-damage-coin-v0.208.md）: 自分へのダメージの要素は、相手へのダメージ・効果を条件にしないもの（ワザ全体のコイン・この要素のコイン・前の結果・
+        # コインの名前のない、決まった量。［どくばりタックル］の「自分にも20ダメージ」）だけ、相手への処理と並んでいてよい（バリアーは相手へのダメージと効果を防ぎ、自分への
+        # ダメージは文面どおり、順番も今までどおり処理する）
+        def allowed(element) -> bool:
+            if not isinstance(element, Damage):
+                return False
+            if element.target == OPP:
+                return True
+            return (element.target == SELF and element.gate is None and element.local_gate is None and element.requires is None and element.coin_name is None
+                    and isinstance(element.base, Fixed))
+
+        return (all(allowed(element) for element in others) and any(isinstance(element, Damage) and element.target == OPP for element in others)
+                and run.program.index(self) > 0)
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):

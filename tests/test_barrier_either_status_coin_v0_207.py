@@ -88,8 +88,9 @@ class ScopeTest(unittest.TestCase):
     def test_lick_still_accepted_and_poison_tackle_still_stops(self):
         st, after = attack(board({"card": LICK, "energy": [C]}), H)  # v0.206
         self.assertFalse(after.players[1].active.conditions.paralyzed)
-        with self.assertRaises(EngineError) as caught:  # どくばりタックル（自分へのダメージ）
-            attack(board({"card": "PMCG6-012", "energy": [G, C], "evolved_from": "PMCG6-003"}), H)
+        # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
+        with self.assertRaises(EngineError) as caught:
+            apply_command(with_coin_results(board({"card": "PRN-044", "energy": [P, "PMCG1-098"]}), H), UseAttack(0, 1))
         self.assertEqual(caught.exception.code, HC3)
 
     def test_affected_registrations(self):
