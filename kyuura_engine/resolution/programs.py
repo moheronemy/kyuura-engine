@@ -1564,7 +1564,8 @@ class Coin(Element):
             return False
         others = [element for element in run.program if element is not self]
         return (all(_whole_coin_barrier_element(element, self.name) or _whole_coin_barrier_move(element, self.name) for element in others)
-                and any(isinstance(element, (Status, ForceSwitch, ReturnOpponentToHand)) for element in others))
+                and any(isinstance(element, (Status, ForceSwitch, ReturnOpponentToHand, ReturnOpponentToDeck, OpponentCannotAttack, OpponentRetreatLock,
+                                             OpponentPeriodLock, MoveOpponentEnergyToBench, HealCounters)) for element in others))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: 禁止・山札にもどす・つけ替え・回復も
 
     def run(self, run: AttackRun) -> bool:
         count = self.count
@@ -1741,11 +1742,34 @@ def _whole_coin_barrier_move(element, coin: str) -> bool:
     if isinstance(element, FailWithoutOpponentBench):
         return True
     gate = getattr(element, "gate", None)
-    if not (isinstance(gate, tuple) and gate[0] == coin and isinstance(gate[1], CoinSide)):
+    # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: 面のほかに、「おもて」の数（2 枚以上のコイン。``coin_is`` の数・``AtLeast``）で決まる要素も
+    if not (isinstance(gate, tuple) and gate[0] == coin and (isinstance(gate[1], (CoinSide, AtLeast)) or type(gate[1]) is int)):
         return False
     if isinstance(element, ForceSwitch):
         return element.local_coin is None and element.after_damage is None and not element.optional and not element.required
-    return isinstance(element, ReturnOpponentToHand)
+    if isinstance(element, Damage) and type(element.base) is Fixed:
+        # v0.217: 「おもて」の数で決まる決まった量のダメージ（デリバードの［プレゼント］の 60・40）。ほかの条件は目安の数字のダメージと同じ
+        return _whole_coin_barrier_element(dataclasses.replace(element, base=Printed()), coin)
+    if isinstance(element, (OpponentCannotAttack, OpponentPeriodLock)):
+        # v0.217: このコインの面で決まる、相手の対戦ポケモンへのワザ・移動の禁止（イトマルの［こわいかお］・クサイハナの［ねばるみつ］）
+        return element.local_coin is None and not getattr(element, "while_source_active", False) and not getattr(element, "ends_on", ())
+    if isinstance(element, HealCounters):
+        # v0.217: 相手の対戦ポケモンのダメージカウンターをとりのぞく（［プレゼント］。回復も「ワザをうけない」で受けない。v0.9 の T8）
+        return element.scope == E.HEAL_OPPONENT_ACTIVE and element.local_coin is None and element.heads_of is None
+    # v0.217: 山札にもどす（ナツメのゲンガーの［やみのこえ］）・エネルギーのつけ替え（ネイティオの［エナジーサイクル］。選ぶ前に受けるかを評価する）
+    return isinstance(element, (ReturnOpponentToHand, ReturnOpponentToDeck, MoveOpponentEnergyToBench))
+
+
+def _barrier_lock_coin_path(element, run: AttackRun) -> bool:
+    """v0.217（docs/barrier-attack-lock-coin-v0.217.md）: バリアーの相手にも、この要素のワザの禁止のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+    この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）のワザの禁止だけを決め（ワザ全体のコインの面ではない）、ワザのほかの要素がどれも、相手の対戦ポケモンへの条件のない
+    目安の数字のダメージと特殊状態だけのとき（イノムーの［こおりつかせる］・［にらみつける］・［しっぽをふる］・［あんじをかける］・［かなしばり］）。コインは通常どおり投げ、
+    バリアーがダメージと禁止を無効にする（v0.204〜v0.216 と同じ、カード文面に基づく処理。［かなしばり］は選ぶ前に受けるかを評価するので、選ぶ決定も出さない）。"""
+    if (getattr(element, "local_coin", None) is None or getattr(element, "gate", None) is not None or run.redirect is not None
+            or run.index >= len(run.program) or run.program[run.index] is not element):
+        return False
+    return all(_whole_coin_barrier_element(other, "") and getattr(other, "gate", None) is None for other in run.program if other is not element)
 
 
 @dataclass(frozen=True)
@@ -3641,7 +3665,7 @@ class OpponentCannotAttack(Element):
         if self.local_coin is not None:
             if run.fs.reception.get(target.pokemon_id) is False:
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}")
-            prevented_effect_coin(run, opponent, target)
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -5077,7 +5101,7 @@ class OpponentAttackLock(Element):
         if self.local_coin is not None:
             if not E.held_attack_keys(run.state, target)[0]:
                 return False  # v0.76: 選ぶワザがない（処理の対象がない。p.309）。コインを投げない
-            effect_coin_questions(run, opponent, target)
+            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -5820,7 +5844,7 @@ class OpponentAttackLockWhileSourceActive(Element):
         if self.max_hp is not None and E.max_hp(run.state, target) > self.max_hp:  # v0.48: 今有効な最大HP（受けるとき）
             return False
         if self.local_coin is not None:
-            effect_coin_questions(run, opponent, target)
+            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -12518,7 +12542,12 @@ class OpponentPeriodLock(Element):
         この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）への移動の禁止（バトル場をはなれられない・「にげる」ことができない。ワザの禁止はこの経路ではない）だけを決め
         （ワザ全体のコイン・発生源の場所で決まる期限・消える契機なし）、ワザのほかの要素がどれも、相手の対戦ポケモンへの条件のないダメージ（目安の数字）と特殊状態だけのとき
         （わるいアリアドスの［どくしばり］: 30・どく・「おもて」ならバトル場をはなれられない。同じ形の［からまるいと］・［からみつく］・［クモのす］も）。
-        コインは通常どおり投げ、バリアーがダメージ・どく・禁止を無効にする（v0.204〜v0.212 と同じ、カード文面に基づく処理）。"""
+        コインは通常どおり投げ、バリアーがダメージ・どく・禁止を無効にする（v0.204〜v0.212 と同じ、カード文面に基づく処理）。
+
+        v0.217（docs/barrier-attack-lock-coin-v0.217.md）: ワザの禁止（イノムーの［こおりつかせる］・ヨーギラスの［にらみつける］）は、ほかのワザの禁止の要素と同じ経路（``_barrier_lock_coin_path``。発生源の場所で
+        消える契機があってもよい。バリアーが防げば効果は残らない）。"""
+        if self.lock == E.LOCK_ATTACK:
+            return _barrier_lock_coin_path(self, run)
         if (self.lock not in (E.LOCK_LEAVE, E.LOCK_RETREAT) or self.local_coin is None or self.gate is not None or self.while_source_active or self.ends_on
                 or run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self):
             return False

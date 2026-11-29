@@ -434,7 +434,13 @@ class CannotAttackTest(unittest.TestCase):
         状態（かたまる）の相手には、効果の要素は有効なのでコインを投げて効果を与える（p.321）。"""
         for card in (RHYHORN, SABRINAS_DROWZEE):
             with self.subTest(card=card):
-                assert_stops(self, with_barrier(mon(card)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+                # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: バリアーの相手にもコインを投げ、バリアーが禁止（ダメージ・効果）を防ぐ（決定を出さない。v0.31〜v0.216 は HC3）
+                for side in (H, T):
+                    barred = with_coin_results(with_barrier(mon(card)), side)
+                    done = apply_kernel(barred, UseAttack(1, 0))
+                    ks = [e["kind"] for e in done.log[len(barred.log):]]
+                    self.assertEqual((ks.count("coin_flip"), ks.count("effect_prevented"), "persistent_effect_added" in ks), (1, 1 if side is H else 0, False))
+                    self.assertIsNone(cannot_attack(done, done.players[0].active))
                 state = board(mon(card), mon(METAPOD, (GRASS,), prevent_damage=TURN - 1))
                 heads = attack_with(state, 0, 0, H)
                 self.assertIsNotNone(cannot_attack(heads, heads.players[1].active))

@@ -595,7 +595,13 @@ class OpponentAttackLockTest(unittest.TestCase):
     def test_barrier_prevent_damage_and_transparency(self):
         """「ワザをうけない」相手には、効果だけを決めるコインなので HC3（宣言の前。状態は変わらない）。「ダメージを受けない」相手には投げて効果を与える。
         「とうめい」の相手は、かなしばりのコイン → 「とうめい」のコインの順で、受けなければ選ばない。"""
-        rejects(self, with_barrier(mon(VENONAT_ES3, (GRASS,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: バリアーの相手にもコインを投げ、バリアーが禁止（ダメージ・効果）を防ぐ（決定を出さない。v0.31〜v0.216 は HC3）
+        for side in (H, T):
+            barred = with_coin_results(with_barrier(mon(VENONAT_ES3, (GRASS,))), side)
+            done = apply_kernel(barred, UseAttack(1, 0))
+            ks = [e["kind"] for e in done.log[len(barred.log):]]
+            self.assertEqual((ks.count("coin_flip"), ks.count("effect_prevented"), "persistent_effect_added" in ks), (1, 1 if side is H else 0, False))
+            self.assertEqual((done.decision, done.players[0].active.persistent_effects), (None, ()))  # かなしばりも選ぶ決定を出さない
         state = board([], active=mon(VENONAT_ES3, (GRASS,)), deck=DECK, opponent_active=mon(HITMONCHAN, (FIGHTING,), prevent_damage=TURN - 1), opponent_deck=DECK)
         self.assertEqual(attack(state, 0, H).decision.kind, SELECT_OPPONENT_ATTACK)
         ghost = board([], active=mon(VENONAT_ES3, (GRASS,)), deck=DECK, opponent_active=mon(HAUNTER, (PSYCHIC,), evolved_from=GASTLY), opponent_deck=DECK)
@@ -651,7 +657,13 @@ class LockWhileSourceActiveTest(unittest.TestCase):
         self.assertEqual([e["kind"] for e in attacked.log[len(gusted.log):]][:2], ["attack", "damage"])
 
     def test_barrier_stops_coin(self):
-        rejects(self, with_barrier(mon(TOTODILE_PRN, (WATER,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: バリアーの相手にもコインを投げ、バリアーが禁止（ダメージ・効果）を防ぐ（決定を出さない。v0.31〜v0.216 は HC3）
+        for side in (H, T):
+            barred = with_coin_results(with_barrier(mon(TOTODILE_PRN, (WATER,))), side)
+            done = apply_kernel(barred, UseAttack(1, 0))
+            ks = [e["kind"] for e in done.log[len(barred.log):]]
+            self.assertEqual((ks.count("coin_flip"), ks.count("effect_prevented"), "persistent_effect_added" in ks), (1, 1 if side is H else 0, False))
+            self.assertEqual((done.decision, done.players[0].active.persistent_effects), (None, ()))  # かなしばりも選ぶ決定を出さない
 
 
 class GrowlitheAndOthersTest(unittest.TestCase):

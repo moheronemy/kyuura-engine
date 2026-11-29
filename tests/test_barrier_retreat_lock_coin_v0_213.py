@@ -128,7 +128,8 @@ class ScopeTest(unittest.TestCase):
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
         # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
         # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
-        for state, command in ((board(PILOSWINE), UseAttack(0, 0)), neutral_shield_hc3_board(0)):
+        # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: こおりつかせる（ワザの禁止）もバリアーの相手に投げるようになったので、拒否の巻き戻しの例はニュートラルシールドだけ
+        for state, command in (neutral_shield_hc3_board(0),):
             before = full(state)
             for mode in PREFLIGHT_MODES:
                 with self.subTest(command=command, mode=mode), self.assertRaises(EngineError) as caught:

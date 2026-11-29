@@ -284,7 +284,13 @@ class ScaryFaceTest(unittest.TestCase):
         barrier = declare(mewtwo, 1)
         barrier = answer(barrier, (barrier.decision.options[0],))  # トラッシュする超エネルギー
         self.assertEqual(barrier.current_player, 0)
-        rejects(self, barrier, UseAttack(0, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: バリアーの相手にもコインを投げ、バリアーが禁止（ダメージ・効果）を防ぐ（決定を出さない。v0.31〜v0.216 は HC3）
+        for side in (HD, TL):
+            barred = with_coin_results(barrier, side)
+            done = apply_kernel(barred, UseAttack(0, 0))
+            ks = [e["kind"] for e in done.log[len(barred.log):]]
+            self.assertEqual((ks.count("coin_flip"), ks.count("effect_prevented"), "persistent_effect_added" in ks), (1, 2 if side is HD else 0, False))
+            self.assertEqual(done.players[1].active.persistent_effects, ())
 
 
 class StringShotTest(unittest.TestCase):
