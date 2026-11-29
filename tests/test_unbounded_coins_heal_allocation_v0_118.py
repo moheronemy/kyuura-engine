@@ -389,8 +389,14 @@ class ConstrictTest(unittest.TestCase):
 
     def test_barrier_stops_the_coin_as_hc3(self):
         """相手が「ワザをうけない」状態（バリアー）なら、コインはマヒと「にげる」の効果だけを決めるので、投げるかが決められない（既存の HC3。状態を変えない）。"""
-        state = with_barrier(mon(OCTILLERY, (W, W)))
-        rejects(self, state, UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: バリアーの相手にもコインを 1 回投げ、バリアーがダメージとマヒ・「にげる」の効果を防ぐ（v0.118〜v0.212 は HC3）。拒否で状態を変えない確かめは、
+        # HC3 のまま残る成否のコイン（ビードルのとげでつつく）で続ける
+        for side in (HD, TL):
+            barred = with_coin_results(with_barrier(mon(OCTILLERY, (W, W))), side)
+            done = apply_kernel(barred, UseAttack(1, 1))
+            target = done.players[0].active
+            self.assertEqual((target.conditions.names(), target.persistent_effects), ((), ()))
+        rejects(self, with_barrier(mon("neo2-002", (H.GRASS,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
 
 class DarkMaxTest(unittest.TestCase):

@@ -1709,6 +1709,10 @@ def _whole_coin_barrier_element(element, coin: str) -> bool:
     if isinstance(element, Status):
         return (element.target == OPP and element.local_coin is None and element.after_switch is None and element.after_damage is None
                 and element.if_result is None)
+    if isinstance(element, OpponentRetreatCostIncrease):
+        return True  # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: 相手の対戦ポケモンへの、次の相手の番の「にげる」エネルギーの増加（［しめつづける］の「うら」）
+    if isinstance(element, OpponentRetreatLock):
+        return element.local_coin is None  # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: 相手の対戦ポケモンへの、次の相手の番の「にげる」の禁止（［とりかこむ］の「うら」）
     return False
 
 
@@ -2387,7 +2391,7 @@ def prevented_effect_coin(run: AttackRun, owner: int, target: PokemonInPlay, *, 
         raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{void.implementation.kind}）")
 
 
-def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay) -> None:
+def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay, *, allow_barrier: bool = False) -> None:
     """相手の対戦ポケモンへの効果だけを決めるこの要素のコインの前の問い（v0.76。v0.36 の ``OpponentAttackCheck`` の ``local_coin`` と同じ順番を関数にした）: 前の要素の
     「とうめい」で受けないと決まっていれば T19b（``evaded_effect_coin``）、効果の要素を無効にする状態（「ワザをうけない」。バリアー）なら HC3（``prevented_effect_coin``）。
     ダメージだけを防ぐ状態（「ダメージを受けない」）では効果は受けるので、止めずに投げる。"""
@@ -2395,7 +2399,7 @@ def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay) -> 
         final = run.fs.evaded.get(target.pokemon_id)
         raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-    prevented_effect_coin(run, owner, target)
+    prevented_effect_coin(run, owner, target, allow_barrier=allow_barrier)  # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: 呼ぶ側が決めた経路だけ、バリアーなら問わない
 
 
 def _leave_prevented(run: AttackRun, owner: int, pokemon: PokemonInPlay, cause: str, coin: CoinSide | None) -> bool:
@@ -12457,6 +12461,19 @@ class OpponentPeriodLock(Element):
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())  # v0.93: このワザで HP 以上なら処理の対象がない（p.309）
 
+    def barrier_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: バリアーの相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）への移動の禁止（バトル場をはなれられない・「にげる」ことができない。ワザの禁止はこの経路ではない）だけを決め
+        （ワザ全体のコイン・発生源の場所で決まる期限・消える契機なし）、ワザのほかの要素がどれも、相手の対戦ポケモンへの条件のないダメージ（目安の数字）と特殊状態だけのとき
+        （わるいアリアドスの［どくしばり］: 30・どく・「おもて」ならバトル場をはなれられない。同じ形の［からまるいと］・［からみつく］・［クモのす］も）。
+        コインは通常どおり投げ、バリアーがダメージ・どく・禁止を無効にする（v0.204〜v0.212 と同じ、カード文面に基づく処理）。"""
+        if (self.lock not in (E.LOCK_LEAVE, E.LOCK_RETREAT) or self.local_coin is None or self.gate is not None or self.while_source_active or self.ends_on
+                or run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self):
+            return False
+        others = [element for element in run.program if element is not self]
+        return all(_whole_coin_barrier_element(element, "") and getattr(element, "gate", None) is None for element in others)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -12466,7 +12483,7 @@ class OpponentPeriodLock(Element):
             run.ko_prevention_conflict(target)
             return False
         if self.local_coin is not None:
-            effect_coin_questions(run, opponent, target)
+            effect_coin_questions(run, opponent, target, allow_barrier=self.barrier_effect_coin_path(run))
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, self.opponent_element):
