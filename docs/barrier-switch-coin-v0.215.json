@@ -1,0 +1,618 @@
+{
+ "format": "kyuura-barrier-switch-coin/1",
+ "date": "2026-11-29",
+ "base": {
+  "commit": "a520d4489285a1e71b61748b55dbf0b6927f9985",
+  "branch": "claude/barrier-switch-coin",
+  "engine_version": "0.215.0",
+  "commits": {
+   "fix": "057a151",
+   "version_0_215_0": "d8a5eadfb1fc4fd1b708ae7abda01ca370312041"
+  }
+ },
+ "target": {
+  "PMCG6-007#0": "キョウのベトベター（たね・HP 50）ベトベトハンド（草・ダメージなし）: 「コインを投げて「おもて」なら、相手の控えポケモンを1匹選び、相手と入れ替える。その後、新しい相手の対戦ポケモンを「どく」状態にする。」 CoinSwitchOpponentThenStatus(poison) = ForceSwitch(chooser attacker, element coin heads, name switch), Status(poison, after_switch switch)"
+ },
+ "facts": {
+  "coin": "1 element coin; heads -> switch, tails -> nothing",
+  "chooser": "the attacking player chooses one of the opponent's bench Pokemon",
+  "poison_target": "only the Pokemon that came out by this switch (after_switch)",
+  "no_bench": "the switch is skipped before the coin (no target, p.309); no poison"
+ },
+ "reading": "against Barrier: accept and flip; on heads Barrier prevents the switch, so no switch decision is issued and, since no new Pokemon came out, the Pokemon that stays is not poisoned; the turn passes. Without Barrier the attacker chooses and the new active is poisoned as printed. Card-text based, same as v0.204-v0.214; no direct ruling of the time found",
+ "scope": {
+  "changed": "ForceSwitch.barrier_effect_coin_path (element coin, no gate / after_damage / optional / required; others only Status on the opponent's active with after_switch == this switch) -> prevented_effect_coin(allow_barrier)",
+  "registrations": {
+   "CoinSwitchOpponentThenStatus": 1
+  },
+  "all_forced_switch_registrations": {
+   "count": 39,
+   "before": {
+    "INSUFFICIENT_ENERGY": 1,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 1,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 8,
+    "accepted": 29
+   },
+   "after": {
+    "INSUFFICIENT_ENERGY": 1,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 1,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 7,
+    "accepted": 30
+   },
+   "still_hc3": [
+    "ES3-034#0 ふんだりけったり",
+    "PF3-006#0 クリスタルウェーブ",
+    "PMCG3-004#0 いかくこうげき",
+    "PMCG4-048#0 ゆうわく",
+    "PR1-019#0 ゆうわく",
+    "neo1-061#0 ほえる",
+    "neo4-078#0 すくいなげ"
+   ]
+  }
+ },
+ "scan_basic_191": {
+  "before": {
+   "accepted": 188,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 1
+  },
+  "after": {
+   "accepted": 189,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2
+  }
+ },
+ "scan_all_stages_320": {
+  "before": {
+   "accepted": 307,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 1
+  },
+  "after": {
+   "accepted": 308,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5
+  },
+  "changed": {
+   "PMCG6-007#0": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "accepted"
+   ]
+  },
+  "remaining_hc3": []
+ },
+ "probe_before": {
+  "sticky_hand:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": null,
+   "opponent_poisoned": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "forced_switch",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "poison_damage",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [
+    "poison"
+   ],
+   "poison": "Poison(damage=10, multiplier=1)",
+   "current_player_after": 1,
+   "answered": [
+    [
+     "forced_switch",
+     4
+    ]
+   ],
+   "opponent_active_before": 19,
+   "opponent_active": 23,
+   "opponent_poisoned": {
+    "23": true,
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:barrier:no_bench:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "forced_switch_skipped",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:no_barrier:no_bench:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "forced_switch_skipped",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": null,
+   "opponent_poisoned": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false,
+    "23": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:barrier:no_bench:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "forced_switch_skipped",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:no_barrier:no_bench:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "forced_switch_skipped",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:spider_switch:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 20,
+   "opponent_active": 20,
+   "opponent_poisoned": {
+    "20": false,
+    "24": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "probe_after": {
+  "sticky_hand:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false,
+    "23": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "forced_switch",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "poison_damage",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [
+    "poison"
+   ],
+   "poison": "Poison(damage=10, multiplier=1)",
+   "current_player_after": 1,
+   "answered": [
+    [
+     "forced_switch",
+     4
+    ]
+   ],
+   "opponent_active_before": 19,
+   "opponent_active": 23,
+   "opponent_poisoned": {
+    "23": true,
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:barrier:no_bench:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "forced_switch_skipped",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:no_barrier:no_bench:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "forced_switch_skipped",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false,
+    "23": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false,
+    "23": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:barrier:no_bench:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "forced_switch_skipped",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "sticky_hand:no_barrier:no_bench:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "forced_switch_skipped",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 19,
+   "opponent_active": 19,
+   "opponent_poisoned": {
+    "19": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:spider_switch:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [],
+   "kinds": [
+    "attack",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "answered": [],
+   "opponent_active_before": 20,
+   "opponent_active": 20,
+   "opponent_poisoned": {
+    "20": false,
+    "24": false
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "tests": {
+  "related_modules": 179,
+  "related_failed_before_expectation_updates": [
+   "tests.test_barrier_coin_count_status_v0_212",
+   "tests.test_barrier_effect_coin_v0_204",
+   "tests.test_barrier_effect_only_coin_v0_206",
+   "tests.test_barrier_either_status_coin_v0_207",
+   "tests.test_barrier_failure_coin_v0_214",
+   "tests.test_barrier_remaining_hc3_v0_211",
+   "tests.test_barrier_resume_coin_bonus_v0_34",
+   "tests.test_barrier_retreat_lock_coin_v0_213",
+   "tests.test_cd4_opponent_energy_coins_v0_33",
+   "tests.test_conditional_damage_energy_v0_45",
+   "tests.test_heal_counter_status_v0_41",
+   "tests.test_selfdestruct_spread_count_v0_39",
+   "tests.test_unbounded_coins_heal_allocation_v0_118",
+   "tests.test_variable_coins_search_attachments_v0_113"
+  ],
+  "rerun_after_updates": {
+   "modules": 15,
+   "exit_0": 15
+  },
+  "expectation_updates": "ベトベトハンド as the Barrier HC3 rollback example -> ほえる neo1-061 (14 modules); v0.45 ベトベトハンド Barrier HC3 -> acceptance",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}
