@@ -90,7 +90,7 @@ class ScopeTest(unittest.TestCase):
         self.assertFalse(after.players[1].active.conditions.paralyzed)
         # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
         with self.assertRaises(EngineError) as caught:
-            apply_command(with_coin_results(board({"card": "PRN-044", "energy": [P, "PMCG1-098"]}), H), UseAttack(0, 1))
+            apply_command(with_coin_results(board({"card": "ES2-025", "energy": ["PMCG1-102", "PMCG1-102"], "evolved_from": "PR1-034", "markers": ["bone"]}), H), UseAttack(0, 1))  # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのお（条件のない自分のエネルギーのトラッシュ）も投げるようになったので、止めるままの例はほねこんぼう（自分のほねカウンターを取りのぞく）
         self.assertEqual(caught.exception.code, HC3)
 
     def test_affected_registrations(self):

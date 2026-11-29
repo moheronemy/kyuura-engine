@@ -929,8 +929,8 @@ class IntegrityTest(unittest.TestCase):
     def test_rejections_keep_the_state_in_every_mode(self):
         """拒否（JS1・HC3・HC4・ドわすれを受けたワザ）は、どの先読みの方法でも状態・乱数・ログを変えない。"""
         assert_stops(self, board(mon(DUGTRIO), bench=(RATTATA,)), UseAttack(0, 1), "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE")
-        assert_stops(self, with_barrier(mon("PRN-044", ("PMCG1-101", "PMCG1-098"))), UseAttack(1, 1),
-                     "UNRESOLVED_PREVENTED_EFFECT_COIN")  # v0.208（docs/barrier-self-damage-coin-v0.208.md）: ふしぎなほのお（自分のエネルギーをトラッシュ。HC3 のまま）
+        # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのおも投げるようになった。HC3 のまま残るのはほねこんぼう（マーカー。この版のテストの直列化の形 10 では表せない）なので、拒否の例は、バリアーの相手への前からの別の停止のねころぶ（ダメージを与えた後の自分のねむり）
+        assert_stops(self, with_barrier(mon("ES1-034", ("PMCG1-096", "PMCG1-096"))), UseAttack(1, 0), "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE")
         assert_stops(self, board(mon(POLIWRATH, (WATER,) * 3)), UseAttack(0, 0), "UNRESOLVED_EXTRA_ENERGY_COLORLESS")
         waiting = attack_with(board(mon(POLIWHIRL)), 0, 0)
         locked = apply_kernel(waiting, ResolveDecision(0, waiting.decision.id, (0,)))

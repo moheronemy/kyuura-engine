@@ -93,7 +93,8 @@ class ScopeTest(unittest.TestCase):
         # 「うら」の効果のあるくさいガス
         # v0.207（docs/barrier-either-status-coin-v0.207.md）: くさいガスも投げるようになったので、止めるままの例はどくばりタックル（自分へのダメージ）
         # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
-        for attacker, sides, code in (({"card": "PRN-044", "energy": [P, "PMCG1-098"]}, (H,), HC3),):
+        # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのお（条件のない自分のエネルギーのトラッシュ）も投げるようになったので、止めるままの例はほねこんぼう（自分のほねカウンターを取りのぞく）
+        for attacker, sides, code in (({"card": "ES2-025", "energy": ["PMCG1-102", "PMCG1-102"], "evolved_from": "PR1-034", "markers": ["bone"]}, (H,), HC3),):
             with self.subTest(card=attacker["card"]), self.assertRaises(EngineError) as caught:
                 apply_command(with_coin_results(board(attacker), *sides), UseAttack(0, 1))
             self.assertEqual(caught.exception.code, code)

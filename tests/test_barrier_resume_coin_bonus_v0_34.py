@@ -418,7 +418,8 @@ class BarrierCoinTest(unittest.TestCase):
         after = play(barred, UseAttack(1, 0))
         self.assertNotIn("special_condition", [e["kind"] for e in after.log[len(barred.log):]])
         # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
-        assert_stops(self, with_barrier(mon("PRN-044", ("PMCG1-101", "PMCG1-098"))), UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのおも投げるようになった。HC3 のまま残るのはほねこんぼう（マーカー。この版のテストの直列化の形 10 では表せない）なので、拒否の例は、バリアーの相手への前からの別の停止のねころぶ（ダメージを与えた後の自分のねむり）
+        assert_stops(self, with_barrier(mon("ES1-034", ("PMCG1-096", "PMCG1-096"))), UseAttack(1, 0), "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE")
         state = with_coin_results(board(mon(KOFFING, (GRASS, GRASS)), mon(METAPOD, prevent_damage=TURN - 1)), T)
         new = play(state, UseAttack(0, 0))
         self.assertTrue(new.players[1].active.conditions.confused)
