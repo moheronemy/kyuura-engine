@@ -1,0 +1,4626 @@
+{
+ "format": "kyuura-barrier-forced-switch-coin/1",
+ "date": "2026-11-30",
+ "base": {
+  "commit": "db86b026bc6223c3382d35f621390ccefe307cf9",
+  "branch": "claude/barrier-forced-switch-coin",
+  "engine_version": "0.216.0",
+  "commits": {
+   "fix": "f268abf",
+   "version_0_216_0": "608f656c8418387e5327896cc40decd1e27b6e40"
+  }
+ },
+ "targets": {
+  "neo1-061#0": "ブルー ほえる: heads -> switch, the opponent chooses; no damage; no bench -> no switch (no coin). ForceSwitchOnHeadsWithoutDamage",
+  "PMCG4-048#0 / PR1-019#0": "わるいペルシアン ゆうわく: heads -> switch, the attacking player chooses; no bench -> cannot be used. SwitchOpponentActiveOnHeads",
+  "PMCG3-004#0": "アーボック いかくこうげき: 10 damage, then heads -> switch, the opponent chooses; no bench -> damage only. DamageThenForceSwitchOnHeads",
+  "ES3-034#0 / PF3-006#0": "ケンタロス ふんだりけったり 20+ / スイクン クリスタルウェーブ 30+: whole-attack coin; heads +10, tails -> switch (the opponent chooses) after the damage; no bench -> the coin still decides the damage. CoinBonusDamageElseForceSwitch",
+  "neo4-078#0": "わるいドンファン すくいなげ: no bench -> the attack fails before the coin; heads -> return to hand, tails -> switch (the opponent chooses). CoinReturnOpponentToHandElseForceSwitch"
+ },
+ "reading": "against Barrier: accept and flip as printed; Barrier prevents the damage and the switch / return effect on the protected Pokemon, so no switch decision is issued and the opponent's active stays; order of damage, coin and switch unchanged. None of the three whole-coin attacks has a failure side in the text (only すくいなげ fails without a bench, before the coin, unchanged). Card-text based, same as v0.204-v0.215; no direct ruling of the time found",
+ "scope": {
+  "changed": [
+   "ForceSwitch.barrier_effect_coin_path: also no other element (required allowed) and printed damage to the opponent's active before the switch",
+   "Coin.barrier_whole_coin_path: also ForceSwitch / ReturnOpponentToHand gated on this coin and FailWithoutOpponentBench (_whole_coin_barrier_move)"
+  ],
+  "forced_switch_39": {
+   "count": 39,
+   "before_heads": {
+    "INSUFFICIENT_ENERGY": 1,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 1,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 7,
+    "accepted": 30
+   },
+   "after_heads": {
+    "INSUFFICIENT_ENERGY": 1,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 1,
+    "accepted": 37
+   },
+   "changed": {
+    "ES3-034#0 ふんだりけったり": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "PF3-006#0 クリスタルウェーブ": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "PMCG3-004#0 いかくこうげき": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "PMCG4-048#0 ゆうわく": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "PR1-019#0 ゆうわく": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "neo1-061#0 ほえる": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "neo4-078#0 すくいなげ": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ]
+   }
+  },
+  "whole_coin_or_return_110": {
+   "count": 110,
+   "before_heads": {
+    "INSUFFICIENT_ENERGY": 2,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 10,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "accepted": 91,
+    "setup_error": 4
+   },
+   "after_heads": {
+    "INSUFFICIENT_ENERGY": 2,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 7,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "accepted": 94,
+    "setup_error": 4
+   },
+   "changed": {
+    "ES3-034#0 ふんだりけったり": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "PF3-006#0 クリスタルウェーブ": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "neo4-078#0 すくいなげ": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ]
+   },
+   "still_hc3": [
+    "PMCG6-054#1 やみのこえ",
+    "PRN-029#0 ペイント",
+    "neo1-004#0 こわいかお",
+    "neo1-008#1 ねばるみつ",
+    "neo2-024#0 エナジーサイクル",
+    "neo3-050#0 プレゼント",
+    "neo4-013#1 ミラクルリーフ"
+   ]
+  }
+ },
+ "scan_basic_191": {
+  "before": {
+   "accepted": 189,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2
+  },
+  "after": {
+   "accepted": 189,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2
+  }
+ },
+ "scan_all_stages_320": {
+  "before": {
+   "accepted": 308,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5
+  },
+  "after": {
+   "accepted": 308,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5
+  },
+  "changed": {}
+ },
+ "probe": {
+  "cases": 66,
+  "changed_cases": [
+   "crystal_wave:barrier:bench:h",
+   "crystal_wave:barrier:bench:t",
+   "fascinate_a:barrier:bench:h",
+   "fascinate_a:barrier:bench:t",
+   "fascinate_b:barrier:bench:h",
+   "fascinate_b:barrier:bench:t",
+   "roar:barrier:bench:h",
+   "roar:barrier:bench:t",
+   "stomp_kick:barrier:bench:h",
+   "stomp_kick:barrier:bench:t",
+   "terror_strike:barrier:bench:h",
+   "terror_strike:barrier:bench:t",
+   "tusk_toss:barrier:bench:h",
+   "tusk_toss:barrier:bench:t"
+  ],
+  "all_modes_and_api_same_as_direct": true,
+  "before": {
+   "roar:barrier:bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:barrier:bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "23": false,
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "roar:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:barrier:bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:barrier:bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      0,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 0,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:no_barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:no_barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:barrier:bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:barrier:bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      0,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 0,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:no_barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:no_barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:barrier:bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:barrier:bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "defender_damage": 10,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "defender_damage": 10,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "defender_damage": 10,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:barrier:bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:barrier:bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "defender_damage": 30,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "defender_damage": 30,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:barrier:bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:barrier:bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     40
+    ],
+    "defender_damage": 40,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false,
+     "25": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "25": false,
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     40
+    ],
+    "defender_damage": 40,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "defender_damage": 30,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:barrier:bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:barrier:bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "attack_failed",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": true,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "attack_failed",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": true,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "return_in_play_to_hand"
+    ],
+    "damage_events": [],
+    "defender_damage": null,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": false,
+    "decision_after": "promote_active",
+    "current_player_after": 0,
+    "opponent_poisoned": {
+     "25": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "25": false,
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "attack_failed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": true,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "attack_failed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": true,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "special_condition",
+     "turn_end",
+     "pokemon_check",
+     "poison_damage",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 10,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      0,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "23": true,
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 0,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "control_entangle:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "control_entangle:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "forced_switch",
+     "coin_flip",
+     "special_condition",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      0,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 0,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   }
+  },
+  "after": {
+   "roar:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "23": false,
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "roar:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "roar:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      0,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 0,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:no_barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_a:no_barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      0,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 0,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:no_barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "fascinate_b:no_barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "NO_OPPONENT_BENCH",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "offered": false,
+     "use_attack_candidate": false
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "defender_damage": 10,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "defender_damage": 10,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "terror_strike:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "defender_damage": 10,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage_prevented",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "defender_damage": 30,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "defender_damage": 30,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "stomp_kick:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false,
+     "25": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage_prevented",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false,
+     "25": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:barrier:no_bench:h": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:barrier:no_bench:t": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "defender_damage": null,
+    "effect_prevented": null,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": null,
+    "decision_after": null,
+    "current_player_after": null,
+    "opponent_poisoned": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_PREVENTED_COIN_DAMAGE",
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     40
+    ],
+    "defender_damage": 40,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false,
+     "25": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "25": false,
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     40
+    ],
+    "defender_damage": 40,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "crystal_wave:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "damage",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "defender_damage": 30,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false,
+     "25": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false,
+     "25": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "attack_failed",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": true,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "attack_failed",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": true,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "return_in_play_to_hand"
+    ],
+    "damage_events": [],
+    "defender_damage": null,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": null,
+    "attack_failed": false,
+    "decision_after": "promote_active",
+    "current_player_after": 0,
+    "opponent_poisoned": {
+     "25": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      1,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "25": false,
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 1,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "attack_failed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": true,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "tusk_toss:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "attack_failed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": true,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "21": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "forced_switch",
+     "special_condition",
+     "turn_end",
+     "pokemon_check",
+     "poison_damage",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 10,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      0,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "23": true,
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 0,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:no_barrier:bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false,
+     "23": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:no_barrier:no_bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "sticky_hand:no_barrier:no_bench:t": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "forced_switch_skipped",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "19": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "control_entangle:barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [],
+    "kinds": [
+     "attack",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 20,
+    "effect_prevented": 1,
+    "answered_by_player": [],
+    "switched": false,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "20": false,
+     "24": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": []
+    },
+    "api_same_as_direct": true
+   },
+   "control_entangle:no_barrier:bench:h": {
+    "direct": "accepted",
+    "code": null,
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "forced_switch",
+     "coin_flip",
+     "special_condition",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "defender_damage": 0,
+    "effect_prevented": 0,
+    "answered_by_player": [
+     [
+      0,
+      4
+     ]
+    ],
+    "switched": true,
+    "attack_failed": false,
+    "decision_after": null,
+    "current_player_after": 1,
+    "opponent_poisoned": {
+     "24": false,
+     "20": false
+    },
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "answers": [
+      {
+       "player": 0,
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true
+   }
+  }
+ },
+ "tests": {
+  "related_modules": 179,
+  "related_failed_before_expectation_updates": [
+   "tests.test_barrier_coin_count_status_v0_212",
+   "tests.test_barrier_effect_coin_v0_204",
+   "tests.test_barrier_effect_only_coin_v0_206",
+   "tests.test_barrier_either_status_coin_v0_207",
+   "tests.test_barrier_failure_coin_v0_214",
+   "tests.test_barrier_remaining_hc3_v0_211",
+   "tests.test_barrier_resume_coin_bonus_v0_34",
+   "tests.test_barrier_retreat_lock_coin_v0_213",
+   "tests.test_barrier_switch_coin_v0_215",
+   "tests.test_bench_switch_combined_v0_38",
+   "tests.test_cd4_opponent_energy_coins_v0_33",
+   "tests.test_conditional_damage_energy_v0_45",
+   "tests.test_heal_counter_status_v0_41",
+   "tests.test_selfdestruct_spread_count_v0_39",
+   "tests.test_switch_return_attacks_v0_94",
+   "tests.test_unbounded_coins_heal_allocation_v0_118",
+   "tests.test_variable_coins_search_attachments_v0_113"
+  ],
+  "rerun_after_updates": {
+   "modules": 18,
+   "exit_0": 18
+  },
+  "expectation_updates": "ほえる as the Barrier HC3 rollback example -> ゆうわく vs ミュウ PR1-005 ニュートラルシールド (tests.helpers.neutral_shield_hc3_board; 15 modules); v0.38 いかくこうげき, v0.41 ゆうわく, v0.94 ほえる / ふんだりけったり / すくいなげ Barrier HC3 -> acceptance on both sides",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}
