@@ -2200,7 +2200,7 @@ class Status(Element):
         相手の対戦ポケモンへの、この要素のコインで特殊状態を決める要素（「うら」の効果・ワザ全体のコイン・前の結果・入れ替え・ダメージのあとの条件・特殊などくのない形）で、
         同じワザの前の要素に相手へのダメージの要素があり（ダメージのあとの追加効果）、ほかの要素がどれも相手へのダメージの要素のとき。v0.206 から、ワザ全体がこの要素だけのとき
         （ダメージのない効果のコイン）も。v0.207（docs/barrier-either-status-coin-v0.207.md）から、「うら」の効果（``otherwise``。［くさいガス］の「おもて」ならどく・「うら」なら
-        こんらん）のある要素も（どちらの枝もこの要素の対象（相手の対戦ポケモン）への効果）。v0.208 から、相手への処理を条件にしない、決まった量の自分へのダメージ（［どくばりタックル］）が並ぶワザも。v0.209 から、相手への処理を条件にしない、決まった枚数の自分のエネルギーのトラッシュ（［ふしぎなほのお］）が並ぶワザも。コインでダメージの量・ワザの成否を決める
+        こんらん）のある要素も（どちらの枝もこの要素の対象（相手の対戦ポケモン）への効果）。v0.208 から、相手への処理を条件にしない、決まった量の自分へのダメージ（［どくばりタックル］）が並ぶワザも。v0.209 から、相手への処理を条件にしない、決まった枚数の自分のエネルギーのトラッシュ（［ふしぎなほのお］）が並ぶワザも。v0.210 から、自分のマーカーを決まった数取りのぞく要素（［ほねこんぼう］のほねカウンター）が並ぶワザも。コインでダメージの量・ワザの成否を決める
         経路、自分への効果（自分へのダメージ・自分のマーカー・自分の特殊状態を含むワザ）、別の対象への処理はこの経路ではない。"""
         if (self.target != OPP or self.local_coin is None or self.gate is not None or self.if_result is not None
                 or self.after_switch is not None or self.after_damage is not None or self.poison_damage is not None or self.poison_multiplier != 1):
@@ -2218,7 +2218,12 @@ class Status(Element):
         # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ワザを使ったポケモン自身のエネルギーを決まった枚数トラッシュする要素も、相手への処理を条件にしない
         # もの（ワザ全体のコイン・この要素のコイン・コインの数の枚数・好きなだけ・必要より多い分・山札の枚数のないもの。トラッシュの時点はワザの効果。トラッシュできないとき
         # はワザが失敗する。［ふしぎなほのお］の「自分についている「炎」エネルギーカードを1枚トラッシュし」）だけ、並んでいてよい（トラッシュは文面どおり、順番も今までどおり）
+        # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ワザを使ったポケモン自身のマーカーを決まった数取りのぞく要素（``RemoveOwnMarkers``。コインや前の結果の条件を
+        # 持たない。のっているかはワザを使うための条件として宣言の前に確かめる。［ほねこんぼう］の「それを1つとりのぞいて」）も、並んでいてよい（取りのぞきは文面どおり、
+        # 順番も今までどおり）
         def allowed(element) -> bool:
+            if isinstance(element, RemoveOwnMarkers):
+                return element.count > 0
             if isinstance(element, DiscardOwnEnergy):
                 return (element.gate is None and element.local_coin is None and element.heads_of is None and element.tails_of is None and not element.any_number
                         and not element.excess_over_cost and not element.deck_limit and isinstance(element.count, int) and element.count > 0

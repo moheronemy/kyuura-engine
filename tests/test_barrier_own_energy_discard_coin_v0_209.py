@@ -103,8 +103,11 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(caught.exception.code, "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE")
         self.assertEqual(full(snorlax), before)
 
-    def test_bone_club_still_stops_without_changing_the_state(self):
-        state = board({"card": MAROWAK, "energy": [FG, FG], "evolved_from": "PR1-034", "markers": ["bone"]})  # ほねこんぼう（自分のほねカウンターを取りのぞく）
+    def test_bone_club_against_neutral_shield_still_stops_without_changing_the_state(self):
+        # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうはバリアーの相手にも投げるようになった（tests/test_barrier_bone_club_coin_v0_210.py）。HC3 のまま残る、
+        # バリアーでない無効（ミュウ（PR1-005）の［ニュートラルシールド］）の相手で、拒否が状態・乱数・ログを変えないことを確かめる
+        state = apply_command(build_test_state([{"active": {"card": MAROWAK, "energy": [FG, FG], "evolved_from": "PR1-034", "markers": ["bone"]}, "bench": [RATTATA]},
+                                                {"active": {"card": "PR1-005", "energy": [P]}, "bench": [RATTATA]}], current_player=1, turn_number=6), EndTurn(1))
         before = full(state)
         for mode in PREFLIGHT_MODES:
             with self.subTest(mode=mode), self.assertRaises(EngineError) as caught:

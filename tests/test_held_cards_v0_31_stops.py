@@ -157,9 +157,19 @@ class HeldCardStopTest(StopTestCase):
                 no_barrier = play(state, EndTurn(0))  # v0.206: 番を終える（バリアーはない。くさいガス・どくばりタックルのポケモンは超に弱く、サイコキネシスではきぜつする）
                 self.assert_proceeds(no_barrier, UseAttack(1, index))
 
-    def test_hc3_bone_club_against_barrier(self):
-        """v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: バリアーの相手に HC3 のまま残るほねこんぼう（自分のほねカウンターを取りのぞく）。マーカーはこのファイルの
-        直列化の形 10 では表せないので、拒否で状態・乱数・ログを変えないことは、いちばん新しい形で確かめる。"""
+    def test_hc3_effect_coin_against_neutral_shield(self):
+        """v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうもバリアーの相手に投げるようになった（下の ``test_bone_club_against_barrier_flips``）。このファイルの
+        HC3 の例に、バリアーでない無効（ミュウ（PR1-005）の［ニュートラルシールド］。進化ポケモンのワザの効果を受けない）の相手へのどくばりタックル（直列化の
+        形 10 で表せる）。拒否で状態・乱数・ログを変えない。"""
+        state = build_test_state([
+            {"active": mon("PR1-005", (PSYCHIC,)), "bench": [RATTATA]},
+            {"active": mon("PMCG6-012", (GRASS, FIRE), evolved_from="PMCG6-003"), "bench": [RATTATA]},
+        ], turn_number=TURN)
+        self.assert_stops(play(state, EndTurn(0)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+
+    def test_bone_club_against_barrier_flips(self):
+        """v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうは、バリアーの相手にもほねカウンターを 1 つ取りのぞき、コインを 1 回投げ、マヒにしない。マーカーはこのファイルの直列化の形 10 では表せないので、
+        どの先読みの方法でも同じ結果になることは、いちばん新しい形で確かめる。"""
         from kyuura_engine import state_to_dict
         from kyuura_engine.rng import rng_fingerprint
         from kyuura_engine.serialize import FORMAT_VERSIONS
@@ -169,13 +179,14 @@ class HeldCardStopTest(StopTestCase):
             {"active": mon("ES2-025", ("PMCG1-102", "PMCG1-102"), evolved_from="PR1-034", markers=["bone"]), "bench": [RATTATA]},
         ], turn_number=TURN)
         barrier = play(state, UseAttack(0, 1), [first()])
+        seeded = with_coin_results(barrier, *COINS[0])
+        results = []
         for mode in PREFLIGHT_MODES:
-            seeded = with_coin_results(barrier, *COINS[0])
-            before = (state_to_dict(seeded, format_version=max(FORMAT_VERSIONS)), rng_fingerprint(seeded.rng), len(seeded.log))
-            with self.subTest(mode=mode), self.assertRaises(UnsupportedError) as caught:
-                apply_kernel(seeded, UseAttack(1, 1), preflight=mode)
-            self.assertEqual(caught.exception.code, "UNRESOLVED_PREVENTED_EFFECT_COIN")
-            self.assertEqual((state_to_dict(seeded, format_version=max(FORMAT_VERSIONS)), rng_fingerprint(seeded.rng), len(seeded.log)), before)
+            done = apply_kernel(seeded, UseAttack(1, 1), preflight=mode)
+            marowak = done.players[1].active
+            self.assertEqual((sum(1 for m in marowak.markers if m.kind == "bone"), done.players[0].active.conditions.paralyzed), (0, False))
+            results.append((state_to_dict(done, format_version=max(FORMAT_VERSIONS)), rng_fingerprint(done.rng), len(done.log)))
+        self.assertTrue(all(r == results[0] for r in results))
 
     def test_effect_only_coin_against_barrier_flips(self):
         """v0.206: うたう・さいみんガス（ダメージのない「おもて」ならねむり）は、バリアーの相手にもコインを 1 回投げ、ねむりにしない。"""
