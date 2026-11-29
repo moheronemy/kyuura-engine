@@ -752,7 +752,10 @@ class StatusTest(unittest.TestCase):
                 done = attack(state, 0, side, T)  # 2 枚目は相手の番の前のポケモンチェックのねむりのコイン
                 self.assertEqual(conditions_kinds(condition_of(done, 1)), expected)
                 self.assertEqual(coin_count(done, len(state.log)), 1)
-        assert_stops(self, barrier_board(mon(ERIKAS_ODDISH_40)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: 「ワザをうけない」相手にもコインを 1 回投げ、効果を与えない（v0.41〜v0.206 は HC3）
+        barred = with_coin_results(barrier_board(mon(ERIKAS_ODDISH_40)), H)
+        after = play(barred, UseAttack(1, 0))
+        self.assertNotIn("special_condition", [e["kind"] for e in after.log[len(barred.log):]])
         assert_stops(self, board(mon(ERIKAS_ODDISH_40), haunter()), UseAttack(0, 0), "UNRESOLVED_EVADED_EFFECT_COIN")
 
     def test_miracle_pollen_tails_has_no_choice(self):

@@ -91,7 +91,8 @@ class ScopeTest(unittest.TestCase):
         # v0.205: いしなげ（コインでダメージの量）は、ダメージだけで終わるワザとしてバリアーの相手にも投げる（tests/test_barrier_coin_damage_v0_205.py）
         # v0.206: なめる（ダメージのない「おもて」ならマヒ）も、バリアーの相手にコインを投げる（tests/test_barrier_effect_only_coin_v0_206.py）。止めるままの例は
         # 「うら」の効果のあるくさいガス
-        for attacker, sides, code in (({"card": "PMCG1-006", "energy": ["PMCG1-097", "PMCG1-097"]}, (H,), HC3),):
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: くさいガスも投げるようになったので、止めるままの例はどくばりタックル（自分へのダメージ）
+        for attacker, sides, code in (({"card": "PMCG6-012", "energy": ["PMCG1-097", "PMCG1-096"], "evolved_from": "PMCG6-003"}, (H,), HC3),):
             with self.subTest(card=attacker["card"]), self.assertRaises(EngineError) as caught:
                 attack(board(attacker), *sides)
             self.assertEqual(caught.exception.code, code)

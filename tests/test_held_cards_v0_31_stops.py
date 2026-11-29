@@ -142,7 +142,8 @@ class HeldCardStopTest(StopTestCase):
         """HC3: 「ワザをうけない」状態（バリアー）のポケモンへの効果だけを決めるコインを投げるかは決められない。バリアーがなければ止めない。v0.206 から、ダメージの
         ない効果のコインだけのワザ（うたう・さいみんガス）はコインを投げて効果を与えない（下の ``test_effect_only_coin_against_barrier_flips``）。止めるままの例は、
         「うら」の効果のあるくさいガスと、自分へのダメージのあるどくばりタックル（docs/barrier-effect-only-coin-v0.206.md）。"""
-        for card, index, energy, below in (("PMCG1-006", 0, (GRASS, GRASS), None), ("PMCG6-012", 0, (GRASS, FIRE), "PMCG6-003")):
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: くさいガスも止めなくなったので、止めるままの例はどくばりタックル（自分へのダメージ）だけ
+        for card, index, energy, below in (("PMCG6-012", 0, (GRASS, FIRE), "PMCG6-003"),):
             state = build_test_state([
                 {"active": mon(MEWTWO, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
                 {"active": mon(card, energy, **({"evolved_from": below} if below else {})), "bench": [RATTATA]},

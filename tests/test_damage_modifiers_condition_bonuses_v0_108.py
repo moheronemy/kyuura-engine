@@ -782,7 +782,9 @@ class ReusedTypeTest(unittest.TestCase):
                 audited(self, done)
         state = board(mon(DARK_WIGGLYTUFF, (W, W)), opponent=mon(CHANSEY))
         with_effects(state, 1, AttackBarrier(state.players[1].active.card, 1, TURN - 1, TURN), keys=("PMCG1-041#1",))
-        rejects(self, state, UseAttack(0, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: 「ワザをうけない」相手にもコインを 1 回投げ、効果を与えない（v0.108〜v0.206 は HC3）
+        done = attack(state, 0, HD)
+        self.assertEqual((attack_coins(state, done), conditions(state, done)), (["heads"], []))
 
     def test_plus_ion_spike_tackle_wrap(self):
         """プラスイオン（「おもて」で 10 + 10）・とげたまタックル（相手 20 → 自分 10）・まきつく（20 →「おもて」でマヒ）。"""

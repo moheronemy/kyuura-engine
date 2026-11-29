@@ -929,7 +929,8 @@ class IntegrityTest(unittest.TestCase):
     def test_rejections_keep_the_state_in_every_mode(self):
         """拒否（JS1・HC3・HC4・ドわすれを受けたワザ）は、どの先読みの方法でも状態・乱数・ログを変えない。"""
         assert_stops(self, board(mon(DUGTRIO), bench=(RATTATA,)), UseAttack(0, 1), "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE")
-        assert_stops(self, with_barrier(mon("PMCG1-006", ("PMCG1-097", "PMCG1-097"))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")  # v0.206: くさいガス（HC3 のまま）
+        assert_stops(self, with_barrier(mon("PMCG6-012", ("PMCG1-097", "PMCG1-096"), evolved_from="PMCG6-003")), UseAttack(1, 0),
+                     "UNRESOLVED_PREVENTED_EFFECT_COIN")  # v0.207（docs/barrier-either-status-coin-v0.207.md）: どくばりタックル（自分へのダメージ。HC3 のまま）
         assert_stops(self, board(mon(POLIWRATH, (WATER,) * 3)), UseAttack(0, 0), "UNRESOLVED_EXTRA_ENERGY_COLORLESS")
         waiting = attack_with(board(mon(POLIWHIRL)), 0, 0)
         locked = apply_kernel(waiting, ResolveDecision(0, waiting.decision.id, (0,)))

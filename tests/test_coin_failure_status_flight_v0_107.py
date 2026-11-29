@@ -781,7 +781,9 @@ class RainbowPowderTest(unittest.TestCase):
     def test_existing_boundaries(self):
         """コインは相手への効果だけを決めるので、「ワザをうけない」相手・2 進化のバタフリーのワザをミュウが受けないときは HC3、「とうめい」で受けないと決まりうる相手は T19b（どれも
         宣言の前に止める）。「ダメージを受けない」相手には投げる。"""
-        rejects(self, with_barrier(board(mon(BUTTERFREE, (G, G, W)), opponent=mon(CHANSEY))), UseAttack(0, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: バリアーの相手にはコインを 1 回投げ、効果を与えない（v0.107〜v0.206 は HC3）。ミュウ（ニュートラルシールド）は HC3 のまま
+        barred = with_barrier(board(mon(BUTTERFREE, (G, G, W)), opponent=mon(CHANSEY)))
+        self.assertEqual(conditions(barred, attack(barred, 1, TL)), [])
         rejects(self, board(mon(BUTTERFREE, (G, G, W)), opponent=mon(MEW, (PS,))), UseAttack(0, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
         rejects(self, board(mon(BUTTERFREE, (G, G, W)), opponent=mon(HAUNTER, (PS,))), UseAttack(0, 1), "UNRESOLVED_EVADED_EFFECT_COIN")
         state = board(mon(BUTTERFREE, (G, G, W)), opponent=mon(CHANSEY, prevent_damage=TURN - 1))

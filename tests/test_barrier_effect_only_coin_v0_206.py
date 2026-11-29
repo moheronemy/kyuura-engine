@@ -86,9 +86,10 @@ class BarrierEffectOnlyCoinTest(unittest.TestCase):
 
 
 class ScopeTest(unittest.TestCase):
-    def test_foul_gas_with_a_tails_effect_still_stops(self):
-        with self.assertRaises(EngineError) as caught:  # くさいガス（「おもて」ならどく・「うら」ならこんらん。``otherwise``）
-            attack(board({"card": KOFFING, "energy": [G, G]}), H)
+    def test_user_effect_attack_still_stops(self):
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: くさいガス（「うら」の効果）も投げるようになった（tests/test_barrier_either_status_coin_v0_207.py）。止めるままの例はどくばりタックル
+        with self.assertRaises(EngineError) as caught:
+            attack(board({"card": "PMCG6-012", "energy": [G, C], "evolved_from": "PMCG6-003"}), H)
         self.assertEqual(caught.exception.code, HC3)
 
     def test_affected_registrations(self):

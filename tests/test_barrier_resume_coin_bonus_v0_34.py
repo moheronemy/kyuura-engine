@@ -412,8 +412,12 @@ class BarrierCoinTest(unittest.TestCase):
                 assert_stops(self, board(attacker, mon(METAPOD, prevent_damage=TURN - 1)), UseAttack(0, index), "UNRESOLVED_PREVENTED_COIN_DAMAGE")
 
     def test_effect_coin_against_barrier_is_hc3(self):
-        """くさいガス（1 枚のコインでどくかこんらん）: どちらも相手への効果なので、バリアーの相手には HC3。かたまるの相手には効果が有効なので投げる。"""
-        assert_stops(self, with_barrier(mon(KOFFING, (GRASS, GRASS))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        """くさいガス（1 枚のコインでどくかこんらん）: どちらも相手への効果なので、v0.34〜v0.206 はバリアーの相手には HC3。v0.207（docs/barrier-either-status-coin-v0.207.md） から、バリアーの相手にも
+        コインを 1 回投げ、バリアーがダメージと効果を防ぐ（HC3 のままの例は、自分へのダメージのあるどくばりタックル）。かたまるの相手には効果が有効なので投げる。"""
+        barred = with_coin_results(with_barrier(mon(KOFFING, (GRASS, GRASS))), H)
+        after = play(barred, UseAttack(1, 0))
+        self.assertNotIn("special_condition", [e["kind"] for e in after.log[len(barred.log):]])
+        assert_stops(self, with_barrier(mon("PMCG6-012", (GRASS, "PMCG1-096"), evolved_from="PMCG6-003")), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
         state = with_coin_results(board(mon(KOFFING, (GRASS, GRASS)), mon(METAPOD, prevent_damage=TURN - 1)), T)
         new = play(state, UseAttack(0, 0))
         self.assertTrue(new.players[1].active.conditions.confused)

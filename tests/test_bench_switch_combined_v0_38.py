@@ -667,7 +667,10 @@ class SameCoinTest(unittest.TestCase):
         self.assertEqual((coins(heads, since), [e["condition"] for e in events(heads, since, "special_condition")]), (["heads"], ["poison"]))
         tails = attack(state, 1, T)
         self.assertEqual((coins(tails, since), [e["condition"] for e in events(tails, since, "special_condition")]), (["tails"], ["paralysis"]))
-        assert_stops(self, with_barrier(mon(KOGAS_WEEDLE)), UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: 「ワザをうけない」相手にもコインを 1 回投げ、バリアーがダメージと効果を防ぐ（v0.38〜v0.206 は HC3）
+        barred = with_coin_results(with_barrier(mon(KOGAS_WEEDLE)), H)
+        after = apply_kernel(barred, UseAttack(1, 1))
+        self.assertNotIn("special_condition", [e["kind"] for e in after.log[len(barred.log):]])
         ko = board(mon(KOGAS_WEEDLE), mon(RATTATA, (), damage=20), opponent_bench=(PIKACHU,))
         self.assertEqual(coins(attack(ko, 1, answers=[first, first]), len(ko.log)), [])
 

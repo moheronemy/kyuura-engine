@@ -485,10 +485,11 @@ class SwirlTest(unittest.TestCase):
         self.assertEqual([e["result"] for e in events(done, len(state.log), "coin_flip") if e["source"] != "pokemon_check"], ["tails"])
         self.assertEqual([e["condition"] for e in events(done, len(state.log), "special_condition")], [SLEEP])
 
-    def test_protection_stops_before_the_coin(self):
-        """相手が「ワザをうけない」状態なら、コインが決めるのは相手への効果だけなので HC3（v0.34 の void_coin_question）。状態・乱数・ログは変わらない。"""
-        state = with_barrier(mon(POLIWHIRL, (W, W)))
-        assert_stops(self, state, UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+    def test_protection_flips_and_gives_no_effect(self):
+        """v0.207（docs/barrier-either-status-coin-v0.207.md）: 相手が「ワザをうけない」状態でも、コインを 1 回投げ、効果を与えない（v0.70〜v0.206 は、コインが決めるのは相手への効果だけなので HC3）。以下は元の説明: 状態・乱数・ログは変わらない。"""
+        barred = with_barrier(mon(POLIWHIRL, (W, W)))
+        after = attack(barred, 0, T, player=1)
+        self.assertNotIn("special_condition", [e["kind"] for e in after.log[len(barred.log):]])
 
     def test_every_preflight_mode_gives_the_same_result(self):
         for side in (H, T):
