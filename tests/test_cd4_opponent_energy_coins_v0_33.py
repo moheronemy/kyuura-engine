@@ -632,7 +632,8 @@ class CloysterTest(unittest.TestCase):
             done = play(state, UseAttack(1, 0))
             self.assertEqual("attack_failed" in [e["kind"] for e in done.log[len(state.log):]], failed)
             self.assertEqual((done.players[0].active.damage, done.players[0].active.conditions.names()), (0, ()))
-        assert_stops(self, with_barrier(mon("PMCG6-007", ("PMCG1-097",)), mon(MEWTWO, (PSYCHIC, PSYCHIC, PSYCHIC))), UseAttack(1, 0),
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        assert_stops(self, with_barrier(mon("neo1-061", ("PMCG1-097",)), mon(MEWTWO, (PSYCHIC, PSYCHIC, PSYCHIC))), UseAttack(1, 0),
                      "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_already_paralyzed_defender(self):

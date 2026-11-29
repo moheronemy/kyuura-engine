@@ -91,7 +91,8 @@ class ScopeTest(unittest.TestCase):
         # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
         with self.assertRaises(EngineError) as caught:
             # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
-            apply_command(with_coin_results(board({"card": "PMCG6-007", "energy": ["PMCG1-097"]}), H), UseAttack(0, 0))  # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうも投げるようになったので、止めるままの例は、「どく」のダメージカウンターの数が 2 倍になるどくのコインの、ツボツボのどくどくエキス（HC3 のまま）。v0.211（docs/barrier-remaining-hc3-v0.211.md）: ワザ全体のコイン・特別などくもバリアーの相手に投げるようになった。HC3 のまま残る例は、成否のコインのビードルのとげでつつく
+            # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+            apply_command(with_coin_results(board({"card": "neo1-061", "energy": ["PMCG1-097"]}), H), UseAttack(0, 0))  # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうも投げるようになったので、止めるままの例は、「どく」のダメージカウンターの数が 2 倍になるどくのコインの、ツボツボのどくどくエキス（HC3 のまま）。v0.211（docs/barrier-remaining-hc3-v0.211.md）: ワザ全体のコイン・特別などくもバリアーの相手に投げるようになった。HC3 のまま残る例は、成否のコインのビードルのとげでつつく
         self.assertEqual(caught.exception.code, HC3)
 
     def test_affected_registrations(self):

@@ -96,7 +96,8 @@ class ScopeTest(unittest.TestCase):
         # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのお（条件のない自分のエネルギーのトラッシュ）も投げるようになったので、止めるままの例はほねこんぼう（自分のほねカウンターを取りのぞく）
         # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうも投げるようになったので、止めるままの例は、「どく」のダメージカウンターの数が 2 倍になるどくのコインの、ツボツボのどくどくエキス（HC3 のまま）。v0.211（docs/barrier-remaining-hc3-v0.211.md）: ワザ全体のコイン・特別などくもバリアーの相手に投げるようになった。HC3 のまま残る例は、成否のコインのビードルのとげでつつく
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
-        for attacker, sides, code in (({"card": "PMCG6-007", "energy": ["PMCG1-097"]}, (H,), HC3),):
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        for attacker, sides, code in (({"card": "neo1-061", "energy": ["PMCG1-097"]}, (H,), HC3),):
             with self.subTest(card=attacker["card"]), self.assertRaises(EngineError) as caught:
                 apply_command(with_coin_results(board(attacker), *sides), UseAttack(0, 0))
             self.assertEqual(caught.exception.code, code)

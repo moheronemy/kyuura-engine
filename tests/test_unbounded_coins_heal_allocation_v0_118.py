@@ -397,7 +397,8 @@ class ConstrictTest(unittest.TestCase):
             target = done.players[0].active
             self.assertEqual((target.conditions.names(), target.persistent_effects), ((), ()))
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
-        rejects(self, with_barrier(mon("PMCG6-007", (H.GRASS,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        rejects(self, with_barrier(mon("neo1-061", (H.GRASS,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
 
 class DarkMaxTest(unittest.TestCase):

@@ -704,7 +704,8 @@ class PoisonTest(unittest.TestCase):
         done = attack(barred, 0, H, H, player=1)
         self.assertEqual((len(events(done, len(barred.log), "coin_flip")), done.players[0].active.conditions.names()), (2, ()))
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
-        assert_stops(self, with_barrier(mon("PMCG6-007", (G,))), UseAttack(1, 0), HC3)
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        assert_stops(self, with_barrier(mon("neo1-061", (G,))), UseAttack(1, 0), HC3)
         state = board(mon(KOGAS_EKANS, (G,)), mon(RATTATA, (F,), damage=20))
         done = audited(self, attack(state, 0))
         self.assertEqual(events(done, len(state.log), "coin_flip"), [])
@@ -753,8 +754,13 @@ class PoisonTest(unittest.TestCase):
         tails = audited(self, attack(state, 0, T))
         self.assertEqual(tails.players[1].active.card, state.players[1].active.card)
         self.assertEqual(events(tails, len(state.log), "special_condition"), [])
-        # 入れ替えのコインは相手への効果だけを決める（入れ替える前の対戦ポケモンが「ワザをうけない」なら HC3）
-        assert_stops(self, with_barrier(mon(KOGAS_GRIMER, (G,))), UseAttack(1, 0), HC3)
+        # 入れ替えのコインは相手への効果だけを決める（v0.45〜v0.214 は、入れ替える前の対戦ポケモンが「ワザをうけない」なら HC3）。v0.215（docs/barrier-switch-coin-v0.215.md） から、コインを投げ、
+        # 「おもて」でもバリアーが入れ替えを防ぐので決定を出さず、新しく出たポケモンがいないのでどくにしない
+        for side in (H, T):
+            barred = with_barrier(mon(KOGAS_GRIMER, (G,)))
+            done = attack(barred, 0, side, player=1)
+            self.assertEqual((done.decision, len(events(done, len(barred.log), "coin_flip")), events(done, len(barred.log), "special_condition")), (None, 1, []))
+            self.assertEqual(done.players[0].active.card, barred.players[0].active.card)
         alone = board(mon(KOGAS_GRIMER, (G,)), mon(HITMONCHAN, (F, F)), opponent_bench=())
         done = audited(self, attack(alone, 0))
         self.assertEqual(events(done, len(alone.log), "coin_flip"), [])

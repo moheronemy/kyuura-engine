@@ -627,7 +627,8 @@ class GigavoltTest(unittest.TestCase):
             done = attack(barred, 1, side)
             self.assertEqual((flips(barred, done), done.players[1].active.conditions.names()), ([side.value], ()))
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
-        rejects(self, barrier_turn(mon("PMCG6-007", ("PMCG1-097",))), UseAttack(0, 0), QUESTIONS["prevented_effect_coin"].code)
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        rejects(self, barrier_turn(mon("neo1-061", ("PMCG1-097",))), UseAttack(0, 0), QUESTIONS["prevented_effect_coin"].code)
         knocked = board(mon(AMPHAROS, (L, L, L, W)), opponent=mon(H.RATTATA))
         tails = attack(knocked, 1, TL)
         self.assertEqual(kinds(knocked, tails, "special_condition"), [])

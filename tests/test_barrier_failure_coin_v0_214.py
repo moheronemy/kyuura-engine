@@ -53,7 +53,7 @@ TARGETS = (
     ({"card": "neo2-043", "energy": [L, C]}, 1, (H, H), (H, T), 50, "paralysis"),
     (evolved("neo2-051", [C, C]), 0, (H,), (T,), 20, "paralysis"),
 )
-KOGA_GRIMER = {"card": "PMCG6-007", "energy": [G]}
+KOGA_GRIMER = {"card": "neo1-061", "energy": [G]}  # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）（名前は前の版のまま）
 MOLTRES = {"card": "PMCG3-009", "energy": [R] * 4}
 
 

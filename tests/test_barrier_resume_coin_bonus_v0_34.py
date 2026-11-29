@@ -361,7 +361,8 @@ class BarrierCoinTest(unittest.TestCase):
                     self.assertEqual([e["kind"] for e in after.log[len(barred.log):] if e["kind"] in ("damage", "special_condition")], [])
                     self.assertEqual(after.players[0].active.conditions.names(), ())
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
-        assert_stops(self, with_barrier(mon("PMCG6-007", (GRASS,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        assert_stops(self, with_barrier(mon("neo1-061", (GRASS,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_sticky_still_flips_against_prevented_damage(self):
         """「ダメージを受けない」状態（かたまる）の相手には、ダメージだけが無効でマヒは有効なので、ねばりつくはコインを投げ、「おもて」ならマヒ（kyuura の

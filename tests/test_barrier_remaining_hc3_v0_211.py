@@ -35,7 +35,7 @@ ARBOK = {"card": "PMCG6-002", "energy": [G]}  # とつぜんどく（10・2 枚�
 SUICUNE = {"card": "neo3-021", "energy": [W, W, W]}  # オーロラウェーブ（30・2 枚すべてならマヒ、1 枚ならねむり）
 HOOTHOOT = {"card": "neo4-098", "energy": [P, L, C]}  # フラッシュアイ（30・3 枚の「おもて」の数で 1 ねむり・2 こんらん・3 マヒ）
 WEEDLE = {"card": "neo2-002", "energy": [G]}  # とげでつつく（成否のコイン）
-KOGA_GRIMER = {"card": "PMCG6-007", "energy": [G]}  # ベトベトハンド（コインで入れ替え、新しい対戦ポケモンをどく）
+KOGA_GRIMER = {"card": "neo1-061", "energy": [G]}  # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）（名前は前の版のまま。ベトベトハンドの受理は tests/test_barrier_switch_coin_v0_215.py）
 
 
 def board(attacker, *, barrier=True):

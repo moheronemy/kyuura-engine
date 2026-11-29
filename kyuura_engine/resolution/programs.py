@@ -2484,6 +2484,20 @@ class ForceSwitch(Element):
         target = run.opponent_active()
         return target is not None and leave_lock(run.state, 1 - run.player, target) is not None
 
+    def barrier_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.215（docs/barrier-switch-coin-v0.215.md）: バリアーの相手にも、この要素の入れ替えのコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        この要素のコインで相手の対戦ポケモンの入れ替えだけを決め（ワザ全体のコイン・ダメージのあとの条件・のぞむならの入れ替え・使うための条件なし）、ワザのほかの要素がどれも、
+        この入れ替えで新しく出た相手の対戦ポケモンへの特殊状態（``Status.after_switch`` がこの要素の名前）だけのとき（キョウのベトベターの［ベトベトハンド］: 「おもて」なら
+        控えと入れ替え、新しい対戦ポケモンをどく）。コインは通常どおり投げる。「おもて」でもバリアーが入れ替えを無効にするので、入れ替えの決定を出さず、新しく出たポケモンが
+        いないので、どくの要素は何もしない（今までの ``after_switch`` の扱い）。"""
+        if (self.local_coin is None or self.gate is not None or self.after_damage is not None or self.optional or self.required or run.redirect is not None
+                or run.index >= len(run.program) or run.program[run.index] is not self):
+            return False
+        others = [element for element in run.program if element is not self]
+        return bool(others) and all(isinstance(element, Status) and element.target == OPP and element.after_switch == self.name and element.local_coin is None
+                                    and element.gate is None and element.after_damage is None and element.if_result is None for element in others)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -2511,7 +2525,7 @@ class ForceSwitch(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target)
+            prevented_effect_coin(run, opponent, target, allow_barrier=self.barrier_effect_coin_path(run))  # v0.215（docs/barrier-switch-coin-v0.215.md）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.FORCED_SWITCH_ELEMENT):

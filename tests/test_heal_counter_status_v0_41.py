@@ -852,7 +852,8 @@ class StatusTest(unittest.TestCase):
         after = play(barred, UseAttack(1, 1))
         self.assertEqual((coin_count(after, len(barred.log)), after.players[0].active.conditions.names()), (2, ()))
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
-        assert_stops(self, barrier_board(mon("PMCG6-007", ("PMCG1-097",))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        assert_stops(self, barrier_board(mon("neo1-061", ("PMCG1-097",))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_illusion_wave_flips_no_coin_without_a_target(self):
         """相手がこのワザのダメージで HP 以上になったら、こんらんの対象がいないので 2 枚とも投げない（p.309。v0.41 の ``Status.has_target``。ダメージの要素の
