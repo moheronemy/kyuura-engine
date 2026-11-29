@@ -45,6 +45,7 @@ from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.state import CannotRetreat, CannotUseOwnAttack
 from scripts import check_card_sources as cs
 from scripts.extract_kyuura_cards import PREVIOUS_KYUURA_COMMIT as ADOPTED_COMMIT  # v0.69: 採用したときのデータのコミット（採用の記録は書き換えない）
+from tests.helpers import neutral_shield_hc3_board  # v0.216
 from tests.helpers import (
     V0_69_STOP_CODE_ISSUES,
     kyuura_records_since_v0_69,
@@ -853,7 +854,8 @@ class StatusTest(unittest.TestCase):
         self.assertEqual((coin_count(after, len(barred.log)), after.players[0].active.conditions.names()), (2, ()))
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
         # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
-        assert_stops(self, barrier_board(mon("neo1-061", ("PMCG1-097",))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        assert_stops(self, *neutral_shield_hc3_board(1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_illusion_wave_flips_no_coin_without_a_target(self):
         """相手がこのワザのダメージで HP 以上になったら、こんらんの対象がいないので 2 枚とも投げない（p.309。v0.41 の ``Status.has_target``。ダメージの要素の
@@ -953,7 +955,14 @@ class LureTest(unittest.TestCase):
         done = attack(state, 0, T)
         self.assertIsNone(done.decision)
         self.assertEqual(done.cards[done.players[1].active.card].card_id, HITMONCHAN)
-        assert_stops(self, barrier_board(mon(DARK_PERSIAN)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: バリアーの相手にもコインを投げ、入れ替えになる面でもバリアーが入れ替えを防ぐ（決定を出さない。相手の対戦ポケモンはそのまま。v0.38〜v0.215 は HC3）
+        for side in (H, T):
+            with self.subTest(side=side):
+                barred = with_coin_results(barrier_board(mon(DARK_PERSIAN)), side)
+                done = play(barred, UseAttack(1, 0))
+                ks = [e["kind"] for e in done.log[len(barred.log):]]
+                self.assertEqual((ks.count("coin_flip"), ks.count("effect_prevented"), "forced_switch" in ks), (1, 1 if side is H else 0, False))
+                self.assertEqual((done.decision, done.players[0].active.pokemon_id), (None, barred.players[0].active.pokemon_id))
 
     def test_poison_claws(self):
         """どくのつめ（わるいペルシアン）: v0.2 からの ``PoisonOnHeads``。"""

@@ -20,7 +20,7 @@ from kyuura_engine.resolution import PREFLIGHT_MODES
 from kyuura_engine.resolution import programs as PR
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.serialize import FORMAT_VERSIONS
-from tests.helpers import RATTATA, apply_kernel, build_test_state, with_coin_results
+from tests.helpers import RATTATA, apply_kernel, build_test_state, neutral_shield_hc3_board, with_coin_results
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 H, T = CoinSide.HEADS, CoinSide.TAILS
@@ -106,15 +106,12 @@ class BarrierSwitchCoinTest(unittest.TestCase):
 
 class ScopeTest(unittest.TestCase):
     def test_switch_only_coin_still_hc3_without_changing_the_state(self):
-        state = build_test_state([{"active": {"card": "neo1-061", "energy": ["PMCG1-102"]}, "bench": [RATTATA]},  # ほえる（コインが入れ替えだけを決める）
-                                  {"active": {"card": MEWTWO, "energy": [P, P, P], "damage": 20}, "bench": [RATTATA]}], current_player=1, turn_number=6)
-        state = apply_command(state, UseAttack(1, 1))
-        while state.decision is not None and state.decision.player == 1:
-            state = apply_command(state, ResolveDecision(1, state.decision.id, (state.decision.options[0],)))
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        state, command = neutral_shield_hc3_board(0)
         before = full(state)
         for mode in PREFLIGHT_MODES:
             with self.subTest(mode=mode), self.assertRaises(EngineError) as caught:
-                apply_kernel(with_coin_results(state, H), UseAttack(0, 0), preflight=mode)
+                apply_kernel(with_coin_results(state, H), command, preflight=mode)
             self.assertEqual(caught.exception.code, HC3)
         self.assertEqual(full(state), before)
 

@@ -17,7 +17,7 @@ from kyuura_engine.coins import CoinSide
 from kyuura_engine.resolution import PREFLIGHT_MODES
 from kyuura_engine.resolution import programs as PR
 from kyuura_engine.serialize import FORMAT_VERSIONS
-from tests.helpers import RATTATA, apply_kernel, build_test_state, with_coin_results
+from tests.helpers import RATTATA, apply_kernel, build_test_state, neutral_shield_hc3_board, with_coin_results
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 H, T = CoinSide.HEADS, CoinSide.TAILS
@@ -92,7 +92,8 @@ class ScopeTest(unittest.TestCase):
         with self.assertRaises(EngineError) as caught:
             # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
             # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
-            apply_command(with_coin_results(board({"card": "neo1-061", "energy": ["PMCG1-097"]}), H), UseAttack(0, 0))  # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうも投げるようになったので、止めるままの例は、「どく」のダメージカウンターの数が 2 倍になるどくのコインの、ツボツボのどくどくエキス（HC3 のまま）。v0.211（docs/barrier-remaining-hc3-v0.211.md）: ワザ全体のコイン・特別などくもバリアーの相手に投げるようになった。HC3 のまま残る例は、成否のコインのビードルのとげでつつく
+            # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+            apply_command(with_coin_results(neutral_shield_hc3_board(0)[0], H), neutral_shield_hc3_board(0)[1])  # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうも投げるようになったので、止めるままの例は、「どく」のダメージカウンターの数が 2 倍になるどくのコインの、ツボツボのどくどくエキス（HC3 のまま）。v0.211（docs/barrier-remaining-hc3-v0.211.md）: ワザ全体のコイン・特別などくもバリアーの相手に投げるようになった。HC3 のまま残る例は、成否のコインのビードルのとげでつつく
         self.assertEqual(caught.exception.code, HC3)
 
     def test_affected_registrations(self):

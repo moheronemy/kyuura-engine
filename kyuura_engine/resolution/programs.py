@@ -1552,14 +1552,19 @@ class Coin(Element):
         （目安の数字か、このコインの「おもて」で追加する ``PrintedPlusBonus``）と特殊状態の要素（入れ替え・ダメージ・前の結果の条件なし）・マヒの再付与の確かめで、特殊状態の
         要素が少なくとも 1 つあるとき（［とつぜんどく］・［しんけいどく］・［ねばりつく］・［あやしいおどり］・［オーロラウェーブ］・［フラッシュアイ］。v0.212 から、「おもて」の数 ×
         決まった量のダメージ（``HeadsOfCoin``）のあとに「おもて」の数で特殊状態を決める［クロスアタック］・［サンダーニードル］も）。コインは通常どおり
-        投げ、バリアーがダメージと効果を無効にする（v0.204〜v0.210 と同じ、カード文面に基づく処理）。ワザの成否のコイン（``FailOnTails``）・入れ替え・自分への処理は
-        この経路ではない。"""
+        投げ、バリアーがダメージと効果を無効にする（v0.204〜v0.210 と同じ、カード文面に基づく処理）。ワザの成否のコイン（``FailOnTails``）・自分への処理は
+        この経路ではない。
+
+        v0.216（docs/barrier-forced-switch-coin-v0.216.md）から、このコインの面で決まる相手の対戦ポケモンの入れ替え（``ForceSwitch``。選ぶのは文面どおり）・手札にもどす
+        （``ReturnOpponentToHand``）と、相手に控えがいなければ失敗する確かめ（``FailWithoutOpponentBench``）も（［ふんだりけったり］・［クリスタルウェーブ］の「うら」の入れ替え、
+        ［すくいなげ］の「おもて」の手札にもどす・「うら」の入れ替え。``_whole_coin_barrier_move``）。どちらの面でも、バリアーがダメージ・入れ替え・もどす効果を無効にする
+        （入れ替えの決定を出さない）。"""
         if (run.redirect is not None or self.per_attached is not None or self.per_opponent_energy or self.per_own_typed is not None
                 or self.per_pokemon is not None or self.count < 1):
             return False
         others = [element for element in run.program if element is not self]
-        return (all(_whole_coin_barrier_element(element, self.name) for element in others)
-                and any(isinstance(element, Status) for element in others))
+        return (all(_whole_coin_barrier_element(element, self.name) or _whole_coin_barrier_move(element, self.name) for element in others)
+                and any(isinstance(element, (Status, ForceSwitch, ReturnOpponentToHand)) for element in others))
 
     def run(self, run: AttackRun) -> bool:
         count = self.count
@@ -1728,6 +1733,19 @@ def _whole_coin_barrier_element(element, coin: str) -> bool:
     if isinstance(element, OpponentRetreatLock):
         return element.local_coin is None  # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: 相手の対戦ポケモンへの、次の相手の番の「にげる」の禁止（［とりかこむ］の「うら」）
     return False
+
+
+def _whole_coin_barrier_move(element, coin: str) -> bool:
+    """v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ``Coin.barrier_whole_coin_path`` だけで、ワザに並んでよい移動の要素か（このコインの面で決まる、相手の対戦ポケモンの
+    入れ替え・手札にもどす効果と、相手に控えがいなければ失敗する確かめ）。``FailOnTails.barrier_failure_coin_path`` には使わない。"""
+    if isinstance(element, FailWithoutOpponentBench):
+        return True
+    gate = getattr(element, "gate", None)
+    if not (isinstance(gate, tuple) and gate[0] == coin and isinstance(gate[1], CoinSide)):
+        return False
+    if isinstance(element, ForceSwitch):
+        return element.local_coin is None and element.after_damage is None and not element.optional and not element.required
+    return isinstance(element, ReturnOpponentToHand)
 
 
 @dataclass(frozen=True)
@@ -2490,13 +2508,18 @@ class ForceSwitch(Element):
         この要素のコインで相手の対戦ポケモンの入れ替えだけを決め（ワザ全体のコイン・ダメージのあとの条件・のぞむならの入れ替え・使うための条件なし）、ワザのほかの要素がどれも、
         この入れ替えで新しく出た相手の対戦ポケモンへの特殊状態（``Status.after_switch`` がこの要素の名前）だけのとき（キョウのベトベターの［ベトベトハンド］: 「おもて」なら
         控えと入れ替え、新しい対戦ポケモンをどく）。コインは通常どおり投げる。「おもて」でもバリアーが入れ替えを無効にするので、入れ替えの決定を出さず、新しく出たポケモンが
-        いないので、どくの要素は何もしない（今までの ``after_switch`` の扱い）。"""
-        if (self.local_coin is None or self.gate is not None or self.after_damage is not None or self.optional or self.required or run.redirect is not None
+        いないので、どくの要素は何もしない（今までの ``after_switch`` の扱い）。
+
+        v0.216（docs/barrier-forced-switch-coin-v0.216.md）から、ほかの要素がないワザ（［ほえる］・［ゆうわく］。相手に控えがいなければ使えない ``required`` も）と、入れ替えの
+        前の、相手の対戦ポケモンへの条件のない目安の数字のダメージ（［いかくこうげき］。バリアーがダメージを無効にする今までの処理のあとに、コインを投げる）も。"""
+        if (self.local_coin is None or self.gate is not None or self.after_damage is not None or self.optional or run.redirect is not None
                 or run.index >= len(run.program) or run.program[run.index] is not self):
             return False
-        others = [element for element in run.program if element is not self]
-        return bool(others) and all(isinstance(element, Status) and element.target == OPP and element.after_switch == self.name and element.local_coin is None
-                                    and element.gate is None and element.after_damage is None and element.if_result is None for element in others)
+        return all((isinstance(element, Status) and element.target == OPP and element.after_switch == self.name and element.local_coin is None
+                    and element.gate is None and element.after_damage is None and element.if_result is None)
+                   or (i < run.index and isinstance(element, Damage) and type(element.base) is Printed and element.gate is None
+                       and _whole_coin_barrier_element(element, self.name))
+                   for i, element in enumerate(run.program) if element is not self)
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):

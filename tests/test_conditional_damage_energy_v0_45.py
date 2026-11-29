@@ -62,6 +62,7 @@ from kyuura_engine.state import (
     ZeroDamageBelow,
 )
 from scripts import check_card_sources as cs
+from tests.helpers import neutral_shield_hc3_board  # v0.216
 from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17,
     BASE_GASTLY,
@@ -705,7 +706,8 @@ class PoisonTest(unittest.TestCase):
         self.assertEqual((len(events(done, len(barred.log), "coin_flip")), done.players[0].active.conditions.names()), (2, ()))
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
         # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
-        assert_stops(self, with_barrier(mon("neo1-061", (G,))), UseAttack(1, 0), HC3)
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        assert_stops(self, *neutral_shield_hc3_board(1), HC3)
         state = board(mon(KOGAS_EKANS, (G,)), mon(RATTATA, (F,), damage=20))
         done = audited(self, attack(state, 0))
         self.assertEqual(events(done, len(state.log), "coin_flip"), [])

@@ -47,6 +47,7 @@ from kyuura_engine.resolution.questions import QUESTIONS
 from kyuura_engine.rng import rng_fingerprint
 from scripts import check_card_sources as cs
 from scripts.extract_kyuura_cards import PREVIOUS_KYUURA_COMMIT as ADOPTED_COMMIT  # v0.69: 採用したときのデータのコミット（採用の記録は書き換えない）
+from tests.helpers import neutral_shield_hc3_board  # v0.216
 from tests.helpers import assert_stop_code_counts_since
 from tests.helpers import (
     BLAINES_DODUO,
@@ -633,8 +634,8 @@ class CloysterTest(unittest.TestCase):
             self.assertEqual("attack_failed" in [e["kind"] for e in done.log[len(state.log):]], failed)
             self.assertEqual((done.players[0].active.damage, done.players[0].active.conditions.names()), (0, ()))
         # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
-        assert_stops(self, with_barrier(mon("neo1-061", ("PMCG1-097",)), mon(MEWTWO, (PSYCHIC, PSYCHIC, PSYCHIC))), UseAttack(1, 0),
-                     "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        assert_stops(self, *neutral_shield_hc3_board(1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_already_paralyzed_defender(self):
         """相手がすでにマヒ状態（前の自分の番にマヒ状態になった）なら、マヒの再付与で回復する番は変わらないので、止めずに処理する（二重のマヒ状態には

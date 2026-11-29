@@ -22,7 +22,7 @@ from kyuura_engine.resolution import PREFLIGHT_MODES
 from kyuura_engine.resolution import programs as PR
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.serialize import FORMAT_VERSIONS
-from tests.helpers import RATTATA, apply_kernel, build_test_state, with_coin_results
+from tests.helpers import RATTATA, apply_kernel, build_test_state, neutral_shield_hc3_board, with_coin_results
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 H, T = CoinSide.HEADS, CoinSide.TAILS
@@ -127,12 +127,12 @@ class ScopeTest(unittest.TestCase):
     def test_attack_lock_and_failure_coin_still_hc3_without_changing_the_state(self):
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
         # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
-        for attacker, index in ((PILOSWINE, 0), ({"card": "neo1-061", "energy": [G]}, 0)):
-            state = board(attacker)
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        for state, command in ((board(PILOSWINE), UseAttack(0, 0)), neutral_shield_hc3_board(0)):
             before = full(state)
             for mode in PREFLIGHT_MODES:
-                with self.subTest(card=attacker["card"], mode=mode), self.assertRaises(EngineError) as caught:
-                    apply_kernel(with_coin_results(state, H), UseAttack(0, index), preflight=mode)
+                with self.subTest(command=command, mode=mode), self.assertRaises(EngineError) as caught:
+                    apply_kernel(with_coin_results(state, H), command, preflight=mode)
                 self.assertEqual(caught.exception.code, HC3)
             self.assertEqual(full(state), before)
 

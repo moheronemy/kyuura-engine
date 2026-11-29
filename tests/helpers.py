@@ -2698,3 +2698,17 @@ def self_sleep_for_other_text():
     effect = DamageAndSelfSleep()
     object.__setattr__(effect, "check", _self_sleep_shape_only)
     return effect
+
+
+# v0.216（docs/barrier-forced-switch-coin-v0.216.md）: HC3 のまま残る拒否の例（状態・乱数・ログを変えない確かめ用）。バリアーの相手への入れ替えのコインも投げるようになったので、
+# バリアーでない無効にした: わるいペルシアン（PMCG4-048。ニャース PMCG4-047 から進化）の［ゆうわく］（コインが入れ替えだけを決める）を、ミュウ（PR1-005）の
+# ［ニュートラルシールド］（「相手の進化ポケモンからの「ワザ」を受けない」）に使う。止まるのはコインの前（宣言の前）なので、コインの結果は入れない
+NEUTRAL_SHIELD_MEW, DARK_PERSIAN_FASCINATE, ROCKET_MEOWTH = "PR1-005", "PMCG4-048", "PMCG4-047"
+
+
+def neutral_shield_hc3_board(attacker_player: int = 0, *, turn_number: int = 6):
+    """プレイヤー ``attacker_player`` の番に、わるいペルシアンの［ゆうわく］をミュウの［ニュートラルシールド］に使う盤面と、そのコマンド（HC3 ``UNRESOLVED_PREVENTED_EFFECT_COIN``）。"""
+    attacker = {"active": {"card": DARK_PERSIAN_FASCINATE, "energy": ["PMCG1-102"], "evolved_from": ROCKET_MEOWTH}, "bench": [RATTATA]}
+    defender = {"active": {"card": NEUTRAL_SHIELD_MEW, "energy": ["PMCG1-101"]}, "bench": [RATTATA]}
+    players = [attacker, defender] if attacker_player == 0 else [defender, attacker]
+    return build_test_state(players, current_player=attacker_player, turn_number=turn_number), UseAttack(attacker_player, 0)

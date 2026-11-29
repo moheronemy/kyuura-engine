@@ -543,7 +543,15 @@ class ForceSwitchTest(unittest.TestCase):
     def test_barrier_and_transparency_stop_before_the_declaration(self):
         """コインは入れ替え（相手への効果）だけを決めるので、「ワザをうけない」相手には HC3、「とうめい」で受けないと決まりうる相手には T19b で、宣言の前に
         止める（どの先読みの方法でも。状態・乱数・ログは変わらない）。"""
-        assert_stops(self, with_barrier(mon(ARBOK)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: バリアーの相手にもコインを投げ、入れ替えになる面でもバリアーが入れ替えを防ぐ（決定を出さない。相手の対戦ポケモンはそのまま。v0.38〜v0.215 は HC3）
+        for side in (H, T):
+            with self.subTest(side=side):
+                barred = with_coin_results(with_barrier(mon(ARBOK)), side)
+                done = play(barred, UseAttack(1, 0))
+                since = len(barred.log)
+                self.assertEqual([k for k in kinds(done, since) if k in ("damage_prevented", "coin_flip", "effect_prevented", "forced_switch", "damage")],
+                                 ["damage_prevented", "coin_flip"] + (["effect_prevented"] if side is H else []))
+                self.assertEqual((done.decision, done.players[0].active.pokemon_id), (None, barred.players[0].active.pokemon_id))
         assert_stops(self, board(mon(ARBOK), mon(HAUNTER, (PSYCHIC,))), UseAttack(0, 0), "UNRESOLVED_EVADED_EFFECT_COIN")
 
 

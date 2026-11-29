@@ -52,6 +52,7 @@ from kyuura_engine.serialize import state_to_dict
 from kyuura_engine.state import MARKER_COLOR, RetreatCostIncrease
 from tests import helpers as H
 from tests import test_variable_coins_search_attachments_v0_113 as V113
+from tests.helpers import neutral_shield_hc3_board  # v0.216
 from tests.helpers import (
     apply_kernel,
     build_test_state,
@@ -398,7 +399,8 @@ class ConstrictTest(unittest.TestCase):
             self.assertEqual((target.conditions.names(), target.persistent_effects), ((), ()))
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
         # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
-        rejects(self, with_barrier(mon("neo1-061", (H.GRASS,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        rejects(self, *neutral_shield_hc3_board(1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
 
 class DarkMaxTest(unittest.TestCase):

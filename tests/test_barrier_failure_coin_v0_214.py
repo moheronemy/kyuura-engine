@@ -19,7 +19,7 @@ from kyuura_engine.resolution import PREFLIGHT_MODES
 from kyuura_engine.resolution import programs as PR
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.serialize import FORMAT_VERSIONS
-from tests.helpers import RATTATA, apply_kernel, build_test_state, with_coin_results
+from tests.helpers import RATTATA, apply_kernel, build_test_state, neutral_shield_hc3_board, with_coin_results
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 H, T = CoinSide.HEADS, CoinSide.TAILS
@@ -124,12 +124,12 @@ class BarrierFailureCoinTest(unittest.TestCase):
 
 class ScopeTest(unittest.TestCase):
     def test_damage_only_failure_coin_and_switch_coin_still_stop(self):
-        for attacker, index, code in ((MOLTRES, 1, "UNRESOLVED_PREVENTED_COIN_DAMAGE"), (KOGA_GRIMER, 0, HC3)):
-            state = board(attacker)
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        for (state, command), code in (((board(MOLTRES), UseAttack(0, 1)), "UNRESOLVED_PREVENTED_COIN_DAMAGE"), (neutral_shield_hc3_board(0), HC3)):
             before = full(state)
             for mode in PREFLIGHT_MODES:
-                with self.subTest(card=attacker["card"], mode=mode), self.assertRaises(EngineError) as caught:
-                    apply_kernel(with_coin_results(state, H), UseAttack(0, index), preflight=mode)
+                with self.subTest(code=code, mode=mode), self.assertRaises(EngineError) as caught:
+                    apply_kernel(with_coin_results(state, H), command, preflight=mode)
                 self.assertEqual(caught.exception.code, code)
             self.assertEqual(full(state), before)
 

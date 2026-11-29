@@ -21,7 +21,7 @@ from kyuura_engine.resolution import PREFLIGHT_MODES
 from kyuura_engine.resolution import programs as PR
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.serialize import FORMAT_VERSIONS
-from tests.helpers import RATTATA, apply_kernel, build_test_state, with_coin_results
+from tests.helpers import RATTATA, apply_kernel, build_test_state, neutral_shield_hc3_board, with_coin_results
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 H, T = CoinSide.HEADS, CoinSide.TAILS
@@ -107,12 +107,12 @@ class BarrierRemainingHc3Test(unittest.TestCase):
 class ScopeTest(unittest.TestCase):
     def test_failure_and_switch_coins_still_hc3_without_changing_the_state(self):
         # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）（成否のコインの受理は tests/test_barrier_failure_coin_v0_214.py）
-        for attacker in (KOGA_GRIMER,):
-            state = board(attacker)
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        for state, command in (neutral_shield_hc3_board(0),):
             before = full(state)
             for mode in PREFLIGHT_MODES:
-                with self.subTest(card=attacker["card"], mode=mode), self.assertRaises(EngineError) as caught:
-                    apply_kernel(with_coin_results(state, H), UseAttack(0, 0), preflight=mode)
+                with self.subTest(mode=mode), self.assertRaises(EngineError) as caught:
+                    apply_kernel(with_coin_results(state, H), command, preflight=mode)
                 self.assertEqual(caught.exception.code, HC3)
             self.assertEqual(full(state), before)
 
