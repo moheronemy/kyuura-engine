@@ -351,9 +351,16 @@ class BarrierCoinTest(unittest.TestCase):
     def test_sticky_and_iron_grip_stop_against_barrier(self):
         """ねばりつく・じごくがため（1 枚のコインで追加ダメージとマヒ）: バリアーではダメージもマヒも無効なので、からではさむ（v0.33）と同じく止める。
         v0.33 まではコインを投げていた（v0.34 で変えた既存の動作。docs 2 章）。"""
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: バリアーの相手にもコインを 1 回投げ、バリアーが追加ダメージを含むダメージとマヒを防ぐ（v0.34〜v0.210 は HC3）。
+        # 拒否で状態・乱数・ログを変えない確かめは、HC3 のまま残る成否のコイン（ビードルのとげでつつく）で続ける
         for attacker, index in ((mon(GRIMER, (GRASS, GRASS)), 1), (mon(GIOVANNIS_MACHOKE, (FIGHTING, FIGHTING, FIGHTING)), 1)):
-            with self.subTest(card=attacker["card"]):
-                assert_stops(self, with_barrier(attacker), UseAttack(1, index), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+            for side in (H, T):
+                with self.subTest(card=attacker["card"], side=side):
+                    barred = with_coin_results(with_barrier(attacker), side)
+                    after = play(barred, UseAttack(1, index))
+                    self.assertEqual([e["kind"] for e in after.log[len(barred.log):] if e["kind"] in ("damage", "special_condition")], [])
+                    self.assertEqual(after.players[0].active.conditions.names(), ())
+        assert_stops(self, with_barrier(mon("neo2-002", (GRASS,))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_sticky_still_flips_against_prevented_damage(self):
         """「ダメージを受けない」状態（かたまる）の相手には、ダメージだけが無効でマヒは有効なので、ねばりつくはコインを投げ、「おもて」ならマヒ（kyuura の

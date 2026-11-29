@@ -699,7 +699,11 @@ class PoisonTest(unittest.TestCase):
 
     def test_sudden_poison_coin_questions(self):
         """コインは相手への効果だけを決めるので、「ワザをうけない」相手は HC3（v0.34）。相手がこのワザで HP 以上なら投げない。"""
-        assert_stops(self, with_barrier(mon(KOGAS_EKANS, (G,))), UseAttack(1, 0), HC3)
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: 「ワザをうけない」相手にも 2 枚投げ、バリアーがダメージとどく・こんらんを防ぐ（v0.45〜v0.210 は HC3）。拒否の確かめは HC3 のまま残る成否のコイン（とげでつつく）
+        barred = with_barrier(mon(KOGAS_EKANS, (G,)))
+        done = attack(barred, 0, H, H, player=1)
+        self.assertEqual((len(events(done, len(barred.log), "coin_flip")), done.players[0].active.conditions.names()), (2, ()))
+        assert_stops(self, with_barrier(mon("neo2-002", (G,))), UseAttack(1, 0), HC3)
         state = board(mon(KOGAS_EKANS, (G,)), mon(RATTATA, (F,), damage=20))
         done = audited(self, attack(state, 0))
         self.assertEqual(events(done, len(state.log), "coin_flip"), [])

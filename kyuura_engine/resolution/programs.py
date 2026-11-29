@@ -1545,6 +1545,21 @@ class Coin(Element):
                     or (type(names) is tuple and names and all(type(name) is str and name for name in names))):
                 raise ValueError(f"場のポケモンの数え方 {self.per_pokemon!r} は (範囲, 名前のタプル・名前の分類か None)")
 
+    def barrier_whole_coin_path(self, run: AttackRun) -> bool:
+        """v0.211（docs/barrier-remaining-hc3-v0.211.md）: バリアーの相手にも、このワザ全体のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        枚数が決まっていて（``count``。エネルギー・場の数で決まらない）、ワザのほかの要素がどれも、相手の対戦ポケモンへの、条件がないかこのコインの面で決まるダメージ
+        （目安の数字か、このコインの「おもて」で追加する ``PrintedPlusBonus``）と特殊状態の要素（入れ替え・ダメージ・前の結果の条件なし）・マヒの再付与の確かめで、特殊状態の
+        要素が少なくとも 1 つあるとき（［とつぜんどく］・［しんけいどく］・［ねばりつく］・［あやしいおどり］・［オーロラウェーブ］・［フラッシュアイ］）。コインは通常どおり
+        投げ、バリアーがダメージと効果を無効にする（v0.204〜v0.210 と同じ、カード文面に基づく処理）。ワザの成否のコイン（``FailOnTails``）・入れ替え・自分への処理は
+        この経路ではない。"""
+        if (run.redirect is not None or self.per_attached is not None or self.per_opponent_energy or self.per_own_typed is not None
+                or self.per_pokemon is not None or self.count < 1):
+            return False
+        others = [element for element in run.program if element is not self]
+        return (all(_whole_coin_barrier_element(element, self.name) for element in others)
+                and any(isinstance(element, Status) for element in others))
+
     def run(self, run: AttackRun) -> bool:
         count = self.count
         if self.per_attached is not None:
@@ -1578,7 +1593,7 @@ class Coin(Element):
                                                                      f"{list(E.discard_protection(run.state))}")
                 raise run.res.question("leave_locked_coin", f"ワザ {run.key} のコインが決める要素 {[type(element).__name__ for element in targeted]} は、どれも"
                                                             "はなれられないポケモンの移動だけ")
-            void_coin_question(run, movable)
+            void_coin_question(run, movable, allow_barrier=self.barrier_whole_coin_path(run))
         by_heads = (self.count > 1 or self.per_attached is not None or self.per_opponent_energy or self.per_own_typed is not None
                     or self.per_pokemon is not None)
         if by_heads and any(isinstance(getattr(element, "gate", None), tuple) and element.gate[0] == self.name and isinstance(element.gate[1], CoinSide)
@@ -1590,7 +1605,7 @@ class Coin(Element):
         return False
 
 
-def void_coin_question(run: AttackRun, decided: list[Element]) -> None:
+def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier: bool = False) -> None:
     """コインの前に（v0.34）: コインの結果で処理が決まる要素 ``decided`` がどれも相手の対戦ポケモンへの要素で（``coin_receiver``）、どれもその
     ポケモンにとって無効なら、コインを投げても場は変わらないので、投げるかが決められない（kyuura の UQ-COIN-IN-NULLIFIED-ELEMENT と同じ形の問い）。
 
@@ -1624,6 +1639,11 @@ def void_coin_question(run: AttackRun, decided: list[Element]) -> None:
     effect_void = first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) if "effect" in roles else None
     damage_void = first_void(run.res, run.incoming(), owner, target) if "damage" in roles else None
     if ("effect" in roles and effect_void is None) or ("damage" in roles and damage_void is None):
+        return
+    if (allow_barrier and "effect" in roles and effect_void.definition.name == "barrier"
+            and (damage_void is None or damage_void.definition.name == "barrier")):
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: ワザ全体のコインが、相手の対戦ポケモンへのダメージと特殊状態だけを決め（``Coin.barrier_whole_coin_path``）、
+        # 無効にするのがバリアーだけなら、問わずに投げる（バリアーがダメージと効果を無効にする）
         return
     if "effect" in roles:
         covers = Window.BEFORE_DAMAGE in effect_void.definition.windows  # バリアーはダメージの要素も無効にする（v0.79 までと同じ理由の文）
@@ -1669,6 +1689,23 @@ class FailOnTails(Element):
                 run.state.add_event("attack_failure_waived", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
                                     persistent_effect=waiver.kind, target_pokemon=waiver.target_pokemon)
         return False
+
+
+def _whole_coin_barrier_element(element, coin: str) -> bool:
+    """v0.211: ``Coin.barrier_whole_coin_path`` で、ワザに並んでよい要素か（相手の対戦ポケモンだけへの、このコインか条件なしのダメージ・特殊状態と、確かめの要素）。"""
+    if isinstance(element, ReparalysisGuard):
+        return True
+    gate = getattr(element, "gate", None)
+    if gate is not None and gate[0] != coin:
+        return False
+    if isinstance(element, Damage):
+        return (element.target == OPP and element.local_gate is None and element.coin_name is None and element.requires is None and element.names is None
+                and element.color_filter is None and element.marker is None and not element.has_power and element.exclude_type is None and not element.energy_cards
+                and (type(element.base) is Printed or (type(element.base) is PrintedPlusBonus and element.base.coin == coin)))
+    if isinstance(element, Status):
+        return (element.target == OPP and element.local_coin is None and element.after_switch is None and element.after_damage is None
+                and element.if_result is None)
+    return False
 
 
 @dataclass(frozen=True)
@@ -2202,8 +2239,10 @@ class Status(Element):
         （ダメージのない効果のコイン）も。v0.207（docs/barrier-either-status-coin-v0.207.md）から、「うら」の効果（``otherwise``。［くさいガス］の「おもて」ならどく・「うら」なら
         こんらん）のある要素も（どちらの枝もこの要素の対象（相手の対戦ポケモン）への効果）。v0.208 から、相手への処理を条件にしない、決まった量の自分へのダメージ（［どくばりタックル］）が並ぶワザも。v0.209 から、相手への処理を条件にしない、決まった枚数の自分のエネルギーのトラッシュ（［ふしぎなほのお］）が並ぶワザも。v0.210 から、自分のマーカーを決まった数取りのぞく要素（［ほねこんぼう］のほねカウンター）が並ぶワザも。コインでダメージの量・ワザの成否を決める
         経路、自分への効果（自分へのダメージ・自分のマーカー・自分の特殊状態を含むワザ）、別の対象への処理はこの経路ではない。"""
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: 特別などく（``poison_damage``・``poison_multiplier``。［どくどくエキス］の「どく」のダメージカウンターの数が 2 倍）も
+        # この経路（バリアーはどくそのものを無効にするので、どくの量の指定は場を変えない）
         if (self.target != OPP or self.local_coin is None or self.gate is not None or self.if_result is not None
-                or self.after_switch is not None or self.after_damage is not None or self.poison_damage is not None or self.poison_multiplier != 1):
+                or self.after_switch is not None or self.after_damage is not None):
             return False
         if run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self:
             return False

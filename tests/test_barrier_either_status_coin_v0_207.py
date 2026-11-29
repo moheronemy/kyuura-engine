@@ -90,7 +90,7 @@ class ScopeTest(unittest.TestCase):
         self.assertFalse(after.players[1].active.conditions.paralyzed)
         # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
         with self.assertRaises(EngineError) as caught:
-            apply_command(with_coin_results(board({"card": "neo3-040", "energy": ["PMCG1-097", "PMCG1-097"]}), H), UseAttack(0, 0))  # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうも投げるようになったので、止めるままの例は、「どく」のダメージカウンターの数が 2 倍になるどくのコインの、ツボツボのどくどくエキス（HC3 のまま）
+            apply_command(with_coin_results(board({"card": "neo2-002", "energy": ["PMCG1-097"]}), H), UseAttack(0, 0))  # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうも投げるようになったので、止めるままの例は、「どく」のダメージカウンターの数が 2 倍になるどくのコインの、ツボツボのどくどくエキス（HC3 のまま）。v0.211（docs/barrier-remaining-hc3-v0.211.md）: ワザ全体のコイン・特別などくもバリアーの相手に投げるようになった。HC3 のまま残る例は、成否のコインのビードルのとげでつつく
         self.assertEqual(caught.exception.code, HC3)
 
     def test_affected_registrations(self):

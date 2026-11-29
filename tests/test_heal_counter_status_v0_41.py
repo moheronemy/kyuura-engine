@@ -847,7 +847,11 @@ class StatusTest(unittest.TestCase):
                 done = attack(state, 1, *sides)
                 self.assertEqual(coin_count(done, len(state.log)), 2)
                 self.assertEqual("Confused" in conditions_kinds(condition_of(done, 1)), confused)
-        assert_stops(self, barrier_board(mon(SABRINAS_VENOMOTH)), UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: バリアーの相手にも 2 枚投げ、こんらんにしない（v0.41〜v0.210 は HC3）。拒否の確かめは HC3 のまま残る成否のコイン（とげでつつく）
+        barred = with_coin_results(barrier_board(mon(SABRINAS_VENOMOTH)), H, H)
+        after = play(barred, UseAttack(1, 1))
+        self.assertEqual((coin_count(after, len(barred.log)), after.players[0].active.conditions.names()), (2, ()))
+        assert_stops(self, barrier_board(mon("neo2-002", ("PMCG1-097",))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_illusion_wave_flips_no_coin_without_a_target(self):
         """相手がこのワザのダメージで HP 以上になったら、こんらんの対象がいないので 2 枚とも投げない（p.309。v0.41 の ``Status.has_target``。ダメージの要素の

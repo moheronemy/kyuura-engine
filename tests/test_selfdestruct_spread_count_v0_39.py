@@ -875,7 +875,11 @@ class ToxicGasTest(unittest.TestCase):
         assert_stops(self, board(mon(KOGAS_WEEZING), mon(HITMONCHAN, (F, F), poison=10)), UseAttack(0, 1), "UNRESOLVED_SPECIAL_POISON_OVERWRITE")
         from tests.test_barrier_resume_coin_bonus_v0_34 import with_barrier
 
-        assert_stops(self, with_barrier(mon(KOGAS_WEEZING)), UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: 特別などくも、バリアーの相手にコインを 1 回投げ、どくにしない（v0.39〜v0.210 は HC3）。拒否の確かめは HC3 のまま残る成否のコイン（とげでつつく）
+        barred = with_coin_results(with_barrier(mon(KOGAS_WEEZING)), H)
+        after = play(barred, UseAttack(1, 1))
+        self.assertEqual((len(coins(after, len(barred.log))), after.players[0].active.conditions.poison), (1, None))
+        assert_stops(self, with_barrier(mon("neo2-002", ("PMCG1-097",))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
 
 class DangerousSporeTest(unittest.TestCase):

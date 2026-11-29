@@ -621,7 +621,12 @@ class GigavoltTest(unittest.TestCase):
         guarded = board(mon(AMPHAROS, (L, L, L, W)), opponent=mon(CHANSEY, prevent_damage=TURN - 1))
         tails = attack(guarded, 1, TL)
         self.assertEqual((flips(guarded, tails), tails.players[1].active.conditions.paralyzed), (["tails"], True))
-        rejects(self, barrier_turn(mon(AMPHAROS, (L, L, L, W))), UseAttack(0, 1), QUESTIONS["prevented_effect_coin"].code)
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: バリアーの相手にもコインを投げ、「うら」でもマヒにしない（v0.113〜v0.210 は HC3）。拒否の確かめは HC3 のまま残る成否のコイン（とげでつつく）
+        barred = barrier_turn(mon(AMPHAROS, (L, L, L, W)))
+        for side in (HD, TL):
+            done = attack(barred, 1, side)
+            self.assertEqual((flips(barred, done), done.players[1].active.conditions.names()), ([side.value], ()))
+        rejects(self, barrier_turn(mon("neo2-002", ("PMCG1-097",))), UseAttack(0, 0), QUESTIONS["prevented_effect_coin"].code)
         knocked = board(mon(AMPHAROS, (L, L, L, W)), opponent=mon(H.RATTATA))
         tails = attack(knocked, 1, TL)
         self.assertEqual(kinds(knocked, tails, "special_condition"), [])
