@@ -625,8 +625,15 @@ class CloysterTest(unittest.TestCase):
 
     def test_barrier_stops(self):
         """「ワザをうけない」状態（バリアー）の相手には、コインが決めるダメージとマヒがどちらも無効なので、投げるかが決められない（HC3）。"""
-        state = with_barrier(self.cloyster(), mon(MEWTWO, (PSYCHIC, PSYCHIC, PSYCHIC)))
-        assert_stops(self, state, UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: バリアーの相手にもコインを投げ、「うら」ならワザは失敗し、「おもて」ならバリアーがダメージとマヒを防ぐ（v0.33〜v0.213 は HC3）。
+        # 拒否で状態・乱数・ログを変えない確かめは、HC3 のまま残るベトベトハンドで続ける
+        for side, failed in ((H, False), (T, True)):
+            state = with_coin_results(with_barrier(self.cloyster(), mon(MEWTWO, (PSYCHIC, PSYCHIC, PSYCHIC))), side)
+            done = play(state, UseAttack(1, 0))
+            self.assertEqual("attack_failed" in [e["kind"] for e in done.log[len(state.log):]], failed)
+            self.assertEqual((done.players[0].active.damage, done.players[0].active.conditions.names()), (0, ()))
+        assert_stops(self, with_barrier(mon("PMCG6-007", ("PMCG1-097",)), mon(MEWTWO, (PSYCHIC, PSYCHIC, PSYCHIC))), UseAttack(1, 0),
+                     "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_already_paralyzed_defender(self):
         """相手がすでにマヒ状態（前の自分の番にマヒ状態になった）なら、マヒの再付与で回復する番は変わらないので、止めずに処理する（二重のマヒ状態には

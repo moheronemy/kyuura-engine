@@ -106,7 +106,8 @@ class BarrierRemainingHc3Test(unittest.TestCase):
 
 class ScopeTest(unittest.TestCase):
     def test_failure_and_switch_coins_still_hc3_without_changing_the_state(self):
-        for attacker in (WEEDLE, KOGA_GRIMER):
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）（成否のコインの受理は tests/test_barrier_failure_coin_v0_214.py）
+        for attacker in (KOGA_GRIMER,):
             state = board(attacker)
             before = full(state)
             for mode in PREFLIGHT_MODES:

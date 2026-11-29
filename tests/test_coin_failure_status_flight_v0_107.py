@@ -401,9 +401,15 @@ class FailureStatusTest(unittest.TestCase):
     def test_whole_attack_prevention_keeps_hc3(self):
         """「ワザをうけない」状態（バリアー）の相手には、コインが決める要素がどれも無効なので、投げるかが決まらない（HC3。コインの前・宣言の前に止める。状態・乱数・ログは変えない）。
         1 進化のリングマのヘッドプレスは、ミュウの［ニュートラルシールド］でも同じ（実際の使い手の今の姿の段階）。"""
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: バリアーの相手にもコインを投げ、「うら」ならワザは失敗し、「おもて」ならバリアーがダメージと特殊状態を防ぐ（v0.107〜v0.213 は HC3）。
+        # ミュウの［ニュートラルシールド］（バリアーでない無効）は HC3 のままで、拒否で状態を変えない確かめを続ける
         for card, index, energy, _ in self.CASES:
-            with self.subTest(card=card):
-                rejects(self, with_barrier(board(mon(card, energy), opponent=mon(CHANSEY))), UseAttack(0, index), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+            for side in (HD, TL):
+                with self.subTest(card=card, side=side):
+                    state = with_barrier(board(mon(card, energy), opponent=mon(CHANSEY)))
+                    after = attack(state, index, side)
+                    self.assertEqual(("attack_failed" in kinds(state, after, "attack_failed"), amounts(state, after, 1), conditions(state, after)),
+                                     (side is TL, [], []))
         rejects(self, board(mon(URSARING, (W, W)), opponent=mon(MEW, (PS,))), UseAttack(0, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
         for card, index, energy, condition in ((WEEDLE, 0, (G,), E.POISON), (SHELLDER, 1, (W, W), E.PARALYSIS)):  # たねのビードル・カスミのシェルダーはミュウも受ける
             state = board(mon(card, energy), opponent=mon(MEW, (PS,)))

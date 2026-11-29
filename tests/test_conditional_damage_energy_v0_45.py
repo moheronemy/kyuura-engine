@@ -703,7 +703,8 @@ class PoisonTest(unittest.TestCase):
         barred = with_barrier(mon(KOGAS_EKANS, (G,)))
         done = attack(barred, 0, H, H, player=1)
         self.assertEqual((len(events(done, len(barred.log), "coin_flip")), done.players[0].active.conditions.names()), (2, ()))
-        assert_stops(self, with_barrier(mon("neo2-002", (G,))), UseAttack(1, 0), HC3)
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
+        assert_stops(self, with_barrier(mon("PMCG6-007", (G,))), UseAttack(1, 0), HC3)
         state = board(mon(KOGAS_EKANS, (G,)), mon(RATTATA, (F,), damage=20))
         done = audited(self, attack(state, 0))
         self.assertEqual(events(done, len(state.log), "coin_flip"), [])

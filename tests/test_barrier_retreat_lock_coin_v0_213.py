@@ -125,7 +125,8 @@ class BarrierRetreatLockTest(unittest.TestCase):
 
 class ScopeTest(unittest.TestCase):
     def test_attack_lock_and_failure_coin_still_hc3_without_changing_the_state(self):
-        for attacker, index in ((PILOSWINE, 0), ({"card": "neo2-002", "energy": [G]}, 0)):
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
+        for attacker, index in ((PILOSWINE, 0), ({"card": "PMCG6-007", "energy": [G]}, 0)):
             state = board(attacker)
             before = full(state)
             for mode in PREFLIGHT_MODES:

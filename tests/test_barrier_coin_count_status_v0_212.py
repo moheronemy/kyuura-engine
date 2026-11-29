@@ -28,7 +28,7 @@ P, G, L, C = "PMCG1-101", "PMCG1-097", "PMCG1-100", "PMCG1-096"
 MEWTWO, CROBAT_ID, JOLTEON_ID = "PMCG1-050", "neo3-006", "neo4-043"
 CROBAT = {"card": CROBAT_ID, "energy": [G, G, C], "evolved_from": ["neo3-001", "neo3-004"]}
 JOLTEON = {"card": JOLTEON_ID, "energy": [L, L, C], "evolved_from": "neo2-049"}
-WEEDLE = {"card": "neo2-002", "energy": [G]}
+WEEDLE = {"card": "PMCG6-007", "energy": [G]}  # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）（名前は前の版のまま）
 HC3 = "UNRESOLVED_PREVENTED_EFFECT_COIN"
 
 

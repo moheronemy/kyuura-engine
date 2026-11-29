@@ -1672,13 +1672,27 @@ class FailOnTails(Element):
     waiver: bool = False
     phase: ClassVar[Phase] = Phase.NEUTRAL
 
+    def barrier_failure_coin_path(self, run: AttackRun) -> bool:
+        """v0.214（docs/barrier-failure-coin-v0.214.md）: バリアーの相手にも、このワザの失敗のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        ワザのほかの要素がどれも、相手の対戦ポケモンへの、条件がないかこのコインの面で決まるダメージ（目安の数字）と特殊状態（と、マヒの再付与の確かめ）だけで、ワザが失敗しても
+        処理する要素（``after_failure``）がなく、特殊状態の要素が少なくとも 1 つあるとき（［からではさむ］・［とげでつつく］・［でんじほう］・［ヘッドプレス］）。コインは通常どおり
+        投げ、失敗の面ならワザは失敗し（今までどおり）、成功の面ならバリアーがダメージと効果を無効にする（v0.204〜v0.213 と同じ、カード文面に基づく処理）。ダメージだけのワザ
+        （［ゴッドバード］など。``prevented_coin_damage``）と、自分・控え・エネルギーへの要素を含むワザは、この経路ではない。"""
+        if run.redirect is not None:
+            return False
+        others = [element for element in run.program if element is not self]
+        return (all(_whole_coin_barrier_element(element, self.name) and not element.after_failure for element in others)
+                and any(isinstance(element, Status) for element in others))
+
     def run(self, run: AttackRun) -> bool:
         index = next((i for i, element in enumerate(run.program) if element is self), None)
         if index is None:
             raise RuntimeError("ワザの失敗のコインの要素が、処理している要素の並びにない（エンジンの不具合）")
         # v0.80（docs/neo-trainer-components-v0.80.md 2 章）: ワザが失敗しても処理する要素（``after_failure``。メタルクラッシュの「(その場合も、…)」）は、このコインの結果で
         # 処理が決まらないので、コインが決める要素に数えない（v0.79 は数えていて、「ダメージを受けない」相手にも投げていた）
-        void_coin_question(run, [element for element in run.program[index + 1:] if not element.after_failure])
+        void_coin_question(run, [element for element in run.program[index + 1:] if not element.after_failure],
+                           allow_barrier=self.barrier_failure_coin_path(run))  # v0.214（docs/barrier-failure-coin-v0.214.md）
         flips = run.flip(self.count, by_heads=True)  # v0.35: すべて「おもて」か（「おもて」の数が枚数か）だけを使う
         run.fs.coins[self.name] = flips
         if any(side is TAILS for side in flips.results):
