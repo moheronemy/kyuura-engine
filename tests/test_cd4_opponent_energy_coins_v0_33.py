@@ -482,13 +482,19 @@ class OpponentEnergyDiscardTest(unittest.TestCase):
                 self.assertEqual(len(events(new, len(state.log), "discard_attached_energy")), 1)
 
     def test_barrier(self):
-        """「ワザをうけない」状態（バリアー）の相手: トラッシュも無効（``effect_prevented``）。コインのあるワザは、コインが決める効果が無効なので、投げるかが
-        決められない（HC3 ``UNRESOLVED_PREVENTED_EFFECT_COIN``。宣言の前に止める）。"""
+        """「ワザをうけない」状態（バリアー）の相手: トラッシュも無効（``effect_prevented``）。コインのあるワザも、通常どおりコインを投げ、「おもて」でもバリアーが
+        トラッシュを防ぎ、選ぶ決定を出さない（v0.221。docs/barrier-opponent-energy-discard-coin-v0.221.md。v0.33〜v0.220 は HC3 ``UNRESOLVED_PREVENTED_EFFECT_COIN``）。"""
         for card, index, energy, on_heads in self.ATTACKS:
             state = with_barrier(mon(card, energy), mon(MEWTWO, (PSYCHIC, PSYCHIC, PSYCHIC)))
             with self.subTest(card=card):
                 if on_heads:
-                    assert_stops(self, state, UseAttack(1, index), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+                    for side in (H, T):
+                        barred = with_coin_results(state, side)
+                        new = play(barred, UseAttack(1, index))
+                        kinds = [e["kind"] for e in new.log[len(barred.log):]]
+                        self.assertEqual((kinds.count("coin_flip"), new.decision), (1, None))
+                        self.assertEqual([e["element"] for e in events(new, len(barred.log), "effect_prevented")], [E.ENERGY_DISCARD_ELEMENT] if side is H else [])
+                        self.assertEqual(len(new.players[0].active.energy), 2)
                 else:
                     new = play(state, UseAttack(1, index))
                     self.assertEqual([e["element"] for e in events(new, len(state.log), "effect_prevented")], [E.ENERGY_DISCARD_ELEMENT])

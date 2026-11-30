@@ -3772,11 +3772,22 @@ class DiscardOpponentEnergy(Element):
                 finals = [run.fs.evaded.get(pokemon.pokemon_id) for pokemon in live]
                 raise run.res.question("evaded_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}",
                                        E.evaded_effect_coin_error(live[0].pokemon_id, finals[0]) if len(live) == 1 and finals[0] is not None else None)
-            if all(first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) is not None for pokemon in live):
+            voids = [first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) for pokemon in live]
+            if all(void is not None for void in voids) and not (
+                    self.barrier_coin_path(run) and all(void.definition.name == "barrier" for void in voids)):
                 raise run.res.question("prevented_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}")
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         return self._next(run, [pokemon.pokemon_id for pokemon in targets])
+
+    def barrier_coin_path(self, run: AttackRun) -> bool:
+        """v0.221（docs/barrier-opponent-energy-discard-coin-v0.221.md）: バリアーの相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        相手の対戦ポケモンだけ（控え全員 ``each_bench``・選んだ個体 ``chosen`` でない）のエネルギーカード 1 枚のトラッシュを、この要素のコインで決め、ワザのほかの要素が
+        相手の対戦ポケモンへの条件のない目安の数字のダメージと特殊状態だけのとき（v0.217 の ``_barrier_lock_coin_path``。［はかいビーム］・［はかいでんぱ］・［ようかい］・
+        ［サイコブラスト］・［はかいのうず］・［はかいのいちげき］）。コインは通常どおり投げ、「おもて」ならトラッシュする前に受けるかを評価し（``_next`` の ``reaches``）、
+        バリアーが防ぐので、トラッシュするカードを選ぶ決定を出さない（エネルギーは残る）。ほかの「ワザをうけない」状態（［ニュートラルシールド］など）は今までどおり HC3。"""
+        return not self.each_bench and self.chosen is None and _barrier_lock_coin_path(self, run)
 
     @staticmethod
     def _voided(run: AttackRun, pokemon: PokemonInPlay) -> E.EnergyDiscardVoid | None:
