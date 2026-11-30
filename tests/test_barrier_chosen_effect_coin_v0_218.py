@@ -5,7 +5,8 @@
 
 - ［ミラクルリーフ］のコインの数は、守られている相手についている「エネルギー」の数（今までどおりエネルギーの個数。無色2個エネルギーは 2 個。数えることは効果ではない）
 - ［バリアー］なしでは今までどおり: 「おもて」なら選ぶ決定を出し、選んだ色の色マーカー・選んだ特殊状態になる
-- 範囲の外（HC3 のまま）: バリアーでない無効（［ニュートラルシールド］）と、この要素のコインで特殊状態を選ぶワザ（［デルタビーム］など。コインの前に止める）
+- 範囲の外（HC3 のまま）: バリアーでない無効（［ニュートラルシールド］）と、この要素のコインで特殊状態を選ぶワザ（［デルタビーム］など。コインの前に止める）。
+  v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）から、この要素のコインの 3 つもバリアーの相手に投げる（tests/test_barrier_element_coin_chosen_status_v0_219.py）
 """
 from __future__ import annotations
 
@@ -186,7 +187,10 @@ class AgreementTest(unittest.TestCase):
 
 class ScopeTest(unittest.TestCase):
     def test_other_voids_and_element_coin_choices_still_hc3_without_changing_the_state(self):
-        boards = [neutral_shield_hc3_board(0), (barrier_board({"card": DELTA_BEAM, "energy": [F, F, F], "evolved_from": "PRN-023"}), UseAttack(0, 0))]  # デルタビーム（この要素のコイン）
+        # v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）: デルタビームもバリアーの相手に投げるようになったので、拒否の例はニュートラルシールド（ゆうわくと、ミュウへのデルタビーム）
+        mew = build_test_state([{"active": {"card": DELTA_BEAM, "energy": [F, F, F], "evolved_from": "PRN-023"}, "bench": [RATTATA]},
+                                {"active": {"card": "PR1-005", "energy": [P]}, "bench": [RATTATA]}], current_player=1, turn_number=6)
+        boards = [neutral_shield_hc3_board(0), (apply_command(mew, EndTurn(1)), UseAttack(0, 0))]
         for state, command in boards:
             before = full(state)
             for mode in PREFLIGHT_MODES:

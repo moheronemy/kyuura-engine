@@ -798,7 +798,13 @@ class StatusTest(unittest.TestCase):
     def test_miracle_pollen_receives_once_per_attack(self):
         """相手が「ワザをうけない」状態なら HC3（コインの前）。相手のゴーストの「とうめい」はダメージの要素で 1 度だけ判定し（T4）、受けると決まったら選んだ
         状態を与える。受けないと決まったら T19b（宣言の前に止める）。"""
-        assert_stops(self, barrier_board(mon(ERIKAS_GLOOM)), UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）: 「ワザをうけない」相手（バリアー）にもコインを 1 回投げ、「おもて」でも特殊状態を選ぶ決定を出さず、
+        # 特殊状態にしない（v0.41〜v0.218 は HC3）
+        for side in (H, T):
+            barred = with_coin_results(barrier_board(mon(ERIKAS_GLOOM)), side)
+            after = play(barred, UseAttack(1, 1))
+            kinds = [e["kind"] for e in after.log[len(barred.log):]]
+            self.assertEqual((kinds.count("coin_flip"), kinds.count("effect_prevented"), "special_condition" in kinds, after.decision), (1, 1 if side is H else 0, False, None))
         assert_stops(self, board(mon(ERIKAS_GLOOM), haunter()), UseAttack(0, 1), "UNRESOLVED_EVADED_EFFECT_COIN")
 
     def test_miracle_pollen_reparalysis_choice_is_held(self):

@@ -1793,7 +1793,10 @@ def _barrier_lock_coin_path(element, run: AttackRun) -> bool:
 
     この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）のワザの禁止だけを決め（ワザ全体のコインの面ではない）、ワザのほかの要素がどれも、相手の対戦ポケモンへの条件のない
     目安の数字のダメージと特殊状態だけのとき（イノムーの［こおりつかせる］・［にらみつける］・［しっぽをふる］・［あんじをかける］・［かなしばり］）。コインは通常どおり投げ、
-    バリアーがダメージと禁止を無効にする（v0.204〜v0.216 と同じ、カード文面に基づく処理。［かなしばり］は選ぶ前に受けるかを評価するので、選ぶ決定も出さない）。"""
+    バリアーがダメージと禁止を無効にする（v0.204〜v0.216 と同じ、カード文面に基づく処理。［かなしばり］は選ぶ前に受けるかを評価するので、選ぶ決定も出さない）。
+
+    v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）から、この要素のコインで選ぶ特殊状態（``ChosenStatus``。［ミラクルかふん］・［ミラクルりんぷん］・［デルタビーム］）にも
+    使う（条件は同じ。「おもて」なら、選ぶ前に受けるかを評価し（``voided_before_choice``）、選ぶ決定を出さない）。"""
     if (getattr(element, "local_coin", None) is None or getattr(element, "gate", None) is not None or run.redirect is not None
             or run.index >= len(run.program) or run.program[run.index] is not element):
         return False
@@ -6374,7 +6377,9 @@ class ChosenStatus(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, owner, target)
+            # v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）: この要素のコインで特殊状態を選ぶだけのワザ（［ミラクルかふん］・［ミラクルりんぷん］・［デルタビーム］）は、
+            # バリアーの相手にも投げる（``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）。「おもて」なら、選ぶ前に受けるかを評価し、選ぶ決定を出さない
+            prevented_effect_coin(run, owner, target, allow_barrier=_barrier_lock_coin_path(self, run))
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if voided_before_choice(run, owner, target, E.CHOSEN_CONDITION_ELEMENT):
