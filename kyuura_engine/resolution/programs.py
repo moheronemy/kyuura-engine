@@ -1800,7 +1800,8 @@ def _barrier_lock_coin_path(element, run: AttackRun) -> bool:
 
     v0.220（docs/barrier-element-coin-move-lock-v0.220.md）から、この要素のコインで決まる、次の相手の番の「にげる」の禁止（``OpponentRetreatLock``。イワークの［いわふうじ］・
     ウツボットの［ようかいえき］・ナツメのルージュラの［だきつく］）と、エネルギーカードをつける禁止（``OpponentAttachLock``。カスミのメノクラゲの［クリスタルビーム］）にも使う
-    （条件は同じ。「おもて」なら、与える前に受けるかを評価し、バリアーが禁止を防ぐ）。"""
+    （条件は同じ。「おもて」なら、与える前に受けるかを評価し、バリアーが禁止を防ぐ）。v0.221 から相手のエネルギーのトラッシュ（``DiscardOpponentEnergy``）、v0.222
+    （docs/barrier-marker-coin-v0.222.md）から相手の対戦ポケモンにのせるマーカー（``PlaceMarker``。［あくまののろい］・［やきこがす］）にも使う。"""
     if (getattr(element, "local_coin", None) is None or getattr(element, "gate", None) is not None or run.redirect is not None
             or run.index >= len(run.program) or run.program[run.index] is not element):
         return False
@@ -12026,8 +12027,9 @@ class PlaceMarker(Element):
     - ``if_absent``: 「…がのっていなければ、1つのせる」（ベトベトえき・ほねさがし）。のっていれば何もしない（コイン・「とうめい」の評価もしない。ログも残さない）
     - ``limit``: 説明が「…が ``limit`` つのっている時、このワザは使えない」と書く数（たべるの 2）。ワザを使うための条件は実装の ``usage_problem``。相手のワザとして使うときは
       ``copy_problem``（まねたポケモンの数を読む）。ここに来てその数なら、確かめの漏れ（エンジンの不具合）
-    - ``local_coin``: この要素のコイン（あくまののろい）。相手への効果だけを決めるので、前の要素の「とうめい」で受けないと決まっていれば T19b、「ワザをうけない」状態なら HC3 で
-      コインの前に止める（``effect_coin_questions``。v0.76 と同じ順番）。``gate``: ワザ全体のコインの面（ペイント）
+    - ``local_coin``: この要素のコイン（あくまののろい・やきこがす）。相手への効果だけを決めるので、前の要素の「とうめい」で受けないと決まっていれば T19b、「ワザをうけない」状態なら
+      HC3 でコインの前に止める（``effect_coin_questions``。v0.76 と同じ順番）。v0.222（docs/barrier-marker-coin-v0.222.md）から、バリアーの相手には ``barrier_coin_path`` の経路で
+      止めずにコインを投げ、「おもて」ならバリアーがマーカーを無効にする（下の ``reaches``）。``gate``: ワザ全体のコインの面（ペイント）
     - ``color``: 色を選んだ要素（``ChooseColor``）の結果の名前。色マーカーは、のっているものを取りのぞいて新たにのせる（``markers.replace_marker``）。選ばなかったら何もしない
     - 対象がこのワザで HP 以上になっていれば何もしない（p.309。こんじょうを使えるなら G37）。相手への効果・自分への効果のどちらも、のせる直前に「ワザをうけない」状態・「とうめい」を
       評価する（``reaches``。自分のワザでもはたらく。v0.9 の T8・v0.17b の ``Status`` と同じ）。うらのカード（マチスの秘策）は、そのときおもてにする
@@ -12066,6 +12068,14 @@ class PlaceMarker(Element):
             return None if not picked else run.state.find_pokemon(picked[0].pokemon_id)
         return (1 - run.player, run.opponent_active()) if self.target == OPP else (run.player, run.attacker())
 
+    def barrier_coin_path(self, run: AttackRun) -> bool:
+        """v0.222（docs/barrier-marker-coin-v0.222.md）: バリアーの相手にも、この要素のマーカーのコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）にのせるマーカーだけを決め（選んだ個体・数の上限・色のないもの）、v0.217 の ``_barrier_lock_coin_path`` を満たす
+        とき（ルージュラの［あくまののろい］・マグマラシの［やきこがす］）。コインは通常どおり投げ、「おもて」ならバリアーがマーカーを無効にする（ログ ``effect_prevented``。マーカーを
+        のせないので、のろいマーカーの弱点の計算・くろこげマーカーのポケモンチェックのコインも起こらない）。「のっていなければ」（``if_absent``）の確かめはコインの前のまま。"""
+        return self.target == OPP and self.chosen is None and self.limit is None and self.color is None and _barrier_lock_coin_path(self, run)
+
     def has_target(self, run: AttackRun) -> bool:
         found = self.receiver(run)
         if found is None:
@@ -12098,7 +12108,7 @@ class PlaceMarker(Element):
             return False  # 「のっていなければ」。のっているので何もしない（数を増やさない）
         if self.local_coin is not None:
             if self.target == OPP:
-                effect_coin_questions(run, owner, target)
+                effect_coin_questions(run, owner, target, allow_barrier=self.barrier_coin_path(run))  # v0.222（docs/barrier-marker-coin-v0.222.md）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         color = None
