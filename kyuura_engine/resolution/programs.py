@@ -1802,8 +1802,16 @@ def _barrier_lock_coin_path(element, run: AttackRun) -> bool:
     ウツボットの［ようかいえき］・ナツメのルージュラの［だきつく］）と、エネルギーカードをつける禁止（``OpponentAttachLock``。カスミのメノクラゲの［クリスタルビーム］）にも使う
     （条件は同じ。「おもて」なら、与える前に受けるかを評価し、バリアーが禁止を防ぐ）。v0.221 から相手のエネルギーのトラッシュ（``DiscardOpponentEnergy``）、v0.222
     （docs/barrier-marker-coin-v0.222.md）から相手の対戦ポケモンにのせるマーカー（``PlaceMarker``。［あくまののろい］・［やきこがす］）、v0.223
-    （docs/barrier-next-attack-coin-v0.223.md）から相手がそれ以後ワザを使うときのコインの効果（``OpponentAttackCheck``。［スミをかける］・［オクタンほう］）にも使う。"""
-    if (getattr(element, "local_coin", None) is None or getattr(element, "gate", None) is not None or run.redirect is not None
+    （docs/barrier-next-attack-coin-v0.223.md）から相手がそれ以後ワザを使うときのコインの効果（``OpponentAttackCheck``。［スミをかける］・［オクタンほう］）、v0.224
+    （docs/barrier-last-hc3-v0.224.md）から残り HP が決まった値になるようにのせるダメージカウンター（``CountersToRemainingHp``。［ライフダウン］）にも使う。"""
+    return getattr(element, "local_coin", None) is not None and _barrier_own_coin_path(element, run)
+
+
+def _barrier_own_coin_path(element, run: AttackRun) -> bool:
+    """v0.224（docs/barrier-last-hc3-v0.224.md）: ``_barrier_lock_coin_path`` の、コインがこの要素のものであることを呼ぶ側が決めた形（``local_coin`` の値を持たず、要素がいつも
+    自分のコインを投げる［サイキックダメージ］の ``OpponentCountersByHeads``・［ツイスター］の ``ReturnAttachedCardsToHand``）。ワザ全体のコインの面（``gate``）でなく、ダメージの
+    向け先の変更がなく、ワザのほかの要素がどれも、相手の対戦ポケモンへの条件のない目安の数字のダメージと特殊状態だけのとき（条件は v0.217 と同じ）。"""
+    if (getattr(element, "gate", None) is not None or run.redirect is not None
             or run.index >= len(run.program) or run.program[run.index] is not element):
         return False
     return all(_whole_coin_barrier_element(other, "") and getattr(other, "gate", None) is None for other in run.program if other is not element)
@@ -3788,8 +3796,18 @@ class DiscardOpponentEnergy(Element):
         相手の対戦ポケモンだけ（控え全員 ``each_bench``・選んだ個体 ``chosen`` でない）のエネルギーカード 1 枚のトラッシュを、この要素のコインで決め、ワザのほかの要素が
         相手の対戦ポケモンへの条件のない目安の数字のダメージと特殊状態だけのとき（v0.217 の ``_barrier_lock_coin_path``。［はかいビーム］・［はかいでんぱ］・［ようかい］・
         ［サイコブラスト］・［はかいのうず］・［はかいのいちげき］）。コインは通常どおり投げ、「おもて」ならトラッシュする前に受けるかを評価し（``_next`` の ``reaches``）、
-        バリアーが防ぐので、トラッシュするカードを選ぶ決定を出さない（エネルギーは残る）。ほかの「ワザをうけない」状態（［ニュートラルシールド］など）は今までどおり HC3。"""
-        return not self.each_bench and self.chosen is None and _barrier_lock_coin_path(self, run)
+        バリアーが防ぐので、トラッシュするカードを選ぶ決定を出さない（エネルギーは残る）。ほかの「ワザをうけない」状態（［ニュートラルシールド］など）は今までどおり HC3。
+
+        v0.224（docs/barrier-last-hc3-v0.224.md）: 控え全員（``each_bench``）にも当てる。止めていたのは、エネルギーカードのついた相手のポケモンがどれもバリアーで守られているとき
+        （守られていない控えについていれば、今までどおり止めずに投げる）。コインは通常どおり投げ、「おもて」ならポケモンごとに受けるかを評価し、守られたポケモンは選ぶ決定を出さずに
+        防ぐ。この要素のコインで決め、ワザの最後の要素（あとの要素がこのコインを読まない）で、ワザ全体のコインの面とダメージの向け先の変更がないとき（［スーパーデストロイ］と、
+        自分の炎エネルギーのトラッシュ・相手へのダメージ・控えへのダメージのあとの［やきつくす］）。前の要素はコインの前に処理し、このコインに依らない。"""
+        if self.chosen is not None or self.local_coin is None:
+            return False
+        if self.each_bench:
+            return (run.redirect is None and run.index == len(run.program) - 1 and run.program[run.index] is self
+                    and all(getattr(other, "gate", None) is None for other in run.program))
+        return _barrier_lock_coin_path(self, run)
 
     @staticmethod
     def _voided(run: AttackRun, pokemon: PokemonInPlay) -> E.EnergyDiscardVoid | None:
@@ -6942,7 +6960,8 @@ class CountersToRemainingHp(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target)
+            # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``）。「おもて」なら、のせる前に受けるかを評価し、バリアーが防ぐ
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         per = state.rules.damage_per_counter
@@ -15016,7 +15035,8 @@ class ReturnAttachedCardsToHand(Element):
         energy, trainers = E.returned_attached_cards(state, opponent, target, run.player)
         if not energy and not trainers:
             return False
-        effect_coin_questions(run, opponent, target)
+        # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_own_coin_path``）。「おもて」なら、もどす前に受けるかを評価し、バリアーが防ぐ
+        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run))
         if run.flip(1).results[0] is not HEADS:
             return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACHED_RETURN_ELEMENT):
@@ -15134,7 +15154,8 @@ class OpponentCountersByHeads(Element):
         if run.knocked_out(target):
             run.ko_prevention_conflict(target)
             return False
-        effect_coin_questions(run, opponent, target)
+        # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_own_coin_path``）。「おもて」が 1 枚以上なら、のせる前に受けるかを評価し、バリアーが防ぐ
+        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run))
         heads = run.flip(self.coins, by_heads=True).heads
         if not heads:
             return False
@@ -15377,7 +15398,9 @@ class CoinEachPlayer(Element):
     コイン（1 枚ずつ）。
 
     - そのプレイヤーのコインが決める要素（``gate`` の名前）のどれにも処理の対象がなければ、そのプレイヤーは投げない（p.309。v0.38 の ``Coin`` と同じ読み方。投げなかったコインの面はどちらでもない）
-    - 決める要素の処理の対象がどれも効果を受けない状態（「ワザをうけない」状態など）なら、投げるかが決められない（v0.34 の HC3 と同じ問い）"""
+    - 決める要素の処理の対象がどれも効果を受けない状態（「ワザをうけない」状態など）なら、投げるかが決められない（v0.34 の HC3 と同じ問い）
+    - v0.224（docs/barrier-last-hc3-v0.224.md）: 効果を受けない理由がどれもバリアー（「次の相手の番の「ワザ」をうけない」。［バリアー］・［まもりのはどう］）なら止めずに投げる
+      （「お互いのプレイヤーは、それぞれコインを投げる」。``AllocateHeal.barrier_for_all``）。「おもて」なら、とりのぞく先がどれも守られているので、配分の決定を出さずにバリアーが防ぐ"""
 
     names: tuple[str, str] = ("coin", "coin_opponent")
     phase: ClassVar[Phase] = Phase.NEUTRAL
@@ -15390,7 +15413,8 @@ class CoinEachPlayer(Element):
             targeted = [element for element in decided if element.has_target(run)]
             if decided and not targeted:
                 continue
-            if targeted and all(getattr(element, "void_for_all", lambda run: False)(run) for element in targeted):
+            if targeted and all(getattr(element, "void_for_all", lambda run: False)(run) for element in targeted) and not all(
+                    getattr(element, "barrier_for_all", lambda run: False)(run) for element in targeted):
                 raise run.res.question("prevented_effect_coin", f"プレイヤー {player} のコインが決める要素 {[type(e).__name__ for e in targeted]} の対象が、どれも効果を受けない")
             flippers.append((player, name))
         if not flippers:
@@ -15469,11 +15493,27 @@ class AllocateHeal(Element):
         targets = self.targets(run)
         return bool(targets) and all(first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) is not None for target, _ in targets)
 
+    def barrier_for_all(self, run: AttackRun) -> bool:
+        """v0.224（docs/barrier-last-hc3-v0.224.md）: とりのぞく先がどれも、バリアー（``catalog.BARRIER``。［バリアー］・［まもりのはどう］）で効果を受けないか（状態を変えない）。"""
+        if self.chosen is not None:
+            return False
+        from .kernel import first_void
+
+        owner = self.owner(run)
+        targets = self.targets(run)
+        voids = [first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) for target, _ in targets]
+        return bool(targets) and all(void is not None and void.definition.name == "barrier" for void in voids)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
         targets = self.targets(run)
         if not targets:
+            return False
+        if self.barrier_for_all(run):
+            # v0.224: とりのぞく先がどれもバリアーで守られている。防がれる効果だけに使う配分の決定は出さず、先ごとに受けるかを評価する（バリアーが防ぐ。ログ ``effect_prevented``）
+            for target, _ in targets:
+                reaches(run.res, run.fs, self.owner(run), target, E.HEAL_ELEMENT)
             return False
         caps = tuple(cap for _, cap in targets)
         table = E.heal_allocations(caps, self.total)
