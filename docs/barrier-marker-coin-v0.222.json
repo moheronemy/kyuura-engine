@@ -1,0 +1,4598 @@
+{
+ "format": "kyuura-barrier-marker-coin/1",
+ "date": "2026-11-30",
+ "base": {
+  "commit": "64b7e385aef1bcc49ca3ea456f42d43addc8aac3",
+  "branch": "claude/barrier-opponent-energy-discard-coin",
+  "engine_version": "0.221.0",
+  "commits": {
+   "fix": "40cfe71ef1b7d432372225a26bb37b1ccbbd76eb",
+   "version_0_222_0": "c34f5344d3e74baec617309c020190c5963fc376"
+  }
+ },
+ "reading": "あくまののろい: one coin of the element; on heads a curse marker on the opponent's active (placed even if one is there; weakness x4 instead of x2 against attack damage from a Pokémon of the weakness type). やきこがす: damage, then, if the opponent's active has no char marker and is not knocked out by the damage, one coin; on heads a char marker (each Pokémon check its owner flips for it; tails: 20 regardless of weakness / resistance / powers / other effects). Both markers are removed by evolution / devolution and leave with the Pokémon. Against AttackBarrier (Barrier / まもりのはどう) flip as printed; on heads Barrier prevents the marker (effect_prevented marker), so nothing that needs the new marker happens (no x4, no char check coin). A marker already there is kept with its effects (やきこがす then flips no coin). Without protection unchanged. Card-text based implementation reading, same as v0.204-v0.221; no direct ruling of the time found",
+ "fixed": [
+  "PR1-035#0 あくまののろい",
+  "neo1-020#1 やきこがす"
+ ],
+ "scope": {
+  "changed": [
+   "PlaceMarker.barrier_coin_path: target OPP, chosen None, limit None, color None and the v0.217 _barrier_lock_coin_path; effect_coin_questions does not stop when the void is Barrier and the path holds"
+  ],
+  "not_changed": [
+   "the if_absent check before the coin (やきこがす with a char marker: no coin)",
+   "PlaceMarker on a chosen Pokémon (ひらいしん, ハイパーテクスチャー)",
+   "the whole-attack coin marker (ペイント, v0.218)",
+   "non-Barrier voids (Neutral Shield etc.): HC3"
+  ],
+  "whole_coin_or_return_110": {
+   "count": 110,
+   "before_heads": {
+    "INSUFFICIENT_ENERGY": 2,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "accepted": 101,
+    "setup_error": 4
+   },
+   "after_heads": {
+    "INSUFFICIENT_ENERGY": 2,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "accepted": 101,
+    "setup_error": 4
+   },
+   "changed": {},
+   "still_hc3": []
+  },
+  "all_registrations": {
+   "count": 1758,
+   "before_heads": {
+    "INSUFFICIENT_ENERGY": 25,
+    "MARKER_REQUIRED": 1,
+    "NOT_ENOUGH_DAMAGE_COUNTERS": 1,
+    "NO_DAMAGE_COUNTERS": 1,
+    "PREVIOUS_ATTACK_NOT_USED": 1,
+    "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+    "UNRESOLVED_COPIED_ATTACK": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_DISCARD_ENERGY_TIMING": 11,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 13,
+    "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+    "UNRESOLVED_LOCK_ON_PROTECTED_TARGET": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 66,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 11,
+    "UNRESOLVED_STATED_CARDS_SHORT": 3,
+    "UNRESOLVED_STRANGE_GAS_PROTECTED_POKEMON": 1,
+    "accepted": 1595,
+    "setup_error": 24
+   },
+   "after_heads": {
+    "INSUFFICIENT_ENERGY": 25,
+    "MARKER_REQUIRED": 1,
+    "NOT_ENOUGH_DAMAGE_COUNTERS": 1,
+    "NO_DAMAGE_COUNTERS": 1,
+    "PREVIOUS_ATTACK_NOT_USED": 1,
+    "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+    "UNRESOLVED_COPIED_ATTACK": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_DISCARD_ENERGY_TIMING": 11,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 13,
+    "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+    "UNRESOLVED_LOCK_ON_PROTECTED_TARGET": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 66,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 9,
+    "UNRESOLVED_STATED_CARDS_SHORT": 3,
+    "UNRESOLVED_STRANGE_GAS_PROTECTED_POKEMON": 1,
+    "accepted": 1597,
+    "setup_error": 24
+   },
+   "changed": {
+    "PR1-035#0 あくまののろい": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "neo1-020#1 やきこがす": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ]
+   },
+   "still_hc3": [
+    "ES3-032#0 ツイスター",
+    "GD6-003#0 ライフダウン",
+    "PMCG5-024#0 スミをかける",
+    "PMCG5-032#1 スーパーデストロイ",
+    "PMCG6-047#0 ライフダウン",
+    "SI-008#0 ふしぎなかおり",
+    "neo3-019#1 オクタンほう",
+    "neo3-023#1 やきつくす",
+    "neo3-036#0 サイキックダメージ"
+   ]
+  }
+ },
+ "scan_all_stages_320": {
+  "before": {
+   "accepted": 308,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5
+  },
+  "after": {
+   "accepted": 308,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5
+  },
+  "changed": [],
+  "targets_in_scan": []
+ },
+ "scan_basic_191": {
+  "before": {
+   "accepted": 189,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2
+  },
+  "after": {
+   "accepted": 189,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2
+  }
+ },
+ "probe_regressions": {
+  "v0221": {
+   "cases": 88,
+   "same_as_previous_version": true
+  },
+  "v0220": {
+   "cases": 48,
+   "same_as_previous_version": true
+  },
+  "v0219": {
+   "cases": 32,
+   "same_as_previous_version": true
+  },
+  "v0218": {
+   "cases": 35,
+   "same_as_previous_version": true
+  }
+ },
+ "probe": {
+  "cases": 34,
+  "changed_cases": [
+   "PR1-035#0:barrier+curse:h:end8,punch9",
+   "PR1-035#0:barrier+curse:t:end8,punch9",
+   "PR1-035#0:barrier:httt:end8,punch9",
+   "PR1-035#0:barrier:tttt:end8,punch9",
+   "PR1-035#0:mamori:httt",
+   "PR1-035#0:mamori:tttt",
+   "neo1-020#1:barrier:httt",
+   "neo1-020#1:barrier:tttt",
+   "neo1-020#1:mamori:httt",
+   "neo1-020#1:mamori:tttt"
+  ],
+  "all_modes_and_api_same_as_direct": true,
+  "neutral_shield_control": {
+   "derived": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "legacy": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "derived_full": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "unchanged": true
+  },
+  "before": {
+   "PR1-035#0:barrier:httt:end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PR1-035#0:barrier:tttt:end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PR1-035#0:mamori:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PR1-035#0:mamori:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PR1-035#0:neutral:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "curse"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PR1-005",
+       "damage": 0,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:neutral:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PR1-005",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:barrier:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo1-020#1:barrier:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo1-020#1:mamori:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo1-020#1:mamori:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo1-020#1:neutral:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo1-020#1:neutral:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PRN-029#0:barrier:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:barrier:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:mamori:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "neo4-093",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:mamori:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "neo4-093",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:neutral:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [
+       {
+        "player": 0,
+        "kind": "select_color",
+        "value": "0"
+       }
+      ],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "attack_color_chosen",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "color"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PR1-005",
+       "damage": 0,
+       "markers": [
+        "color"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "0",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:neutral:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PR1-005",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:barrier+curse:h:end8,punch9": {
+    "markers_before": [
+     "curse"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PR1-035#0:barrier+curse:t:end8,punch9": {
+    "markers_before": [
+     "curse"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PR1-035#0:none:h:end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "curse"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       40
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 40,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:none:h:evolve8,end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "curse"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "evolve8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "evolve",
+       "marker_removed"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [
+       [
+        "curse",
+        "evolve"
+       ]
+      ],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       20
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:none:t:end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       20
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:none+curse:h:end8,punch9": {
+    "markers_before": [
+     "curse"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "curse"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse",
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse",
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       40
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 40,
+       "markers": [
+        "curse",
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:barrier+char:ttt": {
+    "markers_before": [
+     "char"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 1,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 40,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:barrier+char:hhh": {
+    "markers_before": [
+     "char"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 1,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "heads",
+        false
+       ]
+      ],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none:htt:end8": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ],
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "char"
+      ],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 50,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "knock_out"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 1,
+      "defender": null,
+      "decision": "take_prize",
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none:hhh:end8": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ],
+       [
+        "pokemon_check",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "char"
+      ],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "heads",
+        false
+       ]
+      ],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 30,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "heads",
+        false
+       ]
+      ],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 30,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none:htt:evolve8,end8": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ],
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "char"
+      ],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 50,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "evolve8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "evolve",
+       "marker_removed"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [
+       [
+        "char",
+        "evolve"
+       ]
+      ],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 50,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 50,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none:ttt:end8": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 30,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 30,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none+char:ttt": {
+    "markers_before": [
+     "char"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 50,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:ko:hhh": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 1,
+      "defender": null,
+      "decision": "take_prize",
+      "current_player": 0,
+      "turn": 7
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:none:h": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [
+       {
+        "player": 0,
+        "kind": "select_color",
+        "value": "0"
+       }
+      ],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "attack_color_chosen",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "color"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "color"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "0",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:none:t": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   }
+  },
+  "after": {
+   "PR1-035#0:barrier:httt:end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       20
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 40,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:barrier:tttt:end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       20
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 40,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:mamori:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "neo4-093",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:mamori:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "neo4-093",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:neutral:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "curse"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PR1-005",
+       "damage": 0,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:neutral:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PR1-005",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:barrier:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage_prevented",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 1,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:barrier:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage_prevented",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 1,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:mamori:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage_prevented",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 1,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "neo4-093",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:mamori:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage_prevented",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 1,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "neo4-093",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:neutral:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo1-020#1:neutral:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "rejected",
+      "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PRN-029#0:barrier:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:barrier:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:mamori:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "neo4-093",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:mamori:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "neo4-093",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:neutral:httt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [
+       {
+        "player": 0,
+        "kind": "select_color",
+        "value": "0"
+       }
+      ],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "attack_color_chosen",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "color"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PR1-005",
+       "damage": 0,
+       "markers": [
+        "color"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "0",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:neutral:tttt": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PR1-005",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:barrier+curse:h:end8,punch9": {
+    "markers_before": [
+     "curse"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "effect_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [
+       "marker"
+      ],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_events": [
+       40
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 1,
+      "defender": null,
+      "decision": "take_prize",
+      "current_player": 0,
+      "turn": 9
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:barrier+curse:t:end8,punch9": {
+    "markers_before": [
+     "curse"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_events": [
+       40
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 1,
+      "defender": null,
+      "decision": "take_prize",
+      "current_player": 0,
+      "turn": 9
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:none:h:end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "curse"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       40
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 40,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:none:h:evolve8,end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "curse"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "evolve8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "evolve",
+       "marker_removed"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [
+       [
+        "curse",
+        "evolve"
+       ]
+      ],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       20
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:none:t:end8,punch9": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       20
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 20,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PR1-035#0:none+curse:h:end8,punch9": {
+    "markers_before": [
+     "curse"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "curse"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse",
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "curse",
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     },
+     {
+      "step": "punch9",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       40
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 40,
+       "markers": [
+        "curse",
+        "curse"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 10
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:barrier+char:ttt": {
+    "markers_before": [
+     "char"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 1,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 40,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:barrier+char:hhh": {
+    "markers_before": [
+     "char"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage_prevented",
+       "persistent_effect_removed",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 1,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "heads",
+        false
+       ]
+      ],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG1-050",
+       "damage": 20,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none:htt:end8": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ],
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "char"
+      ],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 50,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "knock_out"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 1,
+      "defender": null,
+      "decision": "take_prize",
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none:hhh:end8": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ],
+       [
+        "pokemon_check",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "char"
+      ],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "heads",
+        false
+       ]
+      ],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 30,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "heads",
+        false
+       ]
+      ],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 30,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none:htt:evolve8,end8": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ],
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "coin_flip",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "char"
+      ],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 50,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "evolve8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "evolve",
+       "marker_removed"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [
+       [
+        "char",
+        "evolve"
+       ]
+      ],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 50,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-008",
+       "damage": 50,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none:ttt:end8": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 30,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     },
+     {
+      "step": "end8",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "end_turn_without_attack",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 30,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 0,
+      "turn": 9
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:none+char:ttt": {
+    "markers_before": [
+     "char"
+    ],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "pokemon_check",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "char_check",
+       "char_damage",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [
+       [
+        3,
+        "tails",
+        true
+       ]
+      ],
+      "char_damage": [
+       20
+      ],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 50,
+       "markers": [
+        "char"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo1-020#1:ko:hhh": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [],
+      "kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_events": [
+       30
+      ],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 1,
+      "defender": null,
+      "decision": "take_prize",
+      "current_player": 0,
+      "turn": 7
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:none:h": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [
+       {
+        "player": 0,
+        "kind": "select_color",
+        "value": "0"
+       }
+      ],
+      "coins": [
+       [
+        "attack",
+        "heads"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "attack_color_chosen",
+       "marker_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [
+       "color"
+      ],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": [
+        "color"
+       ]
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "0",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PRN-029#0:none:t": {
+    "markers_before": [],
+    "steps": [
+     {
+      "step": "attack7",
+      "outcome": "accepted",
+      "answered": [],
+      "coins": [
+       [
+        "attack",
+        "tails"
+       ]
+      ],
+      "kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_events": [],
+      "damage_prevented": 0,
+      "effect_prevented": [],
+      "marker_added": [],
+      "marker_removed": [],
+      "char_check": [],
+      "char_damage": [],
+      "knocked_out": 0,
+      "defender": {
+       "card": "PMCG2-001",
+       "damage": 0,
+       "markers": []
+      },
+      "decision": null,
+      "current_player": 1,
+      "turn": 8
+     }
+    ],
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   }
+  }
+ },
+ "tests": {
+  "related_modules": 196,
+  "related_failed_before_expectation_updates": [],
+  "rerun_after_updates": {
+   "modules": 0,
+   "exit_0": 0
+  },
+  "expectation_updates": [],
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}
