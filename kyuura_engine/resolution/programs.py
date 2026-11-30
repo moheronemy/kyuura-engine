@@ -1558,14 +1558,19 @@ class Coin(Element):
         v0.216（docs/barrier-forced-switch-coin-v0.216.md）から、このコインの面で決まる相手の対戦ポケモンの入れ替え（``ForceSwitch``。選ぶのは文面どおり）・手札にもどす
         （``ReturnOpponentToHand``）と、相手に控えがいなければ失敗する確かめ（``FailWithoutOpponentBench``）も（［ふんだりけったり］・［クリスタルウェーブ］の「うら」の入れ替え、
         ［すくいなげ］の「おもて」の手札にもどす・「うら」の入れ替え。``_whole_coin_barrier_move``）。どちらの面でも、バリアーがダメージ・入れ替え・もどす効果を無効にする
-        （入れ替えの決定を出さない）。"""
-        if (run.redirect is not None or self.per_attached is not None or self.per_opponent_energy or self.per_own_typed is not None
-                or self.per_pokemon is not None or self.count < 1):
+        （入れ替えの決定を出さない）。
+
+        v0.218（docs/barrier-chosen-effect-coin-v0.218.md）から、枚数を相手（守られている相手の対戦ポケモン）についている「エネルギー」の数で決めるコイン（``per_opponent_energy``。
+        数えるのは今までどおり。数えることは効果ではない）と、このコインの面で決まる、相手の対戦ポケモンへの色マーカー（その色だけを決める ``ChooseColor``）・選ぶ特殊状態
+        （``ChosenStatus``）も（ドーブルの［ペイント］・ひかるセレビィの［ミラクルリーフ］）。選ぶ前に受けるかを評価するので、選ぶ決定を出さない。"""
+        if (run.redirect is not None or self.per_attached is not None or self.per_own_typed is not None
+                or self.per_pokemon is not None or (self.count < 1 and not self.per_opponent_energy)):
             return False
         others = [element for element in run.program if element is not self]
         return (all(_whole_coin_barrier_element(element, self.name) or _whole_coin_barrier_move(element, self.name) for element in others)
                 and any(isinstance(element, (Status, ForceSwitch, ReturnOpponentToHand, ReturnOpponentToDeck, OpponentCannotAttack, OpponentRetreatLock,
-                                             OpponentPeriodLock, MoveOpponentEnergyToBench, HealCounters)) for element in others))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: 禁止・山札にもどす・つけ替え・回復も
+                                             OpponentPeriodLock, MoveOpponentEnergyToBench, HealCounters, PlaceMarker, ChosenStatus))
+                    for element in others))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: 禁止・山札にもどす・つけ替え・回復も。v0.218: 色マーカー・選ぶ特殊状態も
 
     def run(self, run: AttackRun) -> bool:
         count = self.count
@@ -1756,8 +1761,31 @@ def _whole_coin_barrier_move(element, coin: str) -> bool:
     if isinstance(element, HealCounters):
         # v0.217: 相手の対戦ポケモンのダメージカウンターをとりのぞく（［プレゼント］。回復も「ワザをうけない」で受けない。v0.9 の T8）
         return element.scope == E.HEAL_OPPONENT_ACTIVE and element.local_coin is None and element.heads_of is None
+    if isinstance(element, ChooseColor):
+        # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: このコインの面で、無色以外の色を選ぶ（ドーブルの［ペイント］）。選んだ色を読むのは相手の対戦ポケモンへの色マーカーだけ
+        # （ダメージの色の条件 ``color_filter`` は ``_whole_coin_barrier_element`` で除く。``ChooseColor.marker_only``）
+        return element.source == COLOR_ANY and element.requires is None
+    if isinstance(element, PlaceMarker):
+        # v0.218: このコインの面で、相手の対戦ポケモンにのせるマーカー（［ペイント］の色マーカー。数の上限・のっていなければ・この要素のコイン・選んだ個体のないもの）
+        return (element.target == OPP and element.chosen is None and element.local_coin is None and element.limit is None and not element.if_absent)
+    if isinstance(element, ChosenStatus):
+        return element.local_coin is None  # v0.218: このコインの「おもて」の数で決まる、選ぶ特殊状態（［ミラクルリーフ］の「1枚でも「おもて」なら」）
     # v0.217: 山札にもどす（ナツメのゲンガーの［やみのこえ］）・エネルギーのつけ替え（ネイティオの［エナジーサイクル］。選ぶ前に受けるかを評価する）
     return isinstance(element, (ReturnOpponentToHand, ReturnOpponentToDeck, MoveOpponentEnergyToBench))
+
+
+def voided_before_choice(run: AttackRun, owner: int, target: PokemonInPlay, element: str) -> bool:
+    """v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: 相手の対戦ポケモンに与える効果の内容だけを決める選択（色マーカーの色・選ぶ特殊状態）の前に、その効果を無効にする効果
+    （「ワザをうけない」状態。バリアー）がはたらいているかを確かめる。はたらいていれば、受けるかを評価して（``reaches``。ログ ``effect_prevented``）真を返し、選ぶ決定を出さない
+    （仮の色・特殊状態を作らない）。はたらいていなければ何もしない（評価もしない。「とうめい」のコインは今までどおり、選んだあとに効果を与える要素で投げる）。
+
+    ワザ全体のコインの前の確かめ（``void_coin_question``）が、無効にする効果のうちバリアーだけを止めずに通す（``Coin.barrier_whole_coin_path``）ので、ここに来る無効にする効果は
+    バリアーだけ（ほかの「ワザをうけない」状態は、コインの前に今までどおり HC3）。"""
+    from .kernel import first_void
+
+    if target is None or first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) is None:
+        return False
+    return not reaches(run.res, run.fs, owner, target, element)
 
 
 def _barrier_lock_coin_path(element, run: AttackRun) -> bool:
@@ -6349,6 +6377,8 @@ class ChosenStatus(Element):
             prevented_effect_coin(run, owner, target)
             if run.flip(1).results[0] is not self.local_coin:
                 return False
+        if voided_before_choice(run, owner, target, E.CHOSEN_CONDITION_ELEMENT):
+            return False  # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: バリアーが特殊状態を無効にする（選ぶ決定を出さない）
         extra: tuple = (("target", target.pokemon_id),)
         problem = paralysis_problem(run.state, owner, target) if PARALYSIS in (self.conditions or E.CHOSEN_CONDITIONS) else None
         if problem is not None:
@@ -11338,6 +11368,14 @@ class ChooseColor(Element):
     def coin_dependent(self, name: str) -> bool:
         return False  # 選ぶだけ（v0.90。コインが決める処理は、あとの要素で数える）
 
+    def marker_only(self, run: AttackRun) -> bool:
+        """v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: 選んだ色を読む要素が、相手の対戦ポケモンにのせる色マーカー（``PlaceMarker(target=OPP)``。選んだ個体でない）だけか
+        （ドーブルの［ペイント］）。ダメージ・控えへのダメージの色の条件（``color_filter``。コアストリーム・レインボーウェーブ）・選んだ個体へのマーカー（ハイパーテクスチャー）は
+        含まない。"""
+        readers = [element for element in run.program if element is not self and (
+            getattr(element, "color", None) == self.name or (getattr(element, "color_filter", None) or (None, None))[1] == self.name)]
+        return bool(readers) and all(isinstance(element, PlaceMarker) and element.target == OPP and element.chosen is None for element in readers)
+
     def options(self, run: AttackRun) -> tuple[int, ...]:
         if self.source == COLOR_ANY:
             return E.NON_COLORLESS_CHOICES
@@ -11359,6 +11397,11 @@ class ChooseColor(Element):
             if removed.count == 0:
                 run.fs.results[self.name] = ChosenColor(None)  # v0.91: 取りのぞかなかった（選ばない。ログは残さない）
                 return False
+        if self.marker_only(run) and voided_before_choice(run, 1 - run.player, run.opponent_active(), E.MARKER_ELEMENT):
+            # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: 色はマーカーの内容だけを決め、バリアーがそのマーカーを無効にする。選ばない（``ChosenColor(None)``。仮の色を
+            # 作らない。あとの色マーカーの要素は、選んだ色がないので何もしない）
+            run.fs.results[self.name] = ChosenColor(None)
+            return False
         options = self.options(run)
         if not options:
             run.fs.results[self.name] = ChosenColor(None)

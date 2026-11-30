@@ -810,13 +810,16 @@ RETREAT_PURSUIT_ELEMENT = "retreat_pursuit"
 # v0.118（docs/unbounded-coins-heal-allocation-v0.118.md 6 章）: 相手に与える「次の相手の番、このワザを受けた相手は、「にげる」ときに必要な「エネルギー」が、1個ぶん多くなる」の効果
 # （しめつづける。``RetreatCostIncrease``）。「にげる」ことができない効果（``RETREAT_LOCK_ELEMENT``）とは別の種類
 RETREAT_COST_ELEMENT = "retreat_cost"
+# v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: ワザを使ったプレイヤーが選ぶ特殊状態（``ChosenStatus``。ひかるセレビィの「ミラクルリーフ」）を、選ぶ前に「ワザをうけない」状態
+# （バリアー）で受けないと評価したときの要素の種類（ログ ``effect_prevented`` の ``element``・受けなかった要素の記録）。選んでいないので、どの特殊状態とも書かない
+CHOSEN_CONDITION_ELEMENT = "chosen_condition"
 ATTACK_ELEMENTS = (DAMAGE_ELEMENT, FORCED_SWITCH_ELEMENT, POISON, SLEEP, PARALYSIS, CONFUSION, ENERGY_DISCARD_ELEMENT, ATTACK_LOCK_ELEMENT,
                    ENERGY_ATTACH_ELEMENT, REDUCED_DAMAGE_ELEMENT, ATTACK_CHECK_ELEMENT, RETREAT_LOCK_ELEMENT, RETURN_IN_PLAY_TO_DECK_ELEMENT,
                    HEAL_ELEMENT, COUNTERS_ELEMENT, EVOLVE_ELEMENT, RETURN_IN_PLAY_TO_HAND_ELEMENT, ENERGY_MOVE_ELEMENT, WEAKNESS_CHANGE_ELEMENT,
                    RESISTANCE_CHANGE_ELEMENT, MAX_HP_ELEMENT, DEVOLVE_ELEMENT, POWER_LOCK_ELEMENT, ATTACH_LOCK_ELEMENT, WAKE_ELEMENT, TRAINER_DISCARD_ELEMENT,
                    STATUS_GUARD_ELEMENT, BENCH_PROTECTION_ELEMENT, MARKER_ELEMENT, CURE_ELEMENT, DAMAGE_TAKEN_ELEMENT, LEAVE_LOCK_ELEMENT,
                    TRAINER_RETURN_ELEMENT, KNOCK_OUT_ELEMENT, DEALT_DAMAGE_ELEMENT, ENERGY_RETURN_ELEMENT, ATTACH_STATUS_ELEMENT, EVOLUTION_LOCK_ELEMENT,
-                   ATTACHED_RETURN_ELEMENT, RETREAT_PURSUIT_ELEMENT, RETREAT_COST_ELEMENT)
+                   ATTACHED_RETURN_ELEMENT, RETREAT_PURSUIT_ELEMENT, RETREAT_COST_ELEMENT, CHOSEN_CONDITION_ELEMENT)
 
 
 def evasion_power(state: GameState, pokemon: PokemonInPlay) -> tuple[PowerKey, AttackImmunityOnHeads] | None:
@@ -33897,7 +33900,9 @@ class CoinsPerDefenderEnergyChosenStatus(AttackEffect):
     - 要素は ``Damage(OPP)`` → ``Coin(per_opponent_energy=True)``（エネルギーの個数。カードの枚数ではない。無色2個エネルギーは 2 枚投げる。0 なら投げない）→
       ``ChosenStatus(gate=AtLeast(1), conditions=どく・ねむり・こんらん)``（v0.41 の決定 ``SELECT_SPECIAL_CONDITION``。選ぶのはワザを使ったプレイヤー。1 つだけ。コインごとに
       1 つずつ与えない）
-    - コインは「おもて」の数だけを使うので、先読みは「おもて」の数でまとめる（v0.35）。相手がダメージで HP 以上になったら、処理の対象がないのでコインを投げない"""
+    - コインは「おもて」の数だけを使うので、先読みは「おもて」の数でまとめる（v0.35）。相手がダメージで HP 以上になったら、処理の対象がないのでコインを投げない
+    - v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: バリアーの相手にも、守られている相手についているエネルギーの数ぶんコインを投げ、1 枚でも「おもて」ならバリアーが
+      特殊状態を無効にする（選ぶ前に受けるかを評価するので、特殊状態を選ぶ決定を出さない。ログ ``effect_prevented`` の ``element`` は ``CHOSEN_CONDITION_ELEMENT``）"""
 
     implementation_id = "coins_per_defender_energy_chosen_status"
     opponent_effect_elements = MIRACLE_LEAF_CONDITIONS
@@ -38683,7 +38688,9 @@ class CoinPaintOpponent(AttackEffect):
 
     - 変えるのはポケモンのタイプ（``effects.type_readings``）だけで、エネルギーの色・弱点・抵抗力・印刷のデータは変えない。色マーカーは取りのぞくまで続く（特殊能力の効果ではない）。
       特殊能力で色を変えた記録（［へんしょく］・［せんすい］）もあると、どちらの色かが決まらない（CM1）ので、読み方で結果が変わる処理だけを止める
-    - コインは相手への効果だけを決めるので、「ワザをうけない」状態なら HC3 でコインの前に止める（``Coin`` の ``void_coin_question``。色を選ぶ要素は数えない）"""
+    - コインは相手への効果だけを決めるので、「ワザをうけない」状態なら HC3 でコインの前に止める（``Coin`` の ``void_coin_question``。色を選ぶ要素は数えない）。
+      v0.218（docs/barrier-chosen-effect-coin-v0.218.md）から、バリアーの相手には止めずにコインを投げ、「おもて」ならバリアーが色マーカーを無効にする（色はマーカーの内容だけを
+      決めるので、選ぶ前に受けるかを評価し、色を選ぶ決定を出さない）"""
 
     implementation_id = "coin_paint_opponent"
     opponent_effect_elements = (MARKER_ELEMENT,)

@@ -4,7 +4,8 @@
 （docs/barrier-attack-lock-coin-v0.217.md。``_barrier_lock_coin_path``・``Coin.barrier_whole_coin_path``。カード文面に基づく処理。当時の直接裁定は未確認）
 
 - ［バリアー］なしでは今までどおり: 「おもて」なら次の相手の番、受けたポケモンはワザを使えない（［こおりつかせる］は、バトル場をはなれるまで）。［かなしばり］は選んだワザだけ
-- 範囲の外（HC3 のまま）: 選ぶ決定が、効果を受けるかを評価する前に出る［ペイント］（色）・［ミラクルリーフ］（特殊状態。コインの数も相手のエネルギーの数）
+- 範囲の外（HC3 のまま）: 選ぶ決定が、効果を受けるかを評価する前に出る［ペイント］（色）・［ミラクルリーフ］（特殊状態。コインの数も相手のエネルギーの数）。
+  v0.218（docs/barrier-chosen-effect-coin-v0.218.md）から、この 2 つもバリアーの相手に投げる（選ぶ決定を出さない。tests/test_barrier_chosen_effect_coin_v0_218.py）
 """
 from __future__ import annotations
 
@@ -186,9 +187,8 @@ class BarrierAttackLockTest(unittest.TestCase):
 
 class ScopeTest(unittest.TestCase):
     def test_other_void_and_choice_first_coins_still_hc3_without_changing_the_state(self):
-        boards = [neutral_shield_hc3_board(0),
-                  (barrier_board({"card": "PRN-029", "energy": [C]}), UseAttack(0, 0)),  # ペイント（色を選ぶ決定が先）
-                  (barrier_board({"card": "neo4-013", "energy": [G, P]}), UseAttack(0, 1))]  # ミラクルリーフ（特殊状態を選ぶ決定が先）
+        # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: ［ペイント］・［ミラクルリーフ］もバリアーの相手に投げるようになったので、拒否の例はニュートラルシールドだけ
+        boards = [neutral_shield_hc3_board(0)]
         for state, command in boards:
             before = full(state)
             for mode in PREFLIGHT_MODES:

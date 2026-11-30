@@ -728,10 +728,18 @@ class BoundaryTest(unittest.TestCase):
         audited(self, attached)
 
     def test_barrier_on_opponent_for_miracle_leaf(self):
-        # 相手の「まもりのはどう」（ワザによるダメージや効果を受けない）: ダメージの要素も効果の要素も無効なので、効果だけを決めるコインを投げるかが決まらない（HC3）
+        # 相手の「まもりのはどう」（ワザによるダメージや効果を受けない。ミュウツーの「バリアー」と同じ持続する効果 AttackBarrier）: v0.83〜v0.217 は、効果だけを決めるコインを
+        # 投げるかが決まらない（HC3）。v0.218（docs/barrier-chosen-effect-coin-v0.218.md）から、相手についているエネルギーの数（3 個）ぶんコインを投げ、バリアーがダメージと
+        # 特殊状態を無効にする（特殊状態を選ぶ決定を出さない）
         state = board(mon(H.SHINING_CELEBI, (G, P)), opponent=mon(H.LIGHT_DRAGONAIR, (W, W, W), evolved_from=DRATINI), current=1, turn=8)
         guarded = attack(state, 1, (HD,))
-        rejects(self, guarded, UseAttack(0, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        for coins in ((HD, TL, TL), (TL, TL, TL)):
+            with self.subTest(coins=coins):
+                done = attack(guarded, 1, coins)
+                self.assertEqual((len(new_events(guarded, done, "coin_flip")), len(new_events(guarded, done, "damage_prevented"))), (3, 1))
+                self.assertEqual([e["element"] for e in new_events(guarded, done, "effect_prevented")], [E.CHOSEN_CONDITION_ELEMENT] if HD in coins else [])
+                target = done.players[1].active
+                self.assertEqual((done.decision, sorted(target.conditions.names()), target.damage), (None, [], guarded.players[1].active.damage))
 
 
 class RegistryTest(unittest.TestCase):
