@@ -1796,7 +1796,11 @@ def _barrier_lock_coin_path(element, run: AttackRun) -> bool:
     バリアーがダメージと禁止を無効にする（v0.204〜v0.216 と同じ、カード文面に基づく処理。［かなしばり］は選ぶ前に受けるかを評価するので、選ぶ決定も出さない）。
 
     v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）から、この要素のコインで選ぶ特殊状態（``ChosenStatus``。［ミラクルかふん］・［ミラクルりんぷん］・［デルタビーム］）にも
-    使う（条件は同じ。「おもて」なら、選ぶ前に受けるかを評価し（``voided_before_choice``）、選ぶ決定を出さない）。"""
+    使う（条件は同じ。「おもて」なら、選ぶ前に受けるかを評価し（``voided_before_choice``）、選ぶ決定を出さない）。
+
+    v0.220（docs/barrier-element-coin-move-lock-v0.220.md）から、この要素のコインで決まる、次の相手の番の「にげる」の禁止（``OpponentRetreatLock``。イワークの［いわふうじ］・
+    ウツボットの［ようかいえき］・ナツメのルージュラの［だきつく］）と、エネルギーカードをつける禁止（``OpponentAttachLock``。カスミのメノクラゲの［クリスタルビーム］）にも使う
+    （条件は同じ。「おもて」なら、与える前に受けるかを評価し、バリアーが禁止を防ぐ）。"""
     if (getattr(element, "local_coin", None) is None or getattr(element, "gate", None) is not None or run.redirect is not None
             or run.index >= len(run.program) or run.program[run.index] is not element):
         return False
@@ -5287,7 +5291,9 @@ class OpponentRetreatLock(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target)
+            # v0.220（docs/barrier-element-coin-move-lock-v0.220.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）。
+            # 「おもて」なら、与える前に受けるかを評価し（``reaches``）、バリアーが禁止を防ぐ
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.RETREAT_LOCK_ELEMENT):
@@ -5325,7 +5331,7 @@ def _opponent_lock(element, run: AttackRun, kind: type, element_kind: str) -> bo
             final = run.fs.evaded.get(target.pokemon_id)
             raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                    None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-        prevented_effect_coin(run, opponent, target)
+        prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(element, run))  # v0.220: ``OpponentRetreatLock.run`` と同じ
         if run.flip(1).results[0] is not element.local_coin:
             return False
     if not reaches(run.res, run.fs, opponent, target, element_kind):

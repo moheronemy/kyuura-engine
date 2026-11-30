@@ -925,11 +925,19 @@ class RetreatLockOnHeadsTest(unittest.TestCase):
         apply_kernel(done, Retreat(1, tuple(done.players[1].active.energy[:2]), done.players[1].bench[0].card))
 
     def test_coin_is_not_flipped_without_a_target_and_stops_when_protected(self):
-        """相手がこのワザのダメージで HP 以上なら投げない（p.309）。「ワザをうけない」状態なら HC3、「とうめい」で受けないと決まったら T19b。"""
+        """相手がこのワザのダメージで HP 以上なら投げない（p.309）。「ワザをうけない」状態（バリアー）なら投げてバリアーが防ぐ（v0.220。v0.41〜v0.219 は HC3）、
+        「とうめい」で受けないと決まったら T19b。"""
         state = board(mon(VICTREEBEL), mon(RATTATA, (), damage=10))
         done = attack(state, 1)
         self.assertEqual(coin_count(done, len(state.log)), 0)
-        assert_stops(self, barrier_board(mon(VICTREEBEL)), UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.220（docs/barrier-element-coin-move-lock-v0.220.md）: 「ワザをうけない」相手（バリアー）にもコインを 1 回投げ、「おもて」でもバリアーが「にげる」の禁止を防ぐ
+        # （v0.41〜v0.219 は HC3）
+        for side in (H, T):
+            barred = with_coin_results(barrier_board(mon(VICTREEBEL)), side)
+            after = play(barred, UseAttack(1, 1))
+            kinds = [e["kind"] for e in after.log[len(barred.log):]]
+            self.assertEqual((kinds.count("coin_flip"), kinds.count("effect_prevented"), after.decision), (1, 1 if side is H else 0, None))
+            self.assertFalse(any(isinstance(e, CannotRetreat) for e in after.players[0].active.persistent_effects))
         assert_stops(self, board(mon(VICTREEBEL), haunter()), UseAttack(0, 1), "UNRESOLVED_EVADED_EFFECT_COIN")
 
 
