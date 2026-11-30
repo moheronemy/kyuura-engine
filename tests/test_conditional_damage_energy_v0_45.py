@@ -649,10 +649,17 @@ class LastingAttackCheckTest(unittest.TestCase):
         assert_stops(self, twice, UseAttack(1, 0), AC13)
 
     def test_effect_coin_questions(self):
-        """効果を与えるコインは相手への効果だけを決めるので、「ワザをうけない」相手に HC3（ダメージの要素も無効）、「とうめい」で受けないことがありうる相手に
-        T19b（v0.9。宣言の前に止める）。相手がこのワザで HP 以上なら投げない。"""
+        """効果を与えるコインは相手への効果だけを決めるので、「とうめい」で受けないことがありうる相手に T19b（v0.9。宣言の前に止める）。相手がこのワザで HP 以上なら
+        投げない。「ワザをうけない」状態（バリアー）の相手には、ダメージ（無効）のあとに通常どおりコインを投げ、「おもて」でもバリアーが効果を防ぐ（効果はつかない。
+        v0.223。docs/barrier-next-attack-coin-v0.223.md。v0.45〜v0.222 は HC3 ``UNRESOLVED_PREVENTED_EFFECT_COIN``）。"""
         barrier = with_barrier(mon(MISTYS_HORSEA_50, (W, W)))
-        assert_stops(self, barrier, UseAttack(1, 0), HC3)
+        for side in (H, T):
+            with self.subTest(side=side):
+                done = audited(self, attack(barrier, 0, side, player=1))
+                self.assertEqual([e.get("source") for e in events(done, len(barrier.log), "coin_flip")], ["attack"])
+                self.assertEqual(len(events(done, len(barrier.log), "damage_prevented")), 1)
+                self.assertEqual([e["element"] for e in events(done, len(barrier.log), "effect_prevented")], [E.ATTACK_CHECK_ELEMENT] if side is H else [])
+                self.assertEqual([e for e in done.players[0].active.persistent_effects if e.kind == "attack_coin_check"], [])
         assert_stops(self, with_haunter_defender(mon(MISTYS_HORSEA_50, (W, W))), UseAttack(0, 0), T19B)
         state = board(mon(MISTYS_HORSEA_50, (W, W)), mon(RATTATA, (F,), damage=20))
         done = audited(self, attack(state, 0))

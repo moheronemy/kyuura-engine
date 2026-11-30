@@ -1801,7 +1801,8 @@ def _barrier_lock_coin_path(element, run: AttackRun) -> bool:
     v0.220（docs/barrier-element-coin-move-lock-v0.220.md）から、この要素のコインで決まる、次の相手の番の「にげる」の禁止（``OpponentRetreatLock``。イワークの［いわふうじ］・
     ウツボットの［ようかいえき］・ナツメのルージュラの［だきつく］）と、エネルギーカードをつける禁止（``OpponentAttachLock``。カスミのメノクラゲの［クリスタルビーム］）にも使う
     （条件は同じ。「おもて」なら、与える前に受けるかを評価し、バリアーが禁止を防ぐ）。v0.221 から相手のエネルギーのトラッシュ（``DiscardOpponentEnergy``）、v0.222
-    （docs/barrier-marker-coin-v0.222.md）から相手の対戦ポケモンにのせるマーカー（``PlaceMarker``。［あくまののろい］・［やきこがす］）にも使う。"""
+    （docs/barrier-marker-coin-v0.222.md）から相手の対戦ポケモンにのせるマーカー（``PlaceMarker``。［あくまののろい］・［やきこがす］）、v0.223
+    （docs/barrier-next-attack-coin-v0.223.md）から相手がそれ以後ワザを使うときのコインの効果（``OpponentAttackCheck``。［スミをかける］・［オクタンほう］）にも使う。"""
     if (getattr(element, "local_coin", None) is None or getattr(element, "gate", None) is not None or run.redirect is not None
             or run.index >= len(run.program) or run.program[run.index] is not element):
         return False
@@ -5237,7 +5238,11 @@ class OpponentAttackCheck(Element):
 
     v0.45: ``lasting``（カスミのタッツーの「スミをかける」の「それ以後ワザを使うたびに」。期限のない効果。``AttackCoinCheck.lasting``）と、効果を与えるかを決める
     この要素のコイン（``local_coin``。「コインを投げて「おもて」なら」。効果を受けたポケモンがワザを使うときのコインとは別）。相手がこのワザで HP 以上なら投げない
-    （p.309）。「とうめい」で受けないと決まった相手・「ワザをうけない」相手には、効果だけを決めるコインなので T19b・HC3（v0.31 の ``OpponentCannotAttack`` と同じ）。"""
+    （p.309）。「とうめい」で受けないと決まった相手・「ワザをうけない」相手には、効果だけを決めるコインなので T19b・HC3（v0.31 の ``OpponentCannotAttack`` と同じ）。
+
+    v0.223（docs/barrier-next-attack-coin-v0.223.md）: バリアー（「次の相手の番の「ワザ」をうけない」。［バリアー］・［まもりのはどう］）の相手には、この要素のコインも通常どおり投げ
+    （``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）、「おもて」なら、与える前に受けるかを評価し（``reaches``）、バリアーが効果を防ぐ（効果を与えないので、
+    相手がワザを使うときのコインもない）。［スミをかける］・［オクタンほう］。ほかの効果の要素を無効にする状態（［ニュートラルシールド］など）は今までどおり HC3。"""
 
     single_use: bool = False
     lasting: bool = False
@@ -5256,7 +5261,9 @@ class OpponentAttackCheck(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target)
+            # v0.223（docs/barrier-next-attack-coin-v0.223.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``）。「おもて」なら、与える前に受けるかを評価し（``reaches``）、
+            # バリアーが効果を防ぐ
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_CHECK_ELEMENT):
