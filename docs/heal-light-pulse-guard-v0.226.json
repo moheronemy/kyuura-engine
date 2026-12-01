@@ -1,0 +1,3565 @@
+{
+ "format": "kyuura-heal-light-pulse-guard/1",
+ "date": "2026-12-01",
+ "base": {
+  "commit": "a9784d3452d18053e0283bcfab740f34f9c34141",
+  "branch": "claude/heal-barrier-normal-games",
+  "engine_version": "0.225.0"
+ },
+ "commits": {
+  "fix": "239af2123b3aa220f0f23a51a7ba4945a1c68812",
+  "version_0_226_0": "81897e83dc8fc032e02776e034e8fe0ce49e4638"
+ },
+ "branch": "claude/heal-light-pulse-guard",
+ "evidence": "kyuura-engine-verification-vai/verifier/runs/vai-hlp-run/",
+ "registration": {
+  "attack": "SI-008#0 ふしぎなかおり",
+  "guard": "neo4-094#0 ひかりのはどう (AttackEffectGuard, catalog LIGHT_PULSE)",
+  "guard_text": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。"
+ },
+ "cause": {
+  "where": "programs.CoinEachPlayer: every target of the opponent's coin is voided (AllocateHeal.void_for_all) and not every void is barrier (AllocateHeal.barrier_for_all) -> question prevented_effect_coin",
+  "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+  "void": "light_pulse (BEFORE_EFFECT; the heal element is an effect, not damage)"
+ },
+ "reading": "removing damage counters is a heal, an effect other than damage, so ひかりのはどう prevents it on the next opponent turn (card text; implementation reading, no direct contemporary ruling found)",
+ "change": {
+  "eligibility": "effects.heal_barrier_excluded: also an active AttackEffectGuard on the user's opponent's Pokemon (used by AllocateHeal.targets and EachPlayerCoinHealOwnField.decision_problems)",
+  "coin": "programs.HEAL_EXCLUDED_VOIDS = (barrier, light_pulse) for AllocateHeal.barrier_for_all; other voids keep HC3",
+  "unchanged": [
+   "coin order (user -> opponent)",
+   "the user's own heal",
+   "no-guard boards",
+   "Barrier / まもりのはどう boards",
+   "Neutral Shield HC3",
+   "other attacks vs ひかりのはどう"
+  ]
+ },
+ "constructed_boards": {
+  "boards": 12,
+  "cases": 48,
+  "all_modes_and_api_equal_direct": true,
+  "boards_detail": {
+   "allprot:guard:clean:hh": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      0
+     ],
+     "guard_active": [
+      "A"
+     ],
+     "barrier_active": [],
+     "heal_barrier_excluded": [
+      "A"
+     ]
+    },
+    "before": {
+     "outcome": "rejected",
+     "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "tables": []
+    },
+    "after": {
+     "outcome": "accepted",
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      }
+     ]
+    },
+    "rows": {
+     "-": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     }
+    },
+    "forged": null,
+    "outcome_changed": {
+     "-": true
+    }
+   },
+   "allprot:guard:clean:ht": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      0
+     ],
+     "guard_active": [
+      "A"
+     ],
+     "barrier_active": [],
+     "heal_barrier_excluded": [
+      "A"
+     ]
+    },
+    "before": {
+     "outcome": "rejected",
+     "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "tables": []
+    },
+    "after": {
+     "outcome": "accepted",
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      }
+     ]
+    },
+    "rows": {
+     "-": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "tails"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     }
+    },
+    "forged": null,
+    "outcome_changed": {
+     "-": true
+    }
+   },
+   "allprot:guard:clean:th": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      0
+     ],
+     "guard_active": [
+      "A"
+     ],
+     "barrier_active": [],
+     "heal_barrier_excluded": [
+      "A"
+     ]
+    },
+    "before": {
+     "outcome": "rejected",
+     "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "tables": []
+    },
+    "after": {
+     "outcome": "accepted",
+     "tables": []
+    },
+    "rows": {
+     "-": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": []
+     }
+    },
+    "forged": null,
+    "outcome_changed": {
+     "-": true
+    }
+   },
+   "allprot:guard:clean:tt": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      0
+     ],
+     "guard_active": [
+      "A"
+     ],
+     "barrier_active": [],
+     "heal_barrier_excluded": [
+      "A"
+     ]
+    },
+    "before": {
+     "outcome": "rejected",
+     "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "tables": []
+    },
+    "after": {
+     "outcome": "accepted",
+     "tables": []
+    },
+    "rows": {
+     "-": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "tails"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": []
+     }
+    },
+    "forged": null,
+    "outcome_changed": {
+     "-": true
+    }
+   },
+   "mixed:guard:dmg:hh": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      20,
+      10
+     ],
+     "guard_active": [
+      "A"
+     ],
+     "barrier_active": [],
+     "heal_barrier_excluded": [
+      "A"
+     ]
+    },
+    "before": {
+     "outcome": "pending",
+     "code": null,
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      },
+      {
+       "player": 1,
+       "targets": [
+        "A",
+        "B1",
+        "B2"
+       ],
+       "caps": [
+        2,
+        2,
+        1
+       ],
+       "rows": 14
+      }
+     ]
+    },
+    "after": {
+     "outcome": "pending",
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      },
+      {
+       "player": 1,
+       "targets": [
+        "B1",
+        "B2"
+       ],
+       "caps": [
+        2,
+        1
+       ],
+       "rows": 6
+      }
+     ]
+    },
+    "rows": {
+     "B12/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B1",
+        2
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       0,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B12/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B1",
+        2
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       0,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B11/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B1",
+        1
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       10,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B11/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B1",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       10,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B10/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B10/B20": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_HEAL_UP_TO_ZERO",
+      "coins": null,
+      "effect_prevented": null,
+      "heal": null,
+      "damage0": null,
+      "damage1": null,
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": false,
+        "submit": "refused"
+       }
+      ]
+     }
+    },
+    "forged": {
+     "out_of_table": "INVALID_CHOICE",
+     "out_of_table_unchanged": true,
+     "full_table_row_to_active": "STATE_INTEGRITY",
+     "full_table_unchanged": true
+    },
+    "outcome_changed": "table_changed"
+   },
+   "mixed:guard:dmg:ht": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      20,
+      10
+     ],
+     "guard_active": [
+      "A"
+     ],
+     "barrier_active": [],
+     "heal_barrier_excluded": [
+      "A"
+     ]
+    },
+    "before": {
+     "outcome": "accepted",
+     "code": null,
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      }
+     ]
+    },
+    "after": {
+     "outcome": "accepted",
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      }
+     ]
+    },
+    "rows": {
+     "-": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "tails"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       20,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     }
+    },
+    "forged": null,
+    "outcome_changed": {
+     "-": false
+    }
+   },
+   "mixed:guard:dmg:th": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      20,
+      10
+     ],
+     "guard_active": [
+      "A"
+     ],
+     "barrier_active": [],
+     "heal_barrier_excluded": [
+      "A"
+     ]
+    },
+    "before": {
+     "outcome": "pending",
+     "code": null,
+     "tables": [
+      {
+       "player": 1,
+       "targets": [
+        "A",
+        "B1",
+        "B2"
+       ],
+       "caps": [
+        2,
+        2,
+        1
+       ],
+       "rows": 14
+      }
+     ]
+    },
+    "after": {
+     "outcome": "pending",
+     "tables": [
+      {
+       "player": 1,
+       "targets": [
+        "B1",
+        "B2"
+       ],
+       "caps": [
+        2,
+        1
+       ],
+       "rows": 6
+      }
+     ]
+    },
+    "rows": {
+     "B12/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        1,
+        "B1",
+        2
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       0,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B12/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        1,
+        "B1",
+        2
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       0,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B11/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        1,
+        "B1",
+        1
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       10,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B11/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        1,
+        "B1",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       10,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B10/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [
+       [
+        "A",
+        "heal"
+       ]
+      ],
+      "heal": [
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "B10/B20": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_HEAL_UP_TO_ZERO",
+      "coins": null,
+      "effect_prevented": null,
+      "heal": null,
+      "damage0": null,
+      "damage1": null,
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 6,
+        "matched_by_value": true,
+        "check_valid": false,
+        "submit": "refused"
+       }
+      ]
+     }
+    },
+    "forged": {
+     "out_of_table": "INVALID_CHOICE",
+     "out_of_table_unchanged": true,
+     "full_table_row_to_active": "STATE_INTEGRITY",
+     "full_table_unchanged": true
+    },
+    "outcome_changed": "table_changed"
+   },
+   "mixed:guard:dmg:tt": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      20,
+      10
+     ],
+     "guard_active": [
+      "A"
+     ],
+     "barrier_active": [],
+     "heal_barrier_excluded": [
+      "A"
+     ]
+    },
+    "before": {
+     "outcome": "accepted",
+     "code": null,
+     "tables": []
+    },
+    "after": {
+     "outcome": "accepted",
+     "tables": []
+    },
+    "rows": {
+     "-": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "tails"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       20,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": []
+     }
+    },
+    "forged": null,
+    "outcome_changed": {
+     "-": false
+    }
+   },
+   "none:none:dmg:hh": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      20,
+      10
+     ],
+     "guard_active": [],
+     "barrier_active": [],
+     "heal_barrier_excluded": []
+    },
+    "before": {
+     "outcome": "pending",
+     "code": null,
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      },
+      {
+       "player": 1,
+       "targets": [
+        "A",
+        "B1",
+        "B2"
+       ],
+       "caps": [
+        2,
+        2,
+        1
+       ],
+       "rows": 14
+      }
+     ]
+    },
+    "after": {
+     "outcome": "pending",
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      },
+      {
+       "player": 1,
+       "targets": [
+        "A",
+        "B1",
+        "B2"
+       ],
+       "caps": [
+        2,
+        2,
+        1
+       ],
+       "rows": 14
+      }
+     ]
+    },
+    "rows": {
+     "A2/B11/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "A",
+        2
+       ],
+       [
+        1,
+        "B1",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       0,
+       10,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A2/B10/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "A",
+        2
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       0,
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B12/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "A",
+        1
+       ],
+       [
+        1,
+        "B1",
+        2
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       10,
+       0,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B11/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "A",
+        1
+       ],
+       [
+        1,
+        "B1",
+        1
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       10,
+       10,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B12/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B1",
+        2
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       0,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A2/B10/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "A",
+        2
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       0,
+       20,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B11/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "A",
+        1
+       ],
+       [
+        1,
+        "B1",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       10,
+       10,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B10/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "A",
+        1
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       10,
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B12/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B1",
+        2
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       0,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B11/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B1",
+        1
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       10,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B10/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "A",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       10,
+       20,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B11/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B1",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       10,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B10/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B10/B20": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_HEAL_UP_TO_ZERO",
+      "coins": null,
+      "effect_prevented": null,
+      "heal": null,
+      "damage0": null,
+      "damage1": null,
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       },
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": false,
+        "submit": "refused"
+       }
+      ]
+     }
+    },
+    "forged": {
+     "out_of_table": "INVALID_CHOICE",
+     "out_of_table_unchanged": true,
+     "full_table_already": true
+    },
+    "outcome_changed": {
+     "A2/B11/B20": false,
+     "A2/B10/B21": false,
+     "A1/B12/B20": false,
+     "A1/B11/B21": false,
+     "A0/B12/B21": false,
+     "A2/B10/B20": false,
+     "A1/B11/B20": false,
+     "A1/B10/B21": false,
+     "A0/B12/B20": false,
+     "A0/B11/B21": false,
+     "A1/B10/B20": false,
+     "A0/B11/B20": false,
+     "A0/B10/B21": false,
+     "A0/B10/B20": false
+    }
+   },
+   "none:none:dmg:ht": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      20,
+      10
+     ],
+     "guard_active": [],
+     "barrier_active": [],
+     "heal_barrier_excluded": []
+    },
+    "before": {
+     "outcome": "accepted",
+     "code": null,
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      }
+     ]
+    },
+    "after": {
+     "outcome": "accepted",
+     "tables": [
+      {
+       "player": 0,
+       "targets": [
+        "a"
+       ],
+       "caps": [
+        3
+       ],
+       "rows": 4
+      }
+     ]
+    },
+    "rows": {
+     "-": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "heads"
+       ],
+       [
+        1,
+        "tails"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        0,
+        "a",
+        3
+       ]
+      ],
+      "damage0": [
+       10,
+       0
+      ],
+      "damage1": [
+       20,
+       20,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 0,
+        "options": 4,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     }
+    },
+    "forged": null,
+    "outcome_changed": {
+     "-": false
+    }
+   },
+   "none:none:dmg:th": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      20,
+      10
+     ],
+     "guard_active": [],
+     "barrier_active": [],
+     "heal_barrier_excluded": []
+    },
+    "before": {
+     "outcome": "pending",
+     "code": null,
+     "tables": [
+      {
+       "player": 1,
+       "targets": [
+        "A",
+        "B1",
+        "B2"
+       ],
+       "caps": [
+        2,
+        2,
+        1
+       ],
+       "rows": 14
+      }
+     ]
+    },
+    "after": {
+     "outcome": "pending",
+     "tables": [
+      {
+       "player": 1,
+       "targets": [
+        "A",
+        "B1",
+        "B2"
+       ],
+       "caps": [
+        2,
+        2,
+        1
+       ],
+       "rows": 14
+      }
+     ]
+    },
+    "rows": {
+     "A2/B11/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "A",
+        2
+       ],
+       [
+        1,
+        "B1",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       0,
+       10,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A2/B10/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "A",
+        2
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       0,
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B12/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "A",
+        1
+       ],
+       [
+        1,
+        "B1",
+        2
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       10,
+       0,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B11/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "A",
+        1
+       ],
+       [
+        1,
+        "B1",
+        1
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       10,
+       10,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B12/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "B1",
+        2
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       0,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A2/B10/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "A",
+        2
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       0,
+       20,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B11/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "A",
+        1
+       ],
+       [
+        1,
+        "B1",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       10,
+       10,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B10/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "A",
+        1
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       10,
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B12/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "B1",
+        2
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       0,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B11/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "B1",
+        1
+       ],
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       10,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A1/B10/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "A",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       10,
+       20,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B11/B20": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "B1",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       10,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B10/B21": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "heads"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [
+       [
+        1,
+        "B2",
+        1
+       ]
+      ],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       20,
+       0
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": true,
+        "submit": "accepted"
+       }
+      ]
+     },
+     "A0/B10/B20": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_HEAL_UP_TO_ZERO",
+      "coins": null,
+      "effect_prevented": null,
+      "heal": null,
+      "damage0": null,
+      "damage1": null,
+      "modes_and_api_equal_direct": true,
+      "api_answers": [
+       {
+        "player": 1,
+        "options": 14,
+        "matched_by_value": true,
+        "check_valid": false,
+        "submit": "refused"
+       }
+      ]
+     }
+    },
+    "forged": {
+     "out_of_table": "INVALID_CHOICE",
+     "out_of_table_unchanged": true,
+     "full_table_already": true
+    },
+    "outcome_changed": {
+     "A2/B11/B20": false,
+     "A2/B10/B21": false,
+     "A1/B12/B20": false,
+     "A1/B11/B21": false,
+     "A0/B12/B21": false,
+     "A2/B10/B20": false,
+     "A1/B11/B20": false,
+     "A1/B10/B21": false,
+     "A0/B12/B20": false,
+     "A0/B11/B21": false,
+     "A1/B10/B20": false,
+     "A0/B11/B20": false,
+     "A0/B10/B21": false,
+     "A0/B10/B20": false
+    }
+   },
+   "none:none:dmg:tt": {
+    "at_attack": {
+     "turn": 7,
+     "current_player": 0,
+     "damage0": [
+      40,
+      0
+     ],
+     "damage1": [
+      20,
+      20,
+      10
+     ],
+     "guard_active": [],
+     "barrier_active": [],
+     "heal_barrier_excluded": []
+    },
+    "before": {
+     "outcome": "accepted",
+     "code": null,
+     "tables": []
+    },
+    "after": {
+     "outcome": "accepted",
+     "tables": []
+    },
+    "rows": {
+     "-": {
+      "outcome": "accepted",
+      "code": null,
+      "coins": [
+       [
+        0,
+        "tails"
+       ],
+       [
+        1,
+        "tails"
+       ]
+      ],
+      "effect_prevented": [],
+      "heal": [],
+      "damage0": [
+       40,
+       0
+      ],
+      "damage1": [
+       20,
+       20,
+       10
+      ],
+      "modes_and_api_equal_direct": true,
+      "api_answers": []
+     }
+    },
+    "forged": null,
+    "outcome_changed": {
+     "-": false
+    }
+   }
+  }
+ },
+ "regression_probes": [
+  {
+   "script": "probe_hbc",
+   "output": "probe_v0225_regression_after_version.json",
+   "code": 0,
+   "reference": "vai-hbc-run/out/probe_after_version.json",
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal": true
+  },
+  {
+   "script": "probe_blh",
+   "output": "probe_v0224_regression_after_version.json",
+   "code": 0,
+   "reference": "vai-hbc-run/out/probe_v0224_regression_after_version.json",
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal": true
+  },
+  {
+   "script": "probe_bnac",
+   "output": "probe_v0223_regression_after_version.json",
+   "code": 0,
+   "reference": "vai-hbc-run/out/probe_v0223_regression_after_version.json",
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal": true
+  },
+  {
+   "script": "probe_bmk",
+   "output": "probe_v0222_regression_after_version.json",
+   "code": 0,
+   "reference": "vai-hbc-run/out/probe_v0222_regression_after_version.json",
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal": true
+  },
+  {
+   "script": "probe_bode",
+   "output": "probe_v0221_regression_after_version.json",
+   "code": 0,
+   "reference": "vai-hbc-run/out/probe_v0221_regression_after_version.json",
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal": true
+  },
+  {
+   "script": "probe_beml",
+   "output": "probe_v0220_regression_after_version.json",
+   "code": 0,
+   "reference": "vai-hbc-run/out/probe_v0220_regression_after_version.json",
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal": true
+  },
+  {
+   "script": "probe_becs",
+   "output": "probe_v0219_regression_after_version.json",
+   "code": 0,
+   "reference": "vai-hbc-run/out/probe_v0219_regression_after_version.json",
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal": true
+  },
+  {
+   "script": "probe_bce",
+   "output": "probe_v0218_regression_after_version.json",
+   "code": 0,
+   "reference": "vai-hbc-run/out/probe_v0218_regression_after_version.json",
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal": true
+  }
+ ],
+ "scans": {
+  "worktree": "C:\\dev\\kyuura-engine-lt169",
+  "tag": "after_version",
+  "--all": {
+   "code": 0,
+   "lines": 1758,
+   "heads_results": {
+    "accepted": 1606,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 66,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 13,
+    "UNRESOLVED_STRANGE_GAS_PROTECTED_POKEMON": 1,
+    "setup_error": 24,
+    "MARKER_REQUIRED": 1,
+    "UNRESOLVED_DISCARD_ENERGY_TIMING": 11,
+    "INSUFFICIENT_ENERGY": 25,
+    "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+    "NO_DAMAGE_COUNTERS": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 3,
+    "NOT_ENOUGH_DAMAGE_COUNTERS": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "PREVIOUS_ATTACK_NOT_USED": 1,
+    "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+    "UNRESOLVED_LOCK_ON_PROTECTED_TARGET": 1,
+    "UNRESOLVED_COPIED_ATTACK": 1
+   },
+   "equal_to_0_225_0": true,
+   "differing_lines": []
+  },
+  "--coin": {
+   "code": 0,
+   "lines": 110,
+   "heads_results": {
+    "accepted": 101,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "setup_error": 4,
+    "INSUFFICIENT_ENERGY": 2
+   },
+   "equal_to_0_225_0": true,
+   "differing_lines": []
+  },
+  "scan_all_stages": {
+   "code": 0,
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal_to_0_225_0": true,
+   "stdout": "0.226.0 {'accepted': 308, 'UNRESOLVED_EFFECT_AFTER_NO_DAMAGE': 6, 'MARKER_REQUIRED': 1, 'setup_error': 5} 0"
+  },
+  "scan_basic": {
+   "code": 0,
+   "engine_version": [
+    "0.226.0",
+    "0.225.0"
+   ],
+   "equal_to_0_225_0": true,
+   "stdout": "0.226.0 {'accepted': 189, 'UNRESOLVED_EFFECT_AFTER_NO_DAMAGE': 2} 0"
+  }
+ },
+ "light_pulse_scan": {
+  "lines": [
+   1758,
+   1758
+  ],
+  "changed": [
+   {
+    "registration": "SI-008#0",
+    "before": "SI-008#0 ふしぎなかおり EachPlayerCoinHealOwnField ['CoinEachPlayer', 'AllocateHeal', 'AllocateHeal'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after": "SI-008#0 ふしぎなかおり EachPlayerCoinHealOwnField ['CoinEachPlayer', 'AllocateHeal', 'AllocateHeal'] accepted tails: accepted"
+   }
+  ],
+  "hc3_heads": [
+   217,
+   216
+  ]
+ },
+ "tests": {
+  "new": "tests/test_heal_light_pulse_guard_v0_226.py (10)",
+  "related_modules": 203,
+  "related_passed": 203,
+  "generators_precheck": {
+   "build_convention_records_check": 0,
+   "build_diagnostic_catalog_check": 0,
+   "build_play_policy_family_plan_check": 0,
+   "build_stop_policy_classification_check": 1,
+   "check_implementation_assumptions_check": 0,
+   "check_implementation_assumptions_sites": 0
+  },
+  "generators_after_write": {
+   "build_convention_records_check": 0,
+   "build_diagnostic_catalog_check": 0,
+   "build_play_policy_family_plan_check": 0,
+   "build_stop_policy_classification_check": 0,
+   "check_implementation_assumptions_check": 0,
+   "check_implementation_assumptions_sites": 0
+  },
+  "stop_policy_ledger": "rebuilt: line positions and the HC3 entry's test files 42 -> 43, assert-like lines 8 -> 9, mention lines 64 -> 65 only",
+  "version_checks": {
+   "tests.test_preset_decks_v0_20": 0,
+   "tests.test_distribution": 0,
+   "tests.test_heal_barrier_candidates_v0_225": 0,
+   "tests.test_heal_light_pulse_guard_v0_226": 0
+  }
+ },
+ "distribution": {
+  "wheel": "kyuura_engine-0.226.0-py3-none-any.whl",
+  "wheel_sha256": "B6E74A217B3C892EA797A3D395462D38A7E7370DCDA5C9D5A14B109E0B441657",
+  "check_distribution": "required=62 problems=0",
+  "venv_install": "git+…@81897e8: 0.226.0, 62 package files, kyuura-engine + pip"
+ },
+ "game_s9116": {
+  "plan": {
+   "batch": "vai-batch-hlp-s9116",
+   "plan_sha256": "579c0cc9d0874fc69173101f81a11a41769422e884b564e53768c0346ef67709",
+   "from": "vai-batch-hbn-b2 games[1] (g002-rules-v10-s9116)",
+   "old_plan_sha256": "795f2962284f4201c5609acca122cd6176801cfa1bf8e81a7b2d8596b00a2ba0",
+   "differences": [
+    "/batch_id",
+    "/commits/engine",
+    "/commits/tool",
+    "/games/0/config/run_id",
+    "/games/0/decks/0/legality/engine/behavior_digest",
+    "/games/0/decks/0/legality/engine/version",
+    "/games/0/decks/1/legality/engine/behavior_digest",
+    "/games/0/decks/1/legality/engine/version",
+    "/games/0/game_id",
+    "/identity/engine/implementation/behavior_digest",
+    "/identity/engine/implementation/version",
+    "/identity/engine/version",
+    "/limits/budget_seconds",
+    "/limits/max_games",
+    "/written"
+   ],
+   "decks": {
+    "0": {
+     "name": null,
+     "sha256": "744f24eb615cc58657f9d73e66a1eb5113ad08e2291623b5c53358d16e18f40e",
+     "content_sha256": "07d2eaeaa93751998bca670d83fd5a79ed84f8159ff5d4366721fe77cc4b6c06"
+    },
+    "1": {
+     "name": null,
+     "sha256": "3c11daa4fc25e0a36aeeb9d76c997d164e93d3a150b1b881597579d7ed6a504d",
+     "content_sha256": "10696faf0bff74da07cd498072158c8bba349363b8df788f6a8b62d760f877a1"
+    }
+   },
+   "mode": "rules-v10",
+   "conventions": {
+    "digest": "sha256:27dfe27ac1fcc1d25639cecd4bb7d2f95d96f60ddb07e6f32262c7ad01085b01",
+    "key": "CS-KYUURA-PLAY-TR8@1"
+   },
+   "profile": "deep",
+   "dry_run": "exit 0, use_cache true, all checks true",
+   "execution": {
+    "commit": "81897e83dc8fc032e02776e034e8fe0ce49e4638",
+    "engine_version": "0.226.0"
+   }
+  },
+  "runner": {
+   "evidence": "complete_without_stop",
+   "judge": {
+    "class": "game_over",
+    "halt": null,
+    "reasons": [],
+    "verdict": "expected"
+   },
+   "submits": {
+    "expected": 169
+   },
+   "replay": true,
+   "gate_go": true,
+   "anomalies": 0,
+   "counters": {
+    "accepted": 169,
+    "attempts": 174,
+    "check_invalid": 0,
+    "deep_fallback_unverified": 0,
+    "failed": 0,
+    "operations": 169,
+    "policy_suppressed": 0,
+    "refused": 0,
+    "rejected": 0,
+    "retry_same_input": 0,
+    "turns": 66,
+    "unbuildable": 5,
+    "withheld": 0
+   }
+  },
+  "games": {
+   "old": {
+    "batch": "vai-batch-hbn-b2",
+    "engine_version": "0.225.0",
+    "termination": "game_over",
+    "winner": 1,
+    "turns": 66,
+    "accepted": 170,
+    "rejected": 2,
+    "judge": {
+     "expected": 170,
+     "undetermined": 2
+    }
+   },
+   "new": {
+    "batch": "vai-batch-hlp-s9116",
+    "engine_version": "0.226.0",
+    "termination": "game_over",
+    "winner": 1,
+    "turns": 66,
+    "accepted": 169,
+    "rejected": 0,
+    "judge": {
+     "expected": 169
+    }
+   }
+  },
+  "first_difference": {
+   "operation_index": 160,
+   "accepted_before": 160,
+   "public_log_equal_before": true,
+   "public_log_events_before": 533,
+   "attempts_equal_before": 165
+  },
+  "first_rejected_scene": {
+   "reached_same_board": true,
+   "old": {
+    "op": 160,
+    "turn": 63,
+    "user": 0,
+    "outcome": "rejected",
+    "opponent_damaged": [
+     4
+    ],
+    "opponent_protected_damaged": [
+     4
+    ],
+    "opponent_attack_effect_guard_any": [
+     4
+    ],
+    "all_damaged_protected": true,
+    "coins": null,
+    "opponent_coin": null,
+    "user_coin": null,
+    "attack_heal": null,
+    "effect_prevented": null,
+    "protected_damage_before_after": null,
+    "board_before_damaged": {
+     "0": [],
+     "1": [
+      {
+       "pokemon_id": 4,
+       "card_id": "neo4-094",
+       "damage": 20,
+       "persistent": [
+        "attack_effect_guard"
+       ]
+      }
+     ]
+    },
+    "decisions": [],
+    "rejection": {
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "continuable": true
+    }
+   },
+   "new": {
+    "op": 160,
+    "turn": 63,
+    "user": 0,
+    "outcome": "accepted",
+    "opponent_damaged": [
+     4
+    ],
+    "opponent_protected_damaged": [
+     4
+    ],
+    "opponent_attack_effect_guard_any": [
+     4
+    ],
+    "all_damaged_protected": true,
+    "coins": [
+     [
+      1,
+      "heads"
+     ]
+    ],
+    "opponent_coin": "heads",
+    "user_coin": null,
+    "attack_heal": [],
+    "effect_prevented": [
+     {
+      "player": 1,
+      "pokemon_id": 4,
+      "kind": "effect_prevented",
+      "effect": "SI-008#0",
+      "reason": null,
+      "source": null
+     }
+    ],
+    "protected_damage_before_after": {
+     "4": [
+      20,
+      20
+     ]
+    },
+    "board_before_damaged": {
+     "0": [],
+     "1": [
+      {
+       "pokemon_id": 4,
+       "card_id": "neo4-094",
+       "damage": 20,
+       "persistent": [
+        "attack_effect_guard"
+       ]
+      }
+     ]
+    },
+    "decisions": []
+   }
+  },
+  "second_rejected_scene": {
+   "reached_same_board": false,
+   "old": {
+    "op": 166,
+    "turn": 65,
+    "user": 0,
+    "outcome": "rejected",
+    "opponent_damaged": [
+     4
+    ],
+    "opponent_protected_damaged": [
+     4
+    ],
+    "opponent_attack_effect_guard_any": [
+     4
+    ],
+    "all_damaged_protected": true,
+    "coins": null,
+    "opponent_coin": null,
+    "user_coin": null,
+    "attack_heal": null,
+    "effect_prevented": null,
+    "protected_damage_before_after": null,
+    "board_before_damaged": {
+     "0": [
+      {
+       "pokemon_id": 12,
+       "card_id": "SI-008",
+       "damage": 40,
+       "persistent": []
+      }
+     ],
+     "1": [
+      {
+       "pokemon_id": 4,
+       "card_id": "neo4-094",
+       "damage": 50,
+       "persistent": [
+        "attack_effect_guard"
+       ]
+      }
+     ]
+    },
+    "decisions": [],
+    "rejection": {
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "continuable": true
+    }
+   },
+   "new_turn_65_declaration": {
+    "op": 165,
+    "turn": 65,
+    "user": 0,
+    "outcome": "accepted",
+    "opponent_damaged": [
+     4
+    ],
+    "opponent_protected_damaged": [
+     4
+    ],
+    "opponent_attack_effect_guard_any": [
+     4
+    ],
+    "all_damaged_protected": true,
+    "coins": [
+     [
+      0,
+      "heads"
+     ],
+     [
+      1,
+      "tails"
+     ]
+    ],
+    "opponent_coin": "tails",
+    "user_coin": "heads",
+    "attack_heal": [
+     {
+      "player": 0,
+      "pokemon_id": 12,
+      "counters": 3,
+      "amount": 30,
+      "damage_before": 40,
+      "total_damage": 10
+     }
+    ],
+    "effect_prevented": [],
+    "protected_damage_before_after": {
+     "4": [
+      20,
+      20
+     ]
+    },
+    "board_before_damaged": {
+     "0": [
+      {
+       "pokemon_id": 12,
+       "card_id": "SI-008",
+       "damage": 40,
+       "persistent": []
+      }
+     ],
+     "1": [
+      {
+       "pokemon_id": 4,
+       "card_id": "neo4-094",
+       "damage": 20,
+       "persistent": [
+        "attack_effect_guard"
+       ]
+      }
+     ]
+    },
+    "decisions": [
+     {
+      "side": "user",
+      "targets": [
+       12
+      ],
+      "caps": [
+       3
+      ],
+      "rows": 4,
+      "answer_row": [
+       3
+      ],
+      "outcome": "accepted"
+     }
+    ]
+   }
+  },
+  "guard_windows_new": [
+   {
+    "effect_kind": "attack_barrier",
+    "active_turn": 37,
+    "actions_in_active_turn": [
+     [
+      0,
+      "まるもうけ"
+     ]
+    ],
+    "removed_reason": "expired"
+   },
+   {
+    "effect_kind": "attack_barrier",
+    "active_turn": 57,
+    "actions_in_active_turn": [
+     [
+      0,
+      "さいあくかふん"
+     ]
+    ],
+    "removed_reason": "expired"
+   },
+   {
+    "effect_kind": "attack_effect_guard",
+    "active_turn": 61,
+    "actions_in_active_turn": [
+     [
+      0,
+      "ごくらくかふん"
+     ]
+    ],
+    "removed_reason": "expired"
+   },
+   {
+    "effect_kind": "attack_effect_guard",
+    "active_turn": 63,
+    "actions_in_active_turn": [
+     [
+      0,
+      "ふしぎなかおり"
+     ]
+    ],
+    "removed_reason": "expired"
+   },
+   {
+    "effect_kind": "attack_effect_guard",
+    "active_turn": 65,
+    "actions_in_active_turn": [
+     [
+      0,
+      "ふしぎなかおり"
+     ]
+    ],
+    "removed_reason": "expired"
+   },
+   {
+    "effect_kind": "attack_effect_guard",
+    "active_turn": 67,
+    "actions_in_active_turn": [],
+    "removed_reason": null
+   }
+  ]
+ },
+ "observed_scope": {
+  "constructed": "all guarded (4 coin pairs), mixed guarded + unguarded (4), no guard (4): every row, direct / 3 preflight modes / API, forged answers",
+  "game": "seed 9116: one all-guarded declaration with the opponent's heads (prevented, no allocation) and one with the user's heads and the opponent's tails; no mixed board"
+ },
+ "remaining": [
+  "other registrations stopped by HC3 against ひかりのはどう (216 in the light-pulse scan) are unchanged",
+  "Neutral Shield / Effect Guard and other non-Barrier voids in the heal table are unchanged (v0.225 chapter 6)"
+ ]
+}
