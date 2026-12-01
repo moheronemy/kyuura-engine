@@ -12484,5 +12484,198 @@
    ]
   }
  },
- "remaining": "Non-Barrier voids (Neutral Shield) stay heal targets (outside this fix)"
+ "remaining": "Non-Barrier voids (Neutral Shield) stay heal targets (outside this fix)",
+ "normal_game_s9110": {
+  "unit": "vai-hbcg-run",
+  "batch": "vai-batch-hbcg-v10",
+  "plan_sha256": "c7ffffe17070b5784095ab833e6ebc4a20fa7e9ecbc614eb022cb2e408de693d",
+  "execution": {
+   "commit": "7d07ed2181fd225597dca265d9acc5a2061f322d",
+   "engine_version": "0.225.0"
+  },
+  "inherited_from": {
+   "batch": "vai-batch-bec-v10",
+   "plan_sha256": "c9ccec3295ee6b391d3f612466cb0687aa74fa0ffa8226cdd80ceb7708d700a8",
+   "engine_version": "0.204.0",
+   "same": [
+    "decks E31 / LF29 (deck sha256)",
+    "seats",
+    "seed 9110",
+    "CS-KYUURA-PLAY-TR8@1",
+    "rules-v10",
+    "profile deep",
+    "limits"
+   ],
+   "differs": [
+    "batch id",
+    "commits",
+    "engine version and behavior digests"
+   ]
+  },
+  "dry_run": "ok (cache used; commit / worktree / cache checks true)",
+  "runner": {
+   "complete": true,
+   "evidence": "complete_without_stop",
+   "judge": {
+    "class": "game_over",
+    "halt": null,
+    "reasons": [],
+    "verdict": "expected"
+   },
+   "submits": {
+    "expected": 232
+   },
+   "replay": true,
+   "gate_go": true,
+   "anomalies": [],
+   "counters": {
+    "accepted": 232,
+    "attempts": 270,
+    "check_invalid": 0,
+    "deep_fallback_unverified": 0,
+    "failed": 0,
+    "operations": 232,
+    "policy_suppressed": 0,
+    "refused": 0,
+    "rejected": 0,
+    "retry_same_input": 0,
+    "turns": 86,
+    "unbuildable": 38,
+    "withheld": 0
+   },
+   "final_aggregate_rerun_consistent": true
+  },
+  "comparison": {
+   "first_difference": null,
+   "operations_equal": 232,
+   "public_log_equal": true,
+   "games": {
+    "old": {
+     "batch": "vai-batch-bec-v10",
+     "engine_version": "0.204.0",
+     "termination": "game_over",
+     "winner": 1,
+     "turns": 86,
+     "accepted": 232,
+     "rejected": 0,
+     "judge": {
+      "expected": 232
+     }
+    },
+    "new": {
+     "batch": "vai-batch-hbcg-v10",
+     "engine_version": "0.225.0",
+     "termination": "game_over",
+     "winner": 1,
+     "turns": 86,
+     "accepted": 232,
+     "rejected": 0,
+     "judge": {
+      "expected": 232
+     }
+    }
+   },
+   "same_items_at_attempt_270": {
+    "attempt": true,
+    "operation": true,
+    "before": true,
+    "board_before": true,
+    "public_log": true,
+    "summary": true,
+    "end": true,
+    "later_entries": true,
+    "judge_counts": true,
+    "termination_class": true,
+    "termination_detail": true
+   }
+  },
+  "scene": {
+   "attempt": 270,
+   "turn": 86,
+   "actor": 1,
+   "attack": "PMCG4-051 まきつく (attack index 0, card 76)",
+   "defender_before": {
+    "card_id": "PMCG1-050",
+    "hp": 60,
+    "damage": 20,
+    "persistent_effects": [
+     "attack_barrier"
+    ],
+    "special_conditions": []
+   },
+   "attacker_before": {
+    "card_id": "PMCG4-051",
+    "hp": 40,
+    "damage": 30
+   },
+   "decks_before": {
+    "0": 0,
+    "1": 2
+   },
+   "reached": true,
+   "accepted": true,
+   "check_valid": true,
+   "rng_before": "44b5d5bf84c6238aa9b31fcf5a501fd03996a7e82ff8278c525e39a08e29db4d",
+   "rng_after": "d003f5adb31926c596db733cd893ff4a52a6f573ca022dccaa4f8f080232ca60",
+   "state_before": "600b42c740c9e7b0edac5358e01ed5216e664da08a72d53b849833eadc72a8da",
+   "state_after": "e51e5bf54d1bd80c1de6e4b9b79b9c90381259fa6bf498b9487045eaf01bd1fe",
+   "public_log": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "deck_out",
+    "game_end"
+   ],
+   "coins": [
+    [
+     1,
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_prevented": 1,
+   "paralysis": 0,
+   "end": [
+    {
+     "kind": "deck_out",
+     "player": 0,
+     "turn": 87
+    },
+    {
+     "conditions": [
+      [
+       1,
+       "OPPONENT_DECK_EMPTY"
+      ]
+     ],
+     "kind": "game_end",
+     "outcome": "win",
+     "turn": 87,
+     "winner": 1
+    }
+   ],
+   "termination": {
+    "at": {
+     "accepted": 232,
+     "attempt": 270,
+     "operations": 232,
+     "position": 232,
+     "turns": 86
+    },
+    "class": "game_over",
+    "detail": {
+     "result": {
+      "outcome": "win",
+      "winner": 1
+     },
+     "segment": 0
+    }
+   }
+  },
+  "wonder_aroma": "SI-008 is in neither deck; no heal allocation in this game (the mixed allocation is checked by the constructed boards of this document only)"
+ }
 }
