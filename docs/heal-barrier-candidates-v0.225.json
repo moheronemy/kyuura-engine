@@ -12677,5 +12677,410 @@
    }
   },
   "wonder_aroma": "SI-008 is in neither deck; no heal allocation in this game (the mixed allocation is checked by the constructed boards of this document only)"
+ },
+ "normal_games_wonder_aroma": {
+  "unit": "vai-hbn-run",
+  "execution": {
+   "commit": "7d07ed2181fd225597dca265d9acc5a2061f322d",
+   "engine_version": "0.225.0"
+  },
+  "deck_scan": {
+   "scanned": "4 preset + 264 tools/existing_effect_games.py DECKS (7d07ed2)",
+   "found": {
+    "heal (SI-008)": [
+     "G118"
+    ],
+    "barrier (PMCG1-050)": [
+     "E31"
+    ],
+    "protective wave (neo4-093)": [
+     "G83",
+     "W84",
+     "L85"
+    ]
+   },
+   "rule": "b1: the only SI-008 deck against the only バリアー deck. b2: the only SI-008 deck against the まもりのはどう deck with the most neo4-093, then the most pre-evolutions (ミニリュウ), then the fewest other Pokemon IDs (W84 and L85: 3 / 4; others L85 4, W84 9) -> L85. Seat 0 = the SI-008 deck in both. Chosen before any game."
+  },
+  "plans": {
+   "vai-batch-hbn-b1": {
+    "seat0": "G118",
+    "seat1": "E31",
+    "plan_sha256": "dd32987483f0e6c94d3d8a045c5f3ef8504eac336ac24a0d283ac72be1e0fe2a"
+   },
+   "vai-batch-hbn-b2": {
+    "seat0": "G118",
+    "seat1": "L85",
+    "plan_sha256": "795f2962284f4201c5609acca122cd6176801cfa1bf8e81a7b2d8596b00a2ba0"
+   },
+   "common": "rules-v10, CS-KYUURA-PLAY-TR8@1, deep, 3 games each; seeds = the first 3 consecutive unused (dry-run ok; no change after results)"
+  },
+  "decks": {
+   "G118": {
+    "sha256": "744f24eb615cc58657f9d73e66a1eb5113ad08e2291623b5c53358d16e18f40e",
+    "content_sha256": "07d2eaeaa93751998bca670d83fd5a79ed84f8159ff5d4366721fe77cc4b6c06",
+    "cards": 60,
+    "legal_0_225_0": true
+   },
+   "E31": {
+    "sha256": "df5bd6ab0b1ad97342e5ab58dd98ab8d49436568596e88e8c2758c1fc372df6a",
+    "content_sha256": "00ce447005c3b39a956b685a2a1a88bb175428e5ce44b28e16898175567f87bb",
+    "cards": 60,
+    "legal_0_225_0": true
+   },
+   "L85": {
+    "sha256": "3c11daa4fc25e0a36aeeb9d76c997d164e93d3a150b1b881597579d7ed6a504d",
+    "content_sha256": "10696faf0bff74da07cd498072158c8bba349363b8df788f6a8b62d760f877a1",
+    "cards": 60,
+    "legal_0_225_0": true
+   }
+  },
+  "runner": [
+   {
+    "batch": "vai-batch-hbn-b1",
+    "game": "g001-rules-v10-s9115",
+    "complete": true,
+    "evidence": "complete_without_stop",
+    "judge": "game_over",
+    "verdict": "expected",
+    "submits": {
+     "expected": 37,
+     "undetermined": 1
+    },
+    "replay": true,
+    "gate_go": true,
+    "anomalies": 0,
+    "turns": 12,
+    "attempts": 38,
+    "accepted": 37,
+    "rejected": 1,
+    "winner": 0
+   },
+   {
+    "batch": "vai-batch-hbn-b2",
+    "game": "g001-rules-v10-s9115",
+    "complete": true,
+    "evidence": "complete_without_stop",
+    "judge": "game_over",
+    "verdict": "expected",
+    "submits": {
+     "expected": 25
+    },
+    "replay": true,
+    "gate_go": true,
+    "anomalies": 0,
+    "turns": 8,
+    "attempts": 25,
+    "accepted": 25,
+    "rejected": 0,
+    "winner": 0
+   },
+   {
+    "batch": "vai-batch-hbn-b1",
+    "game": "g002-rules-v10-s9116",
+    "complete": true,
+    "evidence": "complete_without_stop",
+    "judge": "game_over",
+    "verdict": "expected",
+    "submits": {
+     "expected": 155
+    },
+    "replay": true,
+    "gate_go": true,
+    "anomalies": 0,
+    "turns": 74,
+    "attempts": 195,
+    "accepted": 155,
+    "rejected": 0,
+    "winner": 1
+   },
+   {
+    "batch": "vai-batch-hbn-b2",
+    "game": "g002-rules-v10-s9116",
+    "complete": true,
+    "evidence": "complete_without_stop",
+    "judge": "game_over",
+    "verdict": "expected",
+    "submits": {
+     "expected": 170,
+     "undetermined": 2
+    },
+    "replay": true,
+    "gate_go": true,
+    "anomalies": 0,
+    "turns": 66,
+    "attempts": 177,
+    "accepted": 170,
+    "rejected": 2,
+    "winner": 1
+   },
+   {
+    "batch": "vai-batch-hbn-b1",
+    "game": "g003-rules-v10-s9117",
+    "complete": true,
+    "evidence": "complete_without_stop",
+    "judge": "game_over",
+    "verdict": "expected",
+    "submits": {
+     "expected": 206
+    },
+    "replay": true,
+    "gate_go": true,
+    "anomalies": 0,
+    "turns": 75,
+    "attempts": 242,
+    "accepted": 206,
+    "rejected": 0,
+    "winner": 1
+   },
+   {
+    "batch": "vai-batch-hbn-b2",
+    "game": "g003-rules-v10-s9117",
+    "complete": true,
+    "evidence": "complete_without_stop",
+    "judge": "game_over",
+    "verdict": "expected",
+    "submits": {
+     "expected": 62
+    },
+    "replay": true,
+    "gate_go": true,
+    "anomalies": 0,
+    "turns": 21,
+    "attempts": 66,
+    "accepted": 62,
+    "rejected": 0,
+    "winner": 1
+   }
+  ],
+  "final_aggregate_rerun_consistent": {
+   "vai-batch-hbn-b1": true,
+   "vai-batch-hbn-b2": true
+  },
+  "wonder_aroma": {
+   "declared": 20,
+   "accepted": 18,
+   "rejected": 2,
+   "mixed_boards": 0,
+   "mixed_opponent_heads": 0,
+   "opponent_heads_all": 7,
+   "opponent_allocations": [
+    {
+     "targets": [
+      2
+     ],
+     "caps": [
+      3
+     ],
+     "rows": 4,
+     "answer_row": [
+      1
+     ]
+    },
+    {
+     "targets": [
+      5
+     ],
+     "caps": [
+      3
+     ],
+     "rows": 4,
+     "answer_row": [
+      1
+     ]
+    },
+    {
+     "targets": [
+      6,
+      7
+     ],
+     "caps": [
+      3,
+      1
+     ],
+     "rows": 7,
+     "answer_row": [
+      0,
+      1
+     ]
+    },
+    {
+     "targets": [
+      11
+     ],
+     "caps": [
+      3
+     ],
+     "rows": 4,
+     "answer_row": [
+      3
+     ]
+    },
+    {
+     "targets": [
+      4
+     ],
+     "caps": [
+      1
+     ],
+     "rows": 2,
+     "answer_row": [
+      1
+     ]
+    },
+    {
+     "targets": [
+      4
+     ],
+     "caps": [
+      2
+     ],
+     "rows": 3,
+     "answer_row": [
+      1
+     ]
+    },
+    {
+     "targets": [
+      4
+     ],
+     "caps": [
+      3
+     ],
+     "rows": 4,
+     "answer_row": [
+      2
+     ]
+    }
+   ],
+   "opponent_attack_barrier_at_declaration": 0,
+   "rejected_declarations": [
+    {
+     "batch": "vai-batch-hbn-b2",
+     "game": "g002-rules-v10-s9116",
+     "turn": 63,
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "continuable": true,
+     "opponent_damaged_guards": {
+      "4": [
+       "attack_effect_guard"
+      ]
+     }
+    },
+    {
+     "batch": "vai-batch-hbn-b2",
+     "game": "g002-rules-v10-s9116",
+     "turn": 65,
+     "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "continuable": true,
+     "opponent_damaged_guards": {
+      "4": [
+       "attack_effect_guard"
+      ]
+     }
+    }
+   ],
+   "barrier_windows": 3,
+   "per_game": [
+    {
+     "batch": "vai-batch-hbn-b1",
+     "game": "g001-rules-v10-s9115",
+     "declared": 0,
+     "accepted": 0,
+     "rejected": 0,
+     "mixed": 0,
+     "mixed_opponent_heads": 0,
+     "furthest": null,
+     "barrier_windows": []
+    },
+    {
+     "batch": "vai-batch-hbn-b1",
+     "game": "g002-rules-v10-s9116",
+     "declared": 0,
+     "accepted": 0,
+     "rejected": 0,
+     "mixed": 0,
+     "mixed_opponent_heads": 0,
+     "furthest": "si008_in_play",
+     "barrier_windows": [
+      {
+       "active_turn": 13,
+       "source": "PMCG1-050#1",
+       "actions_in_active_turn": [
+        [
+         0,
+         "end_turn_without_attack"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "vai-batch-hbn-b1",
+     "game": "g003-rules-v10-s9117",
+     "declared": 15,
+     "accepted": 15,
+     "rejected": 0,
+     "mixed": 0,
+     "mixed_opponent_heads": 0,
+     "furthest": "opponent_damaged",
+     "barrier_windows": []
+    },
+    {
+     "batch": "vai-batch-hbn-b2",
+     "game": "g001-rules-v10-s9115",
+     "declared": 0,
+     "accepted": 0,
+     "rejected": 0,
+     "mixed": 0,
+     "mixed_opponent_heads": 0,
+     "furthest": null,
+     "barrier_windows": []
+    },
+    {
+     "batch": "vai-batch-hbn-b2",
+     "game": "g002-rules-v10-s9116",
+     "declared": 2,
+     "accepted": 0,
+     "rejected": 2,
+     "mixed": 0,
+     "mixed_opponent_heads": 0,
+     "furthest": "opponent_damaged",
+     "barrier_windows": [
+      {
+       "active_turn": 37,
+       "source": "neo4-093#1",
+       "actions_in_active_turn": [
+        [
+         0,
+         "まるもうけ"
+        ]
+       ]
+      },
+      {
+       "active_turn": 57,
+       "source": "neo4-093#1",
+       "actions_in_active_turn": [
+        [
+         0,
+         "さいあくかふん"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "vai-batch-hbn-b2",
+     "game": "g003-rules-v10-s9117",
+     "declared": 3,
+     "accepted": 3,
+     "rejected": 0,
+     "mixed": 0,
+     "mixed_opponent_heads": 0,
+     "furthest": "opponent_damaged",
+     "barrier_windows": []
+    }
+   ]
+  },
+  "target_scene": "not observed in these normal games (no declaration with a mixed board; furthest condition: the opponent had damaged Pokemon, none protected by AttackBarrier). The mixed allocation is confirmed only by the constructed boards of chapter 3"
  }
 }
