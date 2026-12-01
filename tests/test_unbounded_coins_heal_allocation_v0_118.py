@@ -702,14 +702,16 @@ class WonderAromaTest(unittest.TestCase):
         self.assertEqual(len(E.heal_allocations((2, 2), None)), 9)
 
     def test_opponent_barrier_blocks_only_that_heal(self):
-        """相手のポケモンへの回復は、このワザの効果（``reaches``）。相手の対戦ポケモンが「ワザをうけない」状態なら、相手が選んだ配分でもそのポケモンからはとりのぞかない（ほかは続ける）。"""
+        """相手のポケモンへの回復は、このワザの効果（``reaches``）。相手の対戦ポケモンが「ワザをうけない」状態なら、そのポケモンからはとりのぞかない（ほかは続ける）。
+        v0.225（docs/heal-barrier-candidates-v0.225.md）から、バリアーで守られたポケモンは配分のとりのぞく先に入れない（0.224.0 までは先に入り、配った数をバリアーが防いだ）。"""
         state = with_barrier(mon(IVYSAUR, (G,), damage=20))
         state.players[0].active.damage, state.players[0].bench[0].damage = 40, 20  # バリアーのミュウツーとコラッタ
         first = attack(state, 0, TL, HD)
-        self.assertEqual((first.decision.player, first.decision.context_value("heal")[1]), (0, (3, 2)))
+        self.assertEqual((first.decision.player, first.decision.context_value("heal")[:2]), (0, ((first.players[0].bench[0].pokemon_id,), (2,))))
+        self.assertEqual([e["pokemon_id"] for e in new_events(state, first, "effect_prevented")], [first.players[0].active.pokemon_id])
         table = first.decision.context_value("table")
-        done = answer(first, (table.index((2, 1)),))
-        self.assertEqual([p.damage for p in done.players[0].in_play()], [40, 10])
+        done = answer(first, (table.index((2,)),))
+        self.assertEqual([p.damage for p in done.players[0].in_play()], [40, 0])
         self.assertEqual([e["pokemon_id"] for e in new_events(first, done, "attack_heal")], [done.players[0].bench[0].pokemon_id])
         audited(self, done)
 

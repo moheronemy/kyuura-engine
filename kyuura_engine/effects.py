@@ -45716,6 +45716,8 @@ class EachPlayerCoinHealOwnField(AttackEffect):
       とりのぞく先は自分の場（バトル場 → ベンチ）のカウンターののったポケモン、1 匹からはのっている数まで、合計 ``counters`` つまで。とりのぞけるのに 0 個を選ぶのは HZ1（選べるが選ぶと止める）
     - とりのぞくのは回復（ダメージではない。GR-2000-P320-RECOVERY）。とりのぞく前にポケモンごとに「ワザをうけない」状態・「とうめい」を評価する（``reaches`` の ``heal``。相手の場のポケモンも
       このワザの効果を受ける。2 匹以上の「とうめい」は T27）
+    - v0.225（docs/heal-barrier-candidates-v0.225.md）: 相手プレイヤーの配分のとりのぞく先に、バリアー（［バリアー］・［まもりのはどう］。``AttackBarrier``）で「ワザをうけない」状態の
+      ポケモンを入れない（そのポケモンからは、とりのぞけない。``heal_barrier_excluded``。表・上限・選べる組は、残りのとりのぞく先から今までどおり作る）。決定の確かめも同じ関数を使う
     - 先読み（宣言の前）は、配分ごとに 1 つ（はじめの組）だけを試し、ほかの組の続きは決定を出すときに試して、問いに当たる組を選ぶと止める（v0.94 の ``_mark_branch_questions``。順に扱う）"""
 
     counters: int = 3
@@ -45732,7 +45734,8 @@ class EachPlayerCoinHealOwnField(AttackEffect):
             return [f"「{_label(state, use)}」のとりのぞく場 {side!r} が正しくない"]
         owner = use.player if side == "own" else 1 - use.player
         per = state.rules.damage_per_counter
-        targets = tuple(p.pokemon_id for p in state.players[owner].in_play() if p.damage >= per)
+        # v0.225: とりのぞく先の選び方は ``programs.AllocateHeal.targets`` と同じ（バリアーで守られたポケモンは入れない）
+        targets = tuple(p.pokemon_id for p in state.players[owner].in_play() if p.damage >= per and not heal_barrier_excluded(state, owner, p))
         return heal_allocation_problems(state, decision, owner, targets, self.counters, None, _label(state, use))
 
 
@@ -45768,6 +45771,14 @@ class CoinHealChosenBenchAndSelf(AttackEffect):
                 len(targets) == 2 and targets[0] not in bench):
             return [f"「{_label(state, use)}」のとりのぞく先 {targets} が、選んだ控えと自分ではない"]
         return heal_allocation_problems(state, decision, use.player, targets, None, self.counters, _label(state, use))
+
+
+def heal_barrier_excluded(state: GameState, owner: int, pokemon: PokemonInPlay) -> bool:
+    """v0.225（docs/heal-barrier-candidates-v0.225.md）: ワザのとりのぞく数の配分（``HEAL_ALLOCATION``）のとりのぞく先から外すポケモンか。今の番のプレイヤーの相手（``owner``）の
+    ポケモンで、バリアー（``AttackBarrier``。［バリアー］・［まもりのはどう］。次の相手の番の「ワザ」をうけない）がはたらいているもの。そのポケモンへの回復はこのワザの効果なので、
+    バリアーが防ぎ、実際にはとりのぞけない。とりのぞく先を作る要素（``programs.AllocateHeal.targets``）と決定の確かめ（``EachPlayerCoinHealOwnField.decision_problems``）が、
+    この同じ関数を使う。ワザを使ったプレイヤー自身の場（今の番のプレイヤーのポケモン）には当てはめない。"""
+    return owner != state.current_player and attack_barrier(state, pokemon) is not None
 
 
 def heal_allocation_problems(state: GameState, decision: PendingDecision, owner: int, targets: tuple[int, ...], total: int | None, each: int | None,

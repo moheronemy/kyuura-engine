@@ -15439,7 +15439,10 @@ class AllocateHeal(Element):
       選ぶと止める（HZ1。``effects.heal_zero_rows``）
     - 宣言の前の先読みは、表のはじめの組（0 でない）だけを試す。ほかの組の続き（コイン・決定・きぜつの判定まで）は、実際に決定を出すときに試し、問いに当たる組を選ぶと止める（v0.94 の
       ``_mark_branch_questions``。2 人の配分の直積を先読みの上限にのせず、1 つずつ順に扱う）
-    - とりのぞく前に、先ごとに「ワザをうけない」状態・「とうめい」を評価する（``reaches`` の ``heal``。受けなければ、その先からはとりのぞかない。ほかの先は続ける）。ログ ``attack_heal``"""
+    - とりのぞく前に、先ごとに「ワザをうけない」状態・「とうめい」を評価する（``reaches`` の ``heal``。受けなければ、その先からはとりのぞかない。ほかの先は続ける）。ログ ``attack_heal``
+    - v0.225（docs/heal-barrier-candidates-v0.225.md）: 相手の場のとりのぞく先（``side`` が相手）から、バリアー（［バリアー］・［まもりのはどう］）で「ワザをうけない」状態のポケモンを
+      外す（``E.heal_barrier_excluded``。決定の確かめと同じ関数）。表・上限・HZ1 の組は、残りの先から今までどおり作る。外したポケモンは、決定の前に受けるかを評価する（バリアーが防ぐ。
+      ログ ``effect_prevented``）。残りの先がなければ決定を出さない（v0.224 と同じ）。コインを投げるか・HC3 の判定は、外す前のカウンターののったポケモン全員で決める（``damaged``）"""
 
     side: str = HEAL_SIDE_OWN
     total: int | None = None
@@ -15463,7 +15466,17 @@ class AllocateHeal(Element):
         return run.player if self.side == HEAL_SIDE_OWN else 1 - run.player
 
     def targets(self, run: AttackRun) -> list[tuple[PokemonInPlay, int]]:
-        """とりのぞく先と、その上限（カウンターののっているものだけ）。"""
+        """とりのぞく先と、その上限（カウンターののっているもののうち、v0.225 からバリアーで守られたもの（``E.heal_barrier_excluded``）を除く）。"""
+        owner = self.owner(run)
+        return [(target, cap) for target, cap in self.damaged(run) if not E.heal_barrier_excluded(run.state, owner, target)]
+
+    def barrier_excluded(self, run: AttackRun) -> list[PokemonInPlay]:
+        """v0.225: カウンターののっているもののうち、バリアーで守られていて、とりのぞく先から外したもの。"""
+        owner = self.owner(run)
+        return [target for target, _ in self.damaged(run) if E.heal_barrier_excluded(run.state, owner, target)]
+
+    def damaged(self, run: AttackRun) -> list[tuple[PokemonInPlay, int]]:
+        """とりのぞく先の候補と、その上限（カウンターののっているものだけ。v0.224 までの ``targets``）。"""
         if self.chosen is not None:
             pokemon = [*chosen_pokemon(run, self.chosen, run.player), run.attacker()]
         else:
@@ -15482,7 +15495,7 @@ class AllocateHeal(Element):
             # 選ぶ前（ワザ全体のコインの前）: 自分の控えを選べるか、自分にカウンターがある
             attacker = run.attacker()
             return bool(run.state.players[run.player].bench) or (not run.knocked_out(attacker) and attacker.damage >= run.state.rules.damage_per_counter)
-        return bool(self.targets(run))
+        return bool(self.damaged(run))  # v0.225: 守られたポケモンだけでもコインは投げる（v0.224 と同じ）
 
     def void_for_all(self, run: AttackRun) -> bool:
         if self.chosen is not None:
@@ -15490,7 +15503,7 @@ class AllocateHeal(Element):
         from .kernel import first_void
 
         owner = self.owner(run)
-        targets = self.targets(run)
+        targets = self.damaged(run)
         return bool(targets) and all(first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) is not None for target, _ in targets)
 
     def barrier_for_all(self, run: AttackRun) -> bool:
@@ -15500,21 +15513,25 @@ class AllocateHeal(Element):
         from .kernel import first_void
 
         owner = self.owner(run)
-        targets = self.targets(run)
+        targets = self.damaged(run)
         voids = [first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) for target, _ in targets]
         return bool(targets) and all(void is not None and void.definition.name == "barrier" for void in voids)
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
-        targets = self.targets(run)
-        if not targets:
+        damaged = self.damaged(run)
+        if not damaged:
             return False
-        if self.barrier_for_all(run):
+        targets = self.targets(run)
+        if self.barrier_for_all(run) or not targets:
             # v0.224: とりのぞく先がどれもバリアーで守られている。防がれる効果だけに使う配分の決定は出さず、先ごとに受けるかを評価する（バリアーが防ぐ。ログ ``effect_prevented``）
-            for target, _ in targets:
+            for target, _ in damaged:
                 reaches(run.res, run.fs, self.owner(run), target, E.HEAL_ELEMENT)
             return False
+        for target in self.barrier_excluded(run):
+            # v0.225: バリアーで守られたポケモンは配分の先に入れず、決定の前に受けるかを評価する（バリアーが防ぐ。ログ ``effect_prevented``）
+            reaches(run.res, run.fs, self.owner(run), target, E.HEAL_ELEMENT)
         caps = tuple(cap for _, cap in targets)
         table = E.heal_allocations(caps, self.total)
         zeros = E.heal_zero_rows(table, caps, self.total)
