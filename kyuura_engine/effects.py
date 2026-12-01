@@ -2853,7 +2853,10 @@ def opponent_energy_decision_problems(state: GameState, use: AttackUse, decision
 
 @dataclass(frozen=True)
 class AttachDiscardEnergyToSelf(AttackEffect):
-    """自分のトラッシュに ``energy_type`` エネルギーカードがあれば、最大 ``max_cards`` 枚を取り出して、自分につける（v0.31。マチスのエレブーの「たいでん」）。"""
+    """自分のトラッシュに ``energy_type`` エネルギーカードがあれば、最大 ``max_cards`` 枚を取り出して、自分につける（v0.31。マチスのエレブーの「たいでん」）。
+
+    v0.227（docs/taiden-at-least-one-v0.227.md）: 選べるカードがあれば 1 枚から ``max_cards`` 枚まで（要素 ``AttachFromDiscard(at_least_one=True)``。「あれば」は解決のときの条件、
+    「最大2枚」は選べる枚数の上限と読む。プレイ用のエンジンの実装解釈。当時の公式の裁定は未確認）。なければ決定を出さない。決定の確かめも下限 1"""
 
     energy_type: EnergyType
     max_cards: int
@@ -2866,7 +2869,7 @@ class AttachDiscardEnergyToSelf(AttackEffect):
         candidates = [uid for uid in state.players[use.player].discard
                       if state.card_def(uid).is_basic_energy and state.card_def(uid).provides is self.energy_type]
         return _decision_form(decision, _label(state, use), kind=ATTACH_FROM_DISCARD, player=use.player,
-                              choices=(0, min(self.max_cards, len(candidates))), options=candidates)
+                              choices=(1, min(self.max_cards, len(candidates))), options=candidates)  # v0.227: 下限 1（要素の at_least_one と同じ）
 
 
 @dataclass(frozen=True)
@@ -24285,7 +24288,7 @@ DEFAULT_EFFECTS = EffectRegistry(
             play_text_ja="コインを投げて「おもて」なら、相手と相手の控えポケモン全員から、それぞれエネルギーカードを1枚ずつ選び、トラッシュする。",
             source=_KYUURA_PRINTED_TEXT,
         ),
-        # マチスのエレブー（リーダーズスタジアム）。たいでん（雷）: 0 枚は HC7
+        # マチスのエレブー（リーダーズスタジアム）。たいでん（雷）: v0.227 から 1〜2 枚（0 枚は選べない。v0.226 までは HC7）
         AttackKey("PMCG5-041", 0): AttackEntry(
             AttachDiscardEnergyToSelf(EnergyType.LIGHTNING, 2),
             "たいでん",

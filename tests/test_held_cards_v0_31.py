@@ -539,11 +539,11 @@ class AttackTest(unittest.TestCase):
         self.assertEqual(self.opp(new).damage, 20)  # エビワラーの「ジャブ」（闘）20
 
     def test_lt_surges_electabuzz(self):
-        """たいでん: トラッシュの雷を最大 2 枚選んで自分につける（なければ何もしない）。ほうでん: 雷をすべてトラッシュ → その枚数のコインで「おもて」× 30。"""
+        """たいでん: トラッシュの雷を最大 2 枚選んで自分につける（なければ何もしない。v0.227 から、あれば 1 枚以上。docs/taiden-at-least-one-v0.227.md）。ほうでん: 雷をすべてトラッシュ → その枚数のコインで「おもて」× 30。"""
         state = board(mon(LT_SURGES_ELECTABUZZ, (LIGHTNING,)), discard=(LIGHTNING, FIRE, LIGHTNING, LIGHTNING))
         candidates = [uid for uid in state.players[0].discard if state.card_def(uid).id == LIGHTNING]
         new = self.run_all_modes(state, UseAttack(0, 0), [
-            lambda d: (self.assertEqual((d.kind, d.min_choices, d.max_choices, tuple(d.options)), (ATTACH_FROM_DISCARD, 0, 2, tuple(candidates))),
+            lambda d: (self.assertEqual((d.kind, d.min_choices, d.max_choices, tuple(d.options)), (ATTACH_FROM_DISCARD, 1, 2, tuple(candidates))),
                        (candidates[2], candidates[0]))[1]])
         self.assertEqual(new.players[0].active.energy[1:], [candidates[0], candidates[2]])  # トラッシュの並びの順につける
         new = self.run_all_modes(board(mon(LT_SURGES_ELECTABUZZ, (LIGHTNING,)), discard=(FIRE,)), UseAttack(0, 0))

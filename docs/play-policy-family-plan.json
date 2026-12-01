@@ -15738,7 +15738,7 @@
    "mode_policy_status": "decision_required"
   }
  ],
- "internal_guard_sites": 619,
+ "internal_guard_sites": 620,
  "counts": {
   "scenes": 392,
   "stop_code_scenes": 369,
@@ -15804,7 +15804,7 @@
   "whole_game_dynamic_channel_scenes": 12,
   "whole_game_a_scenes_with_candidate": 15,
   "new_findings": 1,
-  "internal_guard_sites_not_listed_as_scenes": 619,
+  "internal_guard_sites_not_listed_as_scenes": 620,
   "note": "場面は台帳の項目（事例のあるコードは事例）。重複を含む数は規約案ごとの対象の合計、重複を除いた数は場面・コードの集合の大きさ。内部ガードは場面に数えない（D。個数だけ）"
  }
 }

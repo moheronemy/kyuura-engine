@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import unittest
 
-from kyuura_engine import EndTurn, EngineError, ResolveDecision, UnsupportedError, UseAttack, UsePokemonPower
+from kyuura_engine import EndTurn, EngineError, IllegalActionError, ResolveDecision, UnsupportedError, UseAttack, UsePokemonPower
 from kyuura_engine.resolution import PREFLIGHT_MODES
 from tests.helpers import (
     BASE_GASTLY,
@@ -226,10 +226,20 @@ class HeldCardStopTest(StopTestCase):
         play(state, ResolveDecision(0, state.decision.id, (state.decision.options[0],)))
 
     def test_hc7_attach_from_discard_zero(self):
-        """HC7: たいでんで、トラッシュに雷があるときに 0 枚を選べるかは決められない（答えのときに止める）。雷がなければ決定を出さない（止めない）。"""
+        """HC7: たいでんで、トラッシュに雷があるときに 0 枚を選べるかは決められない（答えのときに止める）。雷がなければ決定を出さない（止めない）。
+        v0.227（docs/taiden-at-least-one-v0.227.md）: たいでんは雷があれば 1 枚以上（決定の下限 1）なので、空の答えは HC7 ではなく通常の不正な入力（状態・ログ・乱数を変えない）。
+        HC7 はほかの「最大N枚」（エネルギーきゅうしゅうなど。tests/test_taiden_at_least_one_v0_227.py）に残る。"""
         state = play(board(mon(LT_SURGES_ELECTABUZZ, (LIGHTNING,)), discard=(LIGHTNING,)), UseAttack(0, 0))
-        self.assert_answer_stops(state, (), "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO")
+        self.assertEqual((state.decision.min_choices, state.decision.max_choices), (1, 1))
+        before = snapshot(state)
+        with self.assertRaises(IllegalActionError) as ctx:
+            apply_kernel(state, ResolveDecision(state.decision.player, state.decision.id, ()))
+        self.assertEqual(ctx.exception.code, "INVALID_CHOICE_COUNT")
+        self.assertEqual(snapshot(state), before)
         self.assert_proceeds(board(mon(LT_SURGES_ELECTABUZZ, (LIGHTNING,)), discard=(FIRE,)), UseAttack(0, 0))
+        # HC7 が残る「最大N枚」（ミュウツー PR1-007 のエネルギーきゅうしゅう「自分のトラッシュからエネルギーカードを最大2枚選び、このカードにつける。」）
+        state = play(board(mon("PR1-007", (PSYCHIC,)), discard=(LIGHTNING,)), UseAttack(0, 0))
+        self.assert_answer_stops(state, (), "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO")
 
     def test_hc8_power_heal_without_damage(self):
         """HC8: しぜんになおるを、ダメージカウンターがのっていないときに使えるか（自分の番ごとに 1 回を使ったことになるか）は決められない。"""

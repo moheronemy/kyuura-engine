@@ -4006,7 +4006,11 @@ def attach_prevented(run: AttackRun, pokemon: PokemonInPlay, element: str) -> bo
 @dataclass(frozen=True)
 class AttachFromDiscard(Element):
     """自分のトラッシュに ``energy_type`` の基本エネルギーカードがあれば、最大 ``max_cards`` 枚を取り出して、自分（ワザを使ったポケモン）につける
-    （v0.31。マチスのエレブーの「たいでん」）。なければ何もしない（「あれば」）。0 枚を選べるかは決められない（HC7。答えのときに止める）。"""
+    （v0.31。マチスのエレブーの「たいでん」）。なければ何もしない（「あれば」）。0 枚を選べるかは決められない（HC7。答えのときに止める）。
+
+    v0.227（docs/taiden-at-least-one-v0.227.md）: ``at_least_one`` が真なら、選べるカードがあるときは 1 枚から ``max_cards`` 枚まで（下限 1。空の答えは決定の枚数の
+    確かめで受け付けない通常の不正な入力で、HC7 に当てない）。「あれば」は解決のときの条件、「最大2枚」は選べる枚数の上限と読む（マチスのエレブーの「たいでん」の 3 登録。
+    プレイ用のエンジンの実装解釈。当時の公式の裁定は未確認）。選べるカードがなければ、今までどおり決定を出さずに進む。偽（既定）の「最大N枚」は HC7 のまま"""
 
     energy_type: EnergyType | None  # v0.75: None は「エネルギーカード」（種類・タイプを問わない。ミュウツーの「エネルギーきゅうしゅう」）
     max_cards: int
@@ -4017,6 +4021,7 @@ class AttachFromDiscard(Element):
     # 「自分のトラッシュに「悪」エネルギーカードがあれば」（「悪」の基本エネルギーカードはない）。偽（既定）なら、その色の基本エネルギーカードだけ（v0.31〜v0.112 と同じ）。レインボー
     # エネルギーはどちらも RB2、ミラクルエネルギー（場の外では色がない。v0.85）はどちらも選べない
     typed_cards: bool = False
+    at_least_one: bool = False  # v0.227: 選べるカードがあれば 1 枚以上（「たいでん」の「あれば、最大2枚を取り出して」）
     phase: ClassVar[Phase] = Phase.EFFECT
     decision_kind: ClassVar[str] = ATTACH_FROM_DISCARD
     discard_protected = _discard_protected
@@ -4024,6 +4029,8 @@ class AttachFromDiscard(Element):
     def __post_init__(self) -> None:
         if self.typed_cards and (self.energy_type is None or self.energy_type is EnergyType.COLORLESS):
             raise ValueError("場の外の種類・色で選ぶ（typed_cards）のは、「無色」以外の色のエネルギーカード")
+        if self.at_least_one and self.exact:
+            raise ValueError("at_least_one（1 枚から上限まで）と exact（ちょうど上限の枚数）は同時に使わない")
 
     def _candidates(self, run: AttackRun) -> list[int]:
         if self.energy_type is None:
@@ -4055,10 +4062,14 @@ class AttachFromDiscard(Element):
         if not candidates:
             return False
         count = min(self.max_cards, len(candidates))
-        run.suspend(kind=ATTACH_FROM_DISCARD, player=run.player, options=candidates, min_choices=count if self.exact else 0, max_choices=count)
+        low = count if self.exact else (1 if self.at_least_one else 0)  # v0.227: at_least_one は 1 枚から
+        run.suspend(kind=ATTACH_FROM_DISCARD, player=run.player, options=candidates, min_choices=low, max_choices=count)
         return True
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if not choices and self.at_least_one:
+            # v0.227: 決定の下限が 1 なので、空の答えは決定の確かめで受け付けない（ここには来ない）
+            raise RuntimeError("1 枚以上の決定に空の答えが届いた（エンジンの不具合）")
         if not choices:
             if self.energy_type is None:
                 raise UnsupportedError(
@@ -10762,7 +10773,7 @@ BUILDERS: dict[type, Any] = {
     E.DamageThenMoveEnergyToBench: lambda e: (Damage(OPP, Printed()), MoveOwnEnergyToBench()),
     E.DamageThenDiscardAllOnTails: lambda e: (Damage(OPP, Printed()), DiscardOwnEnergy(e.energy_type, count=None, local_coin=TAILS)),
     E.CoinDiscardOpponentEnergyEach: lambda e: (DiscardOpponentEnergy(each_bench=True, local_coin=HEADS),),
-    E.AttachDiscardEnergyToSelf: lambda e: (AttachFromDiscard(e.energy_type, e.max_cards),),
+    E.AttachDiscardEnergyToSelf: lambda e: (AttachFromDiscard(e.energy_type, e.max_cards, at_least_one=True),),  # v0.227: 「たいでん」は 1 枚から
     E.DiscardAllThenCoinDamage: lambda e: (DiscardOwnEnergy(e.energy_type, count=None), Damage(OPP, HeadsOfDiscarded("discard", e.per))),
     E.DamageThenDiscardEachEnergy: lambda e: (Damage(OPP, Printed()), DiscardOwnEnergy(None), DiscardOpponentEnergy()),
     E.CoinsDiscardThenSpreadDamage: lambda e: (
