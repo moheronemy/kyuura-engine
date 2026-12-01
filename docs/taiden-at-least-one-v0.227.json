@@ -1,0 +1,2040 @@
+{
+ "format": "kyuura-taiden-at-least-one/1",
+ "date": "2026-12-01",
+ "base": {
+  "commit": "772deea7bffd919ec5fa25f7dfa1e6bfb88db650",
+  "branch": "claude/attach-discard-zero-hc7",
+  "engine_version": "0.226.0"
+ },
+ "commits": {
+  "fix": "c34871bf332b58dbf090fcc2e1b2c466ea599f5e",
+  "version_0_227_0": "3e8fd1c5b640c9e202c9c5514e5fc846fa893df5"
+ },
+ "branch": "claude/taiden-at-least-one",
+ "evidence": "kyuura-engine-verification-vai/verifier/runs/vai-tdn-run/",
+ "reading": {
+  "text": "自分のトラッシュに「雷」エネルギーカードがあれば、最大2枚を取り出して、自分につける。",
+  "adopted": "条件に合うカードがあれば 1〜2 枚をつけ、なければ選択を出さずにワザを解決する（「あれば」は解決のときの条件、「最大2枚」は選べる枚数の上限）",
+  "status": "プレイ用のエンジンの実装解釈（この作業の依頼で決めた読み方）。当時の公式の裁定は未確認。HC7・kyuura UQ-UP-TO-ZERO-CHOICE の研究上の問いは決めていない",
+  "recorded_in": "this doc, the code docstrings and implementation-status (as v0.199-v0.226); docs/implementation-assumptions.json (the 0.138.0 census) and effects.USER_SPECIFIED_RULES (part of the convention set identity) are not changed"
+ },
+ "change": {
+  "element": "programs.AttachFromDiscard.at_least_one (decision min 1 when cards are there)",
+  "builder": "E.AttachDiscardEnergyToSelf -> AttachFromDiscard(at_least_one=True)",
+  "answer_check": "effects.AttachDiscardEnergyToSelf.decision_problems choices (1, min(2, n))",
+  "empty_answer": "INVALID_CHOICE_COUNT (ordinary invalid input; check invalid, submit refused, state / RNG / log unchanged)",
+  "unchanged": [
+   "no candidates: no decision",
+   "energy condition, target (the attacker), upper bound, order",
+   "「つけてよい」 0 allowed",
+   "exact-count attacks",
+   "the other 7 HC7 registrations and PC-UP-TO-ZERO"
+  ]
+ },
+ "registrations": [
+  {
+   "key": "ES3-014#0",
+   "name": "キングラー しおまねき",
+   "element": "AttachFromDeck",
+   "text": "コインを投げて「おもて」なら、自分の山札から「水」エネルギーカードを最大3枚選び出し、このカードにつける。",
+   "zero_answer": "HC7 stop",
+   "hc7_in_0_226_0": true,
+   "applied": false,
+   "reason": "コイン「おもて」なら山札から「最大3枚選び出し」で、「あれば」がない（山札をさがす効果。たいでんと条件と指示の形が違う）。HC7 のまま（PC-UP-TO-ZERO の扱い）"
+  },
+  {
+   "key": "PR1-007#0",
+   "name": "ミュウツー エネルギーきゅうしゅう",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュからエネルギーカードを最大2枚選び、このカードにつける。",
+   "zero_answer": "HC7 stop",
+   "hc7_in_0_226_0": true,
+   "applied": false,
+   "reason": "トラッシュから「最大2枚選び」で、「あれば」の解決の条件がない（たいでんと条件と指示の形が違う）。HC7 のまま（PC-UP-TO-ZERO の扱い）"
+  },
+  {
+   "key": "PR1-008#0",
+   "name": "ミュウツー エネルギーきゅうしゅう",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュからエネルギーカードを最大2枚選び、このカードにつける。",
+   "zero_answer": "HC7 stop",
+   "hc7_in_0_226_0": true,
+   "applied": false,
+   "reason": "トラッシュから「最大2枚選び」で、「あれば」の解決の条件がない（たいでんと条件と指示の形が違う）。HC7 のまま（PC-UP-TO-ZERO の扱い）"
+  },
+  {
+   "key": "PMCG6-017#0",
+   "name": "エリカのフシギバナ せいちょう",
+   "element": "AttachFromHand",
+   "text": "コインを投げて「おもて」なら、自分の手札にある「草」エネルギーカードを最大2枚、このカードにつける。",
+   "zero_answer": "HC7 stop",
+   "hc7_in_0_226_0": true,
+   "applied": false,
+   "reason": "コイン「おもて」なら手札から「最大2枚」で、「あれば」がない（手札の効果。たいでんと条件と指示の形が違う）。HC7 のまま（PC-UP-TO-ZERO の扱い）"
+  },
+  {
+   "key": "PRN-032#0",
+   "name": "ヒマナッツ せいちょう",
+   "element": "AttachFromHand",
+   "text": "コインを投げて「おもて」なら、自分の手札にある「草」エネルギーカードを最大2枚、自分につける。",
+   "zero_answer": "HC7 stop",
+   "hc7_in_0_226_0": true,
+   "applied": false,
+   "reason": "コイン「おもて」なら手札から「最大2枚」で、「あれば」がない（手札の効果。たいでんと条件と指示の形が違う）。HC7 のまま（PC-UP-TO-ZERO の扱い）"
+  },
+  {
+   "key": "neo1-006#0",
+   "name": "ヒマナッツ せいちょう",
+   "element": "AttachFromHand",
+   "text": "コインを投げて「おもて」なら、自分の手札にある「草」エネルギーカードを最大2枚、自分につける。",
+   "zero_answer": "HC7 stop",
+   "hc7_in_0_226_0": true,
+   "applied": false,
+   "reason": "コイン「おもて」なら手札から「最大2枚」で、「あれば」がない（手札の効果。たいでんと条件と指示の形が違う）。HC7 のまま（PC-UP-TO-ZERO の扱い）"
+  },
+  {
+   "key": "neo4-004#0",
+   "name": "やさしいキマワリ ひざしをかえす",
+   "element": "AttachFromHandToChosen",
+   "text": "自分の場の「草」ポケモンを1匹選ぶ。その後、自分の手札にある「草」エネルギーカードを2枚まで選び、選んだポケモンにつける。",
+   "zero_answer": "HC7 stop",
+   "hc7_in_0_226_0": true,
+   "applied": false,
+   "reason": "選んだ「草」ポケモンに手札から「2枚まで選び」で、「あれば」がない（たいでんと条件と指示の形が違う）。HC7 のまま（PC-UP-TO-ZERO の扱い）"
+  },
+  {
+   "key": "GD3-010#0",
+   "name": "マチスのエレブー たいでん",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュに「雷」エネルギーカードがあれば、最大2枚を取り出して、自分につける。",
+   "zero_answer": "1 required (at_least_one, v0.227)",
+   "hc7_in_0_226_0": true,
+   "applied": true,
+   "reason": "たいでんと同じ文面（「あれば」は解決のときの条件、「最大2枚」は選べる枚数の上限）。1〜2 枚"
+  },
+  {
+   "key": "PMCG5-041#0",
+   "name": "マチスのエレブー たいでん",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュに「雷」エネルギーカードがあれば、最大2枚を取り出して、自分につける。",
+   "zero_answer": "1 required (at_least_one, v0.227)",
+   "hc7_in_0_226_0": true,
+   "applied": true,
+   "reason": "たいでんと同じ文面（「あれば」は解決のときの条件、「最大2枚」は選べる枚数の上限）。1〜2 枚"
+  },
+  {
+   "key": "PR1-040#0",
+   "name": "マチスのエレブー たいでん",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュに「雷」エネルギーカードがあれば、最大2枚を取り出して、自分につける。",
+   "zero_answer": "1 required (at_least_one, v0.227)",
+   "hc7_in_0_226_0": true,
+   "applied": true,
+   "reason": "たいでんと同じ文面（「あれば」は解決のときの条件、「最大2枚」は選べる枚数の上限）。1〜2 枚"
+  }
+ ],
+ "comparison_registrations": [
+  {
+   "key": "GD5-006#0",
+   "name": "カツラのガーディ もえあがる",
+   "element": "AttachFromDeck",
+   "text": "自分の山札から「炎」エネルギーカード1枚を選び出し、自分につける。その後、その山札をよく切る。",
+   "zero_answer": "1 required (exact)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "PMCG4-032#0",
+   "name": "ヤドン ひなたぼっこ",
+   "element": "AttachFromDeck",
+   "text": "自分の山札から「超」エネルギーカードを1枚選び出し、このカードにつけてよい。その後、その山札をよく切る。",
+   "zero_answer": "0 allowed (てよい)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "PR1-020#0",
+   "name": "ピカチュウ じゅうでん",
+   "element": "AttachFromDeck",
+   "text": "自分の山札から「雷」エネルギーカードを1枚選び出し、このカードにつけてよい。その後、その山札をよく切る。",
+   "zero_answer": "0 allowed (てよい)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "QSG-021#0",
+   "name": "ピカチュウ じゅうでん",
+   "element": "AttachFromDeck",
+   "text": "自分の山札から「雷」エネルギーカードを1枚選び出し、このカードにつけてよい。その後、その山札をよく切る。",
+   "zero_answer": "0 allowed (てよい)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "neo3-011#0",
+   "name": "ホウオウ もえあがる",
+   "element": "AttachFromDeck",
+   "text": "自分の山札から「炎」エネルギーカードを1枚選び出し、自分につける。その後、その山札をよく切る。",
+   "zero_answer": "1 required (exact)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "GD3-002#0",
+   "name": "マチスのピカチュウ たいでん",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュに「雷」エネルギーカードがあれば、1枚取り出して、自分につける。",
+   "zero_answer": "1 required (exact)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "PMCG6-042#0",
+   "name": "R団のサンダー プラズマ",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュに「雷」エネルギーカードがあれば、1枚取り出して、自分につける。",
+   "zero_answer": "1 required (exact)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "neo2-012#1",
+   "name": "デルビル ほのおをまとう",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュに「炎」エネルギーカードがあれば、1枚を選び出し、自分につける。",
+   "zero_answer": "1 required (exact)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "neo3-044#0",
+   "name": "ヘルガー ダークフレイム",
+   "element": "AttachFromDiscard",
+   "text": "自分についている「炎」エネルギーカードを1枚トラッシュする。その後、自分のトラッシュに「悪」エネルギーカードがあれば、1枚を選び出し、自分につける。(トラッシュできないとき、このワザは失敗する。)",
+   "zero_answer": "1 required (exact)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  },
+  {
+   "key": "neo3-045#0",
+   "name": "レアコイル プラズマ",
+   "element": "AttachFromDiscard",
+   "text": "自分のトラッシュに「雷」エネルギーカードがあれば、1枚を選び出し、自分につける。",
+   "zero_answer": "1 required (exact)",
+   "hc7_in_0_226_0": false,
+   "applied": false,
+   "reason": "HC7 ではない（「てよい」で 0 枚を選べる・決まった枚数）。変えない"
+  }
+ ],
+ "constructed_boards": {
+  "boards": {
+   "PMCG5-041:old_like": {
+    "decision_before": [
+     0,
+     2,
+     3
+    ],
+    "decision_after": [
+     1,
+     2,
+     3
+    ],
+    "changed": true,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "INVALID_CHOICE_COUNT",
+      "attached": null,
+      "turn_after": [
+       null,
+       null
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": false,
+      "api_submit": "refused",
+      "refused_state_unchanged": true,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       35
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        35
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32,
+       35
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32,
+        35
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32,
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32,
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       35,
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        35,
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "PMCG5-041:one": {
+    "decision_before": [
+     0,
+     1,
+     1
+    ],
+    "decision_after": [
+     1,
+     1,
+     1
+    ],
+    "changed": true,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "INVALID_CHOICE_COUNT",
+      "attached": null,
+      "turn_after": [
+       null,
+       null
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": false,
+      "api_submit": "refused",
+      "refused_state_unchanged": true,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "PMCG5-041:nomatch": {
+    "decision_before": null,
+    "decision_after": null,
+    "changed": false,
+    "rows": [
+     {
+      "answer": null,
+      "outcome": null,
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": null,
+      "api_check": null,
+      "api_submit": null,
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "PMCG5-041:empty": {
+    "decision_before": null,
+    "decision_after": null,
+    "changed": false,
+    "rows": [
+     {
+      "answer": null,
+      "outcome": null,
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": null,
+      "api_check": null,
+      "api_submit": null,
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "GD3-010:old_like": {
+    "decision_before": [
+     0,
+     2,
+     3
+    ],
+    "decision_after": [
+     1,
+     2,
+     3
+    ],
+    "changed": true,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "INVALID_CHOICE_COUNT",
+      "attached": null,
+      "turn_after": [
+       null,
+       null
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": false,
+      "api_submit": "refused",
+      "refused_state_unchanged": true,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       35
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        35
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32,
+       35
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32,
+        35
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32,
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32,
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       35,
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        35,
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "GD3-010:one": {
+    "decision_before": [
+     0,
+     1,
+     1
+    ],
+    "decision_after": [
+     1,
+     1,
+     1
+    ],
+    "changed": true,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "INVALID_CHOICE_COUNT",
+      "attached": null,
+      "turn_after": [
+       null,
+       null
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": false,
+      "api_submit": "refused",
+      "refused_state_unchanged": true,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "GD3-010:empty": {
+    "decision_before": null,
+    "decision_after": null,
+    "changed": false,
+    "rows": [
+     {
+      "answer": null,
+      "outcome": null,
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": null,
+      "api_check": null,
+      "api_submit": null,
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "PR1-040:old_like": {
+    "decision_before": [
+     0,
+     2,
+     3
+    ],
+    "decision_after": [
+     1,
+     2,
+     3
+    ],
+    "changed": true,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "INVALID_CHOICE_COUNT",
+      "attached": null,
+      "turn_after": [
+       null,
+       null
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": false,
+      "api_submit": "refused",
+      "refused_state_unchanged": true,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       35
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        35
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32,
+       35
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32,
+        35
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32,
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32,
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       35,
+       36
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        35,
+        36
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 2
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "PR1-040:one": {
+    "decision_before": [
+     0,
+     1,
+     1
+    ],
+    "decision_after": [
+     1,
+     1,
+     1
+    ],
+    "changed": true,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "INVALID_CHOICE_COUNT",
+      "attached": null,
+      "turn_after": [
+       null,
+       null
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": false,
+      "api_submit": "refused",
+      "refused_state_unchanged": true,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "PR1-040:empty": {
+    "decision_before": null,
+    "decision_after": null,
+    "changed": false,
+    "rows": [
+     {
+      "answer": null,
+      "outcome": null,
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": null,
+      "api_check": null,
+      "api_submit": null,
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "GD3-002:exact": {
+    "decision_before": [
+     1,
+     1,
+     2
+    ],
+    "decision_after": [
+     1,
+     1,
+     2
+    ],
+    "changed": false,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "INVALID_CHOICE_COUNT",
+      "attached": null,
+      "turn_after": [
+       null,
+       null
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": false,
+      "api_submit": "refused",
+      "refused_state_unchanged": true,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       33
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        33
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "decline": false,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "PR1-020:may": {
+    "decision_before": [
+     0,
+     1,
+     4
+    ],
+    "decision_after": [
+     0,
+     1,
+     4
+    ],
+    "changed": false,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "accepted",
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 1
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       18
+      ],
+      "outcome": "accepted",
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 1
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       20
+      ],
+      "outcome": "accepted",
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 1
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       22
+      ],
+      "outcome": "accepted",
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 1
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       24
+      ],
+      "outcome": "accepted",
+      "attached": [],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 1
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   },
+   "PR1-007:upto": {
+    "decision_before": [
+     0,
+     2,
+     2
+    ],
+    "decision_after": [
+     0,
+     2,
+     2
+    ],
+    "changed": false,
+    "rows": [
+     {
+      "answer": [],
+      "outcome": "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+      "attached": null,
+      "turn_after": [
+       null,
+       null
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "rejected",
+      "refused_state_unchanged": true,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       33
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        33
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     },
+     {
+      "answer": [
+       32,
+       33
+      ],
+      "outcome": "accepted",
+      "attached": [
+       [
+        32,
+        33
+       ]
+      ],
+      "turn_after": [
+       0,
+       11
+      ],
+      "api_stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "api_check": true,
+      "api_submit": "accepted",
+      "refused_state_unchanged": null,
+      "modes_and_api_equal_direct": true
+     }
+    ]
+   }
+  },
+  "changed": [
+   "GD3-010:old_like",
+   "GD3-010:one",
+   "PMCG5-041:old_like",
+   "PMCG5-041:one",
+   "PR1-040:old_like",
+   "PR1-040:one"
+  ],
+  "all_agree": true
+ },
+ "regression": {
+  "probes": [
+   {
+    "script": "probe_hlp",
+    "output": "probe_v0226_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   },
+   {
+    "script": "probe_hbc",
+    "output": "probe_v0225_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_v0225_regression_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   },
+   {
+    "script": "probe_blh",
+    "output": "probe_v0224_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_v0224_regression_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   },
+   {
+    "script": "probe_bnac",
+    "output": "probe_v0223_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_v0223_regression_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   },
+   {
+    "script": "probe_bmk",
+    "output": "probe_v0222_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_v0222_regression_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   },
+   {
+    "script": "probe_bode",
+    "output": "probe_v0221_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_v0221_regression_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   },
+   {
+    "script": "probe_beml",
+    "output": "probe_v0220_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_v0220_regression_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   },
+   {
+    "script": "probe_becs",
+    "output": "probe_v0219_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_v0219_regression_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   },
+   {
+    "script": "probe_bce",
+    "output": "probe_v0218_regression_after_version.json",
+    "code": 0,
+    "reference": "vai-hlp-run/out/probe_v0218_regression_after_version.json",
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal": true
+   }
+  ],
+  "scans": {
+   "worktree": "C:\\dev\\kyuura-engine-lt171",
+   "tag": "after_version",
+   "--all": {
+    "code": 0,
+    "lines": 1758,
+    "heads_results": {
+     "accepted": 1606,
+     "UNRESOLVED_PREVENTED_COIN_DAMAGE": 66,
+     "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 13,
+     "UNRESOLVED_STRANGE_GAS_PROTECTED_POKEMON": 1,
+     "setup_error": 24,
+     "MARKER_REQUIRED": 1,
+     "UNRESOLVED_DISCARD_ENERGY_TIMING": 11,
+     "INSUFFICIENT_ENERGY": 25,
+     "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+     "NO_DAMAGE_COUNTERS": 1,
+     "UNRESOLVED_STATED_CARDS_SHORT": 3,
+     "NOT_ENOUGH_DAMAGE_COUNTERS": 1,
+     "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+     "PREVIOUS_ATTACK_NOT_USED": 1,
+     "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+     "UNRESOLVED_LOCK_ON_PROTECTED_TARGET": 1,
+     "UNRESOLVED_COPIED_ATTACK": 1
+    },
+    "equal_to_0_225_0": true,
+    "differing_lines": []
+   },
+   "--coin": {
+    "code": 0,
+    "lines": 110,
+    "heads_results": {
+     "accepted": 101,
+     "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+     "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+     "UNRESOLVED_STATED_CARDS_SHORT": 1,
+     "setup_error": 4,
+     "INSUFFICIENT_ENERGY": 2
+    },
+    "equal_to_0_225_0": true,
+    "differing_lines": []
+   },
+   "scan_all_stages": {
+    "code": 0,
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal_to_0_225_0": true,
+    "stdout": "0.227.0 {'accepted': 308, 'UNRESOLVED_EFFECT_AFTER_NO_DAMAGE': 6, 'MARKER_REQUIRED': 1, 'setup_error': 5} 0"
+   },
+   "scan_basic": {
+    "code": 0,
+    "engine_version": [
+     "0.227.0",
+     "0.226.0"
+    ],
+    "equal_to_0_225_0": true,
+    "stdout": "0.227.0 {'accepted': 189, 'UNRESOLVED_EFFECT_AFTER_NO_DAMAGE': 2} 0"
+   }
+  },
+  "light_pulse_scan_changed": []
+ },
+ "tests": {
+  "related_modules": 205,
+  "first_run_passed": 203,
+  "first_run_failed": [
+   "tests.test_held_cards_v0_31",
+   "tests.test_held_cards_v0_31_stops"
+  ],
+  "expectation_updates": {
+   "first_run": "out/checks_related_first (205 modules: 203 = 0, 2 = 1)",
+   "updates": [
+    {
+     "test": "tests.test_held_cards_v0_31.AttackTest.test_lt_surges_electabuzz",
+     "first_difference": "decision (kind, min_choices, max_choices, options): ('attach_from_discard', 1, 2, (18, 20, 21)) != ('attach_from_discard', 0, 2, (18, 20, 21))",
+     "cause": "v0.227 lower bound 1 for たいでん when basic 雷 cards are in the discard; options, upper bound and the attached cards are unchanged",
+     "new_expectation": "(ATTACH_FROM_DISCARD, 1, 2, candidates); the rest of the test unchanged"
+    },
+    {
+     "test": "tests.test_held_cards_v0_31_stops.HeldCardStopTest.test_hc7_attach_from_discard_zero",
+     "first_difference": "the empty answer raised IllegalActionError INVALID_CHOICE_COUNT (選ぶ数は 1〜1（0 個選んでいる）) instead of UnsupportedError UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+     "cause": "v0.227: the empty answer to たいでん is an ordinary invalid input (decision lower bound 1), not HC7",
+     "new_expectation": "decision (1, 1); the empty answer raises INVALID_CHOICE_COUNT and the state / log / RNG snapshot is unchanged; no-雷 board still proceeds without a decision",
+     "second_difference": "rerun (out/checks_related_rerun): CoverageTest.test_every_new_code_has_a_test_here failed, {'UNRESOLVED_ATTACH_FROM_DISCARD_ZERO'} no longer stopped in the file; added the HC7 stop of ミュウツー PR1-007 エネルギーきゅうしゅう (still HC7) to the same test"
+    }
+   ],
+   "unchanged": "fixed games (*_games modules), preset decks (test_preset_decks_v0_20) and the v0.13 reference (test_legacy_reference_v0_16) passed in the first run without changes"
+  },
+  "rerun": {
+   "tests.test_held_cards_v0_31_stops": 0,
+   "tests.test_held_cards_v0_31": 0
+  },
+  "ledger_tests": {
+   "tests.test_play_policy_family_plan": 0,
+   "tests.test_implementation_assumptions": 0,
+   "tests.test_diagnostics_adapter_v0_152": 0,
+   "tests.test_stop_policy_generator_tr3_v0_186": 0,
+   "tests.test_stop_policy_classification": 0,
+   "tests.test_prize_order_followup": 0
+  },
+  "generators": {
+   "build_convention_records_check": 0,
+   "build_diagnostic_catalog_check": 0,
+   "build_play_policy_family_plan_check": 0,
+   "build_stop_policy_classification_check": 0,
+   "check_implementation_assumptions_check": 0,
+   "check_implementation_assumptions_sites": 0
+  },
+  "version_checks": {
+   "tests.test_preset_decks_v0_20": 0,
+   "tests.test_distribution": 0,
+   "tests.test_taiden_at_least_one_v0_227": 0,
+   "tests.test_held_cards_v0_31_stops": 0
+  },
+  "ledgers": "stop-policy ledger rebuilt (line positions; HC7 test files 6 -> 7; internal guard sites 619 -> 620: the new RuntimeError for an empty answer that cannot arrive); play-policy plan rebuilt (internal guard count only)",
+  "fixed_games_and_v0_13_reference": "unchanged (passed in the first run without expectation changes)"
+ },
+ "distribution": {
+  "wheel": "kyuura_engine-0.227.0-py3-none-any.whl",
+  "wheel_sha256": "CA5AACE9952CAD18D9FC27248C9D2EB44F2FDD8F2C45D296C441084F8A01BA9E",
+  "check_distribution": "required=62 problems=0",
+  "venv_install": "git+…@3e8fd1c: 0.227.0, 62 package files, kyuura-engine + pip"
+ },
+ "game": {
+  "plan": {
+   "batch": "vai-batch-tdn-b1",
+   "plan_sha256": "fc585a0cab8e4436cb46cd7731ee735fa7c38b3b6b06e47903fae1d477240d9a",
+   "from": "vai-batch-hbn-b1 games[0] (g001-rules-v10-s9115)",
+   "old_plan_sha256": "dd32987483f0e6c94d3d8a045c5f3ef8504eac336ac24a0d283ac72be1e0fe2a",
+   "differences": [
+    "/batch_id",
+    "/commits/engine",
+    "/commits/tool",
+    "/games/0/decks/0/legality/engine/behavior_digest",
+    "/games/0/decks/0/legality/engine/version",
+    "/games/0/decks/1/legality/engine/behavior_digest",
+    "/games/0/decks/1/legality/engine/version",
+    "/identity/engine/implementation/behavior_digest",
+    "/identity/engine/implementation/version",
+    "/identity/engine/version",
+    "/limits/max_games",
+    "/written"
+   ],
+   "decks": {
+    "0": {
+     "name": null,
+     "sha256": "744f24eb615cc58657f9d73e66a1eb5113ad08e2291623b5c53358d16e18f40e",
+     "content_sha256": "07d2eaeaa93751998bca670d83fd5a79ed84f8159ff5d4366721fe77cc4b6c06"
+    },
+    "1": {
+     "name": null,
+     "sha256": "df5bd6ab0b1ad97342e5ab58dd98ab8d49436568596e88e8c2758c1fc372df6a",
+     "content_sha256": "00ce447005c3b39a956b685a2a1a88bb175428e5ce44b28e16898175567f87bb"
+    }
+   },
+   "mode": "rules-v10",
+   "conventions": {
+    "digest": "sha256:27dfe27ac1fcc1d25639cecd4bb7d2f95d96f60ddb07e6f32262c7ad01085b01",
+    "key": "CS-KYUURA-PLAY-TR8@1"
+   },
+   "profile": "deep",
+   "limits": {
+    "budget_seconds": 600.0,
+    "evidence_max_bytes": 536870912,
+    "evidence_reserve_bytes": 67108864,
+    "game_reserve_seconds": 150.0,
+    "max_attempts_per_game": 3,
+    "max_games": 1
+   },
+   "dry_run": "exit 0, use_cache true, all checks true",
+   "execution": {
+    "commit": "3e8fd1c5b640c9e202c9c5514e5fc846fa893df5",
+    "engine_version": "0.227.0"
+   },
+   "public_summary": {
+    "file": "public/runs/vai-batch-tdn-b1/summary.json",
+    "batch_id": "vai-batch-tdn-b1",
+    "seed_keys": [],
+    "seed_values": [],
+    "raw_contains_9115": false
+   }
+  },
+  "runner": {
+   "evidence": "complete_without_stop",
+   "judge": {
+    "class": "game_over",
+    "halt": null,
+    "reasons": [],
+    "verdict": "expected"
+   },
+   "submits": {
+    "expected": 37
+   },
+   "replay": true,
+   "gate_go": true,
+   "anomalies": 0,
+   "counters": {
+    "accepted": 37,
+    "attempts": 37,
+    "check_invalid": 0,
+    "deep_fallback_unverified": 0,
+    "failed": 0,
+    "operations": 37,
+    "policy_suppressed": 0,
+    "refused": 0,
+    "rejected": 0,
+    "retry_same_input": 0,
+    "turns": 12,
+    "unbuildable": 0,
+    "withheld": 0
+   }
+  },
+  "games": {
+   "old": {
+    "batch": "vai-batch-hbn-b1",
+    "engine_version": "0.225.0",
+    "termination": "game_over",
+    "winner": 0,
+    "turns": 12,
+    "accepted": 37,
+    "rejected": 1,
+    "judge": {
+     "expected": 37,
+     "undetermined": 1
+    }
+   },
+   "new": {
+    "batch": "vai-batch-tdn-b1",
+    "engine_version": "0.227.0",
+    "termination": "game_over",
+    "winner": 0,
+    "turns": 12,
+    "accepted": 37,
+    "rejected": 0,
+    "judge": {
+     "expected": 37
+    }
+   }
+  },
+  "first_difference": {
+   "operation_index": 32,
+   "accepted_before": 32,
+   "public_log_equal_before": true,
+   "public_log_events_before": 103,
+   "attempts_equal_before": 33,
+   "what": "operation 32 (use_attack たいでん, the same command, accepted in both): its check differs because the pending decision's lower bound is 1"
+  },
+  "taiden": {
+   "old": [
+    {
+     "n": 33,
+     "actor": 1,
+     "turn": [
+      0,
+      11
+     ],
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "defender": {
+      "card_id": "PMCG1-001",
+      "name_ja": "フシギダネ",
+      "persistent": [],
+      "damage": 0
+     },
+     "events": [
+      "attack"
+     ],
+     "coin": [],
+     "damage": [],
+     "damage_prevented": 0,
+     "coin_sources": [],
+     "coin_players": [],
+     "effect_prevented": [],
+     "attack_heal": [],
+     "attached_from_discard": [],
+     "focus_band": [],
+     "knock_out": 0,
+     "paralysis_applied": 0,
+     "defender_after": {
+      "card_id": "PMCG1-001",
+      "hp": 40,
+      "damage": 0,
+      "special_conditions": [],
+      "trainers": []
+     },
+     "next_accepted": {
+      "actor": 1,
+      "command": "resolve_decision"
+     }
+    }
+   ],
+   "new": [
+    {
+     "n": 33,
+     "actor": 1,
+     "turn": [
+      0,
+      11
+     ],
+     "check_valid": true,
+     "submit": "accepted",
+     "diagnostic_id": null,
+     "defender": {
+      "card_id": "PMCG1-001",
+      "name_ja": "フシギダネ",
+      "persistent": [],
+      "damage": 0
+     },
+     "events": [
+      "attack"
+     ],
+     "coin": [],
+     "damage": [],
+     "damage_prevented": 0,
+     "coin_sources": [],
+     "coin_players": [],
+     "effect_prevented": [],
+     "attack_heal": [],
+     "attached_from_discard": [],
+     "focus_band": [],
+     "knock_out": 0,
+     "paralysis_applied": 0,
+     "defender_after": {
+      "card_id": "PMCG1-001",
+      "hp": 40,
+      "damage": 0,
+      "special_conditions": [],
+      "trainers": []
+     },
+     "next_accepted": {
+      "actor": 1,
+      "command": "resolve_decision"
+     }
+    }
+   ],
+   "old_answers": [
+    [
+     [],
+     "rejected",
+     "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO"
+    ],
+    [
+     [
+      95
+     ],
+     "accepted",
+     null
+    ]
+   ],
+   "new_answer": [
+    [
+     106
+    ],
+    "accepted"
+   ]
+  },
+  "accepted_command_differences": [
+   {
+    "accepted_index": 33,
+    "old": {
+     "choices": [
+      95
+     ],
+     "decision": 4,
+     "player": 1,
+     "type": "resolve_decision"
+    },
+    "new": {
+     "choices": [
+      106
+     ],
+     "decision": 4,
+     "player": 1,
+     "type": "resolve_decision"
+    }
+   }
+  ],
+  "accepted_check_differences": [
+   32,
+   33,
+   34,
+   35,
+   36
+  ]
+ }
+}
