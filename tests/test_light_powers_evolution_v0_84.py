@@ -411,9 +411,17 @@ class ProtectionTest(unittest.TestCase):
         self.assertIsNone(hit.players[0].active.conditions.poison)
         self.assertEqual([e.get("persistent_effect") for e in new_events(guarded, hit, "effect_prevented")], ["attack_effect_guard"])
         audited(self, hit)
-        # 効果だけを決めるコイン（「あわ」の「おもて」でマヒ）は、エフェクトガードと同じく HC3
+        # 効果だけを決めるコイン（「あわ」の「おもて」でマヒ）: v0.84〜v0.227 はエフェクトガードと同じく HC3。v0.228（docs/light-pulse-status-coin-v0.228.md）から、
+        # ダメージを与え、コインを 1 回投げ、マヒはひかりのはどうが防ぐ（エフェクトガードの HC3 は変えない）
         azumarill = attack(board(dragonite, opponent=mon(H.LIGHT_AZUMARILL, (W,), evolved_from=H.MARILL_NEO1)), 0)
-        rejects(self, azumarill, UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        for coin in (HD, TL):
+            bubbled = attack(azumarill, 0, (coin,))
+            self.assertEqual(bubbled.players[0].active.damage, azumarill.players[0].active.damage + 10)
+            self.assertFalse(bubbled.players[0].active.conditions.paralyzed)
+            self.assertEqual([e.get("result") for e in new_events(azumarill, bubbled, "coin_flip")], [coin.value])
+            self.assertEqual([e.get("persistent_effect") for e in new_events(azumarill, bubbled, "effect_prevented")],
+                             ["attack_effect_guard"] if coin is HD else [])
+            audited(self, bubbled)
 
 
 # ---------------------------------------------------------------- 8 章: 相手で決まるダメージ・コインのワザ

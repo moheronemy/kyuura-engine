@@ -2386,6 +2386,36 @@ class Status(Element):
         return (all(allowed(element) for element in others) and any(isinstance(element, Damage) and element.target == OPP for element in others)
                 and run.program.index(self) > 0)
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.228（docs/light-pulse-status-coin-v0.228.md）: ［ひかりのはどう］（``catalog.LIGHT_PULSE``。「次の相手の番、このカードはワザによる「ダメージ以外の効果」を
+        受けない(ダメージは受ける)」）の相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない。カード ID で分けない）。
+
+        相手の対戦ポケモンへの、この要素のコインで特殊状態だけを決める要素（「うら」の効果 ``otherwise`` は、どちらの枝も同じ相手への特殊状態なのでよい。ワザ全体の
+        コイン・前の結果・入れ替え・ダメージのあとの条件はない形）で、ワザのほかの要素がない（ダメージのない、特殊状態だけのワザ）か、ほかの要素がどれも同じ相手への
+        通常のダメージ（コインも前の結果も名前・色・マーカー・タイプなどの条件も持たない、相手の対戦ポケモンへのダメージの要素）で、この要素より前にあるとき。
+        ダメージは今までどおり与え、コインは文面どおり 1 回投げ、特殊状態は［ひかりのはどう］が防ぐ（下の ``reaches``）。コインでダメージの量・ワザの成否・別の対象への
+        効果も決まるもの、自分への処理・別の対象への処理を含むものはこの経路ではない（今までどおり HC3）。カード文面に基づく実装解釈。当時の直接裁定は未確認。"""
+        if (self.target != OPP or self.local_coin is None or self.gate is not None or self.if_result is not None
+                or self.after_switch is not None or self.after_damage is not None):
+            return False
+        if run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self:
+            return False
+        others = [element for element in run.program if element is not self]
+        if not others:
+            return True
+
+        def plain_opponent_damage(element) -> bool:
+            if not isinstance(element, Damage) or element.target != OPP:
+                return False
+            if (element.gate is not None or element.local_gate is not None or element.coin_name is not None or element.requires is not None
+                    or element.names is not None or element.color_filter is not None or element.marker is not None or element.has_power
+                    or element.exclude_type is not None or element.energy_cards):
+                return False
+            base = element.base
+            return getattr(base, "coin_count", None) is None and not getattr(base, "local_coins", 0)
+
+        return all(plain_opponent_damage(element) for element in others) and all(run.program.index(element) < run.program.index(self) for element in others)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -2459,7 +2489,10 @@ class Status(Element):
                 return False
             # v0.31: 「ワザをうけない」状態（バリアー）なら、効果だけを決めるコインを投げるか決まらない。v0.204（docs/barrier-effect-coin-v0.204.md）: ダメージのあとに
             # 相手への特殊状態を決めるこの要素のコイン（``barrier_effect_coin_path``）は、バリアーの相手でもコインを通常どおり 1 回投げ、バリアーが効果を無効にする（下の reaches）
-            prevented_effect_coin(run, owner, target, allow_barrier=self.barrier_effect_coin_path(run))
+            # v0.228（docs/light-pulse-status-coin-v0.228.md）: ［ひかりのはどう］の相手への、特殊状態だけを決めるこの要素のコイン（``light_pulse_effect_coin_path``）も、
+            # コインを通常どおり 1 回投げ、［ひかりのはどう］が特殊状態を防ぐ（下の reaches）
+            prevented_effect_coin(run, owner, target, allow_barrier=self.barrier_effect_coin_path(run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))
             condition = self.condition
             if run.flip(1).results[0] is not self.local_coin:
                 if self.otherwise is None:
@@ -2476,17 +2509,22 @@ class Status(Element):
         return False
 
 
-def prevented_effect_coin(run: AttackRun, owner: int, target: PokemonInPlay, *, allow_barrier: bool = False) -> None:
+def prevented_effect_coin(run: AttackRun, owner: int, target: PokemonInPlay, *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
     """効果の要素のコインの前に、対象が効果の要素を無効にする状態（v0.31。バリアー）なら問い（HC3。コインはその効果だけを決めるので、投げるかが
     決められない。v0.4b の ``prevented_coin_damage`` と同じ形）。
 
     ``allow_barrier``（v0.204。docs/barrier-effect-coin-v0.204.md）: 無効にする効果がバリアー（``catalog.BARRIER``。「次の相手の番の「ワザ」をうけない」）なら問わない
     （コインは通常どおり投げ、バリアーが効果を無効にする。「ワザをうけない」を、ワザを受けるポケモンへの処理に当てた実装解釈）。ほかの効果の要素を無効にする効果
-    （［クリスタルボディ］・［ニュートラルシールド］など）は今までどおり問う。"""
+    （［クリスタルボディ］・［ニュートラルシールド］など）は今までどおり問う。
+
+    ``allow_light_pulse``（v0.228。docs/light-pulse-status-coin-v0.228.md）: 無効にする効果が［ひかりのはどう］（``catalog.LIGHT_PULSE``。「ワザによる「ダメージ以外の
+    効果」を受けない」）なら問わない（呼ぶ側が決めた経路だけ。``Status.light_pulse_effect_coin_path``）。"""
     from .kernel import first_void
 
     void = first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT)
     if void is not None and allow_barrier and void.definition.name == "barrier":
+        return
+    if void is not None and allow_light_pulse and void.definition.name == "light_pulse":
         return
     if void is not None:
         raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{void.implementation.kind}）")
