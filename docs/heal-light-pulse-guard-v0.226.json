@@ -3195,7 +3195,8 @@
    "execution": {
     "commit": "81897e83dc8fc032e02776e034e8fe0ce49e4638",
     "engine_version": "0.226.0"
-   }
+   },
+   "public_summary_note": "the plan name contains the seed value, so the public summary's batch_id shows it (no seed field in the summary); registered as is, since renaming would need a new plan and another game"
   },
   "runner": {
    "evidence": "complete_without_stop",
