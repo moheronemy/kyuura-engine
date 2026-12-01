@@ -144,6 +144,7 @@ from .evolution import (
 )
 from .persistent import (
     attack_barrier,
+    attack_effect_guard,
     damage_prevention,
     energy_attach_blocked,
     powers_use_prevented,
@@ -45718,6 +45719,8 @@ class EachPlayerCoinHealOwnField(AttackEffect):
       このワザの効果を受ける。2 匹以上の「とうめい」は T27）
     - v0.225（docs/heal-barrier-candidates-v0.225.md）: 相手プレイヤーの配分のとりのぞく先に、バリアー（［バリアー］・［まもりのはどう］。``AttackBarrier``）で「ワザをうけない」状態の
       ポケモンを入れない（そのポケモンからは、とりのぞけない。``heal_barrier_excluded``。表・上限・選べる組は、残りのとりのぞく先から今までどおり作る）。決定の確かめも同じ関数を使う
+    - v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリュー（neo4-094）の［ひかりのはどう］（``AttackEffectGuard``。次の相手の番、ワザによる「ダメージ以外の効果」を
+      受けない）がはたらくポケモンも、同じように相手プレイヤーの配分のとりのぞく先に入れない（とりのぞくのはダメージではなく効果なので、防がれる。``heal_barrier_excluded``）
     - 先読み（宣言の前）は、配分ごとに 1 つ（はじめの組）だけを試し、ほかの組の続きは決定を出すときに試して、問いに当たる組を選ぶと止める（v0.94 の ``_mark_branch_questions``。順に扱う）"""
 
     counters: int = 3
@@ -45734,7 +45737,7 @@ class EachPlayerCoinHealOwnField(AttackEffect):
             return [f"「{_label(state, use)}」のとりのぞく場 {side!r} が正しくない"]
         owner = use.player if side == "own" else 1 - use.player
         per = state.rules.damage_per_counter
-        # v0.225: とりのぞく先の選び方は ``programs.AllocateHeal.targets`` と同じ（バリアーで守られたポケモンは入れない）
+        # v0.225: とりのぞく先の選び方は ``programs.AllocateHeal.targets`` と同じ（バリアーで守られたポケモンは入れない。v0.226 から［ひかりのはどう］で守られたポケモンも）
         targets = tuple(p.pokemon_id for p in state.players[owner].in_play() if p.damage >= per and not heal_barrier_excluded(state, owner, p))
         return heal_allocation_problems(state, decision, owner, targets, self.counters, None, _label(state, use))
 
@@ -45777,8 +45780,13 @@ def heal_barrier_excluded(state: GameState, owner: int, pokemon: PokemonInPlay) 
     """v0.225（docs/heal-barrier-candidates-v0.225.md）: ワザのとりのぞく数の配分（``HEAL_ALLOCATION``）のとりのぞく先から外すポケモンか。今の番のプレイヤーの相手（``owner``）の
     ポケモンで、バリアー（``AttackBarrier``。［バリアー］・［まもりのはどう］。次の相手の番の「ワザ」をうけない）がはたらいているもの。そのポケモンへの回復はこのワザの効果なので、
     バリアーが防ぎ、実際にはとりのぞけない。とりのぞく先を作る要素（``programs.AllocateHeal.targets``）と決定の確かめ（``EachPlayerCoinHealOwnField.decision_problems``）が、
-    この同じ関数を使う。ワザを使ったプレイヤー自身の場（今の番のプレイヤーのポケモン）には当てはめない。"""
-    return owner != state.current_player and attack_barrier(state, pokemon) is not None
+    この同じ関数を使う。ワザを使ったプレイヤー自身の場（今の番のプレイヤーのポケモン）には当てはめない。
+
+    v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリュー（neo4-094）の［ひかりのはどう］（``AttackEffectGuard``。「次の相手の番、このカードはワザによる「ダメージ以外の
+    効果」を受けない(ダメージは受ける)。」）がはたらいているポケモンも外す。ダメージカウンターをとりのぞくのは回復で、ワザのダメージではない「ダメージ以外の効果」なので、
+    ``catalog.LIGHT_PULSE`` が効果の要素の前（``BEFORE_EFFECT``）で防ぐ（はたらく番は次の相手の番だけ。相手のワザだけ）。ほかの「効果を受けない」（エフェクトガード・
+    ［ニュートラルシールド］など）には当てはめない（カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+    return owner != state.current_player and (attack_barrier(state, pokemon) is not None or attack_effect_guard(state, pokemon) is not None)
 
 
 def heal_allocation_problems(state: GameState, decision: PendingDecision, owner: int, targets: tuple[int, ...], total: int | None, each: int | None,

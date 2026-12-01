@@ -15400,7 +15400,9 @@ class CoinEachPlayer(Element):
     - そのプレイヤーのコインが決める要素（``gate`` の名前）のどれにも処理の対象がなければ、そのプレイヤーは投げない（p.309。v0.38 の ``Coin`` と同じ読み方。投げなかったコインの面はどちらでもない）
     - 決める要素の処理の対象がどれも効果を受けない状態（「ワザをうけない」状態など）なら、投げるかが決められない（v0.34 の HC3 と同じ問い）
     - v0.224（docs/barrier-last-hc3-v0.224.md）: 効果を受けない理由がどれもバリアー（「次の相手の番の「ワザ」をうけない」。［バリアー］・［まもりのはどう］）なら止めずに投げる
-      （「お互いのプレイヤーは、それぞれコインを投げる」。``AllocateHeal.barrier_for_all``）。「おもて」なら、とりのぞく先がどれも守られているので、配分の決定を出さずにバリアーが防ぐ"""
+      （「お互いのプレイヤーは、それぞれコインを投げる」。``AllocateHeal.barrier_for_all``）。「おもて」なら、とりのぞく先がどれも守られているので、配分の決定を出さずにバリアーが防ぐ
+    - v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリューの［ひかりのはどう］（``catalog.LIGHT_PULSE``。ワザによる「ダメージ以外の効果」を受けない）も同じに扱う
+      （``AllocateHeal.barrier_for_all``）。ほかの理由（［ニュートラルシールド］など）を含むなら、今までどおり HC3"""
 
     names: tuple[str, str] = ("coin", "coin_opponent")
     phase: ClassVar[Phase] = Phase.NEUTRAL
@@ -15426,6 +15428,8 @@ class CoinEachPlayer(Element):
 
 
 HEAL_SIDE_OWN, HEAL_SIDE_OPPONENT = "own", "opponent"
+# v0.226: 相手の配分のとりのぞく先から外し（``E.heal_barrier_excluded``）、先がどれもそれなら HC3 にせずにコインを投げる無効の効果（``catalog`` の名前。バリアー・［ひかりのはどう］）
+HEAL_EXCLUDED_VOIDS = ("barrier", "light_pulse")
 
 
 @dataclass(frozen=True)
@@ -15442,7 +15446,9 @@ class AllocateHeal(Element):
     - とりのぞく前に、先ごとに「ワザをうけない」状態・「とうめい」を評価する（``reaches`` の ``heal``。受けなければ、その先からはとりのぞかない。ほかの先は続ける）。ログ ``attack_heal``
     - v0.225（docs/heal-barrier-candidates-v0.225.md）: 相手の場のとりのぞく先（``side`` が相手）から、バリアー（［バリアー］・［まもりのはどう］）で「ワザをうけない」状態のポケモンを
       外す（``E.heal_barrier_excluded``。決定の確かめと同じ関数）。表・上限・HZ1 の組は、残りの先から今までどおり作る。外したポケモンは、決定の前に受けるかを評価する（バリアーが防ぐ。
-      ログ ``effect_prevented``）。残りの先がなければ決定を出さない（v0.224 と同じ）。コインを投げるか・HC3 の判定は、外す前のカウンターののったポケモン全員で決める（``damaged``）"""
+      ログ ``effect_prevented``）。残りの先がなければ決定を出さない（v0.224 と同じ）。コインを投げるか・HC3 の判定は、外す前のカウンターののったポケモン全員で決める（``damaged``）
+    - v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリューの［ひかりのはどう］（``AttackEffectGuard``。``catalog.LIGHT_PULSE``）で効果を受けないポケモンも、バリアーと
+      同じに外す（``E.heal_barrier_excluded``）。先がどれもバリアー・［ひかりのはどう］で守られていれば、コインを投げ、決定を出さずに防ぐ（``barrier_for_all``）"""
 
     side: str = HEAL_SIDE_OWN
     total: int | None = None
@@ -15507,7 +15513,8 @@ class AllocateHeal(Element):
         return bool(targets) and all(first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) is not None for target, _ in targets)
 
     def barrier_for_all(self, run: AttackRun) -> bool:
-        """v0.224（docs/barrier-last-hc3-v0.224.md）: とりのぞく先がどれも、バリアー（``catalog.BARRIER``。［バリアー］・［まもりのはどう］）で効果を受けないか（状態を変えない）。"""
+        """v0.224（docs/barrier-last-hc3-v0.224.md）: とりのぞく先がどれも、バリアー（``catalog.BARRIER``。［バリアー］・［まもりのはどう］）で効果を受けないか（状態を変えない）。
+        v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリューの［ひかりのはどう］（``catalog.LIGHT_PULSE``）で効果を受けないものも含める（``HEAL_EXCLUDED_VOIDS``）。"""
         if self.chosen is not None:
             return False
         from .kernel import first_void
@@ -15515,7 +15522,7 @@ class AllocateHeal(Element):
         owner = self.owner(run)
         targets = self.damaged(run)
         voids = [first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) for target, _ in targets]
-        return bool(targets) and all(void is not None and void.definition.name == "barrier" for void in voids)
+        return bool(targets) and all(void is not None and void.definition.name in HEAL_EXCLUDED_VOIDS for void in voids)
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
