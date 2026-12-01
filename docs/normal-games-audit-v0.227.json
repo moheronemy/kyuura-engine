@@ -1,0 +1,438 @@
+{
+ "format": "kyuura-normal-games-audit-v0.227/1",
+ "date": "2026-12-02",
+ "engine": {
+  "version": "0.227.0",
+  "commit": "3e8fd1c5b640c9e202c9c5514e5fc846fa893df5"
+ },
+ "docs_base": "584431f87874157772ac8fa32e4045a2eec7f7e4",
+ "evidence": "kyuura-engine-verification-vai/verifier/runs/vai-ng227-run/",
+ "fixed": {
+  "conventions": "CS-KYUURA-PLAY-TR8@1",
+  "mode": "rules-v10",
+  "profile": "deep",
+  "games_per_plan": 3,
+  "plan_budget_seconds": 600,
+  "plan_evidence_mib": 512,
+  "program": {
+   "tool_seconds": 2400,
+   "outer_seconds": 7200,
+   "evidence_mib": 2048
+  }
+ },
+ "seeds": {
+  "rule": "9118 以上で連続 3 値がすべて未使用の最初の組（4 組で共通に使う）",
+  "files": 989,
+  "errors": 0,
+  "max_used": 9117,
+  "selected": [
+   9118,
+   9119,
+   9120
+  ]
+ },
+ "plans": {
+  "c1": {
+   "name": "vai-batch-ng227-c1",
+   "sha256": "f57d53978c4a0cc914b301c995b31270bdb758024488897e778d7bea158ed7af",
+   "compared_with": "vai-batch-hbn-b1 games[0:3]",
+   "outside_allowed": []
+  },
+  "c2": {
+   "name": "vai-batch-ng227-c2",
+   "sha256": "2942338112449da7dd00390466bb06d9dabd1fbb4408bb3e52dd1475a5fea2aa",
+   "compared_with": "vai-batch-hbn-b2 games[0:3]",
+   "outside_allowed": []
+  },
+  "c3": {
+   "name": "vai-batch-ng227-c3",
+   "sha256": "4fd8e58bd4499eb4175ad4342e3be6b2361257f5d3349b359b1ba9a7e3b9ed56",
+   "compared_with": "vai-batch-tr8v203m-c2 games[0:3]",
+   "outside_allowed": []
+  },
+  "c4": {
+   "name": "vai-batch-ng227-c4",
+   "sha256": "d8386516a79b2a5ffc4ce38bdef6979e49c050b8a5e9a0b9a5adadf5cf36f9af",
+   "compared_with": "vai-batch-tr8v203m-c1 games[0:3]",
+   "outside_allowed": []
+  }
+ },
+ "decks": {
+  "explicit": {
+   "G118": {
+    "sha256": "744f24eb615cc58657f9d73e66a1eb5113ad08e2291623b5c53358d16e18f40e",
+    "content_sha256": "07d2eaeaa93751998bca670d83fd5a79ed84f8159ff5d4366721fe77cc4b6c06",
+    "cards": 60,
+    "legal": true,
+    "sha256_eq_old": true,
+    "content_sha256_eq_old": true,
+    "old_plan": "vai-batch-hbn-b1 seat 0"
+   },
+   "L85": {
+    "sha256": "3c11daa4fc25e0a36aeeb9d76c997d164e93d3a150b1b881597579d7ed6a504d",
+    "content_sha256": "10696faf0bff74da07cd498072158c8bba349363b8df788f6a8b62d760f877a1",
+    "cards": 60,
+    "legal": true,
+    "sha256_eq_old": true,
+    "content_sha256_eq_old": true,
+    "old_plan": "vai-batch-hbn-b2 seat 1"
+   },
+   "E31": {
+    "sha256": "df5bd6ab0b1ad97342e5ab58dd98ab8d49436568596e88e8c2758c1fc372df6a",
+    "content_sha256": "00ce447005c3b39a956b685a2a1a88bb175428e5ce44b28e16898175567f87bb",
+    "cards": 60,
+    "legal": true,
+    "sha256_eq_old": true,
+    "content_sha256_eq_old": true,
+    "old_plan": "vai-batch-hbn-b1 seat 1"
+   },
+   "C116": {
+    "sha256": "1e215fec1e65e1770c1b5e5d984c0a6577a6a8ef03bc34ee7e0ade2442afbfcb",
+    "content_sha256": "e614fe77a3a2fee8bfcdf45ce506df9c43847538903eefa383ac28f9a2fad19b",
+    "cards": 60,
+    "legal": true,
+    "sha256_eq_old": true,
+    "content_sha256_eq_old": true,
+    "old_plan": "vai-batch-tr8v203m-c2 seat 0"
+   },
+   "R58": {
+    "sha256": "154d094ef71517c05b2b2e67750c9de14e5c6e93286d3aee67b798ca1aa0cf75",
+    "content_sha256": "3265d2bdab33adbf8cced828eb8927a07c1587009a47b8220a73e29b091d3ae7",
+    "cards": 60,
+    "legal": true,
+    "sha256_eq_old": true,
+    "content_sha256_eq_old": true,
+    "old_plan": "vai-batch-tr8v203m-c2 seat 1"
+   }
+  },
+  "presets": {
+   "hitmonchan-dewgong-v2": {
+    "sha256": "66e569289363117ecc7f978ac994818116e04707a5b506fb90c653b22716ba1e",
+    "content_sha256": "37fa81e11efd1a79a6cdd2cbba5d0f0520a1a14d38efc749b227282d13d6ac4a",
+    "cards": 60,
+    "sha256_eq_old": true,
+    "content_sha256_eq_old": true,
+    "old_plan": "vai-batch-tr8v203m-c1 seat 0",
+    "legal": true
+   },
+   "venusaur-parasect-v2": {
+    "sha256": "a0831f9d5ac0c094b2a20709c7ca128d544ac8ef51160d59de3e08bb4e9cbd38",
+    "content_sha256": "ff4ae4f236078fadcc0864e5b6beea1a332c4d41e62c5edf0a9a82dcf509fd7b",
+    "cards": 60,
+    "sha256_eq_old": true,
+    "content_sha256_eq_old": true,
+    "old_plan": "vai-batch-tr8v203m-c1 seat 1",
+    "legal": true
+   }
+  }
+ },
+ "usage": {
+  "tool_seconds": 68.05,
+  "outer_seconds": 275.145,
+  "evidence_bytes": 109502899
+ },
+ "pairs": [
+  {
+   "plan": "vai-batch-ng227-c1",
+   "seat0": "G118",
+   "seat1": "E31",
+   "planned": 3,
+   "started": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "incomplete": 0,
+   "not_started": 0,
+   "termination": {
+    "game_over": 3
+   },
+   "plan_status": {
+    "completed": 3
+   },
+   "sent_refusals": 0,
+   "games_with_refusal": 0,
+   "accepted": 517,
+   "turns": [
+    60,
+    69,
+    80
+   ],
+   "winners": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "plan": "vai-batch-ng227-c2",
+   "seat0": "G118",
+   "seat1": "L85",
+   "planned": 3,
+   "started": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "incomplete": 0,
+   "not_started": 0,
+   "termination": {
+    "game_over": 3
+   },
+   "plan_status": {
+    "completed": 3
+   },
+   "sent_refusals": 2,
+   "games_with_refusal": 1,
+   "accepted": 364,
+   "turns": [
+    13,
+    51,
+    40
+   ],
+   "winners": [
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "plan": "vai-batch-ng227-c3",
+   "seat0": "C116",
+   "seat1": "R58",
+   "planned": 3,
+   "started": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "incomplete": 0,
+   "not_started": 0,
+   "termination": {
+    "game_over": 3
+   },
+   "plan_status": {
+    "completed": 3
+   },
+   "sent_refusals": 0,
+   "games_with_refusal": 0,
+   "accepted": 162,
+   "turns": [
+    25,
+    18,
+    13
+   ],
+   "winners": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "plan": "vai-batch-ng227-c4",
+   "seat0": "hitmonchan-dewgong-v2",
+   "seat1": "venusaur-parasect-v2",
+   "planned": 3,
+   "started": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "incomplete": 0,
+   "not_started": 0,
+   "termination": {
+    "game_over": 3
+   },
+   "plan_status": {
+    "completed": 3
+   },
+   "sent_refusals": 0,
+   "games_with_refusal": 0,
+   "accepted": 418,
+   "turns": [
+    44,
+    26,
+    7
+   ],
+   "winners": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "policy_stops": 0,
+ "checks": {
+  "complete_records": 12,
+  "judge_termination_expected": 12,
+  "replay_matches": 12,
+  "anomalies": 0,
+  "gates_go": 12
+ },
+ "refusals": {
+  "sent": 2,
+  "games": 1,
+  "same_turn_repeat_groups": 0,
+  "same_board_resends": 0,
+  "rows": [
+   {
+    "pair": "G118_vs_L85",
+    "game": "g002-rules-v10-s9119",
+    "turn": 38,
+    "op": 127,
+    "actor": 0,
+    "attacker": "SI-011",
+    "attack": "SI-011#1 さいあくかふん",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "continuable": true,
+    "class": "first",
+    "defender": "neo4-094",
+    "defender_guard": true,
+    "defender_barrier": false,
+    "resend_suppressed": 0,
+    "chosen_from_remaining": 1,
+    "next_accepted": "ごくらくかふん",
+    "next_accepted_op": 128
+   },
+   {
+    "pair": "G118_vs_L85",
+    "game": "g002-rules-v10-s9119",
+    "turn": 40,
+    "op": 132,
+    "actor": 0,
+    "attacker": "SI-011",
+    "attack": "SI-011#1 さいあくかふん",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "continuable": true,
+    "class": "later_turn",
+    "defender": "neo4-094",
+    "defender_guard": true,
+    "defender_barrier": false,
+    "resend_suppressed": 0,
+    "chosen_from_remaining": 1,
+    "next_accepted": "ごくらくかふん",
+    "next_accepted_op": 133
+   }
+  ],
+  "judge": "undetermined (evidence_missing_stop: stop_condition_not_evidenced), continued as planned"
+ },
+ "scenes": {
+  "taiden": {
+   "declared": 0,
+   "target_scene": 0,
+   "games_with_electabuzz_in_play": [
+    "c1_g001",
+    "c1_g002",
+    "c1_g003"
+   ],
+   "observed": false
+  },
+  "wonder_aroma": {
+   "declared": 36,
+   "accepted": 36,
+   "with_protected_damaged": [
+    {
+     "game": "c1_g002",
+     "op": 33,
+     "turn": 10,
+     "outcome": "accepted",
+     "barrier": true,
+     "light_pulse": false,
+     "all_protected": true,
+     "mixed": false,
+     "opponent_coin": "heads",
+     "effect_prevented": 1,
+     "opponent_decision": false
+    },
+    {
+     "game": "c2_g002",
+     "op": 115,
+     "turn": 34,
+     "outcome": "accepted",
+     "barrier": false,
+     "light_pulse": true,
+     "all_protected": true,
+     "mixed": false,
+     "opponent_coin": "tails",
+     "effect_prevented": 0,
+     "opponent_decision": false
+    },
+    {
+     "game": "c2_g002",
+     "op": 119,
+     "turn": 36,
+     "outcome": "accepted",
+     "barrier": false,
+     "light_pulse": true,
+     "all_protected": true,
+     "mixed": false,
+     "opponent_coin": "tails",
+     "effect_prevented": 0,
+     "opponent_decision": false
+    }
+   ],
+   "light_pulse_all_protected_opponent_heads": 0,
+   "mixed": 0
+  },
+  "energy_trans": {
+   "G118_vs_E31": {
+    "choices": 0,
+    "classes": {},
+    "restricted_to_basic_accepted": 0,
+    "restricted_to_basic_moved_special": 0,
+    "goal_status": {},
+    "progress_result": {}
+   },
+   "G118_vs_L85": {
+    "choices": 0,
+    "classes": {},
+    "restricted_to_basic_accepted": 0,
+    "restricted_to_basic_moved_special": 0,
+    "goal_status": {},
+    "progress_result": {}
+   },
+   "C116_vs_R58": {
+    "choices": 0,
+    "classes": {},
+    "restricted_to_basic_accepted": 0,
+    "restricted_to_basic_moved_special": 0,
+    "goal_status": {},
+    "progress_result": {}
+   },
+   "hitmonchan-dewgong-v2_vs_venusaur-parasect-v2": {
+    "choices": 125,
+    "classes": {
+     "no_special_restricted": 25,
+     "no_special_unrestricted": 100
+    },
+    "restricted_to_basic_accepted": 0,
+    "restricted_to_basic_moved_special": 0,
+    "goal_status": {
+     "retreat": {
+      "met_after_1": 10,
+      "unreached_active_left": 6,
+      "met_after_2": 2,
+      "met_with_0": 2
+     },
+     "attack": {
+      "unreached_active_left": 29,
+      "met_after_2": 3
+     }
+    },
+    "progress_result": {
+     "tier1": 24,
+     "tier3": 99,
+     "tier2": 2
+    }
+   }
+  },
+  "c3_energy_trans_user_in_play": false
+ },
+ "candidate": {
+  "rank": "single continuable rejection (no game stopped, no same-turn repeat)",
+  "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+  "attack": "SI-011#1 さいあくかふん",
+  "element": "DamageThenStatusByCoin (Damage, Status with otherwise)",
+  "guard": "AttackEffectGuard (catalog.LIGHT_PULSE, neo4-094 ひかりのはどう)",
+  "first_check": "kyuura_engine/resolution/programs.py: Status.run -> prevented_effect_coin(allow_barrier=self.barrier_effect_coin_path(run)); prevented_effect_coin passes only void name 'barrier'",
+  "light_pulse_scan": {
+   "hc3_sites": 216,
+   "si011_1_included": true,
+   "same_shape_damage_status_or_status": 151
+  },
+  "hc7_remaining_7_shared": false
+ },
+ "public_summary_check": true
+}
