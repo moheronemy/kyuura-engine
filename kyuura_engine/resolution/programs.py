@@ -5418,13 +5418,22 @@ class OpponentAttackCheck(Element):
 
     v0.223（docs/barrier-next-attack-coin-v0.223.md）: バリアー（「次の相手の番の「ワザ」をうけない」。［バリアー］・［まもりのはどう］）の相手には、この要素のコインも通常どおり投げ
     （``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）、「おもて」なら、与える前に受けるかを評価し（``reaches``）、バリアーが効果を防ぐ（効果を与えないので、
-    相手がワザを使うときのコインもない）。［スミをかける］・［オクタンほう］。ほかの効果の要素を無効にする状態（［ニュートラルシールド］など）は今までどおり HC3。"""
+    相手がワザを使うときのコインもない）。［スミをかける］・［オクタンほう］。ほかの効果の要素を無効にする状態（［ニュートラルシールド］など）は今までどおり HC3。
+
+    v0.233（docs/light-pulse-attack-check-marker-coin-v0.233.md）: ［ひかりのはどう］（「ワザによる「ダメージ以外の効果」を受けない」）の相手にも、同じ経路（``light_pulse_effect_coin_path``）
+    でこの要素のコインを投げ、「おもて」なら［ひかりのはどう］が効果を防ぐ（効果を与えないので、相手がワザを使うときのこの効果のコインもない。すでに受けている効果は変えない）。"""
 
     single_use: bool = False
     lasting: bool = False
     local_coin: CoinSide | None = None
     phase: ClassVar[Phase] = Phase.EFFECT
     opponent_element: ClassVar[str] = E.ATTACK_CHECK_ELEMENT
+
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.233（docs/light-pulse-attack-check-marker-coin-v0.233.md）: ［ひかりのはどう］の相手にも、この要素の、相手がワザを使うときにコインを投げさせる効果のコインを投げる経路か
+        （``_light_pulse_lock_coin_path``。カスミのタッツーの［スミをかける］・オクタンの［オクタンほう］）。ダメージは今までどおり与え、コインは通常どおり投げ、「おもて」なら、与える前に
+        受けるかを評価し（``reaches``）、［ひかりのはどう］が効果を防ぐ（v0.232 のワザの禁止と同じ、カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+        return type(self) is OpponentAttackCheck and _light_pulse_lock_coin_path(self, run)
 
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
@@ -5439,7 +5448,8 @@ class OpponentAttackCheck(Element):
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
             # v0.223（docs/barrier-next-attack-coin-v0.223.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``）。「おもて」なら、与える前に受けるかを評価し（``reaches``）、
             # バリアーが効果を防ぐ
-            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.233
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_CHECK_ELEMENT):
@@ -12288,6 +12298,13 @@ class PlaceMarker(Element):
         のせないので、のろいマーカーの弱点の計算・くろこげマーカーのポケモンチェックのコインも起こらない）。「のっていなければ」（``if_absent``）の確かめはコインの前のまま。"""
         return self.target == OPP and self.chosen is None and self.limit is None and self.color is None and _barrier_lock_coin_path(self, run)
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.233（docs/light-pulse-attack-check-marker-coin-v0.233.md）: ［ひかりのはどう］の相手にも、この要素のマーカーのコインを投げる経路か（``barrier_coin_path`` と同じ形の
+        マーカー（相手の対戦ポケモンにのせる、選んだ個体・数の上限・色のないもの）で、``_light_pulse_lock_coin_path`` を満たすとき。ルージュラの［あくまののろい］・マグマラシの
+        ［やきこがす］）。コインは通常どおり投げ、「おもて」なら［ひかりのはどう］がマーカーを防ぐ（``reaches``。新しいマーカーを前提とする弱点の計算・ポケモンチェックのコインも
+        起こらない。すでにのっているマーカーは変えない）。「のっていなければ」の確かめとコインの前のきぜつの確かめはコインの前のまま。カード文面に基づく実装解釈（当時の直接裁定は未確認）。"""
+        return self.target == OPP and self.chosen is None and self.limit is None and self.color is None and _light_pulse_lock_coin_path(self, run)
+
     def has_target(self, run: AttackRun) -> bool:
         found = self.receiver(run)
         if found is None:
@@ -12320,7 +12337,8 @@ class PlaceMarker(Element):
             return False  # 「のっていなければ」。のっているので何もしない（数を増やさない）
         if self.local_coin is not None:
             if self.target == OPP:
-                effect_coin_questions(run, owner, target, allow_barrier=self.barrier_coin_path(run))  # v0.222（docs/barrier-marker-coin-v0.222.md）
+                effect_coin_questions(run, owner, target, allow_barrier=self.barrier_coin_path(run),  # v0.222（docs/barrier-marker-coin-v0.222.md）
+                                      allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.233
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         color = None

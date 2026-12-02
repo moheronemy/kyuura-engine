@@ -10,7 +10,7 @@
 - 守りなしでは、禁止は今までどおり: 次の番だけのものは番 10 に消え、［こおりつかせる］は番 10 にも残る。［突風］で発生源がバトル場をはなれると「このカードがバトル場にいるかぎり」の
   禁止は消え、ほかの禁止は残る。［ポケモンいれかえ］で入れ替わったポケモンはワザを使え、はなれたポケモンの効果は消える。［クリスタルビーム］は手札からつけることと［あまごい］を
   止め、［エナジートランス］のつけかえは今までどおり CB1（UNRESOLVED_ATTACH_BLOCK_SCOPE）、控えへのつけることは止めない
-- ダメージで相手がきぜつするときは、今までどおりコインを投げない。それ以後ワザを使うときのコイン（［スミをかける］・［オクタンほう］）は HC3 のまま
+- ダメージで相手がきぜつするときは、今までどおりコインを投げない。それ以後ワザを使うときのコイン（［スミをかける］・［オクタンほう］）は HC3 のまま（v0.233 から受理する。当てはめない形の例は［サイコブラスト］・［はかいのうず］に変えた。tests/test_light_pulse_attack_check_marker_coin_v0_233.py）
 """
 from __future__ import annotations
 
@@ -271,8 +271,9 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_later_attack_coin_keeps_hc3(self):
-        for attacker, index in (({"card": "PMCG5-024", "energy": [W, W]}, 0),  # ［スミをかける］（それ以後ワザを使うたびにコイン）
-                                ({"card": "neo3-019", "energy": [W, W, W], "evolved_from": "neo3-016"}, 1)):  # ［オクタンほう］
+        # v0.233 から［スミをかける］・［オクタンほう］（それ以後ワザを使うたびにコイン）も受理するので、相手のエネルギーのトラッシュの［サイコブラスト］・［はかいのうず］に変えた（名前はそのまま）
+        for attacker, index in (({"card": "ES3-026", "energy": [P, P, F]}, 1),  # ［サイコブラスト］
+                                ({"card": "PMCG5-029", "energy": [W, F], "evolved_from": "PMCG5-022"}, 0)):  # ［はかいのうず］
             for side in (H, T):
                 with self.subTest(card=attacker["card"], side=side):
                     st = board(attacker, "guard", side)
