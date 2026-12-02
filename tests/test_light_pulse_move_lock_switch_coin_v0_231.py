@@ -246,8 +246,9 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
-        for attacker, attack in (({"card": "neo1-032", "energy": [W, W], "evolved_from": "neo1-027"}, 0),  # ［こおりつかせる］（ワザの禁止）
-                                 ({"card": "PMCG5-030", "energy": [W, W]}, 0),  # ［クリスタルビーム］（エネルギーをつける禁止）
+        # v0.232 から［こおりつかせる］（ワザの禁止）・［クリスタルビーム］（エネルギーをつける禁止）は受理するので、それ以後ワザを使うときのコインの［スミをかける］・［オクタンほう］に変えた
+        for attacker, attack in (({"card": "PMCG5-024", "energy": [W, W]}, 0),  # ［スミをかける］
+                                 ({"card": "neo3-019", "energy": [W, W, W], "evolved_from": "neo3-016"}, 1),  # ［オクタンほう］
                                  ({"card": "neo4-078", "energy": [F, F], "evolved_from": "neo4-072"}, 0)):  # ［すくいなげ］（手札にもどす・入れ替え）
             for side in (H, T):
                 with self.subTest(card=attacker["card"], side=side):
@@ -271,7 +272,8 @@ class ExcludedTest(unittest.TestCase):
         self.assertIn("allow_light_pulse", inspect.getsource(PR.OpponentRetreatLock.run))
         self.assertIn("allow_light_pulse", inspect.getsource(PR.OpponentPeriodLock.run))
         self.assertIn("allow_light_pulse", inspect.getsource(PR.ForceSwitch.run))
-        self.assertNotIn("allow_light_pulse", inspect.getsource(PR._opponent_lock))  # エネルギーをつける禁止は変えない
+        # v0.232 から、エネルギーをつける禁止（［クリスタルビーム］）も［ひかりのはどう］の経路（``OpponentAttachLock.light_pulse_effect_coin_path``）。特殊能力・進化の禁止は偽のまま
+        self.assertIn("allow_light_pulse", inspect.getsource(PR._opponent_lock))
 
 
 if __name__ == "__main__":

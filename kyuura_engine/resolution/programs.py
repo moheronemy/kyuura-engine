@@ -2601,6 +2601,20 @@ def _light_pulse_plain_element(element) -> bool:
     return False
 
 
+def _light_pulse_lock_coin_path(element, run: AttackRun) -> bool:
+    """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素のワザの禁止・エネルギーカードをつける禁止のコインを投げる経路か（状態と
+    要素の値だけで決める。状態を変えない。カード ID で分けない）。
+
+    この要素のコイン（``local_coin``。ワザ全体のコインの面（``gate``）ではない）で、相手の対戦ポケモン（このワザを受けた相手）への禁止だけを決め、ダメージの向け先の変更がなく、
+    ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない特殊状態（``_light_pulse_plain_element``）か、ほかの要素がないとき。ダメージは
+    今までどおり与え、コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が禁止を防ぐ（``reaches``。v0.231 の ``OpponentRetreatLock.light_pulse_effect_coin_path`` と同じ、
+    カード文面に基づく実装解釈）。呼ぶ側が要素の種類と値（選ぶ禁止の条件・最大HPの条件・発生源の場所の条件など）を決める。"""
+    if (getattr(element, "local_coin", None) is None or getattr(element, "gate", None) is not None or run.redirect is not None
+            or run.index >= len(run.program) or run.program[run.index] is not element):
+        return False
+    return all(_light_pulse_plain_element(other) and i < run.index for i, other in enumerate(run.program) if other is not element)
+
+
 def _leave_prevented(run: AttackRun, owner: int, pokemon: PokemonInPlay, cause: str, coin: CoinSide | None) -> bool:
     """v0.93（docs/active-leave-locks-v0.93.md 4 章）: ワザの要素の、プレイヤー ``owner`` の ``pokemon`` をバトル場からはなれさせる部分の前（コイン・「とうめい」・決定の前）の確かめ。
     「バトル場をはなれられない」効果を受けていれば、その部分は起こらない（ログ ``leave_prevented``。ワザのほかの部分は書かれた順に続ける。p.309）。その部分だけを決めるこの要素の
@@ -3819,6 +3833,11 @@ class OpponentCannotAttack(Element):
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())  # v0.92: このワザで HP 以上なら処理の対象がない（ワザ全体のコインを投げない。p.309）
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の次の相手の番のワザの禁止のコインを投げる経路か（``_light_pulse_lock_coin_path``。
+        ニドラン♀・コラッタ・イーブイの［しっぽをふる］・サイホーンの［にらみつける］・ナツメのスリープの［あんじをかける］）。"""
+        return type(self) is OpponentCannotAttack and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -3830,7 +3849,8 @@ class OpponentCannotAttack(Element):
         if self.local_coin is not None:
             if run.fs.reception.get(target.pokemon_id) is False:
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}")
-            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -5283,6 +5303,12 @@ class OpponentAttackLock(Element):
         # 同じ扱いにした。docs/sand-attack-retreat-lock-v0.36.md 5 章）
         return UNSUPPORTED, "番をまたぐ効果を、効果を与えたポケモンのカードのワザの位置で記録するので、相手のワザとして使った効果を表せない"
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の、選んだワザの次の相手の番の禁止のコインを投げる経路か
+        （``_light_pulse_lock_coin_path``。「たねポケモン」の条件（``basic_only``）のない形。コンパンの［かなしばり］）。「おもて」なら、選ぶ前に受けるかを評価し（``reaches``）、
+        ［ひかりのはどう］が禁止を防ぐので、ワザを選ぶ決定も出さない。"""
+        return type(self) is OpponentAttackLock and not self.basic_only and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
         target = run.opponent_active()
@@ -5298,7 +5324,8 @@ class OpponentAttackLock(Element):
         if self.local_coin is not None:
             if not E.held_attack_keys(run.state, target)[0]:
                 return False  # v0.76: 選ぶワザがない（処理の対象がない。p.309）。コインを投げない
-            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -5497,6 +5524,12 @@ class OpponentAttachLock(OpponentRetreatLock):
 
     opponent_element: ClassVar[str] = E.ATTACH_LOCK_ELEMENT
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の次の相手の番のエネルギーカードをつける禁止のコインを投げる経路か
+        （``_light_pulse_lock_coin_path``。カスミのメノクラゲの［クリスタルビーム］）。``_opponent_lock`` を使うほかの要素（特殊能力・進化の禁止）は、v0.231 の
+        ``OpponentRetreatLock.light_pulse_effect_coin_path``（その型だけ）を受け継ぐので、この経路ではない。"""
+        return type(self) is OpponentAttachLock and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         return _opponent_lock(self, run, CannotAttachEnergy, E.ATTACH_LOCK_ELEMENT)
 
@@ -5514,7 +5547,8 @@ def _opponent_lock(element, run: AttackRun, kind: type, element_kind: str) -> bo
             final = run.fs.evaded.get(target.pokemon_id)
             raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                    None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-        prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(element, run))  # v0.220: ``OpponentRetreatLock.run`` と同じ
+        prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(element, run),  # v0.220: ``OpponentRetreatLock.run`` と同じ
+                              allow_light_pulse=element.light_pulse_effect_coin_path(run))  # v0.232: クリスタルビームだけ（ほかの型は偽）
         if run.flip(1).results[0] is not element.local_coin:
             return False
     if not reaches(run.res, run.fs, opponent, target, element_kind):
@@ -6055,6 +6089,11 @@ class OpponentAttackLockWhileSourceActive(Element):
     phase: ClassVar[Phase] = Phase.EFFECT
     opponent_element: ClassVar[str] = E.ATTACK_LOCK_ELEMENT
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の、次の相手の番・このカードがバトル場にいるかぎりのワザの禁止の
+        コインを投げる経路か（``_light_pulse_lock_coin_path``。最大HPの条件（``max_hp``）のない形。ワニノコ・ハッサムの［にらみつける］）。"""
+        return type(self) is OpponentAttackLockWhileSourceActive and self.max_hp is None and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
         target = run.opponent_active()
@@ -6064,7 +6103,8 @@ class OpponentAttackLockWhileSourceActive(Element):
         if self.max_hp is not None and E.max_hp(run.state, target) > self.max_hp:  # v0.48: 今有効な最大HP（受けるとき）
             return False
         if self.local_coin is not None:
-            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -12812,7 +12852,12 @@ class OpponentPeriodLock(Element):
 
         v0.231（docs/light-pulse-move-lock-switch-coin-v0.231.md）から、特殊状態がなくてもよい（ほかの要素が、この要素より前の相手の対戦ポケモンへの通常のダメージだけか、ほかの
         要素がない。キャタピーの［からまるいと］・モンジャラの［からみつく］・アリアドスの［クモのす］）。ダメージは今までどおり与え、コインは通常どおり投げ、禁止は［ひかりのはどう］が
-        防ぐ（v0.230 と同じ実装解釈。ワザの禁止（［こおりつかせる］）はこの経路ではない）。"""
+        防ぐ（v0.230 と同じ実装解釈。ワザの禁止（［こおりつかせる］）はこの経路ではない）。
+
+        v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）から、ワザの禁止（``E.LOCK_ATTACK``）も、発生源の場所で決まる期限・消える契機がなければこの経路（イノムーの
+        ［こおりつかせる］: 10・「おもて」なら以後ワザを使えない。相手がバトル場をはなれたとき消える）。条件は ``_light_pulse_lock_coin_path`` と同じ。"""
+        if self.lock == E.LOCK_ATTACK:
+            return not self.while_source_active and not self.ends_on and _light_pulse_lock_coin_path(self, run)
         if (self.lock not in (E.LOCK_LEAVE, E.LOCK_RETREAT) or self.local_coin is None or self.gate is not None or self.while_source_active or self.ends_on
                 or run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self):
             return False
