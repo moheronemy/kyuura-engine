@@ -5,8 +5,9 @@
   （``UNRESOLVED_PREVENTED_EFFECT_COIN``）で止めた。0.228.0 はダメージを与え、コインを 1 回投げ、マヒもこんらんも［ひかりのはどう］が防ぐ（``effect_prevented``）
 - ダメージで相手がきぜつするときは、今までどおりコインを投げない（サイドとバトル場に出すポケモンの決定に進む）
 - 特殊状態だけのワザ（ベロリンガ ES1-030 の［なめる］）も同じ。守りなしでは文面どおり特殊状態になる
-- 当てはめない形（自分へのダメージのある［どくばりタックル］・1 枚のコインで 2 つの特殊状態の［ぜんしんばり］）と［ニュートラルシールド］は今までどおり HC3。
-  バリアー（［まもりのはどう］）の処理は変えない
+- 当てはめない形（自分へのダメージのある［どくばりタックル］・自分の「ねむり」のある［ねころぶ］）と［ニュートラルシールド］は今までどおり HC3。
+  バリアー（［まもりのはどう］）の処理は変えない（v0.229 から、1 枚のコインで 2 つの特殊状態の［ぜんしんばり］は受理する。tests/test_light_pulse_multi_status_coin_v0_229.py。
+  ここの当てはめない形の例は［ねころぶ］に変えた）
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ G, F, P = "PMCG1-097", "PMCG1-102", "PMCG1-101"
 VILEPLUME = {"card": "SI-011", "energy": [G, G, F], "evolved_from": ["PMCG4-003", "PMCG2-009"]}  # ナゾノクサ → クサイハナ → ラフレシア
 LICKITUNG = {"card": "ES1-030", "energy": [F]}
 NIDORINA = {"card": "PMCG6-012", "energy": [G, F], "evolved_from": "PMCG6-003"}  # サカキのニドリーナ（［どくばりタックル］）
-SANDSLASH = {"card": "GD1-004", "energy": [F, F], "evolved_from": "PMCG5-043"}  # タケシのサンドパン（［ぜんしんばり］）
+SNORLAX = {"card": "ES1-034", "energy": [F, F, F, F]}  # カビゴン（［ねころぶ］。v0.229 で［ぜんしんばり］から変えた）
 
 
 def dragonite(damage=20):
@@ -139,7 +140,7 @@ class StatusOnlyTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
-        for attacker in (NIDORINA, SANDSLASH):
+        for attacker in (NIDORINA, SNORLAX):
             with self.subTest(card=attacker["card"]):
                 st = board(attacker, "guard", H)
                 before = full(st)
