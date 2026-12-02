@@ -224,8 +224,10 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
-        for attacker, index in (({"card": "ES3-026", "energy": [P, P, F]}, 1),  # ［サイコブラスト］（相手のエネルギーのトラッシュ）
-                                ({"card": "PMCG5-029", "energy": [W, F], "evolved_from": "PMCG5-022"}, 0)):  # ［はかいのうず］
+        # v0.234 から相手のエネルギーのトラッシュ（［サイコブラスト］・［はかいのうず］）も受理するので、選ぶ特殊状態の［デルタビーム］と、ついているカードを手札にもどす
+        # ［ツイスター］に変えた
+        for attacker, index in (({"card": "neo3-051", "energy": [F, F, F], "evolved_from": "PRN-023"}, 0),  # ［デルタビーム］
+                                ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0)):  # ［ツイスター］
             for side in (H, T):
                 with self.subTest(card=attacker["card"], side=side):
                     st = board((attacker, index, 0), coins=(side,))

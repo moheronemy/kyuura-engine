@@ -3923,8 +3923,10 @@ class DiscardOpponentEnergy(Element):
                 raise run.res.question("evaded_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}",
                                        E.evaded_effect_coin_error(live[0].pokemon_id, finals[0]) if len(live) == 1 and finals[0] is not None else None)
             voids = [first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) for pokemon in live]
-            if all(void is not None for void in voids) and not (
-                    self.barrier_coin_path(run) and all(void.definition.name == "barrier" for void in voids)):
+            # v0.234（docs/light-pulse-opponent-energy-discard-coin-v0.234.md）: 呼ぶ側の経路ごとに、問わない守り（バリアー・［ひかりのはどう］）。守りのない
+            # ポケモンが 1 匹でもいれば今までどおり問わない。守られたポケモンがどれも経路の守りなら、コインを通常どおり投げ、「おもて」でも ``_next`` の ``reaches`` で防ぐ
+            allowed = {name for name, on in (("barrier", self.barrier_coin_path(run)), ("light_pulse", self.light_pulse_effect_coin_path(run))) if on}
+            if all(void is not None for void in voids) and not all(void.definition.name in allowed for void in voids):
                 raise run.res.question("prevented_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}")
             if run.flip(1).results[0] is not self.local_coin:
                 return False
@@ -3945,9 +3947,28 @@ class DiscardOpponentEnergy(Element):
         if self.chosen is not None or self.local_coin is None:
             return False
         if self.each_bench:
-            return (run.redirect is None and run.index == len(run.program) - 1 and run.program[run.index] is self
-                    and all(getattr(other, "gate", None) is None for other in run.program))
+            return self._last_own_coin(run)
         return _barrier_lock_coin_path(self, run)
+
+    def _last_own_coin(self, run: AttackRun) -> bool:
+        """v0.224: 控え全員（``each_bench``）への、この要素のコインの経路の形: ワザの最後の要素で、ダメージの向け先の変更とワザ全体のコインの面がない（前の要素はこのコインに依らない）。"""
+        return (run.redirect is None and run.index == len(run.program) - 1 and run.program[run.index] is self
+                and all(getattr(other, "gate", None) is None for other in run.program))
+
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.234（docs/light-pulse-opponent-energy-discard-coin-v0.234.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。
+        状態を変えない。カード ID で分けない）。
+
+        相手の対戦ポケモンだけ（選んだ個体 ``chosen`` でない）なら、v0.232 の ``_light_pulse_lock_coin_path``（この要素のコインで、ほかの要素がこの要素より前の相手の対戦ポケモンへの
+        通常のダメージだけ。［ようかい］・［サイコブラスト］・［はかいのうず］・［はかいのいちげき］）。控え全員（``each_bench``）なら、v0.224 のバリアーと同じ形（ワザの最後の要素。
+        ［スーパーデストロイ］・［やきつくす］）。止めていたのは、エネルギーカードのついた相手のポケモンがどれも守られているときだけ。コインは通常どおり投げ、「おもて」でも
+        ポケモンごとに受けるかを評価し（``_next`` の ``reaches``）、［ひかりのはどう］で守られたポケモンは、トラッシュするカードを選ぶ決定を出さずに防ぐ（エネルギーは残る）。
+        守られていないポケモンは今までどおり選んでトラッシュする。v0.228〜v0.233 と同じ、カード文面に基づく実装解釈。"""
+        if type(self) is not DiscardOpponentEnergy or self.chosen is not None or self.local_coin is None:
+            return False
+        if self.each_bench:
+            return self._last_own_coin(run)
+        return _light_pulse_lock_coin_path(self, run)
 
     @staticmethod
     def _voided(run: AttackRun, pokemon: PokemonInPlay) -> E.EnergyDiscardVoid | None:

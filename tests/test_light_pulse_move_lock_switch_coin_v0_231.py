@@ -247,9 +247,10 @@ class UnguardedTest(unittest.TestCase):
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
         # v0.232 から［こおりつかせる］（ワザの禁止）・［クリスタルビーム］（エネルギーをつける禁止）は受理するので、それ以後ワザを使うときのコインの［スミをかける］・［オクタンほう］に変え、
-        # v0.233 からそれも受理するので、相手のエネルギーのトラッシュの［サイコブラスト］・［はかいのうず］に変えた
-        for attacker, attack in (({"card": "ES3-026", "energy": [P, P, F]}, 1),  # ［サイコブラスト］
-                                 ({"card": "PMCG5-029", "energy": [W, F], "evolved_from": "PMCG5-022"}, 0),  # ［はかいのうず］
+        # v0.233 からそれも受理するので、相手のエネルギーのトラッシュの［サイコブラスト］・［はかいのうず］に変え、v0.234 からそれも受理するので、選ぶ特殊状態の
+        # ［デルタビーム］と、ついているカードを手札にもどす［ツイスター］に変えた
+        for attacker, attack in (({"card": "neo3-051", "energy": [F, F, F], "evolved_from": "PRN-023"}, 0),  # ［デルタビーム］
+                                 ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0),  # ［ツイスター］
                                  ({"card": "neo4-078", "energy": [F, F], "evolved_from": "neo4-072"}, 0)):  # ［すくいなげ］（手札にもどす・入れ替え）
             for side in (H, T):
                 with self.subTest(card=attacker["card"], side=side):
