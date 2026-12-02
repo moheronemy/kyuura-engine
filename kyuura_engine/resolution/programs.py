@@ -2695,13 +2695,19 @@ class ForceSwitch(Element):
         この要素のコインで相手の対戦ポケモンの入れ替えだけを決め（ワザ全体のコイン・ダメージのあとの条件・のぞむならの入れ替え・使うための条件なし）、ワザのほかの要素が 1 つ以上あり、
         どれもこの入れ替えで新しく出た相手の対戦ポケモンへの特殊状態（``Status.after_switch`` がこの要素の名前）だけのとき（キョウのベトベターの［ベトベトハンド］）。
         コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が入れ替えを防ぐので、入れ替えの決定を出さず、新しく出たポケモンがいないので、どくの要素は何もしない（バリアーの
-        v0.215 と同じ ``after_switch`` の扱い）。ほかの要素のない入れ替え（［ほえる］など）・ダメージのある入れ替えはこの経路ではない（今までどおり HC3）。カード文面に基づく実装解釈。"""
-        if (self.local_coin is None or self.gate is not None or self.after_damage is not None or self.optional or self.required or run.redirect is not None
+        v0.215 と同じ ``after_switch`` の扱い）。カード文面に基づく実装解釈。
+
+        v0.231（docs/light-pulse-move-lock-switch-coin-v0.231.md）から、ほかの要素のない入れ替え（ブルーの［ほえる］。相手に控えがいなければ使えない ``required`` のわるいペルシアンの
+        ［ゆうわく］も）と、入れ替えの前の、相手の対戦ポケモンへの通常のダメージ（``_light_pulse_plain_element``。アーボックの［いかくこうげき］）も（バリアーの v0.216 と同じ形）。
+        ダメージは今までどおり与え、コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が入れ替えを防ぐので、入れ替えの決定を出さない。選ぶ側・きぜつしたとき・控えのない
+        ときの処理は変えない。"""
+        if (self.local_coin is None or self.gate is not None or self.after_damage is not None or self.optional or run.redirect is not None
                 or run.index >= len(run.program) or run.program[run.index] is not self):
             return False
-        others = [element for element in run.program if element is not self]
-        return bool(others) and all(isinstance(element, Status) and element.target == OPP and element.after_switch == self.name and element.local_coin is None
-                                    and element.gate is None and element.after_damage is None and element.if_result is None for element in others)
+        return all((isinstance(element, Status) and element.target == OPP and element.after_switch == self.name and element.local_coin is None
+                    and element.gate is None and element.after_damage is None and element.if_result is None)
+                   or (i < run.index and isinstance(element, Damage) and _light_pulse_plain_element(element))
+                   for i, element in enumerate(run.program) if element is not self)
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
@@ -5440,6 +5446,20 @@ class OpponentRetreatLock(Element):
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())  # v0.92: このワザで HP 以上なら処理の対象がない（ワザ全体のコインを投げない。p.309）
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.231（docs/light-pulse-move-lock-switch-coin-v0.231.md）: ［ひかりのはどう］の相手にも、この要素の「にげる」の禁止のコインを投げる経路か（状態と要素の値だけで決める。
+        状態を変えない。カード ID で分けない）。
+
+        この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）の次の相手の番の「にげる」の禁止だけを決め（ワザ全体のコインの面ではない。エネルギーカードをつける禁止
+        （``OpponentAttachLock``）はこの経路ではない）、ダメージの向け先の変更がなく、ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない
+        特殊状態（``_light_pulse_plain_element``）のとき（イワークの［いわふうじ］・ウツボットの［ようかいえき］・ナツメのルージュラの［だきつく］）。ダメージは今までどおり与え、
+        コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が禁止を防ぐ（``reaches``。v0.230 の ``OpponentPeriodLock.light_pulse_effect_coin_path`` と同じ、カード文面に基づく
+        実装解釈）。"""
+        if (type(self) is not OpponentRetreatLock or self.local_coin is None or self.gate is not None or run.redirect is not None
+                or run.index >= len(run.program) or run.program[run.index] is not self):
+            return False
+        return all(_light_pulse_plain_element(element) and i < run.index for i, element in enumerate(run.program) if element is not self)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -5455,7 +5475,8 @@ class OpponentRetreatLock(Element):
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
             # v0.220（docs/barrier-element-coin-move-lock-v0.220.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）。
             # 「おもて」なら、与える前に受けるかを評価し（``reaches``）、バリアーが禁止を防ぐ
-            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.231
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.RETREAT_LOCK_ELEMENT):
@@ -12787,13 +12808,15 @@ class OpponentPeriodLock(Element):
         この要素のコインで、相手の対戦ポケモンへの移動の禁止（バトル場をはなれられない・「にげる」ことができない）だけを決め（ワザ全体のコイン・発生源の場所で決まる期限・消える契機
         なし）、ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない特殊状態（``_light_pulse_plain_element``）で、特殊状態が少なくとも
         1 つあるとき（わるいアリアドスの［どくしばり］: 30・どく・「おもて」ならバトル場をはなれられない）。ダメージは今までどおり与え、コインは通常どおり投げ、どくと禁止は
-        ［ひかりのはどう］が防ぐ。特殊状態のない移動の禁止（［からまるいと］など）はこの経路ではない（今までどおり HC3）。カード文面に基づく実装解釈。"""
+        ［ひかりのはどう］が防ぐ。カード文面に基づく実装解釈。
+
+        v0.231（docs/light-pulse-move-lock-switch-coin-v0.231.md）から、特殊状態がなくてもよい（ほかの要素が、この要素より前の相手の対戦ポケモンへの通常のダメージだけか、ほかの
+        要素がない。キャタピーの［からまるいと］・モンジャラの［からみつく］・アリアドスの［クモのす］）。ダメージは今までどおり与え、コインは通常どおり投げ、禁止は［ひかりのはどう］が
+        防ぐ（v0.230 と同じ実装解釈。ワザの禁止（［こおりつかせる］）はこの経路ではない）。"""
         if (self.lock not in (E.LOCK_LEAVE, E.LOCK_RETREAT) or self.local_coin is None or self.gate is not None or self.while_source_active or self.ends_on
                 or run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self):
             return False
-        others = [element for element in run.program if element is not self]
-        return (all(_light_pulse_plain_element(element) and run.program.index(element) < run.index for element in others)
-                and any(isinstance(element, Status) for element in others))
+        return all(_light_pulse_plain_element(element) and i < run.index for i, element in enumerate(run.program) if element is not self)
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
