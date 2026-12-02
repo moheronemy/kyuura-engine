@@ -7,8 +7,8 @@
   与え（抵抗力も今までどおり）、コインを文面どおり投げ、発動した特殊状態をすべて［ひかりのはどう］が防ぐ（``effect_prevented``）
 - ダメージで相手がきぜつするときは今までどおり（ダメージのあとのコインは投げない。［オーロラウェーブ］はダメージの前にコインを投げ、特殊状態はない）
 - 守りなしでは文面どおりの特殊状態になる。バリアー（［まもりのはどう］）の処理は変えない
-- 当てはめない形（自分の「ねむり」のある［ねころぶ］・特殊状態が 1 つの［げんかくおんぱ］・「うら」の「にげる」の効果のある［しめつづける］）と［ニュートラルシールド］は
-  今までどおり HC3
+- 当てはめない形（自分の「ねむり」のある［ねころぶ］・特殊状態のない移動の禁止の［からまるいと］）と［ニュートラルシールド］は今までどおり HC3（v0.230 から、特殊状態が 1 つの
+  ［げんかくおんぱ］・「うら」の「にげる」の効果のある［しめつづける］は受理する。tests/test_light_pulse_whole_coin_effects_v0_230.py。ここの当てはめない形の例は［からまるいと］に変えた）
 """
 from __future__ import annotations
 
@@ -43,8 +43,7 @@ APPLIED = {
     "neo4-098#0": ({"card": "neo4-098", "energy": [P, L, F]}, 0, 30, {"HHH": (PA,), "HHT": (CO,), "HTT": (SL,), "TTT": ()}, True),
 }
 SNORLAX = {"card": "ES1-034", "energy": [F, F, F, F]}  # ［ねころぶ］
-VENOMOTH = {"card": "PMCG6-022", "energy": [P], "evolved_from": "PMCG6-006"}  # ナツメのモルフォン（［げんかくおんぱ］は 2 番目）
-NEO4_037 = {"card": "neo4-037", "energy": [W, F], "evolved_from": "NIP2-010"}  # ［しめつづける］は 2 番目
+CATERPIE = {"card": "ES1-002", "energy": [G]}  # キャタピー（［からまるいと］は 2 番目。v0.230 で［げんかくおんぱ］・［しめつづける］から変えた）
 
 
 def sides(text):
@@ -164,7 +163,7 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
-        for attacker, attack in ((SNORLAX, 0), (VENOMOTH, 1), (NEO4_037, 1)):
+        for attacker, attack in ((SNORLAX, 0), (CATERPIE, 1)):
             for coins in ("HH", "TT"):
                 with self.subTest(card=attacker["card"], coins=coins):
                     st = board(attacker, "guard", coins)
