@@ -1587,9 +1587,14 @@ class Coin(Element):
         v0.230（docs/light-pulse-whole-coin-effects-v0.230.md）から、相手への特殊状態の要素が 1 つのもの（［げんかくおんぱ］の 2 枚の「おもて」が 1 枚以上でこんらん）と、このコインの面で
         決まる、相手の対戦ポケモンへの次の相手の番の「にげる」のエネルギーの増加（``OpponentRetreatCostIncrease``。［しめつづける］の「うら」）・「にげる」の禁止（この要素のコインのない
         ``OpponentRetreatLock``。［とりかこむ］の「うら」）も。どちらの面の効果も［ひかりのはどう］が防ぐ（``reaches``）。特殊状態の要素が少なくとも 1 つあるときだけ（特殊状態の
-        ない移動の禁止・入れ替えなどはこの経路ではない）。"""
+        ない移動の禁止・入れ替えなどはこの経路ではない）。
+
+        v0.235（docs/light-pulse-chosen-status-coin-v0.235.md）から、枚数を相手（守られている相手の対戦ポケモン）についている「エネルギー」の数で決めるコイン（``per_opponent_energy``。
+        数えるのは今までどおり。数えることは効果ではない。v0.218 のバリアーの ``barrier_whole_coin_path`` と同じ読み方）と、このコインの「おもて」の数で決まる、相手の対戦ポケモンへの
+        選ぶ特殊状態（この要素のコインのない ``ChosenStatus``。ひかるセレビィの［ミラクルリーフ］の「1枚でも「おもて」なら」）も。選ぶ前に受けるかを評価するので
+        （``voided_before_choice``）、選ぶ決定を出さず、特殊状態は［ひかりのはどう］が防ぐ。"""
         if (run.redirect is not None or self.per_attached is not None or self.per_own_typed is not None or self.per_pokemon is not None
-                or self.per_opponent_energy or self.count < 1):
+                or (self.count < 1 and not self.per_opponent_energy)):
             return False
         others = [element for element in run.program if element is not self]
 
@@ -1606,9 +1611,11 @@ class Coin(Element):
                         and element.if_result is None and (gate is None or gate[0] == self.name))
             if isinstance(element, OpponentRetreatCostIncrease) or (type(element) is OpponentRetreatLock and element.local_coin is None):
                 return element.gate is not None and element.gate[0] == self.name  # v0.230: このコインの面で決まる「にげる」の効果
+            if type(element) is ChosenStatus:
+                return element.local_coin is None and element.gate is not None and element.gate[0] == self.name  # v0.235: このコインで決まる、選ぶ特殊状態
             return False
 
-        statuses = [element for element in others if isinstance(element, Status)]
+        statuses = [element for element in others if isinstance(element, (Status, ChosenStatus))]  # v0.235: 選ぶ特殊状態も
         return (all(allowed(element) for element in others) and len(statuses) >= 1  # v0.230: 1 つ以上（v0.229 は 2 つ以上）
                 and any(getattr(element, "gate", None) is not None for element in others))
 
@@ -1825,7 +1832,8 @@ def voided_before_choice(run: AttackRun, owner: int, target: PokemonInPlay, elem
     （仮の色・特殊状態を作らない）。はたらいていなければ何もしない（評価もしない。「とうめい」のコインは今までどおり、選んだあとに効果を与える要素で投げる）。
 
     ワザ全体のコインの前の確かめ（``void_coin_question``）が、無効にする効果のうちバリアーだけを止めずに通す（``Coin.barrier_whole_coin_path``）ので、ここに来る無効にする効果は
-    バリアーだけ（ほかの「ワザをうけない」状態は、コインの前に今までどおり HC3）。"""
+    バリアーだけ（ほかの「ワザをうけない」状態は、コインの前に今までどおり HC3）。v0.235（docs/light-pulse-chosen-status-coin-v0.235.md）から、選ぶ特殊状態のコインの経路
+    （``ChosenStatus.light_pulse_effect_coin_path``・``Coin.light_pulse_whole_coin_path``）では［ひかりのはどう］も来る（同じく受けるかを評価し、選ぶ決定を出さない）。"""
     from .kernel import first_void
 
     if target is None or first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) is None:
@@ -6625,6 +6633,13 @@ class ChosenStatus(Element):
     def coin_receiver(self) -> str | None:
         return "effect"
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.235（docs/light-pulse-chosen-status-coin-v0.235.md）: ［ひかりのはどう］の相手にも、この要素の、選ぶ特殊状態のコインを投げる経路か（``_light_pulse_lock_coin_path``。
+        この要素のコインで、ほかの要素がこの要素より前の相手の対戦ポケモンへの通常のダメージだけ。エリカのクサイハナの［ミラクルかふん］・バタフリーの［ミラクルりんぷん］・
+        ポリゴン2の［デルタビーム］）。ダメージは今までどおり与え、コインは通常どおり投げ、「おもて」なら、選ぶ前に受けるかを評価し（``voided_before_choice``。ログ
+        ``effect_prevented``）、選ぶ決定を出さない（仮の特殊状態を作らない。v0.219 のバリアーと同じ形。カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+        return type(self) is ChosenStatus and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -6639,11 +6654,12 @@ class ChosenStatus(Element):
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
             # v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）: この要素のコインで特殊状態を選ぶだけのワザ（［ミラクルかふん］・［ミラクルりんぷん］・［デルタビーム］）は、
             # バリアーの相手にも投げる（``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）。「おもて」なら、選ぶ前に受けるかを評価し、選ぶ決定を出さない
-            prevented_effect_coin(run, owner, target, allow_barrier=_barrier_lock_coin_path(self, run))
+            prevented_effect_coin(run, owner, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.235: ［ひかりのはどう］も（選ぶ前に防ぐ）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if voided_before_choice(run, owner, target, E.CHOSEN_CONDITION_ELEMENT):
-            return False  # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: バリアーが特殊状態を無効にする（選ぶ決定を出さない）
+            return False  # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: バリアーが特殊状態を無効にする（選ぶ決定を出さない）。v0.235: ［ひかりのはどう］も防ぐ
         extra: tuple = (("target", target.pokemon_id),)
         problem = paralysis_problem(run.state, owner, target) if PARALYSIS in (self.conditions or E.CHOSEN_CONDITIONS) else None
         if problem is not None:

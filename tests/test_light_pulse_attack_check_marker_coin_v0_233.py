@@ -225,8 +225,8 @@ class UnguardedTest(unittest.TestCase):
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
         # v0.234 から相手のエネルギーのトラッシュ（［サイコブラスト］・［はかいのうず］）も受理するので、選ぶ特殊状態の［デルタビーム］と、ついているカードを手札にもどす
-        # ［ツイスター］に変えた
-        for attacker, index in (({"card": "neo3-051", "energy": [F, F, F], "evolved_from": "PRN-023"}, 0),  # ［デルタビーム］
+        # ［ツイスター］に変え、v0.235 から［デルタビーム］も受理するので、自分もねむりにする［ねころぶ］に変えた
+        for attacker, index in (({"card": "ES1-034", "energy": [F, F, F, F]}, 0),  # ［ねころぶ］（自分のねむり。［きせきのかぜ］で無色2個エネルギーは 1 個なので基本エネルギー 4 枚）
                                 ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0)):  # ［ツイスター］
             for side in (H, T):
                 with self.subTest(card=attacker["card"], side=side):
