@@ -226,7 +226,7 @@ class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
         # v0.234 から相手のエネルギーのトラッシュ（［サイコブラスト］・［はかいのうず］）も受理するので、選ぶ特殊状態の［デルタビーム］と、ついているカードを手札にもどす
         # ［ツイスター］に変え、v0.235 から［デルタビーム］も受理するので、自分もねむりにする［ねころぶ］に変えた
-        for attacker, index in (({"card": "ES1-034", "energy": [F, F, F, F]}, 0),  # ［ねころぶ］（自分のねむり。［きせきのかぜ］で無色2個エネルギーは 1 個なので基本エネルギー 4 枚）
+        for attacker, index in (({"card": "PMCG6-054", "energy": [P, P, P], "evolved_from": ["PMCG6-049", "PMCG6-050"]}, 1),  # ［やみのこえ］（相手がきぜつしなかったらコイン 2 枚。v0.237 から［ねころぶ］は受理するので変えた）
                                 ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0)):  # ［ツイスター］
             for side in (H, T):
                 with self.subTest(card=attacker["card"], side=side):

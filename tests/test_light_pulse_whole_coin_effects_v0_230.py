@@ -195,7 +195,8 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
-        for attacker, attack in (({"card": "ES1-034", "energy": [F, F, F, F]}, 0), ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0)):  # v0.234 から［はかいのうず］も受理するので［ツイスター］に変えた。v0.231 から［からまるいと］（ES1-002）は受理するので［クリスタルビーム］に、v0.232 から［クリスタルビーム］も受理するので［スミをかける］に、v0.233 から［スミをかける］も受理するので［はかいのうず］に変えた
+        # ［やみのこえ］（相手がきぜつしなかったらコイン 2 枚。v0.237 から［ねころぶ］は受理するので変えた）
+        for attacker, attack in (({"card": "PMCG6-054", "energy": [P, P, P], "evolved_from": ["PMCG6-049", "PMCG6-050"]}, 1), ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0)):  # v0.234 から［はかいのうず］も受理するので［ツイスター］に変えた。v0.231 から［からまるいと］（ES1-002）は受理するので［クリスタルビーム］に、v0.232 から［クリスタルビーム］も受理するので［スミをかける］に、v0.233 から［スミをかける］も受理するので［はかいのうず］に変えた
             for coins in ("H", "T"):
                 with self.subTest(card=attacker["card"], coins=coins):
                     st = board(attacker, "guard", coins)

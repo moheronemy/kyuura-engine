@@ -8,7 +8,7 @@
 - ダメージで相手がきぜつするときは今までどおり（ダメージのあとのコインは投げない。［オーロラウェーブ］はダメージの前にコインを投げ、特殊状態はない）
 - 守りなしでは文面どおりの特殊状態になる。バリアー（［まもりのはどう］）の処理は変えない
 - 当てはめない形（自分の「ねむり」のある［ねころぶ］・エネルギーをつける禁止の［クリスタルビーム］）と［ニュートラルシールド］は今までどおり HC3（v0.230 から、特殊状態が 1 つの
-  ［げんかくおんぱ］・「うら」の「にげる」の効果のある［しめつづける］は受理する。tests/test_light_pulse_whole_coin_effects_v0_230.py。ここの当てはめない形の例は［からまるいと］に変え、v0.231 から［からまるいと］も受理するので［クリスタルビーム］に変え、v0.232 から［クリスタルビーム］も受理するので［スミをかける］に変え、v0.233 から［スミをかける］も受理するので［はかいのうず］に変えた。tests/test_light_pulse_move_lock_switch_coin_v0_231.py・tests/test_light_pulse_attack_attach_lock_coin_v0_232.py）
+  ［げんかくおんぱ］・「うら」の「にげる」の効果のある［しめつづける］は受理する。tests/test_light_pulse_whole_coin_effects_v0_230.py。ここの当てはめない形の例は［からまるいと］に変え、v0.231 から［からまるいと］も受理するので［クリスタルビーム］に変え、v0.232 から［クリスタルビーム］も受理するので［スミをかける］に変え、v0.233 から［スミをかける］も受理するので［はかいのうず］に変えた。v0.237 から［ねころぶ］も受理するので［やみのこえ］に変えた。tests/test_light_pulse_self_side_coin_v0_237.py・tests/test_light_pulse_move_lock_switch_coin_v0_231.py・tests/test_light_pulse_attack_attach_lock_coin_v0_232.py）
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ APPLIED = {
     "neo3-021#0": ({"card": "neo3-021", "energy": [W, W, W]}, 0, 30, {"HH": (PA,), "HT": (SL,), "TT": ()}, False),
     "neo4-098#0": ({"card": "neo4-098", "energy": [P, L, F]}, 0, 30, {"HHH": (PA,), "HHT": (CO,), "HTT": (SL,), "TTT": ()}, True),
 }
-SNORLAX = {"card": "ES1-034", "energy": [F, F, F, F]}  # ［ねころぶ］
+GENGAR = {"card": "PMCG6-054", "energy": [P, P, P], "evolved_from": ["PMCG6-049", "PMCG6-050"]}  # ［やみのこえ］（相手がきぜつしなかったらコイン 2 枚。v0.237 から［ねころぶ］は受理するので変えた）
 JELLYFISH = {"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}  # ピジョン（［ツイスター］。v0.234 で［はかいのうず］（相手のエネルギーのトラッシュ。受理）から変えた。v0.230 で［げんかくおんぱ］・［しめつづける］から［からまるいと］に、v0.231 で［クリスタルビーム］に、v0.232 で［スミをかける］に、v0.233 で［はかいのうず］に変えた。名前はそのまま）
 
 
@@ -163,7 +163,7 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
-        for attacker, attack in ((SNORLAX, 0), (JELLYFISH, 0)):
+        for attacker, attack in ((GENGAR, 1), (JELLYFISH, 0)):
             for coins in ("HH", "TT"):
                 with self.subTest(card=attacker["card"], coins=coins):
                     st = board(attacker, "guard", coins)

@@ -215,7 +215,7 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
-        for attacker, index in (({"card": "ES1-034", "energy": [F, F, F, F]}, 0),  # ［ねころぶ］（自分のねむり。v0.235 から［デルタビーム］は受理するので変えた）
+        for attacker, index in (({"card": "PMCG6-054", "energy": [P, P, P], "evolved_from": ["PMCG6-049", "PMCG6-050"]}, 1),  # ［やみのこえ］（相手がきぜつしなかったらコイン 2 枚。v0.237 から［ねころぶ］は受理するので変えた）
                                 ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0)):  # ［ツイスター］（ついているカードを手札にもどす）
             for side in (H, T):
                 with self.subTest(card=attacker["card"], side=side):

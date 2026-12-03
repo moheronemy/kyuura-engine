@@ -2425,16 +2425,9 @@ class Status(Element):
         def allowed(element) -> bool:
             if isinstance(element, RemoveOwnMarkers):
                 return element.count > 0
-            if isinstance(element, DiscardOwnEnergy):
-                return (element.gate is None and element.local_coin is None and element.heads_of is None and element.tails_of is None and not element.any_number
-                        and not element.excess_over_cost and not element.deck_limit and isinstance(element.count, int) and element.count > 0
-                        and element.timing == TIMING_EFFECT and element.when_lacking == LACKING_FAIL)
-            if not isinstance(element, Damage):
-                return False
-            if element.target == OPP:
+            if isinstance(element, Damage) and element.target == OPP:
                 return True
-            return (element.target == SELF and element.gate is None and element.local_gate is None and element.requires is None and element.coin_name is None
-                    and isinstance(element.base, Fixed))
+            return _fixed_own_side_element(element)  # v0.237: v0.208・v0.209 の条件を関数にした（同じ条件）
 
         return (all(allowed(element) for element in others) and any(isinstance(element, Damage) and element.target == OPP for element in others)
                 and run.program.index(self) > 0)
@@ -2447,7 +2440,13 @@ class Status(Element):
         コイン・前の結果・入れ替え・ダメージのあとの条件はない形）で、ワザのほかの要素がない（ダメージのない、特殊状態だけのワザ）か、ほかの要素がどれも同じ相手への
         通常のダメージ（コインも前の結果も名前・色・マーカー・タイプなどの条件も持たない、相手の対戦ポケモンへのダメージの要素）で、この要素より前にあるとき。
         ダメージは今までどおり与え、コインは文面どおり 1 回投げ、特殊状態は［ひかりのはどう］が防ぐ（下の ``reaches``）。コインでダメージの量・ワザの成否・別の対象への
-        効果も決まるもの、自分への処理・別の対象への処理を含むものはこの経路ではない（今までどおり HC3）。カード文面に基づく実装解釈。当時の直接裁定は未確認。"""
+        効果も決まるもの、自分への処理・別の対象への処理を含むものはこの経路ではない（今までどおり HC3）。カード文面に基づく実装解釈。当時の直接裁定は未確認。
+
+        v0.237（docs/light-pulse-self-side-coin-v0.237.md）: ワザを使ったポケモン自身への、相手への効果を条件にしない処理（``_light_pulse_own_side_element``）がこの要素より前に
+        並ぶワザも（相手の対戦ポケモンへの通常のダメージが少なくとも 1 つあるとき）。［ひかりのはどう］が防ぐのは相手の対戦ポケモンへの「ダメージ以外の効果」だけなので、自分への
+        処理は文面どおり、順番も今までどおり処理する（v0.208・v0.209 のバリアーの経路と同じ条件の、決まった量の自分へのダメージ（［どくばりタックル］）・決まった枚数の自分の
+        エネルギーのトラッシュ（［ふしぎなほのお］。トラッシュできないときはワザが失敗する）と、相手へのダメージを与えた後の自分のねむり（［ねころぶ］。ダメージを与えなかった
+        ときは、今までどおり自分のねむりの要素が v0.17b の Z23 の問いで止める））。カード文面に基づく実装解釈。当時の直接裁定は未確認。"""
         if (self.target != OPP or self.local_coin is None or self.gate is not None or self.if_result is not None
                 or self.after_switch is not None or self.after_damage is not None):
             return False
@@ -2467,7 +2466,11 @@ class Status(Element):
             base = element.base
             return getattr(base, "coin_count", None) is None and not getattr(base, "local_coins", 0)
 
-        return all(plain_opponent_damage(element) for element in others) and all(run.program.index(element) < run.program.index(self) for element in others)
+        own_side = [element for element in others if not plain_opponent_damage(element)]
+        if own_side and not (all(_light_pulse_own_side_element(element, others, plain_opponent_damage) for element in own_side)
+                             and any(plain_opponent_damage(element) for element in others)):
+            return False  # v0.237: 自分への処理は、相手へのダメージと並ぶ、上の形だけ
+        return all(run.program.index(element) < run.program.index(self) for element in others)
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
@@ -2560,6 +2563,34 @@ class Status(Element):
             return False
         APPLY_CONDITION[condition](run.state, owner, target, effect=str(run.key))
         return False
+
+
+def _fixed_own_side_element(element) -> bool:
+    """v0.208・v0.209 の ``Status.barrier_effect_coin_path`` の、ワザを使ったポケモン自身への、相手への処理を条件にしない要素か（v0.237 で関数にした。条件は同じ）:
+    決まった量の自分へのダメージ（ワザ全体のコイン・この要素のコイン・前の結果・コインの名前のないもの。［どくばりタックル］の「自分にも20ダメージ」）か、決まった枚数の
+    自分のエネルギーのトラッシュ（ワザ全体のコイン・この要素のコイン・コインの数の枚数・好きなだけ・必要より多い分・山札の枚数のないもの。トラッシュの時点はワザの効果。
+    トラッシュできないときはワザが失敗する。［ふしぎなほのお］）。"""
+    if isinstance(element, DiscardOwnEnergy):
+        return (element.gate is None and element.local_coin is None and element.heads_of is None and element.tails_of is None and not element.any_number
+                and not element.excess_over_cost and not element.deck_limit and isinstance(element.count, int) and element.count > 0
+                and element.timing == TIMING_EFFECT and element.when_lacking == LACKING_FAIL)
+    return (isinstance(element, Damage) and element.target == SELF and element.gate is None and element.local_gate is None and element.requires is None
+            and element.coin_name is None and isinstance(element.base, Fixed))
+
+
+def _light_pulse_own_side_element(element, others, plain_opponent_damage) -> bool:
+    """v0.237（docs/light-pulse-self-side-coin-v0.237.md）: ［ひかりのはどう］の相手への、この要素のコインの経路（``Status.light_pulse_effect_coin_path``）で並んでよい、
+    ワザを使ったポケモン自身への処理か（その型そのもの。派生した型は含めない）: ``_fixed_own_side_element``（自分へのダメージ・自分のエネルギーのトラッシュ）か、同じワザの
+    相手の対戦ポケモンへの通常のダメージ（``plain_opponent_damage``）を与えた後の、コインや前の結果の条件のない自分の特殊状態（［ねころぶ］「ダメージを与えた後、自分を
+    「ねむり」状態にする」。``after_damage``）。"""
+    if type(element) in (Damage, DiscardOwnEnergy):
+        return _fixed_own_side_element(element)
+    if type(element) is not Status:
+        return False
+    return (element.target == SELF and element.after_damage is not None and element.gate is None and element.local_coin is None and element.otherwise is None
+            and element.if_result is None and element.after_switch is None and element.poison_damage is None and element.poison_multiplier == 1
+            and not element.reparalysis_check
+            and any(isinstance(other, Damage) and other.name == element.after_damage and plain_opponent_damage(other) for other in others))
 
 
 def prevented_effect_coin(run: AttackRun, owner: int, target: PokemonInPlay, *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
