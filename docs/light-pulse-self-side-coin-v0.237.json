@@ -1,0 +1,788 @@
+{
+ "format": 1,
+ "version": "0.237.0",
+ "commits": {
+  "base": "baa26101964b49ce28c5c1804bb4a638a31af49e",
+  "fix": "c80a144821defc8f355fd59b964edb406db376b8",
+  "version": "c32b55108e78582161c15f8f741624f137da1e18"
+ },
+ "texts": {
+  "light_pulse": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。",
+  "ES1-034#0": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。",
+  "PMCG6-012#0": "自分にも20ダメージ。コインを投げて「おもて」なら、相手を「どく」状態にする。",
+  "PRN-044#1": "自分についている「炎」エネルギーカードを1枚トラッシュし、コインを投げる。「おもて」なら相手を「こんらん」状態に、「うら」なら相手を「ねむり」状態にする。(トラッシュできないとき、このワザは失敗する。)",
+  "QSG-046#0": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。"
+ },
+ "selection": {
+  "four": [
+   "ES1-034#0",
+   "PMCG6-012#0",
+   "PRN-044#1",
+   "QSG-046#0"
+  ],
+  "registrations_on_new_path": [
+   {
+    "registration": "ES1-034#0",
+    "elements": "Damage+Status+Status",
+    "element_index": 2,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "PMCG6-012#0",
+    "elements": "Damage+Damage+Status",
+    "element_index": 2,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "PRN-044#1",
+    "elements": "DiscardOwnEnergy+Damage+Status",
+    "element_index": 2,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "QSG-046#0",
+    "elements": "Damage+Status+Status",
+    "element_index": 2,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   }
+  ],
+  "registrations_with_own_side_elements": 55
+ },
+ "cause": "Status.light_pulse_effect_coin_path (v0.228) allowed only plain opponent damage beside the coin element, so the coin check (prevented_effect_coin) stopped these 4 with HC3",
+ "reading": "implementation interpretation from the card text (as v0.228-v0.236; no direct ruling of the time confirmed): light pulse prevents only effects other than damage on the guarded opponent; the damage is dealt, the attacker's own processing is done as printed in the existing order, the coin is flipped once and the opponent's special condition is prevented (effect_prevented). ねころぶ with no damage dealt keeps the existing Z23 stop of its self-sleep element.",
+ "processing": {
+  "Status.light_pulse_effect_coin_path": "also allows elements before the coin accepted by _light_pulse_own_side_element when at least one plain opponent damage is present",
+  "_light_pulse_own_side_element": "exact types: Damage(SELF, Fixed) / DiscardOwnEnergy (both _fixed_own_side_element) or Status(SELF, after_damage of a plain opponent damage, no coin/gate/result/switch/otherwise/special poison)",
+  "_fixed_own_side_element": "the v0.208/v0.209 conditions of Status.barrier_effect_coin_path moved into a function (same conditions; the barrier path calls it)"
+ },
+ "registrations": [
+  {
+   "registration": "ES1-034#0",
+   "card": "カビゴン",
+   "stage": "basic",
+   "name": "ねころぶ",
+   "effect": "DamageThenSelfSleepThenSleepOpponentOnHeads",
+   "damage": "30",
+   "text_ja": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "base": "Printed()",
+     "name": "damage",
+     "gate": null
+    },
+    {
+     "type": "Status",
+     "condition": "sleep",
+     "target": "self",
+     "local_coin": null,
+     "otherwise": null,
+     "after_damage": "damage",
+     "gate": null
+    },
+    {
+     "type": "Status",
+     "condition": "sleep",
+     "target": "opponent_active",
+     "local_coin": "heads",
+     "otherwise": null,
+     "after_damage": null,
+     "gate": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "PMCG6-012#0",
+   "card": "サカキのニドリーナ",
+   "stage": "stage1",
+   "name": "どくばりタックル",
+   "effect": "DamageAndSelfDamageThenPoisonOnHeads",
+   "damage": "30",
+   "text_ja": "自分にも20ダメージ。コインを投げて「おもて」なら、相手を「どく」状態にする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "base": "Printed()",
+     "name": "damage",
+     "gate": null
+    },
+    {
+     "type": "Damage",
+     "target": "self",
+     "base": "Fixed(amount=20)",
+     "name": "self_damage",
+     "gate": null
+    },
+    {
+     "type": "Status",
+     "condition": "poison",
+     "target": "opponent_active",
+     "local_coin": "heads",
+     "otherwise": null,
+     "after_damage": null,
+     "gate": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "PRN-044#1",
+   "card": "ひかるミュウ",
+   "stage": "basic",
+   "name": "ふしぎなほのお",
+   "effect": "DiscardEnergyThenCoinConfuseElseSleep",
+   "damage": "20",
+   "text_ja": "自分についている「炎」エネルギーカードを1枚トラッシュし、コインを投げる。「おもて」なら相手を「こんらん」状態に、「うら」なら相手を「ねむり」状態にする。(トラッシュできないとき、このワザは失敗する。)",
+   "elements": [
+    {
+     "type": "DiscardOwnEnergy",
+     "local_coin": null,
+     "name": "discard",
+     "energy_type": "fire",
+     "count": 1,
+     "when_lacking": "fail",
+     "gate": null
+    },
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "base": "Printed()",
+     "name": "damage",
+     "gate": null
+    },
+    {
+     "type": "Status",
+     "condition": "confusion",
+     "target": "opponent_active",
+     "local_coin": "heads",
+     "otherwise": "sleep",
+     "after_damage": null,
+     "gate": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "QSG-046#0",
+   "card": "カビゴン",
+   "stage": "basic",
+   "name": "ねころぶ",
+   "effect": "DamageThenSelfSleepThenSleepOpponentOnHeads",
+   "damage": "30",
+   "text_ja": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "base": "Printed()",
+     "name": "damage",
+     "gate": null
+    },
+    {
+     "type": "Status",
+     "condition": "sleep",
+     "target": "self",
+     "local_coin": null,
+     "otherwise": null,
+     "after_damage": "damage",
+     "gate": null
+    },
+    {
+     "type": "Status",
+     "condition": "sleep",
+     "target": "opponent_active",
+     "local_coin": "heads",
+     "otherwise": null,
+     "after_damage": null,
+     "gate": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  }
+ ],
+ "boards": {
+  "count": 47,
+  "changed_from_0_236_0": [
+   "ES1-034#0:guard:ht:attack8",
+   "ES1-034#0:guard:tt:attack8",
+   "PMCG6-012#0:guard:hhh:attack8",
+   "PMCG6-012#0:guard:self_ko:hhh",
+   "PMCG6-012#0:guard:self_ko:thh",
+   "PMCG6-012#0:guard:thh:attack8",
+   "PRN-044#1:guard:fire2:hhh:attack8",
+   "PRN-044#1:guard:fire2:thh:pick=1:attack8",
+   "PRN-044#1:guard:hhh:attack8",
+   "PRN-044#1:guard:thh:attack8",
+   "PRN-044#1:guard_conf:thh",
+   "QSG-046#0:guard:ht:attack8",
+   "QSG-046#0:guard:tt:attack8"
+  ],
+  "all_methods_equal_direct": true,
+  "neutral_shield_control": {
+   "derived": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "legacy": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "derived_full": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "unchanged": true
+  },
+  "fire_energy_zero": "not reachable with the attack's own cost: Rainbow Energy gives INSUFFICIENT_ENERGY under きせきのかぜ, UNRESOLVED_RAINBOW_ENERGY_TYPE when it stops (confused); same with and without the guard. LACKING_FAIL is checked by the path's unit test."
+ },
+ "regression_probes": {
+  "jobs": [
+   {
+    "script": "probe_lpu",
+    "output": "probe_after_fix.json",
+    "code": 0,
+    "equal": null,
+    "reused": true
+   },
+   {
+    "script": "probe_lpk",
+    "output": "probe_v0236_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": true
+   },
+   {
+    "script": "probe_lpc",
+    "output": "probe_v0235_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": true
+   },
+   {
+    "script": "probe_lpe",
+    "output": "probe_v0234_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": true
+   },
+   {
+    "script": "probe_lpe_shape",
+    "output": "probe_v0234_shape_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": true
+   },
+   {
+    "script": "probe_lpz",
+    "output": "probe_v0233_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": true
+   },
+   {
+    "script": "probe_lpy",
+    "output": "probe_v0232_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": true
+   },
+   {
+    "script": "probe_lpx",
+    "output": "probe_v0231_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": true
+   },
+   {
+    "script": "probe_lpw",
+    "output": "probe_v0230_regression_after_fix.json",
+    "code": 0,
+    "equal": false,
+    "reused": true
+   },
+   {
+    "script": "probe_lpm",
+    "output": "probe_v0229_regression_after_fix.json",
+    "code": 0,
+    "equal": false,
+    "reused": true
+   },
+   {
+    "script": "probe_lps",
+    "output": "probe_v0228_regression_after_fix.json",
+    "code": 0,
+    "equal": false,
+    "reused": true
+   },
+   {
+    "script": "probe_tdn",
+    "output": "probe_v0227_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": true
+   },
+   {
+    "script": "probe_hlp",
+    "output": "probe_v0226_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   },
+   {
+    "script": "probe_hbc",
+    "output": "probe_v0225_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   },
+   {
+    "script": "probe_blh",
+    "output": "probe_v0224_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   },
+   {
+    "script": "probe_bnac",
+    "output": "probe_v0223_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   },
+   {
+    "script": "probe_bmk",
+    "output": "probe_v0222_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   },
+   {
+    "script": "probe_bode",
+    "output": "probe_v0221_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   },
+   {
+    "script": "probe_beml",
+    "output": "probe_v0220_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   },
+   {
+    "script": "probe_becs",
+    "output": "probe_v0219_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   },
+   {
+    "script": "probe_bce",
+    "output": "probe_v0218_regression_after_fix.json",
+    "code": 0,
+    "equal": true,
+    "reused": false
+   }
+  ],
+  "differences": [
+   {
+    "script": "probe_lpw",
+    "case": "ES1-034#0:guard:H",
+    "before_code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after_code": null,
+    "after_api_submit": "accepted",
+    "modes_same": true,
+    "api_same": true
+   },
+   {
+    "script": "probe_lpw",
+    "case": "ES1-034#0:guard:T",
+    "before_code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after_code": null,
+    "after_api_submit": "accepted",
+    "modes_same": true,
+    "api_same": true
+   },
+   {
+    "script": "probe_lpm",
+    "case": "ES1-034#0:guard:H",
+    "before_code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after_code": null,
+    "after_api_submit": "accepted",
+    "modes_same": true,
+    "api_same": true
+   },
+   {
+    "script": "probe_lpm",
+    "case": "ES1-034#0:guard:T",
+    "before_code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after_code": null,
+    "after_api_submit": "accepted",
+    "modes_same": true,
+    "api_same": true
+   },
+   {
+    "script": "probe_lpm",
+    "case": "QSG-046#0:guard:H",
+    "before_code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after_code": null,
+    "after_api_submit": "accepted",
+    "modes_same": true,
+    "api_same": true
+   },
+   {
+    "script": "probe_lpm",
+    "case": "QSG-046#0:guard:T",
+    "before_code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after_code": null,
+    "after_api_submit": "accepted",
+    "modes_same": true,
+    "api_same": true
+   },
+   {
+    "script": "probe_lps",
+    "case": "PMCG6-012#0:guard:heads",
+    "before_code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after_code": null,
+    "after_api_submit": "accepted",
+    "modes_same": true,
+    "api_same": true
+   },
+   {
+    "script": "probe_lps",
+    "case": "PMCG6-012#0:guard:tails",
+    "before_code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "after_code": null,
+    "after_api_submit": "accepted",
+    "modes_same": true,
+    "api_same": true
+   }
+  ],
+  "version_tree_equal_to_fix_tree": true
+ },
+ "scans": {
+  "light_pulse": {
+   "hc3": [
+    8,
+    4
+   ],
+   "accepted": [
+    1280,
+    1284
+   ],
+   "changed": [
+    {
+     "registration": "ES1-034#0",
+     "before": "ES1-034#0 ねころぶ DamageThenSelfSleepThenSleepOpponentOnHeads ['Damage', 'Status', 'Status'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "ES1-034#0 ねころぶ DamageThenSelfSleepThenSleepOpponentOnHeads ['Damage', 'Status', 'Status'] accepted tails: accepted"
+    },
+    {
+     "registration": "PMCG6-012#0",
+     "before": "PMCG6-012#0 どくばりタックル DamageAndSelfDamageThenPoisonOnHeads ['Damage', 'Damage', 'Status'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PMCG6-012#0 どくばりタックル DamageAndSelfDamageThenPoisonOnHeads ['Damage', 'Damage', 'Status'] accepted tails: accepted"
+    },
+    {
+     "registration": "PRN-044#1",
+     "before": "PRN-044#1 ふしぎなほのお DiscardEnergyThenCoinConfuseElseSleep ['DiscardOwnEnergy', 'Damage', 'Status'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PRN-044#1 ふしぎなほのお DiscardEnergyThenCoinConfuseElseSleep ['DiscardOwnEnergy', 'Damage', 'Status'] accepted tails: accepted"
+    },
+    {
+     "registration": "QSG-046#0",
+     "before": "QSG-046#0 ねころぶ DamageThenSelfSleepThenSleepOpponentOnHeads ['Damage', 'Status', 'Status'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "QSG-046#0 ねころぶ DamageThenSelfSleepThenSleepOpponentOnHeads ['Damage', 'Status', 'Status'] accepted tails: accepted"
+    }
+   ],
+   "other_codes_moved": 0
+  },
+  "barrier": {
+   "--all": {
+    "lines": 1758,
+    "equal_to_0_236_0": true
+   },
+   "--coin": {
+    "lines": 110,
+    "equal_to_0_236_0": true
+   },
+   "scan_all_stages": {
+    "lines": null,
+    "equal_to_0_236_0": true
+   },
+   "scan_basic": {
+    "lines": null,
+    "equal_to_0_236_0": true
+   }
+  }
+ },
+ "tests": {
+  "first_difference": {
+   "modules": 216,
+   "failed": [
+    "tests.test_light_pulse_attack_attach_lock_coin_v0_232",
+    "tests.test_light_pulse_attack_check_marker_coin_v0_233",
+    "tests.test_light_pulse_chosen_status_coin_v0_235",
+    "tests.test_light_pulse_move_lock_switch_coin_v0_231",
+    "tests.test_light_pulse_multi_status_coin_v0_229",
+    "tests.test_light_pulse_opponent_energy_discard_coin_v0_234",
+    "tests.test_light_pulse_status_coin_v0_228",
+    "tests.test_light_pulse_whole_coin_effects_v0_230"
+   ],
+   "cause": "each failing module's ExcludedTest example (ES1-034 ねころぶ; v0.228 also PMCG6-012 どくばりタックル) expected HC3 against the guard; v0.237 accepts them. No other failure (fixed games, v0.13 reference, barrier tests passed)."
+  },
+  "expectation_updates": {
+   "modules": [
+    "tests.test_light_pulse_attack_attach_lock_coin_v0_232",
+    "tests.test_light_pulse_attack_check_marker_coin_v0_233",
+    "tests.test_light_pulse_chosen_status_coin_v0_235",
+    "tests.test_light_pulse_move_lock_switch_coin_v0_231",
+    "tests.test_light_pulse_multi_status_coin_v0_229",
+    "tests.test_light_pulse_opponent_energy_discard_coin_v0_234",
+    "tests.test_light_pulse_status_coin_v0_228",
+    "tests.test_light_pulse_whole_coin_effects_v0_230"
+   ],
+   "example": "ES1-034#0 / PMCG6-012#0 -> PMCG6-054#1 やみのこえ (v0.228: ES3-032#0 ツイスター)"
+  },
+  "new": "tests/test_light_pulse_self_side_coin_v0_237.py",
+  "changed_and_new": {
+   "modules": 9,
+   "failed": 0
+  },
+  "after_docstring_rewording": {
+   "modules": 14,
+   "failed": 0
+  },
+  "related_total": 217,
+  "generators_precheck": [
+   [
+    "build_convention_records_check",
+    0
+   ],
+   [
+    "build_diagnostic_catalog_check",
+    0
+   ],
+   [
+    "build_play_policy_family_plan_check",
+    0
+   ],
+   [
+    "build_stop_policy_classification_check",
+    1
+   ],
+   [
+    "check_implementation_assumptions_check",
+    0
+   ],
+   [
+    "check_implementation_assumptions_sites",
+    0
+   ]
+  ],
+  "ledger_change": {
+   "line_position_changes": 95,
+   "other": [
+    {
+     "path": ".entries[67].tests.files[10]",
+     "before": "tests/test_movement_damage_reactions_v0_87.py",
+     "after": "tests/test_light_pulse_self_side_coin_v0_237.py"
+    },
+    {
+     "path": ".entries[67].tests.files[11]",
+     "before": "tests/test_power_decisions_v0_42.py",
+     "after": "tests/test_movement_damage_reactions_v0_87.py"
+    },
+    {
+     "path": ".entries[67].tests.files[12]",
+     "before": "tests/test_power_suppression_lasting_locks_v0_92.py",
+     "after": "tests/test_power_decisions_v0_42.py"
+    },
+    {
+     "path": ".entries[67].tests.files[13]",
+     "before": "tests/test_rocket_snorlax_v0_17b.py",
+     "after": "tests/test_power_suppression_lasting_locks_v0_92.py"
+    },
+    {
+     "path": ".entries[67].tests.files[14]",
+     "before": "tests/test_sabrinas_slowpoke_v0_18c.py",
+     "after": "tests/test_rocket_snorlax_v0_17b.py"
+    },
+    {
+     "path": ".entries[67].tests.files[15]",
+     "before": "tests/test_sand_attack_retreat_lock_v0_36.py",
+     "after": "tests/test_sabrinas_slowpoke_v0_18c.py"
+    },
+    {
+     "path": ".entries[67].tests.files[16]",
+     "before": "tests/test_status_coins_effect_reuse_v0_72.py",
+     "after": "tests/test_sand_attack_retreat_lock_v0_36.py"
+    },
+    {
+     "path": ".entries[67].tests.files[17]",
+     "before": "tests/test_timed_damage_guards_v0_109.py",
+     "after": "tests/test_status_coins_effect_reuse_v0_72.py"
+    },
+    {
+     "path": ".entries[67].tests.files[18]",
+     "before": "tests/test_transparency_v0_9.py",
+     "after": "tests/test_timed_damage_guards_v0_109.py"
+    },
+    {
+     "path": ".entries[67].tests.files[19]",
+     "before": "tests/test_unresolved_boundaries_v0_4e.py",
+     "after": "tests/test_transparency_v0_9.py"
+    },
+    {
+     "path": ".entries[67].tests.files_total",
+     "before": 21,
+     "after": 22
+    },
+    {
+     "path": ".entries[67].tests.mention_lines",
+     "before": 16,
+     "after": 18
+    },
+    {
+     "path": ".entries[213].tests.files_total",
+     "before": 51,
+     "after": 52
+    },
+    {
+     "path": ".entries[213].tests.mention_lines",
+     "before": 79,
+     "after": 81
+    }
+   ]
+  },
+  "generators": 6,
+  "ledger_tests": 6,
+  "version_tests": 8
+ },
+ "interruption": {
+  "cause": "Claude Code stopped the background runs for low memory (2026-12-03 19:29)",
+  "moved_aside": "raw/interrupted_mem1/",
+  "reused": {
+   "regression_probes": [
+    "probe_lpu",
+    "probe_lpk",
+    "probe_lpc",
+    "probe_lpe",
+    "probe_lpe_shape",
+    "probe_lpz",
+    "probe_lpy",
+    "probe_lpx",
+    "probe_lpw",
+    "probe_lpm",
+    "probe_lps",
+    "probe_tdn"
+   ],
+   "related_tests": 32
+  },
+  "rerun_one_at_a_time": {
+   "regression_probes": [
+    "probe_hlp",
+    "probe_hbc",
+    "probe_blh",
+    "probe_bnac",
+    "probe_bmk",
+    "probe_bode",
+    "probe_beml",
+    "probe_becs",
+    "probe_bce"
+   ],
+   "related_tests": 184
+  }
+ },
+ "distribution": {
+  "version": "0.237.0",
+  "commit": "c32b55108e78582161c15f8f741624f137da1e18",
+  "wheel": "kyuura_engine-0.237.0-py3-none-any.whl",
+  "wheel_sha256": "E2BB025FD52A7C167ED62341508379829CE4C16ABF623E255FEE2D94911D8E6D",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@c32b55108e78582161c15f8f741624f137da1e18",
+  "installed_version": "0.237.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ]
+ },
+ "remaining": {
+  "hc3": 4,
+  "ids": [
+   "ES3-032#0",
+   "PMCG6-054#1",
+   "neo2-024#0",
+   "neo4-078#0"
+  ],
+  "elements": {
+   "ES3-032#0": "Damage+ReturnAttachedCardsToHand",
+   "PMCG6-054#1": "Damage+Coin+ReturnOpponentToDeck",
+   "neo2-024#0": "FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench",
+   "neo4-078#0": "FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch"
+  },
+  "by_reason": {
+   "no Status element (the coin decides another effect: Damage+ReturnAttachedCardsToHand)": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ReturnOpponentToDeck)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch)": 1
+  }
+ }
+}
