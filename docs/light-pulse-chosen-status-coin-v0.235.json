@@ -1,0 +1,633 @@
+{
+ "format": 1,
+ "version": "0.235.0",
+ "commits": {
+  "base": "d72d1f714d8e40b2c6fc7c75e1bb52b890670491",
+  "fix": "1f1b4dabfb913dd2d3ab8cd443ddd3b1b413f0c4",
+  "version": "fc9e168fe724e94fd9839d61a4c87e9011902455"
+ },
+ "texts": {
+  "light_pulse": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。",
+  "PMCG5-009#1": "コインを投げて「おもて」なら、「ねむり・マヒ・こんらん・どく」の中から1つを選び、相手をその状態にする。",
+  "neo2-009#0": "コインを投げて「おもて」なら、「どく・ねむり・マヒ・こんらん」の中から1つを選び、相手をその状態にする。",
+  "neo3-051#0": "コインを投げて「おもて」なら、「ねむり・マヒ・こんらん」の中から1つを選び、相手をその状態にする。",
+  "neo4-013#1": "相手についている「エネルギー」の数ぶんコインを投げる。1枚でも「おもて」なら、「どく・ねむり・こんらん」の中から1つを選び、相手をその状態にする。"
+ },
+ "selection": {
+  "four": [
+   "PMCG5-009#1",
+   "neo2-009#0",
+   "neo3-051#0",
+   "neo4-013#1"
+  ],
+  "chosen_status_registrations": [
+   "PMCG5-009#1",
+   "neo2-009#0",
+   "neo3-051#0",
+   "neo4-013#1"
+  ],
+  "per_opponent_energy_coin_registrations": [
+   "PF3-002#0",
+   "neo4-013#1"
+  ],
+  "registrations_with_fields": [
+   {
+    "registration": "PF3-002#0",
+    "elements": "Coin+Damage+Drain",
+    "element": "Coin",
+    "local_coin": "None",
+    "gate": "None",
+    "before": [
+     "accepted",
+     "accepted"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "PMCG5-009#1",
+    "elements": "Damage+ChosenStatus",
+    "element": "ChosenStatus",
+    "local_coin": "<CoinSide.HEADS: 'heads'>",
+    "gate": "None",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo2-009#0",
+    "elements": "Damage+ChosenStatus",
+    "element": "ChosenStatus",
+    "local_coin": "<CoinSide.HEADS: 'heads'>",
+    "gate": "None",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo3-051#0",
+    "elements": "Damage+ChosenStatus",
+    "element": "ChosenStatus",
+    "local_coin": "<CoinSide.HEADS: 'heads'>",
+    "gate": "None",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo4-013#1",
+    "elements": "Damage+Coin+ChosenStatus",
+    "element": "Coin",
+    "local_coin": "None",
+    "gate": "None",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo4-013#1",
+    "elements": "Damage+Coin+ChosenStatus",
+    "element": "ChosenStatus",
+    "local_coin": "None",
+    "gate": "('coin', AtLeast(count=1))",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   }
+  ]
+ },
+ "cause": "the element coin check of ChosenStatus let only the barrier through (v0.219), and Coin.light_pulse_whole_coin_path did not include a coin per opponent energy or ChosenStatus, so light pulse stopped with HC3",
+ "reading": "implementation interpretation from the card text (as v0.228-v0.234; no direct ruling of the time confirmed): damage as usual, the printed coins are flipped (ミラクルリーフ: per energy unit of the guarded Pokémon; counting is not an effect), and when the coin result calls for the choice light pulse prevents the special condition before the choice (effect_prevented chosen_condition, no decision, no placeholder)",
+ "processing": {
+  "ChosenStatus.light_pulse_effect_coin_path": "type(self) is ChosenStatus and _light_pulse_lock_coin_path (v0.232)",
+  "Coin.light_pulse_whole_coin_path": "also per_opponent_energy (count >= 0), and ChosenStatus with local_coin None and gate on this coin; ChosenStatus counts as a status element",
+  "before the choice": "voided_before_choice (v0.218 / v0.219), unchanged"
+ },
+ "registrations": [
+  {
+   "registration": "PMCG5-009#1",
+   "card": "エリカのクサイハナ",
+   "stage": "stage1",
+   "name": "ミラクルかふん",
+   "effect": "DamageThenChosenStatusOnHeads",
+   "damage": "30",
+   "text_ja": "コインを投げて「おもて」なら、「ねむり・マヒ・こんらん・どく」の中から1つを選び、相手をその状態にする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()",
+     "name": "damage"
+    },
+    {
+     "type": "ChosenStatus",
+     "gate": null,
+     "local_coin": "heads",
+     "conditions": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo2-009#0",
+   "card": "バタフリー",
+   "stage": "stage2",
+   "name": "ミラクルりんぷん",
+   "effect": "DamageThenChosenStatusOnHeads",
+   "damage": "20",
+   "text_ja": "コインを投げて「おもて」なら、「どく・ねむり・マヒ・こんらん」の中から1つを選び、相手をその状態にする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()",
+     "name": "damage"
+    },
+    {
+     "type": "ChosenStatus",
+     "gate": null,
+     "local_coin": "heads",
+     "conditions": "('poison', 'sleep', 'paralysis', 'confusion')"
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo3-051#0",
+   "card": "ポリゴン2",
+   "stage": "stage1",
+   "name": "デルタビーム",
+   "effect": "DamageThenChosenStatusOnHeads",
+   "damage": "20",
+   "text_ja": "コインを投げて「おもて」なら、「ねむり・マヒ・こんらん」の中から1つを選び、相手をその状態にする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()",
+     "name": "damage"
+    },
+    {
+     "type": "ChosenStatus",
+     "gate": null,
+     "local_coin": "heads",
+     "conditions": "('sleep', 'paralysis', 'confusion')"
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo4-013#1",
+   "card": "ひかるセレビィ",
+   "stage": "basic",
+   "name": "ミラクルリーフ",
+   "effect": "CoinsPerDefenderEnergyChosenStatus",
+   "damage": "10",
+   "text_ja": "相手についている「エネルギー」の数ぶんコインを投げる。1枚でも「おもて」なら、「どく・ねむり・こんらん」の中から1つを選び、相手をその状態にする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()",
+     "name": "damage"
+    },
+    {
+     "type": "Coin",
+     "count": 1,
+     "per_opponent_energy": true,
+     "per_attached": null,
+     "name": "coin"
+    },
+    {
+     "type": "ChosenStatus",
+     "gate": "('coin', AtLeast(count=1))",
+     "local_coin": null,
+     "conditions": "('poison', 'sleep', 'confusion')"
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  }
+ ],
+ "boards": {
+  "count": 56,
+  "changed_from_0_234_0": [
+   "PMCG5-009#1:guard:h:attack8",
+   "PMCG5-009#1:guard:t:attack8",
+   "PMCG5-009#1:guard_conf:h:attack8",
+   "neo2-009#0:guard:h:attack8",
+   "neo2-009#0:guard:t:attack8",
+   "neo2-009#0:guard_conf:h:attack8",
+   "neo3-051#0:guard:h:attack8",
+   "neo3-051#0:guard:t:attack8",
+   "neo3-051#0:guard_conf:h:attack8",
+   "neo4-013#1:guard:hhh:attack8",
+   "neo4-013#1:guard:tht:attack8",
+   "neo4-013#1:guard:ttt:attack8",
+   "neo4-013#1:guard_conf:tth:attack8",
+   "neo4-013#1:guard_conf:ttt:attack8"
+  ],
+  "all_methods_equal_direct": true,
+  "neutral_shield_control": {
+   "derived": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "legacy": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "derived_full": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "unchanged": true
+  }
+ },
+ "regression_probes": [
+  {
+   "script": "probe_lpc",
+   "output": "probe_after_version.json",
+   "code": 0,
+   "equal": null
+  },
+  {
+   "script": "probe_lpe",
+   "output": "probe_v0234_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpe_shape",
+   "output": "probe_v0234_shape_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpz",
+   "output": "probe_v0233_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpy",
+   "output": "probe_v0232_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpx",
+   "output": "probe_v0231_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpw",
+   "output": "probe_v0230_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpm",
+   "output": "probe_v0229_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lps",
+   "output": "probe_v0228_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_tdn",
+   "output": "probe_v0227_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_hlp",
+   "output": "probe_v0226_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_hbc",
+   "output": "probe_v0225_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_blh",
+   "output": "probe_v0224_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bnac",
+   "output": "probe_v0223_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bmk",
+   "output": "probe_v0222_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bode",
+   "output": "probe_v0221_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_beml",
+   "output": "probe_v0220_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_becs",
+   "output": "probe_v0219_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bce",
+   "output": "probe_v0218_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  }
+ ],
+ "scans": {
+  "light_pulse": {
+   "hc3": [
+    15,
+    11
+   ],
+   "accepted": [
+    1273,
+    1277
+   ],
+   "changed": [
+    {
+     "registration": "PMCG5-009#1",
+     "before": "PMCG5-009#1 ミラクルかふん DamageThenChosenStatusOnHeads ['Damage', 'ChosenStatus'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PMCG5-009#1 ミラクルかふん DamageThenChosenStatusOnHeads ['Damage', 'ChosenStatus'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo2-009#0",
+     "before": "neo2-009#0 ミラクルりんぷん DamageThenChosenStatusOnHeads ['Damage', 'ChosenStatus'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo2-009#0 ミラクルりんぷん DamageThenChosenStatusOnHeads ['Damage', 'ChosenStatus'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo3-051#0",
+     "before": "neo3-051#0 デルタビーム DamageThenChosenStatusOnHeads ['Damage', 'ChosenStatus'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo3-051#0 デルタビーム DamageThenChosenStatusOnHeads ['Damage', 'ChosenStatus'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo4-013#1",
+     "before": "neo4-013#1 ミラクルリーフ CoinsPerDefenderEnergyChosenStatus ['Damage', 'Coin', 'ChosenStatus'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo4-013#1 ミラクルリーフ CoinsPerDefenderEnergyChosenStatus ['Damage', 'Coin', 'ChosenStatus'] accepted tails: accepted"
+    }
+   ],
+   "other_codes_moved": 0
+  },
+  "barrier": {
+   "--all": {
+    "lines": 1758,
+    "equal_to_0_234_0": true
+   },
+   "--coin": {
+    "lines": 110,
+    "equal_to_0_234_0": true
+   },
+   "scan_all_stages": {
+    "lines": null,
+    "equal_to_0_234_0": true
+   },
+   "scan_basic": {
+    "lines": null,
+    "equal_to_0_234_0": true
+   }
+  }
+ },
+ "tests": {
+  "first_difference": {
+   "modules": 212,
+   "failed": {
+    "tests.test_light_pulse_attack_attach_lock_coin_v0_232": "FAILED (failures=2)",
+    "tests.test_light_pulse_attack_check_marker_coin_v0_233": "FAILED (failures=2)",
+    "tests.test_light_pulse_move_lock_switch_coin_v0_231": "FAILED (failures=2)",
+    "tests.test_light_pulse_opponent_energy_discard_coin_v0_234": "FAILED (failures=2)"
+   }
+  },
+  "expectation_updates": [
+   {
+    "file": "tests/test_light_pulse_move_lock_switch_coin_v0_231.py",
+    "from": "neo3-051#0 ［デルタビーム］ (accepted from v0.235)",
+    "to": "ES1-034#0 ［ねころぶ］ (still HC3)",
+    "diff": [
+     "-        # ［デルタビーム］と、ついているカードを手札にもどす［ツイスター］に変えた",
+     "-        for attacker, attack in (({\"card\": \"neo3-051\", \"energy\": [F, F, F], \"evolved_from\": \"PRN-023\"}, 0),  # ［デルタビーム］",
+     "+        # ［デルタビーム］と、ついているカードを手札にもどす［ツイスター］に変え、v0.235 から［デルタビーム］も受理するので、自分もねむりにする［ねころぶ］に変えた",
+     "+        for attacker, attack in (({\"card\": \"ES1-034\", \"energy\": [F, F, F, F]}, 0),  # ［ねころぶ］（自分のねむり。［きせきのかぜ］で無色2個エネルギーは 1 個なので基本エネルギー 4 枚）"
+    ],
+    "lines": [
+     282,
+     282
+    ]
+   },
+   {
+    "file": "tests/test_light_pulse_attack_attach_lock_coin_v0_232.py",
+    "from": "neo3-051#0 ［デルタビーム］ (accepted from v0.235)",
+    "to": "ES1-034#0 ［ねころぶ］ (still HC3)",
+    "diff": [
+     "-        # v0.234 からそれも受理するので、選ぶ特殊状態の［デルタビーム］と、ついているカードを手札にもどす［ツイスター］に変えた",
+     "-        for attacker, index in (({\"card\": \"neo3-051\", \"energy\": [F, F, F], \"evolved_from\": \"PRN-023\"}, 0),  # ［デルタビーム］",
+     "+        # v0.234 からそれも受理するので、選ぶ特殊状態の［デルタビーム］と、ついているカードを手札にもどす［ツイスター］に変え、v0.235 から［デルタビーム］も受理するので、",
+     "+        # 自分もねむりにする［ねころぶ］に変えた",
+     "+        for attacker, index in (({\"card\": \"ES1-034\", \"energy\": [F, F, F, F]}, 0),  # ［ねころぶ］（自分のねむり。［きせきのかぜ］で無色2個エネルギーは 1 個なので基本エネルギー 4 枚）"
+    ],
+    "lines": [
+     306,
+     307
+    ]
+   },
+   {
+    "file": "tests/test_light_pulse_attack_check_marker_coin_v0_233.py",
+    "from": "neo3-051#0 ［デルタビーム］ (accepted from v0.235)",
+    "to": "ES1-034#0 ［ねころぶ］ (still HC3)",
+    "diff": [
+     "-        # ［ツイスター］に変えた",
+     "-        for attacker, index in (({\"card\": \"neo3-051\", \"energy\": [F, F, F], \"evolved_from\": \"PRN-023\"}, 0),  # ［デルタビーム］",
+     "+        # ［ツイスター］に変え、v0.235 から［デルタビーム］も受理するので、自分もねむりにする［ねころぶ］に変えた",
+     "+        for attacker, index in (({\"card\": \"ES1-034\", \"energy\": [F, F, F, F]}, 0),  # ［ねころぶ］（自分のねむり。［きせきのかぜ］で無色2個エネルギーは 1 個なので基本エネルギー 4 枚）"
+    ],
+    "lines": [
+     264,
+     264
+    ]
+   },
+   {
+    "file": "tests/test_light_pulse_opponent_energy_discard_coin_v0_234.py",
+    "from": "neo3-051#0 ［デルタビーム］ (accepted from v0.235)",
+    "to": "ES1-034#0 ［ねころぶ］ (still HC3)",
+    "diff": [
+     "-        for attacker, index in (({\"card\": \"neo3-051\", \"energy\": [F, F, F], \"evolved_from\": \"PRN-023\"}, 0),  # ［デルタビーム］（選ぶ特殊状態）",
+     "+        for attacker, index in (({\"card\": \"ES1-034\", \"energy\": [F, F, F, F]}, 0),  # ［ねころぶ］（自分のねむり。v0.235 から［デルタビーム］は受理するので変えた）"
+    ],
+    "lines": [
+     253,
+     253
+    ]
+   }
+  ],
+  "new": "tests/test_light_pulse_chosen_status_coin_v0_235.py",
+  "related": {
+   "modules": 213,
+   "failed": 0
+  },
+  "generators_precheck": [
+   [
+    "build_convention_records_check",
+    0
+   ],
+   [
+    "build_diagnostic_catalog_check",
+    0
+   ],
+   [
+    "build_play_policy_family_plan_check",
+    0
+   ],
+   [
+    "build_stop_policy_classification_check",
+    1
+   ],
+   [
+    "check_implementation_assumptions_check",
+    0
+   ],
+   [
+    "check_implementation_assumptions_sites",
+    0
+   ]
+  ],
+  "generators": 6,
+  "ledger_tests": 6,
+  "version_tests": 8
+ },
+ "distribution": {
+  "version": "0.235.0",
+  "commit": "fc9e168fe724e94fd9839d61a4c87e9011902455",
+  "wheel": "kyuura_engine-0.235.0-py3-none-any.whl",
+  "wheel_sha256": "3E2CB108C3169EF296ACC7D6664314E7B798026BE72BAF0B2F7C54857A5474ED",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@fc9e168fe724e94fd9839d61a4c87e9011902455",
+  "installed_version": "0.235.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__ (a first count with the prefix 'kyuura_engine' gave 69: it included the 7 files of kyuura_engine-0.235.0.dist-info)",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ]
+ },
+ "remaining": {
+  "hc3": 11,
+  "ids": [
+   "ES1-034#0",
+   "ES3-032#0",
+   "GD6-003#0",
+   "PMCG6-012#0",
+   "PMCG6-047#0",
+   "PMCG6-054#1",
+   "PRN-044#1",
+   "QSG-046#0",
+   "neo2-024#0",
+   "neo3-036#0",
+   "neo4-078#0"
+  ],
+  "elements": {
+   "ES1-034#0": "Damage+Status+Status",
+   "ES3-032#0": "Damage+ReturnAttachedCardsToHand",
+   "GD6-003#0": "CountersToRemainingHp",
+   "PMCG6-012#0": "Damage+Damage+Status",
+   "PMCG6-047#0": "CountersToRemainingHp",
+   "PMCG6-054#1": "Damage+Coin+ReturnOpponentToDeck",
+   "PRN-044#1": "DiscardOwnEnergy+Damage+Status",
+   "QSG-046#0": "Damage+Status+Status",
+   "neo2-024#0": "FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench",
+   "neo3-036#0": "OpponentCountersByHeads",
+   "neo4-078#0": "FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch"
+  },
+  "by_reason": {
+   "two or more Status elements (one coin for several conditions, or a condition without the coin)": 2,
+   "no Status element (the coin decides another effect: Damage+ReturnAttachedCardsToHand)": 1,
+   "no Status element (the coin decides another effect: CountersToRemainingHp)": 2,
+   "other elements than plain damage to the opponent: Damage": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ReturnOpponentToDeck)": 1,
+   "other elements than plain damage to the opponent: DiscardOwnEnergy": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench)": 1,
+   "no Status element (the coin decides another effect: OpponentCountersByHeads)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch)": 1
+  }
+ }
+}
