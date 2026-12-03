@@ -2617,7 +2617,15 @@ def _light_pulse_lock_coin_path(element, run: AttackRun) -> bool:
     ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない特殊状態（``_light_pulse_plain_element``）か、ほかの要素がないとき。ダメージは
     今までどおり与え、コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が禁止を防ぐ（``reaches``。v0.231 の ``OpponentRetreatLock.light_pulse_effect_coin_path`` と同じ、
     カード文面に基づく実装解釈）。呼ぶ側が要素の種類と値（選ぶ禁止の条件・最大HPの条件・発生源の場所の条件など）を決める。"""
-    if (getattr(element, "local_coin", None) is None or getattr(element, "gate", None) is not None or run.redirect is not None
+    return getattr(element, "local_coin", None) is not None and _light_pulse_own_coin_path(element, run)
+
+
+def _light_pulse_own_coin_path(element, run: AttackRun) -> bool:
+    """v0.236（docs/light-pulse-counter-coin-v0.236.md）: ``_light_pulse_lock_coin_path`` の、コインがこの要素のものであることを呼ぶ側が決めた形（``local_coin`` の値を持たず、
+    要素がいつも自分のコインを投げる［サイキックダメージ］の ``OpponentCountersByHeads``。v0.224 のバリアーの ``_barrier_own_coin_path`` と同じ切り分け）。ワザ全体のコインの面
+    （``gate``）でなく、ダメージの向け先の変更がなく、ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない特殊状態か、ほかの要素が
+    ないとき。"""
+    if (getattr(element, "gate", None) is not None or run.redirect is not None
             or run.index >= len(run.program) or run.program[run.index] is not element):
         return False
     return all(_light_pulse_plain_element(other) and i < run.index for i, other in enumerate(run.program) if other is not element)
@@ -7182,6 +7190,13 @@ class CountersToRemainingHp(Element):
     def coin_receiver(self) -> str | None:
         return "effect"
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.236（docs/light-pulse-counter-coin-v0.236.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（``_light_pulse_lock_coin_path``。ナツメのユンゲラーの
+        ［ライフダウン］）。コインは通常どおり投げ、「おもて」なら、のせる前に受けるかを評価し（``reaches`` の ``damage_counters``）、［ひかりのはどう］がダメージカウンターを防ぐ
+        （ダメージカウンターをのせる効果は「ダメージ以外の効果」。ワザのダメージではない。GR-2000-P320-COUNTER-MOVE。v0.224 のバリアーと同じ形。カード文面に基づく実装解釈。
+        当時の直接裁定は未確認）。すでに残り HP が 10 なら、今までどおりコインは投げ、のせない（評価もしない）。"""
+        return type(self) is CountersToRemainingHp and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         state = run.state
         opponent = 1 - run.player
@@ -7194,7 +7209,8 @@ class CountersToRemainingHp(Element):
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
             # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``）。「おもて」なら、のせる前に受けるかを評価し、バリアーが防ぐ
-            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run))
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.236: ［ひかりのはどう］も（のせる前に防ぐ）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         per = state.rules.damage_per_counter
@@ -15412,6 +15428,12 @@ class OpponentCountersByHeads(Element):
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.236（docs/light-pulse-counter-coin-v0.236.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（``_light_pulse_own_coin_path``。セレビィの
+        ［サイキックダメージ］）。コインは文面どおり投げ、「おもて」が 1 枚以上なら、のせる前に受けるかを評価し（``reaches``）、［ひかりのはどう］がダメージカウンターを防ぐ
+        （v0.224 のバリアーと同じ形。カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+        return type(self) is OpponentCountersByHeads and _light_pulse_own_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
         target = run.opponent_active()
@@ -15419,7 +15441,8 @@ class OpponentCountersByHeads(Element):
             run.ko_prevention_conflict(target)
             return False
         # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_own_coin_path``）。「おもて」が 1 枚以上なら、のせる前に受けるかを評価し、バリアーが防ぐ
-        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run))
+        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run),
+                              allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.236: ［ひかりのはどう］も（のせる前に防ぐ）
         heads = run.flip(self.coins, by_heads=True).heads
         if not heads:
             return False
