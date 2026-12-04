@@ -765,8 +765,11 @@ def _destiny_bond(res: Resolution) -> bool:
     HP 以上なら、相手の対戦ポケモン（番のプレイヤーのバトル場のポケモン）も「きぜつ」する（``res.forced``。ログ ``destiny_bond``）。
 
     同時のきぜつか（p.324）は決められない（C18 と同じ形）。どちらの読み方でも、サイドを取る順番（番のプレイヤーから）・バトル場に出す順番（番でない
-    プレイヤーから）は同じで、結果が変わるのは勝ち負けが決まる場合（サイドを取り終える・場にポケモンがいなくなる）だけなので、そのときだけ止める（HC2）。
-    相手の対戦ポケモンがすでに HP 以上なら、何もしない。"""
+    プレイヤーから）は同じで、結果が変わるのは勝ち負けが決まる場合（サイドを取り終える・場にポケモンがいなくなる）だけ。
+    v0.239（docs/destiny-bond-one-side-win-v0.239.md）: 双方のきぜつとサイドを反映して勝ちの条件（自分がサイドを取り終える・相手の場にポケモンがいなくなる）を
+    満たすのが片方のプレイヤーだけなら、止めずに双方のきぜつを同時のきぜつとして処理する（読み S。プレイ用エンジンの実装解釈で、当時の公式裁定ではない。
+    双方にサイドが残る場合と同じ処理で、両方のプレイヤーが取るならサイドを取る順番を番のプレイヤーが選び、負ける側もサイドを取ってから勝ち負けを決める）。
+    双方が勝ちの条件を満たす場合（条件が同じでも違っても）だけ止める（HC2）。相手の対戦ポケモンがすでに HP 以上なら、何もしない。"""
     state = res.state
     current = state.current_player
     target = state.players[current].active
@@ -777,12 +780,12 @@ def _destiny_bond(res: Resolution) -> bool:
     gone = knocked(res)
     # v0.47: カウントされないきぜつ（なにかの化石・ピッピ人形）では、相手はサイドを取らない
     taken = {player: sum(1 for owner, pokemon in gone if owner != player and counts_as_knockout(state, pokemon)) for player in PLAYERS}
-    ends = [
-        (taken[player] and taken[player] >= len(state.players[player].prizes))
-        or not [p for p in state.players[player].in_play() if all(p is not k for _, k in gone)]
+    wins = [  # v0.239: プレイヤーごとに、勝ちの条件（自分がサイドを取り終える・相手の場にポケモンがいなくなる）を満たすか
+        bool(taken[player] and taken[player] >= len(state.players[player].prizes))
+        or not [p for p in state.players[1 - player].in_play() if all(p is not k for _, k in gone)]
         for player in PLAYERS
     ]
-    if any(ends):
+    if all(wins):
         raise res.question("destiny_bond_knockout", f"ポケモン {[p.pokemon_id for _, p in triggered]} → {target.pokemon_id}")
     for owner, pokemon in triggered:
         state.add_event("destiny_bond", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, target_player=current,

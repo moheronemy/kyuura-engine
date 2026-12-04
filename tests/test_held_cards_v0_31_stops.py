@@ -119,19 +119,33 @@ class HeldCardStopTest(StopTestCase):
 
     def test_hc2_destiny_bond_ending_the_game(self):
         """HC2: みちづれで相手の対戦ポケモンも「きぜつ」するとき、勝ち負けが決まる（サイドを取りきる・場にポケモンがいなくなる）場合は、同時のきぜつか
-        決められないので、相手のワザの宣言の前に止める。決まらない場合は両方がサイドを取る（tests/test_held_cards_v0_31_mechanisms.py）。"""
+        決められないので、相手のワザの宣言の前に止める。決まらない場合は両方がサイドを取る（tests/test_held_cards_v0_31_mechanisms.py）。
+        v0.239（docs/destiny-bond-one-side-win-v0.239.md）: 勝ちの条件を満たすのが片方だけなら止めない（読み S の実装解釈。始めの 2 盤面は受理に変わった）。
+        止めるのは双方が満たす場合だけ（tests/test_destiny_bond_one_side_win_v0_239.py）。"""
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 1},
         ], turn_number=TURN)
         state = play(state, UseAttack(0, 1), [first()])
-        self.assert_stops(state, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,),))
+        self.assert_proceeds(state, UseAttack(1, 0), coins=((H,),))  # v0.239: 攻撃側だけが最後のサイドを取る
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "prizes": 6},
         ], turn_number=TURN)
         state = play(state, UseAttack(0, 1), [first()])
-        self.assert_stops(state, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,),))  # 相手の場にポケモンがいなくなる
+        self.assert_proceeds(state, UseAttack(1, 0), coins=((H,),))  # v0.239: 攻撃側の場にポケモンがいなくなる（ゴース側だけが勝ちの条件を満たす）
+        state = build_test_state([
+            {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA], "prizes": 1},
+            {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 1},
+        ], turn_number=TURN)
+        state = play(state, UseAttack(0, 1), [first()])
+        self.assert_stops(state, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,),))  # 双方が最後のサイドを取る
+        state = build_test_state([
+            {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC))},
+            {"active": mon(MAGMAR, (FIRE, FIRE)), "prizes": 6},
+        ], turn_number=TURN)
+        state = play(state, UseAttack(0, 1), [first()])
+        self.assert_stops(state, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,),))  # 双方の場にポケモンがいなくなる
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 2},

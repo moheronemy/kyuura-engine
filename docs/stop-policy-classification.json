@@ -7479,14 +7479,15 @@
    ],
    "tests": {
     "assert_like_lines": 4,
-    "mention_lines": 2,
+    "mention_lines": 4,
     "files": [
      "tests/helpers.py",
+     "tests/test_destiny_bond_one_side_win_v0_239.py",
      "tests/test_held_cards_v0_31_stops.py",
      "tests/test_reactive_powers_trainer_damage_v0_61.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 4,
+    "files_total": 5,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -7505,6 +7506,7 @@
     "status": "constructed_board",
     "evidence": [
      "tests/helpers.py",
+     "tests/test_destiny_bond_one_side_win_v0_239.py",
      "tests/test_held_cards_v0_31_stops.py",
      "tests/test_reactive_powers_trainer_damage_v0_61.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
