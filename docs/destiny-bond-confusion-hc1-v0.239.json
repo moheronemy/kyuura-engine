@@ -1,0 +1,1754 @@
+{
+ "format": "kyuura-destiny-bond-confusion-hc1/1",
+ "engine_version": "0.239.0",
+ "engine_commit": "57dcaa776e343f3b3f161b86fb37108690fe066c",
+ "docs_base": "57dcaa7",
+ "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+ "ruling_id": "HC1",
+ "registration": "PMCG1-044#1",
+ "decision": "unchanged",
+ "conclusion": {
+  "determined": false,
+  "differs_on": "tails of the confusion coin (energy discarded or not), timing of the energy choice (before or after the coin), trash order",
+  "same_on_heads_board": true,
+  "product_code_changed": false,
+  "version_changed": false,
+  "game_rerun": false
+ },
+ "readings": {
+  "effect": "discard as part of the attack text (p.309 step 6), after the confusion coin; existing TIMING_EFFECT processing (fire attacks under RUL-ENERGY-DISCARD-ATTACKS)",
+  "condition": "discard as a condition for using the attack, at declaration before the confusion coin (pre-neo handling of the same wording per the Official Book 2000 p.63); no engine path, simulated in the probe only"
+ },
+ "sources": {
+  "play_text_source": "kyuura data/cards.json (printed text; no LD- record)",
+  "kyuura_latest_descriptions_for_hc1_targets": 0,
+  "kyuura_latest_description_records_total": 54,
+  "existing_transcription": {
+   "file": "kyuura data/Silver_Bible_structured.md at 71d1728 (not a research record; guidebook images not reread)",
+   "used_as_engine_grounds": false,
+   "texts": {
+    "PMCG1-044#1 (p.159)": "自分についている「超」エネルギーカードを1枚トラッシュする。次の相手の番、このカードがバトル場で「きぜつ」したら、相手も「きぜつ」させる。トラッシュできないとき、このワザの効果はなくなる。",
+    "バリアー": "自分についている「超」エネルギーカードを1枚トラッシュする。次の相手の番、このカードはワザによるダメージや効果を受けない。トラッシュできないとき、このワザの効果はなくなる。",
+    "ほのおのうず": "自分についている「エネルギーカード」を2枚トラッシュする。トラッシュできないとき、このワザのダメージはなくなる。",
+    "ゴミあさり": "自分についている「超」エネルギーカードを1枚トラッシュする。その後、自分のトラッシュから、「トレーナーカード」を1枚選び出し、手札に加える。トラッシュできないとき、このワザの効果はなくなる。",
+    "10まんボルト": "自分についている「エネルギーカード」を、すべてトラッシユする。",
+    "やまやき": "自分についている「炎」エネルギーカードを、好きなだけトラッシュする。その後、トラッシュしたのと同じ枚数のカードを、相手の山札の上からトラッシュする。"
+   }
+  }
+ },
+ "saved_game": {
+  "source": "vai-batch-ng239-c1 g002 op 86 (C70 vs E31, game 2, turn 38)",
+  "replay_status": "succeeded",
+  "recorded_outcome": "rejected",
+  "attacker_player": 1,
+  "gastly": {
+   "hp": 30,
+   "damage": 10,
+   "confused": true,
+   "energy": [
+    "PMCG1-100",
+    "PMCG1-101",
+    "PMCG1-100",
+    "PMCG1-101"
+   ],
+   "persistent": []
+  },
+  "psychic_basic_energy_cards": [
+   "PMCG1-101",
+   "PMCG1-101"
+  ],
+  "opponent_active": "SI-007",
+  "prizes_left": [
+   5,
+   6
+  ],
+  "next_accepted": {
+   "op": 87,
+   "command": {
+    "attack_index": 0,
+    "card": 76,
+    "player": 1,
+    "type": "use_attack"
+   },
+   "outcome": "accepted"
+  },
+  "paths": {
+   "recorded_rng": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "modes_and_api_same": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "api_submit_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "api_continuable": true,
+    "unchanged": true,
+    "api_unchanged": true
+   },
+   "heads": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "modes_and_api_same": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "api_submit_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "api_continuable": true,
+    "unchanged": true,
+    "api_unchanged": true
+   },
+   "tails": {
+    "direct": "rejected",
+    "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "modes_and_api_same": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "api_submit_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "api_continuable": true,
+    "unchanged": true,
+    "api_unchanged": true
+   }
+  }
+ },
+ "built_boards": {
+  "saved_shape_confused (damage 10, L P L P)": {
+   "psychic_basic_energy_cards": 2,
+   "cases": {
+    "heads/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": true,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": false,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    },
+    "heads/pick1": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": true,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": false,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    },
+    "tails/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [
+       [
+        1,
+        "take_prize",
+        [
+         "0"
+        ]
+       ],
+       [
+        0,
+        "promote_active",
+        [
+         "2"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": true,
+      "gastly_energy_after": null,
+      "destiny_bond": null,
+      "gastly_side_trash": [
+       "PMCG1-044",
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       4
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "knock_out",
+       "take_prize",
+       "promote_active",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [
+       [
+        1,
+        "take_prize",
+        [
+         "0"
+        ]
+       ],
+       [
+        0,
+        "promote_active",
+        [
+         "2"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": true,
+      "gastly_energy_after": null,
+      "destiny_bond": null,
+      "gastly_side_trash": [
+       "PMCG1-101",
+       "PMCG1-044",
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       4
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "knock_out",
+       "take_prize",
+       "promote_active",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": false,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": true,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    },
+    "tails/pick1": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [
+       [
+        1,
+        "take_prize",
+        [
+         "0"
+        ]
+       ],
+       [
+        0,
+        "promote_active",
+        [
+         "2"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": true,
+      "gastly_energy_after": null,
+      "destiny_bond": null,
+      "gastly_side_trash": [
+       "PMCG1-044",
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       4
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "knock_out",
+       "take_prize",
+       "promote_active",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [
+       [
+        1,
+        "take_prize",
+        [
+         "0"
+        ]
+       ],
+       [
+        0,
+        "promote_active",
+        [
+         "2"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": true,
+      "gastly_energy_after": null,
+      "destiny_bond": null,
+      "gastly_side_trash": [
+       "PMCG1-101",
+       "PMCG1-044",
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "prizes_left": [
+       6,
+       4
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "knock_out",
+       "take_prize",
+       "promote_active",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": false,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": true,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    }
+   }
+  },
+  "saved_shape_not_confused": {
+   "psychic_basic_energy_cards": 2,
+   "cases": {
+    "recorded/pick0": {
+     "product": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": true,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": false,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": true
+    },
+    "recorded/pick1": {
+     "product": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": true,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": false,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": true
+    }
+   }
+  },
+  "confused_damage0 (tails survives)": {
+   "psychic_basic_energy_cards": 2,
+   "cases": {
+    "heads/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": true,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": false,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    },
+    "heads/pick1": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": true,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": false,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    },
+    "tails/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": false,
+      "gastly_side_trash": [],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": false,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": false,
+      "trash_same": false,
+      "trash_same_as_multiset": false,
+      "destiny_bond_same": true,
+      "decisions_same": true,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    },
+    "tails/pick1": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100",
+       "PMCG1-101"
+      ],
+      "destiny_bond": false,
+      "gastly_side_trash": [],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100",
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": false,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": false,
+      "trash_same": false,
+      "trash_same_as_multiset": false,
+      "destiny_bond_same": true,
+      "decisions_same": true,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    }
+   }
+  },
+  "confused_damage0_one_psychic (P L)": {
+   "psychic_basic_energy_cards": 1,
+   "cases": {
+    "heads/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "heads"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": true,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": false,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    },
+    "tails/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-101",
+       "PMCG1-100"
+      ],
+      "destiny_bond": false,
+      "gastly_side_trash": [],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [
+       "tails"
+      ],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [
+       20
+      ],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100"
+      ],
+      "destiny_bond": false,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "coin_flip",
+       "confusion_check",
+       "confusion_damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": false,
+      "trash_same": false,
+      "trash_same_as_multiset": false,
+      "destiny_bond_same": true,
+      "decisions_same": true,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": null
+    }
+   }
+  },
+  "not_confused_one_psychic (P L)": {
+   "psychic_basic_energy_cards": 1,
+   "cases": {
+    "recorded/pick0": {
+     "product": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [
+       [
+        0,
+        "discard_energy",
+        [
+         "PMCG1-101"
+        ]
+       ]
+      ],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "condition": {
+      "outcome": "accepted",
+      "coins": [],
+      "decisions": [],
+      "discarded_by_attack": [
+       "PMCG1-101"
+      ],
+      "confusion_damage": [],
+      "gastly_knocked_out": false,
+      "gastly_energy_after": [
+       "PMCG1-100"
+      ],
+      "destiny_bond": true,
+      "gastly_side_trash": [
+       "PMCG1-101"
+      ],
+      "prizes_left": [
+       6,
+       5
+      ],
+      "turn_after": 38,
+      "current_player_after": 1,
+      "event_kinds": [
+       "attack",
+       "discard_energy",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ]
+     },
+     "effect_vs_condition": {
+      "state": false,
+      "log": false,
+      "rng": true,
+      "gastly_energy_same": true,
+      "trash_same": true,
+      "trash_same_as_multiset": true,
+      "destiny_bond_same": true,
+      "decisions_same": false,
+      "turn_same": true
+     },
+     "product_vs_effect_same_digest": true
+    }
+   }
+  },
+  "not_confused_no_psychic_card (rainbow L)": {
+   "psychic_basic_energy_cards": 0,
+   "cases": {
+    "recorded/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_RAINBOW_ENERGY_TYPE",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_RAINBOW_ENERGY_TYPE",
+      "reason": null
+     },
+     "condition": {
+      "outcome": "not_declarable",
+      "code": null,
+      "reason": "「超」の基本エネルギーカードがない（条件を満たせないので宣言できない）"
+     },
+     "effect_vs_condition": null,
+     "product_vs_effect_same_digest": null
+    }
+   }
+  },
+  "confused_no_psychic_card (rainbow L)": {
+   "psychic_basic_energy_cards": 0,
+   "cases": {
+    "heads/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_RAINBOW_ENERGY_TYPE",
+      "reason": null
+     },
+     "condition": {
+      "outcome": "not_declarable",
+      "code": null,
+      "reason": "「超」の基本エネルギーカードがない（条件を満たせないので宣言できない）"
+     },
+     "effect_vs_condition": null,
+     "product_vs_effect_same_digest": null
+    },
+    "tails/pick0": {
+     "product": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+      "reason": null
+     },
+     "effect": {
+      "outcome": "rejected",
+      "code": "UNRESOLVED_RAINBOW_ENERGY_TYPE",
+      "reason": null
+     },
+     "condition": {
+      "outcome": "not_declarable",
+      "code": null,
+      "reason": "「超」の基本エネルギーカードがない（条件を満たせないので宣言できない）"
+     },
+     "effect_vs_condition": null,
+     "product_vs_effect_same_digest": null
+    }
+   }
+  }
+ },
+ "targets": {
+  "count": 10,
+  "by_text": [
+   {
+    "implementation": "DiscardEnergyBeforeDamage",
+    "play_text_ja": "自分のエネルギーカードを2枚はがしてすてる。",
+    "keys": [
+     "PMCG1-021#0"
+    ]
+   },
+   {
+    "implementation": "DiscardEnergyBeforeDamage",
+    "play_text_ja": "自分のエネルギーカードを全てはがしてすてる。",
+    "keys": [
+     "PMCG1-042#1"
+    ]
+   },
+   {
+    "implementation": "DiscardEnergyThenSelfEffect",
+    "play_text_ja": "「超」エネルギーカードを1枚はがしてすてる。次の相手の番で自分が「きぜつ」したときには、相手の対戦ポケモンも「きぜつ」する。",
+    "keys": [
+     "PMCG1-044#1"
+    ]
+   },
+   {
+    "implementation": "DiscardEnergyThenSelfEffect",
+    "play_text_ja": "自分についている「超」エネルギーカードを1枚はがしてすてることによって、次の相手の番の「ワザ」をうけない。",
+    "keys": [
+     "PMCG1-050#1"
+    ]
+   },
+   {
+    "implementation": "DiscardFireThenMillOpponent",
+    "play_text_ja": "自分の「炎」エネルギーカードを好きなだけはがしてすてる。その後、はがしたのと同じ枚数のカードを相手の山札の上から取り、相手のトラッシュにすてる。",
+    "keys": [
+     "PMCG3-009#0"
+    ]
+   },
+   {
+    "implementation": "DiscardEnergyThenRecoverTrainer",
+    "play_text_ja": "このカードについている「超」エネルギーカードを1枚はがしてすてなければ、このワザは使えない。自分のトラッシュの中からトレーナーカードを1枚選び、手札に加える。",
+    "keys": [
+     "PMCG3-027#1"
+    ]
+   },
+   {
+    "implementation": "ReturnEnergyThenDamage",
+    "play_text_ja": "自分についている「超」エネルギーカードを1枚選び、はがして手札にもどす。",
+    "keys": [
+     "PMCG6-043#0"
+    ]
+   },
+   {
+    "implementation": "DiscardEnergyBeforeDamage",
+    "play_text_ja": "このカードについているエネルギーカードを全てはがし、トラッシュする。",
+    "keys": [
+     "PR1-020#1",
+     "QSG-021#1"
+    ]
+   },
+   {
+    "implementation": "DiscardAllEnergyThenMoveAllSelfCountersToOpponent",
+    "play_text_ja": "自分についているエネルギーカードをすべてトラッシュしなければ、このワザは使えない。自分にのっているすべてのダメージカウンターを、相手にのせかえる。",
+    "keys": [
+     "PR1-055#1"
+    ]
+   }
+  ],
+  "changed": []
+ },
+ "regression": {
+  "probe_db239_rerun": {
+   "compared_with": "vai-db239-run/out/probe_after.json (0.239.0 at 30a79be)",
+   "differing_paths": [
+    "/worktree"
+   ],
+   "only_worktree_differs": true
+  },
+  "related_tests": {
+   "modules": 17,
+   "passed": 17,
+   "names": [
+    "tests.test_held_cards_v0_31",
+    "tests.test_held_cards_v0_31_mechanisms",
+    "tests.test_held_cards_v0_31_stops",
+    "tests.test_held_cards_v0_31_games",
+    "tests.test_destiny_bond_one_side_win_v0_239",
+    "tests.test_light_pulse_last_hc3_v0_238",
+    "tests.test_prize_order_hc1_fix_v0_139",
+    "tests.test_baby_rules_evolution_v0_114",
+    "tests.test_energy_movement_attachment_devolution_v0_116",
+    "tests.test_power_decisions_v0_42",
+    "tests.test_unresolved_boundaries_v0_4e",
+    "tests.test_reprint_text_variants_v0_71",
+    "tests.test_search_energy_pokemon_v0_75",
+    "tests.test_confusion",
+    "tests.test_confusion_attacks",
+    "tests.test_discard_energy_attacks_v0_30",
+    "tests.test_conditional_damage_energy_v0_45"
+   ]
+  }
+ },
+ "patch_restored": true
+}
