@@ -8,6 +8,7 @@
   今までどおり選んでトラッシュする。［やきつくす］の自分の炎エネルギーのトラッシュ・相手へのダメージ・控えへの 10 ダメージはコインの前に今までどおり
 - 守りなしでは今までどおり（ワザを使ったプレイヤーが基本・特殊エネルギーから 1 枚選び、そのカードだけをトラッシュ）。ダメージで相手がきぜつする・エネルギーカードがない・
   タケシの保護のときはコインを投げない。［ニュートラルシールド］とほかの形（選ぶ特殊状態・ついているカードを手札にもどす）は HC3 のまま
+（v0.238 から［やみのこえ］・［ツイスター］・［すくいなげ］なども受理し、［ひかりのはどう］の相手の HC3 の登録はなくなったので、当てはめない形の例は、受理と、直接・先読みの 3 方法の一致を確かめる形に変えた。tests/test_light_pulse_last_hc3_v0_238.py）
 """
 from __future__ import annotations
 
@@ -215,18 +216,18 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
+        # v0.238 から［やみのこえ］・［ツイスター］・［すくいなげ］も受理し、［ひかりのはどう］の相手の HC3 の登録はなくなったので、受理と、直接・先読みの 3 方法の一致を確かめる形に変えた（名前はそのまま。tests/test_light_pulse_last_hc3_v0_238.py）
         for attacker, index in (({"card": "PMCG6-054", "energy": [P, P, P], "evolved_from": ["PMCG6-049", "PMCG6-050"]}, 1),  # ［やみのこえ］（相手がきぜつしなかったらコイン 2 枚。v0.237 から［ねころぶ］は受理するので変えた）
                                 ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0)):  # ［ツイスター］（ついているカードを手札にもどす）
             for side in (H, T):
                 with self.subTest(card=attacker["card"], side=side):
                     st = board((attacker, index, 0), coins=(side,))
                     before = full(st)
-                    for mode in (None, *PREFLIGHT_MODES):
-                        if mode is None:
-                            code = code_of(self, lambda: apply_command(st, UseAttack(0, index)))
-                        else:
-                            code = code_of(self, lambda: apply_kernel(st, UseAttack(0, index), preflight=mode))
-                        self.assertEqual(code, HC3)
+                    direct = apply_command(st, UseAttack(0, index))
+                    for mode in PREFLIGHT_MODES:
+                        self.assertEqual(full(apply_kernel(st, UseAttack(0, index), preflight=mode)), full(direct))
+                    guarded = st.players[1].active
+                    self.assertEqual((direct.decision, direct.players[1].active.pokemon_id, direct.players[1].active.energy), (None, guarded.pokemon_id, guarded.energy))
                     self.assertEqual(full(st), before)
 
     def test_neutral_shield_hc3_unchanged(self):

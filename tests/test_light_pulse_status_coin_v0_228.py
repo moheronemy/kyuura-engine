@@ -9,6 +9,7 @@
   バリアー（［まもりのはどう］）の処理は変えない（v0.229 から、1 枚のコインで 2 つの特殊状態の［ぜんしんばり］は受理する。tests/test_light_pulse_multi_status_coin_v0_229.py。
   ここの当てはめない形の例は［ねころぶ］に変えた。v0.237 から［どくばりタックル］・［ねころぶ］も受理するので［ツイスター］に変えた。
   tests/test_light_pulse_self_side_coin_v0_237.py）
+（v0.238 から［やみのこえ］・［ツイスター］・［すくいなげ］なども受理し、［ひかりのはどう］の相手の HC3 の登録はなくなったので、当てはめない形の例は、受理と、直接・先読みの 3 方法の一致を確かめる形に変えた。tests/test_light_pulse_last_hc3_v0_238.py）
 """
 from __future__ import annotations
 
@@ -140,13 +141,16 @@ class StatusOnlyTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
+        # v0.238 から［やみのこえ］・［ツイスター］・［すくいなげ］も受理し、［ひかりのはどう］の相手の HC3 の登録はなくなったので、受理と、直接・先読みの 3 方法の一致を確かめる形に変えた（名前はそのまま。tests/test_light_pulse_last_hc3_v0_238.py）
         for attacker in (TWISTER,):
             with self.subTest(card=attacker["card"]):
                 st = board(attacker, "guard", H)
                 before = full(st)
-                with self.assertRaises(EngineError) as raised:
-                    apply_command(st, UseAttack(0, 0))
-                self.assertEqual(raised.exception.code, "UNRESOLVED_PREVENTED_EFFECT_COIN")
+                direct = apply_command(st, UseAttack(0, 0))
+                for mode in PREFLIGHT_MODES:
+                    self.assertEqual(full(apply_kernel(st, UseAttack(0, 0), preflight=mode)), full(direct))
+                guarded = st.players[1].active
+                self.assertEqual((direct.decision, direct.players[1].active.pokemon_id, direct.players[1].active.energy), (None, guarded.pokemon_id, guarded.energy))
                 self.assertEqual(full(st), before)
 
     def test_neutral_shield_hc3_unchanged(self):

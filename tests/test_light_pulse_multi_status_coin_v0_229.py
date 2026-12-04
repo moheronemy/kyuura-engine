@@ -9,6 +9,7 @@
 - 守りなしでは文面どおりの特殊状態になる。バリアー（［まもりのはどう］）の処理は変えない
 - 当てはめない形（自分の「ねむり」のある［ねころぶ］・エネルギーをつける禁止の［クリスタルビーム］）と［ニュートラルシールド］は今までどおり HC3（v0.230 から、特殊状態が 1 つの
   ［げんかくおんぱ］・「うら」の「にげる」の効果のある［しめつづける］は受理する。tests/test_light_pulse_whole_coin_effects_v0_230.py。ここの当てはめない形の例は［からまるいと］に変え、v0.231 から［からまるいと］も受理するので［クリスタルビーム］に変え、v0.232 から［クリスタルビーム］も受理するので［スミをかける］に変え、v0.233 から［スミをかける］も受理するので［はかいのうず］に変えた。v0.237 から［ねころぶ］も受理するので［やみのこえ］に変えた。tests/test_light_pulse_self_side_coin_v0_237.py・tests/test_light_pulse_move_lock_switch_coin_v0_231.py・tests/test_light_pulse_attack_attach_lock_coin_v0_232.py）
+（v0.238 から［やみのこえ］・［ツイスター］・［すくいなげ］なども受理し、［ひかりのはどう］の相手の HC3 の登録はなくなったので、当てはめない形の例は、受理と、直接・先読みの 3 方法の一致を確かめる形に変えた。tests/test_light_pulse_last_hc3_v0_238.py）
 """
 from __future__ import annotations
 
@@ -163,18 +164,17 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
+        # v0.238 から［やみのこえ］・［ツイスター］・［すくいなげ］も受理し、［ひかりのはどう］の相手の HC3 の登録はなくなったので、受理と、直接・先読みの 3 方法の一致を確かめる形に変えた（名前はそのまま。tests/test_light_pulse_last_hc3_v0_238.py）
         for attacker, attack in ((GENGAR, 1), (JELLYFISH, 0)):
             for coins in ("HH", "TT"):
                 with self.subTest(card=attacker["card"], coins=coins):
                     st = board(attacker, "guard", coins)
                     before = full(st)
-                    for mode in (None, *PREFLIGHT_MODES):
-                        with self.assertRaises(EngineError) as raised:
-                            if mode is None:
-                                apply_command(st, UseAttack(0, attack))
-                            else:
-                                apply_kernel(st, UseAttack(0, attack), preflight=mode)
-                        self.assertEqual(raised.exception.code, "UNRESOLVED_PREVENTED_EFFECT_COIN")
+                    direct = apply_command(st, UseAttack(0, attack))
+                    for mode in PREFLIGHT_MODES:
+                        self.assertEqual(full(apply_kernel(st, UseAttack(0, attack), preflight=mode)), full(direct))
+                    guarded = st.players[1].active
+                    self.assertEqual((direct.decision, direct.players[1].active.pokemon_id, direct.players[1].active.energy), (None, guarded.pokemon_id, guarded.energy))
                     self.assertEqual(full(st), before)
 
     def test_neutral_shield_hc3_unchanged(self):

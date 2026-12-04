@@ -1592,11 +1592,25 @@ class Coin(Element):
         v0.235（docs/light-pulse-chosen-status-coin-v0.235.md）から、枚数を相手（守られている相手の対戦ポケモン）についている「エネルギー」の数で決めるコイン（``per_opponent_energy``。
         数えるのは今までどおり。数えることは効果ではない。v0.218 のバリアーの ``barrier_whole_coin_path`` と同じ読み方）と、このコインの「おもて」の数で決まる、相手の対戦ポケモンへの
         選ぶ特殊状態（この要素のコインのない ``ChosenStatus``。ひかるセレビィの［ミラクルリーフ］の「1枚でも「おもて」なら」）も。選ぶ前に受けるかを評価するので
-        （``voided_before_choice``）、選ぶ決定を出さず、特殊状態は［ひかりのはどう］が防ぐ。"""
+        （``voided_before_choice``）、選ぶ決定を出さず、特殊状態は［ひかりのはどう］が防ぐ。
+
+        v0.238（docs/light-pulse-last-hc3-v0.238.md）から、このコインの面（「おもて」の数も）で決まる、相手の対戦ポケモンを山札・手札にもどす効果・入れ替え・エネルギーカードのつけ替えと、相手に控えが
+        いなければ失敗する確かめ（``_light_pulse_whole_coin_move``。v0.216・v0.217 のバリアーの ``_whole_coin_barrier_move`` の条件のうち、この 5 つの型だけ）と、このコインより
+        前の、相手の対戦ポケモンへの通常のダメージ（``_light_pulse_plain_element``）だけのワザも（ナツメのゲンガーの［やみのこえ］・ネイティオの［エナジーサイクル］・わるいドンファンの
+        ［すくいなげ］）。ダメージは今までどおり与え、コインは文面どおり投げ、効果の面でも、もどす・入れ替える・はがす前に受けるかを評価するので（``reaches``）、［ひかりのはどう］が
+        防ぎ、入れ替え・はがすカード・つける控えを選ぶ決定を出さない（バリアーと同じ処理。カード文面に基づく実装解釈。当時の直接裁定は未確認）。失敗の確かめ・処理の対象がないときに
+        投げないこと・きぜつは変えない。"""
         if (run.redirect is not None or self.per_attached is not None or self.per_own_typed is not None or self.per_pokemon is not None
                 or (self.count < 1 and not self.per_opponent_energy)):
             return False
         others = [element for element in run.program if element is not self]
+        if any(_light_pulse_whole_coin_move(element, self.name) for element in others):
+            # v0.238: もどす・入れ替え・つけ替えのワザ。ほかの要素は、このコインより前の相手の対戦ポケモンへの通常のダメージだけ
+            index = next(i for i, element in enumerate(run.program) if element is self)
+            return (not self.per_opponent_energy
+                    and any(getattr(element, "gate", None) is not None and _light_pulse_whole_coin_move(element, self.name) for element in others)
+                    and all(_light_pulse_whole_coin_move(element, self.name) or (i < index and isinstance(element, Damage) and _light_pulse_plain_element(element))
+                            for i, element in enumerate(run.program) if element is not self))
 
         def allowed(element) -> bool:
             if isinstance(element, ReparalysisGuard):
@@ -1824,6 +1838,14 @@ def _whole_coin_barrier_move(element, coin: str) -> bool:
         return element.local_coin is None  # v0.218: このコインの「おもて」の数で決まる、選ぶ特殊状態（［ミラクルリーフ］の「1枚でも「おもて」なら」）
     # v0.217: 山札にもどす（ナツメのゲンガーの［やみのこえ］）・エネルギーのつけ替え（ネイティオの［エナジーサイクル］。選ぶ前に受けるかを評価する）
     return isinstance(element, (ReturnOpponentToHand, ReturnOpponentToDeck, MoveOpponentEnergyToBench))
+
+
+def _light_pulse_whole_coin_move(element, coin: str) -> bool:
+    """v0.238（docs/light-pulse-last-hc3-v0.238.md）: ``Coin.light_pulse_whole_coin_path`` で、ワザに並んでよい移動の要素か。v0.216・v0.217 のバリアーの ``_whole_coin_barrier_move`` の条件（このコインの面・
+    「おもて」の数で決まる。入れ替えは、この要素のコイン・ダメージのあとの条件・のぞむなら・使うための条件なし）を、相手に控えがいなければ失敗する確かめ・相手の対戦ポケモンを手札・
+    山札にもどす効果・入れ替え・エネルギーカードのつけ替えの型そのものだけに使う（ダメージ・禁止・回復・色マーカー・選ぶ特殊状態はこの経路ではない）。"""
+    return (type(element) in (FailWithoutOpponentBench, ForceSwitch, ReturnOpponentToHand, ReturnOpponentToDeck, MoveOpponentEnergyToBench)
+            and _whole_coin_barrier_move(element, coin))
 
 
 def voided_before_choice(run: AttackRun, owner: int, target: PokemonInPlay, element: str) -> bool:
@@ -15334,6 +15356,12 @@ class ReturnAttachedCardsToHand(Element):
     phase: ClassVar[Phase] = Phase.EFFECT
     opponent_element: ClassVar[str] = E.ATTACHED_RETURN_ELEMENT
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.238（docs/light-pulse-last-hc3-v0.238.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（``_light_pulse_own_coin_path``。ピジョンの［ツイスター］: ほかの要素は、この要素より前の
+        相手の対戦ポケモンへの通常のダメージだけ）。ダメージは今までどおり与え、相手がきぜつせず、もどすカードがあればコインを投げ、「おもて」なら、もどす前に受けるかを評価し
+        （``reaches``）、［ひかりのはどう］が防ぐ（v0.224 のバリアーと同じ形。カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+        return type(self) is ReturnAttachedCardsToHand and _light_pulse_own_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         state = run.state
         opponent = 1 - run.player
@@ -15347,7 +15375,8 @@ class ReturnAttachedCardsToHand(Element):
         if not energy and not trainers:
             return False
         # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_own_coin_path``）。「おもて」なら、もどす前に受けるかを評価し、バリアーが防ぐ
-        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run))
+        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run),
+                              allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.238: ［ひかりのはどう］も（もどす前に防ぐ）
         if run.flip(1).results[0] is not HEADS:
             return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACHED_RETURN_ELEMENT):

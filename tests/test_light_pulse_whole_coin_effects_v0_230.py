@@ -9,6 +9,7 @@
 - わるいオクタン（neo4-037）の［しめつづける］: 「おもて」のマヒ、「うら」の「にげる」のエネルギーの増加をそれぞれ防ぐ
 - わるいゴースト（neo4-055）の［とりかこむ］: 「おもて」のねむり、「うら」の「にげる」の禁止をそれぞれ防ぐ
 - ダメージで相手がきぜつするときは、今までどおりコインを投げない。守りのある盤面では、次の相手の番に、印刷の数のエネルギーで「にげる」ことができる
+（v0.238 から［やみのこえ］・［ツイスター］・［すくいなげ］なども受理し、［ひかりのはどう］の相手の HC3 の登録はなくなったので、当てはめない形の例は、受理と、直接・先読みの 3 方法の一致を確かめる形に変えた。tests/test_light_pulse_last_hc3_v0_238.py）
 """
 from __future__ import annotations
 
@@ -195,15 +196,18 @@ class UnguardedTest(unittest.TestCase):
 
 class ExcludedTest(unittest.TestCase):
     def test_other_shapes_keep_hc3(self):
+        # v0.238 から［やみのこえ］・［ツイスター］・［すくいなげ］も受理し、［ひかりのはどう］の相手の HC3 の登録はなくなったので、受理と、直接・先読みの 3 方法の一致を確かめる形に変えた（名前はそのまま。tests/test_light_pulse_last_hc3_v0_238.py）
         # ［やみのこえ］（相手がきぜつしなかったらコイン 2 枚。v0.237 から［ねころぶ］は受理するので変えた）
         for attacker, attack in (({"card": "PMCG6-054", "energy": [P, P, P], "evolved_from": ["PMCG6-049", "PMCG6-050"]}, 1), ({"card": "ES3-032", "energy": [F, F], "evolved_from": "ES1-024"}, 0)):  # v0.234 から［はかいのうず］も受理するので［ツイスター］に変えた。v0.231 から［からまるいと］（ES1-002）は受理するので［クリスタルビーム］に、v0.232 から［クリスタルビーム］も受理するので［スミをかける］に、v0.233 から［スミをかける］も受理するので［はかいのうず］に変えた
             for coins in ("H", "T"):
                 with self.subTest(card=attacker["card"], coins=coins):
                     st = board(attacker, "guard", coins)
                     before = full(st)
-                    with self.assertRaises(EngineError) as raised:
-                        apply_command(st, UseAttack(0, attack))
-                    self.assertEqual(raised.exception.code, "UNRESOLVED_PREVENTED_EFFECT_COIN")
+                    direct = apply_command(st, UseAttack(0, attack))
+                    for mode in PREFLIGHT_MODES:
+                        self.assertEqual(full(apply_kernel(st, UseAttack(0, attack), preflight=mode)), full(direct))
+                    guarded = st.players[1].active
+                    self.assertEqual((direct.decision, direct.players[1].active.pokemon_id, direct.players[1].active.energy), (None, guarded.pokemon_id, guarded.energy))
                     self.assertEqual(full(st), before)
 
     def test_neutral_shield_hc3_unchanged(self):
