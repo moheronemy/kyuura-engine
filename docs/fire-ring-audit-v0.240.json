@@ -1,0 +1,7185 @@
+{
+ "format": "kyuura-engine-fire-ring-audit/1",
+ "version": "0.240.0",
+ "engine_commit": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+ "docs_base": "72b69fb771bad1c0802faa3e9f542dd93d000a6f",
+ "branch": "claude/fire-ring-audit-v0240",
+ "product_code_card_data_version_DECKS_unchanged": true,
+ "attack": {
+  "registration": {
+   "card": "PMCG5-017",
+   "name": "タケシのロコン",
+   "attack": "ほのおのわ",
+   "cost": [
+    "fire",
+    "fire"
+   ],
+   "damage": 20,
+   "printed_text": "相手に控えポケモンがいれば、1匹を選び、「弱点・抵抗力」に関係なく、10ダメージ。",
+   "other_attack": "みつめる",
+   "entry_name": "ほのおのわ",
+   "registered_text_equals_printed": true,
+   "play_text_equals_printed": true,
+   "source": "kyuura data/cards.json",
+   "effect": "DamageThenChosenBenchDamage",
+   "bench_damage": 10,
+   "weakness_resistance_stated": true,
+   "check_problems": [],
+   "same_name_cards": [
+    "GD1-002",
+    "PMCG5-017",
+    "PMCG5-018"
+   ],
+   "cards_with_the_attack_name": [
+    "PMCG5-017"
+   ]
+  },
+  "processing": "20 to the opponent's active (weakness / resistance applied); if the opponent has bench Pokemon, the attacking player chooses 1 (decision select_pokemon, options = the opponent's bench, 1 to 1, given even for 1 bench Pokemon) and it takes 10 without weakness / resistance; no bench: no choice, nothing more"
+ },
+ "decks": {
+  "FR60": {
+   "role": "dedicated, seat 0, saved in the run dir as this audit's verification input",
+   "cards": [
+    [
+     "PMCG5-017",
+     4
+    ],
+    [
+     "ES3-009",
+     2
+    ],
+    [
+     "QSG-008",
+     2
+    ],
+    [
+     "GD2-022",
+     4
+    ],
+    [
+     "PMCG1-074",
+     4
+    ],
+    [
+     "PMCG1-090",
+     2
+    ],
+    [
+     "PMCG3-044",
+     4
+    ],
+    [
+     "PMCG1-073",
+     3
+    ],
+    [
+     "PMCG1-071",
+     2
+    ],
+    [
+     "PMCG1-098",
+     33
+    ]
+   ],
+   "content_sha256": "5dbff150fb756e3e7d2c8b1b3e0206e39828b79616ca3a7034ef770513929130",
+   "expanded_sha256": "c4f5ff95b0b5e835b1650a91381ce7e3affebf5f6fa94561c70253b925bc4d92",
+   "deck_problems": [],
+   "card_count": 60,
+   "composition": "タケシのロコン PMCG5-017 x4, ロコン ES3-009 x2 + QSG-008 x2, モンスターボール x4, マサキ x4, パソコン通信 x2, エネルギー転送 x4, ポケモンいれかえ x3, きずぐすり x2, 炎エネルギー x33",
+   "reason": "2 炎 cards early (33 炎 cards; エネルギー転送 for the attachment of each turn); モンスターボール and ポケモンいれかえ to get a タケシのロコン active; no evolution card (an evolved タケシのロコン no longer has the attack); no special energy"
+  },
+  "K76": {
+   "role": "existing (vai-fb240-run/decklists/K76.json byte copy = DECKS['K76']), seat 1, as requested",
+   "cards": [
+    [
+     "ES2-021",
+     3
+    ],
+    [
+     "QSG-035",
+     1
+    ],
+    [
+     "GD3-011",
+     3
+    ],
+    [
+     "ES1-007",
+     2
+    ],
+    [
+     "QSG-005",
+     1
+    ],
+    [
+     "ES1-028",
+     2
+    ],
+    [
+     "QSG-041",
+     1
+    ],
+    [
+     "ES1-013",
+     2
+    ],
+    [
+     "QSG-007",
+     1
+    ],
+    [
+     "PF1-004",
+     3
+    ],
+    [
+     "IP2-026",
+     3
+    ],
+    [
+     "ES3-004",
+     3
+    ],
+    [
+     "PMCG1-074",
+     2
+    ],
+    [
+     "PMCG1-073",
+     2
+    ],
+    [
+     "PMCG1-071",
+     2
+    ],
+    [
+     "PMCG1-081",
+     2
+    ],
+    [
+     "PMCG1-079",
+     2
+    ],
+    [
+     "PMCG1-072",
+     2
+    ],
+    [
+     "PMCG1-102",
+     6
+    ],
+    [
+     "PMCG1-098",
+     9
+    ],
+    [
+     "PMCG1-097",
+     8
+    ]
+   ],
+   "content_sha256": "40257cb9cde3d2bc75b2d86ef46fe87be7dbc6555d7fb05b16ce3a1c92b05fde",
+   "expanded_sha256": "84ce6d9bcd5b92202cfe9311adc76c69fe5f93de2d3504e00021a699eb90ac45",
+   "same_as_DECKS": true,
+   "deck_problems": [],
+   "card_count": 60,
+   "source_sha256_equal": true,
+   "reason": "25 basic Pokemon and no evolution card, so a bench is likely; 3 コンパン with 炎 weakness"
+  },
+  "decklist_cli": "2 x exit 0 on 2d56b94 (60 cards, legality ok)"
+ },
+ "constructed_boards": {
+  "all_match": true,
+  "cases": [
+   {
+    "case": "F0",
+    "note": "opponent bench 0: no choice",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [],
+    "chosen": null,
+    "expect": "20 to the active, no decision, no bench damage",
+    "direct": {
+     "result": "accepted",
+     "first_decision": null,
+     "decisions": [],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 20,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      }
+     ],
+     "knock_outs": [],
+     "prizes_taken": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "opp_bench_after": [],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": []
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "F1",
+    "note": "opponent bench 1 (マチスのコラッタ): a decision with 1 option",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     }
+    ],
+    "chosen": {
+     "pokemon_id": 4,
+     "card": "GD3-011"
+    },
+    "expect": "decision [the 1], 10 to it",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "select_pokemon",
+      "player": 0,
+      "options": [
+       4
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        4
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        4
+       ]
+      }
+     ],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 20,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG5-017#1"
+      }
+     ],
+     "knock_outs": [],
+     "prizes_taken": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 10
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "answer_decision",
+       "decision_kind": "select_pokemon",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 4,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 4
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     }
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "F2a",
+    "note": "opponent bench 2 (コラッタ, ドードー): choose the first",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "lightning"
+     }
+    ],
+    "chosen": {
+     "pokemon_id": 4,
+     "card": "GD3-011"
+    },
+    "expect": "decision [both], 10 only to the chosen one, 0 to the other",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "select_pokemon",
+      "player": 0,
+      "options": [
+       4,
+       5
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        4
+       ]
+      }
+     ],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 20,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG5-017#1"
+      }
+     ],
+     "knock_outs": [],
+     "prizes_taken": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 10
+      },
+      {
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "damage": 0
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "answer_decision",
+       "decision_kind": "select_pokemon",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 4
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     }
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "F2b",
+    "note": "opponent bench 2 (コラッタ, ドードー): choose the second",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "lightning"
+     }
+    ],
+    "chosen": {
+     "pokemon_id": 5,
+     "card": "ES1-028"
+    },
+    "expect": "decision [both], 10 only to the chosen one, 0 to the other",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "select_pokemon",
+      "player": 0,
+      "options": [
+       4,
+       5
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        5
+       ]
+      }
+     ],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 20,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG5-017#1"
+      }
+     ],
+     "knock_outs": [],
+     "prizes_taken": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 0
+      },
+      {
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "damage": 10
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "answer_decision",
+       "decision_kind": "select_pokemon",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o2",
+        "value": 5
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     }
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "F3",
+    "note": "opponent bench 3 (コラッタ, ドードー, ニドラン♂): choose the third",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "lightning"
+     },
+     {
+      "pokemon_id": 6,
+      "card": "ES1-007",
+      "name": "ニドラン♂",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "chosen": {
+     "pokemon_id": 6,
+     "card": "ES1-007"
+    },
+    "expect": "decision [all 3], 10 only to the chosen one",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "select_pokemon",
+      "player": 0,
+      "options": [
+       4,
+       5,
+       6
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        4,
+        5,
+        6
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        6
+       ]
+      }
+     ],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 20,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "pokemon_id": 6,
+       "card": "ES1-007",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG5-017#1"
+      }
+     ],
+     "knock_outs": [],
+     "prizes_taken": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 0
+      },
+      {
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "damage": 0
+      },
+      {
+       "pokemon_id": 6,
+       "card": "ES1-007",
+       "damage": 10
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "answer_decision",
+       "decision_kind": "select_pokemon",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 5,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 6,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o3",
+        "value": 6
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     }
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "W1",
+    "note": "炎-weak bench (コンパン, weakness 炎 x2) chosen",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES3-004",
+      "name": "コンパン",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "fire"
+     }
+    ],
+    "chosen": {
+     "pokemon_id": 5,
+     "card": "ES3-004"
+    },
+    "expect": "10 to コンパン (no weakness on the bench)",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "select_pokemon",
+      "player": 0,
+      "options": [
+       4,
+       5
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        5
+       ]
+      }
+     ],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 20,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "pokemon_id": 5,
+       "card": "ES3-004",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG5-017#1"
+      }
+     ],
+     "knock_outs": [],
+     "prizes_taken": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 0
+      },
+      {
+       "pokemon_id": 5,
+       "card": "ES3-004",
+       "damage": 10
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "answer_decision",
+       "decision_kind": "select_pokemon",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o2",
+        "value": 5
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     }
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "W2",
+    "note": "炎-weak active コンパン, 炎-weak bench コンパン chosen",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES3-004",
+     "name": "コンパン",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "fire"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "ES3-004",
+      "name": "コンパン",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "fire"
+     }
+    ],
+    "chosen": {
+     "pokemon_id": 4,
+     "card": "ES3-004"
+    },
+    "expect": "40 to the active (weakness applied), 10 to the bench コンパン",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "select_pokemon",
+      "player": 0,
+      "options": [
+       4
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        4
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        4
+       ]
+      }
+     ],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES3-004",
+       "amount": 40,
+       "weakness": true,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "card": "ES3-004",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG5-017#1"
+      }
+     ],
+     "knock_outs": [],
+     "prizes_taken": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "ES3-004",
+       "damage": 10
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES3-004",
+      "damage": 40
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "answer_decision",
+       "decision_kind": "select_pokemon",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 4,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 4
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     }
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "K1",
+    "note": "bench knock-out: コラッタ (HP 40) with 30 damage chosen",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 30,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "lightning"
+     }
+    ],
+    "chosen": {
+     "pokemon_id": 4,
+     "card": "GD3-011"
+    },
+    "expect": "10 knocks out the bench コラッタ; seat 0 takes 1 prize (6 -> 5); コラッタ to the discard pile; the active stays",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "select_pokemon",
+      "player": 0,
+      "options": [
+       4,
+       5
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        4
+       ]
+      },
+      {
+       "kind": "take_prize",
+       "player": 0,
+       "options": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        0
+       ]
+      }
+     ],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "damage",
+      "knock_out",
+      "take_prize",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 20,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG5-017#1"
+      }
+     ],
+     "knock_outs": [
+      {
+       "player": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011"
+      }
+     ],
+     "prizes_taken": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "damage": 0
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20
+     },
+     "opp_discard_pokemon": [
+      "GD3-011"
+     ],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "answer_decision",
+       "decision_kind": "select_pokemon",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 4
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      },
+      {
+       "player": 0,
+       "candidate_kind": "take_prize",
+       "decision_kind": "take_prize",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 0,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 1,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 2,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o4",
+         "value": 3,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o5",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o6",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 0
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     }
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "K2",
+    "note": "the active and the chosen bench knocked out: ワンリキー (HP 50) with 30, コラッタ (HP 40) with 30",
+    "attacker_energy": [
+     "PMCG1-098",
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 30,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 30,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "lightning"
+     }
+    ],
+    "chosen": {
+     "pokemon_id": 4,
+     "card": "GD3-011"
+    },
+    "expect": "20 knocks out the active, 10 knocks out the bench コラッタ; seat 0 takes 2 prizes (6 -> 4); seat 1 promotes ドードー",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "select_pokemon",
+      "player": 0,
+      "options": [
+       4,
+       5
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        4
+       ]
+      },
+      {
+       "kind": "take_prize",
+       "player": 0,
+       "options": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        0
+       ]
+      },
+      {
+       "kind": "take_prize",
+       "player": 0,
+       "options": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        0
+       ]
+      },
+      {
+       "kind": "promote_active",
+       "player": 1,
+       "options": [
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        5
+       ]
+      }
+     ],
+     "event_kinds": [
+      "attack",
+      "damage",
+      "damage",
+      "knock_out",
+      "knock_out",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 20,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG5-017#1"
+      }
+     ],
+     "knock_outs": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021"
+      },
+      {
+       "player": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011"
+      }
+     ],
+     "prizes_taken": [
+      0,
+      0
+     ],
+     "prizes_left": [
+      4,
+      6
+     ],
+     "opp_bench_after": [],
+     "opp_active_after": {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "damage": 0
+     },
+     "opp_discard_pokemon": [
+      "ES2-021",
+      "GD3-011"
+     ],
+     "current_player": 1,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ],
+      [
+       "PMCG5-017",
+       1,
+       "ほのおのわ"
+      ]
+     ],
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "answer_decision",
+       "decision_kind": "select_pokemon",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 4
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      },
+      {
+       "player": 0,
+       "candidate_kind": "take_prize",
+       "decision_kind": "take_prize",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 0,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 1,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 2,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o4",
+         "value": 3,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o5",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o6",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 0
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      },
+      {
+       "player": 0,
+       "candidate_kind": "take_prize",
+       "decision_kind": "take_prize",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 0,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 1,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 2,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o4",
+         "value": 3,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o5",
+         "value": 4,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 0
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      },
+      {
+       "player": 1,
+       "candidate_kind": "promote_active",
+       "decision_kind": "promote_active",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 5
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     }
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "E1",
+    "note": "1 炎 card only (cost 炎炎)",
+    "attacker_energy": [
+     "PMCG1-098"
+    ],
+    "opp_active": {
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     }
+    ],
+    "chosen": null,
+    "expect": "INSUFFICIENT_ENERGY, not listed",
+    "direct": {
+     "result": "refused",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "attack_listed": false,
+     "listed_attacks": [
+      [
+       "PMCG5-017",
+       0,
+       "みつめる"
+      ]
+     ]
+    },
+    "same_final_state_and_log": null,
+    "matches_expectation": true
+   }
+  ],
+  "invalid_answers": {
+   "decision": {
+    "kind": "select_pokemon",
+    "player": 0,
+    "options": [
+     4,
+     5
+    ],
+    "min": 1,
+    "max": 1
+   },
+   "answers": [
+    {
+     "answer": "opponent's active",
+     "result": "refused",
+     "code": "INVALID_CHOICE"
+    },
+    {
+     "answer": "own bench",
+     "result": "refused",
+     "code": "INVALID_CHOICE"
+    },
+    {
+     "answer": "two bench Pokemon",
+     "result": "refused",
+     "code": "INVALID_CHOICE_COUNT"
+    },
+    {
+     "answer": "seat 1 answers",
+     "result": "refused",
+     "code": "NOT_YOUR_DECISION"
+    }
+   ],
+   "matches_expectation": true
+  }
+ },
+ "games": {
+  "plan": "vai-batch-fr240-c1",
+  "plan_sha256": "68c20558629e05725d767914bf3d0afbb3c3f56151caee10d34661101897e935",
+  "seats": {
+   "0": "FR60",
+   "1": "K76"
+  },
+  "settings": "CS-KYUURA-PLAY-TR8@1, rules-v10, deep, 3 games, 600 s / 512 MiB; program 2,400 s / 7,200 s / 2,048 MiB",
+  "seeds": {
+   "files_scanned": 1091,
+   "errors": [],
+   "note": "first 3 consecutive unused values; only in the plan and the run dir"
+  },
+  "plan_check_ok": true,
+  "dry_run": "exit 0 before the first game",
+  "rows": [
+   {
+    "call": 1,
+    "position": "g001",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 34,
+    "accepted": 107,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 107
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 2,
+    "position": "g002",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 57,
+    "accepted": 158,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 158
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 3,
+    "position": "g003",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 43,
+    "accepted": 137,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 137
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   }
+  ],
+  "post_check": {
+   "ok": true,
+   "calls": 3
+  },
+  "refusals": 0
+ },
+ "replay_audit": {
+  "totals": {
+   "games_replayed": 3,
+   "vulpix_instances": 9,
+   "own_turns_vulpix_active": 62,
+   "own_turns_vulpix_active_2fire": 58,
+   "own_turns_vulpix_active_2fire_opp_bench": 58,
+   "fire_attached_to_vulpix": 44,
+   "attacks": 67,
+   "attacks_by_vulpix": 62,
+   "hypnotic_gaze": 28,
+   "fire_ring": 34,
+   "fire_ring_with_bench": 34,
+   "select_decisions": 34,
+   "bench_damage_events": 34,
+   "bench_damage_10": 34,
+   "bench_knockouts": 2,
+   "inconsistent": 0
+  },
+  "summary": {
+   "declarations_accepted": 34,
+   "bench_choice_made": 34,
+   "chooser_seat0": 34,
+   "options_equal_opponent_bench": 34,
+   "chosen_among_options": 34,
+   "ten_to_the_chosen_only": 34,
+   "fire_weak_bench_chosen": [
+    {
+     "position": "g002",
+     "turn": 39,
+     "card": "ES3-004",
+     "amount": 10
+    },
+    {
+     "position": "g003",
+     "turn": 13,
+     "card": "ES3-004",
+     "amount": 10
+    },
+    {
+     "position": "g003",
+     "turn": 29,
+     "card": "ES3-004",
+     "amount": 10
+    }
+   ],
+   "bench_knockouts": [
+    {
+     "position": "g001",
+     "turn": 34,
+     "knock_outs": [
+      {
+       "player": 1,
+       "card": "ES2-021",
+       "zone": "active"
+      },
+      {
+       "player": 1,
+       "card": "IP2-026",
+       "zone": "bench"
+      }
+     ],
+     "prizes_seat0": [
+      2,
+      0
+     ],
+     "after": "game_over"
+    },
+    {
+     "position": "g003",
+     "turn": 39,
+     "knock_outs": [
+      {
+       "player": 1,
+       "card": "IP2-026",
+       "zone": "active"
+      },
+      {
+       "player": 1,
+       "card": "QSG-041",
+       "zone": "bench"
+      }
+     ],
+     "prizes_seat0": [
+      3,
+      1
+     ],
+     "after": "promote_active"
+    }
+   ],
+   "chosen_cards": {
+    "ES2-021": 4,
+    "IP2-026": 4,
+    "PF1-004": 9,
+    "ES1-028": 4,
+    "ES1-007": 6,
+    "ES3-004": 3,
+    "QSG-041": 4
+   },
+   "active_damage_amounts": {
+    "0": 1,
+    "10": 6,
+    "20": 23,
+    "40": 4
+   },
+   "active_damage_not_20_reason": "40: active コンパン (炎 weakness); 10: ［なきごえ］ of ドードー / ヒトカゲ in the previous turn (reduced_damage_to_source_next_turn, applies to damage to that card); 0: ディフェンダー on the active マチスのコラッタ; the bench damage was 10 in those turns",
+   "bench_sizes_at_declarations": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     5,
+     14
+    ]
+   ],
+   "inconsistent": 0
+  },
+  "games": [
+   {
+    "position": "g001",
+    "replay_status": "succeeded",
+    "vulpix_instances": 2,
+    "vulpix_first_turn": 4,
+    "own_turns_vulpix_active": 11,
+    "own_turns_vulpix_active_2fire": 10,
+    "own_turns_vulpix_active_2fire_opp_bench": 10,
+    "fire_attached_to_vulpix": 7,
+    "attacks": 16,
+    "attacks_by_vulpix": 11,
+    "hypnotic_gaze": 4,
+    "fire_ring": 7,
+    "fire_ring_with_bench": 7,
+    "bench_sizes": [
+     3,
+     2,
+     3,
+     5,
+     5,
+     5,
+     5
+    ],
+    "select_decisions": 7,
+    "bench_damage_events": 7,
+    "bench_damage_10": 7,
+    "bench_knockouts": 1,
+    "inconsistent": 0,
+    "declarations": [
+     {
+      "turn": 8,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 3,
+       "card": "ES3-004",
+       "name": "コンパン",
+       "hp": 50,
+       "damage": 20,
+       "weakness": "fire",
+       "trainers": []
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "QSG-035",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        2,
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 5,
+       "answers_decision": 5,
+       "decision_id": 5,
+       "chosen_pokemon_id": 4,
+       "chosen_card": "ES2-021",
+       "chosen_name": "ワンリキー",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 40,
+        "weakness": true,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 5,
+        "card": "QSG-035",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES3-004",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 6,
+      "prizes_seat0_turn_end": 5,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 10,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "QSG-035",
+       "name": "ワンリキー",
+       "hp": 50,
+       "damage": 0,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 2,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        2,
+        4
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 8,
+       "answers_decision": 8,
+       "decision_id": 8,
+       "chosen_pokemon_id": 4,
+       "chosen_card": "ES2-021",
+       "chosen_name": "ワンリキー",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "before": 10,
+        "after": 20
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 5,
+      "prizes_seat0_turn_end": 5,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 14,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "QSG-035",
+       "name": "ワンリキー",
+       "hp": 50,
+       "damage": 20,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        2,
+        4,
+        8
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 9,
+       "answers_decision": 9,
+       "decision_id": 9,
+       "chosen_pokemon_id": 8,
+       "chosen_card": "IP2-026",
+       "chosen_name": "ガーディ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 5,
+      "prizes_seat0_turn_end": 5,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 24,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 2,
+       "card": "ES1-007",
+       "name": "ニドラン♂",
+       "hp": 50,
+       "damage": 30,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 9,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 11,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        8,
+        4,
+        9,
+        10,
+        11
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 21,
+       "answers_decision": 21,
+       "decision_id": 21,
+       "chosen_pokemon_id": 4,
+       "chosen_card": "ES2-021",
+       "chosen_name": "ワンリキー",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 9,
+        "card": "IP2-026",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 11,
+        "card": "GD3-011",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES1-007",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 4,
+      "prizes_seat0_turn_end": 3,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 26,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 10,
+       "card": "ES3-004",
+       "name": "コンパン",
+       "hp": 50,
+       "damage": 0,
+       "weakness": "fire",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 30,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 9,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 11,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 12,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        8,
+        4,
+        9,
+        11,
+        12
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 24,
+       "answers_decision": 24,
+       "decision_id": 24,
+       "chosen_pokemon_id": 8,
+       "chosen_card": "IP2-026",
+       "chosen_name": "ガーディ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 40,
+        "weakness": true,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "before": 30,
+        "after": 30
+       },
+       {
+        "pokemon_id": 9,
+        "card": "IP2-026",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 11,
+        "card": "GD3-011",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 12,
+        "card": "ES1-028",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 3,
+      "prizes_seat0_turn_end": 3,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 30,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 10,
+       "card": "ES3-004",
+       "name": "コンパン",
+       "hp": 50,
+       "damage": 40,
+       "weakness": "fire",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 30,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 9,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 11,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 12,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        8,
+        4,
+        9,
+        11,
+        12
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 25,
+       "answers_decision": 25,
+       "decision_id": 25,
+       "chosen_pokemon_id": 8,
+       "chosen_card": "IP2-026",
+       "chosen_name": "ガーディ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 40,
+        "weakness": true,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES2-021",
+        "before": 30,
+        "after": 30
+       },
+       {
+        "pokemon_id": 9,
+        "card": "IP2-026",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 11,
+        "card": "GD3-011",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 12,
+        "card": "ES1-028",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES3-004",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 3,
+      "prizes_seat0_turn_end": 2,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 34,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 4,
+       "card": "ES2-021",
+       "name": "ワンリキー",
+       "hp": 50,
+       "damage": 30,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 9,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 11,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 12,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 15,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        8,
+        9,
+        11,
+        12,
+        15
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 28,
+       "answers_decision": 28,
+       "decision_id": 28,
+       "chosen_pokemon_id": 8,
+       "chosen_card": "IP2-026",
+       "chosen_name": "ガーディ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 8,
+        "card": "IP2-026",
+        "before": 30,
+        "after": "knocked_out_or_moved"
+       },
+       {
+        "pokemon_id": 9,
+        "card": "IP2-026",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 11,
+        "card": "GD3-011",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 12,
+        "card": "ES1-028",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 15,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES2-021",
+        "zone": "active"
+       },
+       {
+        "player": 1,
+        "card": "IP2-026",
+        "zone": "bench"
+       }
+      ],
+      "prizes_seat0_before": 2,
+      "prizes_seat0_turn_end": 0,
+      "game_over_in_turn": "game_over",
+      "consistent": true,
+      "bench_damage_10": true
+     }
+    ]
+   },
+   {
+    "position": "g002",
+    "replay_status": "succeeded",
+    "vulpix_instances": 4,
+    "vulpix_first_turn": 0,
+    "own_turns_vulpix_active": 29,
+    "own_turns_vulpix_active_2fire": 27,
+    "own_turns_vulpix_active_2fire_opp_bench": 27,
+    "fire_attached_to_vulpix": 21,
+    "attacks": 29,
+    "attacks_by_vulpix": 29,
+    "hypnotic_gaze": 14,
+    "fire_ring": 15,
+    "fire_ring_with_bench": 15,
+    "bench_sizes": [
+     4,
+     4,
+     5,
+     5,
+     5,
+     4,
+     5,
+     4,
+     4,
+     4,
+     3,
+     4,
+     4,
+     5,
+     5
+    ],
+    "select_decisions": 15,
+    "bench_damage_events": 15,
+    "bench_damage_10": 15,
+    "bench_knockouts": 0,
+    "inconsistent": 0,
+    "declarations": [
+     {
+      "turn": 9,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "QSG-005",
+       "name": "ニドラン♂",
+       "hp": 50,
+       "damage": 0,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        2,
+        6
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 2,
+       "answers_decision": 2,
+       "decision_id": 2,
+       "chosen_pokemon_id": 3,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 6,
+      "prizes_seat0_turn_end": 6,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 11,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "QSG-005",
+       "name": "ニドラン♂",
+       "hp": 50,
+       "damage": 20,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        2,
+        6
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 3,
+       "answers_decision": 3,
+       "decision_id": 3,
+       "chosen_pokemon_id": 6,
+       "chosen_card": "ES1-028",
+       "chosen_name": "ドードー",
+       "chosen_weakness": "lightning",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 6,
+      "prizes_seat0_turn_end": 6,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 13,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "QSG-005",
+       "name": "ニドラン♂",
+       "hp": 50,
+       "damage": 40,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        2,
+        6,
+        7
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 4,
+       "answers_decision": 4,
+       "decision_id": 4,
+       "chosen_pokemon_id": 7,
+       "chosen_card": "ES1-007",
+       "chosen_name": "ニドラン♂",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 7,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "QSG-005",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 6,
+      "prizes_seat0_turn_end": 5,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 19,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 7,
+       "card": "ES1-007",
+       "name": "ニドラン♂",
+       "hp": 50,
+       "damage": 10,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 8,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        2,
+        6,
+        8
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 7,
+       "answers_decision": 7,
+       "decision_id": 7,
+       "chosen_pokemon_id": 3,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 8,
+        "card": "GD3-011",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 5,
+      "prizes_seat0_turn_end": 5,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 21,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 7,
+       "card": "ES1-007",
+       "name": "ニドラン♂",
+       "hp": 50,
+       "damage": 30,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 8,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        2,
+        6,
+        8
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 8,
+       "answers_decision": 8,
+       "decision_id": 8,
+       "chosen_pokemon_id": 6,
+       "chosen_card": "ES1-028",
+       "chosen_name": "ドードー",
+       "chosen_weakness": "lightning",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 8,
+        "card": "GD3-011",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES1-007",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 5,
+      "prizes_seat0_turn_end": 4,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 23,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 4,
+       "card": "PF1-004",
+       "name": "ヒノアラシ",
+       "hp": 40,
+       "damage": 0,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 8,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        6,
+        8
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 11,
+       "answers_decision": 11,
+       "decision_id": 11,
+       "chosen_pokemon_id": 6,
+       "chosen_card": "ES1-028",
+       "chosen_name": "ドードー",
+       "chosen_weakness": "lightning",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 8,
+        "card": "GD3-011",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 4,
+      "prizes_seat0_turn_end": 4,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 25,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 4,
+       "card": "PF1-004",
+       "name": "ヒノアラシ",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 8,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        6,
+        8,
+        10
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 12,
+       "answers_decision": 12,
+       "decision_id": 12,
+       "chosen_pokemon_id": 10,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 30,
+        "after": 30
+       },
+       {
+        "pokemon_id": 8,
+        "card": "GD3-011",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "PF1-004",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 4,
+      "prizes_seat0_turn_end": 3,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 27,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 8,
+       "card": "GD3-011",
+       "name": "マチスのコラッタ",
+       "hp": 40,
+       "damage": 0,
+       "weakness": "fighting",
+       "trainers": [
+        "PMCG1-079"
+       ]
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        6,
+        10
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 20,
+       "answers_decision": 20,
+       "decision_id": 20,
+       "chosen_pokemon_id": 10,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 0,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 3,
+      "prizes_seat0_turn_end": 3,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 29,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 8,
+       "card": "GD3-011",
+       "name": "マチスのコラッタ",
+       "hp": 40,
+       "damage": 0,
+       "weakness": "fighting",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        6,
+        10
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 21,
+       "answers_decision": 21,
+       "decision_id": 21,
+       "chosen_pokemon_id": 10,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 10,
+        "after": 20
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 3,
+      "prizes_seat0_turn_end": 3,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 31,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 8,
+       "card": "GD3-011",
+       "name": "マチスのコラッタ",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "fighting",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        6,
+        10
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 22,
+       "answers_decision": 22,
+       "decision_id": 22,
+       "chosen_pokemon_id": 6,
+       "chosen_card": "ES1-028",
+       "chosen_name": "ドードー",
+       "chosen_weakness": "lightning",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES1-028",
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "GD3-011",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 3,
+      "prizes_seat0_turn_end": 2,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 39,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 6,
+       "card": "ES1-028",
+       "name": "ドードー",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "lightning",
+       "trainers": []
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        10
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 28,
+       "answers_decision": 28,
+       "decision_id": 28,
+       "chosen_pokemon_id": 2,
+       "chosen_card": "ES3-004",
+       "chosen_name": "コンパン",
+       "chosen_weakness": "fire",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 2,
+      "prizes_seat0_turn_end": 2,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 43,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 6,
+       "card": "ES1-028",
+       "name": "ドードー",
+       "hp": 40,
+       "damage": 30,
+       "weakness": "lightning",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 12,
+        "card": "QSG-007",
+        "name": "ヒトカゲ",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        10,
+        12
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 29,
+       "answers_decision": 29,
+       "decision_id": 29,
+       "chosen_pokemon_id": 10,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 12,
+        "card": "QSG-007",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES1-028",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 2,
+      "prizes_seat0_turn_end": 1,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 47,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 12,
+       "card": "QSG-007",
+       "name": "ヒトカゲ",
+       "hp": 50,
+       "damage": 0,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 15,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        10,
+        15
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 32,
+       "answers_decision": 32,
+       "decision_id": 32,
+       "chosen_pokemon_id": 3,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 30,
+        "after": 30
+       },
+       {
+        "pokemon_id": 15,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 1,
+      "prizes_seat0_turn_end": 1,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 49,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 12,
+       "card": "QSG-007",
+       "name": "ヒトカゲ",
+       "hp": 50,
+       "damage": 20,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 15,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 16,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        10,
+        15,
+        16
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 33,
+       "answers_decision": 33,
+       "decision_id": 33,
+       "chosen_pokemon_id": 16,
+       "chosen_card": "ES1-007",
+       "chosen_name": "ニドラン♂",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 16,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 30,
+        "after": 30
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 30,
+        "after": 30
+       },
+       {
+        "pokemon_id": 15,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 16,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 1,
+      "prizes_seat0_turn_end": 1,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 57,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 12,
+       "card": "QSG-007",
+       "name": "ヒトカゲ",
+       "hp": 50,
+       "damage": 40,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 15,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 16,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        2,
+        10,
+        15,
+        16
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 34,
+       "answers_decision": 34,
+       "decision_id": 34,
+       "chosen_pokemon_id": 16,
+       "chosen_card": "ES1-007",
+       "chosen_name": "ニドラン♂",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 16,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "PF1-004",
+        "before": 30,
+        "after": 30
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 10,
+        "card": "PF1-004",
+        "before": 30,
+        "after": 30
+       },
+       {
+        "pokemon_id": 15,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 16,
+        "card": "ES1-007",
+        "before": 10,
+        "after": 20
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "QSG-007",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 1,
+      "prizes_seat0_turn_end": 0,
+      "game_over_in_turn": "game_over",
+      "consistent": true,
+      "bench_damage_10": true
+     }
+    ]
+   },
+   {
+    "position": "g003",
+    "replay_status": "succeeded",
+    "vulpix_instances": 3,
+    "vulpix_first_turn": 0,
+    "own_turns_vulpix_active": 22,
+    "own_turns_vulpix_active_2fire": 21,
+    "own_turns_vulpix_active_2fire_opp_bench": 21,
+    "fire_attached_to_vulpix": 16,
+    "attacks": 22,
+    "attacks_by_vulpix": 22,
+    "hypnotic_gaze": 10,
+    "fire_ring": 12,
+    "fire_ring_with_bench": 12,
+    "bench_sizes": [
+     3,
+     3,
+     4,
+     5,
+     4,
+     3,
+     3,
+     3,
+     5,
+     5,
+     4,
+     5
+    ],
+    "select_decisions": 12,
+    "bench_damage_events": 12,
+    "bench_damage_10": 12,
+    "bench_knockouts": 1,
+    "inconsistent": 0,
+    "declarations": [
+     {
+      "turn": 5,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 2,
+       "card": "ES1-013",
+       "name": "ヒトカゲ",
+       "hp": 50,
+       "damage": 0,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": [
+         "PMCG1-079"
+        ]
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 2,
+       "answers_decision": 2,
+       "decision_id": 2,
+       "chosen_pokemon_id": 4,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 6,
+      "prizes_seat0_turn_end": 6,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 9,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 2,
+       "card": "ES1-013",
+       "name": "ヒトカゲ",
+       "hp": 50,
+       "damage": 20,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 3,
+       "answers_decision": 3,
+       "decision_id": 3,
+       "chosen_pokemon_id": 3,
+       "chosen_card": "QSG-041",
+       "chosen_name": "ドードー",
+       "chosen_weakness": "lightning",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 6,
+      "prizes_seat0_turn_end": 6,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 13,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 2,
+       "card": "ES1-013",
+       "name": "ヒトカゲ",
+       "hp": 50,
+       "damage": 30,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        5,
+        6
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 4,
+       "answers_decision": 4,
+       "decision_id": 4,
+       "chosen_pokemon_id": 6,
+       "chosen_card": "ES3-004",
+       "chosen_name": "コンパン",
+       "chosen_weakness": "fire",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 6,
+        "card": "ES3-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 6,
+      "prizes_seat0_turn_end": 6,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 15,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 2,
+       "card": "ES1-013",
+       "name": "ヒトカゲ",
+       "hp": 50,
+       "damage": 40,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 5,
+       "answers_decision": 5,
+       "decision_id": 5,
+       "chosen_pokemon_id": 3,
+       "chosen_card": "QSG-041",
+       "chosen_name": "ドードー",
+       "chosen_weakness": "lightning",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 6,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES1-013",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 6,
+      "prizes_seat0_turn_end": 5,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 19,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 6,
+       "card": "ES3-004",
+       "name": "コンパン",
+       "hp": 50,
+       "damage": 10,
+       "weakness": "fire",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        4,
+        5,
+        7
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 8,
+       "answers_decision": 8,
+       "decision_id": 8,
+       "chosen_pokemon_id": 5,
+       "chosen_card": "ES1-007",
+       "chosen_name": "ニドラン♂",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 40,
+        "weakness": true,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 4,
+        "card": "PF1-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES3-004",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 5,
+      "prizes_seat0_turn_end": 4,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 23,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 4,
+       "card": "PF1-004",
+       "name": "ヒノアラシ",
+       "hp": 40,
+       "damage": 10,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        5,
+        7
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 15,
+       "answers_decision": 15,
+       "decision_id": 15,
+       "chosen_pokemon_id": 5,
+       "chosen_card": "ES1-007",
+       "chosen_name": "ニドラン♂",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 4,
+      "prizes_seat0_turn_end": 4,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 25,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 4,
+       "card": "PF1-004",
+       "name": "ヒノアラシ",
+       "hp": 40,
+       "damage": 30,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        5,
+        7
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 20,
+       "answers_decision": 20,
+       "decision_id": 20,
+       "chosen_pokemon_id": 5,
+       "chosen_card": "ES1-007",
+       "chosen_name": "ニドラン♂",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "PF1-004",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 4,
+      "prizes_seat0_turn_end": 3,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 29,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 7,
+       "card": "ES2-021",
+       "name": "ワンリキー",
+       "hp": 50,
+       "damage": 0,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "fire",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        5,
+        10
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 23,
+       "answers_decision": 23,
+       "decision_id": 23,
+       "chosen_pokemon_id": 10,
+       "chosen_card": "ES3-004",
+       "chosen_name": "コンパン",
+       "chosen_weakness": "fire",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 3,
+      "prizes_seat0_turn_end": 3,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 37,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 12,
+       "card": "IP2-026",
+       "name": "ガーディ",
+       "hp": 40,
+       "damage": 0,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        5,
+        10,
+        7,
+        13
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 25,
+       "answers_decision": 25,
+       "decision_id": 25,
+       "chosen_pokemon_id": 3,
+       "chosen_card": "QSG-041",
+       "chosen_name": "ドードー",
+       "chosen_weakness": "lightning",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 3,
+      "prizes_seat0_turn_end": 3,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 39,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 12,
+       "card": "IP2-026",
+       "name": "ガーディ",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "water",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "lightning",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        3,
+        5,
+        10,
+        7,
+        13
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 26,
+       "answers_decision": 26,
+       "decision_id": 26,
+       "chosen_pokemon_id": 3,
+       "chosen_card": "QSG-041",
+       "chosen_name": "ドードー",
+       "chosen_weakness": "lightning",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "QSG-041",
+        "before": 30,
+        "after": "knocked_out_or_moved"
+       },
+       {
+        "pokemon_id": 5,
+        "card": "ES1-007",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "IP2-026",
+        "zone": "active"
+       },
+       {
+        "player": 1,
+        "card": "QSG-041",
+        "zone": "bench"
+       }
+      ],
+      "prizes_seat0_before": 3,
+      "prizes_seat0_turn_end": 1,
+      "game_over_in_turn": "promote_active",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 41,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "ES1-007",
+       "name": "ニドラン♂",
+       "hp": 50,
+       "damage": 20,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 14,
+        "card": "QSG-007",
+        "name": "ヒトカゲ",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        10,
+        7,
+        13,
+        14
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 30,
+       "answers_decision": 30,
+       "decision_id": 30,
+       "chosen_pokemon_id": 13,
+       "chosen_card": "ES2-021",
+       "chosen_name": "ワンリキー",
+       "chosen_weakness": "psychic",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 14,
+        "card": "QSG-007",
+        "before": 0,
+        "after": 0
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 1,
+      "prizes_seat0_turn_end": 1,
+      "game_over_in_turn": "decision",
+      "consistent": true,
+      "bench_damage_10": true
+     },
+     {
+      "turn": 43,
+      "attack_event": "ほのおのわ",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "ES1-007",
+       "name": "ニドラン♂",
+       "hp": 50,
+       "damage": 40,
+       "weakness": "psychic",
+       "trainers": []
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "name": "コンパン",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "fire",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "psychic",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 14,
+        "card": "QSG-007",
+        "name": "ヒトカゲ",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       },
+       {
+        "pokemon_id": 17,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": []
+       }
+      ],
+      "decision_after_declaration": {
+       "kind": "select_pokemon",
+       "player": 0,
+       "options": [
+        10,
+        7,
+        13,
+        14,
+        17
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "decision_as_expected": true,
+      "answer": {
+       "type": "resolve_decision",
+       "player": 0,
+       "actor": 0,
+       "submitter": 0,
+       "decision": 31,
+       "answers_decision": 31,
+       "decision_id": 31,
+       "chosen_pokemon_id": 17,
+       "chosen_card": "PF1-004",
+       "chosen_name": "ヒノアラシ",
+       "chosen_weakness": "water",
+       "among_options": true
+      },
+      "damage_to_active": [
+       {
+        "amount": 20,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 17,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG5-017#1"
+       }
+      ],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 10,
+        "card": "ES3-004",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "before": 20,
+        "after": 20
+       },
+       {
+        "pokemon_id": 13,
+        "card": "ES2-021",
+        "before": 10,
+        "after": 10
+       },
+       {
+        "pokemon_id": 14,
+        "card": "QSG-007",
+        "before": 0,
+        "after": 0
+       },
+       {
+        "pokemon_id": 17,
+        "card": "PF1-004",
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES1-007",
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 1,
+      "prizes_seat0_turn_end": 0,
+      "game_over_in_turn": "game_over",
+      "consistent": true,
+      "bench_damage_10": true
+     }
+    ]
+   }
+  ]
+ },
+ "replay_procedure": [
+  "1. Use the execution worktree at the record's engine commit (2d56b94) and replay the game's full_record.json with kyuura_engine.replay_run.replay(record, observer=list.append) (status succeeded). The observer gives the start result and then one result per operation of the record, in order: pair them with the record's operations to get each accepted state with its command.",
+  "2. A declaration is an accepted operation whose new log entries contain an 'attack' event of seat 0 by タケシのロコン with attack index 1. In the state before it, read the opponent's active and bench (pokemon_id, card, HP, damage, weakness, trainers attached).",
+  "3. In the state after it, read the decision (kind, player, options, min / max): with a bench, select_pokemon of seat 0 whose options are the whole bench in order, 1 to 1; without one, no select_pokemon.",
+  "4. The next accepted operation is the answer (resolve_decision): read player / actor / submitter and the chosen pokemon_id; it must be one of the options.",
+  "5. From the damage entries of the declaration and the answer, read the damage to the active (amount, weakness, calculation steps) and to the bench (target opponent_bench, pokemon_id, amount, ignore_weakness_resistance): exactly one bench entry, to the chosen Pokemon; the other bench Pokemon's damage unchanged; knock_out entries and seat 0's prizes at the end of the turn. scripts/replay_fr240.py does exactly this for vai-batch-fr240-c1 (out/replay_audit.json)."
+ ],
+ "public_summary_check": {
+  "format": "kyuura-vai-fr240-public-check/1",
+  "dirs": {
+   "public/runs/vai-batch-fr240-c1": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   }
+  },
+  "batch_names_without_seed": true,
+  "ok": true
+ }
+}
