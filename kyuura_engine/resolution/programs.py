@@ -11029,7 +11029,8 @@ BUILDERS: dict[type, Any] = {
     ),
     E.SleepOnHeadsWithoutDamage: lambda e: (Status(SLEEP, local_coin=HEADS),),
     E.DiscardEnergyThenSelfEffect: lambda e: (
-        DiscardOwnEnergy(e.energy_type, when_lacking=LACKING_CONDITION, timing=TIMING_UNRESOLVED), SelfPersistent(e.effect_kind, requires="discard"),
+        # v0.240: トラッシュの時点は登録の ``timing``（ゴースの「みちづれ」だけ TIMING_EFFECT。既定は TIMING_UNRESOLVED）
+        DiscardOwnEnergy(e.energy_type, when_lacking=LACKING_CONDITION, timing=e.timing), SelfPersistent(e.effect_kind, requires="discard"),
     ),
     E.DamagePlusDefenderEnergy: lambda e: (Damage(OPP, PlusDefenderEnergy(e.per)),),
     E.DamagePlusOwnCounters: lambda e: (Damage(OPP, PlusOwnCounters(e.per)),),

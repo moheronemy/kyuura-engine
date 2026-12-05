@@ -109,13 +109,17 @@ class StopTestCase(unittest.TestCase):
 class HeldCardStopTest(StopTestCase):
     def test_hc1_discard_timing_when_confused(self):
         """HC1: 「はがしてすてる」（トラッシュが条件か効果か決められない）ワザを、こんらん状態で使うときだけ止める（「うら」でトラッシュするかが変わる）。
-        こんらんでなければ、どちらの読み方でも結果は同じなので止めない。ほのおのあらし（RUL-ENERGY-DISCARD-ATTACKS の範囲。効果）は止めない。"""
-        for card, index, energy in ((BASE_GASTLY, 1, (PSYCHIC, PSYCHIC)), (MEWTWO, 1, (PSYCHIC, PSYCHIC)), (CHARIZARD, 0, (FIRE,) * 4),
+        こんらんでなければ、どちらの読み方でも結果は同じなので止めない。ほのおのあらし（RUL-ENERGY-DISCARD-ATTACKS の範囲。効果）は止めない。
+        v0.240（docs/destiny-bond-confusion-effect-v0.240.md）: ゴースの「みちづれ」はトラッシュの時点をワザの効果にした（プレイ用のエンジンの実装解釈）ので、
+        こんらん状態でも止めない（tests/test_destiny_bond_confusion_effect_v0_240.py）。"""
+        for card, index, energy in ((MEWTWO, 1, (PSYCHIC, PSYCHIC)), (CHARIZARD, 0, (FIRE,) * 4),
                                     ("PMCG1-042", 1, (LIGHTNING,) * 4), ("PMCG3-027", 1, (PSYCHIC, PSYCHIC)), (MOLTRES, 0, (FIRE,))):
             with self.subTest(card=card):
                 self.assert_stops(board(mon(card, energy, confusion=True)), UseAttack(0, index), "UNRESOLVED_DISCARD_ENERGY_TIMING")
                 self.assert_proceeds(board(mon(card, energy)), UseAttack(0, index))
         self.assert_proceeds(board(mon(BLAINES_ARCANINE, (FIRE,) * 4, confusion=True)), UseAttack(0, 1))
+        self.assert_proceeds(board(mon(BASE_GASTLY, (PSYCHIC, PSYCHIC), confusion=True)), UseAttack(0, 1))  # v0.240
+        self.assert_proceeds(board(mon(BASE_GASTLY, (PSYCHIC, PSYCHIC))), UseAttack(0, 1))
 
     def test_hc2_destiny_bond_ending_the_game(self):
         """HC2: みちづれで相手の対戦ポケモンも「きぜつ」するとき、勝ち負けが決まる（サイドを取りきる・場にポケモンがいなくなる）場合は、同時のきぜつか

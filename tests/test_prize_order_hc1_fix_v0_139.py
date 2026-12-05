@@ -217,7 +217,11 @@ class ConstructedHc1Test(StopAssertions):
              ("PMCG3-027", 1, (PSYCHIC, PSYCHIC)), (MOLTRES, 0, (FIRE,)), (SABRINAS_ABRA, 0, (PSYCHIC,)), ("PR1-055", 1, (PSYCHIC,) * 3, {"evolved_from": [ABRA, KADABRA]}))
 
     def test_hc1_attacks_stop_with_a_step4_coin(self):
+        """v0.240（docs/destiny-bond-confusion-effect-v0.240.md）: ゴースの「みちづれ」はトラッシュの時点をワザの効果にしたので、手順 4 のコインがあっても止めない
+        （``test_effect_timing_attacks_are_not_stopped``）。ほかの HC1 のワザは今までどおり止める。"""
         for card, index, energy, *extra in self.CASES:
+            if card == BASE_GASTLY:
+                continue
             with self.subTest(card=card):
                 self.assert_stops(sand_attacked(mon(card, energy, **(extra[0] if extra else {}))), UseAttack(0, index))
 
@@ -235,6 +239,7 @@ class ConstructedHc1Test(StopAssertions):
     def test_effect_timing_attacks_are_not_stopped(self):
         """RUL-ENERGY-DISCARD-ATTACKS の範囲（効果。コインのあとにトラッシュする）のワザ（カツラのウインディの「ほのおのあらし」）は、手順 4 のコインがあっても止めない。"""
         self.assert_proceeds(sand_attacked(mon(BLAINES_ARCANINE, (FIRE,) * 4)), UseAttack(0, 1))
+        self.assert_proceeds(sand_attacked(mon(BASE_GASTLY, (PSYCHIC, PSYCHIC))), UseAttack(0, 1))  # v0.240: ゴースの「みちづれ」
 
     def test_rebellion_is_a_step4_coin(self):
         """補助関数だけの確かめ: ［はんこう］（カスミのギャラドス）を持つポケモンには手順 4 のコインがある。HC1 のワザを使う［はんこう］のポケモンの盤面は作っていない。"""

@@ -2478,10 +2478,18 @@ class SleepOnHeadsWithoutDamage(AttackEffect):
 class DiscardEnergyThenSelfEffect(AttackEffect):
     """ワザを使うポケモンについている ``energy_type`` のエネルギーカードを 1 枚トラッシュし、自分に次の相手の番の持続する効果（``effect_kind``）を与える
     （v0.31。第1弾のゴースの「みちづれ」（``destiny_bond``）・ミュウツーの「バリアー」（``attack_barrier``））。トラッシュの時点は決められない（印刷の
-    文面がワザを使うための条件の形で、超エネルギー。HC1。こんらん状態で使うときは止める）。ダメージの目安はない。"""
+    文面がワザを使うための条件の形で、超エネルギー。HC1。こんらん状態で使うときは止める）。ダメージの目安はない。
+
+    - ``timing``（v0.240。docs/destiny-bond-confusion-effect-v0.240.md）: トラッシュの時点。既定は ``"unresolved"``（HC1。ミュウツーの「バリアー」）。ゴースの
+      「みちづれ」の登録だけ ``"effect"``（ワザの効果。こんらんのコインなど p.309 の手順 4 までのコインのあとに、ゴースのプレイヤーが「超」エネルギーカードを選んでトラッシュし、
+      持続する効果を与える。「うら」でワザが失敗すればトラッシュしない）。プレイ用のエンジンの実装解釈で、当時の公式の裁定ではない（kyuura の
+      UQ-DISCARD-ENERGY-TIMING-CONFUSION は未解決のまま。kyuura の既存の転記『オフィシャルブック2000』p.159 の説明は参照だけで、原本の画像とは照らしていない）。
+      トラッシュできない場合の扱い（``when_lacking`` の ``"condition"``）と、カードの文面は変えない。
+    """
 
     energy_type: EnergyType
     effect_kind: str
+    timing: str = "unresolved"
     implementation_id = "discard_energy_then_self_effect"
 
     def check(self, attack: Attack) -> list[str]:
@@ -24144,9 +24152,10 @@ DEFAULT_EFFECTS = EffectRegistry(
             play_text_ja="コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
             source=_KYUURA_PRINTED_TEXT,
         ),
-        # ゴース。みちづれ（超無）: 超 1 枚トラッシュ・次の相手の番の「みちづれ」（DestinyBond。時点は HC1）
+        # ゴース。みちづれ（超無）: 超 1 枚トラッシュ・次の相手の番の「みちづれ」（DestinyBond）。v0.240: トラッシュの時点はワザの効果（こんらんのコインのあと。
+        # プレイ用のエンジンの実装解釈。docs/destiny-bond-confusion-effect-v0.240.md。それまでは HC1）
         AttackKey("PMCG1-044", 1): AttackEntry(
-            DiscardEnergyThenSelfEffect(EnergyType.PSYCHIC, "destiny_bond"),
+            DiscardEnergyThenSelfEffect(EnergyType.PSYCHIC, "destiny_bond", timing="effect"),
             "みちづれ",
             text_ja="「超」エネルギーカードを1枚はがしてすてる。次の相手の番で自分が「きぜつ」したときには、相手の対戦ポケモンも「きぜつ」する。",
             play_text_ja="「超」エネルギーカードを1枚はがしてすてる。次の相手の番で自分が「きぜつ」したときには、相手の対戦ポケモンも「きぜつ」する。",
