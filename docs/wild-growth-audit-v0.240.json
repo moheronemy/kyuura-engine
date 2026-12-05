@@ -1,0 +1,4739 @@
+{
+ "format": "kyuura-engine-wild-growth-audit/1",
+ "version": "0.240.0",
+ "engine_commit": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+ "docs_base": "3a413e9a5d3b73e32ba8dbdfae1f8677484d5341",
+ "branch": "claude/wild-growth-audit-v0240",
+ "product_code_card_data_version_unchanged": true,
+ "power": {
+  "card": "neo1-014",
+  "name": "おいしげる",
+  "registration": {
+   "card": "neo1-014",
+   "own_entry": true,
+   "effect": "DoubleTypeEnergyCards",
+   "energy_type": "grass",
+   "blocked_by_status": true,
+   "declared": false,
+   "location": "in_play",
+   "printed_text": "このカードが場にいるかぎり、自分の場の「草」ポケモンについている「草」エネルギーカードは、「草」エネルギー2個ぶんとしてはたらく。このカードが「ねむり・マヒ・こんらん」状態のとき、この力は使えない。",
+   "registered_text_equals_printed": true,
+   "other_cards_with_the_power": []
+  },
+  "working_when": "this Meganium is in play as the top card, not asleep / paralyzed / confused, and not suppressed (no suppression in either deck)",
+  "targets": "Pokemon of the holder's side whose current type is 草; each 草 basic energy card on them provides 2 草 units (still 1 card; two Meganium do not stack)",
+  "not_targets": "non-草 Pokemon, non-草 energy cards, the opponent's side; undetermined cards (VS1 / RB1 / BZ2 / MEC1 / CE3) stop only when the reading changes the result (none in either deck)",
+  "log": "the power's name does not appear in the log; working = effects.continuous_powers(state, DoubleTypeEnergyCards) has the owner"
+ },
+ "decks": {
+  "WG60": {
+   "role": "dedicated, seat 0, saved in the run dir as this audit's verification input",
+   "cards": 60,
+   "content_sha256": "d362ec0113e96f3cfa97d9562d94639c039f27417eb603f605a903f437119b2b",
+   "expanded_sha256": "90a4c702f624c69fa6ee0059fc467dad8c93cd38cb23398f73deeaa27f3623a4",
+   "deck_problems": [],
+   "reason": "メガニウム neo1-014 x4 (the name's limit; the only card with the power) with its line, ポケモン育て屋さん and モンスターボール to get it into play; 草 attacks whose cost exceeds the card count with the power (アロマスリープ GGGG, ダブルはっぱカッター GGG, ねむりごな GGC with 2 cards; たいあたり CC, はっぱカッター GC with 1 card); なんでもなおし cures the conditions that stop the power; no special energy"
+  },
+  "C72": {
+   "role": "existing (vai-ng240-run/decklists/C72.json byte copy = DECKS['C72']), seat 1",
+   "cards": 60,
+   "content_sha256": "c00126da41a3445cf49eb1ff174a837cc32dabe4bebf5b393dcc9b8bf37d856b",
+   "expanded_sha256": "2d215410c2b705cc59b7fd6558332d81bf01bb9c2cc0900fc0b66fc71088cc4f",
+   "same_as_DECKS": true,
+   "deck_problems": [],
+   "source_sha256_equal": true,
+   "reason": "no 炎 Pokemon (the Meganium line is weak to 炎), no power suppression, no 草 Pokemon, 27 of 31 Pokemon basic, long 0.240.0 games finished with 0 refusals; うたう (sleep) and めまわし (paralysis or sleep) can stop the power on an active Meganium. K76 (the previous opponent) has 9 炎 Pokemon. Chosen and recorded before the first game"
+  },
+  "decklist_cli": "2 x exit 0 on 2d56b94 (60 cards, legality ok)"
+ },
+ "constructed_boards": {
+  "all_match": true,
+  "non_grass_attacker": {
+   "card": "ES1-028",
+   "attack_index": 1,
+   "name": "ドードー",
+   "attack": "つつく"
+  },
+  "defender": "ES1-031",
+  "cases": [
+   {
+    "case": "A1 on: ベイリーフ GGG, 2 草 cards, Meganium on the bench",
+    "note": null,
+    "attacker": {
+     "card": "neo1-009",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "ダブルはっぱカッター",
+    "attack_index": 1,
+    "cost": [
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 3,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 4,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 2,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-014",
+      "units": []
+     }
+    ],
+    "expect": "accepted",
+    "direct": {
+     "result": "accepted",
+     "attack_logged": true
+    },
+    "hosted_submit": {
+     "outcome": "accepted",
+     "diagnosis": null
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "neo1-009",
+       0,
+       "あまいかおり"
+      ],
+      [
+       "neo1-009",
+       1,
+       "ダブルはっぱカッター"
+      ]
+     ],
+     "attack_listed": true,
+     "option_processability": "may_stop_later",
+     "check_valid": true,
+     "check_refusal": null,
+     "submit_outcome": "accepted",
+     "after_events": [
+      "attack",
+      "coin_flip",
+      "coin_flip",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      80
+     ],
+     "defender_conditions_after": []
+    },
+    "accepted": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "A2 off: same, no Meganium in play (チコリータ on the bench)",
+    "note": null,
+    "attacker": {
+     "card": "neo1-009",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "ダブルはっぱカッター",
+    "attack_index": 1,
+    "cost": [
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 3,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [],
+    "power_working_for": [],
+    "bench_units": [
+     {
+      "card": "neo1-002",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "neo1-009",
+       0,
+       "あまいかおり"
+      ]
+     ],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "A3 off: same, Meganium only in the hand",
+    "note": null,
+    "attacker": {
+     "card": "neo1-009",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "ダブルはっぱカッター",
+    "attack_index": 1,
+    "cost": [
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 3,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [],
+    "power_working_for": [],
+    "bench_units": [
+     {
+      "card": "neo1-002",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "neo1-009",
+       0,
+       "あまいかおり"
+      ]
+     ],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "A4 off: same, Meganium only in the discard pile",
+    "note": null,
+    "attacker": {
+     "card": "neo1-009",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "ダブルはっぱカッター",
+    "attack_index": 1,
+    "cost": [
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 3,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [],
+    "power_working_for": [],
+    "bench_units": [
+     {
+      "card": "neo1-002",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "neo1-009",
+       0,
+       "あまいかおり"
+      ]
+     ],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "A5 off: same, Meganium on the opponent's bench (自分の場 only)",
+    "note": null,
+    "attacker": {
+     "card": "neo1-009",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "ダブルはっぱカッター",
+    "attack_index": 1,
+    "cost": [
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 3,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 1,
+      "pokemon_id": 4,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-002",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "neo1-009",
+       0,
+       "あまいかおり"
+      ]
+     ],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "B1 on: ベイリーフ CC, 1 草 card, Meganium on the bench",
+    "note": null,
+    "attacker": {
+     "card": "NIP1-024",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "たいあたり",
+    "attack_index": 0,
+    "cost": [
+     "colorless",
+     "colorless"
+    ],
+    "cost_total": 2,
+    "energy_cards": [
+     "PMCG1-097"
+    ],
+    "energy_card_count": 1,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 2,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-014",
+      "units": []
+     }
+    ],
+    "expect": "accepted",
+    "direct": {
+     "result": "accepted",
+     "attack_logged": true
+    },
+    "hosted_submit": {
+     "outcome": "accepted",
+     "diagnosis": null
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "NIP1-024",
+       0,
+       "たいあたり"
+      ]
+     ],
+     "attack_listed": true,
+     "option_processability": "may_stop_later",
+     "check_valid": true,
+     "check_refusal": null,
+     "submit_outcome": "accepted",
+     "after_events": [
+      "attack",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      20
+     ],
+     "defender_conditions_after": []
+    },
+    "accepted": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "B2 off: same, no Meganium",
+    "note": null,
+    "attacker": {
+     "card": "NIP1-024",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "たいあたり",
+    "attack_index": 0,
+    "cost": [
+     "colorless",
+     "colorless"
+    ],
+    "cost_total": 2,
+    "energy_cards": [
+     "PMCG1-097"
+    ],
+    "energy_card_count": 1,
+    "attacker_units": [
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 1,
+    "attacker_conditions": [],
+    "power_working_for": [],
+    "bench_units": [
+     {
+      "card": "neo1-002",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": false,
+     "listed_attacks": [],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "B3 on: ベイリーフ GGC, 2 草 cards, Meganium on the bench",
+    "note": null,
+    "attacker": {
+     "card": "NIP1-024",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "ねむりごな",
+    "attack_index": 1,
+    "cost": [
+     "grass",
+     "grass",
+     "colorless"
+    ],
+    "cost_total": 3,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 4,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 2,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-014",
+      "units": []
+     }
+    ],
+    "expect": "accepted",
+    "direct": {
+     "result": "accepted",
+     "attack_logged": true
+    },
+    "hosted_submit": {
+     "outcome": "accepted",
+     "diagnosis": null
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "NIP1-024",
+       0,
+       "たいあたり"
+      ],
+      [
+       "NIP1-024",
+       1,
+       "ねむりごな"
+      ]
+     ],
+     "attack_listed": true,
+     "option_processability": "may_stop_later",
+     "check_valid": true,
+     "check_refusal": null,
+     "submit_outcome": "accepted",
+     "after_events": [
+      "attack",
+      "damage",
+      "special_condition",
+      "turn_end",
+      "pokemon_check",
+      "coin_flip",
+      "sleep_check",
+      "special_conditions_removed",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      30
+     ],
+     "defender_conditions_after": []
+    },
+    "accepted": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "B4 off: same, no Meganium",
+    "note": null,
+    "attacker": {
+     "card": "NIP1-024",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "ねむりごな",
+    "attack_index": 1,
+    "cost": [
+     "grass",
+     "grass",
+     "colorless"
+    ],
+    "cost_total": 3,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [],
+    "power_working_for": [],
+    "bench_units": [
+     {
+      "card": "neo1-002",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "NIP1-024",
+       0,
+       "たいあたり"
+      ]
+     ],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "C1 on: Meganium GGGG, 2 草 cards, no special condition",
+    "note": null,
+    "attacker": {
+     "card": "neo1-014",
+     "name": "メガニウム",
+     "type": "grass",
+     "stage": "stage2"
+    },
+    "attack": "アロマスリープ",
+    "attack_index": 0,
+    "cost": [
+     "grass",
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 4,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 4,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 1,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-002",
+      "units": []
+     }
+    ],
+    "expect": "accepted",
+    "direct": {
+     "result": "accepted",
+     "attack_logged": true
+    },
+    "hosted_submit": {
+     "outcome": "accepted",
+     "diagnosis": null
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "neo1-014",
+       0,
+       "アロマスリープ"
+      ]
+     ],
+     "attack_listed": true,
+     "option_processability": "may_stop_later",
+     "check_valid": true,
+     "check_refusal": null,
+     "submit_outcome": "accepted",
+     "after_events": [
+      "attack",
+      "damage",
+      "special_condition",
+      "turn_end",
+      "pokemon_check",
+      "coin_flip",
+      "sleep_check",
+      "special_conditions_removed",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      40
+     ],
+     "defender_conditions_after": []
+    },
+    "accepted": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "C2 off: same, Meganium confused (text: off while confused)",
+    "note": null,
+    "attacker": {
+     "card": "neo1-014",
+     "name": "メガニウム",
+     "type": "grass",
+     "stage": "stage2"
+    },
+    "attack": "アロマスリープ",
+    "attack_index": 0,
+    "cost": [
+     "grass",
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 4,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [
+     "confusion"
+    ],
+    "power_working_for": [],
+    "bench_units": [
+     {
+      "card": "neo1-002",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": false,
+     "listed_attacks": [],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "C3 off: same, Meganium asleep (cannot attack at all; see units)",
+    "note": null,
+    "attacker": {
+     "card": "neo1-014",
+     "name": "メガニウム",
+     "type": "grass",
+     "stage": "stage2"
+    },
+    "attack": "アロマスリープ",
+    "attack_index": 0,
+    "cost": [
+     "grass",
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 4,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [
+     "sleep"
+    ],
+    "power_working_for": [],
+    "bench_units": [
+     {
+      "card": "NIP1-024",
+      "units": [
+       [
+        "grass"
+       ]
+      ]
+     }
+    ],
+    "expect": "ASLEEP_OR_PARALYZED",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "POKEMON_ASLEEP"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "POKEMON_ASLEEP"
+    },
+    "candidate_api": {
+     "use_attack_candidate": false,
+     "listed_attacks": [],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "C4 off: same, Meganium paralyzed (cannot attack at all; see units)",
+    "note": null,
+    "attacker": {
+     "card": "neo1-014",
+     "name": "メガニウム",
+     "type": "grass",
+     "stage": "stage2"
+    },
+    "attack": "アロマスリープ",
+    "attack_index": 0,
+    "cost": [
+     "grass",
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 4,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [
+     "paralysis"
+    ],
+    "power_working_for": [],
+    "bench_units": [
+     {
+      "card": "NIP1-024",
+      "units": [
+       [
+        "grass"
+       ]
+      ]
+     }
+    ],
+    "expect": "ASLEEP_OR_PARALYZED",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "POKEMON_PARALYZED"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "POKEMON_PARALYZED"
+    },
+    "candidate_api": {
+     "use_attack_candidate": false,
+     "listed_attacks": [],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "C5 on (units reference for C3/C4): Meganium no condition, bench ベイリーフ 1 草 card",
+    "note": null,
+    "attacker": {
+     "card": "neo1-014",
+     "name": "メガニウム",
+     "type": "grass",
+     "stage": "stage2"
+    },
+    "attack": "アロマスリープ",
+    "attack_index": 0,
+    "cost": [
+     "grass",
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 4,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 4,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 1,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "NIP1-024",
+      "units": [
+       [
+        "grass"
+       ],
+       [
+        "grass"
+       ]
+      ]
+     }
+    ],
+    "expect": "accepted",
+    "direct": {
+     "result": "accepted",
+     "attack_logged": true
+    },
+    "hosted_submit": {
+     "outcome": "accepted",
+     "diagnosis": null
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "neo1-014",
+       0,
+       "アロマスリープ"
+      ]
+     ],
+     "attack_listed": true,
+     "option_processability": "may_stop_later",
+     "check_valid": true,
+     "check_refusal": null,
+     "submit_outcome": "accepted",
+     "after_events": [
+      "attack",
+      "damage",
+      "special_condition",
+      "turn_end",
+      "pokemon_check",
+      "coin_flip",
+      "sleep_check",
+      "special_conditions_removed",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      40
+     ],
+     "defender_conditions_after": []
+    },
+    "accepted": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "D1 non-target Pokemon: colorless ES1-028 CC, 1 草 card, Meganium on the bench",
+    "note": null,
+    "attacker": {
+     "card": "ES1-028",
+     "name": "ドードー",
+     "type": "colorless",
+     "stage": "basic"
+    },
+    "attack": "つつく",
+    "attack_index": 1,
+    "cost": [
+     "colorless",
+     "colorless"
+    ],
+    "cost_total": 2,
+    "energy_cards": [
+     "PMCG1-097"
+    ],
+    "energy_card_count": 1,
+    "attacker_units": [
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 1,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 2,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-014",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "ES1-028",
+       0,
+       "なきごえ"
+      ]
+     ],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "D2 sanity: same Pokemon, 2 草 cards, Meganium on the bench",
+    "note": null,
+    "attacker": {
+     "card": "ES1-028",
+     "name": "ドードー",
+     "type": "colorless",
+     "stage": "basic"
+    },
+    "attack": "つつく",
+    "attack_index": 1,
+    "cost": [
+     "colorless",
+     "colorless"
+    ],
+    "cost_total": 2,
+    "energy_cards": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "energy_card_count": 2,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 2,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-014",
+      "units": []
+     }
+    ],
+    "expect": "accepted",
+    "direct": {
+     "result": "accepted",
+     "attack_logged": true
+    },
+    "hosted_submit": {
+     "outcome": "accepted",
+     "diagnosis": null
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "ES1-028",
+       0,
+       "なきごえ"
+      ],
+      [
+       "ES1-028",
+       1,
+       "つつく"
+      ]
+     ],
+     "attack_listed": true,
+     "option_processability": "may_stop_later",
+     "check_valid": true,
+     "check_refusal": null,
+     "submit_outcome": "accepted",
+     "after_events": [
+      "attack",
+      "damage",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "damage": [
+      20
+     ],
+     "defender_conditions_after": []
+    },
+    "accepted": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "D3 non-target energy: ベイリーフ CC, 1 炎 card, Meganium on the bench",
+    "note": null,
+    "attacker": {
+     "card": "NIP1-024",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "たいあたり",
+    "attack_index": 0,
+    "cost": [
+     "colorless",
+     "colorless"
+    ],
+    "cost_total": 2,
+    "energy_cards": [
+     "PMCG1-098"
+    ],
+    "energy_card_count": 1,
+    "attacker_units": [
+     [
+      "fire"
+     ]
+    ],
+    "attacker_unit_count": 1,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 2,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-014",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": false,
+     "listed_attacks": [],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   },
+   {
+    "case": "D4 no stacking: ベイリーフ GGG, 1 草 card, two Meganium on the bench (2 units, not 3 or 4)",
+    "note": null,
+    "attacker": {
+     "card": "neo1-009",
+     "name": "ベイリーフ",
+     "type": "grass",
+     "stage": "stage1"
+    },
+    "attack": "ダブルはっぱカッター",
+    "attack_index": 1,
+    "cost": [
+     "grass",
+     "grass",
+     "grass"
+    ],
+    "cost_total": 3,
+    "energy_cards": [
+     "PMCG1-097"
+    ],
+    "energy_card_count": 1,
+    "attacker_units": [
+     [
+      "grass"
+     ],
+     [
+      "grass"
+     ]
+    ],
+    "attacker_unit_count": 2,
+    "attacker_conditions": [],
+    "power_working_for": [
+     {
+      "owner": 0,
+      "pokemon_id": 2,
+      "card": "neo1-014"
+     },
+     {
+      "owner": 0,
+      "pokemon_id": 3,
+      "card": "neo1-014"
+     }
+    ],
+    "bench_units": [
+     {
+      "card": "neo1-014",
+      "units": []
+     },
+     {
+      "card": "neo1-014",
+      "units": []
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY",
+    "direct": {
+     "result": "refused",
+     "error": "IllegalActionError",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "hosted_submit": {
+     "outcome": "rejected",
+     "diagnosis": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "use_attack_candidate": true,
+     "listed_attacks": [
+      [
+       "neo1-009",
+       0,
+       "あまいかおり"
+      ]
+     ],
+     "attack_listed": false
+    },
+    "accepted": false,
+    "matches_expectation": true
+   }
+  ]
+ },
+ "games": {
+  "plan": "vai-batch-wg240-c1",
+  "plan_sha256": "569d75b92a21929c97379edef2d45a599ad5745e9c912426a33f273e5bca4f7c",
+  "seats": {
+   "0": "WG60",
+   "1": "C72"
+  },
+  "settings": "CS-KYUURA-PLAY-TR8@1, rules-v10, deep, 3 games, 600 s / 512 MiB; program 2,400 s / 7,200 s / 2,048 MiB",
+  "seeds": {
+   "files_scanned": 1086,
+   "errors": 0,
+   "note": "first 3 consecutive unused values; only in the plan and the run dir"
+  },
+  "plan_check_ok": true,
+  "dry_run": "exit 0 before the first game",
+  "rows": [
+   {
+    "call": 1,
+    "position": "g001",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 25,
+    "accepted": 75,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 75
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 2,
+    "position": "g002",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 78,
+    "accepted": 188,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 188
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 3,
+    "position": "g003",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 35,
+    "accepted": 100,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 100
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   }
+  ],
+  "post_check": {
+   "ok": true,
+   "calls": 3
+  },
+  "refusals": 0
+ },
+ "replay_audit": {
+  "totals": {
+   "games_replayed": 3,
+   "meganium_instances": 7,
+   "breeder_played": 1,
+   "turns_power_working": 89,
+   "own_turns_power_working": 46,
+   "grass_attach_to_grass": 58,
+   "grass_attach_to_grass_power_working": 38,
+   "attacks": 63,
+   "attacks_by_grass": 63,
+   "attacks_power_working": 39,
+   "effect_observed": 4,
+   "inconsistent": 0,
+   "meganium_status_states": 0
+  },
+  "games": [
+   {
+    "position": "g001",
+    "replay_status": "succeeded",
+    "meganium_instances": 1,
+    "meganium_first_turn": 5,
+    "breeder_played": 0,
+    "turns_power_working": 21,
+    "own_turns_power_working": 11,
+    "grass_attach_to_grass": 12,
+    "grass_attach_to_grass_power_working": 10,
+    "attacks": 13,
+    "attacks_by_grass": 13,
+    "attacks_power_working": 11,
+    "effect_observed": 1,
+    "inconsistent": 0,
+    "meganium_status_states": 0,
+    "meganium_status_detail": [],
+    "attacks_detail": [
+     {
+      "turn": 1,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097"
+      ],
+      "energy_card_count": 1,
+      "units_with_power_engine": 1,
+      "units_without_power": 1,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 3,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 2,
+      "units_with_power_engine": 2,
+      "units_without_power": 2,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 5,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": false,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "special_conditions_removed",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": true,
+      "consistent": true
+     },
+     {
+      "turn": 7,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 8,
+      "units_without_power": 4,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 9,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 5,
+      "units_with_power_engine": 10,
+      "units_without_power": 5,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       60
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 11,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 6,
+      "units_with_power_engine": 12,
+      "units_without_power": 6,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 13,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 7,
+      "units_with_power_engine": 14,
+      "units_without_power": 7,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 15,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 8,
+      "units_with_power_engine": 16,
+      "units_without_power": 8,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 17,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 9,
+      "units_with_power_engine": 18,
+      "units_without_power": 9,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "special_conditions_removed",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 19,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 9,
+      "units_with_power_engine": 18,
+      "units_without_power": 9,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 21,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 10,
+      "units_with_power_engine": 20,
+      "units_without_power": 10,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "special_conditions_removed",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 23,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 11,
+      "units_with_power_engine": 22,
+      "units_without_power": 11,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "special_conditions_removed",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 25,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 12,
+      "units_with_power_engine": 24,
+      "units_without_power": 12,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     }
+    ]
+   },
+   {
+    "position": "g002",
+    "replay_status": "succeeded",
+    "meganium_instances": 4,
+    "meganium_first_turn": 36,
+    "breeder_played": 1,
+    "turns_power_working": 43,
+    "own_turns_power_working": 22,
+    "grass_attach_to_grass": 28,
+    "grass_attach_to_grass_power_working": 15,
+    "attacks": 35,
+    "attacks_by_grass": 35,
+    "attacks_power_working": 18,
+    "effect_observed": 0,
+    "inconsistent": 0,
+    "meganium_status_states": 0,
+    "meganium_status_detail": [],
+    "attacks_detail": [
+     {
+      "turn": 2,
+      "attacker": "NIP1-001",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097"
+      ],
+      "energy_card_count": 1,
+      "units_with_power_engine": 1,
+      "units_without_power": 1,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 4,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 2,
+      "units_with_power_engine": 2,
+      "units_without_power": 2,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 6,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 3,
+      "units_without_power": 3,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 8,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 4,
+      "units_without_power": 4,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 10,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 5,
+      "units_with_power_engine": 5,
+      "units_without_power": 5,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 12,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "ダブルはっぱカッター",
+      "attack_index": 1,
+      "cost": [
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 3,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 6,
+      "units_with_power_engine": 6,
+      "units_without_power": 6,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "coin_flip",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       80
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 14,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 7,
+      "units_with_power_engine": 7,
+      "units_without_power": 7,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 16,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "ダブルはっぱカッター",
+      "attack_index": 1,
+      "cost": [
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 3,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 7,
+      "units_with_power_engine": 7,
+      "units_without_power": 7,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "coin_flip",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       0
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 18,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 8,
+      "units_with_power_engine": 8,
+      "units_without_power": 8,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 20,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 8,
+      "units_with_power_engine": 8,
+      "units_without_power": 8,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 22,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 8,
+      "units_with_power_engine": 8,
+      "units_without_power": 8,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 24,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 8,
+      "units_with_power_engine": 8,
+      "units_without_power": 8,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 26,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 3,
+      "units_without_power": 3,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 28,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "リフレクター",
+      "attack_index": 1,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 3,
+      "units_without_power": 3,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 30,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 3,
+      "units_without_power": 3,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 32,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "リフレクター",
+      "attack_index": 1,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 3,
+      "units_without_power": 3,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 34,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 3,
+      "units_without_power": 3,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 36,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 38,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 40,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 42,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 44,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 46,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       10
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 48,
+      "attacker": "NIP1-024",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless",
+       "colorless"
+      ],
+      "cost_total": 2,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       20
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 54,
+      "attacker": "NIP1-024",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless",
+       "colorless"
+      ],
+      "cost_total": 2,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       20
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 56,
+      "attacker": "NIP1-024",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless",
+       "colorless"
+      ],
+      "cost_total": 2,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       20
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 58,
+      "attacker": "NIP1-024",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless",
+       "colorless"
+      ],
+      "cost_total": 2,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       20
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 64,
+      "attacker": "NIP1-024",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "ねむりごな",
+      "attack_index": 1,
+      "cost": [
+       "grass",
+       "grass",
+       "colorless"
+      ],
+      "cost_total": 3,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 8,
+      "units_without_power": 4,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "special_conditions_removed",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       30
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 66,
+      "attacker": "NIP1-024",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "ねむりごな",
+      "attack_index": 1,
+      "cost": [
+       "grass",
+       "grass",
+       "colorless"
+      ],
+      "cost_total": 3,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 8,
+      "units_without_power": 4,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       30
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 68,
+      "attacker": "NIP1-024",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "たいあたり",
+      "attack_index": 0,
+      "cost": [
+       "colorless",
+       "colorless"
+      ],
+      "cost_total": 2,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 8,
+      "units_without_power": 4,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "discard_attached_trainer",
+       "discard_attached_trainer",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       20
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 70,
+      "attacker": "NIP1-024",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "ねむりごな",
+      "attack_index": 1,
+      "cost": [
+       "grass",
+       "grass",
+       "colorless"
+      ],
+      "cost_total": 3,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 8,
+      "units_without_power": 4,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       30
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 72,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 8,
+      "units_without_power": 4,
+      "meganium_before": [
+       {
+        "pokemon_id": 9,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 74,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 14,
+      "units_with_power_engine": 28,
+      "units_without_power": 14,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 9,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 76,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 14,
+      "units_with_power_engine": 28,
+      "units_without_power": 14,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 9,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 78,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 14,
+      "units_with_power_engine": 28,
+      "units_without_power": 14,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 9,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 10,
+        "zone": "bench",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 11,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     }
+    ]
+   },
+   {
+    "position": "g003",
+    "replay_status": "succeeded",
+    "meganium_instances": 2,
+    "meganium_first_turn": 11,
+    "breeder_played": 0,
+    "turns_power_working": 25,
+    "own_turns_power_working": 13,
+    "grass_attach_to_grass": 18,
+    "grass_attach_to_grass_power_working": 13,
+    "attacks": 15,
+    "attacks_by_grass": 15,
+    "attacks_power_working": 10,
+    "effect_observed": 3,
+    "inconsistent": 0,
+    "meganium_status_states": 0,
+    "meganium_status_detail": [],
+    "attacks_detail": [
+     {
+      "turn": 1,
+      "attacker": "neo1-002",
+      "attacker_name": "チコリータ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "リフレクター",
+      "attack_index": 1,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097"
+      ],
+      "energy_card_count": 1,
+      "units_with_power_engine": 1,
+      "units_without_power": 1,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "persistent_effect_added",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 3,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 2,
+      "units_with_power_engine": 2,
+      "units_without_power": 2,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "discard_attached_trainer",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 5,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 3,
+      "units_without_power": 3,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 7,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "ダブルはっぱカッター",
+      "attack_index": 1,
+      "cost": [
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 3,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 4,
+      "units_without_power": 4,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "coin_flip",
+       "damage",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       0
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 9,
+      "attacker": "neo1-009",
+      "attacker_name": "ベイリーフ",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "あまいかおり",
+      "attack_index": 0,
+      "cost": [
+       "grass"
+      ],
+      "cost_total": 1,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 5,
+      "units_with_power_engine": 5,
+      "units_without_power": 5,
+      "meganium_before": [],
+      "power_working": false,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "coin_flip",
+       "turn_end",
+       "pokemon_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 11,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 6,
+      "units_with_power_engine": 12,
+      "units_without_power": 6,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 13,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 7,
+      "units_with_power_engine": 14,
+      "units_without_power": 7,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 15,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 8,
+      "units_with_power_engine": 16,
+      "units_without_power": 8,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       80
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 17,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 9,
+      "units_with_power_engine": 18,
+      "units_without_power": 9,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 19,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 10,
+      "units_with_power_engine": 20,
+      "units_without_power": 10,
+      "meganium_before": [
+       {
+        "pokemon_id": 1,
+        "zone": "active",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 27,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 2,
+      "units_with_power_engine": 4,
+      "units_without_power": 2,
+      "meganium_before": [
+       {
+        "pokemon_id": 11,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": false,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": true,
+      "consistent": true
+     },
+     {
+      "turn": 29,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 11,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": false,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": true,
+      "consistent": true
+     },
+     {
+      "turn": 31,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 3,
+      "units_with_power_engine": 6,
+      "units_without_power": 3,
+      "meganium_before": [
+       {
+        "pokemon_id": 11,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": false,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": true,
+      "consistent": true
+     },
+     {
+      "turn": 33,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 8,
+      "units_without_power": 4,
+      "meganium_before": [
+       {
+        "pokemon_id": 11,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "special_condition",
+       "turn_end",
+       "pokemon_check",
+       "coin_flip",
+       "sleep_check",
+       "special_conditions_removed",
+       "turn_start",
+       "draw"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": false,
+      "effect_observed": false,
+      "consistent": true
+     },
+     {
+      "turn": 35,
+      "attacker": "neo1-014",
+      "attacker_name": "メガニウム",
+      "attacker_types": [
+       "grass"
+      ],
+      "attack": "アロマスリープ",
+      "attack_index": 0,
+      "cost": [
+       "grass",
+       "grass",
+       "grass",
+       "grass"
+      ],
+      "cost_total": 4,
+      "energy_cards": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "energy_card_count": 4,
+      "units_with_power_engine": 8,
+      "units_without_power": 4,
+      "meganium_before": [
+       {
+        "pokemon_id": 11,
+        "zone": "active",
+        "conditions": []
+       },
+       {
+        "pokemon_id": 1,
+        "zone": "bench",
+        "conditions": []
+       }
+      ],
+      "power_working": true,
+      "payable_on": true,
+      "payable_off": true,
+      "accepted": true,
+      "new_event_kinds": [
+       "attack",
+       "damage",
+       "knock_out"
+      ],
+      "damage_to_defender": [
+       40
+      ],
+      "decision_pending_after": true,
+      "effect_observed": false,
+      "consistent": true
+     }
+    ]
+   }
+  ]
+ },
+ "replay_procedure": [
+  "1. Use the execution worktree at the record's engine commit (2d56b94) and replay the game's full_record.json with kyuura_engine.replay_run.replay(record, observer=list.append): every accepted operation's state, and the replay status (succeeded).",
+  "2. For each accepted operation whose new log entries contain an 'attack' event of seat 0 (WG60), take the state before it.",
+  "3. In that state read seat 0's Meganium neo1-014 (active / bench, special conditions), whether the power is working (effects.continuous_powers(state, effects.DoubleTypeEnergyCards) includes seat 0), the attacker's energy cards and the attack's cost.",
+  "4. Payable with the power = effects.attack_cost_payable (the engine's check); payable without it = the same basic energy cards counted 1 unit each with cards.can_pay_cost. Effect observed = working, payable with the power and not payable without it.",
+  "5. Check acceptance (the operation is accepted in the record) and resolution (damage and special conditions in the new log entries). scripts/replay_wg240.py does exactly this for vai-batch-wg240-c1 (out/replay_audit.json)."
+ ],
+ "public_summary_check": {
+  "format": "kyuura-vai-wg240-public-check/1",
+  "dirs": {
+   "public/runs/vai-batch-wg240-c1": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   }
+  },
+  "batch_names_without_seed": true,
+  "ok": true
+ }
+}
