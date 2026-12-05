@@ -1,0 +1,1265 @@
+{
+ "format": "kyuura-engine-mystic-barrier-audit/1",
+ "version": "0.240.0",
+ "engine_commit": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+ "docs_base": "dd96d77b25242aa4b6200e2405b8186b7da2bae6",
+ "branch": "claude/mystic-barrier-audit-v0240",
+ "product_code_card_data_version_unchanged": true,
+ "power": {
+  "cards": [
+   "GD4-013",
+   "PR1-039",
+   "PMCG5-063"
+  ],
+  "name": "ふしぎなバリアー",
+  "printed_text": "このカードが「たねポケモン」から受ける20以上のダメージは、「10」になる。(ダメージ以外の効果は、そのまま)。ダメージを受ける時、すでにこのカードが「ねむり・マヒ・こんらん」状態だったなら、この力は使えない。",
+  "registration": {
+   "GD4-013": {
+    "own_entry": true,
+    "effect": "CapDamageFromBasic",
+    "threshold": 20,
+    "amount": 10,
+    "card_power_supported": true
+   },
+   "PR1-039": {
+    "own_entry": true,
+    "effect": "CapDamageFromBasic",
+    "threshold": 20,
+    "amount": 10,
+    "card_power_supported": true
+   },
+   "PMCG5-063": {
+    "own_entry": true,
+    "effect": "CapDamageFromBasic",
+    "threshold": 20,
+    "amount": 10,
+    "card_power_supported": true
+   }
+  },
+  "processing": "p.321 step 8 (the defending Pokemon's effects): if the value is 20 or more it becomes 10 (SET_IF_AT_LEAST); 'from a basic' = the damaging Pokemon's top card is a basic Pokemon at that moment; off when the holder is already asleep / paralyzed / confused as the damage is computed; effects other than damage still apply",
+  "log": "while the power is in force, the damage event lists the step '8 エリカのミニリュウ［ふしぎなバリアー］' and damage_set_if_at_least [[8, holder card, 20, 10]], also when the value was below 20 and nothing changes; neither appears when the power is off. Applied = the step-8 value is lower than the value before it"
+ },
+ "decks": {
+  "MB60": {
+   "role": "dedicated, seat 0, saved in the run dir as this audit's verification input",
+   "cards": 60,
+   "content_sha256": "2e0981bbeed27c8e14f1a41e8c97960734f20324f79f0168d84da68268b29a38",
+   "expanded_sha256": "75c439e73af4851e99d97a3336329965f9d57cf54a04961bc5485fcd3fb3ead0",
+   "deck_problems": [],
+   "reason": "the only Pokemon are エリカのミニリュウ (GD4-013 x2, PR1-039 x2; the name's limit 4), so a Dratini is always the active Pokemon; draw (マサキ), heal (きずぐすり), search (モンスターボール, パソコン通信), なんでもなおし to cure sleep / paralysis / confusion; basic energy for the colorless cost; no Defender / PlusPower"
+  },
+  "K76": {
+   "role": "existing (tools/existing_effect_games.py DECKS['K76'], verbatim), seat 1",
+   "cards": 60,
+   "content_sha256": "40257cb9cde3d2bc75b2d86ef46fe87be7dbc6555d7fb05b16ce3a1c92b05fde",
+   "expanded_sha256": "84ce6d9bcd5b92202cfe9311adc76c69fe5f93de2d3504e00021a699eb90ac45",
+   "same_as_DECKS": true,
+   "deck_problems": [],
+   "reason": "the DECKS entry with the most basic Pokemon having a plain 20+ attack: 25 Pokemon, all basic (no evolution), each with a 20-40 attack; PlusPower x2"
+  },
+  "decklist_cli": "2 x exit 0 on 2d56b94 (60 cards, legality ok)"
+ },
+ "constructed_boards": {
+  "all_match": true,
+  "attackers": {
+   "basic_20": {
+    "card": "ES1-028",
+    "attack_index": 1,
+    "name": "ドードー",
+    "attack": "つつく"
+   },
+   "basic_30": {
+    "card": "ES1-012",
+    "attack_index": 1,
+    "name": "カイロス",
+    "attack": "きりさく"
+   },
+   "basic_40": {
+    "card": "ES3-012",
+    "attack_index": 1,
+    "name": "ブーバー",
+    "attack": "マグマパンチ"
+   },
+   "basic_10": {
+    "card": "ES1-002",
+    "attack_index": 0,
+    "name": "キャタピー",
+    "attack": "たいあたり"
+   },
+   "stage1_30": {
+    "card": "ES2-022",
+    "attack_index": 0,
+    "name": "ゴーリキー",
+    "attack": "メガトンキック"
+   },
+   "psychic_basic_50": {
+    "card": "ES1-022",
+    "attack_index": 1,
+    "name": "ミュウツー",
+    "attack": "ちょうねんりき"
+   },
+   "psychic_basic_40": {
+    "card": "PR1-007",
+    "attack_index": 1,
+    "name": "ミュウツー",
+    "attack": "サイコバーン"
+   }
+  },
+  "cases": [
+   {
+    "dratini": "GD4-013",
+    "case": "basic 20 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 20,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      20
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      19,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 30 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 30,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 40 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 40,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      40
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 10 (below 20)",
+    "dratini_status": null,
+    "damage_before_power_step": 10,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      10
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      18,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "stage1 30 (evolved attacker)",
+    "dratini_status": null,
+    "damage_before_power_step": 30,
+    "final_amount": 30,
+    "power_step_listed": false,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ]
+    ],
+    "damage_set_if_at_least": null
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 30, Dratini asleep",
+    "dratini_status": "sleep",
+    "damage_before_power_step": 30,
+    "final_amount": 30,
+    "power_step_listed": false,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ]
+    ],
+    "damage_set_if_at_least": null
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 30, Dratini paralyzed",
+    "dratini_status": "paralysis",
+    "damage_before_power_step": 30,
+    "final_amount": 30,
+    "power_step_listed": false,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ]
+    ],
+    "damage_set_if_at_least": null
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 30, Dratini confused",
+    "dratini_status": "confusion",
+    "damage_before_power_step": 30,
+    "final_amount": 30,
+    "power_step_listed": false,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ]
+    ],
+    "damage_set_if_at_least": null
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "psychic basic 50: resistance -30 then 20 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 20,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      50
+     ],
+     [
+      "4 抵抗力",
+      20
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "psychic basic 40: resistance -30 -> 10 (below 20)",
+    "dratini_status": null,
+    "damage_before_power_step": 10,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      40
+     ],
+     [
+      "4 抵抗力",
+      10
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 10 + PlusPower: 20 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 20,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      10
+     ],
+     [
+      "5 プラスパワー",
+      20
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      19,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 40, Defender on Dratini: 20 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 20,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      40
+     ],
+     [
+      "7 ディフェンダー",
+      20
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "GD4-013",
+    "case": "basic 30, Defender on Dratini: 10 (below 20)",
+    "dratini_status": null,
+    "damage_before_power_step": 10,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ],
+     [
+      "7 ディフェンダー",
+      10
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 20 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 20,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      20
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      19,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 30 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 30,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 40 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 40,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      40
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 10 (below 20)",
+    "dratini_status": null,
+    "damage_before_power_step": 10,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      10
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      18,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "stage1 30 (evolved attacker)",
+    "dratini_status": null,
+    "damage_before_power_step": 30,
+    "final_amount": 30,
+    "power_step_listed": false,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ]
+    ],
+    "damage_set_if_at_least": null
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 30, Dratini asleep",
+    "dratini_status": "sleep",
+    "damage_before_power_step": 30,
+    "final_amount": 30,
+    "power_step_listed": false,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ]
+    ],
+    "damage_set_if_at_least": null
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 30, Dratini paralyzed",
+    "dratini_status": "paralysis",
+    "damage_before_power_step": 30,
+    "final_amount": 30,
+    "power_step_listed": false,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ]
+    ],
+    "damage_set_if_at_least": null
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 30, Dratini confused",
+    "dratini_status": "confusion",
+    "damage_before_power_step": 30,
+    "final_amount": 30,
+    "power_step_listed": false,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ]
+    ],
+    "damage_set_if_at_least": null
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "psychic basic 50: resistance -30 then 20 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 20,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      50
+     ],
+     [
+      "4 抵抗力",
+      20
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "psychic basic 40: resistance -30 -> 10 (below 20)",
+    "dratini_status": null,
+    "damage_before_power_step": 10,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      40
+     ],
+     [
+      "4 抵抗力",
+      10
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 10 + PlusPower: 20 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 20,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      10
+     ],
+     [
+      "5 プラスパワー",
+      20
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      19,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 40, Defender on Dratini: 20 -> 10",
+    "dratini_status": null,
+    "damage_before_power_step": 20,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": true,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      40
+     ],
+     [
+      "7 ディフェンダー",
+      20
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "dratini": "PR1-039",
+    "case": "basic 30, Defender on Dratini: 10 (below 20)",
+    "dratini_status": null,
+    "damage_before_power_step": 10,
+    "final_amount": 10,
+    "power_step_listed": true,
+    "applied": false,
+    "matches_expectation": true,
+    "steps": [
+     [
+      "1 基本となる計算",
+      30
+     ],
+     [
+      "7 ディフェンダー",
+      10
+     ],
+     [
+      "8 エリカのミニリュウ［ふしぎなバリアー］",
+      10
+     ]
+    ],
+    "damage_set_if_at_least": [
+     [
+      8,
+      20,
+      20,
+      10
+     ]
+    ]
+   }
+  ]
+ },
+ "games": {
+  "plan": "vai-batch-fb240-c1",
+  "plan_sha256": "14e7dd940cde03f049a8f97654e90db7cb5eed2bb8a8cf8fd136c6769d872203",
+  "seats": {
+   "0": "MB60",
+   "1": "K76"
+  },
+  "settings": "CS-KYUURA-PLAY-TR8@1, rules-v10, deep, 3 games, 600 s / 512 MiB; program 2,400 s / 7,200 s / 2,048 MiB",
+  "seeds": {
+   "files_scanned": 1081,
+   "errors": 0,
+   "note": "first 3 consecutive unused values; only in the plan and the run dir"
+  },
+  "plan_check_ok": true,
+  "dry_run": "exit 0 before the first game",
+  "rows": [
+   {
+    "call": 1,
+    "position": "g001",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 39,
+    "accepted": 105,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 105
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 2,
+    "position": "g002",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 61,
+    "accepted": 171,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 171
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 3,
+    "position": "g003",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 48,
+    "accepted": 128,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 128
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   }
+  ],
+  "post_check": {
+   "ok": true,
+   "calls": 3
+  },
+  "refusals": 0
+ },
+ "replay_audit": {
+  "totals": {
+   "games_replayed": 3,
+   "dratini_instances": 9,
+   "turns_dratini_active": 151,
+   "attacks_on_dratini": 54,
+   "conditions_met": 7,
+   "applied": 7,
+   "inconsistent": 0,
+   "other_damage_to_dratini": 0
+  },
+  "games": [
+   {
+    "position": "g001",
+    "replay_status": "succeeded",
+    "dratini_instances": 3,
+    "turns_dratini_active": 40,
+    "attacks_on_dratini": 16,
+    "conditions_met": 1,
+    "applied": 1,
+    "inconsistent": 0,
+    "attacks_without_damage": 15,
+    "damaging_attacks": [
+     {
+      "turn": 18,
+      "attacker": "GD3-011",
+      "attacker_name": "マチスのコラッタ",
+      "attacker_printed_stage": "basic",
+      "attacker_top_basic": true,
+      "attack": "かじる",
+      "dratini": "GD4-013",
+      "value_before_step8": 40,
+      "value_after_step8": 10,
+      "amount": 10,
+      "steps": [
+       [
+        "1 基本となる計算",
+        20
+       ],
+       [
+        "2 きあいだめ",
+        40
+       ],
+       [
+        "8 エリカのミニリュウ［ふしぎなバリアー］",
+        10
+       ]
+      ],
+      "damage_set_if_at_least": [
+       [
+        8,
+        0,
+        20,
+        10
+       ]
+      ],
+      "weakness": false,
+      "resistance": false,
+      "power_step_listed": true,
+      "applied": true,
+      "conditions_met": true,
+      "expected_amount": 10,
+      "consistent": true,
+      "dratini_conditions": []
+     }
+    ],
+    "non_damaging_attacks": [
+     "きあいいっぱつ",
+     "きあいだめ"
+    ]
+   },
+   {
+    "position": "g002",
+    "replay_status": "succeeded",
+    "dratini_instances": 4,
+    "turns_dratini_active": 62,
+    "attacks_on_dratini": 25,
+    "conditions_met": 4,
+    "applied": 4,
+    "inconsistent": 0,
+    "attacks_without_damage": 20,
+    "damaging_attacks": [
+     {
+      "turn": 34,
+      "attacker": "ES3-004",
+      "attacker_name": "コンパン",
+      "attacker_printed_stage": "basic",
+      "attacker_top_basic": true,
+      "attack": "サイケこうせん",
+      "dratini": "PR1-039",
+      "value_before_step8": 20,
+      "value_after_step8": 10,
+      "amount": 10,
+      "steps": [
+       [
+        "1 基本となる計算",
+        20
+       ],
+       [
+        "8 エリカのミニリュウ［ふしぎなバリアー］",
+        10
+       ]
+      ],
+      "damage_set_if_at_least": [
+       [
+        8,
+        3,
+        20,
+        10
+       ]
+      ],
+      "weakness": false,
+      "resistance": false,
+      "power_step_listed": true,
+      "applied": true,
+      "conditions_met": true,
+      "expected_amount": 10,
+      "consistent": true,
+      "dratini_conditions": []
+     },
+     {
+      "turn": 42,
+      "attacker": "ES2-021",
+      "attacker_name": "ワンリキー",
+      "attacker_printed_stage": "basic",
+      "attacker_top_basic": true,
+      "attack": "どつく",
+      "dratini": "PR1-039",
+      "value_before_step8": 30,
+      "value_after_step8": null,
+      "amount": 30,
+      "steps": [
+       [
+        "1 基本となる計算",
+        30
+       ]
+      ],
+      "damage_set_if_at_least": null,
+      "weakness": false,
+      "resistance": false,
+      "power_step_listed": false,
+      "applied": false,
+      "conditions_met": false,
+      "expected_amount": 30,
+      "consistent": true,
+      "dratini_conditions": [
+       "confusion"
+      ]
+     },
+     {
+      "turn": 44,
+      "attacker": "ES2-021",
+      "attacker_name": "ワンリキー",
+      "attacker_printed_stage": "basic",
+      "attacker_top_basic": true,
+      "attack": "どつく",
+      "dratini": "GD4-013",
+      "value_before_step8": 30,
+      "value_after_step8": 10,
+      "amount": 10,
+      "steps": [
+       [
+        "1 基本となる計算",
+        30
+       ],
+       [
+        "8 エリカのミニリュウ［ふしぎなバリアー］",
+        10
+       ]
+      ],
+      "damage_set_if_at_least": [
+       [
+        8,
+        1,
+        20,
+        10
+       ]
+      ],
+      "weakness": false,
+      "resistance": false,
+      "power_step_listed": true,
+      "applied": true,
+      "conditions_met": true,
+      "expected_amount": 10,
+      "consistent": true,
+      "dratini_conditions": []
+     },
+     {
+      "turn": 46,
+      "attacker": "ES2-021",
+      "attacker_name": "ワンリキー",
+      "attacker_printed_stage": "basic",
+      "attacker_top_basic": true,
+      "attack": "どつく",
+      "dratini": "GD4-013",
+      "value_before_step8": 30,
+      "value_after_step8": 10,
+      "amount": 10,
+      "steps": [
+       [
+        "1 基本となる計算",
+        30
+       ],
+       [
+        "8 エリカのミニリュウ［ふしぎなバリアー］",
+        10
+       ]
+      ],
+      "damage_set_if_at_least": [
+       [
+        8,
+        1,
+        20,
+        10
+       ]
+      ],
+      "weakness": false,
+      "resistance": false,
+      "power_step_listed": true,
+      "applied": true,
+      "conditions_met": true,
+      "expected_amount": 10,
+      "consistent": true,
+      "dratini_conditions": []
+     },
+     {
+      "turn": 56,
+      "attacker": "ES2-021",
+      "attacker_name": "ワンリキー",
+      "attacker_printed_stage": "basic",
+      "attacker_top_basic": true,
+      "attack": "どつく",
+      "dratini": "GD4-013",
+      "value_before_step8": 60,
+      "value_after_step8": 10,
+      "amount": 10,
+      "steps": [
+       [
+        "1 基本となる計算",
+        30
+       ],
+       [
+        "2 きあいいっぱつ",
+        60
+       ],
+       [
+        "8 エリカのミニリュウ［ふしぎなバリアー］",
+        10
+       ]
+      ],
+      "damage_set_if_at_least": [
+       [
+        8,
+        1,
+        20,
+        10
+       ]
+      ],
+      "weakness": false,
+      "resistance": false,
+      "power_step_listed": true,
+      "applied": true,
+      "conditions_met": true,
+      "expected_amount": 10,
+      "consistent": true,
+      "dratini_conditions": []
+     }
+    ],
+    "non_damaging_attacks": [
+     "かなしばり",
+     "きあいいっぱつ",
+     "きあいだめ",
+     "なきごえ"
+    ]
+   },
+   {
+    "position": "g003",
+    "replay_status": "succeeded",
+    "dratini_instances": 2,
+    "turns_dratini_active": 49,
+    "attacks_on_dratini": 13,
+    "conditions_met": 2,
+    "applied": 2,
+    "inconsistent": 0,
+    "attacks_without_damage": 11,
+    "damaging_attacks": [
+     {
+      "turn": 43,
+      "attacker": "QSG-005",
+      "attacker_name": "ニドラン♂",
+      "attacker_printed_stage": "basic",
+      "attacker_top_basic": true,
+      "attack": "つのでとっしん",
+      "dratini": "GD4-013",
+      "value_before_step8": 40,
+      "value_after_step8": 10,
+      "amount": 10,
+      "steps": [
+       [
+        "1 基本となる計算",
+        40
+       ],
+       [
+        "8 エリカのミニリュウ［ふしぎなバリアー］",
+        10
+       ]
+      ],
+      "damage_set_if_at_least": [
+       [
+        8,
+        0,
+        20,
+        10
+       ]
+      ],
+      "weakness": false,
+      "resistance": false,
+      "power_step_listed": true,
+      "applied": true,
+      "conditions_met": true,
+      "expected_amount": 10,
+      "consistent": true,
+      "dratini_conditions": []
+     },
+     {
+      "turn": 47,
+      "attacker": "QSG-005",
+      "attacker_name": "ニドラン♂",
+      "attacker_printed_stage": "basic",
+      "attacker_top_basic": true,
+      "attack": "つのでとっしん",
+      "dratini": "GD4-013",
+      "value_before_step8": 80,
+      "value_after_step8": 10,
+      "amount": 10,
+      "steps": [
+       [
+        "1 基本となる計算",
+        40
+       ],
+       [
+        "2 きあいだめ",
+        80
+       ],
+       [
+        "8 エリカのミニリュウ［ふしぎなバリアー］",
+        10
+       ]
+      ],
+      "damage_set_if_at_least": [
+       [
+        8,
+        0,
+        20,
+        10
+       ]
+      ],
+      "weakness": false,
+      "resistance": false,
+      "power_step_listed": true,
+      "applied": true,
+      "conditions_met": true,
+      "expected_amount": 10,
+      "consistent": true,
+      "dratini_conditions": []
+     }
+    ],
+    "non_damaging_attacks": [
+     "かなしばり",
+     "きあいだめ"
+    ]
+   }
+  ]
+ },
+ "replay_procedure": [
+  "1. Use the execution worktree at the record's engine commit (2d56b94) and replay the game's full_record.json with kyuura_engine.replay_run.replay(record, observer=list.append): every accepted operation's result and state, and the replay status (succeeded).",
+  "2. For each accepted use_attack, take the state before it; if the defending active Pokemon is a Dratini (GD4-013 / PR1-039 / PMCG5-063), read the attacker's top card (basic or evolved) and the Dratini's special conditions (state.SpecialConditions: asleep / paralyzed / confused).",
+  "3. Take the damage event to that Dratini from the log entries added by the operation: steps (label, value), damage_set_if_at_least, amount, weakness / resistance.",
+  "4. The value before step 8 is the last step before '8 エリカのミニリュウ［ふしぎなバリアー］'. Conditions met = basic attacker, no sleep / paralysis / confusion, value before step 8 >= 20. Applied = the step-8 value is lower than that value. The amount must be 10 when met, otherwise the value before step 8. A final 10 alone, or the listed step alone, does not show the power working.",
+  "5. scripts/replay_fb240.py does exactly this for vai-batch-fb240-c1 (out/replay_audit.json)."
+ ],
+ "public_summary_check": {
+  "format": "kyuura-vai-fb240-public-check/1",
+  "dirs": {
+   "public/runs/vai-batch-fb240-c1": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   }
+  },
+  "batch_names_without_seed": true,
+  "ok": true
+ }
+}
