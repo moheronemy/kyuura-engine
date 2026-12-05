@@ -1,0 +1,2798 @@
+{
+ "format": "kyuura-engine-normal-games-audit/1",
+ "version": "0.240.0",
+ "engine_commit": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+ "docs_base": "6dc5c6563a9592fd48b50f2b1b69432fb01c58b8",
+ "branch": "claude/normal-games-audit-v0240",
+ "product_code_card_data_version_unchanged": true,
+ "selection": {
+  "baseline": {
+   "games_complete": 551,
+   "games_with_spectator_view": 521,
+   "distinct_cards_in_deck": 190,
+   "distinct_cards_in_play": 159,
+   "attacks_declared_distinct": 158,
+   "powers_used_distinct": 8,
+   "trainers_played_distinct": 32,
+   "games_with_bench_damage": 29,
+   "special_conditions_seen": {
+    "paralysis": 3176,
+    "confusion": 1012,
+    "sleep": 879,
+    "poison": 480
+   },
+   "special_energy_attached": {
+    "PMCG1-096": 135,
+    "PMCG4-064": 104,
+    "PMCG4-065": 89,
+    "PMCG4-063": 55,
+    "neo1-096": 26,
+    "neo4-113": 13,
+    "neo1-095": 11,
+    "neo1-094": 10
+   }
+  },
+  "pairs_played_before": 15,
+  "candidates": 268,
+  "legal": 268,
+  "rule": "- Pool: legal candidates whose deck contents were never played in a completed game (so no pair, in either seat order, was played before).\n- Items per deck: never-in-play cards (1), attacks never declared (1), Pokemon Powers never used (2), Stage 2 cards never evolved into (3), special\n  energy cards never attached (4), never-in-play cards whose text names the bench (2). Greedy: 8 decks, each time the deck adding the most weight\n  not yet covered (ties by name).\n- Pairs: greedy rank i vs rank 9 - i (c1 = 1 vs 8, c2 = 2 vs 7, c3 = 3 vs 6, c4 = 4 vs 5); the higher-ranked deck sits in seat 0.",
+  "weights": {
+   "card": 1,
+   "atk": 1,
+   "pw": 2,
+   "st2": 3,
+   "spe": 4,
+   "bench": 2
+  },
+  "greedy": [
+   {
+    "deck": "S69",
+    "weight": 59,
+    "new_items": {
+     "card": 19,
+     "atk": 14,
+     "pw": 4,
+     "st2": 2,
+     "spe": 2,
+     "bench": 2
+    }
+   },
+   {
+    "deck": "W70",
+    "weight": 56,
+    "new_items": {
+     "card": 18,
+     "atk": 32,
+     "pw": 0,
+     "st2": 2,
+     "spe": 0,
+     "bench": 0
+    }
+   },
+   {
+    "deck": "S87",
+    "weight": 55,
+    "new_items": {
+     "card": 10,
+     "atk": 10,
+     "pw": 10,
+     "st2": 1,
+     "spe": 0,
+     "bench": 6
+    }
+   },
+   {
+    "deck": "C77",
+    "weight": 54,
+    "new_items": {
+     "card": 22,
+     "atk": 32,
+     "pw": 0,
+     "st2": 0,
+     "spe": 0,
+     "bench": 0
+    }
+   },
+   {
+    "deck": "M85",
+    "weight": 53,
+    "new_items": {
+     "card": 11,
+     "atk": 17,
+     "pw": 5,
+     "st2": 5,
+     "spe": 0,
+     "bench": 0
+    }
+   },
+   {
+    "deck": "W77",
+    "weight": 50,
+    "new_items": {
+     "card": 18,
+     "atk": 26,
+     "pw": 0,
+     "st2": 2,
+     "spe": 0,
+     "bench": 0
+    }
+   },
+   {
+    "deck": "C72",
+    "weight": 48,
+    "new_items": {
+     "card": 17,
+     "atk": 31,
+     "pw": 0,
+     "st2": 0,
+     "spe": 0,
+     "bench": 0
+    }
+   },
+   {
+    "deck": "F79",
+    "weight": 48,
+    "new_items": {
+     "card": 15,
+     "atk": 27,
+     "pw": 0,
+     "st2": 2,
+     "spe": 0,
+     "bench": 0
+    }
+   }
+  ],
+  "covered": {
+   "card": 130,
+   "atk": 189,
+   "pw": 19,
+   "st2": 14,
+   "spe": 2,
+   "bench": 8
+  }
+ },
+ "decks": {
+  "S69": {
+   "entries": 26,
+   "cards": 60,
+   "content_sha256": "b60de9892a00ba791249ae8725759192cdc52a09af3a3941e23bf159a3d2b543",
+   "expanded_sha256": "fa9507ae92ba3b105fc3f14666cd6acd18a10483a32dc48894b0a7bf0a52bd44",
+   "same_as_DECKS": true,
+   "deck_problems": []
+  },
+  "F79": {
+   "entries": 23,
+   "cards": 60,
+   "content_sha256": "320d6e7b7d6509b3786a5135f8db0cb35f36a8b1a6afd9d30e915fd4873c7995",
+   "expanded_sha256": "d099529c9261f5974e96c30bfb015384cf1189f14dfdaded349aa7df7e98cbfa",
+   "same_as_DECKS": true,
+   "deck_problems": []
+  },
+  "W70": {
+   "entries": 26,
+   "cards": 60,
+   "content_sha256": "880c74718fe523fbd5ecc9edf469dbeb0e1ab1fcdbbd835fe9021bfea26dea7f",
+   "expanded_sha256": "392d835561dacd18d33c5e9e6f2e9bf29247a4d3ff1aa46e907267a162c8cf76",
+   "same_as_DECKS": true,
+   "deck_problems": []
+  },
+  "C72": {
+   "entries": 26,
+   "cards": 60,
+   "content_sha256": "c00126da41a3445cf49eb1ff174a837cc32dabe4bebf5b393dcc9b8bf37d856b",
+   "expanded_sha256": "2d215410c2b705cc59b7fd6558332d81bf01bb9c2cc0900fc0b66fc71088cc4f",
+   "same_as_DECKS": true,
+   "deck_problems": []
+  },
+  "S87": {
+   "entries": 20,
+   "cards": 60,
+   "content_sha256": "242ccb3b553b2513e06361078cefaeb831e638a87e3edbe3d737070e52ba079c",
+   "expanded_sha256": "1b99874ca5baefc1f88c509f0a12bdfc6995ffd41bce37bf65736e6127688e31",
+   "same_as_DECKS": true,
+   "deck_problems": []
+  },
+  "W77": {
+   "entries": 26,
+   "cards": 60,
+   "content_sha256": "84b4122200f1d317d09a35f4848df62ae31b53a18f4b1c0053bed76cfbc2e454",
+   "expanded_sha256": "37a31322727e76de4383b84345b32d25cd7e86eaacf518bf5b021382f49838f1",
+   "same_as_DECKS": true,
+   "deck_problems": []
+  },
+  "C77": {
+   "entries": 33,
+   "cards": 60,
+   "content_sha256": "62f6e2affd0663518b07c6c1aad65584cb5cdc35f9803c56bde4b5b95c9ddf13",
+   "expanded_sha256": "1c857af3be4ff4a34e2997cef89742eb3ad1b9005d282a297357373e6f1b6d64",
+   "same_as_DECKS": true,
+   "deck_problems": []
+  },
+  "M85": {
+   "entries": 14,
+   "cards": 60,
+   "content_sha256": "625b629a563fb0572837894db175ae6c3b729d6e630bbbf46baf515fd1f23d65",
+   "expanded_sha256": "40f2c4de4a6facb22cc4d077c34d1dd22bb3a62b820e996e07193a34bd8085a7",
+   "same_as_DECKS": true,
+   "deck_problems": []
+  }
+ },
+ "decklist_cli": "tools.verification_ai.batch decklist on 2d56b94: 8 x exit 0, 60 cards, legality ok (out/decklist_cli)",
+ "seeds": {
+  "rule": "the first 3 consecutive values unused in every saved plan / record header (all of verifier/runs), from the previous audit's start",
+  "files_scanned": 1046,
+  "errors": 0,
+  "common_to_4_pairs": true,
+  "note": "values only in the plans and the run dir; not in names or public summaries"
+ },
+ "plans": {
+  "check": {
+   "ok": true,
+   "reference": "vai-batch-ng239-c1"
+  },
+  "sha256": {
+   "vai-batch-ng240-c1": "cbfadee732d194b626719a3ac2b3e14fa58bd8f2cb07d7e6bb7ba499f0515734",
+   "vai-batch-ng240-c2": "d70ee2ec07071c90c4b27a8e29eb9c0205c4065c016e95d15ea0526a425fa479",
+   "vai-batch-ng240-c3": "88d1a9bf616f1761264d85332903872db7997b75008807ddd551af7f24b747ec",
+   "vai-batch-ng240-c4": "d6c4826477855e49efece42420db4d21748552a161f8e6e9df326d51d7fce7e0"
+  },
+  "settings": "CS-KYUURA-PLAY-TR8@1, rules-v10, deep, 3 games, 600 s / 512 MiB per plan; program 2,400 s tool / 7,200 s outer / 2,048 MiB",
+  "dry_run": "4 x exit 0 before the first game",
+  "order": "seed ascending, c1 -> c4 within a seed (12 calls)"
+ },
+ "states": {
+  "planned": 12,
+  "started": 12,
+  "complete": 12,
+  "incomplete": 0,
+  "not_started": 0,
+  "game_over": 12,
+  "completion_rate": "12/12",
+  "term_class": {
+   "game_over": 12
+  },
+  "plan_status_last": {
+   "completed": 12
+  },
+  "refusals": {
+   "sent_refusals": 6,
+   "by_code": {
+    "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE|continuable=True": 6
+   },
+   "resend_suppressed_attempts": 0,
+   "refused_excluded_rows": 5,
+   "other_move_accepted": 6,
+   "first_accepted_kinds": {
+    "retreat": 4,
+    "play_trainer": 2
+   },
+   "games_with_refusal_finished": 1,
+   "games_with_refusal": 1,
+   "observed": true
+  },
+  "energy_control": {
+   "declarations": 0,
+   "accepted": 0,
+   "rejected": 0,
+   "coin": {},
+   "decision_issued": 0,
+   "moved": 0,
+   "with_rainbow": 0
+  },
+  "cost_evaluation": {
+   "goal_status": {},
+   "after_goal_met": {},
+   "skipped_by_attached": {},
+   "unevaluable_by_attached": {},
+   "after_skip_or_unevaluable_same_turn": {},
+   "et_choices": 0,
+   "progress_result": {}
+  },
+  "et_v10": {
+   "choices": 0,
+   "classes": {},
+   "restricted_to_basic_accepted": 0,
+   "restricted_to_basic_moved_special": 0
+  },
+  "tool_seconds": 96.236
+ },
+ "games": [
+  {
+   "call": 1,
+   "condition": "S69_vs_F79",
+   "position": "g001",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 1,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 87,
+   "accepted": 235,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 235
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 2,
+   "condition": "W70_vs_C72",
+   "position": "g001",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 1,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 87,
+   "accepted": 197,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 197
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 3,
+   "condition": "S87_vs_W77",
+   "position": "g001",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 1,
+   "win_conditions": [
+    "ALL_PRIZES_TAKEN"
+   ],
+   "turns": 71,
+   "accepted": 183,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 183
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 4,
+   "condition": "C77_vs_M85",
+   "position": "g001",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 0,
+   "win_conditions": [
+    "OPPONENT_CANNOT_FIELD_ACTIVE"
+   ],
+   "turns": 32,
+   "accepted": 81,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 81
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 5,
+   "condition": "S69_vs_F79",
+   "position": "g002",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 0,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 87,
+   "accepted": 213,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 213
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 6,
+   "condition": "W70_vs_C72",
+   "position": "g002",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 0,
+   "win_conditions": [
+    "ALL_PRIZES_TAKEN"
+   ],
+   "turns": 39,
+   "accepted": 101,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 101
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 7,
+   "condition": "S87_vs_W77",
+   "position": "g002",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 1,
+   "win_conditions": [
+    "ALL_PRIZES_TAKEN"
+   ],
+   "turns": 40,
+   "accepted": 125,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 125
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 8,
+   "condition": "C77_vs_M85",
+   "position": "g002",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 0,
+   "win_conditions": [
+    "ALL_PRIZES_TAKEN"
+   ],
+   "turns": 25,
+   "accepted": 83,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 83
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 9,
+   "condition": "S69_vs_F79",
+   "position": "g003",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 0,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 75,
+   "accepted": 230,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 230
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 10,
+   "condition": "W70_vs_C72",
+   "position": "g003",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 1,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 86,
+   "accepted": 202,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 202
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 11,
+   "condition": "S87_vs_W77",
+   "position": "g003",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 0,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 87,
+   "accepted": 199,
+   "rejected": 6,
+   "judge_submits": {
+    "expected": 199,
+    "undetermined": 6
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  },
+  {
+   "call": 12,
+   "condition": "C77_vs_M85",
+   "position": "g003",
+   "termination": "game_over",
+   "outcome": "win",
+   "winner_seat": 1,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 90,
+   "accepted": 206,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 206
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true,
+   "complete_marker": true
+  }
+ ],
+ "post_check": {
+  "ok": true,
+  "rows": [
+   {
+    "n": 1,
+    "batch": "vai-batch-ng240-c1",
+    "game_position": "g001",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 235
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 2,
+    "batch": "vai-batch-ng240-c2",
+    "game_position": "g001",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 197
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 3,
+    "batch": "vai-batch-ng240-c3",
+    "game_position": "g001",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 183
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 4,
+    "batch": "vai-batch-ng240-c4",
+    "game_position": "g001",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 81
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 5,
+    "batch": "vai-batch-ng240-c1",
+    "game_position": "g002",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 213
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 6,
+    "batch": "vai-batch-ng240-c2",
+    "game_position": "g002",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 101
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 7,
+    "batch": "vai-batch-ng240-c3",
+    "game_position": "g002",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 125
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 8,
+    "batch": "vai-batch-ng240-c4",
+    "game_position": "g002",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 83
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 9,
+    "batch": "vai-batch-ng240-c1",
+    "game_position": "g003",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 230
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 10,
+    "batch": "vai-batch-ng240-c2",
+    "game_position": "g003",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 202
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 11,
+    "batch": "vai-batch-ng240-c3",
+    "game_position": "g003",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 199,
+     "undetermined": 6
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   },
+   {
+    "n": 12,
+    "batch": "vai-batch-ng240-c4",
+    "game_position": "g003",
+    "ok": true,
+    "state": "complete",
+    "verify_problems": [],
+    "judge_submits": {
+     "expected": 206
+    },
+    "judge_termination_verdict": "expected",
+    "replay_matches_expectation": true,
+    "observation_status": "complete",
+    "gate": true,
+    "gate_v8": true,
+    "cache_after_same": true
+   }
+  ]
+ },
+ "refusals": {
+  "sent": 6,
+  "by_code": {
+   "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE": {
+    "sent": 6,
+    "games": 1,
+    "classes": {
+     "first": 3,
+     "same_turn_board_changed": 3
+    },
+    "same_turn_groups": 1,
+    "same_turn_games": 1,
+    "actions": {
+     "use_attack:たいあたり": 1,
+     "use_attack:バブルこうせん": 1,
+     "use_attack:ゆらゆらおよぐ": 4
+    },
+    "conditions": {
+     "S87_vs_W77": 6
+    },
+    "resend_suppressed": 0,
+    "other_move_accepted": 6
+   }
+  },
+  "rows": [
+   {
+    "condition": "S87_vs_W77",
+    "n": 207,
+    "turn": 64,
+    "position": 149,
+    "kind": "use_attack",
+    "attack": [
+     "たいあたり"
+    ],
+    "engine_code": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+    "class": "first",
+    "next_accepted": {
+     "n": 209,
+     "kind": "retreat",
+     "attack": [],
+     "same_candidate": false,
+     "same_input": false,
+     "reason": "rule7:priority5:retreat:tie2:refused_excluded1"
+    }
+   },
+   {
+    "condition": "S87_vs_W77",
+    "n": 208,
+    "turn": 64,
+    "position": 149,
+    "kind": "use_attack",
+    "attack": [
+     "バブルこうせん"
+    ],
+    "engine_code": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+    "class": "first",
+    "next_accepted": {
+     "n": 209,
+     "kind": "retreat",
+     "attack": [],
+     "same_candidate": false,
+     "same_input": false,
+     "reason": "rule7:priority5:retreat:tie2:refused_excluded1"
+    }
+   },
+   {
+    "condition": "S87_vs_W77",
+    "n": 210,
+    "turn": 64,
+    "position": 150,
+    "kind": "use_attack",
+    "attack": [
+     "ゆらゆらおよぐ"
+    ],
+    "engine_code": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+    "class": "first",
+    "next_accepted": {
+     "n": 211,
+     "kind": "play_trainer",
+     "attack": [],
+     "same_candidate": false,
+     "same_input": false,
+     "reason": "rule7:priority5:play_trainer:tie2:refused_excluded1"
+    }
+   },
+   {
+    "condition": "S87_vs_W77",
+    "n": 213,
+    "turn": 64,
+    "position": 152,
+    "kind": "use_attack",
+    "attack": [
+     "ゆらゆらおよぐ"
+    ],
+    "engine_code": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+    "class": "same_turn_board_changed",
+    "next_accepted": {
+     "n": 214,
+     "kind": "play_trainer",
+     "attack": [],
+     "same_candidate": false,
+     "same_input": false,
+     "reason": "rule7:priority5:play_trainer:tie2:refused_excluded1"
+    }
+   },
+   {
+    "condition": "S87_vs_W77",
+    "n": 215,
+    "turn": 64,
+    "position": 153,
+    "kind": "use_attack",
+    "attack": [
+     "ゆらゆらおよぐ"
+    ],
+    "engine_code": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+    "class": "same_turn_board_changed",
+    "next_accepted": {
+     "n": 216,
+     "kind": "retreat",
+     "attack": [],
+     "same_candidate": false,
+     "same_input": false,
+     "reason": "rule7:priority5:retreat:tie2:refused_excluded1"
+    }
+   },
+   {
+    "condition": "S87_vs_W77",
+    "n": 219,
+    "turn": 64,
+    "position": 156,
+    "kind": "use_attack",
+    "attack": [
+     "ゆらゆらおよぐ"
+    ],
+    "engine_code": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+    "class": "same_turn_board_changed",
+    "next_accepted": {
+     "n": 220,
+     "kind": "retreat",
+     "attack": [],
+     "same_candidate": false,
+     "same_input": false,
+     "reason": "rule7:priority5:retreat:tie2:refused_excluded1"
+    }
+   }
+  ],
+  "board": {
+   "turn": 64,
+   "attacker_side": {
+    "prizes_left": 4,
+    "deck": 11,
+    "hand": 15,
+    "in_play": [
+     {
+      "card_id": "neo3-013",
+      "name": "ヒトデマン",
+      "active": true,
+      "hp": 40,
+      "damage": 20,
+      "energy": [
+       "PMCG1-099",
+       "PMCG1-099"
+      ],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "neo1-028",
+      "name": "マンタイン",
+      "active": false,
+      "hp": 60,
+      "damage": 0,
+      "energy": [
+       "PMCG1-099",
+       "PMCG1-099",
+       "PMCG1-102",
+       "PMCG1-099",
+       "PMCG1-102"
+      ],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "neo4-027",
+      "name": "パウワウ",
+      "active": false,
+      "hp": 50,
+      "damage": 0,
+      "energy": [
+       "PMCG1-099"
+      ],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "neo1-031",
+      "name": "ヌオー",
+      "active": false,
+      "hp": 70,
+      "damage": 0,
+      "energy": [
+       "PMCG1-102",
+       "PMCG1-099",
+       "PMCG1-102"
+      ],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "neo1-035",
+      "name": "キングドラ",
+      "active": false,
+      "hp": 90,
+      "damage": 0,
+      "energy": [
+       "PMCG1-099",
+       "PMCG1-099"
+      ],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "neo1-028",
+      "name": "マンタイン",
+      "active": false,
+      "hp": 60,
+      "damage": 0,
+      "energy": [],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     }
+    ]
+   },
+   "defender_side": {
+    "prizes_left": 6,
+    "deck": 15,
+    "hand": 13,
+    "in_play": [
+     {
+      "card_id": "GD3-009",
+      "name": "マチスのマルマイン",
+      "active": true,
+      "hp": 70,
+      "damage": 0,
+      "energy": [],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "ES2-014",
+      "name": "コイル",
+      "active": false,
+      "hp": 40,
+      "damage": 0,
+      "energy": [],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "PR1-046",
+      "name": "ダグトリオ",
+      "active": false,
+      "hp": 80,
+      "damage": 0,
+      "energy": [],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "ES2-012",
+      "name": "フリーザー",
+      "active": false,
+      "hp": 80,
+      "damage": 0,
+      "energy": [],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "ES2-003",
+      "name": "ドガース",
+      "active": false,
+      "hp": 50,
+      "damage": 0,
+      "energy": [
+       "PMCG1-099"
+      ],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     },
+     {
+      "card_id": "QSG-057",
+      "name": "フリーザー",
+      "active": false,
+      "hp": 80,
+      "damage": 0,
+      "energy": [],
+      "special_conditions": "SpecialConditions(poison=None, exclusive=None)",
+      "persistent": []
+     }
+    ]
+   },
+   "attack": {
+    "card_id": "neo3-013",
+    "attack_index": 0,
+    "name": "たいあたり",
+    "damage": {
+     "base": 10,
+     "modifier": null,
+     "display": "10"
+    },
+    "text": null
+   },
+   "reason": "マチスのマルマイン GD3-009［ショックボム］(power damage 20 to both actives on attack damage) against a water attacker: whether the power damage applies weakness / resistance (Z9) changes the amount"
+  }
+ },
+ "pairs": {
+  "c1": {
+   "condition": "S69_vs_F79",
+   "seat0": "S69",
+   "seat1": "F79",
+   "plan": "vai-batch-ng240-c1",
+   "plan_sha256": "cbfadee732d194b626719a3ac2b3e14fa58bd8f2cb07d7e6bb7ba499f0515734",
+   "expected": {
+    "S69": {
+     "seat": 0,
+     "special_energy_new": [
+      "GD3-025 無色2個エネルギー",
+      "IP1-023 無色2個エネルギー"
+     ],
+     "stage2_new": [
+      "GD4-008 エリカのウツボット",
+      "GD6-004 ナツメのフーディン"
+     ],
+     "powers_new": [
+      "GD4-008@0 エリカのウツボット［かおりのわな］",
+      "GD4-013@0 エリカのミニリュウ［ふしぎなバリアー］",
+      "GD6-004@0 ナツメのフーディン［サイコリンク］",
+      "PR1-039@0 エリカのミニリュウ［ふしぎなバリアー］"
+     ],
+     "bench_cards_new": [
+      "GD3-021 マチス",
+      "GD4-018 エリカの香水"
+     ],
+     "never_in_play": 19,
+     "attacks_never_declared": 14,
+     "never_in_play_tags": {
+      "trainer": 3,
+      "bench": 2,
+      "special_energy": 2,
+      "stage2": 2,
+      "power": 4,
+      "status": 4,
+      "stage1": 3
+     }
+    },
+    "F79": {
+     "seat": 1,
+     "special_energy_new": [],
+     "stage2_new": [
+      "neo1-016 ワタッコ",
+      "neo2-010 スピアー"
+     ],
+     "powers_new": [],
+     "bench_cards_new": [],
+     "never_in_play": 17,
+     "attacks_never_declared": 30,
+     "never_in_play_tags": {
+      "stage1": 4,
+      "status": 8,
+      "stage2": 2
+     }
+    }
+   },
+   "event_kinds_new": [
+    "attach_energy_from_deck",
+    "attach_energy_from_deck_none",
+    "look_at_hand",
+    "place_damage_counters"
+   ],
+   "decks": {
+    "S69": {
+     "seat": 0,
+     "deck_distinct": 26,
+     "in_play_distinct": 25,
+     "not_in_play": [
+      "GD3-021 マチス"
+     ],
+     "attacks_used": {
+      "GD6-013#0 ナツメのポリゴン［とがる］": 17,
+      "PR1-039#0 エリカのミニリュウ［しっぽでつく］": 12,
+      "GD6-013#1 ナツメのポリゴン［バリアアタック］": 9,
+      "GD4-006#0 エリカのマダツボミ［へなへなタックル］": 5,
+      "GD6-003#0 ナツメのユンゲラー［ライフダウン］": 4,
+      "PMCG5-011#1 エリカのウツドン［さそってとかす］": 2,
+      "PMCG5-011#0 エリカのウツドン［よだれ］": 1
+     },
+     "powers_observed": {
+      "GD4-008@0 エリカのウツボット［かおりのわな］": 39
+     },
+     "trainers_played": {
+      "GD6-018 ナツメのESP": 16,
+      "PMCG1-079 ディフェンダー": 12,
+      "PMCG1-081 プラスパワー": 8,
+      "GD4-018 エリカの香水": 6,
+      "PMCG1-072 突風": 6,
+      "PMCG1-071 きずぐすり": 6,
+      "PMCG1-073 ポケモンいれかえ": 6,
+      "PMCG1-074 マサキ": 5
+     },
+     "evolutions": {
+      "GD6-004 ナツメのフーディン": 6,
+      "PMCG5-011 エリカのウツドン": 6,
+      "GD4-008 エリカのウツボット": 6,
+      "GD6-003 ナツメのユンゲラー": 5,
+      "PMCG6-047 ナツメのユンゲラー": 2
+     },
+     "special_energy_attached": {
+      "IP1-023 無色2個エネルギー": 6,
+      "GD3-025 無色2個エネルギー": 4
+     },
+     "special_conditions_on_this_side": {
+      "confusion": 20,
+      "poison": 13,
+      "paralysis": 5
+     },
+     "bench_damage_dealt_by_attack": {
+      "PMCG5-011#1 エリカのウツドン［さそってとかす］": 2
+     },
+     "new_vs_baseline": {
+      "cards_in_play": [
+       "GD3-025 無色2個エネルギー",
+       "GD4-006 エリカのマダツボミ",
+       "GD4-008 エリカのウツボット",
+       "GD4-013 エリカのミニリュウ",
+       "GD4-018 エリカの香水",
+       "GD6-003 ナツメのユンゲラー",
+       "GD6-004 ナツメのフーディン",
+       "GD6-013 ナツメのポリゴン",
+       "GD6-018 ナツメのESP",
+       "IP1-004 草エネルギー",
+       "IP1-023 無色2個エネルギー",
+       "IP1-024 超エネルギー",
+       "NIP1-003 草エネルギー",
+       "NIP2-007 超エネルギー",
+       "PMCG5-011 エリカのウツドン",
+       "PMCG6-043 ナツメのケーシィ",
+       "PMCG6-047 ナツメのユンゲラー",
+       "PR1-039 エリカのミニリュウ"
+      ],
+      "attacks": [
+       "GD4-006#0 エリカのマダツボミ［へなへなタックル］",
+       "GD6-003#0 ナツメのユンゲラー［ライフダウン］",
+       "GD6-013#0 ナツメのポリゴン［とがる］",
+       "GD6-013#1 ナツメのポリゴン［バリアアタック］",
+       "PMCG5-011#0 エリカのウツドン［よだれ］",
+       "PMCG5-011#1 エリカのウツドン［さそってとかす］",
+       "PR1-039#0 エリカのミニリュウ［しっぽでつく］"
+      ],
+      "powers": [
+       "GD4-008@0 エリカのウツボット［かおりのわな］"
+      ],
+      "trainers": [
+       "GD4-018 エリカの香水",
+       "GD6-018 ナツメのESP"
+      ],
+      "evolution_targets": [
+       "GD4-008 エリカのウツボット",
+       "GD6-003 ナツメのユンゲラー",
+       "GD6-004 ナツメのフーディン",
+       "PMCG5-011 エリカのウツドン",
+       "PMCG6-047 ナツメのユンゲラー"
+      ],
+      "special_energy": [
+       "GD3-025 無色2個エネルギー",
+       "IP1-023 無色2個エネルギー"
+      ],
+      "special_conditions": []
+     },
+     "expected_stages": {
+      "GD4-008 エリカのウツボット": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 6
+      },
+      "GD6-004 ナツメのフーディン": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 6
+      },
+      "GD3-025 無色2個エネルギー": {
+       "attached": 4,
+       "in_play": true
+      },
+      "IP1-023 無色2個エネルギー": {
+       "attached": 6,
+       "in_play": true
+      },
+      "GD4-008@0 エリカのウツボット［かおりのわな］": {
+       "card_in_play": true,
+       "observed": 39
+      },
+      "GD4-013@0 エリカのミニリュウ［ふしぎなバリアー］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "GD6-004@0 ナツメのフーディン［サイコリンク］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "PR1-039@0 エリカのミニリュウ［ふしぎなバリアー］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "GD3-021 マチス": {
+       "in_play": false
+      },
+      "GD4-018 エリカの香水": {
+       "in_play": true
+      }
+     }
+    },
+    "F79": {
+     "seat": 1,
+     "deck_distinct": 23,
+     "in_play_distinct": 21,
+     "not_in_play": [
+      "neo1-007 ツボツボ",
+      "neo3-008 マグマッグ"
+     ],
+     "attacks_used": {
+      "GD5-001#0 カツラのヒトカゲ［ファイヤーテール］": 16,
+      "neo1-003#0 レディバ［ちょうおんぱ］": 11,
+      "PF1-004#0 ヒノアラシ［にらみつける］": 11,
+      "neo1-002#1 チコリータ［リフレクター］": 9,
+      "neo1-002#0 チコリータ［たいあたり］": 7,
+      "neo3-011#0 ホウオウ［もえあがる］": 7,
+      "neo1-006#0 ヒマナッツ［せいちょう］": 5,
+      "neo4-014#0 ロコン［ひのこ］": 4,
+      "PF1-004#1 ヒノアラシ［スピードスター］": 3,
+      "neo1-001#0 ナゾノクサ［かくれる］": 3,
+      "NIP1-013#0 マグマラシ［たいあたり］": 2,
+      "neo1-012#0 ポポッコ［どくのこな］": 2,
+      "PMCG1-004#0 ビードル［どくばり］": 1,
+      "neo1-012#1 ポポッコ［しびれごな］": 1,
+      "neo2-010#1 スピアー［ミサイルばり］": 1,
+      "neo1-016#0 ワタッコ［ねむりごな］": 1
+     },
+     "powers_observed": {},
+     "trainers_played": {
+      "PMCG1-074 マサキ": 5,
+      "PMCG1-073 ポケモンいれかえ": 1
+     },
+     "evolutions": {
+      "PMCG1-009 コクーン": 2,
+      "neo1-012 ポポッコ": 2,
+      "neo1-016 ワタッコ": 2,
+      "NIP1-013 マグマラシ": 2,
+      "neo1-013 キマワリ": 1,
+      "neo2-010 スピアー": 1
+     },
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {},
+     "bench_damage_dealt_by_attack": {},
+     "new_vs_baseline": {
+      "cards_in_play": [
+       "GD5-001 カツラのヒトカゲ",
+       "NIP1-013 マグマラシ",
+       "PF1-004 ヒノアラシ",
+       "PMCG1-004 ビードル",
+       "PMCG1-009 コクーン",
+       "neo1-002 チコリータ",
+       "neo1-006 ヒマナッツ",
+       "neo1-012 ポポッコ",
+       "neo1-013 キマワリ",
+       "neo1-016 ワタッコ",
+       "neo2-004 ハネッコ",
+       "neo2-010 スピアー",
+       "neo2-012 デルビル",
+       "neo3-011 ホウオウ",
+       "neo4-014 ロコン"
+      ],
+      "attacks": [
+       "GD5-001#0 カツラのヒトカゲ［ファイヤーテール］",
+       "NIP1-013#0 マグマラシ［たいあたり］",
+       "PF1-004#0 ヒノアラシ［にらみつける］",
+       "PF1-004#1 ヒノアラシ［スピードスター］",
+       "PMCG1-004#0 ビードル［どくばり］",
+       "neo1-002#0 チコリータ［たいあたり］",
+       "neo1-002#1 チコリータ［リフレクター］",
+       "neo1-006#0 ヒマナッツ［せいちょう］",
+       "neo1-012#0 ポポッコ［どくのこな］",
+       "neo1-012#1 ポポッコ［しびれごな］",
+       "neo1-016#0 ワタッコ［ねむりごな］",
+       "neo2-010#1 スピアー［ミサイルばり］",
+       "neo3-011#0 ホウオウ［もえあがる］",
+       "neo4-014#0 ロコン［ひのこ］"
+      ],
+      "powers": [],
+      "trainers": [],
+      "evolution_targets": [
+       "NIP1-013 マグマラシ",
+       "PMCG1-009 コクーン",
+       "neo1-012 ポポッコ",
+       "neo1-013 キマワリ",
+       "neo1-016 ワタッコ",
+       "neo2-010 スピアー"
+      ],
+      "special_energy": [],
+      "special_conditions": []
+     },
+     "expected_stages": {
+      "neo1-016 ワタッコ": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 2
+      },
+      "neo2-010 スピアー": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 1
+      }
+     }
+    }
+   },
+   "games": [
+    {
+     "call": 1,
+     "condition": "S69_vs_F79",
+     "position": "g001",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 1,
+     "win_conditions": [
+      "OPPONENT_DECK_EMPTY"
+     ],
+     "turns": 87,
+     "accepted": 235,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 235
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    },
+    {
+     "call": 5,
+     "condition": "S69_vs_F79",
+     "position": "g002",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 0,
+     "win_conditions": [
+      "OPPONENT_DECK_EMPTY"
+     ],
+     "turns": 87,
+     "accepted": 213,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 213
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    },
+    {
+     "call": 9,
+     "condition": "S69_vs_F79",
+     "position": "g003",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 0,
+     "win_conditions": [
+      "OPPONENT_DECK_EMPTY"
+     ],
+     "turns": 75,
+     "accepted": 230,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 230
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    }
+   ],
+   "by_condition": {
+    "planned": 3,
+    "finished": 3,
+    "ended_early": 0,
+    "not_started": 0,
+    "wins_seat0": 2,
+    "wins_seat1": 1,
+    "sudden_death": 0
+   }
+  },
+  "c2": {
+   "condition": "W70_vs_C72",
+   "seat0": "W70",
+   "seat1": "C72",
+   "plan": "vai-batch-ng240-c2",
+   "plan_sha256": "d70ee2ec07071c90c4b27a8e29eb9c0205c4065c016e95d15ea0526a425fa479",
+   "expected": {
+    "W70": {
+     "seat": 0,
+     "special_energy_new": [],
+     "stage2_new": [
+      "ES1-018 ニョロボン",
+      "QSG-016 ニョロボン"
+     ],
+     "powers_new": [],
+     "bench_cards_new": [],
+     "never_in_play": 18,
+     "attacks_never_declared": 32,
+     "never_in_play_tags": {
+      "status": 7,
+      "stage1": 6,
+      "stage2": 2
+     }
+    },
+    "C72": {
+     "seat": 1,
+     "special_energy_new": [],
+     "stage2_new": [],
+     "powers_new": [],
+     "bench_cards_new": [],
+     "never_in_play": 17,
+     "attacks_never_declared": 31,
+     "never_in_play_tags": {
+      "stage1": 2,
+      "status": 3
+     }
+    }
+   },
+   "event_kinds_new": [],
+   "decks": {
+    "W70": {
+     "seat": 0,
+     "deck_distinct": 26,
+     "in_play_distinct": 24,
+     "not_in_play": [
+      "ES1-018 ニョロボン",
+      "ES2-010 ラプラス"
+     ],
+     "attacks_used": {
+      "GD2-014#0 カスミのスターミー［みずでっぽう］": 11,
+      "NIP2-016#0 ワニノコ［ひっかく］": 11,
+      "NIP2-004#0 アリゲイツ［きりさく］": 6,
+      "NIP2-016#1 ワニノコ［かみつく］": 5,
+      "IP2-016#1 ゼニガメ［ロケットずつき］": 4,
+      "NIP2-004#1 アリゲイツ［かみつく］": 4,
+      "IP2-016#0 ゼニガメ［かみつく］": 3,
+      "QSG-016#0 ニョロボン［メガトンパンチ］": 3,
+      "QSG-016#1 ニョロボン［ハイドロポンプ］": 2,
+      "NIP2-002#0 マリル［たいあたり］": 2,
+      "ES3-015#0 タッツー［かくれる］": 2,
+      "ES3-015#1 タッツー［みずでっぽう］": 2,
+      "QSG-019#0 ラプラス［うたう］": 2,
+      "GD2-013#0 カスミのヒトデマン［スピードスター］": 1
+     },
+     "powers_observed": {},
+     "trainers_played": {
+      "PMCG1-081 プラスパワー": 10,
+      "PMCG1-079 ディフェンダー": 8,
+      "PMCG1-073 ポケモンいれかえ": 5,
+      "PMCG1-074 マサキ": 5,
+      "PMCG1-071 きずぐすり": 4,
+      "PMCG1-072 突風": 4
+     },
+     "evolutions": {
+      "ES1-017 ニョロゾ": 4,
+      "GD2-014 カスミのスターミー": 3,
+      "QSG-016 ニョロボン": 3,
+      "NIP2-004 アリゲイツ": 3,
+      "QSG-015 ニョロゾ": 1,
+      "IP2-003 カメール": 1,
+      "SI-015 カメール": 1
+     },
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {
+      "sleep": 6,
+      "paralysis": 4
+     },
+     "bench_damage_dealt_by_attack": {},
+     "new_vs_baseline": {
+      "cards_in_play": [
+       "ES1-016 ニョロモ",
+       "ES1-017 ニョロゾ",
+       "ES3-015 タッツー",
+       "GD2-013 カスミのヒトデマン",
+       "GD2-014 カスミのスターミー",
+       "IP2-003 カメール",
+       "IP2-016 ゼニガメ",
+       "NIP2-002 マリル",
+       "NIP2-004 アリゲイツ",
+       "NIP2-016 ワニノコ",
+       "PF1-007 ワニノコ",
+       "PR1-066 マリル",
+       "QSG-015 ニョロゾ",
+       "QSG-016 ニョロボン",
+       "QSG-019 ラプラス",
+       "SI-015 カメール"
+      ],
+      "attacks": [
+       "ES3-015#0 タッツー［かくれる］",
+       "ES3-015#1 タッツー［みずでっぽう］",
+       "GD2-013#0 カスミのヒトデマン［スピードスター］",
+       "GD2-014#0 カスミのスターミー［みずでっぽう］",
+       "IP2-016#0 ゼニガメ［かみつく］",
+       "IP2-016#1 ゼニガメ［ロケットずつき］",
+       "NIP2-002#0 マリル［たいあたり］",
+       "NIP2-004#0 アリゲイツ［きりさく］",
+       "NIP2-004#1 アリゲイツ［かみつく］",
+       "NIP2-016#0 ワニノコ［ひっかく］",
+       "NIP2-016#1 ワニノコ［かみつく］",
+       "QSG-016#0 ニョロボン［メガトンパンチ］",
+       "QSG-016#1 ニョロボン［ハイドロポンプ］",
+       "QSG-019#0 ラプラス［うたう］"
+      ],
+      "powers": [],
+      "trainers": [],
+      "evolution_targets": [
+       "ES1-017 ニョロゾ",
+       "GD2-014 カスミのスターミー",
+       "IP2-003 カメール",
+       "NIP2-004 アリゲイツ",
+       "QSG-015 ニョロゾ",
+       "QSG-016 ニョロボン",
+       "SI-015 カメール"
+      ],
+      "special_energy": [],
+      "special_conditions": []
+     },
+     "expected_stages": {
+      "ES1-018 ニョロボン": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": false,
+       "evolved_into": 0
+      },
+      "QSG-016 ニョロボン": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 3
+      }
+     }
+    },
+    "C72": {
+     "seat": 1,
+     "deck_distinct": 26,
+     "in_play_distinct": 25,
+     "not_in_play": [
+      "PF3-009 エアームド"
+     ],
+     "attacks_used": {
+      "NIP2-010#0 テッポウオ［みずでっぽう］": 15,
+      "PR1-037#1 ガルーラ［メガトンパンチ］": 5,
+      "QSG-039#1 コラッタ［しっぽをふる］": 5,
+      "QSG-043#0 ラッキー［うたう］": 4,
+      "PR1-037#0 ガルーラ［ピヨピヨパンチ］": 4,
+      "ES3-013#0 ゴルダック［サイコキネシス］": 2,
+      "ES2-030#1 オニスズメ［かぜおこし］": 2,
+      "NIP2X-003#0 ケーシィ［はたく］": 2,
+      "QSG-039#0 コラッタ［ひっかく］": 2,
+      "ES3-013#1 ゴルダック［スプラッシュ］": 1,
+      "GD2-002#0 カスミのニョロモ［めまわし］": 1,
+      "ES2-030#0 オニスズメ［みだれづき］": 1
+     },
+     "powers_observed": {},
+     "trainers_played": {
+      "PMCG1-081 プラスパワー": 12,
+      "PMCG1-079 ディフェンダー": 6,
+      "PMCG1-073 ポケモンいれかえ": 5,
+      "PMCG1-072 突風": 5,
+      "PMCG1-074 マサキ": 4,
+      "PMCG1-071 きずぐすり": 1
+     },
+     "evolutions": {
+      "ES3-013 ゴルダック": 3,
+      "ES1-029 ドードリオ": 1
+     },
+     "special_energy_attached": {
+      "PMCG1-096 無色2個エネルギー": 5
+     },
+     "special_conditions_on_this_side": {
+      "sleep": 4
+     },
+     "bench_damage_dealt_by_attack": {},
+     "new_vs_baseline": {
+      "cards_in_play": [
+       "ES1-025 コラッタ",
+       "ES1-029 ドードリオ",
+       "ES1-031 ラッキー",
+       "ES2-030 オニスズメ",
+       "ES3-013 ゴルダック",
+       "GD2-002 カスミのニョロモ",
+       "GD4-012 エリカのピッピ",
+       "IP1-030 ドードー",
+       "NIP2-010 テッポウオ",
+       "NIP2X-003 ケーシィ",
+       "PMCG3-010 コダック",
+       "PR1-036 コイキング",
+       "PR1-037 ガルーラ",
+       "PRN-042 ルギア",
+       "QSG-039 コラッタ",
+       "QSG-043 ラッキー"
+      ],
+      "attacks": [
+       "ES2-030#0 オニスズメ［みだれづき］",
+       "ES2-030#1 オニスズメ［かぜおこし］",
+       "ES3-013#0 ゴルダック［サイコキネシス］",
+       "ES3-013#1 ゴルダック［スプラッシュ］",
+       "GD2-002#0 カスミのニョロモ［めまわし］",
+       "NIP2-010#0 テッポウオ［みずでっぽう］",
+       "NIP2X-003#0 ケーシィ［はたく］",
+       "PR1-037#0 ガルーラ［ピヨピヨパンチ］",
+       "PR1-037#1 ガルーラ［メガトンパンチ］",
+       "QSG-039#0 コラッタ［ひっかく］",
+       "QSG-039#1 コラッタ［しっぽをふる］",
+       "QSG-043#0 ラッキー［うたう］"
+      ],
+      "powers": [],
+      "trainers": [],
+      "evolution_targets": [
+       "ES1-029 ドードリオ",
+       "ES3-013 ゴルダック"
+      ],
+      "special_energy": [],
+      "special_conditions": []
+     },
+     "expected_stages": {}
+    }
+   },
+   "games": [
+    {
+     "call": 2,
+     "condition": "W70_vs_C72",
+     "position": "g001",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 1,
+     "win_conditions": [
+      "OPPONENT_DECK_EMPTY"
+     ],
+     "turns": 87,
+     "accepted": 197,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 197
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    },
+    {
+     "call": 6,
+     "condition": "W70_vs_C72",
+     "position": "g002",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 0,
+     "win_conditions": [
+      "ALL_PRIZES_TAKEN"
+     ],
+     "turns": 39,
+     "accepted": 101,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 101
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    },
+    {
+     "call": 10,
+     "condition": "W70_vs_C72",
+     "position": "g003",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 1,
+     "win_conditions": [
+      "OPPONENT_DECK_EMPTY"
+     ],
+     "turns": 86,
+     "accepted": 202,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 202
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    }
+   ],
+   "by_condition": {
+    "planned": 3,
+    "finished": 3,
+    "ended_early": 0,
+    "not_started": 0,
+    "wins_seat0": 1,
+    "wins_seat1": 2,
+    "sudden_death": 0
+   }
+  },
+  "c3": {
+   "condition": "S87_vs_W77",
+   "seat0": "S87",
+   "seat1": "W77",
+   "plan": "vai-batch-ng240-c3",
+   "plan_sha256": "88d1a9bf616f1761264d85332903872db7997b75008807ddd551af7f24b747ec",
+   "expected": {
+    "S87": {
+     "seat": 0,
+     "special_energy_new": [],
+     "stage2_new": [
+      "PR1-053 ゲンガー"
+     ],
+     "powers_new": [
+      "ES1-005@0 コクーン［どくのたいえき］",
+      "ES2-003@0 ドガース［ぶんれつ］",
+      "ES2-012@0 フリーザー［オーロラヴェール］",
+      "ES2-014@0 コイル［マグネット］",
+      "GD3-009@0 マチスのマルマイン［ショックボム］",
+      "PMCG3-030@0 ゴースト［とうめい］",
+      "PR1-046@0 ダグトリオ［もぐる］",
+      "PR1-053@0 ゲンガー［やみのちから］",
+      "QSG-023@0 コイル［マグネット］",
+      "QSG-057@0 フリーザー［オーロラヴェール］"
+     ],
+     "bench_cards_new": [
+      "ES2-003 ドガース",
+      "ES2-012 フリーザー",
+      "ES2-014 コイル",
+      "PR1-046 ダグトリオ",
+      "QSG-023 コイル",
+      "QSG-057 フリーザー"
+     ],
+     "never_in_play": 10,
+     "attacks_never_declared": 10,
+     "never_in_play_tags": {
+      "stage1": 3,
+      "power": 9,
+      "status": 9,
+      "bench": 6,
+      "stage2": 1
+     }
+    },
+    "W77": {
+     "seat": 1,
+     "special_energy_new": [],
+     "stage2_new": [
+      "neo1-035 キングドラ",
+      "neo2-037 ニョロボン"
+     ],
+     "powers_new": [],
+     "bench_cards_new": [],
+     "never_in_play": 18,
+     "attacks_never_declared": 26,
+     "never_in_play_tags": {
+      "stage1": 3,
+      "status": 4,
+      "stage2": 2,
+      "trainer": 1
+     }
+    }
+   },
+   "event_kinds_new": [
+    "poison_fluid",
+    "shock_blast_check",
+    "shock_blast_skipped",
+    "split_skipped"
+   ],
+   "decks": {
+    "S87": {
+     "seat": 0,
+     "deck_distinct": 20,
+     "in_play_distinct": 20,
+     "not_in_play": [],
+     "attacks_used": {
+      "ES1-005#0 コクーン［ころがる］": 8,
+      "PMCG1-052#0 ディグダ［あなをほる］": 2
+     },
+     "powers_observed": {
+      "QSG-023@0 コイル［マグネット］": 39,
+      "ES2-003@0 ドガース［ぶんれつ］": 9,
+      "ES2-014@0 コイル［マグネット］": 5,
+      "GD3-009@0 マチスのマルマイン［ショックボム］": 5,
+      "ES1-005@0 コクーン［どくのたいえき］": 4
+     },
+     "trainers_played": {
+      "PMCG1-094 ポケモン育て屋さん": 1
+     },
+     "evolutions": {
+      "PR1-046 ダグトリオ": 3,
+      "GD3-009 マチスのマルマイン": 3,
+      "PR1-053 ゲンガー": 2,
+      "ES1-005 コクーン": 1,
+      "PMCG3-030 ゴースト": 1
+     },
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {
+      "paralysis": 1
+     },
+     "bench_damage_dealt_by_attack": {},
+     "new_vs_baseline": {
+      "cards_in_play": [
+       "ES1-005 コクーン",
+       "ES2-003 ドガース",
+       "ES2-012 フリーザー",
+       "ES2-014 コイル",
+       "GD3-009 マチスのマルマイン",
+       "PMCG1-004 ビードル",
+       "PR1-046 ダグトリオ",
+       "PR1-053 ゲンガー",
+       "QSG-023 コイル",
+       "QSG-057 フリーザー"
+      ],
+      "attacks": [
+       "ES1-005#0 コクーン［ころがる］"
+      ],
+      "powers": [
+       "ES1-005@0 コクーン［どくのたいえき］",
+       "ES2-003@0 ドガース［ぶんれつ］",
+       "ES2-014@0 コイル［マグネット］",
+       "GD3-009@0 マチスのマルマイン［ショックボム］",
+       "QSG-023@0 コイル［マグネット］"
+      ],
+      "trainers": [],
+      "evolution_targets": [
+       "ES1-005 コクーン",
+       "GD3-009 マチスのマルマイン",
+       "PR1-046 ダグトリオ",
+       "PR1-053 ゲンガー"
+      ],
+      "special_energy": [],
+      "special_conditions": []
+     },
+     "expected_stages": {
+      "PR1-053 ゲンガー": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 2
+      },
+      "ES1-005@0 コクーン［どくのたいえき］": {
+       "card_in_play": true,
+       "observed": 4
+      },
+      "ES2-003@0 ドガース［ぶんれつ］": {
+       "card_in_play": true,
+       "observed": 9
+      },
+      "ES2-012@0 フリーザー［オーロラヴェール］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "ES2-014@0 コイル［マグネット］": {
+       "card_in_play": true,
+       "observed": 5
+      },
+      "GD3-009@0 マチスのマルマイン［ショックボム］": {
+       "card_in_play": true,
+       "observed": 5
+      },
+      "PMCG3-030@0 ゴースト［とうめい］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "PR1-046@0 ダグトリオ［もぐる］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "PR1-053@0 ゲンガー［やみのちから］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "QSG-023@0 コイル［マグネット］": {
+       "card_in_play": true,
+       "observed": 39
+      },
+      "QSG-057@0 フリーザー［オーロラヴェール］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "ES2-003 ドガース": {
+       "in_play": true
+      },
+      "ES2-012 フリーザー": {
+       "in_play": true
+      },
+      "ES2-014 コイル": {
+       "in_play": true
+      },
+      "PR1-046 ダグトリオ": {
+       "in_play": true
+      },
+      "QSG-023 コイル": {
+       "in_play": true
+      },
+      "QSG-057 フリーザー": {
+       "in_play": true
+      }
+     }
+    },
+    "W77": {
+     "seat": 1,
+     "deck_distinct": 26,
+     "in_play_distinct": 22,
+     "not_in_play": [
+      "neo1-024 ワニノコ",
+      "neo4-029 ウリムー",
+      "neo3-012 トサキント",
+      "neo4-030 テッポウオ"
+     ],
+     "attacks_used": {
+      "neo4-028#0 ワニノコ［みずでっぽう］": 20,
+      "neo1-028#0 マンタイン［ゆらゆらおよぐ］": 13,
+      "neo3-013#0 ヒトデマン［たいあたり］": 5,
+      "neo3-013#1 ヒトデマン［バブルこうせん］": 3,
+      "neo4-027#0 パウワウ［とっしん］": 1
+     },
+     "powers_observed": {},
+     "trainers_played": {
+      "PMCG1-079 ディフェンダー": 8,
+      "PMCG1-074 マサキ": 4,
+      "neo1-084 マサキの転送装置": 4,
+      "PMCG1-073 ポケモンいれかえ": 4,
+      "PMCG1-072 突風": 4,
+      "PMCG1-071 きずぐすり": 2,
+      "PMCG1-081 プラスパワー": 2
+     },
+     "evolutions": {
+      "PMCG3-020 シードラ": 3,
+      "neo1-035 キングドラ": 2,
+      "neo1-031 ヌオー": 2,
+      "PMCG1-028 ニョロゾ": 1,
+      "neo2-037 ニョロボン": 1
+     },
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {
+      "poison": 7
+     },
+     "bench_damage_dealt_by_attack": {},
+     "new_vs_baseline": {
+      "cards_in_play": [
+       "PMCG1-028 ニョロゾ",
+       "PMCG3-014 タッツー",
+       "PMCG3-020 シードラ",
+       "neo1-026 ウパー",
+       "neo1-027 ウリムー",
+       "neo1-028 マンタイン",
+       "neo1-031 ヌオー",
+       "neo1-035 キングドラ",
+       "neo1-084 マサキの転送装置",
+       "neo2-013 ニョロモ",
+       "neo2-037 ニョロボン",
+       "neo3-013 ヒトデマン",
+       "neo4-027 パウワウ",
+       "neo4-028 ワニノコ"
+      ],
+      "attacks": [
+       "neo1-028#0 マンタイン［ゆらゆらおよぐ］",
+       "neo3-013#0 ヒトデマン［たいあたり］",
+       "neo3-013#1 ヒトデマン［バブルこうせん］",
+       "neo4-027#0 パウワウ［とっしん］",
+       "neo4-028#0 ワニノコ［みずでっぽう］"
+      ],
+      "powers": [],
+      "trainers": [
+       "neo1-084 マサキの転送装置"
+      ],
+      "evolution_targets": [
+       "PMCG1-028 ニョロゾ",
+       "PMCG3-020 シードラ",
+       "neo1-031 ヌオー",
+       "neo1-035 キングドラ",
+       "neo2-037 ニョロボン"
+      ],
+      "special_energy": [],
+      "special_conditions": []
+     },
+     "expected_stages": {
+      "neo1-035 キングドラ": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 2
+      },
+      "neo2-037 ニョロボン": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 1
+      }
+     }
+    }
+   },
+   "games": [
+    {
+     "call": 3,
+     "condition": "S87_vs_W77",
+     "position": "g001",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 1,
+     "win_conditions": [
+      "ALL_PRIZES_TAKEN"
+     ],
+     "turns": 71,
+     "accepted": 183,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 183
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    },
+    {
+     "call": 7,
+     "condition": "S87_vs_W77",
+     "position": "g002",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 1,
+     "win_conditions": [
+      "ALL_PRIZES_TAKEN"
+     ],
+     "turns": 40,
+     "accepted": 125,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 125
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    },
+    {
+     "call": 11,
+     "condition": "S87_vs_W77",
+     "position": "g003",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 0,
+     "win_conditions": [
+      "OPPONENT_DECK_EMPTY"
+     ],
+     "turns": 87,
+     "accepted": 199,
+     "rejected": 6,
+     "judge_submits": {
+      "expected": 199,
+      "undetermined": 6
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    }
+   ],
+   "by_condition": {
+    "planned": 3,
+    "finished": 3,
+    "ended_early": 0,
+    "not_started": 0,
+    "wins_seat0": 1,
+    "wins_seat1": 2,
+    "sudden_death": 0
+   }
+  },
+  "c4": {
+   "condition": "C77_vs_M85",
+   "seat0": "C77",
+   "seat1": "M85",
+   "plan": "vai-batch-ng240-c4",
+   "plan_sha256": "d6c4826477855e49efece42420db4d21748552a161f8e6e9df326d51d7fce7e0",
+   "expected": {
+    "C77": {
+     "seat": 0,
+     "special_energy_new": [],
+     "stage2_new": [],
+     "powers_new": [],
+     "bench_cards_new": [],
+     "never_in_play": 22,
+     "attacks_never_declared": 32,
+     "never_in_play_tags": {
+      "status": 5,
+      "stage1": 1,
+      "trainer": 1
+     }
+    },
+    "M85": {
+     "seat": 1,
+     "special_energy_new": [],
+     "stage2_new": [
+      "NIP1X-001 メガニウム",
+      "PF1-003 メガニウム",
+      "PF1-006 バクフーン",
+      "neo1-014 メガニウム",
+      "neo1-021 バクフーン"
+     ],
+     "powers_new": [
+      "NIP1X-001@0 メガニウム［ハーブのかおり］",
+      "PF1-003@0 メガニウム［ハーブのかおり］",
+      "PF1-006@0 バクフーン［ファイヤーブースト］",
+      "neo1-014@0 メガニウム［おいしげる］",
+      "neo1-021@0 バクフーン［ファイヤーリチャージ］"
+     ],
+     "bench_cards_new": [],
+     "never_in_play": 11,
+     "attacks_never_declared": 17,
+     "never_in_play_tags": {
+      "stage2": 5,
+      "power": 5,
+      "status": 6,
+      "stage1": 3
+     }
+    }
+   },
+   "event_kinds_new": [
+    "attach_energy_from_deck",
+    "power_attach_from_deck"
+   ],
+   "decks": {
+    "C77": {
+     "seat": 0,
+     "deck_distinct": 33,
+     "in_play_distinct": 25,
+     "not_in_play": [
+      "neo1-059 オタチ",
+      "neo1-064 オオタチ",
+      "neo1-062 オドシシ",
+      "neo1-039 エレブー",
+      "neo3-038 ウリムー",
+      "neo4-015 ガーディ",
+      "neo2-020 メリープ",
+      "neo4-075 サワムラー"
+     ],
+     "attacks_used": {
+      "neo2-034#0 ヨーギラス［かみつく］": 19,
+      "neo2-047#0 ノコッチ［へびにらみ］": 15,
+      "neo1-052#1 グライガー［きりさく］": 7,
+      "neo4-042#0 メリープ［ずつき］": 7,
+      "neo1-019#0 ブーバー［しっぽでたたく］": 4
+     },
+     "powers_observed": {},
+     "trainers_played": {
+      "PMCG1-079 ディフェンダー": 6,
+      "PMCG1-081 プラスパワー": 4,
+      "PMCG1-074 マサキ": 2,
+      "PMCG1-073 ポケモンいれかえ": 2,
+      "PMCG1-072 突風": 2,
+      "neo1-083 スーパーポケモン回収": 1,
+      "PMCG1-071 きずぐすり": 1
+     },
+     "evolutions": {},
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {
+      "poison": 5
+     },
+     "bench_damage_dealt_by_attack": {},
+     "new_vs_baseline": {
+      "cards_in_play": [
+       "neo1-019 ブーバー",
+       "neo1-047 キリンリキ",
+       "neo1-051 ウソッキー",
+       "neo1-052 グライガー",
+       "neo1-060 ホーホー",
+       "neo1-083 スーパーポケモン回収",
+       "neo2-034 ヨーギラス",
+       "neo2-047 ノコッチ",
+       "neo3-037 イシツブテ",
+       "neo4-017 マグマッグ",
+       "neo4-042 メリープ",
+       "neo4-069 ワンリキー",
+       "neo4-072 ゴマゾウ",
+       "neo4-086 ポリゴン"
+      ],
+      "attacks": [
+       "neo1-019#0 ブーバー［しっぽでたたく］",
+       "neo1-052#1 グライガー［きりさく］",
+       "neo2-034#0 ヨーギラス［かみつく］",
+       "neo2-047#0 ノコッチ［へびにらみ］",
+       "neo4-042#0 メリープ［ずつき］"
+      ],
+      "powers": [],
+      "trainers": [
+       "neo1-083 スーパーポケモン回収"
+      ],
+      "evolution_targets": [],
+      "special_energy": [],
+      "special_conditions": []
+     },
+     "expected_stages": {}
+    },
+    "M85": {
+     "seat": 1,
+     "deck_distinct": 14,
+     "in_play_distinct": 13,
+     "not_in_play": [
+      "neo1-021 バクフーン"
+     ],
+     "attacks_used": {
+      "neo1-038#0 メリープ［せいでんき］": 3,
+      "neo1-002#0 チコリータ［たいあたり］": 3,
+      "PF1-002#0 ベイリーフ［どくのこな］": 3,
+      "neo1-018#0 ヒノアラシ［ひばな］": 1,
+      "neo1-038#1 メリープ［でんきショック］": 1,
+      "PF1-005#1 マグマラシ［ほのおのかぜ］": 1
+     },
+     "powers_observed": {
+      "PF1-006@0 バクフーン［ファイヤーブースト］": 5,
+      "NIP1X-001@0 メガニウム［ハーブのかおり］": 1,
+      "PF1-003@0 メガニウム［ハーブのかおり］": 1
+     },
+     "trainers_played": {},
+     "evolutions": {
+      "PF1-005 マグマラシ": 3,
+      "PF1-006 バクフーン": 2,
+      "PF1-002 ベイリーフ": 2,
+      "neo1-009 ベイリーフ": 2,
+      "NIP1X-001 メガニウム": 1,
+      "PF1-003 メガニウム": 1,
+      "neo1-014 メガニウム": 1
+     },
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {
+      "paralysis": 12
+     },
+     "bench_damage_dealt_by_attack": {
+      "PF1-005#1 マグマラシ［ほのおのかぜ］": 1
+     },
+     "new_vs_baseline": {
+      "cards_in_play": [
+       "NIP1X-001 メガニウム",
+       "PF1-002 ベイリーフ",
+       "PF1-003 メガニウム",
+       "PF1-005 マグマラシ",
+       "PF1-006 バクフーン",
+       "neo1-002 チコリータ",
+       "neo1-009 ベイリーフ",
+       "neo1-014 メガニウム",
+       "neo1-018 ヒノアラシ",
+       "neo1-038 メリープ"
+      ],
+      "attacks": [
+       "PF1-002#0 ベイリーフ［どくのこな］",
+       "PF1-005#1 マグマラシ［ほのおのかぜ］",
+       "neo1-002#0 チコリータ［たいあたり］",
+       "neo1-018#0 ヒノアラシ［ひばな］",
+       "neo1-038#0 メリープ［せいでんき］",
+       "neo1-038#1 メリープ［でんきショック］"
+      ],
+      "powers": [
+       "NIP1X-001@0 メガニウム［ハーブのかおり］",
+       "PF1-003@0 メガニウム［ハーブのかおり］",
+       "PF1-006@0 バクフーン［ファイヤーブースト］"
+      ],
+      "trainers": [],
+      "evolution_targets": [
+       "NIP1X-001 メガニウム",
+       "PF1-002 ベイリーフ",
+       "PF1-003 メガニウム",
+       "PF1-005 マグマラシ",
+       "PF1-006 バクフーン",
+       "neo1-009 ベイリーフ",
+       "neo1-014 メガニウム"
+      ],
+      "special_energy": [],
+      "special_conditions": []
+     },
+     "expected_stages": {
+      "NIP1X-001 メガニウム": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 1
+      },
+      "PF1-003 メガニウム": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 1
+      },
+      "PF1-006 バクフーン": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 2
+      },
+      "neo1-014 メガニウム": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": true,
+       "evolved_into": 1
+      },
+      "neo1-021 バクフーン": {
+       "basic_in_play": true,
+       "stage1_in_play": true,
+       "stage2_in_play": false,
+       "evolved_into": 0
+      },
+      "NIP1X-001@0 メガニウム［ハーブのかおり］": {
+       "card_in_play": true,
+       "observed": 1
+      },
+      "PF1-003@0 メガニウム［ハーブのかおり］": {
+       "card_in_play": true,
+       "observed": 1
+      },
+      "PF1-006@0 バクフーン［ファイヤーブースト］": {
+       "card_in_play": true,
+       "observed": 5
+      },
+      "neo1-014@0 メガニウム［おいしげる］": {
+       "card_in_play": true,
+       "observed": 0
+      },
+      "neo1-021@0 バクフーン［ファイヤーリチャージ］": {
+       "card_in_play": false,
+       "observed": 0
+      }
+     }
+    }
+   },
+   "games": [
+    {
+     "call": 4,
+     "condition": "C77_vs_M85",
+     "position": "g001",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 0,
+     "win_conditions": [
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ],
+     "turns": 32,
+     "accepted": 81,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 81
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    },
+    {
+     "call": 8,
+     "condition": "C77_vs_M85",
+     "position": "g002",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 0,
+     "win_conditions": [
+      "ALL_PRIZES_TAKEN"
+     ],
+     "turns": 25,
+     "accepted": 83,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 83
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    },
+    {
+     "call": 12,
+     "condition": "C77_vs_M85",
+     "position": "g003",
+     "termination": "game_over",
+     "outcome": "win",
+     "winner_seat": 1,
+     "win_conditions": [
+      "OPPONENT_DECK_EMPTY"
+     ],
+     "turns": 90,
+     "accepted": 206,
+     "rejected": 0,
+     "judge_submits": {
+      "expected": 206
+     },
+     "judge_termination": "expected",
+     "replay": true,
+     "gate_go": true,
+     "complete_marker": true
+    }
+   ],
+   "by_condition": {
+    "planned": 3,
+    "finished": 3,
+    "ended_early": 0,
+    "not_started": 0,
+    "wins_seat0": 2,
+    "wins_seat1": 1,
+    "sudden_death": 0
+   }
+  }
+ },
+ "new_vs_baseline_union": {
+  "cards_in_play": [
+   "ES1-005",
+   "ES1-016",
+   "ES1-017",
+   "ES1-025",
+   "ES1-029",
+   "ES1-031",
+   "ES2-003",
+   "ES2-012",
+   "ES2-014",
+   "ES2-030",
+   "ES3-013",
+   "ES3-015",
+   "GD2-002",
+   "GD2-013",
+   "GD2-014",
+   "GD3-009",
+   "GD3-025",
+   "GD4-006",
+   "GD4-008",
+   "GD4-012",
+   "GD4-013",
+   "GD4-018",
+   "GD5-001",
+   "GD6-003",
+   "GD6-004",
+   "GD6-013",
+   "GD6-018",
+   "IP1-004",
+   "IP1-023",
+   "IP1-024",
+   "IP1-030",
+   "IP2-003",
+   "IP2-016",
+   "NIP1-003",
+   "NIP1-013",
+   "NIP1X-001",
+   "NIP2-002",
+   "NIP2-004",
+   "NIP2-007",
+   "NIP2-010",
+   "NIP2-016",
+   "NIP2X-003",
+   "PF1-002",
+   "PF1-003",
+   "PF1-004",
+   "PF1-005",
+   "PF1-006",
+   "PF1-007",
+   "PMCG1-004",
+   "PMCG1-009",
+   "PMCG1-028",
+   "PMCG3-010",
+   "PMCG3-014",
+   "PMCG3-020",
+   "PMCG5-011",
+   "PMCG6-043",
+   "PMCG6-047",
+   "PR1-036",
+   "PR1-037",
+   "PR1-039",
+   "PR1-046",
+   "PR1-053",
+   "PR1-066",
+   "PRN-042",
+   "QSG-015",
+   "QSG-016",
+   "QSG-019",
+   "QSG-023",
+   "QSG-039",
+   "QSG-043",
+   "QSG-057",
+   "SI-015",
+   "neo1-002",
+   "neo1-006",
+   "neo1-009",
+   "neo1-012",
+   "neo1-013",
+   "neo1-014",
+   "neo1-016",
+   "neo1-018",
+   "neo1-019",
+   "neo1-026",
+   "neo1-027",
+   "neo1-028",
+   "neo1-031",
+   "neo1-035",
+   "neo1-038",
+   "neo1-047",
+   "neo1-051",
+   "neo1-052",
+   "neo1-060",
+   "neo1-083",
+   "neo1-084",
+   "neo2-004",
+   "neo2-010",
+   "neo2-012",
+   "neo2-013",
+   "neo2-034",
+   "neo2-037",
+   "neo2-047",
+   "neo3-011",
+   "neo3-013",
+   "neo3-037",
+   "neo4-014",
+   "neo4-017",
+   "neo4-027",
+   "neo4-028",
+   "neo4-042",
+   "neo4-069",
+   "neo4-072",
+   "neo4-086"
+  ],
+  "attacks": [
+   "ES1-005#0",
+   "ES2-030#0",
+   "ES2-030#1",
+   "ES3-013#0",
+   "ES3-013#1",
+   "ES3-015#0",
+   "ES3-015#1",
+   "GD2-002#0",
+   "GD2-013#0",
+   "GD2-014#0",
+   "GD4-006#0",
+   "GD5-001#0",
+   "GD6-003#0",
+   "GD6-013#0",
+   "GD6-013#1",
+   "IP2-016#0",
+   "IP2-016#1",
+   "NIP1-013#0",
+   "NIP2-002#0",
+   "NIP2-004#0",
+   "NIP2-004#1",
+   "NIP2-010#0",
+   "NIP2-016#0",
+   "NIP2-016#1",
+   "NIP2X-003#0",
+   "PF1-002#0",
+   "PF1-004#0",
+   "PF1-004#1",
+   "PF1-005#1",
+   "PMCG1-004#0",
+   "PMCG5-011#0",
+   "PMCG5-011#1",
+   "PR1-037#0",
+   "PR1-037#1",
+   "PR1-039#0",
+   "QSG-016#0",
+   "QSG-016#1",
+   "QSG-019#0",
+   "QSG-039#0",
+   "QSG-039#1",
+   "QSG-043#0",
+   "neo1-002#0",
+   "neo1-002#1",
+   "neo1-006#0",
+   "neo1-012#0",
+   "neo1-012#1",
+   "neo1-016#0",
+   "neo1-018#0",
+   "neo1-019#0",
+   "neo1-028#0",
+   "neo1-038#0",
+   "neo1-038#1",
+   "neo1-052#1",
+   "neo2-010#1",
+   "neo2-034#0",
+   "neo2-047#0",
+   "neo3-011#0",
+   "neo3-013#0",
+   "neo3-013#1",
+   "neo4-014#0",
+   "neo4-027#0",
+   "neo4-028#0",
+   "neo4-042#0"
+  ],
+  "powers": [
+   "ES1-005@0",
+   "ES2-003@0",
+   "ES2-014@0",
+   "GD3-009@0",
+   "GD4-008@0",
+   "NIP1X-001@0",
+   "PF1-003@0",
+   "PF1-006@0",
+   "QSG-023@0"
+  ],
+  "trainers": [
+   "GD4-018",
+   "GD6-018",
+   "neo1-083",
+   "neo1-084"
+  ],
+  "evolution_targets": [
+   "ES1-005",
+   "ES1-017",
+   "ES1-029",
+   "ES3-013",
+   "GD2-014",
+   "GD3-009",
+   "GD4-008",
+   "GD6-003",
+   "GD6-004",
+   "IP2-003",
+   "NIP1-013",
+   "NIP1X-001",
+   "NIP2-004",
+   "PF1-002",
+   "PF1-003",
+   "PF1-005",
+   "PF1-006",
+   "PMCG1-009",
+   "PMCG1-028",
+   "PMCG3-020",
+   "PMCG5-011",
+   "PMCG6-047",
+   "PR1-046",
+   "PR1-053",
+   "QSG-015",
+   "QSG-016",
+   "SI-015",
+   "neo1-009",
+   "neo1-012",
+   "neo1-013",
+   "neo1-014",
+   "neo1-016",
+   "neo1-031",
+   "neo1-035",
+   "neo2-010",
+   "neo2-037"
+  ],
+  "special_energy": [
+   "GD3-025",
+   "IP1-023"
+  ]
+ },
+ "new_vs_baseline_counts": {
+  "cards_in_play": 111,
+  "attacks": 63,
+  "powers": 9,
+  "trainers": 4,
+  "evolution_targets": 36,
+  "special_energy": 2
+ },
+ "event_kinds_new": [
+  "attach_energy_from_deck",
+  "attach_energy_from_deck_none",
+  "look_at_hand",
+  "place_damage_counters",
+  "poison_fluid",
+  "power_attach_from_deck",
+  "shock_blast_check",
+  "shock_blast_skipped",
+  "split_skipped"
+ ],
+ "baseline_extended": {
+  "cards_in_play": 159,
+  "attacks": 158,
+  "powers": 12,
+  "trainers": 32,
+  "evolution_targets": 37,
+  "special_energy": 8,
+  "conditions": {
+   "paralysis": 3176,
+   "confusion": 1012,
+   "poison": 480,
+   "sleep": 879
+  },
+  "bench_damage": 120,
+  "event_kinds": 111
+ },
+ "public_summary_check": {
+  "format": "kyuura-vai-ng240-public-check/1",
+  "dirs": {
+   "public/runs/vai-batch-ng240-c1": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   },
+   "public/runs/vai-batch-ng240-c2": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   },
+   "public/runs/vai-batch-ng240-c3": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   },
+   "public/runs/vai-batch-ng240-c4": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   }
+  },
+  "batch_names_without_seed": true,
+  "ok": true
+ }
+}
