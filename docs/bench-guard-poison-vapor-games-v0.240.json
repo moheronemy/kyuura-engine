@@ -1,0 +1,1189 @@
+{
+ "format": "kyuura-engine-bench-guard-poison-vapor-games/1",
+ "version": "0.240.0",
+ "engine_commit": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+ "docs_base": "bd501e2b2058b16262480f0f84a4a09b1c437a6c",
+ "branch": "claude/bench-guard-poison-vapor-games-v0240",
+ "product_code_card_data_version_DECKS_unchanged": true,
+ "decks": {
+  "PA60S": {
+   "role": "seat 0, adjusted from the saved PA60 once before any game; saved in the run dir as this audit's verification input",
+   "cards": [
+    [
+     "PMCG4-008",
+     4
+    ],
+    [
+     "PMCG4-001",
+     4
+    ],
+    [
+     "GD2-022",
+     4
+    ],
+    [
+     "PMCG1-074",
+     4
+    ],
+    [
+     "PMCG1-090",
+     3
+    ],
+    [
+     "PMCG3-044",
+     4
+    ],
+    [
+     "PMCG1-073",
+     4
+    ],
+    [
+     "PMCG1-071",
+     2
+    ],
+    [
+     "PMCG1-097",
+     25
+    ],
+    [
+     "PMCG2-017",
+     4
+    ],
+    [
+     "PMCG1-077",
+     2
+    ]
+   ],
+   "from": "verifier\\runs\\vai-pm240-run\\decklists\\PA60.json",
+   "from_content_sha256": "fc47ec3bbcfd5e079e6f34a0decba53d02606e4b90d23635cffc8df9c1f9292d",
+   "delta": {
+    "PMCG1-097": -8,
+    "PMCG2-017": 4,
+    "PMCG1-077": 2,
+    "PMCG1-073": 1,
+    "PMCG1-090": 1
+   },
+   "PA60_cards": [
+    [
+     "PMCG4-008",
+     4
+    ],
+    [
+     "PMCG4-001",
+     4
+    ],
+    [
+     "GD2-022",
+     4
+    ],
+    [
+     "PMCG1-074",
+     4
+    ],
+    [
+     "PMCG1-090",
+     2
+    ],
+    [
+     "PMCG3-044",
+     4
+    ],
+    [
+     "PMCG1-073",
+     3
+    ],
+    [
+     "PMCG1-071",
+     2
+    ],
+    [
+     "PMCG1-097",
+     33
+    ]
+   ],
+   "delta_text": "草エネルギー PMCG1-097 33 -> 25; + ストライク PMCG2-017 x4 (HP 70, 闘 resistance -30, retreat 0); + オーキドはかせ PMCG1-077 x2; ポケモンいれかえ PMCG1-073 3 -> 4; パソコン通信 PMCG1-090 2 -> 3; アーボ x4 and わるいアーボック x4 unchanged",
+   "content_sha256": "f55e0c9d56f044a3438efc0fa8f20ed0934f9e0bc53ff254b903607af41c15c9",
+   "expanded_sha256": "9ff445155edc7c84775f1f517cab3425bde8680d2c60ec6cf3373614746ff4d3",
+   "deck_problems": [],
+   "card_count": 60
+  },
+  "BG60": {
+   "role": "seat 1, the saved BG60 of the Bench Guard audit, byte copy",
+   "copy": {
+    "source": "verifier\\runs\\vai-bg240-run\\decklists\\BG60.json",
+    "source_sha256": "b46eb7fb24e61f7c777ac002b6dd8b33ca24f52f6713c306e537ee2827d057c9",
+    "copy_sha256": "b46eb7fb24e61f7c777ac002b6dd8b33ca24f52f6713c306e537ee2827d057c9"
+   },
+   "content_sha256": "7011679d34dffc83f9cc17b3640a95c310450e6125b410ea3022862c894e334b",
+   "expanded_sha256": "23a50f3fc51643aa3dbc819bae74afc0c267dc5cdfe03c656acc4f35c0955a59",
+   "deck_problems": [],
+   "card_count": 60
+  },
+  "decklist_cli": "2 x exit 0 on 2d56b94 (60 cards, legality ok, 0.240.0)"
+ },
+ "games": {
+  "plan": {
+   "vai-batch-bp240-c1": {
+    "seats": {
+     "0": "PA60S",
+     "1": "BG60"
+    },
+    "plan_sha256": "9949c70a779a3a862bc9d0850d03bdf31fbc26b3f761e1fec81ed4ff49970e35"
+   }
+  },
+  "settings": "CS-KYUURA-PLAY-TR8@1, rules-v10, deep, 3 games, 600 s / 512 MiB per plan; program 2,400 s / 7,200 s / 2,048 MiB",
+  "order": "seed ascending, one game per call, each after the post-check of the calls so far; no deck change, seed replacement or extra game",
+  "seeds": {
+   "files_scanned": 1111,
+   "errors": [],
+   "note": "the first 3 consecutive unused values; only in the plan and the run dir"
+  },
+  "plan_check_ok": true,
+  "plan_check_reference": "vai-batch-bg240-c2",
+  "dry_run": "exit 0 before the first game",
+  "rows": [
+   {
+    "call": 1,
+    "position": "g001",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 42,
+    "accepted": 112,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 112
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 2,
+    "position": "g002",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 57,
+    "accepted": 154,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 154
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 3,
+    "position": "g003",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 39,
+    "accepted": 111,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 111
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   }
+  ],
+  "post_check": {
+   "ok": true,
+   "calls": 3
+  },
+  "refusals": 0
+ },
+ "stages": {
+  "order": [
+   "1_ekans_in_play",
+   "2_arbok_in_play",
+   "3_arbok_3grass",
+   "3b_arbok_active_3grass_own_turn",
+   "4_poison_vapor_declared",
+   "5_guard_offered_in_poison_vapor",
+   "6_damage_taken_instead_in_poison_vapor"
+  ],
+  "games_reached": {
+   "1_ekans_in_play": 3,
+   "2_arbok_in_play": 3,
+   "3_arbok_3grass": 3,
+   "3b_arbok_active_3grass_own_turn": 1,
+   "4_poison_vapor_declared": 1,
+   "5_guard_offered_in_poison_vapor": 0,
+   "6_damage_taken_instead_in_poison_vapor": 0
+  },
+  "per_game": [
+   {
+    "position": "g001",
+    "stages": {
+     "1_ekans_in_play": true,
+     "2_arbok_in_play": true,
+     "3_arbok_3grass": true,
+     "3b_arbok_active_3grass_own_turn": false,
+     "4_poison_vapor_declared": false,
+     "5_guard_offered_in_poison_vapor": false,
+     "6_damage_taken_instead_in_poison_vapor": false
+    },
+    "ekans_instances": 3,
+    "ekans_first_turn": 4,
+    "arbok_instances": 3,
+    "arbok_first_turn": 6,
+    "arbok_evolutions": 3,
+    "arbok_evolutions_in_active": 0,
+    "arbok_max_grass": 3,
+    "arbok_3grass_first_turn": 36,
+    "own_turns": 21,
+    "own_turns_arbok_active": 0,
+    "own_turns_arbok_active_3grass": 0,
+    "own_turns_arbok_active_3grass_opp_bench": 0,
+    "scyther_instances": 2,
+    "scyther_first_turn": 0,
+    "starting_active": "PMCG2-017",
+    "first_own_turns_actives": [
+     {
+      "turn": 2,
+      "actives": [
+       "PMCG2-017"
+      ]
+     },
+     {
+      "turn": 4,
+      "actives": [
+       "PMCG2-017"
+      ]
+     },
+     {
+      "turn": 6,
+      "actives": [
+       "PMCG2-017"
+      ]
+     }
+    ],
+    "own_turns_scyther_active": 21,
+    "scyther_active_in_first_3_own_turns": true,
+    "switches_to_arbok": 0,
+    "switches_to_arbok_from_scyther": 0,
+    "switch_rows": [],
+    "rhyhorn_instances": 1,
+    "rhyhorn_first_turn": 15,
+    "rhydon_instances": 1,
+    "rhydon_first_turn": 17,
+    "declarations_by_attack": {
+     "PMCG2-017#0": 11,
+     "PMCG2-017#1": 10
+    },
+    "poison_vapor": 0,
+    "poison_vapor_with_bench": 0,
+    "shock_eye": 0,
+    "bench_damages": 0,
+    "bench_damages_power_usable": 0,
+    "guard_decisions": 0,
+    "guard_used": 0,
+    "guard_declined": 0,
+    "damage_taken_instead": 0,
+    "rhydon_own_damage": 0,
+    "kd1_offers": 0,
+    "kd1_chosen_refused": 0,
+    "kd1_accepted": 0,
+    "refused_operations": 0,
+    "refused_in_rows": 0,
+    "knockouts_in_attack": 0,
+    "prizes_in_attack": 0,
+    "pv_active_damage": 0,
+    "pv_bench_put": 0,
+    "shock_eye_put": 0,
+    "shock_eye_taken_instead": 0,
+    "check_poison_in_rows_seat1": 0,
+    "poison_damage_seat1": 0,
+    "outside_rows": 0,
+    "inconsistent": 0,
+    "rhydon_on_bench_turns": {
+     "9": [
+      17,
+      20
+     ]
+    },
+    "arbok_left_play": {},
+    "seat0_retreats": 0,
+    "seat0_trainers": {},
+    "overlap_states_arbok_3grass_and_rhydon_on_bench": 0,
+    "overlap_states_arbok_active_own_turn": 0
+   },
+   {
+    "position": "g002",
+    "stages": {
+     "1_ekans_in_play": true,
+     "2_arbok_in_play": true,
+     "3_arbok_3grass": true,
+     "3b_arbok_active_3grass_own_turn": true,
+     "4_poison_vapor_declared": true,
+     "5_guard_offered_in_poison_vapor": false,
+     "6_damage_taken_instead_in_poison_vapor": false
+    },
+    "ekans_instances": 3,
+    "ekans_first_turn": 0,
+    "arbok_instances": 2,
+    "arbok_first_turn": 3,
+    "arbok_evolutions": 2,
+    "arbok_evolutions_in_active": 0,
+    "arbok_max_grass": 3,
+    "arbok_3grass_first_turn": 21,
+    "own_turns": 29,
+    "own_turns_arbok_active": 3,
+    "own_turns_arbok_active_3grass": 3,
+    "own_turns_arbok_active_3grass_opp_bench": 3,
+    "scyther_instances": 3,
+    "scyther_first_turn": 1,
+    "starting_active": "PMCG4-001",
+    "first_own_turns_actives": [
+     {
+      "turn": 1,
+      "actives": [
+       "PMCG4-001"
+      ]
+     },
+     {
+      "turn": 3,
+      "actives": [
+       "PMCG4-001"
+      ]
+     },
+     {
+      "turn": 5,
+      "actives": [
+       "PMCG4-001"
+      ]
+     }
+    ],
+    "own_turns_scyther_active": 19,
+    "scyther_active_in_first_3_own_turns": false,
+    "switches_to_arbok": 1,
+    "switches_to_arbok_from_scyther": 1,
+    "switch_rows": [
+     {
+      "turn": 29,
+      "from_card": "PMCG2-017",
+      "to_pokemon_id": 4,
+      "how": "promotion_after_active_left_play",
+      "grass_on_it": 3
+     }
+    ],
+    "rhyhorn_instances": 2,
+    "rhyhorn_first_turn": 28,
+    "rhydon_instances": 2,
+    "rhydon_first_turn": 36,
+    "declarations_by_attack": {
+     "PMCG2-017#0": 13,
+     "PMCG2-017#1": 6,
+     "PMCG4-008#0": 1,
+     "PMCG4-008#1": 2
+    },
+    "poison_vapor": 2,
+    "poison_vapor_with_bench": 2,
+    "shock_eye": 1,
+    "bench_damages": 10,
+    "bench_damages_power_usable": 0,
+    "guard_decisions": 0,
+    "guard_used": 0,
+    "guard_declined": 0,
+    "damage_taken_instead": 0,
+    "rhydon_own_damage": 0,
+    "kd1_offers": 0,
+    "kd1_chosen_refused": 0,
+    "kd1_accepted": 0,
+    "refused_operations": 0,
+    "refused_in_rows": 0,
+    "knockouts_in_attack": 1,
+    "prizes_in_attack": 1,
+    "pv_active_damage": 20,
+    "pv_bench_put": 90,
+    "shock_eye_put": 10,
+    "shock_eye_taken_instead": 0,
+    "check_poison_in_rows_seat1": 10,
+    "poison_damage_seat1": 20,
+    "outside_rows": 0,
+    "inconsistent": 0,
+    "rhydon_on_bench_turns": {
+     "12": [
+      36,
+      41
+     ],
+     "10": [
+      48,
+      57
+     ]
+    },
+    "arbok_left_play": {
+     "4": 34
+    },
+    "seat0_retreats": 1,
+    "seat0_trainers": {
+     "PMCG1-074": 1,
+     "PMCG3-044": 2,
+     "GD2-022": 2
+    },
+    "overlap_states_arbok_3grass_and_rhydon_on_bench": 0,
+    "overlap_states_arbok_active_own_turn": 0
+   },
+   {
+    "position": "g003",
+    "stages": {
+     "1_ekans_in_play": true,
+     "2_arbok_in_play": true,
+     "3_arbok_3grass": true,
+     "3b_arbok_active_3grass_own_turn": false,
+     "4_poison_vapor_declared": false,
+     "5_guard_offered_in_poison_vapor": false,
+     "6_damage_taken_instead_in_poison_vapor": false
+    },
+    "ekans_instances": 2,
+    "ekans_first_turn": 15,
+    "arbok_instances": 2,
+    "arbok_first_turn": 17,
+    "arbok_evolutions": 2,
+    "arbok_evolutions_in_active": 0,
+    "arbok_max_grass": 4,
+    "arbok_3grass_first_turn": 33,
+    "own_turns": 20,
+    "own_turns_arbok_active": 0,
+    "own_turns_arbok_active_3grass": 0,
+    "own_turns_arbok_active_3grass_opp_bench": 0,
+    "scyther_instances": 2,
+    "scyther_first_turn": 0,
+    "starting_active": "PMCG2-017",
+    "first_own_turns_actives": [
+     {
+      "turn": 1,
+      "actives": [
+       "PMCG2-017"
+      ]
+     },
+     {
+      "turn": 3,
+      "actives": [
+       "PMCG2-017"
+      ]
+     },
+     {
+      "turn": 5,
+      "actives": [
+       "PMCG2-017"
+      ]
+     }
+    ],
+    "own_turns_scyther_active": 20,
+    "scyther_active_in_first_3_own_turns": true,
+    "switches_to_arbok": 0,
+    "switches_to_arbok_from_scyther": 0,
+    "switch_rows": [],
+    "rhyhorn_instances": 4,
+    "rhyhorn_first_turn": 22,
+    "rhydon_instances": 1,
+    "rhydon_first_turn": 24,
+    "declarations_by_attack": {
+     "PMCG2-017#0": 13,
+     "PMCG2-017#1": 7
+    },
+    "poison_vapor": 0,
+    "poison_vapor_with_bench": 0,
+    "shock_eye": 0,
+    "bench_damages": 0,
+    "bench_damages_power_usable": 0,
+    "guard_decisions": 0,
+    "guard_used": 0,
+    "guard_declined": 0,
+    "damage_taken_instead": 0,
+    "rhydon_own_damage": 0,
+    "kd1_offers": 0,
+    "kd1_chosen_refused": 0,
+    "kd1_accepted": 0,
+    "refused_operations": 0,
+    "refused_in_rows": 0,
+    "knockouts_in_attack": 0,
+    "prizes_in_attack": 0,
+    "pv_active_damage": 0,
+    "pv_bench_put": 0,
+    "shock_eye_put": 0,
+    "shock_eye_taken_instead": 0,
+    "check_poison_in_rows_seat1": 0,
+    "poison_damage_seat1": 0,
+    "outside_rows": 0,
+    "inconsistent": 0,
+    "rhydon_on_bench_turns": {
+     "7": [
+      24,
+      25
+     ]
+    },
+    "arbok_left_play": {},
+    "seat0_retreats": 0,
+    "seat0_trainers": {},
+    "overlap_states_arbok_3grass_and_rhydon_on_bench": 0,
+    "overlap_states_arbok_active_own_turn": 0
+   }
+  ],
+  "previous_pa60_pair": {
+   "source": "vai-bg240-run/out/pa60_reach.json (PA60 vs BG60, other seeds, the deck before this adjustment)",
+   "games": [
+    {
+     "position": "g001",
+     "ekans_instances": 1,
+     "arbok_instances": 0,
+     "own_turns_arbok_active": 0,
+     "poison_vapor": 0,
+     "shock_eye": 0
+    },
+    {
+     "position": "g002",
+     "ekans_instances": 1,
+     "arbok_instances": 0,
+     "own_turns_arbok_active": 0,
+     "poison_vapor": 0,
+     "shock_eye": 0
+    },
+    {
+     "position": "g003",
+     "ekans_instances": 1,
+     "arbok_instances": 0,
+     "own_turns_arbok_active": 0,
+     "poison_vapor": 0,
+     "shock_eye": 0
+    }
+   ],
+   "stages_reached": {
+    "1_ekans_in_play": 3,
+    "2_arbok_in_play": 0,
+    "3_arbok_3grass": 0,
+    "3b_arbok_active_3grass_own_turn": 0,
+    "4_poison_vapor_declared": 0,
+    "5_guard_offered_in_poison_vapor": 0,
+    "6_damage_taken_instead_in_poison_vapor": 0
+   },
+   "end": "BG60 won all 3 (PA60 could not field an active; 14 / 3 / 6 turns)"
+  },
+  "note": "reached stages only; the seeds and the attacking deck differ from the previous pair"
+ },
+ "damage_rows": [
+  {
+   "position": "g002",
+   "turn": 29,
+   "attack": "どくのきり",
+   "attacker_grass": 3,
+   "seat1_before": [
+    {
+     "pokemon_id": 3,
+     "card": "GD3-011",
+     "name": "マチスのコラッタ",
+     "zone": "active",
+     "hp": 40,
+     "damage": 0
+    },
+    {
+     "pokemon_id": 2,
+     "card": "PMCG1-052",
+     "name": "ディグダ",
+     "zone": "bench",
+     "hp": 30,
+     "damage": 0
+    },
+    {
+     "pokemon_id": 7,
+     "card": "GD3-011",
+     "name": "マチスのコラッタ",
+     "zone": "bench",
+     "hp": 40,
+     "damage": 0
+    },
+    {
+     "pokemon_id": 9,
+     "card": "GD3-011",
+     "name": "マチスのコラッタ",
+     "zone": "bench",
+     "hp": 40,
+     "damage": 0
+    },
+    {
+     "pokemon_id": 10,
+     "card": "PMCG5-049",
+     "name": "タケシのサイホーン",
+     "zone": "bench",
+     "hp": 70,
+     "damage": 0
+    }
+   ],
+   "rhydon_in_play": [],
+   "damages": [
+    {
+     "original_target": 3,
+     "card": "GD3-011",
+     "zone": "active",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 2,
+     "card": "PMCG1-052",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 7,
+     "card": "GD3-011",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 9,
+     "card": "GD3-011",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 10,
+     "card": "PMCG5-049",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    }
+   ],
+   "decisions": [],
+   "who_took_the_damage": [
+    {
+     "pokemon_id": 3,
+     "card": "GD3-011",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 10,
+     "poison_at_check": 10
+    },
+    {
+     "pokemon_id": 2,
+     "card": "PMCG1-052",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 10,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 7,
+     "card": "GD3-011",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 10,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 9,
+     "card": "GD3-011",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 10,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 10,
+     "card": "PMCG5-049",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 10,
+     "poison_at_check": 0
+    }
+   ],
+   "rhydon_split": [],
+   "knock_outs": [],
+   "prizes_taken_in_attack": 0,
+   "pokemon_check": {
+    "poison_damage": [
+     {
+      "player": 1,
+      "pokemon_id": 3,
+      "amount": 10
+     }
+    ],
+    "knock_outs": 0,
+    "prizes_taken": 0
+   },
+   "refused_operations_in_window": [],
+   "consistent": true
+  },
+  {
+   "position": "g002",
+   "turn": 31,
+   "attack": "どくのきり",
+   "attacker_grass": 3,
+   "seat1_before": [
+    {
+     "pokemon_id": 3,
+     "card": "GD3-011",
+     "name": "マチスのコラッタ",
+     "zone": "active",
+     "hp": 40,
+     "damage": 30
+    },
+    {
+     "pokemon_id": 2,
+     "card": "PMCG1-052",
+     "name": "ディグダ",
+     "zone": "bench",
+     "hp": 30,
+     "damage": 10
+    },
+    {
+     "pokemon_id": 7,
+     "card": "GD3-011",
+     "name": "マチスのコラッタ",
+     "zone": "bench",
+     "hp": 40,
+     "damage": 10
+    },
+    {
+     "pokemon_id": 9,
+     "card": "GD3-011",
+     "name": "マチスのコラッタ",
+     "zone": "bench",
+     "hp": 40,
+     "damage": 10
+    },
+    {
+     "pokemon_id": 10,
+     "card": "PMCG5-049",
+     "name": "タケシのサイホーン",
+     "zone": "bench",
+     "hp": 70,
+     "damage": 10
+    },
+    {
+     "pokemon_id": 11,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "zone": "bench",
+     "hp": 50,
+     "damage": 0
+    }
+   ],
+   "rhydon_in_play": [],
+   "damages": [
+    {
+     "original_target": 3,
+     "card": "GD3-011",
+     "zone": "active",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 2,
+     "card": "PMCG1-052",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 7,
+     "card": "GD3-011",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 9,
+     "card": "GD3-011",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 10,
+     "card": "PMCG5-049",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    },
+    {
+     "original_target": 11,
+     "card": "ES2-021",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    }
+   ],
+   "decisions": [
+    {
+     "kind": "take_prize",
+     "player": 0,
+     "options": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "answer": [
+      5
+     ],
+     "actor": 0,
+     "submitter": 0
+    },
+    {
+     "kind": "promote_active",
+     "player": 1,
+     "options": [
+      2,
+      7,
+      9,
+      10,
+      11
+     ],
+     "answer": [
+      7
+     ],
+     "actor": 1,
+     "submitter": 1
+    }
+   ],
+   "who_took_the_damage": [
+    {
+     "pokemon_id": 3,
+     "card": "GD3-011",
+     "put": 10,
+     "taken_instead": 0,
+     "after": "knocked_out",
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 2,
+     "card": "PMCG1-052",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 20,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 7,
+     "card": "GD3-011",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 20,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 9,
+     "card": "GD3-011",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 20,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 10,
+     "card": "PMCG5-049",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 20,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 11,
+     "card": "ES2-021",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 10,
+     "poison_at_check": 0
+    }
+   ],
+   "rhydon_split": [],
+   "knock_outs": [
+    {
+     "pokemon_id": 3,
+     "card": "GD3-011"
+    }
+   ],
+   "prizes_taken_in_attack": 1,
+   "pokemon_check": {
+    "poison_damage": [],
+    "knock_outs": 0,
+    "prizes_taken": 0
+   },
+   "refused_operations_in_window": [],
+   "consistent": true
+  },
+  {
+   "position": "g002",
+   "turn": 33,
+   "attack": "ショックアイ",
+   "attacker_grass": 3,
+   "seat1_before": [
+    {
+     "pokemon_id": 7,
+     "card": "GD3-011",
+     "name": "マチスのコラッタ",
+     "zone": "active",
+     "hp": 40,
+     "damage": 20
+    },
+    {
+     "pokemon_id": 2,
+     "card": "PMCG1-052",
+     "name": "ディグダ",
+     "zone": "bench",
+     "hp": 30,
+     "damage": 20
+    },
+    {
+     "pokemon_id": 9,
+     "card": "GD3-011",
+     "name": "マチスのコラッタ",
+     "zone": "bench",
+     "hp": 40,
+     "damage": 20
+    },
+    {
+     "pokemon_id": 10,
+     "card": "PMCG5-049",
+     "name": "タケシのサイホーン",
+     "zone": "bench",
+     "hp": 70,
+     "damage": 20
+    },
+    {
+     "pokemon_id": 11,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "zone": "bench",
+     "hp": 50,
+     "damage": 10
+    },
+    {
+     "pokemon_id": 12,
+     "card": "GD1-012",
+     "name": "タケシのサイホーン",
+     "zone": "bench",
+     "hp": 60,
+     "damage": 0
+    }
+   ],
+   "rhydon_in_play": [],
+   "damages": [
+    {
+     "original_target": 12,
+     "card": "GD1-012",
+     "zone": "bench",
+     "computed": 10,
+     "put": 10,
+     "taken_instead_by": [],
+     "rhydon_offered": [],
+     "structural_condition": false,
+     "guard_decision": null
+    }
+   ],
+   "decisions": [
+    {
+     "kind": "select_pokemon",
+     "player": 0,
+     "options": [
+      7,
+      2,
+      9,
+      10,
+      11,
+      12
+     ],
+     "answer": [
+      12
+     ],
+     "actor": 0,
+     "submitter": 0
+    }
+   ],
+   "who_took_the_damage": [
+    {
+     "pokemon_id": 7,
+     "card": "GD3-011",
+     "put": 0,
+     "taken_instead": 0,
+     "after": 20,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 2,
+     "card": "PMCG1-052",
+     "put": 0,
+     "taken_instead": 0,
+     "after": 20,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 9,
+     "card": "GD3-011",
+     "put": 0,
+     "taken_instead": 0,
+     "after": 20,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 10,
+     "card": "PMCG5-049",
+     "put": 0,
+     "taken_instead": 0,
+     "after": 20,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 11,
+     "card": "ES2-021",
+     "put": 0,
+     "taken_instead": 0,
+     "after": 10,
+     "poison_at_check": 0
+    },
+    {
+     "pokemon_id": 12,
+     "card": "GD1-012",
+     "put": 10,
+     "taken_instead": 0,
+     "after": 10,
+     "poison_at_check": 0
+    }
+   ],
+   "rhydon_split": [],
+   "knock_outs": [],
+   "prizes_taken_in_attack": 0,
+   "pokemon_check": {
+    "poison_damage": [],
+    "knock_outs": 0,
+    "prizes_taken": 0
+   },
+   "refused_operations_in_window": [],
+   "consistent": true
+  }
+ ],
+ "totals": {
+  "games_replayed": 3,
+  "ekans_instances": 8,
+  "arbok_instances": 7,
+  "arbok_evolutions": 7,
+  "arbok_evolutions_in_active": 0,
+  "own_turns_arbok_active": 3,
+  "own_turns_arbok_active_3grass": 3,
+  "own_turns_arbok_active_3grass_opp_bench": 3,
+  "scyther_instances": 7,
+  "own_turns_scyther_active": 60,
+  "switches_to_arbok": 1,
+  "switches_to_arbok_from_scyther": 1,
+  "rhyhorn_instances": 7,
+  "rhydon_instances": 4,
+  "declarations": 63,
+  "poison_vapor": 2,
+  "poison_vapor_with_bench": 2,
+  "shock_eye": 1,
+  "target_declarations": 3,
+  "target_with_rhydon_in_play": 0,
+  "target_with_rhydon_on_bench": 0,
+  "target_with_rhydon_on_bench_and_other_bench": 0,
+  "bench_damages": 10,
+  "bench_damages_power_usable": 0,
+  "guard_decisions": 0,
+  "guard_used": 0,
+  "guard_declined": 0,
+  "damage_taken_instead": 0,
+  "rhydon_own_damage": 0,
+  "guard_unresolved_offers": 0,
+  "kd1_offers": 0,
+  "kd1_chosen_refused": 0,
+  "kd1_accepted": 0,
+  "refused_in_rows": 0,
+  "select_decisions": 1,
+  "knockouts_in_attack": 1,
+  "prizes_in_attack": 1,
+  "pv_active_damage": 20,
+  "pv_bench_put": 90,
+  "shock_eye_put": 10,
+  "shock_eye_taken_instead": 0,
+  "check_poison_in_rows_seat1": 10,
+  "poison_damage_seat0": 0,
+  "poison_damage_seat1": 20,
+  "refused_operations": 0,
+  "outside_rows": 0,
+  "inconsistent": 0
+ },
+ "replay_procedure": [
+  "1. Use the execution worktree at the record's engine commit (2d56b94) and replay the game's full_record.json with kyuura_engine.replay_run.replay(record, observer=list.append) (status succeeded). Pair the results after the start with the record's operations; keep each accepted state with its command, actor and submitter, and the refused operations sent before it.",
+  "2. Stages: per accepted state, seat 0's アーボ / わるいアーボック in play (pokemon_id), the 草 cards on each わるいアーボック, seat 0's active in its own turns; a change of seat 0's active to a わるいアーボック is classified by the operation (retreat, a trainer played earlier in that turn, promotion after the previous active left play).",
+  "3. A declaration is an accepted operation whose new log entries contain an 'attack' event of seat 0. In the state before it read seat 1's Pokemon and, for each, the usable ［ベンチガード］ holders (effects.bench_guard_holders) and the structural condition.",
+  "4. Walk the accepted states up to the next turn_start. A pending bench_guard decision is seat 1's choice: its options, its unresolved_choices / unresolved_code (KD1 = UNRESOLVED_REACTION_BY_KNOCKED_OUT_POKEMON), the refused operations answering it (a refused choice of a KD1 option) and the accepted answer; its receiver is the Pokemon of the first damage event of the answering operation.",
+  "5. Before seat 0's turn_end: each damage event to seat 1 gives the original target, the damage computed (amount + 10 per bench_guard entry) and put (amount); bench_guard events give the タケシのサイドン that took 10 instead. タケシのサイドン's own damage is what was put on it as an original target. From turn_end to turn_start (the Pokemon check) the poison damage is counted apart. scripts/replay_bp240.py does this (out/replay_audit.json); scripts/timeline_bp240.py gives the per-turn positions (out/timeline.json)."
+ ],
+ "public_summary_check": {
+  "format": "kyuura-vai-bp240-public-check/1",
+  "dirs": {
+   "public/runs/vai-batch-bp240-c1": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   }
+  },
+  "batch_names_without_seed": true,
+  "ok": true
+ }
+}
