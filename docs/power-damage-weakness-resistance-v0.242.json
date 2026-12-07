@@ -1,0 +1,1386 @@
+{
+ "format": "kyuura-engine-power-damage-weakness-resistance/1",
+ "version": "0.242.0",
+ "base": "36bffdb",
+ "branch": "claude/power-damage-weakness-resistance-v0242",
+ "commits": {
+  "fix": "01de170",
+  "version": "7a8bb266f7ead100b9b427c9a619a952572c9362"
+ },
+ "reading": "power damage whose text does not say 'regardless of weakness and resistance' is dealt without weakness / resistance (play-engine implementation interpretation, as v0.241 for ［ショックボム］); Z9 is not raised for these powers",
+ "basis": [
+  "p.321: weakness and resistance are steps of the attack damage calculation",
+  "the three damages are power damage in the existing records (［わるいねぞう］: the p.245 explanation; ［ファイナルビーム］ v0.61 and ［わんぱくパンチ］ v0.114: printed text only, no explanation recorded)",
+  "play-policy-family-plan PC-UNSTATED-WEAKNESS-RESISTANCE recommendation (draft) 'do not calculate', its power-damage side (JS1 unchanged)"
+ ],
+ "not_decided_by_the_records": "no record states the weakness / resistance handling; no direct ruling of the time was found; the research question Z9 stays open",
+ "powers": {
+  "PMCG4-025#power0 ［ファイナルビーム］": {
+   "class": "BeamOnKnockOut",
+   "change": "ignores_weakness_resistance added (True); use_problem skips the comparison",
+   "unchanged": [
+    "energy counting (RB1, BZ2, CE1, CE2)",
+    "use / decline decision",
+    "coin",
+    "C18",
+    "G40"
+   ]
+  },
+  "neo1-044#power0 ［わんぱくパンチ］": {
+   "class": "CoinDamageOpponentActiveThenEndTurn",
+   "change": "ignores_weakness_resistance added (True); damage_problem skips the comparison",
+   "unchanged": [
+    "coin",
+    "turn end on heads and tails",
+    "once per turn",
+    "DB1, GN1, MT1, DF2",
+    "Z9 when the opponent's active is a face-down card (separate question)"
+   ]
+  },
+  "PMCG6-073#power0 ［わるいねぞう］": {
+   "class": "CounterattackDamageWhileAsleep",
+   "change": "ignores_weakness_resistance False -> True",
+   "unchanged": [
+    "asleep condition",
+    "timing",
+    "C18"
+   ],
+   "current_card_board": "ドーブル PRN-029 ペイント puts a non-colorless color marker on the asleep R団のカビゴン; an attacker weak to or resisting that color makes the readings differ"
+  }
+ },
+ "kernel_guard": "kernel.power_damage_to_damage_source keeps the comparison for effects that calculate weakness / resistance; the S10 witness patches the class value to False",
+ "flags_v0241": {
+  "BeamOnKnockOut": null,
+  "CoinDamageOpponentActiveThenEndTurn": null,
+  "CounterattackDamageWhileAsleep": false,
+  "CoinDamageBothActivesOnAttackDamage": true,
+  "CounterattackDamage": true
+ },
+ "flags_v0242": {
+  "BeamOnKnockOut": true,
+  "CoinDamageOpponentActiveThenEndTurn": true,
+  "CounterattackDamageWhileAsleep": true,
+  "CoinDamageBothActivesOnAttackDamage": true,
+  "CounterattackDamage": true
+ },
+ "probe": {
+  "cases": 16,
+  "ok": true,
+  "versions": [
+   "0.241.0",
+   "0.242.0"
+  ],
+  "preflight_modes": [
+   "derived",
+   "legacy",
+   "derived_full"
+  ],
+  "changed": [
+   "FB-H",
+   "FB-T",
+   "FB-K",
+   "FB-C18",
+   "BP-H",
+   "BP-T",
+   "BP-K",
+   "RS-W",
+   "RS-R",
+   "RS-C18"
+  ],
+  "v0241_z9": [
+   "FB-H",
+   "FB-T",
+   "FB-K",
+   "FB-C18",
+   "BP-H",
+   "BP-T",
+   "BP-K",
+   "BP-FD",
+   "RS-W",
+   "RS-R",
+   "RS-C18"
+  ],
+  "v0242_stops": {
+   "FB-C18": [
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+   ],
+   "FB-RB1": [
+    "UNRESOLVED_RAINBOW_ENERGY_TYPE"
+   ],
+   "BP-FD": [
+    "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+   ],
+   "RS-C18": [
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+   ]
+  },
+  "cards": {
+   "PMCG4-025": {
+    "name": "わるいギャラドス",
+    "type": "EnergyType.WATER",
+    "hp": 70,
+    "weakness": "EnergyType.GRASS",
+    "resistance": "EnergyType.FIGHTING",
+    "resistance_value": 30
+   },
+   "PMCG1-014": {
+    "name": "ヒトカゲ",
+    "type": "EnergyType.FIRE",
+    "hp": 50,
+    "weakness": "EnergyType.WATER",
+    "resistance": "None",
+    "resistance_value": 0
+   },
+   "neo1-044": {
+    "name": "エレキッド",
+    "type": "EnergyType.LIGHTNING",
+    "hp": 30,
+    "weakness": "None",
+    "resistance": "None",
+    "resistance_value": 0
+   },
+   "PMCG1-063": {
+    "name": "カモネギ",
+    "type": "EnergyType.COLORLESS",
+    "hp": 50,
+    "weakness": "EnergyType.LIGHTNING",
+    "resistance": "EnergyType.FIGHTING",
+    "resistance_value": 30
+   },
+   "PMCG1-060": {
+    "name": "コラッタ",
+    "type": "EnergyType.COLORLESS",
+    "hp": 30,
+    "weakness": "EnergyType.FIGHTING",
+    "resistance": "EnergyType.PSYCHIC",
+    "resistance_value": 30
+   },
+   "PMCG6-073": {
+    "name": "R団のカビゴン",
+    "type": "EnergyType.COLORLESS",
+    "hp": 90,
+    "weakness": "EnergyType.FIGHTING",
+    "resistance": "EnergyType.PSYCHIC",
+    "resistance_value": 30
+   },
+   "PMCG1-053": {
+    "name": "ワンリキー",
+    "type": "EnergyType.FIGHTING",
+    "hp": 50,
+    "weakness": "EnergyType.PSYCHIC",
+    "resistance": "None",
+    "resistance_value": 0
+   },
+   "PMCG1-052": {
+    "name": "ディグダ",
+    "type": "EnergyType.FIGHTING",
+    "hp": 30,
+    "weakness": "EnergyType.GRASS",
+    "resistance": "EnergyType.LIGHTNING",
+    "resistance_value": 30
+   },
+   "PRN-029": {
+    "name": "ドーブル",
+    "type": "EnergyType.COLORLESS",
+    "hp": 40,
+    "weakness": "EnergyType.FIGHTING",
+    "resistance": "EnergyType.PSYCHIC",
+    "resistance_value": 30
+   }
+  },
+  "rows": [
+   {
+    "id": "FB-H",
+    "note": "use, heads: 40 to ヒトカゲ (calc 80 would knock it out)",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス"
+     ],
+     "prizes": [
+      2,
+      3
+     ],
+     "active": [
+      [
+       "ヒトカゲ",
+       40
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "knock_out_power",
+      "take_prize",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": null,
+    "v0242_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-T",
+    "note": "use, tails: no damage",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "power tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス"
+     ],
+     "prizes": [
+      2,
+      3
+     ],
+     "active": [
+      [
+       "ヒトカゲ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "knock_out_power",
+      "take_prize",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": null,
+    "v0242_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-D",
+    "note": "decline (both trees go on)",
+    "v0241": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス"
+     ],
+     "prizes": [
+      2,
+      3
+     ],
+     "active": [
+      [
+       "ヒトカゲ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "knock_out_power",
+      "take_prize",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "v0242": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス"
+     ],
+     "prizes": [
+      2,
+      3
+     ],
+     "active": [
+      [
+       "ヒトカゲ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "knock_out_power",
+      "take_prize",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": null,
+    "api_refusal_v0242": null,
+    "v0242_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-K",
+    "note": "ヒトカゲ with 10: 40 knocks it out too (both knocked out, prizes 3 / 3: no C18)",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      2
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": null,
+    "v0242_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-C18",
+    "note": "ヒトカゲ with 10, opponent 1 prize left: the double knock out decides the game (C18 kept)",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": null,
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "v0242_decisions": null
+   },
+   {
+    "id": "FB-RB1",
+    "note": "水 + レインボーエネルギー: energy counting stop (RB1 kept)",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_RAINBOW_ENERGY_TYPE"
+     ]
+    },
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_RAINBOW_ENERGY_TYPE"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "routes_compared_v0242": null,
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "v0242_decisions": null
+   },
+   {
+    "id": "BP-H",
+    "note": "カモネギ with 20, heads: 20 (40, survives; calc 40 -> 60 knocks out); the turn ends",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "power_damage",
+       "カモネギ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "エレキッド",
+       0
+      ],
+      [
+       "カモネギ",
+       40
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": null,
+    "v0242_decisions": []
+   },
+   {
+    "id": "BP-T",
+    "note": "tails: no damage; the turn ends",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "power tails"
+     ],
+     "damage": [],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "エレキッド",
+       0
+      ],
+      [
+       "カモネギ",
+       20
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": null,
+    "v0242_decisions": []
+   },
+   {
+    "id": "BP-K",
+    "note": "カモネギ with 30, heads: 20 knocks it out; prize, promote, the turn ends",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "power_damage",
+       "カモネギ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カモネギ"
+     ],
+     "prizes": [
+      5,
+      6
+     ],
+     "active": [
+      [
+       "エレキッド",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "take_prize",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": null,
+    "v0242_decisions": [
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "BP-N",
+    "note": "コラッタ (weak 闘): 20 on both trees (control)",
+    "v0241": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "power_damage",
+       "コラッタ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "エレキッド",
+       0
+      ],
+      [
+       "コラッタ",
+       20
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "power_damage",
+       "コラッタ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "エレキッド",
+       0
+      ],
+      [
+       "コラッタ",
+       20
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": null,
+    "api_refusal_v0242": null,
+    "v0242_decisions": []
+   },
+   {
+    "id": "BP-FD",
+    "note": "face-down active (マチスの秘策): Z9 kept (separate question)",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "routes_compared_v0242": null,
+    "api_refusal_v0241": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "v0242_decisions": null
+   },
+   {
+    "id": "RS-W",
+    "note": "ワンリキー (HP 50 weak 超, 20) けたぐり; 超 marker: 20 back (40, survives; calc 40 -> 60 knocks out)",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "pokemon_check tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "ワンリキー",
+       40
+      ],
+      [
+       "R団のカビゴン",
+       40
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0242": null,
+    "v0242_decisions": []
+   },
+   {
+    "id": "RS-R",
+    "note": "ディグダ (HP 30 resists 雷, 10) あなをほる; 雷 marker: 20 knocks ディグダ out, seat 1 takes a prize (calc 0)",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "pokemon_check tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       20,
+       true
+      ],
+      [
+       "counterattack",
+       "ディグダ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "ディグダ"
+     ],
+     "prizes": [
+      6,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "R団のカビゴン",
+       20
+      ]
+     ],
+     "decisions": [
+      "take_prize",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0242": null,
+    "v0242_decisions": [
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-N",
+    "note": "no marker (colorless): 20 on both trees (control)",
+    "v0241": {
+     "coins": [
+      "pokemon_check tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "ワンリキー",
+       40
+      ],
+      [
+       "R団のカビゴン",
+       40
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "v0242": {
+     "coins": [
+      "pokemon_check tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "ワンリキー",
+       40
+      ],
+      [
+       "R団のカビゴン",
+       40
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": null,
+    "api_refusal_v0242": null,
+    "v0242_decisions": []
+   },
+   {
+    "id": "RS-A",
+    "note": "超 marker, カビゴン awake: no ［わるいねぞう］ (control)",
+    "v0241": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ]
+     ],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "ワンリキー",
+       20
+      ],
+      [
+       "R団のカビゴン",
+       40
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "v0242": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ]
+     ],
+     "knock_outs": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "active": [
+      [
+       "ワンリキー",
+       20
+      ],
+      [
+       "R団のカビゴン",
+       40
+      ]
+     ],
+     "decisions": [],
+     "next": [
+      8,
+      1
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "routes_compared_v0242": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0241": null,
+    "api_refusal_v0242": null,
+    "v0242_decisions": []
+   },
+   {
+    "id": "RS-C18",
+    "note": "カビゴン with 80 knocked out by けたぐり, ワンリキー with 30 knocked out by the 20: C18",
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "routes_compared_v0242": null,
+    "api_refusal_v0241": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0242_decisions": null
+   }
+  ]
+ },
+ "tests": {
+  "new_module": "tests/test_power_damage_weakness_resistance_v0_242.py",
+  "new_tests": 10,
+  "new_module_on_0241": {
+   "failures": 4,
+   "errors": 7,
+   "failed_tests": [
+    "BrattyPunchTest.test_heads_twenty_and_the_turn_ends",
+    "BrattyPunchTest.test_knock_out_prize_and_then_the_turn_ends",
+    "FinalBeamTest.test_c18_and_energy_counting_stops_are_kept",
+    "FinalBeamTest.test_heads_puts_forty_and_the_attacker_survives",
+    "FinalBeamTest.test_tails_and_decline",
+    "FlagsTest.test_all_four_power_damages_ignore_weakness_resistance",
+    "RestlessSleepTest.test_c18_is_kept",
+    "RestlessSleepTest.test_resistance_color_still_gets_twenty_and_knocks_out",
+    "RestlessSleepTest.test_weakness_color_gets_twenty"
+   ]
+  },
+  "changed_tests": [
+   "tests/test_rocket_snorlax_v0_17b.py RestlessSleepTest.test_weakness_resistance_guard (class value patched to False for the guard; 20 with the current value)",
+   "tests/test_reactive_powers_trainer_damage_v0_61.py FinalBeamTest.test_weakness_to_water_stops_only_when_used -> test_weakness_to_water_is_not_applied",
+   "tests/test_weakness_resistance_powers_v0_102.py OtherPathsTest.test_z9_power_damage_compares_with_the_powers",
+   "tests/test_baby_rules_evolution_v0_114.py BabyPowerTest.test_bratty_punch",
+   "tests/test_shock_blast_fixed_damage_v0_241.py OtherZ9TargetsTest.test_flags, test_final_beam_still_stops_with_z9 -> test_final_beam_no_longer_stops_with_z9"
+  ],
+  "related_modules": 134,
+  "related_passed": 134,
+  "related_tests": 4281,
+  "related_git_status_unchanged": true,
+  "related_selection": "modules naming the three cards, plus modules using the game drivers, preset decks or reference data (raw/related_names.txt)",
+  "full_suite": "not run: no fixed game or reference comparison changed and the shared knock-out processing was not changed",
+  "generators": {
+   "checks_gen_fix1": [
+    6,
+    5
+   ],
+   "checks_gen_version": [
+    6,
+    6
+   ],
+   "checks_version": [
+    2,
+    2
+   ]
+  },
+  "generators_note": "checks_gen_fix1: the stop-policy check was the only failure before the regeneration (--write); checks_gen_version after it: 6 / 6",
+  "stop_policy_ledger": "regenerated with --write (line numbers; Z9 and other test mention lines and files); the Z9 entry stays active",
+  "mutant_s10": [
+   {
+    "id": "baseline",
+    "returncode": 0,
+    "failing": [],
+    "summary": "OK"
+   },
+   {
+    "id": "S10",
+    "status": "witness_failed",
+    "returncode": 1,
+    "failing": [
+     "tests.test_rocket_snorlax_v0_17b.RestlessSleepTest.test_weakness_resistance_guard"
+    ],
+    "witnesses_not_failing": [],
+    "summary": "FAILED (failures=1)"
+   }
+  ]
+ },
+ "distribution": {
+  "version": "0.242.0",
+  "commit": "7a8bb266f7ead100b9b427c9a619a952572c9362",
+  "wheel": "kyuura_engine-0.242.0-py3-none-any.whl",
+  "wheel_sha256": "4999C58617B943809A0C3026E8CB8678AB0333B7ACAD86026F26983F9AB9BF6F",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@7a8bb266f7ead100b9b427c9a619a952572c9362",
+  "installed_version": "0.242.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "game": "none (normal games are out of scope for this unit)"
+}
