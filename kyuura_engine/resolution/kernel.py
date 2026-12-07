@@ -2258,7 +2258,8 @@ def power_damage_both_actives_on_tails(res: Resolution, fs: FrameState, deferred
 
     - すでに HP 以上のポケモンには与えない（処理の対象がない。ログ ``shock_blast_skipped``）。2 匹ともそうならコインを投げない
     - 特殊能力のダメージ（ワザのダメージの計算をしない。``effects.received_power_damage`` は当てはめる）。特殊能力の分類の枠なので、どの「ダメージを受けたとき」の効果もはたらかない
-    - コインの前に、受けるポケモンごとに Z9（弱点・抵抗力を計算するかで量が変わる）、「ダメージを受けない」状態（SB1）を確かめる（先読みが見つける）"""
+    - コインの前に、受けるポケモンごとに Z9（弱点・抵抗力を計算するかで量が変わる）、「ダメージを受けない」状態（SB1）を確かめる（先読みが見つける）
+    - v0.241: 効果が ``ignores_weakness_resistance`` なら Z9 を確かめない（［ショックボム］は弱点・抵抗力を計算せずそれぞれ 20。docs/shock-blast-fixed-damage-v0.241.md）"""
     state = res.state
     instance = deferred.instance
     holder_found = state.find_pokemon(instance.pokemon_id)
@@ -2286,7 +2287,9 @@ def power_damage_both_actives_on_tails(res: Resolution, fs: FrameState, deferred
         # （``received_power_damage``）を当てはめたあとの量が違うときだけ止める（このカード自身の側も同じに比べる。量が同じなら進む）
         plain = received_power_damage(state, side, target, holder, amount)[0]  # DB1・MT1 はここで（コインの前に）止まる
         # v0.102: 弱点・抵抗力を計算する読み方でも、影響を受けない特殊能力（［ニュートラルダメージ］など）がはたらくものは当てはめない（``weakness_resistance_readings``）
-        for weakness, resistance, value in E.weakness_resistance_readings(state, side, target):
+        # v0.241: 弱点・抵抗力を計算しない効果（``ignores_weakness_resistance``。［ショックボム］は v0.241 の実装解釈で真）は比べる読み方がない（Z9 にならない）
+        readings = () if instance.implementation.ignores_weakness_resistance else E.weakness_resistance_readings(state, side, target)
+        for weakness, resistance, value in readings:
             for color in type_readings(state, holder):
                 computed = amount
                 if weakness is not None and color == weakness:

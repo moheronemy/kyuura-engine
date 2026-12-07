@@ -36982,14 +36982,17 @@ class CoinDamageBothActivesOnAttackDamage(PowerEffect):
       前に処理する）。バトル場で（``active_only``）・ワザの分類のダメージ（自分のワザ・相手のワザ。説明は「相手の」と書かない）で、最終ダメージが 0 より大きいとき
     - コインは持ち主（かならずはたらくので使うかを聞かない）。「うら」なら、その時点のお互いの対戦ポケモン（このカードも含む）に特殊能力のダメージ。すでに HP 以上のポケモンには
       与えない。特殊能力のダメージなので「ダメージを受けたとき」の効果はどれもはたらかない（v0.10 のはんげきの記録 p.138・CR-RESTLESS-SLEEP-NO-CHAIN と同じ読み方。連鎖を数えない）
-    - 説明に「弱点・抵抗力」に関係なく、がないので、弱点・抵抗力を計算するかは決まらない（v0.17b の Z9 と同じ問い。``ignores_weakness_resistance`` は偽）。受けるポケモンごとに、
-      2 つの読み方で量が変わるなら、宣言の前に止める（先読みが見つける）
+    - v0.241（docs/shock-blast-fixed-damage-v0.241.md）: 弱点・抵抗力を計算せず、受けるポケモンそれぞれに 20（``ignores_weakness_resistance`` は真。``received_power_damage``
+      は当てはめる）。プレイ用のエンジンの実装解釈で、当時の直接の裁定は確認していない。根拠は、p.321 の弱点・抵抗力の計算がワザのダメージの計算の手順であることと、v0.10 の読取記録
+      p.138 の解説が［ショックボム］のダメージを特殊能力のダメージとしていること。p.138 の解説は弱点・抵抗力の扱いまでは書いていない。kyuura の
+      UQ-POWER-DAMAGE-WEAKNESS-RESISTANCE（研究上の問い）は決めていない。ほかの Z9 の対象（わるいねぞう・［ファイナルビーム］）は変えていない。v0.87〜v0.240 は、説明に
+      「弱点・抵抗力」に関係なく、がないことから、2 つの読み方で量が変わるとき宣言の前に Z9 で止めていた
     """
 
     amount: int
     implementation_id = "coin_damage_both_actives_on_attack_damage"
     declared: ClassVar[bool] = False
-    ignores_weakness_resistance: ClassVar[bool] = False
+    ignores_weakness_resistance: ClassVar[bool] = True
 
     def check(self, power: Power) -> list[str]:
         problems = _check_power_text(power, "バトル場でワザのダメージを受けたときにコインでお互いの対戦ポケモンにダメージを与える特殊能力", SHOCK_BLAST_TEXTS)
