@@ -1951,6 +1951,7 @@ def power_damage_to_damage_source(res: Resolution, fs: FrameState, deferred: Def
     if attacker.damage >= hp:
         state.add_event("counterattack_skipped", **base, reason=COUNTERATTACK_TARGET_KNOCKED_OUT)
         return
+    # v0.242: ［わるいねぞう］も弱点・抵抗力を計算しない（``ignores_weakness_resistance`` は真。docs/power-damage-weakness-resistance-v0.242.md）ので、今の登録では下の比べに入らない
     if not instance.implementation.ignores_weakness_resistance:
         # v0.17b: 説明に「弱点・抵抗力」に関係なく、がない特殊能力のダメージ（わるいねぞう）に弱点・抵抗力を計算するかは原典で決まらない（Z9）。
         # 計算しない処理で結果が同じなのは、受けるポケモンの弱点・抵抗力が与えるポケモンのタイプでないときだけ（今の対応カードでは起こらない）

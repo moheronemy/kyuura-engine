@@ -8264,14 +8264,18 @@ class CounterattackDamageWhileAsleep(CounterattackDamage):
       ダメージを受けるときにねむりのときだけはたらく（Z2）。マヒ・こんらんはねむりと重ならない（p.322）。どくは関係しない（Z3）。
       解決の基盤は、効果の定義（``catalog.RESTLESS_SLEEP`` の ``requires``）で同じ条件を持つ。
     - 宣言しない（Z4。``declared`` は False のまま）。かがくへんかガスで消える（Z14）。
-    - 最新の説明に「弱点・抵抗力」に関係なく、がないので、20 に弱点・抵抗力を計算するかは原典で決まらない（Z9。UNRESOLVED）。R団のカビゴンは
-      無色で、kyuura の記録（780 枚）に無色の弱点・抵抗力を持つカードはないので、結果は変わらない。結果が変わる場合は解決の基盤が止める。
+    - 最新の説明に「弱点・抵抗力」に関係なく、がないので、20 に弱点・抵抗力を計算するかは原典で決まらない（Z9。研究上は UNRESOLVED のまま）。v0.241 までは、
+      計算するかで量が変わる場合（受けるポケモンの弱点・抵抗力がこのカードの今の色。v0.90 からドーブルの「ペイント」の色マーカーで R団のカビゴンが無色でなくなる）に
+      解決の基盤が止めた。
+    - v0.242（docs/power-damage-weakness-resistance-v0.242.md）: 弱点・抵抗力を計算せず、ダメージを与えたポケモンに 20（``ignores_weakness_resistance`` は真。プレイ用の
+      エンジンの実装解釈。p.321 の弱点・抵抗力の計算はワザのダメージの計算の手順で、p.245 の解説はこの 20 を特殊能力によるダメージとしている。p.245 は弱点・抵抗力の扱いまでは
+      書いておらず、当時の直接の裁定は確認していない）。特殊状態の条件・時点・C18 は変えない
     - v0.13 の部品（``counterattack_power``・``working_counterattack_power``・v0.13 の止める関数の C18）は ``isinstance`` で探すので、この力も
       「ダメージを受けたときにダメージを与えたポケモンにダメージを与える特殊能力」として同じに扱われる（``works_with`` で条件だけが違う）。
     """
 
     implementation_id = "counterattack_damage_while_asleep"
-    ignores_weakness_resistance: ClassVar[bool] = False
+    ignores_weakness_resistance: ClassVar[bool] = True  # v0.242（v0.241 までは偽で、量が変わる場合を Z9 で止めた）
 
     def works_with(self, exclusive: str | None) -> bool:
         return exclusive == SLEEP
@@ -20335,12 +20339,16 @@ class BeamOnKnockOut(PowerEffect):
       ［エネエネ］で ``energy_type`` になったカード（BZ2）は数えるかが決まらないので、使うを選ぶと止める）
     - ダメージは特殊能力のダメージ（ワザによるダメージではない。p.321「8」）。プラスパワー・ディフェンダー・ワザのダメージを変える効果・「とうめい」・ダメージを受けたときの
       効果は当てはめない。受けるポケモンの受けるダメージを変える常にはたらく特殊能力は当てはめる（v0.46 の ``received_power_damage``）。弱点・抵抗力は説明に書かれて
-      いないので、受けるポケモンの弱点・抵抗力がこのカードのタイプなら Z9（使うを選ぶと止める）
+      いないので、v0.241 までは受けるポケモンの弱点・抵抗力がこのカードのタイプなら Z9（使うを選ぶと止める）
+    - v0.242（docs/power-damage-weakness-resistance-v0.242.md）: 弱点・抵抗力を計算しない（``ignores_weakness_resistance`` は真。プレイ用のエンジンの実装解釈。p.321 の
+      弱点・抵抗力の計算はワザのダメージの計算の手順で、このダメージは特殊能力のダメージ。［ファイナルビーム］の解説の記録はなく、当時の直接の裁定は確認していない）。
+      数え方（RB1・BZ2・CE1・CE2）・使う機会・コイン・C18・G40 は変えない
     """
 
     energy_type: EnergyType = EnergyType.WATER
     per: int = 20
     implementation_id = "beam_on_knock_out"
+    ignores_weakness_resistance: ClassVar[bool] = True  # v0.242（v0.241 までは計算するかで量が変わる場合を Z9 で止めた）
 
     def check(self, power: Power) -> list[str]:
         problems = []
@@ -20379,7 +20387,8 @@ class BeamOnKnockOut(PowerEffect):
         counted = typed_unit_count_problem(state, pokemon, self.energy_type, "（［ファイナルビーム］）")  # v0.88: CE1・CE2
         if counted is not None:
             return counted.code, counted.message
-        if self.energy_count(state, pokemon) * self.per > 0:
+        if self.energy_count(state, pokemon) * self.per > 0 and not self.ignores_weakness_resistance:
+            # v0.242: 弱点・抵抗力を計算しない効果（``ignores_weakness_resistance``）は比べない（Z9 にならない）
             # v0.102: 弱点・抵抗力を計算する読み方でも、受けるポケモンが影響を受けない特殊能力のはたらく色は比べない（``weakness_resistance_readings``）
             owner = state.find_pokemon(source.pokemon_id)[0]
             against = {color for reading in weakness_resistance_readings(state, owner, source) for color in reading[:2]} - {None}
@@ -43741,10 +43750,14 @@ class CoinDamageOpponentActiveThenEndTurn(PowerEffect):
     - 説明に「弱点・抵抗力」に関係なく、がないので、受けるポケモンの弱点・抵抗力がこのカードの今の色なら Z9（v0.17b からの問い。``POWER_DAMAGE_WR_CODE``）。もろばバサミ（DB1）・鋼エネルギー
       との順番（MT1）・ワザでないダメージに当てはめるかが決まらない力（DF2）とあわせて、受け付けるかがコインの結果で変わらないよう、コインの前（宣言の前）に止める。相手のバトル場が
       うらのカードなら、弱点・抵抗力が読めず結果が変わりうるので、同じく Z9 で止める（おもてにしない）
-    - v0.121: このカードが「なきごえ」を受けていて、相手のバトル場が効果を与えたポケモンなら、特殊能力のダメージを減らすかが決まらない（GN1。``received_power_damage``）。同じく宣言の前に止める"""
+    - v0.121: このカードが「なきごえ」を受けていて、相手のバトル場が効果を与えたポケモンなら、特殊能力のダメージを減らすかが決まらない（GN1。``received_power_damage``）。同じく宣言の前に止める
+    - v0.242（docs/power-damage-weakness-resistance-v0.242.md）: 弱点・抵抗力を計算しない（``ignores_weakness_resistance`` は真。プレイ用のエンジンの実装解釈。p.321 の
+      弱点・抵抗力の計算はワザのダメージの計算の手順で、このダメージは特殊能力のダメージ。［わんぱくパンチ］の解説の記録はなく、当時の直接の裁定は確認していない）ので、受けるポケモンの
+      弱点・抵抗力の色では止めない。相手のバトル場がうらのカードのときの停止（上の Z9）は別の論点として変えない。コイン・番の終わり・1 回の制限・DB1・GN1・MT1・DF2 は変えない"""
 
     amount: int = 20
     implementation_id = "coin_damage_opponent_active_then_end_turn"
+    ignores_weakness_resistance: ClassVar[bool] = True  # v0.242（v0.241 までは計算するかで量が変わる場合を Z9 で止めた）
     once_per_turn: ClassVar[bool] = True
     ends_turn: ClassVar[bool] = True
     may_knock_out: ClassVar[bool] = True
@@ -43762,7 +43775,9 @@ class CoinDamageOpponentActiveThenEndTurn(PowerEffect):
         _, user = state.find_pokemon(use.pokemon_id)
         if state.is_face_down(target):
             return UnsupportedError(POWER_DAMAGE_WR_CODE, f"［わんぱくパンチ］→ うらのカードのポケモン {target.pokemon_id}（弱点・抵抗力が読めない）: {POWER_DAMAGE_WR_REASON}")
-        against = {color for reading in weakness_resistance_readings(state, opponent, target) for color in reading[:2]} - {None}
+        # v0.242: 弱点・抵抗力を計算しない効果（``ignores_weakness_resistance``）は比べない（Z9 にならない。うらのカードの停止は上のまま）
+        against = set() if self.ignores_weakness_resistance else {color for reading in weakness_resistance_readings(state, opponent, target)
+                                                                  for color in reading[:2]} - {None}
         if any(color in against for color in type_readings(state, user)):
             return UnsupportedError(POWER_DAMAGE_WR_CODE, f"ポケモン {user.pokemon_id} の［わんぱくパンチ］→ ポケモン {target.pokemon_id}: {POWER_DAMAGE_WR_REASON}")
         try:

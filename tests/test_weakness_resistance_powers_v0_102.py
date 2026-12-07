@@ -487,11 +487,12 @@ class OtherPathsTest(unittest.TestCase):
 
     def test_z9_power_damage_compares_with_the_powers(self):
         """わるいギャラドスの［ファイナルビーム］（説明に弱点・抵抗力のない特殊能力のダメージ。Z9）: 受けるヒトカゲ（弱点 水）にベンチのバリヤードの力がはたらけば、弱点・抵抗力を
-        計算する読み方でも同じ量になるので止めない。"""
+        計算する読み方でも同じ量になるので止めない。v0.242 から［ファイナルビーム］は弱点・抵抗力を計算しない（docs/power-damage-weakness-resistance-v0.242.md）ので、
+        力がなくても止めない（v0.102〜v0.241 は Z9）。"""
         effect = DEFAULT_EFFECTS.power_entry(DARK_GYARADOS, 0).effect
         state = board(mon(CHARMANDER, (F,)), opponent=mon(DARK_GYARADOS, (W, W), evolved_from=MAGIKARP))
         gyarados, charmander = state.players[1].active, state.players[0].active
-        self.assertEqual(effect.use_problem(state, gyarados, charmander)[0], E.POWER_DAMAGE_WR_CODE)
+        self.assertIsNone(effect.use_problem(state, gyarados, charmander))
         for bench in ({"bench": (MR_MIME,)}, {"opponent_bench": (MR_MIME,)}):
             with self.subTest(bench=bench):
                 state = board(mon(CHARMANDER, (F,)), opponent=mon(DARK_GYARADOS, (W, W), evolved_from=MAGIKARP), **bench)

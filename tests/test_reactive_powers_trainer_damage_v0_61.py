@@ -277,12 +277,15 @@ class FinalBeamTest(unittest.TestCase):
         self.assertNotIn("knock_out_power_declared", kinds(after.log))
         self.assertTrue(any(e["kind"] == "knock_out" and e.get("timing") == "trainer" for e in after.log))
 
-    def test_weakness_to_water_stops_only_when_used(self):
-        """弱点・抵抗力が説明に書かれていない（Z9）。受けるポケモンの弱点が「水」（ヒトカゲ）なら、使うを選ぶと止める（使わないは選べる）。"""
+    def test_weakness_to_water_is_not_applied(self):
+        """弱点・抵抗力が説明に書かれていない。v0.242 から弱点・抵抗力を計算しない（docs/power-damage-weakness-resistance-v0.242.md）ので、受けるポケモンの弱点が「水」
+        （ヒトカゲ）でも止めず、「おもて」なら「水」の数 × 20（v0.61〜v0.241 は Z9 で、使うを選ぶと止めた）。使わないも選べる。"""
         state = table(mon(CHARMANDER, (FIRE, FIRE)), opponent_active=gyarados(damage=60))
         offered = attack(state, 0)  # ひっかく 10
-        self.assertEqual(offered.decision.context_value("unresolved_code"), "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE")
-        assert_stops(self, offered, ResolveDecision(1, offered.decision.id, (offered.decision.options[0],)), "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE")
+        self.assertIsNone(offered.decision.context_value("unresolved_code"))
+        used = answer(offered, (offered.decision.options[0],), H)
+        self.assertEqual([e["amount"] for e in since(used, offered) if e["kind"] == "knock_out_power_damage"], [60])
+        audited(self, used)
         declined = answer(offered, ())
         audited(self, declined)
 

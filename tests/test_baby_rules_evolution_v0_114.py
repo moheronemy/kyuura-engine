@@ -678,8 +678,11 @@ class BabyPowerTest(unittest.TestCase):
         self.assertEqual((new_events(state, tails, "power_damage"), tails.current_player), ([], 1))
         audited(self, heads)
         audited(self, tails)
-        lightning_weak = V113.board(mon(ELEKID), opponent=mon("PMCG1-063"))  # カモネギ（弱点 雷）: 弱点・抵抗力を計算するかで結果が変わる（Z9。コインの前）
-        rejected(self, lightning_weak, UsePokemonPower(0, lightning_weak.players[0].active.pokemon_id, 0), "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE")
+        # カモネギ（弱点 雷）: v0.242 から弱点・抵抗力を計算しない（docs/power-damage-weakness-resistance-v0.242.md）ので、「おもて」で 20（v0.114〜v0.241 は Z9。コインの前）
+        lightning_weak = V113.board(mon(ELEKID), opponent=mon("PMCG1-063"))
+        weak_heads = apply_kernel(H.with_coin_results(lightning_weak, HD), UsePokemonPower(0, lightning_weak.players[0].active.pokemon_id, 0))
+        self.assertEqual(([e["amount"] for e in new_events(lightning_weak, weak_heads, "power_damage")], weak_heads.current_player), ([20], 1))
+        audited(self, weak_heads)
         asleep = V113.board(mon(ELEKID, sleep=True))
         rejected(self, asleep, UsePokemonPower(0, asleep.players[0].active.pokemon_id, 0), "POKEMON_ASLEEP", IllegalActionError)
 

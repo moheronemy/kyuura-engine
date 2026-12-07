@@ -21,6 +21,7 @@ import pickle
 import unittest
 from collections import Counter
 from types import MappingProxyType
+from unittest import mock
 
 from kyuura_engine import (
     EndTurn, EnergyType, IllegalActionError, Phase, ResolveDecision, UnsupportedError, UseAttack, UsePokemonPower, apply_command,
@@ -286,17 +287,24 @@ class RestlessSleepTest(unittest.TestCase):
         """Z9: 説明に「弱点・抵抗力」に関係なく、がない特殊能力のダメージで、受けるポケモンの弱点・抵抗力が与えるポケモンのタイプ（無色）なら、
         計算するかで結果が変わるので止める。今の対応カード（kyuura の記録の 780 枚）に無色の弱点・抵抗力はないので、カードの定義を書きかえた
         テスト専用のカードの組で確かめる（v0.17〜v0.60 はコードのない問いで RuntimeError。v0.61 で［ファイナルビーム］（説明に弱点・抵抗力がなく、
-        受けるポケモンの弱点「水」で起こる）のために停止コード UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE を付けた。docs/reactive-powers-trainer-damage-v0.61.md）。"""
+        受けるポケモンの弱点「水」で起こる）のために停止コード UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE を付けた。docs/reactive-powers-trainer-damage-v0.61.md）。
+
+        v0.242（docs/power-damage-weakness-resistance-v0.242.md）: ［わるいねぞう］も弱点・抵抗力を計算しない（``ignores_weakness_resistance`` は真）ので、今の登録では止めずに 20。
+        解決の基盤の比べ（弱点・抵抗力を計算する効果のときだけ。変異 S10 の証人）は、効果の型の値を偽にして確かめる。"""
         pool = load_card_pool()
         definitions = dict(pool.definitions)
         definitions[MACHOP] = dataclasses.replace(definitions[MACHOP], weakness=EnergyType.COLORLESS)
         test_pool = CardPool(MappingProxyType(definitions), pool.playable_ids, pool.source, pool.effects)
         state = board(machop(), snorlax(sleep=True), pool=test_pool)
         before = snapshot(state)
-        with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(state, UseAttack(0, 0))
+        with mock.patch.object(E.CounterattackDamageWhileAsleep, "ignores_weakness_resistance", False):
+            with self.assertRaises(UnsupportedError) as ctx:
+                apply_command(state, UseAttack(0, 0))
         self.assertEqual(ctx.exception.code, "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE")
         self.assertEqual(snapshot(state), before)
+        new = apply_command(state, UseAttack(0, 0))
+        self.assertEqual([(e["amount"], e["attacker_pokemon_id"]) for e in events(new, len(state.log), "counterattack")], [(20, state.players[0].active.pokemon_id)])
+        self.assertEqual(check_invariants(new), [])
         # はんげき（説明に「弱点・抵抗力」に関係なく、がある）は止めない
         state = board(machop(), machamp(), pool=test_pool)
         self.assertEqual(check_invariants(apply_command(state, UseAttack(0, 0))), [])

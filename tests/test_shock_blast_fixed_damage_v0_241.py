@@ -4,6 +4,9 @@
 根拠は p.321 の弱点・抵抗力の計算がワザのダメージの計算の手順であることと、v0.10 の読取記録（docs/counterattack-v0.10.md 2 章）p.138 の解説が［ショックボム］のダメージを
 特殊能力のダメージとしていること。p.138 の解説は弱点・抵抗力の扱いまでは書いていない。元のワザのダメージ・発動の条件・コインの回数と順序・受ける対象・きぜつとサイド・C18・
 ほかの Z9 の対象（わるいねぞう・［ファイナルビーム］）は変えない。
+
+v0.242（docs/power-damage-weakness-resistance-v0.242.md）: ［ファイナルビーム］・［わんぱくパンチ］・［わるいねぞう］も弱点・抵抗力を計算しない。``OtherZ9TargetsTest`` は
+その値に合わせた（v0.241 では［わるいねぞう］の値は偽、［ファイナルビーム］は Z9 で止めた）。
 """
 
 from __future__ import annotations
@@ -15,7 +18,6 @@ from kyuura_engine import effects as E
 from kyuura_engine.coins import CoinSide
 from kyuura_engine.decisions import KNOCK_OUT_POWER
 from kyuura_engine.engine import apply_command_with
-from kyuura_engine.errors import UnsupportedError
 from kyuura_engine.resolution.kernel import COUNTERATTACK_TARGET_KNOCKED_OUT
 from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
 from kyuura_engine.serialize import FORMAT_VERSIONS
@@ -127,16 +129,14 @@ class FixedTwentyTest(unittest.TestCase):
 class OtherZ9TargetsTest(unittest.TestCase):
     def test_flags(self):
         self.assertTrue(E.CoinDamageBothActivesOnAttackDamage.ignores_weakness_resistance)
-        self.assertFalse(E.CounterattackDamageWhileAsleep.ignores_weakness_resistance)
+        self.assertTrue(E.CounterattackDamageWhileAsleep.ignores_weakness_resistance)  # v0.242（v0.241 は偽）
         self.assertTrue(E.CounterattackDamage.ignores_weakness_resistance)
 
-    def test_final_beam_still_stops_with_z9(self):
+    def test_final_beam_no_longer_stops_with_z9(self):
+        """v0.242: ［ファイナルビーム］も弱点・抵抗力を計算しない（v0.241 は Z9 で止めた）。"""
         state = T61.table(T61.mon(T61.CHARMANDER, (T61.FIRE, T61.FIRE)), opponent_active=T61.gyarados(damage=60))
         offered = apply_kernel(state, UseAttack(0, 0))
-        self.assertEqual((offered.decision.kind, offered.decision.context_value("unresolved_code")), (KNOCK_OUT_POWER, Z9))
-        with self.assertRaises(UnsupportedError) as caught:
-            apply_kernel(offered, ResolveDecision(1, offered.decision.id, (offered.decision.options[0],)))
-        self.assertEqual(caught.exception.code, Z9)
+        self.assertEqual((offered.decision.kind, offered.decision.context_value("unresolved_code")), (KNOCK_OUT_POWER, None))
 
 
 if __name__ == "__main__":
