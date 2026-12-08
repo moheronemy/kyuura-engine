@@ -35,6 +35,7 @@ from kyuura_engine.resolution import catalog as C
 from kyuura_engine.resolution import PREFLIGHT_MODES, contract, programs
 from kyuura_engine.rng import copy_rng, rng_fingerprint
 from kyuura_engine.state import PreventDamage
+from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
 from tests.helpers import (
     CARD_DATA_COMMIT,
     with_card_data_commit_before_v0_69,
@@ -264,8 +265,10 @@ class RestlessSleepTest(unittest.TestCase):
 
     def test_double_knock_out_stops_before_the_attack(self):
         """カビゴンがワザのダメージで、ワザを使ったポケモンが 20 で、そろってきぜつしうるなら C18 と同じ問い（Z13。新しいコードにしない）で宣言の
-        前に止める。理由の文は「わるいねぞう」と p.245。隣の止まらない場合: カビゴンがねむりでない・ワザを使ったポケモンが 20 で HP 未満。"""
-        state = board(machop(damage=30), snorlax(sleep=True, damage=60))
+        前に止める。理由の文は「わるいねぞう」と p.245。隣の止まらない場合: カビゴンがねむりでない・ワザを使ったポケモンが 20 で HP 未満。v0.243・v0.244
+        （docs/c18-no-win-v0.244.md）から、C18 で止めるのは双方が勝ちの条件を満たす場合だけなので、双方のベンチをなくした盤面で確かめる（v0.243 まではベンチのコラッタが
+        いる盤面。その盤面は v0.244 から止めずに進む）。"""
+        state = board(machop(damage=30), snorlax(sleep=True, damage=60), mine_bench=(), theirs_bench=())
         before = snapshot(state)
         with self.assertRaises(UnsupportedError) as ctx:
             apply_command(state, UseAttack(0, 0))
@@ -366,7 +369,7 @@ class TumbleTest(unittest.TestCase):
         self.assertEqual(events(new, len(state.log), "special_condition"), [])
         self.assertIn("knock_out", kinds(new, len(state.log)))
         with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(board(snorlax(damage=80), machamp(damage=80), turn=TURN + 4), UseAttack(0, 0))
+            apply_command(with_last_prizes(board(snorlax(damage=80), machamp(damage=80), turn=TURN + 4)), UseAttack(0, 0))  # v0.244: 双方のサイドが 1 枚
         self.assertEqual(ctx.exception.code, DOUBLE_KO)
 
     def test_retaliation_comes_before_self_sleep(self):

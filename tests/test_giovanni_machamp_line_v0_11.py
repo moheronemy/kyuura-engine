@@ -25,6 +25,7 @@ from kyuura_engine.effects import (
     SelfDamageInsteadOnTails,
 )
 
+from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
 from tests.helpers import (
     CATERPIE, DEFENDER, FIGHTING, GASTLY, GIOVANNIS_MACHAMP, GIOVANNIS_MACHOKE, GIOVANNIS_MACHOP, H, HAUNTER, HITMONCHAN, MACHAMP,
     MACHOKE, MACHOP, METAPOD, PLUSPOWER, PONYTA, RATTATA, T, build_test_state, coin_events, uids, with_coin_results,
@@ -197,7 +198,7 @@ class RiskyAttackTest(unittest.TestCase):
         new, events, _ = run(board(defended, machamp), UseAttack(0, 0), H)
         self.assertEqual((new.players[0].active.damage, new.decision.kind), (20, "take_prize"))
         with self.assertRaises(UnsupportedError) as raised:
-            apply_command(board(gmachoke(damage=70), machamp), UseAttack(0, 0))
+            apply_command(with_last_prizes(board(gmachoke(damage=70), machamp)), UseAttack(0, 0))  # v0.244: 双方のサイドが 1 枚
         self.assertEqual(raised.exception.code, "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         state = board(gmachoke())
         use = AttackUse(0, state.players[0].active.pokemon_id, AttackKey(GIOVANNIS_MACHOKE, 0))

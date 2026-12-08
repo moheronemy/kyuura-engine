@@ -200,10 +200,10 @@ def _use_attack(ctx: Context, state, cmd: UseAttack) -> None:
     if ctx.preflight == "derived":
         P.after_real_run(state, base, body, ctx.catalog, ctx.trace, on_limit)  # 実際の処理を含む。v0.189: ほかの結果は base の複製で試す
         return
-    if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and v013_checks.one_side_counterattack_win(state, use, effect):
-        # v0.243: C18 で勝ちの条件を満たすのが片方だけの盤面（``v013_checks.one_side_counterattack_win``）は、v0.13 の止める関数が知らない読みなので、すべての結果を試す
-        # （上限を超えたら、v0.13 の止める関数で確かめず拒否する）
-        unknown = (*unknown, "C18 で勝ちの条件を満たすのが片方だけの盤面")
+    if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and v013_checks.counterattack_settled_unless_both_win(state, use, effect):
+        # v0.243・v0.244: C18 で勝ちの条件を双方が満たすのでない盤面（``v013_checks.counterattack_settled_unless_both_win``。片方だけ・どちらも満たさない）は、v0.13 の止める関数が
+        # 知らない読みなので、すべての結果を試す（上限を超えたら、v0.13 の止める関数で確かめず拒否する）
+        unknown = (*unknown, "C18 で勝ちの条件を双方が満たすのでない盤面")
     if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and coin_stadium is None and not unknown:  # v0.67: 知らない選択・役割があればすべての結果を試す
         # v0.57: クチバシティジムのコインを投げるワザは、v0.13 の止める関数が知らない（コインの +10・自分への 10）ので、すべての結果を試す方法で確かめる
         v013_checks.check(state, use, effect, attacker, ctx.trace, mode="legacy")
@@ -590,7 +590,7 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     res.trace.record(WindowOpened(Window.KO_CHECK, None))
     _time_travel(res)  # v0.117: ［ときわたり］（きぜつのかわりにコインで山札にもどる。ほかのきぜつの判定の効果とかかわるなら TW2）
     _survive_knockouts(res)  # v0.110: こらえる・こうてつか（同時のきぜつ・みちづれ・こんじょうなどの候補は、「きぜつ」しなかった結果で求める）
-    check_simultaneous(res, one_side_win=True)  # v0.243: C18 で勝ちの条件を満たすのが片方だけなら止めない
+    check_simultaneous(res, unless_both_win=True)  # v0.243・v0.244: C18 で勝ちの条件を双方が満たすのでなければ止めない
     bonded = _destiny_bond(res)  # v0.31: 「みちづれ」
     offers = ko_prevention_offers(res)
     beams = knock_out_power_offers(res)  # v0.61: ［ファイナルビーム］

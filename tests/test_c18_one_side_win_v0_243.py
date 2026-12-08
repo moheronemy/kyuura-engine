@@ -136,8 +136,9 @@ class RestlessSleepTest(unittest.TestCase):
                 self.assertEqual([e["amount"] for e in new_events(state, after, "counterattack")], [20])
                 audited(self, after)
 
-    def test_both_sides_and_no_win_keep_c18(self):
-        for kwargs in ({"prizes": 1, "opponent_prizes": 1}, {"bench": False, "opponent_bench": False}, {"prizes": 1, "bench": False}, {}):
+    def test_both_sides_keep_c18(self):
+        """双方が勝ちの条件を満たすなら C18。v0.244: どちらも満たさない盤面（サイド 6／6）は止めない（tests/test_c18_no_win_v0_244.py。v0.243 ではここで C18 を確かめていた）。"""
+        for kwargs in ({"prizes": 1, "opponent_prizes": 1}, {"bench": False, "opponent_bench": False}, {"prizes": 1, "bench": False}):
             with self.subTest(**{k: str(v) for k, v in kwargs.items()}):
                 rejects(self, restless_sleep(**kwargs), UseAttack(0, 0), C18)
 
@@ -153,8 +154,9 @@ class ShockBlastTest(unittest.TestCase):
                     self.assertIsNone(after.result)
                     self.assertEqual([len(p.prizes) for p in after.players], [5, 1])
 
-    def test_both_sides_and_no_win_keep_c18(self):
-        for kwargs in ({"prizes": 1, "opponent_prizes": 1}, {}):
+    def test_both_sides_keep_c18(self):
+        """v0.244: どちらも満たさない盤面は止めない（tests/test_c18_no_win_v0_244.py。v0.243 ではここで C18 を確かめていた）。"""
+        for kwargs in ({"prizes": 1, "opponent_prizes": 1},):
             for coin in (TL, HD):
                 with self.subTest(coin=coin.value, **{k: str(v) for k, v in kwargs.items()}):
                     rejects(self, shock_blast(coin=coin, **kwargs), UseAttack(0, 0), C18)
@@ -173,9 +175,9 @@ class RoutesTest(unittest.TestCase):
     def test_legacy_route_uses_all_results(self):
         """比べる方法 legacy でも、片方だけの勝ちの盤面は v0.13 の止める関数で止めない（すべての結果を試す方法で確かめる）。"""
         state = restless_sleep(opponent_prizes=1)
-        self.assertTrue(v013_checks.one_side_counterattack_win(state, kernel_use(state), kernel_effect(state)))
+        self.assertTrue(v013_checks.counterattack_settled_unless_both_win(state, kernel_use(state), kernel_effect(state)))
         state = restless_sleep(prizes=1, opponent_prizes=1)
-        self.assertFalse(v013_checks.one_side_counterattack_win(state, kernel_use(state), kernel_effect(state)))
+        self.assertFalse(v013_checks.counterattack_settled_unless_both_win(state, kernel_use(state), kernel_effect(state)))
 
     def test_candidate_api(self):
         """候補 API: 片方だけなら［ファイナルビーム］の使う答えは止める印がなく受け付け、双方なら check が CANDIDATE_NOT_EXECUTABLE。"""
@@ -209,8 +211,9 @@ class RoutesTest(unittest.TestCase):
 
 class LogAuditTest(unittest.TestCase):
     def test_audit_allows_only_the_one_side_ending(self):
-        """ログの監査（``tests.log_audit``）: 「はんげき」の型のきぜつとほかのきぜつが同じワザで起こるのは、そのきぜつの処理で勝者 1 人の終局になるときだけ（v0.17b の自然な
-        対戦の seed 55。終局のログを除くと、今までどおり C18 で止めるはずと見つける）。"""
+        """ログの監査（``tests.log_audit``）: 「はんげき」の型のきぜつとほかのきぜつが同じワザで起こり、そのきぜつの処理で勝者 1 人の終局になるのは許す（v0.17b の自然な
+        対戦の seed 55）。v0.244: 終局しない（どちらも満たさない）のも許し、止めるはずと見つけるのは勝者 1 人でない終局（双方が満たす）だけ（終局のログを引き分けに
+        書きかえて確かめる。v0.243 では終局のログを除いて確かめていた）。"""
         from tests import test_rocket_snorlax_v0_17b as RS
         from tests.log_audit import log_problems
 
@@ -218,9 +221,11 @@ class LogAuditTest(unittest.TestCase):
         self.assertEqual(log_problems(state), [])
         cut = state.clone()
         cut.log = tuple(e for e in state.log if e["kind"] != "game_end")
-        problems = log_problems(cut)
-        self.assertEqual(len(problems), 1)
-        self.assertIn(C18, problems[0])
+        self.assertEqual(log_problems(cut), [])
+        drawn = state.clone()
+        drawn.log = tuple({**e, "outcome": "draw", "winner": None} if e["kind"] == "game_end" else e for e in state.log)
+        problems = log_problems(drawn)
+        self.assertEqual(len([p for p in problems if C18 in p]), 1)
 
 
 def kernel_use(state):

@@ -22,6 +22,7 @@ from kyuura_engine.resolution.kernel import COUNTERATTACK_TARGET_KNOCKED_OUT
 from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
 from kyuura_engine.serialize import FORMAT_VERSIONS
 from tests.helpers import apply_kernel, build_test_state, with_coin_results
+from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
 from tests.test_neo_trainer_components_v0_80 import audited, new_events, rejects
 from tests import test_reactive_powers_trainer_damage_v0_61 as T61
 
@@ -114,7 +115,7 @@ class FixedTwentyTest(unittest.TestCase):
         for attacker, energy in ((DIGLETT, (F,)), (RATTATA, (W,))):
             for coin in (TL, HD):
                 with self.subTest(attacker=attacker, coin=coin.value):
-                    rejects(self, board(attacker, energy, attacker_damage=10, electrode_damage=60, coin=coin), UseAttack(0, 0), C18)
+                    rejects(self, with_last_prizes(board(attacker, energy, attacker_damage=10, electrode_damage=60, coin=coin)), UseAttack(0, 0), C18)  # v0.244
 
     def test_preflight_modes_agree(self):
         fv = max(FORMAT_VERSIONS)

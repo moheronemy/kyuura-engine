@@ -524,7 +524,8 @@ class KnockOutAndPrizeTest(unittest.TestCase):
         きぜつしうるなら、ワザの宣言の前に UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT で止める（「はんげき」は特殊能力のダメージなので、
         こんじょうはこの問いを解決しない。G39）。状態・乱数は変わらない。"""
         attacker = gmachamp(damage=90, energy=[FIGHTING] * 4)
-        state = board(attacker, {"card": MACHAMP, "evolved_from": [MACHOP, MACHOKE], "damage": 40})
+        # v0.244: 止めるのは 2 匹のきぜつで双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚。docs/c18-no-win-v0.244.md）
+        state = board(attacker, {"card": MACHAMP, "evolved_from": [MACHOP, MACHOKE], "damage": 40}, prizes0=1, prizes1=1)
         with self.assertRaises(UnsupportedError) as raised:
             apply_command(state, UseAttack(0, 0))
         self.assertEqual(raised.exception.code, "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")

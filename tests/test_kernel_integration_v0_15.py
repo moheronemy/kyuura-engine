@@ -126,7 +126,7 @@ class EntryTest(unittest.TestCase):
 
     def test_preflight_modes_give_the_same_result(self):
         """どの先読みの方法も同じ結果。解決の記録は先読みの方法を記録する。"""
-        state = board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80})  # C18 で止まる
+        state = board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}, attacker_bench=(), defender_bench=())  # C18 で止まる（v0.244 から、双方が勝つ盤面）
         accepted = board(PONYTA_, MACHAMP_)
         for sample, command in ((state, UseAttack(0, 1)), (accepted, UseAttack(0, 1)), (accepted, EndTurn(0))):
             results = [outcome(apply_command_with, sample, command, preflight=mode) for mode in resolution.PREFLIGHT_MODES]
@@ -494,14 +494,18 @@ class KernelGuardTest(unittest.TestCase):
         no_preflight.enter_context(mock.patch("kyuura_engine.resolution.preflight.derived", lambda *args, **kwargs: None))
         no_preflight.enter_context(mock.patch("kyuura_engine.resolution.v013_checks.check", lambda *args, **kwargs: None))
         with no_preflight:
-            for name, (make, command, code) in UnresolvedTest.CASES.items():
+            # v0.244: 止める C18 は双方が勝つ盤面（UnresolvedTest.C18_BOTH_WIN）で確かめる
+            for name, (make, command, code) in {**UnresolvedTest.CASES, "C18_both_win": UnresolvedTest.C18_BOTH_WIN}.items():
                 state = with_coin_results(make(), *self.COINS.get(name, ()))
                 before, fingerprint = full(state), rng_fingerprint(state.rng)
                 for mode in resolution.PREFLIGHT_MODES:
                     with self.subTest(case=name, mode=mode):
                         if code is None:  # v0.202: 止めない（みだれづきと「ダメージを受けない」相手。コインを投げてダメージを無効にする）
                             new = apply_kernel(state, command, preflight=mode)
-                            self.assertIn("damage_prevented", [e["kind"] for e in new.log[len(state.log):]])
+                            if name == "C18":  # v0.244: 双方とも勝ちの条件を満たさない C18 は止めない（2 匹のきぜつ）
+                                self.assertEqual(len([e for e in new.log[len(state.log):] if e["kind"] == "knock_out"]), 2)
+                            else:
+                                self.assertIn("damage_prevented", [e["kind"] for e in new.log[len(state.log):]])
                             self.assertEqual((full(state), rng_fingerprint(state.rng)), (before, fingerprint))
                             continue
                         with self.assertRaises(UnsupportedError) as ctx:

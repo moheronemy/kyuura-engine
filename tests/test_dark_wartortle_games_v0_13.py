@@ -296,24 +296,26 @@ def count_events(state):
 EXPECTED_COUNTS = {
     # v0.140 で accepted が 11281 → 11284（prize_first の答え 3 回）になった。v0.141（docs/prize-order-v0140-cleanup-v0.141.md 3 章）からその答えを prize_first_answered に分けて数え、
     # accepted は v0.139 までの値にもどす（基点 d631038 の木で同じ seed の対戦を走らせ、答えを除いた操作の列・ログ・ほかの数が同じことを確かめた）
-    "accepted": 11281, "prize_first_answered": 3, "attack_おうふくびんた": 334, "attack_こうらがえし": 409, "counterattack_after_shell": 1, "decisive": 99,
-    "effect_added_prevent_damage": 6, "effect_added_retaliation": 52, "effect_added_retaliation_received_damage": 409,
+    # v0.244（docs/c18-no-win-v0.244.md）: C18 で双方とも勝ちの条件を満たさないなら止めないので、seed 46・94 の C18 の拒否（12 回）が受理に変わり、その局の続きが変わった
+    # （seed 94 の S37 の拒否 2 回は、最初の差のあとの続きで起こらなくなった。ほかの局のログは同じ。変わった局と最初の差は文書の 3 章）
+    "accepted": 11277, "prize_first_answered": 5, "attack_おうふくびんた": 337, "attack_こうらがえし": 420, "counterattack_after_shell": 1, "decisive": 99,
+    "effect_added_prevent_damage": 6, "effect_added_retaliation": 52, "effect_added_retaliation_received_damage": 420,
     "effect_removed_prevent_damage_expired": 6, "effect_removed_retaliation_expired": 36, "effect_removed_retaliation_knock_out": 7,
-    "effect_removed_retaliation_received_damage_expired": 358, "effect_removed_retaliation_received_damage_forced_switch": 3,
+    "effect_removed_retaliation_received_damage_expired": 369, "effect_removed_retaliation_received_damage_forced_switch": 3,
     "effect_removed_retaliation_received_damage_knock_out": 41, "effect_skipped_retaliation": 1, "evolve_dark_wartortle": 202,
     "evolve_dark_wartortle_from_PMCG1-023": 62, "evolve_dark_wartortle_from_PMCG4-018": 140, "fire_wall_triggered": 28,
-    "halted_UNRESOLVED_MULLIGAN_COMPENSATION": 1, "knock_out_simultaneous": 6, "phase_game_over": 99, "phase_halted": 1,
-    "rebirth_offered": 37, "rejected": 838, "rejected_attack_POKEMON_ASLEEP": 30, "rejected_attack_POKEMON_PARALYZED": 60,
-    "rejected_attack_UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS": 1, "rejected_declare_PMCG1-057": 55, "rejected_declare_PMCG3-007": 44,
-    "rejected_declare_PMCG3-030": 94, "rejected_declare_PMCG5-020": 98, "rejected_declare_PMCG6-061": 9,
-    "rejected_evolve2_EVOLVED_THIS_TURN": 41, "rejected_evolve_FIRST_TURN_EVOLUTION": 62, "rejected_evolve_PLAYED_THIS_TURN": 159,
+    "halted_UNRESOLVED_MULLIGAN_COMPENSATION": 1, "knock_out_simultaneous": 10, "phase_game_over": 99, "phase_halted": 1,
+    "rebirth_offered": 37, "rejected": 823, "rejected_attack_POKEMON_ASLEEP": 30, "rejected_attack_POKEMON_PARALYZED": 60,
+    "rejected_attack_UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS": 1, "rejected_declare_PMCG1-057": 54, "rejected_declare_PMCG3-007": 45,
+    "rejected_declare_PMCG3-030": 94, "rejected_declare_PMCG5-020": 97, "rejected_declare_PMCG6-061": 8,
+    "rejected_evolve2_EVOLVED_THIS_TURN": 40, "rejected_evolve_FIRST_TURN_EVOLUTION": 62, "rejected_evolve_PLAYED_THIS_TURN": 159,
     "rejected_retreat_POKEMON_ASLEEP": 31, "rejected_retreat_POKEMON_PARALYZED": 65, "rejected_retreat_RETREAT_ALREADY_FAILED": 1,
-    "retaliation_skipped_shell": 1, "shell_base_total": 2480, "shell_damage_events": 143, "shell_defender": 5, "shell_evaded": 8,
-    "shell_final_differs_from_base": 18, "shell_final_total": 2580, "shell_holder_knocked_out": 40, "shell_knock_out": 25,
-    "shell_received_total": 2480, "shell_resistance": 0, "shell_triggered": 151, "shell_weakness": 13,
-    "stopped_attack_UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT": 12, "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 40,
+    "retaliation_skipped_shell": 1, "shell_base_total": 2500, "shell_damage_events": 144, "shell_defender": 5, "shell_evaded": 8,
+    "shell_final_differs_from_base": 18, "shell_final_total": 2600, "shell_holder_knocked_out": 40, "shell_knock_out": 25,
+    "shell_received_total": 2500, "shell_resistance": 0, "shell_triggered": 152, "shell_weakness": 13,
+    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 38,
     "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": 6,
-    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 34, "suppressed_power": 36, "take_prize": 534,
+    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 32, "suppressed_power": 38, "take_prize": 535,
 }
 HALTED_SEEDS = {27}
 

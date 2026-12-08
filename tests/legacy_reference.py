@@ -15,6 +15,8 @@ test_preflight_v0_15c.py）は、同じ盤面・同じコマンドを旧経路�
 - v0.202: 規約の変更で旧経路と違う結果を返すようになった呼び出し 1 つずつの登録（``RULE_CHANGED_CALLS``。tests/fixtures/legacy_reference_rule_changed_calls_v0_202.json）。
   登録した呼び出しだけ、記録がその登録の旧の結果（そのまま）であること・盤面の指紋が同じこと・盤面が変更の条件に当たることを確かめてから、登録の新しい結果と
   比べる（記録は変えない）。登録していない呼び出しの違いは、今までどおり失敗にする（停止コードの単位で比べを外さない）。
+- v0.244: 同じ形の登録を、C18 で双方とも勝ちの条件を満たさない盤面に加えた（tests/fixtures/legacy_reference_rule_changed_calls_v0_244.json。条件は
+  ``counterattack_double_knockout_without_both_win``）。
 - 作り方: 旧経路がある木で ``KYUURA_RECORD_LEGACY_REFERENCE=1 python3 -m unittest <モジュール>``（``RECORDED_MODULES``）。今の版から
   作り直さないでください（作り直すと、旧経路との比較ではなくなる。旧経路がない木では作れない）。
 """
@@ -36,6 +38,8 @@ from tests.helpers import with_card_data_commit_before_v0_69
 
 PATH = Path(__file__).resolve().parent / "fixtures" / "legacy_reference_v0_15.json"
 RULE_CHANGED_CALLS_PATH = Path(__file__).resolve().parent / "fixtures" / "legacy_reference_rule_changed_calls_v0_202.json"
+RULE_CHANGED_CALLS_PATHS = {"v0.202": RULE_CHANGED_CALLS_PATH,
+                            "v0.244": Path(__file__).resolve().parent / "fixtures" / "legacy_reference_rule_changed_calls_v0_244.json"}
 RECORD_ENV = "KYUURA_RECORD_LEGACY_REFERENCE"
 RECORDED_MODULES = (
     "tests.test_event_kernel_v0_14",
@@ -283,13 +287,37 @@ def coin_times_against_damage_only_prevention(state, command) -> bool:
     return type(effect) in (E.CoinFlipDamage, E.CoinFlipDamageThenSelfConfuse) and damage_prevention(state, defender) is not None
 
 
-RULE_CHANGED_CONDITIONS = {"v0.202": coin_times_against_damage_only_prevention}
+def counterattack_double_knockout_without_both_win(state, command) -> bool:
+    """v0.244 の変更の条件: v0.13 の止める関数で確かめる型（``v013_checks.VERIFIED``）のワザを使うコマンドで、v0.13 の C18 の確かめに当たり、2 匹のきぜつで勝ちの条件を
+    双方が満たすのでない盤面（``v013_checks.counterattack_settled_unless_both_win``。docs/c18-no-win-v0.244.md）。参照データの比べに出る違いは、どれもどちらも満たさない盤面。"""
+    from kyuura_engine import EngineError, UseAttack
+    from kyuura_engine.effects import AttackUse
+    from kyuura_engine.resolution import v013_checks
+    from kyuura_engine.resolution.flow import check_use_attack
+
+    if not isinstance(command, UseAttack):
+        return False
+    try:
+        request = check_use_attack(state, command)[0]
+    except EngineError:
+        return False
+    use = AttackUse(command.player, request.attacker.pokemon_id, request.key)
+    return type(request.effect) in v013_checks.VERIFIED and v013_checks.counterattack_settled_unless_both_win(state, use, request.effect)
+
+
+RULE_CHANGED_CONDITIONS = {"v0.202": coin_times_against_damage_only_prevention, "v0.244": counterattack_double_knockout_without_both_win}
 
 
 def rule_changed_calls() -> dict[str, dict]:
-    """v0.202 の呼び出し 1 つずつの登録（鍵 → 盤面の指紋・旧の結果・新しい結果）。"""
-    data = json.loads(RULE_CHANGED_CALLS_PATH.read_text(encoding="utf-8"))
-    return {key: {**value, "change": "v0.202"} for key, value in data["calls"].items()}
+    """v0.202・v0.244 の呼び出し 1 つずつの登録（鍵 → 盤面の指紋・旧の結果・新しい結果・変更の版）。同じ鍵を 2 つの版に登録しない。"""
+    calls: dict[str, dict] = {}
+    for change, path in RULE_CHANGED_CALLS_PATHS.items():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for key, value in data["calls"].items():
+            if key in calls:
+                raise AssertionError(f"呼び出し {key} を 2 つの版に登録した")
+            calls[key] = {**value, "change": change}
+    return calls
 
 
 RULE_CHANGED_CALLS: dict[str, dict] = rule_changed_calls()
@@ -324,7 +352,7 @@ def expected(testcase, state, command) -> tuple:
         raise AssertionError(f"参照データの {key} の盤面が、記録したときと違う（比べる意味がない）")
     rule = RULE_CHANGED_CALLS.get(key)
     if rule is not None:
-        return check_rule_changed_call(key, rule, entry, given, state, command)  # v0.202（記録は変えない）
+        return check_rule_changed_call(key, rule, entry, given, state, command)  # v0.202・v0.244（記録は変えない）
     return tuple(entry["outcome"])
 
 

@@ -2712,3 +2712,13 @@ def neutral_shield_hc3_board(attacker_player: int = 0, *, turn_number: int = 6):
     defender = {"active": {"card": NEUTRAL_SHIELD_MEW, "energy": ["PMCG1-101"]}, "bench": [RATTATA]}
     players = [attacker, defender] if attacker_player == 0 else [defender, attacker]
     return build_test_state(players, current_player=attacker_player, turn_number=turn_number), UseAttack(attacker_player, 0)
+
+
+def with_last_prizes(state: GameState) -> GameState:
+    """テスト専用（v0.244。docs/c18-no-win-v0.244.md）: 双方のサイドを 1 枚にした状態（複製。ほかのサイドは山札の下へ。カードの数は変えない）。2 匹のきぜつで双方が
+    勝ちの条件を満たすので、C18（ワザによるきぜつと特殊能力のダメージによるきぜつ）で止める盤面になる（双方とも満たさない盤面は v0.244 から止めない）。"""
+    new = state.clone()
+    for player in new.players:
+        player.deck = list(player.deck) + list(player.prizes[:-1])
+        player.prizes = list(player.prizes[-1:])
+    return new

@@ -257,20 +257,22 @@ def count_events(state):
 # 補償（v0.1 からの未解決）。カイリキーへの進化 50 回。ワザの前の場で、相手の対戦ポケモンがカイリキーだったワザ: 「はんげき」がはたらいて
 # いた 77 回・かがくへんかガスで消えていた 3 回・ねむり・マヒ・こんらんで消えていた 1 回。「はんげき」67 回（合計 670。ワザを使った
 # ポケモンをきぜつさせた 11 回・そのダメージできぜつしたカイリキーの「はんげき」2 回。与えなかった（相手がすでに HP 以上）0 回・ベンチの
-# カイリキー 0 回（ベンチにダメージを与えるワザが対応カードにない））。C18 で止めたワザ 1 回。「はんげき」の宣言の拒否 40 回。
+# カイリキー 0 回（ベンチにダメージを与えるワザが対応カードにない））。C18 で止めたワザ 1 回（v0.244 から 0 回。EXPECTED_COUNTS の注）。「はんげき」の宣言の拒否 40 回。
 EXPECTED_COUNTS = {
     # v0.140 で accepted が 5124 → 5127（prize_first の答え 3 回）になった。v0.141（docs/prize-order-v0140-cleanup-v0.141.md 3 章）からその答えを prize_first_answered に分けて数え、
     # accepted は v0.139 までの値にもどす（基点 d631038 の木で同じ seed の対戦を走らせ、答えを除いた操作の列・ログ・ほかの数が同じことを確かめた）
-    "accepted": 5124, "prize_first_answered": 3, "attack_からてチョップ": 21, "attack_けたぐり": 181, "attack_じごくぐるま": 49, "attack_ちきゅうなげ": 114,
-    "counter_from_knocked_out_machamp": 2, "counterattack": 67, "counterattack_damage_total": 670, "counterattack_knock_out": 11,
-    "decisive": 79, "evolve_to_PMCG1-003": 8, "evolve_to_PMCG1-008": 40, "evolve_to_PMCG1-055": 99, "evolve_to_PMCG1-057": 50,
-    "evolve_to_PMCG2-007": 4, "evolve_to_PMCG3-007": 12, "evolve_to_PMCG3-030": 17, "halted_UNRESOLVED_MULLIGAN_COMPENSATION": 1,
-    "knock_out_machamp": 3, "knock_out_simultaneous": 6, "machamp_attacked_under_gas": 3, "machamp_attacked_while_blocked": 1,
-    "machamp_attacked_working": 77, "phase_game_over": 79, "phase_halted": 1, "rejected": 364, "rejected_attack_POKEMON_ASLEEP": 9,
-    "rejected_attack_POKEMON_PARALYZED": 70, "rejected_declare_PMCG1-057": 40, "rejected_declare_PMCG3-007": 6,
-    "rejected_declare_PMCG3-030": 25, "rejected_evolve2_EVOLVED_THIS_TURN": 38, "rejected_evolve_FIRST_TURN_EVOLUTION": 62,
-    "rejected_evolve_PLAYED_THIS_TURN": 63, "rejected_retreat_POKEMON_ASLEEP": 9, "rejected_retreat_POKEMON_PARALYZED": 41,
-    "stopped_attack_UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT": 1, "take_prize": 344,
+    # v0.244（docs/c18-no-win-v0.244.md）: C18 で双方とも勝ちの条件を満たさないなら止めないので、seed 58 の C18 の拒否 1 回が受理に変わり、その局の続きが変わった
+    # （ほかの局のログは同じ。変わった局と最初の差は文書の 3 章）
+    "accepted": 5172, "prize_first_answered": 4, "attack_からてチョップ": 21, "attack_けたぐり": 181, "attack_じごくぐるま": 49, "attack_ちきゅうなげ": 114,
+    "counter_from_knocked_out_machamp": 3, "counterattack": 73, "counterattack_damage_total": 730, "counterattack_knock_out": 12,
+    "decisive": 79, "evolve_to_PMCG1-003": 8, "evolve_to_PMCG1-008": 41, "evolve_to_PMCG1-055": 100, "evolve_to_PMCG1-057": 51,
+    "evolve_to_PMCG2-007": 5, "evolve_to_PMCG3-007": 12, "evolve_to_PMCG3-030": 17, "halted_UNRESOLVED_MULLIGAN_COMPENSATION": 1,
+    "knock_out_machamp": 4, "knock_out_simultaneous": 8, "machamp_attacked_under_gas": 3, "machamp_attacked_while_blocked": 1,
+    "machamp_attacked_working": 82, "phase_game_over": 79, "phase_halted": 1, "rejected": 366, "rejected_attack_POKEMON_ASLEEP": 9,
+    "rejected_attack_POKEMON_PARALYZED": 70, "rejected_declare_PMCG1-057": 41, "rejected_declare_PMCG3-007": 6,
+    "rejected_declare_PMCG3-030": 25, "rejected_evolve2_EVOLVED_THIS_TURN": 39, "rejected_evolve_FIRST_TURN_EVOLUTION": 62,
+    "rejected_evolve_PLAYED_THIS_TURN": 64, "rejected_retreat_POKEMON_ASLEEP": 9, "rejected_retreat_POKEMON_PARALYZED": 41,
+    "take_prize": 348,
 }
 
 # 「はんげき」が 4 回はたらき、そのうち 1 回でワザを使ったポケモンがきぜつする対戦
@@ -293,7 +295,8 @@ class FullGameWithMachampTest(unittest.TestCase):
 
     def test_counts(self):
         """自然な対戦の中で、「はんげき」がはたらき、ワザを使ったポケモンをきぜつさせ、きぜつしたカイリキーも与え、かがくへんかガス・特殊状態で
-        消え、C18 で止まる（1 回も起こらない試験を成功と数えない）。"""
+        消え、C18 で止まる（1 回も起こらない試験を成功と数えない）。v0.244 から、この 80 局に C18 で止める盤面（2 匹のきぜつで双方が勝ちの条件を満たす）はなく、
+        止める盤面は tests/test_counterattack_v0_10.py の KnockOutTest で確かめる。"""
         counted = self.total()
         for key in ("evolve_to_PMCG1-057", "counterattack", "counterattack_knock_out", "counter_from_knocked_out_machamp",
                     "machamp_attacked_under_gas", "machamp_attacked_while_blocked", "rejected_declare_PMCG1-057", "knock_out_machamp",
@@ -478,14 +481,16 @@ class LogAuditCounterattackTest(unittest.TestCase):
         self.assert_reported(add, "あとにダメージの要素")
 
     def test_14_another_knock_out_with_the_counter_knock_out(self):
-        """「はんげき」でワザを使ったポケモンがきぜつしたワザで、ほかのポケモンもきぜつしたことにすると報告する（C18 は止めるはず）。"""
+        """「はんげき」でワザを使ったポケモンがきぜつしたワザで、ほかのポケモンもきぜつし、勝者 1 人でない終局になったことにすると報告する（C18 は止めるはず）。
+        v0.244（docs/c18-no-win-v0.244.md）: 双方とも勝ちの条件を満たさない（終局しない）2 匹のきぜつは止めないので、引き分けの終局のログも書き足す。"""
         def both(log):
             counter = log[self.knock]
             ko = next(i for i in range(self.knock, len(log)) if log[i]["kind"] == "knock_out")
             log.insert(ko, {"kind": "knock_out", "turn": counter["turn"], "player": counter["player"], "pokemon": counter["pokemon"],
                             "discarded_energy": ()})
+            log.insert(ko + 2, {"kind": "game_end", "turn": counter["turn"], "outcome": "draw", "winner": None})
 
-        self.assert_reported(both, "同時のきぜつか決められない")
+        self.assert_reported(both, "勝者 1 人でない終局になった")  # v0.244: 報告の文（tests/log_audit.py）
 
     def test_15_heal_after_the_counter_knock_out(self):
         """「はんげき」できぜつしたポケモンのダメージカウンターをとりのぞいたことにすると報告する（C16）。"""

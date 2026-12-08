@@ -6734,7 +6734,7 @@
     "kyuura_engine/effects.py:1028",
     "kyuura_engine/effects.py:1032",
     "kyuura_engine/resolution/kernel.py:2202",
-    "kyuura_engine/resolution/kernel.py:2737",
+    "kyuura_engine/resolution/kernel.py:2738",
     "kyuura_engine/resolution/questions.py:51"
    ],
    "implementation_sites_total": 5,
@@ -6745,7 +6745,7 @@
       "kyuura_engine/effects.py:1028",
       "kyuura_engine/effects.py:1032",
       "kyuura_engine/resolution/kernel.py:2202",
-      "kyuura_engine/resolution/kernel.py:2737",
+      "kyuura_engine/resolution/kernel.py:2738",
       "kyuura_engine/resolution/questions.py:51"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"

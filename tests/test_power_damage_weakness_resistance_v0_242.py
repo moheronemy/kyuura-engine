@@ -25,6 +25,7 @@ from tests import helpers as H
 from tests import test_reactive_powers_trainer_damage_v0_61 as T61
 from tests import test_variable_coins_search_attachments_v0_113 as V113
 from tests.helpers import apply_kernel, build_test_state, with_coin_results
+from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
 from tests.test_baby_rules_evolution_v0_114 import rejected
 from tests.test_neo_trainer_components_v0_80 import audited, new_events
 
@@ -150,7 +151,7 @@ class RestlessSleepTest(unittest.TestCase):
     def test_c18_is_kept(self):
         """ワザでカビゴンがきぜつし、20 でワンリキー（ダメージ 30）もきぜつするなら C18（ワザの宣言の前）。"""
         state, _ = self.attack(mon(H.MACHOP, (F,), damage=30), EnergyType.PSYCHIC, snorlax_damage=80)
-        rejected(self, state, UseAttack(0, 0), C18)
+        rejected(self, with_last_prizes(state), UseAttack(0, 0), C18)  # v0.244: 止めるのは双方のサイドが 1 枚の盤面（docs/c18-no-win-v0.244.md）
 
 
 if __name__ == "__main__":

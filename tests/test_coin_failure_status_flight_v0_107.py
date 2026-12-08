@@ -43,6 +43,7 @@ from kyuura_engine.serialize import FORMAT_VERSIONS
 from kyuura_engine.state import AttackBarrier, DamageReduction, ZeroDamageBelow
 from tests import helpers as H
 from tests.helpers import apply_kernel, with_coin_results
+from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
 from tests.log_audit import LATEST_FORMAT, log_problems
 from tests.release_catalog import cards_after, cards_before
 from tests.test_counter_keep_energy_protection_v0_101 import attack
@@ -735,7 +736,9 @@ class MigraineTest(unittest.TestCase):
 
     def test_double_knock_out_keeps_c18(self):
         """相手がこのワザで HP 以上になり、自分が［はんげき］だけで HP 以上になりうるなら、既存の C18 で宣言の前に止める（そろってのきぜつ）。"""
-        rejects(self, board(mon(PSYDUCK, (PS, W), damage=40), opponent=mon(MACHAMP, (F,), damage=80)), UseAttack(0, 1), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+        # v0.244: 止めるのは双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）
+        rejects(self, with_last_prizes(board(mon(PSYDUCK, (PS, W), damage=40), opponent=mon(MACHAMP, (F,), damage=80))), UseAttack(0, 1),
+                "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
     def test_flee_then_coin_once(self):
         """相手の［にげこむ］で入れ替わったら、相手へのこんらんは対象がない（かわりに出たポケモンに移さない）が、自分へのこんらんが残るので投げる。答えのあとに 1 度だけ。"""

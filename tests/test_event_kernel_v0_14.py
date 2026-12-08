@@ -450,7 +450,9 @@ class UnresolvedTest(Both):
     """既知の問いは、v0.13 の止める関数（legacy）と、仕組みの共通の検出（derived）のどちらでも、v0.13 と同じコードで宣言の前に止まる。"""
 
     CASES = {
-        "C18": (lambda: board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}), UseAttack(0, 1), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"),
+        # v0.244（docs/c18-no-win-v0.244.md）: この盤面（双方にベンチのコラッタ・サイド 6）は 2 匹のきぜつで双方とも勝ちの条件を満たさないので止めない（コードは None。
+        # v0.13 の経路の記録は変えず、tests/legacy_reference.py の RULE_CHANGED_CALLS で比べる）。C18 で止める盤面は C18_BOTH_WIN
+        "C18": (lambda: board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}), UseAttack(0, 1), None),
         "W24": (lambda: board({**PONYTA_, "damage": 30}, {"card": ROCKETS_MOLTRES, "damage": 30, "retaliation": TURN - 1}), UseAttack(0, 1),
                 "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"),
         "S37": (lambda: board(PONYTA_, {**DARK_, "damage": 30, "retaliation_received": TURN - 1}), UseAttack(0, 1),
@@ -470,15 +472,19 @@ class UnresolvedTest(Both):
             for mode in PREFLIGHT_MODES:
                 with self.subTest(case=name, mode=mode):
                     _, _, error = self.both(make(), command, mode=mode)
-                    if code is None:  # v0.202: 止めない（受け付けた結果を、登録の新しい結果と比べた）
+                    if code is None:  # v0.202・v0.244: 止めない（受け付けた結果を、登録の新しい結果と比べた）
                         self.assertIsNone(error)
                         continue
                     self.assertIsNotNone(error)
                     self.assertEqual(error.code, code)
 
+    # v0.244: 2 匹のきぜつで双方が勝ちの条件を満たす（双方のベンチが空）ので C18 で止める盤面。参照データの比べには使わない
+    C18_BOTH_WIN = (lambda: board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}, attacker_bench=(), defender_bench=()), UseAttack(0, 1),
+                    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+
     def test_derived_preflight_reports_the_question(self):
-        """先読みは、コインのすべての結果を試し、当たった問いを解決の記録に残す（勝者・順番を推測で決めない）。"""
-        make, command, code = self.CASES["C18"]
+        """先読みは、コインのすべての結果を試し、当たった問いを解決の記録に残す（勝者・順番を推測で決めない）。v0.244 から、C18 で止める双方が勝つ盤面で確かめる。"""
+        make, command, code = self.C18_BOTH_WIN
         with self.assertRaises(EngineError):
             apply_command_traced(make(), command)
         from kyuura_engine.resolution import preflight as P
@@ -508,7 +514,7 @@ class UnresolvedTest(Both):
         from kyuura_engine.resolution import preflight as P
         from kyuura_engine.resolution.flow import _attack_body
         from kyuura_engine.resolution.programs import compile_attack
-        state = board(attacker, {**MACHAMP_, "damage": 80})
+        state = board(attacker, {**MACHAMP_, "damage": 80}, attacker_bench=(), defender_bench=())  # v0.244: 先読みの問いは、C18 で止める双方が勝つ盤面で確かめる
 
         def body(res):
             pokemon = res.state.players[0].active

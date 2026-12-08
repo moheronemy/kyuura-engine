@@ -1,0 +1,788 @@
+{
+ "change": "v0.244（docs/c18-no-win-v0.244.md）: ワザによるきぜつと特殊能力のダメージによるきぜつ（C18）で、2 匹のきぜつで双方とも勝ちの条件を満たさないなら、v0.243 の読み S で 2 つのきぜつを同じきぜつの処理で扱い、双方がサイドを取り、双方がバトル場に出して対戦を続ける（v0.13 の経路は UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT で止めた）",
+ "condition": "コマンドが UseAttack で、ワザの登録の型が v0.13 の止める関数で確かめる型（v013_checks.VERIFIED）、v0.13 の C18 の確かめに当たり、2 匹のきぜつで勝ちの条件を双方が満たすのでない（tests/legacy_reference.py の counterattack_double_knockout_without_both_win。v013_checks.counterattack_settled_unless_both_win）",
+ "expected_difference": "old は参照データ（tests/fixtures/legacy_reference_v0_15.json）のその呼び出しの結果そのもの（UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT の拒否）。new は今の版の受け付け（形式 9 の全体の指紋）。3 つの先読みの方法で同じ",
+ "how": "verifier の capture_legacy_diffs_c18nw244.py で、参照データ（v0.202 の登録を当てたあと）と違う呼び出しをすべて書き出し、条件に当たる 60 件だけを登録した（違う呼び出しは 60 件。条件に当たらない違いは 0 件）",
+ "calls": {
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#0": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#1": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#2": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#21": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#22": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#23": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#42": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#43": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#44": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#0": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#190": {
+   "input": "12b31870302be5142f0ea75c23326a54",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0545f963557076d9e3313ff0e776308b"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#193": {
+   "input": "213e4961e098ff4a952b8875c26a19a4",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5b1d74ebfa7e33f6167db5d59bee09c7"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#93": {
+   "input": "12b31870302be5142f0ea75c23326a54",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0545f963557076d9e3313ff0e776308b"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#96": {
+   "input": "213e4961e098ff4a952b8875c26a19a4",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5b1d74ebfa7e33f6167db5d59bee09c7"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#97": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#0": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#10": {
+   "input": "f4bed1b65ee10ff7a103178f03dbf185",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "53c385a187822b82549d2ca2e66b3d44"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#11": {
+   "input": "76319bc599eae32c83dc3189ade9eadd",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "10d1d9acc936c69961cbe4d6d58f084d"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#12": {
+   "input": "04d7de5da2f3d363504e4257558ad97b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "850bd9edd6862dbe14b16aefa2b4a282"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#13": {
+   "input": "2e6da64dea2b79cce37d0f474147495b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "c81c4d1ffa6e4cd08421d127d3a75bc0"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1395": {
+   "input": "12b31870302be5142f0ea75c23326a54",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0545f963557076d9e3313ff0e776308b"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1396": {
+   "input": "12b31870302be5142f0ea75c23326a54",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0545f963557076d9e3313ff0e776308b"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1397": {
+   "input": "981ad7bf54555dfb3f3b144471653a66",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "54fae70e074d7fa5180f1259883fdfcd"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1398": {
+   "input": "33174f10b721a3d88af4b41e6bd19edf",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "897e70463d5f844318a2ecfa9d69f64e"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1399": {
+   "input": "12b31870302be5142f0ea75c23326a54",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0545f963557076d9e3313ff0e776308b"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#14": {
+   "input": "b893b7d59273b3ad5c31d752c447b3a6",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5531bd97060ed3012c70c3fc22c4766c"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1400": {
+   "input": "981ad7bf54555dfb3f3b144471653a66",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "54fae70e074d7fa5180f1259883fdfcd"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1401": {
+   "input": "3146f040f8e0fbf5bda412c396b3cc1b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "2c2669d4260d37989223b173503de303"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1402": {
+   "input": "33174f10b721a3d88af4b41e6bd19edf",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "897e70463d5f844318a2ecfa9d69f64e"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1403": {
+   "input": "558d1baf78c7d7374d10c522e790d41a",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "536aa4a748eeef26e9ab0f403472811e"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1404": {
+   "input": "12b31870302be5142f0ea75c23326a54",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0545f963557076d9e3313ff0e776308b"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1405": {
+   "input": "6eda6c98bcaa65004b1ee58227a36b79",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "31753b06d56014e778db1ce202aa13d3"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1406": {
+   "input": "981ad7bf54555dfb3f3b144471653a66",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "54fae70e074d7fa5180f1259883fdfcd"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1407": {
+   "input": "7e84f2448a4c3385fec38c464bdce423",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "9de184047046ff5f3d74f9d580d12d34"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1408": {
+   "input": "2fa501d7046c8788e3eda07ed5878447",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "17ca5fc9a7816bc9532806270bd7bdb6"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1409": {
+   "input": "3146f040f8e0fbf5bda412c396b3cc1b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "2c2669d4260d37989223b173503de303"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1440": {
+   "input": "213e4961e098ff4a952b8875c26a19a4",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5b1d74ebfa7e33f6167db5d59bee09c7"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1441": {
+   "input": "213e4961e098ff4a952b8875c26a19a4",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5b1d74ebfa7e33f6167db5d59bee09c7"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1442": {
+   "input": "c87396a603e6c08f8e59ff3819c86bd5",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "54f3d8150631832d10132afb96d947de"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1443": {
+   "input": "e168b3aafe689bfa48235ad066a713ce",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "bab7a558e380a67fe38cb9727b369819"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1444": {
+   "input": "213e4961e098ff4a952b8875c26a19a4",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5b1d74ebfa7e33f6167db5d59bee09c7"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1445": {
+   "input": "c87396a603e6c08f8e59ff3819c86bd5",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "54f3d8150631832d10132afb96d947de"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1446": {
+   "input": "2ad79c7db6bd380398e1b02b1d919d62",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "7d81372f8cba871d1f67893f2f968970"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1447": {
+   "input": "e168b3aafe689bfa48235ad066a713ce",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "bab7a558e380a67fe38cb9727b369819"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1448": {
+   "input": "13166db85c3d1d268c29cb5272e722f7",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "c4d109977e83e3ea84cd52a3d42f5322"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1449": {
+   "input": "213e4961e098ff4a952b8875c26a19a4",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5b1d74ebfa7e33f6167db5d59bee09c7"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1450": {
+   "input": "03c176dfbf6ac429689221098059ea32",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "bce71008b80d4bbb8623540ab76a7f90"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1451": {
+   "input": "c87396a603e6c08f8e59ff3819c86bd5",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "54f3d8150631832d10132afb96d947de"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1452": {
+   "input": "aa5985298d7b0f643b6bf2861bf52834",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "d8c52e96eab55e41a9d75322f01c92cf"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1453": {
+   "input": "0286bf8c5e3d25d0b65871c3cad4ee59",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "859446672fb5fb4f245cff5951ae6a80"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1454": {
+   "input": "2ad79c7db6bd380398e1b02b1d919d62",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "7d81372f8cba871d1f67893f2f968970"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#2": {
+   "input": "76319bc599eae32c83dc3189ade9eadd",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "10d1d9acc936c69961cbe4d6d58f084d"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#3": {
+   "input": "d3d9981ed790a88b6f8689bfc033d919",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "a6ad70cdd6c3989294deee708269194e"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#4": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#5": {
+   "input": "76319bc599eae32c83dc3189ade9eadd",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "10d1d9acc936c69961cbe4d6d58f084d"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#6": {
+   "input": "b893b7d59273b3ad5c31d752c447b3a6",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5531bd97060ed3012c70c3fc22c4766c"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#7": {
+   "input": "d3d9981ed790a88b6f8689bfc033d919",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "a6ad70cdd6c3989294deee708269194e"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#8": {
+   "input": "7bd07471633fe2bac7f641566537243f",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "61d6dc2b9147e594ec7bc0d9d5d48313"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#9": {
+   "input": "6a44f85c403751018fe140129184f920",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「はんげき」の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。ワザによるきぜつと特殊能力によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.89・p.192・p.311・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dd23d057e4fa65141f456f41bf95a502"
+   ]
+  }
+ }
+}

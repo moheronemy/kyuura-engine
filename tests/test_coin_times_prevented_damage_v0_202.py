@@ -131,8 +131,9 @@ class LegacyReferenceRegistryTest(unittest.TestCase):
         import json
         from tests import legacy_reference as LR
         calls = json.loads(LR.PATH.read_text(encoding="utf-8"))["calls"]
-        self.assertEqual(len(LR.RULE_CHANGED_CALLS), 26)
-        for key, rule in LR.RULE_CHANGED_CALLS.items():
+        mine = {k: r for k, r in LR.RULE_CHANGED_CALLS.items() if r["change"] == "v0.202"}  # v0.244 の登録（C18）は tests/test_c18_no_win_v0_244.py
+        self.assertEqual(len(mine), 26)
+        for key, rule in mine.items():
             with self.subTest(key=key):
                 self.assertEqual(calls[key]["input"], rule["input"])
                 self.assertEqual(calls[key]["outcome"], rule["old"])
@@ -141,11 +142,11 @@ class LegacyReferenceRegistryTest(unittest.TestCase):
         # 記録の UNRESOLVED_PREVENTED_COIN_DAMAGE の呼び出しは、この 26 件だけ（v0.13 の比べのテストにバリアーの盤面はない）。どれも、テストの中で
         # 盤面が変更の条件に当たることを確かめてから比べる（``check_rule_changed_call``）。ほかのコードの呼び出しは登録しない
         stops = {k for k, v in calls.items() if v["outcome"][:3] == ["error", "UnsupportedError", CODE]}
-        self.assertEqual(stops, set(LR.RULE_CHANGED_CALLS))
+        self.assertEqual(stops, set(mine))
 
     def test_a_wrong_registration_fails(self):
         from tests import legacy_reference as LR
-        key, rule = next(iter(LR.RULE_CHANGED_CALLS.items()))
+        key, rule = next((k, r) for k, r in LR.RULE_CHANGED_CALLS.items() if r["change"] == "v0.202")
         base = after_defense(*WITHDRAW)
         command = UseAttack(0, ROCK_THROW)
         given = LR.input_digest(base, command)
