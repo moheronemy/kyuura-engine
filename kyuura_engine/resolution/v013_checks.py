@@ -65,17 +65,12 @@ def check(state: GameState, use: AttackUse, effect, attacker, trace: Trace, *, m
         raise problem
 
 
-def counterattack_settled_unless_both_win(state: GameState, use: AttackUse, effect) -> bool:
-    """v0.243（docs/c18-one-side-win-v0.243.md）・v0.244（docs/c18-no-win-v0.244.md）: v0.13 の止める関数の C18（``counterattack_double_knockout_problem``）に当たり、
-    2 匹のきぜつ（相手の対戦ポケモンとワザを使ったポケモン）で勝ちの条件（``kernel.win_conditions``）を双方が満たすのでない（片方だけ・どちらも満たさない）か。v0.13 の止める関数はこの読みを知らないので、比べる方法 legacy でも
-    すべての結果を試す方法（derived_full）で確かめる（``flow`` の宣言の前の確認。C18 で止めるかは解決の基盤の ``check_simultaneous`` が決める）。状態を変えない。"""
-    from .kernel import win_conditions
-
-    if counterattack_double_knockout_problem(state, use, effect) is None:
-        return False
-    defender = state.players[1 - use.player].active
-    attacker = state.find_pokemon(use.pokemon_id)[1]
-    return not all(win_conditions(state, [(1 - use.player, defender), (use.player, attacker)]))
+def counterattack_settled(state: GameState, use: AttackUse, effect) -> bool:
+    """v0.245（docs/both-win-v0.245.md）: v0.13 の止める関数の C18（``counterattack_double_knockout_problem``）に当たるか（勝ちの条件によらない）。解決の基盤は、この盤面を
+    C18 で止めずに同じきぜつの処理で扱う（読み S。ほかのきぜつの判定の効果があれば止める）が、v0.13 の止める関数はこの読みを知らないので、比べる方法 legacy でも
+    すべての結果を試す方法（derived_full）で確かめる（``flow`` の宣言の前の確認。C18 で止めるかは解決の基盤の ``check_simultaneous`` が決める）。状態を変えない。
+    v0.243・v0.244 の ``counterattack_settled_unless_both_win`` は、2 匹のきぜつで勝ちの条件を双方が満たす盤面を除いていた。"""
+    return counterattack_double_knockout_problem(state, use, effect) is not None
 
 
-__all__ = ["MODES", "VERIFIED", "check", "counterattack_settled_unless_both_win"]
+__all__ = ["MODES", "VERIFIED", "check", "counterattack_settled"]

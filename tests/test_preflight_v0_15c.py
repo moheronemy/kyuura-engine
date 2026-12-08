@@ -35,6 +35,7 @@ from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17, build_test_state, with_coin_results,
 )
 from tests import legacy_reference
+from tests.helpers import with_exp_all  # v0.245
 from tests.test_event_kernel_v0_14 import MACHAMP_, PONYTA_, TURN, UnresolvedTest, board
 from tests.test_kernel_integration_v0_15 import MessageTest
 
@@ -188,8 +189,8 @@ class StrategyTest(unittest.TestCase):
 
     def test_full_when_the_real_run_hits_a_question(self):
         """実際の処理が問いに当たったら、すべての結果を試してから、``derived_full`` と同じ問いで止める（実際の処理の結果は捨てる）。"""
-        # v0.244: CASES の C18（双方とも勝ちの条件を満たさない）は止めないので、止める C18 は双方が勝つ盤面（UnresolvedTest.C18_BOTH_WIN）で確かめる
-        for name, (make, command, code) in {**UnresolvedTest.CASES, "C18_both_win": UnresolvedTest.C18_BOTH_WIN}.items():
+        # v0.244: CASES の C18（双方とも勝ちの条件を満たさない）は止めないので、止める C18 は学習装置がはたらく盤面（UnresolvedTest.C18_KEPT。v0.244 は双方が勝つ盤面）で確かめる
+        for name, (make, command, code) in {**UnresolvedTest.CASES, "C18_kept": UnresolvedTest.C18_KEPT}.items():
             with self.subTest(case=name):
                 state = make()
                 expected = outcome(apply_kernel, state, command, preflight="derived_full")
@@ -201,8 +202,8 @@ class StrategyTest(unittest.TestCase):
 
     def test_question_found_only_in_a_sibling(self):
         """実際のコインでは当たらず、ほかのコインの結果で当たる（C18。みだれづきの「おもて」2 枚だけでカイリキーがきぜつ）ときは、すべての
-        結果を試し直して ``derived_full`` と同じ問い・理由の文で止める。v0.244 から、C18 で止める双方が勝つ盤面（双方のベンチが空）で確かめる。"""
-        state = with_coin_results(board({"card": DODUO, "energy": [FIRE], "damage": 40}, {**MACHAMP_, "damage": 80}, attacker_bench=(), defender_bench=()), T, T)
+        結果を試し直して ``derived_full`` と同じ問い・理由の文で止める。v0.244 は双方が勝つ盤面（双方のベンチが空）、v0.245 からは学習装置がはたらく盤面で確かめる。"""
+        state = with_coin_results(with_exp_all(board({"card": DODUO, "energy": [FIRE], "damage": 40}, {**MACHAMP_, "damage": 80})), T, T)
         expected = outcome(apply_kernel, state, UseAttack(0, 0), preflight="derived_full")
         self.assertEqual(expected[2], "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         with self.assertRaises(EngineError):

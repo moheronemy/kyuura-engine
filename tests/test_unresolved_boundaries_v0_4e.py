@@ -27,7 +27,7 @@ from kyuura_engine.conditions import paralysis_problem
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.state import Phase
 
-from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
+from tests.helpers import with_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.helpers import (
     BEEDRILL, BUTTERFREE, CATERPIE, DEFENDER, DEWGONG, DODUO, FEW_BASICS, GRASS, GROWLITHE, H, KAKUNA, METAPOD, PARAS, PLUSPOWER,
     POTION, PONYTA, RATTATA, SEEL, SWITCH, T, VULPIX, WATER, WEEDLE, FIRE, build_test_state, find_seed, uids, with_coin_results,
@@ -871,8 +871,8 @@ class CounterattackDoubleKnockoutBoundaryTest(BoundaryTestCase):
         )
         for attacker, index, machamp in triggers:
             with self.subTest(attacker=attacker["card"], confused=attacker.get("confusion", False)):
-                # v0.244: 止めるのは 2 匹のきぜつで双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚。docs/c18-no-win-v0.244.md）
-                self.assert_rejected(with_last_prizes(self.board(attacker, machamp=machamp)), UseAttack(0, index), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+                # v0.244: 止めるのは双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）。v0.245（docs/both-win-v0.245.md）: 学習装置がはたらく盤面
+                self.assert_rejected(with_exp_all(self.board(attacker, machamp=machamp)), UseAttack(0, index), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         # 止めない 1: ねむりのカイリキー（「はんげき」ははたらかない）。カイリキーだけがきぜつする
         asleep = self.assert_proceeds(self.board(hitmonchan, machamp={"damage": 80, "sleep": True}), UseAttack(0, 1))
         self.assertNotIn("counterattack", [e["kind"] for e in asleep.log])

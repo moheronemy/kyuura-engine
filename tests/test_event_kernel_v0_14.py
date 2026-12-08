@@ -45,6 +45,7 @@ from kyuura_engine.resolution import kernel as KN
 from kyuura_engine.resolution.questions import QUESTIONS
 from kyuura_engine.rng import rng_fingerprint
 from tests import legacy_reference
+from tests.helpers import with_exp_all  # v0.245
 from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17,
     BUTTERFREE,
@@ -451,7 +452,7 @@ class UnresolvedTest(Both):
 
     CASES = {
         # v0.244（docs/c18-no-win-v0.244.md）: この盤面（双方にベンチのコラッタ・サイド 6）は 2 匹のきぜつで双方とも勝ちの条件を満たさないので止めない（コードは None。
-        # v0.13 の経路の記録は変えず、tests/legacy_reference.py の RULE_CHANGED_CALLS で比べる）。C18 で止める盤面は C18_BOTH_WIN
+        # v0.13 の経路の記録は変えず、tests/legacy_reference.py の RULE_CHANGED_CALLS で比べる）。C18 で止める盤面は C18_KEPT
         "C18": (lambda: board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}), UseAttack(0, 1), None),
         "W24": (lambda: board({**PONYTA_, "damage": 30}, {"card": ROCKETS_MOLTRES, "damage": 30, "retaliation": TURN - 1}), UseAttack(0, 1),
                 "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"),
@@ -478,13 +479,14 @@ class UnresolvedTest(Both):
                     self.assertIsNotNone(error)
                     self.assertEqual(error.code, code)
 
-    # v0.244: 2 匹のきぜつで双方が勝ちの条件を満たす（双方のベンチが空）ので C18 で止める盤面。参照データの比べには使わない
-    C18_BOTH_WIN = (lambda: board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}, attacker_bench=(), defender_bench=()), UseAttack(0, 1),
+    # v0.244: 双方が勝つ盤面（双方のベンチが空）。v0.245（docs/both-win-v0.245.md）: 勝ちの条件では止めないので、同じきぜつの判定で学習装置がはたらく盤面。
+    # 参照データの比べには使わない
+    C18_KEPT = (lambda: with_exp_all(board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80})), UseAttack(0, 1),
                     "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
     def test_derived_preflight_reports_the_question(self):
-        """先読みは、コインのすべての結果を試し、当たった問いを解決の記録に残す（勝者・順番を推測で決めない）。v0.244 から、C18 で止める双方が勝つ盤面で確かめる。"""
-        make, command, code = self.C18_BOTH_WIN
+        """先読みは、コインのすべての結果を試し、当たった問いを解決の記録に残す（勝者・順番を推測で決めない）。v0.244 は C18 で止める双方が勝つ盤面、v0.245 からは学習装置がはたらく盤面（C18_KEPT）で確かめる。"""
+        make, command, code = self.C18_KEPT
         with self.assertRaises(EngineError):
             apply_command_traced(make(), command)
         from kyuura_engine.resolution import preflight as P
@@ -514,7 +516,7 @@ class UnresolvedTest(Both):
         from kyuura_engine.resolution import preflight as P
         from kyuura_engine.resolution.flow import _attack_body
         from kyuura_engine.resolution.programs import compile_attack
-        state = board(attacker, {**MACHAMP_, "damage": 80}, attacker_bench=(), defender_bench=())  # v0.244: 先読みの問いは、C18 で止める双方が勝つ盤面で確かめる
+        state = with_exp_all(board(attacker, {**MACHAMP_, "damage": 80}))  # v0.244: 双方が勝つ盤面。v0.245: 学習装置がはたらく盤面（C18 で止める）
 
         def body(res):
             pokemon = res.state.players[0].active

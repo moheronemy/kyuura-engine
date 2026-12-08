@@ -494,8 +494,8 @@ class KernelGuardTest(unittest.TestCase):
         no_preflight.enter_context(mock.patch("kyuura_engine.resolution.preflight.derived", lambda *args, **kwargs: None))
         no_preflight.enter_context(mock.patch("kyuura_engine.resolution.v013_checks.check", lambda *args, **kwargs: None))
         with no_preflight:
-            # v0.244: 止める C18 は双方が勝つ盤面（UnresolvedTest.C18_BOTH_WIN）で確かめる
-            for name, (make, command, code) in {**UnresolvedTest.CASES, "C18_both_win": UnresolvedTest.C18_BOTH_WIN}.items():
+            # v0.244: 止める C18 は双方が勝つ盤面、v0.245 からは学習装置がはたらく盤面（UnresolvedTest.C18_KEPT）で確かめる
+            for name, (make, command, code) in {**UnresolvedTest.CASES, "C18_kept": UnresolvedTest.C18_KEPT}.items():
                 state = with_coin_results(make(), *self.COINS.get(name, ()))
                 before, fingerprint = full(state), rng_fingerprint(state.rng)
                 for mode in resolution.PREFLIGHT_MODES:

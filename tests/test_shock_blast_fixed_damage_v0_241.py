@@ -22,7 +22,7 @@ from kyuura_engine.resolution.kernel import COUNTERATTACK_TARGET_KNOCKED_OUT
 from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
 from kyuura_engine.serialize import FORMAT_VERSIONS
 from tests.helpers import apply_kernel, build_test_state, with_coin_results
-from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
+from tests.helpers import assert_both_win_sudden_death, play_first_options, with_last_prizes  # v0.244・v0.245（双方のサイドが 1 枚の盤面）
 from tests.test_neo_trainer_components_v0_80 import audited, new_events, rejects
 from tests import test_reactive_powers_trainer_damage_v0_61 as T61
 
@@ -110,12 +110,15 @@ class FixedTwentyTest(unittest.TestCase):
         self.assertEqual([len(p.prizes) for p in after.players], [5, 6])
         audited(self, after)
 
-    def test_c18_is_kept_when_the_twenty_knocks_both_out(self):
-        """元のワザでマルマインがきぜつし、20 でワザを使ったポケモンもきぜつする（抵抗力のあるディグダ・どちらもないコラッタ）なら、C18 で止める（コインの前。「おもて」も）。"""
+    def test_both_knocked_out_by_the_twenty(self):
+        """元のワザでマルマインがきぜつし、20 でワザを使ったポケモンもきぜつする（抵抗力のあるディグダ・どちらもないコラッタ）。v0.244 までは、双方が最後のサイドを取る盤面を
+        C18 で止めた（コインの前。「おもて」も）。v0.245（docs/both-win-v0.245.md）から止めない: 「うら」は双方のきぜつを同時のきぜつとして処理してサドン・デス、「おもて」は
+        マルマインだけがきぜつしてワザを使った側の勝ち。"""
         for attacker, energy in ((DIGLETT, (F,)), (RATTATA, (W,))):
-            for coin in (TL, HD):
-                with self.subTest(attacker=attacker, coin=coin.value):
-                    rejects(self, with_last_prizes(board(attacker, energy, attacker_damage=10, electrode_damage=60, coin=coin)), UseAttack(0, 0), C18)  # v0.244
+            with self.subTest(attacker=attacker):
+                assert_both_win_sudden_death(self, with_last_prizes(board(attacker, energy, attacker_damage=10, electrode_damage=60, coin=TL)), UseAttack(0, 0))
+                heads = play_first_options(with_last_prizes(board(attacker, energy, attacker_damage=10, electrode_damage=60, coin=HD)), UseAttack(0, 0))
+                self.assertEqual((heads.result.outcome, heads.result.winner, heads.result.conditions), ("win", 0, ((0, "ALL_PRIZES_TAKEN"),)))
 
     def test_preflight_modes_agree(self):
         fv = max(FORMAT_VERSIONS)

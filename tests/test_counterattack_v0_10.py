@@ -43,7 +43,7 @@ from kyuura_engine.state import Asleep, GameState, Phase
 from tests.helpers import (
     ABRA, ALAKAZAM, BULBASAUR, BUTTERFREE, CATERPIE, DEFENDER, DIGLETT, DODUO, FIGHTING, FIRE, GASTLY, GIOVANNIS_MACHAMP, GRASS, GRIMER,
     H, HAUNTER, HITMONCHAN, KADABRA, LIGHTNING, MACHAMP, MACHOKE, MACHOP, METAPOD, MUK, PARAS, PIKACHU, PONYTA,
-    PSYCHIC, RATTATA, T, WEEDLE, apply_kernel, build_test_state, coin_events, with_coin_results,
+    PSYCHIC, RATTATA, T, WEEDLE, apply_kernel, build_test_state, coin_events, with_coin_results, with_exp_all,
 )
 from tests.test_effect_preflight_v0_3d import ATTACKS, EVOLVED_FROM, energy_for
 from tests.test_transparency_v0_9 import contextlib_exit, rng_draws
@@ -71,11 +71,18 @@ def board(attacker, defender=None, *, bench0=(), bench1=(), hand0=(), turn=TURN,
 
 
 def both_win(attacker, defender=None, *, bench0=(), bench1=()):
-    """v0.244（docs/c18-no-win-v0.244.md）: ``board`` と同じ盤面で、双方のサイドが 1 枚（2 匹のきぜつで双方が勝ちの条件を満たす。C18 で止める盤面）。"""
+    """v0.244（docs/c18-no-win-v0.244.md）: ``board`` と同じ盤面で、双方のサイドが 1 枚（2 匹のきぜつで双方が勝ちの条件を満たす。v0.244 までは C18 で止める盤面。
+    v0.245 から止めずにサドン・デス）。"""
     return build_test_state([
         {"active": attacker, "bench": list(bench0) or [PONYTA], "prizes": 1},
         {"active": defender or machamp(), "bench": list(bench1) or [RATTATA], "prizes": 1},
     ], turn_number=TURN)
+
+
+def kept_c18(attacker, defender=None, *, bench0=(), bench1=()):
+    """v0.245（docs/both-win-v0.245.md）: ``board`` と同じ盤面で、カイリキーの持ち主のベンチに学習装置（``tests.helpers.with_exp_all``。同じきぜつの判定ではたらくほかの
+    効果。勝ちの条件によらず C18 で止める盤面）。"""
+    return with_exp_all(board(attacker, defender, bench0=bench0, bench1=bench1))
 
 
 def run(state, command, *sides):
@@ -527,12 +534,17 @@ class KnockOutTest(unittest.TestCase):
         """ワザでカイリキーがきぜつし、「はんげき」でワザを使ったポケモンがきぜつする（「はんげき」がなければきぜつしない）: 同時のきぜつか
         決められない（p.324。C18・A4-6）。ワザの宣言の前（こんらんのコインの前）に止める。状態・乱数・ログは変わらない。勝者を推測で
         決めない（両方が最後のサイドを取る盤面・出せるポケモンがいない盤面も同じに止める）。v0.244 から、止めるのは 2 匹のきぜつで双方が勝ちの条件を
-        満たす盤面（双方のサイドが 1 枚・双方にベンチがない）。双方とも満たさない盤面は tests/test_c18_no_win_v0_244.py。"""
+        満たす盤面（双方のサイドが 1 枚・双方にベンチがない）。双方とも満たさない盤面は tests/test_c18_no_win_v0_244.py。v0.245（docs/both-win-v0.245.md）から、双方が
+        満たす盤面も止めず、双方のきぜつを同時のきぜつとして処理してサドン・デス（下の確かめ）。止めるのは同じきぜつの判定で学習装置がはたらく盤面（``kept_c18``）。"""
+        for state in (both_win({**HITMONCHAN_JAB, "damage": 60}, machamp(damage=80), bench0=[RATTATA]),
+                      build_test_state([{"active": {**HITMONCHAN_JAB, "damage": 60}, "prizes": 1}, {"active": machamp(damage=80), "prizes": 1}],
+                                       turn_number=TURN)):
+            new = self.finish(apply_command(state, UseAttack(0, 1)))
+            self.assertEqual((new.phase, new.result.outcome, new.result.winner), (Phase.SUDDEN_DEATH, "sudden_death", None))
+            self.assertEqual(len([e for e in new.log[len(state.log):] if e["kind"] == "knock_out" and e.get("simultaneous")]), 2)
         boards = (
-            both_win({**HITMONCHAN_JAB, "damage": 60}, machamp(damage=80), bench0=[RATTATA]),
-            build_test_state([{"active": {**HITMONCHAN_JAB, "damage": 60}, "prizes": 1}, {"active": machamp(damage=80), "prizes": 1}],
-                             turn_number=TURN),
-            both_win({**HITMONCHAN_JAB, "damage": 60, "confusion": True}, machamp(damage=80), bench0=[RATTATA]),
+            kept_c18({**HITMONCHAN_JAB, "damage": 60}, machamp(damage=80), bench0=[RATTATA]),
+            kept_c18({**HITMONCHAN_JAB, "damage": 60, "confusion": True}, machamp(damage=80), bench0=[RATTATA]),
         )
         for state in boards:
             before, fingerprint, log = written(state), rng_fingerprint(state.rng), state.log
@@ -553,24 +565,27 @@ class KnockOutTest(unittest.TestCase):
 
     def test_unresolved_regardless_of_the_coins(self):
         """でんげき（「うら」なら自分へのダメージで先にきぜつ、「おもて」なら「はんげき」できぜつ）: どちらのコインでも止める（コインの
-        結果で受け付けるかが変わらない）。v0.244 から、双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）で確かめる。"""
+        結果で受け付けるかが変わらない）。v0.244 は双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）、v0.245 からは学習装置がはたらく盤面（``kept_c18``）で確かめる。"""
         pikachu = {"card": PIKACHU, "damage": 30, "energy": [LIGHTNING, LIGHTNING]}
         for sides in ((H,), (T,)):
             with self.assertRaises(UnsupportedError) as ctx:
-                apply_command(with_coin_results(both_win(pikachu, machamp(damage=70), bench0=[RATTATA]), *sides), UseAttack(0, 1))
+                apply_command(with_coin_results(kept_c18(pikachu, machamp(damage=70), bench0=[RATTATA]), *sides), UseAttack(0, 1))
             self.assertEqual(ctx.exception.code, "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
 
 class CoinIndependenceTest(unittest.TestCase):
     """相手の対戦ポケモンがカイリキーのとき、受け付けるか・拒否のコードが、コインの結果（こんらん 1 枚 + ワザ 2 枚まで）で変わらない
     （v0.3d の CoinIndependenceTest と同じ確かめ方）。止めるのは C18 の場合だけで、その条件をエンジンとは別に求めて比べる。v0.244 から、双方のサイドが 6 枚の盤面
-    （2 匹のきぜつで双方とも勝ちの条件を満たさない）では C18 で止めず、双方のサイドが 1 枚の盤面（``prizes``。双方が満たす）で今までの条件で止める。"""
+    （2 匹のきぜつで双方とも勝ちの条件を満たさない）では C18 で止めず、双方のサイドが 1 枚の盤面（``prizes``。双方が満たす）で今までの条件で止める。v0.245
+    （docs/both-win-v0.245.md）から双方のサイドが 1 枚の盤面でも止めず、カイリキーの持ち主のベンチに学習装置をつけた盤面（``variant`` が "exp_all"。同じきぜつの判定で
+    ほかの効果がはたらく）で今までの条件で止める。"""
 
     def test_acceptance_does_not_depend_on_the_coins(self):
         coins = list(itertools.product((H, T), repeat=3))
         machamp_states = [{}, {"sleep": True}, {"damage": 70}, {"damage": 90}, {"damage": 90, "defender": True}]
         checked = stopped = 0
-        for (card, index), confused, machamp_state, near, prizes in itertools.product(ATTACKS, (False, True), machamp_states, (False, True), (6, 1)):
+        for (card, index), confused, machamp_state, near, variant in itertools.product(ATTACKS, (False, True), machamp_states, (False, True), (6, 1, "exp_all")):
+            prizes = 1 if variant == 1 else 6
             turn = 7 + 2 * len(EVOLVED_FROM.get(card, ()))
             definition = load_card_pool().get(card)
             attacker = {"card": card, "energy": energy_for(card, index), **({"confusion": True} if confused else {})}
@@ -584,6 +599,8 @@ class CoinIndependenceTest(unittest.TestCase):
             state = build_test_state([
                 {"active": attacker, "bench": [PONYTA], "discard": [], "prizes": prizes}, {"active": machamp(**spec), "bench": [RATTATA], "prizes": prizes},
             ], turn_number=turn)
+            if variant == "exp_all":
+                state = with_exp_all(state)
             results = set()
             for sides in coins:
                 try:
@@ -592,8 +609,8 @@ class CoinIndependenceTest(unittest.TestCase):
                     results.add("accepted")
                 except EngineError as error:
                     results.add(error.code)
-            expected = prizes == 1 and self.expected(state, card, index, machamp_state, near, confused)
-            with self.subTest(card=card, index=index, confused=confused, machamp=machamp_state, near=near, prizes=prizes):
+            expected = variant == "exp_all" and self.expected(state, card, index, machamp_state, near, confused)
+            with self.subTest(card=card, index=index, confused=confused, machamp=machamp_state, near=near, variant=variant):
                 self.assertEqual(len(results), 1, results)
                 if expected:
                     self.assertEqual(results, {"UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"})
@@ -601,7 +618,7 @@ class CoinIndependenceTest(unittest.TestCase):
                     self.assertNotIn("UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT", results)
             stopped += expected
             checked += 1
-        self.assertEqual(checked, len(ATTACKS) * 2 * len(machamp_states) * 2 * 2)
+        self.assertEqual(checked, len(ATTACKS) * 2 * len(machamp_states) * 2 * 3)
         self.assertGreater(stopped, 0)
 
     @staticmethod
@@ -806,8 +823,8 @@ class InvariantTest(unittest.TestCase):
         v0.16b: v0.13 の経路（確認を外すと、「はんげき」を与えるところで ``RuntimeError``）を外したので、解決の基盤で確かめる。解決の基盤は、
         先読み（``preflight.derived``・``v013_checks.check``）を外しても、実際の処理のきぜつの判定で同じ検出（原因の枠が分かれたきぜつ）を
         するので、宣言の前と同じコード（``UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT``）で止める（tests/test_kernel_integration_v0_15.py の
-        ``KernelGuardTest`` と同じ考え方）。v0.244 から、双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）で確かめる。"""
-        state = both_win({**HITMONCHAN_JAB, "damage": 60}, machamp(damage=80), bench0=[RATTATA])
+        ``KernelGuardTest`` と同じ考え方）。v0.244 は双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）、v0.245 からは学習装置がはたらく盤面（``kept_c18``）で確かめる。"""
+        state = kept_c18({**HITMONCHAN_JAB, "damage": 60}, machamp(damage=80), bench0=[RATTATA])
         before, fingerprint = written(state), rng_fingerprint(state.rng)
         with mock.patch("kyuura_engine.resolution.preflight.derived", lambda *args, **kwargs: None), \
                 mock.patch("kyuura_engine.resolution.v013_checks.check", lambda *args, **kwargs: None):

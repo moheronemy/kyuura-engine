@@ -4,6 +4,9 @@ v0.239 の「みちづれ」と同じ読み S（プレイ用エンジンの実�
 番のプレイヤーが選び、負ける側もサイドを取ってから勝ち負けを決める。双方が勝ちの条件を満たす場合は C18 のまま。どちらも満たさない場合は今までどおり（C18 の枠の比べは止める・
 ［ファイナルビーム］は進む）。C18 の枠の比べ（``kernel.check_simultaneous``）と［ファイナルビーム］の使う答えの確かめ（``kernel.knock_out_beam_problem``）は、同じ
 ``kernel.win_conditions`` を使う。
+
+v0.245（docs/both-win-v0.245.md）: 双方が勝ちの条件を満たす場合も止めない（勝ち負けは ``judge.decide``。tests/test_both_win_v0_245.py）。この版の双方の C18 を確かめていたテストは、
+v0.245 の結果（サドン・デスか、条件の多いほうの勝ち）を確かめる形にした。エンジンの判定は ``kernel.win_conditions`` を使わなくなった（関数はテストが盤面の確かめに使う）。
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ from kyuura_engine.serialize import FORMAT_VERSIONS
 from tests import helpers as TH
 from tests import test_reactive_powers_trainer_damage_v0_61 as T61
 from tests.helpers import build_test_state, with_coin_results
-from tests.test_neo_trainer_components_v0_80 import audited, new_events, rejects
+from tests.test_neo_trainer_components_v0_80 import audited, new_events
 
 HD, TL = CoinSide.HEADS, CoinSide.TAILS
 C18 = "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
@@ -69,8 +72,9 @@ def ending(state):
 
 class SharedConditionTest(unittest.TestCase):
     def test_one_function(self):
-        """「みちづれ」・C18 の枠の比べ・［ファイナルビーム］・v0.13 の止める関数の経路が同じ勝ちの条件を使う。"""
-        self.assertIs(flow.win_conditions, kernel.win_conditions)
+        """「みちづれ」・C18 の枠の比べ・［ファイナルビーム］・v0.13 の止める関数の経路が同じ勝ちの条件を使った（v0.243・v0.244）。v0.245 から ``flow`` は使わない
+        （``kernel.win_conditions`` の値だけを確かめる）。"""
+        self.assertFalse(hasattr(flow, "win_conditions"))
         state = final_beam(opponent_prizes=1)
         gone = [(0, state.players[0].active), (1, state.players[1].active)]
         self.assertEqual(kernel.win_conditions(state, gone), (False, True))
@@ -101,14 +105,19 @@ class FinalBeamTest(unittest.TestCase):
         after = play(final_beam(bench=()))
         self.assertEqual(ending(after), (1, ("OPPONENT_CANNOT_FIELD_ACTIVE",), [2, 2]))
 
-    def test_both_sides_keep_c18_and_decline_goes_on(self):
-        for kwargs in ({"prizes": 1, "opponent_prizes": 1}, {"prizes": 1, "bench": ()}):
+    def test_both_sides_go_on_and_decline_goes_on(self):
+        """双方が勝ちの条件を満たす: v0.244 までは使う答えを C18 で止めた。v0.245 から止める印がなく、使えばサドン・デス（双方が最後のサイド・プレイヤー 0 の最後のサイドと
+        プレイヤー 0 のベンチがない。どちらも条件は 1 つずつ）。使わない答えも今までどおり進む。"""
+        for kwargs, expected in (({"prizes": 1, "opponent_prizes": 1}, (None, ("ALL_PRIZES_TAKEN", "ALL_PRIZES_TAKEN"), [0, 0])),
+                                 ({"prizes": 1, "bench": ()}, (None, ("ALL_PRIZES_TAKEN", "OPPONENT_CANNOT_FIELD_ACTIVE"), [0, 2]))):
             with self.subTest(**{k: str(v) for k, v in kwargs.items()}):
                 state = apply_command_with(final_beam(**kwargs), UseAttack(0, 0))
                 d = state.decision
                 self.assertEqual(d.kind, KNOCK_OUT_POWER)
-                self.assertEqual(d.context_value("unresolved_code"), C18)
-                rejects(self, state, ResolveDecision(d.player, d.id, (d.options[0],)), C18)
+                self.assertIsNone(d.context_value("unresolved_code"))
+                after = play(final_beam(**kwargs))
+                self.assertEqual(ending(after), expected)
+                self.assertEqual(after.result.outcome, "sudden_death" if expected[0] is None else "win")
                 declined = apply_command_with(state, ResolveDecision(d.player, d.id, ()))
                 self.assertEqual(new_events(state, declined, "knock_out_power_damage"), [])
 
@@ -136,11 +145,13 @@ class RestlessSleepTest(unittest.TestCase):
                 self.assertEqual([e["amount"] for e in new_events(state, after, "counterattack")], [20])
                 audited(self, after)
 
-    def test_both_sides_keep_c18(self):
-        """双方が勝ちの条件を満たすなら C18。v0.244: どちらも満たさない盤面（サイド 6／6）は止めない（tests/test_c18_no_win_v0_244.py。v0.243 ではここで C18 を確かめていた）。"""
+    def test_both_sides(self):
+        """双方が勝ちの条件を満たす: v0.244 までは C18。v0.245 から止めず、どれも条件の数が同じなのでサドン・デス（v0.244: どちらも満たさない盤面は止めない。
+        tests/test_c18_no_win_v0_244.py）。"""
         for kwargs in ({"prizes": 1, "opponent_prizes": 1}, {"bench": False, "opponent_bench": False}, {"prizes": 1, "bench": False}):
             with self.subTest(**{k: str(v) for k, v in kwargs.items()}):
-                rejects(self, restless_sleep(**kwargs), UseAttack(0, 0), C18)
+                after = play(restless_sleep(**kwargs))
+                self.assertEqual((after.result.outcome, after.result.winner), ("sudden_death", None))
 
 
 class ShockBlastTest(unittest.TestCase):
@@ -154,12 +165,12 @@ class ShockBlastTest(unittest.TestCase):
                     self.assertIsNone(after.result)
                     self.assertEqual([len(p.prizes) for p in after.players], [5, 1])
 
-    def test_both_sides_keep_c18(self):
-        """v0.244: どちらも満たさない盤面は止めない（tests/test_c18_no_win_v0_244.py。v0.243 ではここで C18 を確かめていた）。"""
-        for kwargs in ({"prizes": 1, "opponent_prizes": 1},):
-            for coin in (TL, HD):
-                with self.subTest(coin=coin.value, **{k: str(v) for k, v in kwargs.items()}):
-                    rejects(self, shock_blast(coin=coin, **kwargs), UseAttack(0, 0), C18)
+    def test_both_sides(self):
+        """双方が最後のサイド: v0.244 までは C18（「おもて」も先読みで）。v0.245 から止めず、「うら」はサドン・デス、「おもて」はマルマインだけがきぜつしてプレイヤー 0 の勝ち。"""
+        for coin, expected in ((TL, ("sudden_death", None)), (HD, ("win", 0))):
+            with self.subTest(coin=coin.value):
+                after = play(shock_blast(prizes=1, opponent_prizes=1, coin=coin))
+                self.assertEqual((after.result.outcome, after.result.winner), expected)
 
 
 class RoutesTest(unittest.TestCase):
@@ -173,15 +184,14 @@ class RoutesTest(unittest.TestCase):
             self.assertTrue(all(s.log == results[0].log for s in results))
 
     def test_legacy_route_uses_all_results(self):
-        """比べる方法 legacy でも、片方だけの勝ちの盤面は v0.13 の止める関数で止めない（すべての結果を試す方法で確かめる）。"""
-        state = restless_sleep(opponent_prizes=1)
-        self.assertTrue(v013_checks.counterattack_settled_unless_both_win(state, kernel_use(state), kernel_effect(state)))
-        state = restless_sleep(prizes=1, opponent_prizes=1)
-        self.assertFalse(v013_checks.counterattack_settled_unless_both_win(state, kernel_use(state), kernel_effect(state)))
+        """比べる方法 legacy でも、片方だけの勝ちの盤面は v0.13 の止める関数で止めない（すべての結果を試す方法で確かめる）。v0.245 から双方の盤面も同じ
+        （``v013_checks.counterattack_settled``。v0.243・v0.244 の ``counterattack_settled_unless_both_win`` は双方の盤面を除いた）。"""
+        for state in (restless_sleep(opponent_prizes=1), restless_sleep(prizes=1, opponent_prizes=1)):
+            self.assertTrue(v013_checks.counterattack_settled(state, kernel_use(state), kernel_effect(state)))
 
     def test_candidate_api(self):
-        """候補 API: 片方だけなら［ファイナルビーム］の使う答えは止める印がなく受け付け、双方なら check が CANDIDATE_NOT_EXECUTABLE。"""
-        for kwargs, executable in (({"opponent_prizes": 1}, True), ({"prizes": 1, "opponent_prizes": 1}, False)):
+        """候補 API: 片方だけなら［ファイナルビーム］の使う答えは止める印がなく受け付ける。双方の場合は v0.244 まで check が CANDIDATE_NOT_EXECUTABLE、v0.245 から同じく受け付ける。"""
+        for kwargs, executable in (({"opponent_prizes": 1}, True), ({"prizes": 1, "opponent_prizes": 1}, True)):
             with self.subTest(executable=executable):
                 host = L.ActionHost.from_state(final_beam(**kwargs))
                 s = host.session(0)
@@ -210,10 +220,10 @@ class RoutesTest(unittest.TestCase):
 
 
 class LogAuditTest(unittest.TestCase):
-    def test_audit_allows_only_the_one_side_ending(self):
+    def test_audit_allows_the_endings(self):
         """ログの監査（``tests.log_audit``）: 「はんげき」の型のきぜつとほかのきぜつが同じワザで起こり、そのきぜつの処理で勝者 1 人の終局になるのは許す（v0.17b の自然な
-        対戦の seed 55）。v0.244: 終局しない（どちらも満たさない）のも許し、止めるはずと見つけるのは勝者 1 人でない終局（双方が満たす）だけ（終局のログを引き分けに
-        書きかえて確かめる。v0.243 では終局のログを除いて確かめていた）。"""
+        対戦の seed 55）。v0.244: 終局しない（どちらも満たさない）のも許した。v0.245: 勝者 1 人でない終局（双方が満たす）も許す（v0.244 までは C18 で止めるはずと見つけた。
+        終局のログを勝者なしに書きかえて確かめる）。"""
         from tests import test_rocket_snorlax_v0_17b as RS
         from tests.log_audit import log_problems
 
@@ -224,8 +234,7 @@ class LogAuditTest(unittest.TestCase):
         self.assertEqual(log_problems(cut), [])
         drawn = state.clone()
         drawn.log = tuple({**e, "outcome": "draw", "winner": None} if e["kind"] == "game_end" else e for e in state.log)
-        problems = log_problems(drawn)
-        self.assertEqual(len([p for p in problems if C18 in p]), 1)
+        self.assertEqual([p for p in log_problems(drawn) if C18 in p], [])
 
 
 def kernel_use(state):

@@ -35,7 +35,7 @@ from kyuura_engine.resolution import catalog as C
 from kyuura_engine.resolution import PREFLIGHT_MODES, contract, programs
 from kyuura_engine.rng import copy_rng, rng_fingerprint
 from kyuura_engine.state import PreventDamage
-from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
+from tests.helpers import play_first_options, with_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.helpers import (
     CARD_DATA_COMMIT,
     with_card_data_commit_before_v0_69,
@@ -266,9 +266,13 @@ class RestlessSleepTest(unittest.TestCase):
     def test_double_knock_out_stops_before_the_attack(self):
         """カビゴンがワザのダメージで、ワザを使ったポケモンが 20 で、そろってきぜつしうるなら C18 と同じ問い（Z13。新しいコードにしない）で宣言の
         前に止める。理由の文は「わるいねぞう」と p.245。隣の止まらない場合: カビゴンがねむりでない・ワザを使ったポケモンが 20 で HP 未満。v0.243・v0.244
-        （docs/c18-no-win-v0.244.md）から、C18 で止めるのは双方が勝ちの条件を満たす場合だけなので、双方のベンチをなくした盤面で確かめる（v0.243 まではベンチのコラッタが
-        いる盤面。その盤面は v0.244 から止めずに進む）。"""
-        state = board(machop(damage=30), snorlax(sleep=True, damage=60), mine_bench=(), theirs_bench=())
+        （docs/c18-no-win-v0.244.md）は双方のベンチをなくした盤面（双方が勝ちの条件を満たす）で確かめた。v0.245（docs/both-win-v0.245.md）から勝ちの条件では止めないので、
+        同じきぜつの判定で学習装置がはたらく盤面（``with_exp_all``）で確かめる。双方のベンチをなくした盤面は、双方のきぜつを同時のきぜつとして処理してサドン・デスになる。"""
+        bare = board(machop(damage=30), snorlax(sleep=True, damage=60), mine_bench=(), theirs_bench=())
+        ended = play_first_options(bare, UseAttack(0, 0))
+        self.assertEqual((ended.result.outcome, sorted(ended.result.conditions)),
+                         ("sudden_death", [(0, "OPPONENT_CANNOT_FIELD_ACTIVE"), (1, "OPPONENT_CANNOT_FIELD_ACTIVE")]))
+        state = with_exp_all(board(machop(damage=30), snorlax(sleep=True, damage=60)))
         before = snapshot(state)
         with self.assertRaises(UnsupportedError) as ctx:
             apply_command(state, UseAttack(0, 0))
@@ -369,7 +373,7 @@ class TumbleTest(unittest.TestCase):
         self.assertEqual(events(new, len(state.log), "special_condition"), [])
         self.assertIn("knock_out", kinds(new, len(state.log)))
         with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(with_last_prizes(board(snorlax(damage=80), machamp(damage=80), turn=TURN + 4)), UseAttack(0, 0))  # v0.244: 双方のサイドが 1 枚
+            apply_command(with_exp_all(board(snorlax(damage=80), machamp(damage=80), turn=TURN + 4)), UseAttack(0, 0))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
         self.assertEqual(ctx.exception.code, DOUBLE_KO)
 
     def test_retaliation_comes_before_self_sleep(self):
@@ -447,6 +451,7 @@ SNORLAX_DECK = expand_decklist({
 })
 SEEDS = tuple(range(80))
 HALTED = {27: "UNRESOLVED_MULLIGAN_COMPENSATION"}  # 対戦準備の既存の未解決の裁定（v0.1 から。R団のカビゴンとは関係しない）
+SUDDEN_DEATH_SEEDS = {52}  # v0.245: 双方が勝ちの条件を満たす C18 で拒否していた宣言を受理して、サドン・デスで終わる対戦（docs/both-win-v0.245.md）
 # たおれこむで自分をねむりにし、相手の番に［わるいねぞう］がはたらいた（20 でワザを使ったポケモンがきぜつ）対戦（v0.17b）
 GOLDEN_SEED = 4
 GOLDEN = (151, 46, Phase.GAME_OVER, "d2a4cb4068cb0710de4098897f0293b1e253d6252823e0552ffe6cee8c0990d6")
@@ -511,14 +516,17 @@ class NaturalGamesTest(unittest.TestCase):
 
     def test_counts(self):
         """自然な対戦の中で、たおれこむで自分をねむりにし、相手の番に［わるいねぞう］がはたらき（きぜつしても）、たおれこむが Z23 で止まり、ねむりの
-        カビゴンはワザを宣言できない（1 回も起こらない試験を成功と数えない）。"""
+        カビゴンはワザを宣言できない（1 回も起こらない試験を成功と数えない）。v0.245（docs/both-win-v0.245.md）: 双方が勝ちの条件を満たす C18 で拒否していた宣言を
+        受理するようになり、1 局がサドン・デスで終わる（``SUDDEN_DEATH_SEEDS``）。"""
         counted = self.total()
         for key in (f"attack_{TUMBLE}", "tumble_self_sleep", "restless_sleep", "restless_sleep_knock_out", f"stopped_attack_{NO_DAMAGE}",
                     "rejected_attack_POKEMON_ASLEEP", "sleep_check"):
             self.assertGreater(counted[key], 0, (key, dict(counted)))
         halted = {seed: state.halt.code for seed, (state, _, _) in self.games.items() if state.phase is Phase.HALTED}
         self.assertEqual(halted, HALTED)
-        self.assertEqual(counted["phase_game_over"], len(SEEDS) - len(HALTED))
+        sudden = {seed for seed, (state, _, _) in self.games.items() if state.phase is Phase.SUDDEN_DEATH}
+        self.assertEqual(sudden, SUDDEN_DEATH_SEEDS)
+        self.assertEqual(counted["phase_game_over"], len(SEEDS) - len(HALTED) - len(SUDDEN_DEATH_SEEDS))
 
     def test_invariants_logs_and_serialization(self):
         """どの対戦も、不変条件・ログの監査（［わるいねぞう］の時点・量・ねむりの条件を、ログから組み立てた特殊状態で確かめる）・書き出しの監査に通る。"""

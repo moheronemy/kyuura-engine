@@ -40,7 +40,7 @@ from kyuura_engine.state import Phase
 from tests.helpers import (
     ABRA, ALAKAZAM, BUTTERFREE, CATERPIE, DEFENDER, FIGHTING, GIOVANNIS_MACHAMP, GIOVANNIS_MACHOKE, GIOVANNIS_MACHOP, GRASS,
     GRIMER, H, HITMONCHAN, KADABRA, LIGHTNING, MACHAMP, MACHOKE, MACHOP, METAPOD, MUK, PIKACHU, PONYTA, PSYCHIC, RATTATA, SWITCH,
-    T, VULPIX, FIRE, build_test_state, coin_events, with_coin_results,
+    T, VULPIX, FIRE, build_test_state, coin_events, with_coin_results, with_exp_all,
 )
 from tests.test_transparency_v0_9 import rng_draws
 
@@ -524,8 +524,9 @@ class KnockOutAndPrizeTest(unittest.TestCase):
         きぜつしうるなら、ワザの宣言の前に UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT で止める（「はんげき」は特殊能力のダメージなので、
         こんじょうはこの問いを解決しない。G39）。状態・乱数は変わらない。"""
         attacker = gmachamp(damage=90, energy=[FIGHTING] * 4)
-        # v0.244: 止めるのは 2 匹のきぜつで双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚。docs/c18-no-win-v0.244.md）
-        state = board(attacker, {"card": MACHAMP, "evolved_from": [MACHOP, MACHOKE], "damage": 40}, prizes0=1, prizes1=1)
+        # v0.244: 止めるのは 2 匹のきぜつで双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚。docs/c18-no-win-v0.244.md）。v0.245（docs/both-win-v0.245.md）から
+        # 勝ちの条件では止めないので、第1弾のカイリキーの持ち主のベンチに学習装置をつけた盤面（同じきぜつの判定ではたらくほかの効果）
+        state = with_exp_all(board(attacker, {"card": MACHAMP, "evolved_from": [MACHOP, MACHOKE], "damage": 40}))
         with self.assertRaises(UnsupportedError) as raised:
             apply_command(state, UseAttack(0, 0))
         self.assertEqual(raised.exception.code, "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")

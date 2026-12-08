@@ -125,7 +125,8 @@ class HeldCardStopTest(StopTestCase):
         """HC2: みちづれで相手の対戦ポケモンも「きぜつ」するとき、勝ち負けが決まる（サイドを取りきる・場にポケモンがいなくなる）場合は、同時のきぜつか
         決められないので、相手のワザの宣言の前に止める。決まらない場合は両方がサイドを取る（tests/test_held_cards_v0_31_mechanisms.py）。
         v0.239（docs/destiny-bond-one-side-win-v0.239.md）: 勝ちの条件を満たすのが片方だけなら止めない（読み S の実装解釈。始めの 2 盤面は受理に変わった）。
-        止めるのは双方が満たす場合だけ（tests/test_destiny_bond_one_side_win_v0_239.py）。"""
+        止めるのは双方が満たす場合だけ（tests/test_destiny_bond_one_side_win_v0_239.py）。v0.245（docs/both-win-v0.245.md）: 双方が満たす場合も止めない（あとの 2 盤面も
+        受理に変わった。勝ち負けは tests/test_both_win_v0_245.py）。"""
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 1},
@@ -143,18 +144,31 @@ class HeldCardStopTest(StopTestCase):
             {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 1},
         ], turn_number=TURN)
         state = play(state, UseAttack(0, 1), [first()])
-        self.assert_stops(state, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,),))  # 双方が最後のサイドを取る
+        self.assert_proceeds(state, UseAttack(1, 0), coins=((H,),))  # v0.245: 双方が最後のサイドを取る（v0.244 までは HC2。サドン・デスになる）
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC))},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "prizes": 6},
         ], turn_number=TURN)
         state = play(state, UseAttack(0, 1), [first()])
-        self.assert_stops(state, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,),))  # 双方の場にポケモンがいなくなる
+        self.assert_proceeds(state, UseAttack(1, 0), coins=((H,),))  # v0.245: 双方の場にポケモンがいなくなる（v0.244 までは HC2。サドン・デスになる）
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 2},
         ], turn_number=TURN)
         self.assert_proceeds(play(state, UseAttack(0, 1), [first()]), UseAttack(1, 0), coins=((H,),))
+
+    def test_hc2_destiny_bond_with_a_knock_out_power(self):
+        """v0.245（docs/both-win-v0.245.md）: 双方が勝ちの条件を満たしても HC2 で止めなくなったあとも、HC2 のコード（UNRESOLVED_DESTINY_BOND_KNOCKOUT）で止める場合:
+        「みちづれ」で「きぜつ」するわるいギャラドスが同じきぜつの判定で［ファイナルビーム］を使えるか（``destiny_bond_with_ko_prevention``。v0.61）。勝ちの条件によらない
+        （双方のサイドが 6 枚）。"""
+        from tests import test_reactive_powers_trainer_damage_v0_61 as T61
+
+        state = T61.table(mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), opponent_active=T61.gyarados(), current=0, turn=TURN)
+        bonded = T61.attack(state, 1)  # みちづれ（エネルギーをトラッシュする決定のあと番が終わる）
+        while bonded.decision is not None:
+            bonded = T61.answer(bonded, (bonded.decision.options[0],))
+        self.assertEqual(bonded.current_player, 1)
+        self.assert_stops(bonded, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,), (T,)))
 
     def test_hc3_effect_coin_against_barrier(self):
         """HC3: 「ワザをうけない」状態（バリアー）のポケモンへの効果だけを決めるコインを投げるかは決められない。バリアーがなければ止めない。v0.206 から、ダメージの

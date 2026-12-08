@@ -25,7 +25,7 @@ from tests import helpers as H
 from tests import test_reactive_powers_trainer_damage_v0_61 as T61
 from tests import test_variable_coins_search_attachments_v0_113 as V113
 from tests.helpers import apply_kernel, build_test_state, with_coin_results
-from tests.helpers import with_last_prizes  # v0.244（C18 で止める盤面は双方のサイドが 1 枚）
+from tests.helpers import with_last_prizes  # v0.244・v0.245（双方のサイドが 1 枚の盤面）
 from tests.test_baby_rules_evolution_v0_114 import rejected
 from tests.test_neo_trainer_components_v0_80 import audited, new_events
 
@@ -84,11 +84,12 @@ class FinalBeamTest(unittest.TestCase):
 
     def test_c18_and_energy_counting_stops_are_kept(self):
         """40 でヒトカゲ（ダメージ 10）もきぜつし、双方がサイドを取り終える（勝ち負けが決まる）なら C18。レインボーエネルギーは RB1。v0.243: 片方だけ（わるいギャラドスの
-        持ち主だけが最後のサイド）なら止めない（docs/c18-one-side-win-v0.243.md。v0.242 ではこの盤面を C18 として確かめていた）。"""
+        持ち主だけが最後のサイド）なら止めない（docs/c18-one-side-win-v0.243.md。v0.242 ではこの盤面を C18 として確かめていた）。v0.245（docs/both-win-v0.245.md）:
+        双方がサイドを取り終える場合も止めない（使う答えに止める印がなく、受け付ける）。"""
         self.assertIsNone(self.offered(attacker_damage=10, opponent_prizes=1).decision.context_value("unresolved_code"))
         offered = self.offered(attacker_damage=10, prizes=1, opponent_prizes=1)
-        self.assertEqual(offered.decision.context_value("unresolved_code"), C18)
-        T61.assert_stops(self, offered, ResolveDecision(1, offered.decision.id, (offered.decision.options[0],)), C18)
+        self.assertIsNone(offered.decision.context_value("unresolved_code"))
+        apply_kernel(offered, ResolveDecision(1, offered.decision.id, (offered.decision.options[0],)))
         rainbow = T61.attack(T61.table(T61.mon(H.RATTATA, (F,)), opponent_active=T61.gyarados((T61.W, T61.RAINBOW_ENERGY), damage=50)), 0)
         self.assertEqual(rainbow.decision.context_value("unresolved_code"), "UNRESOLVED_RAINBOW_ENERGY_TYPE")
 
@@ -148,10 +149,12 @@ class RestlessSleepTest(unittest.TestCase):
         self.assertEqual([len(p.prizes) for p in after.players], [len(state.players[0].prizes), len(state.players[1].prizes) - 1])
         audited(self, after)
 
-    def test_c18_is_kept(self):
-        """ワザでカビゴンがきぜつし、20 でワンリキー（ダメージ 30）もきぜつするなら C18（ワザの宣言の前）。"""
+    def test_double_knock_out(self):
+        """ワザでカビゴンがきぜつし、20 でワンリキー（ダメージ 30）もきぜつする。v0.244 までは双方が最後のサイドを取る盤面を C18 で止めた（ワザの宣言の前）。v0.245
+        （docs/both-win-v0.245.md）から、双方のきぜつを同時のきぜつとして処理してサドン・デス。同じきぜつの判定で学習装置がはたらくなら C18 のまま。"""
         state, _ = self.attack(mon(H.MACHOP, (F,), damage=30), EnergyType.PSYCHIC, snorlax_damage=80)
-        rejected(self, with_last_prizes(state), UseAttack(0, 0), C18)  # v0.244: 止めるのは双方のサイドが 1 枚の盤面（docs/c18-no-win-v0.244.md）
+        H.assert_both_win_sudden_death(self, with_last_prizes(state), UseAttack(0, 0))
+        rejected(self, H.with_exp_all(state), UseAttack(0, 0), C18)
 
 
 if __name__ == "__main__":

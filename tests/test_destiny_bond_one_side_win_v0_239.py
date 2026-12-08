@@ -7,6 +7,9 @@
 - 双方が勝ちの条件を満たす場合（双方が最後のサイドを取る・双方の場にポケモンがいなくなる・片方はサイド、もう片方はベンチ）は、今までどおり宣言の前に HC2 で
   止め、状態・ログ・乱数を変えない
 - ［みちづれ］の発動の条件と期間、どちらも勝ちの条件を満たさない場合は変えない
+
+v0.245（docs/both-win-v0.245.md）: 双方が勝ちの条件を満たす場合も HC2 で止めず、同じ読み S で処理して勝ち負けの表（p.311）で決める（tests/test_both_win_v0_245.py）。
+``test_both_sides_meet_a_condition_still_stop`` は、その結果を確かめる ``test_both_sides_meet_a_condition`` にした。
 """
 
 from __future__ import annotations
@@ -96,17 +99,21 @@ class OneSideWinTest(StopTestCase):
         """片方だけが 2 つの条件（最後のサイド・相手の場にポケモンがいない）を満たす。もう片方は満たさないので止めない。"""
         self.assert_one_side_win(bonded(1, 3, attacker_bench=()), GASTLY_SIDE, ["ALL_PRIZES_TAKEN", "OPPONENT_CANNOT_FIELD_ACTIVE"])
 
-    def test_both_sides_meet_a_condition_still_stop(self):
-        """双方が勝ちの条件を満たす場合は、条件が同じでも違っても HC2 のまま（宣言の前。状態・ログ・乱数を変えない）。"""
-        for name, state in (
-            ("both_last_prize", bonded(1, 1)),
-            ("both_without_bench", bonded(3, 3, gastly_bench=(), attacker_bench=())),
-            ("attacker_last_prize_attacker_without_bench", bonded(3, 1, attacker_bench=())),
-            ("gastly_side_last_prize_gastly_side_without_bench", bonded(1, 3, gastly_bench=())),
-            ("both_last_prize_attacker_without_bench", bonded(1, 1, attacker_bench=())),
+    def test_both_sides_meet_a_condition(self):
+        """双方が勝ちの条件を満たす場合: v0.244 までは条件が同じでも違っても HC2 で止めた（宣言の前）。v0.245 から止めず、勝ち負けの表どおり、条件の数が同じならサドン・デス、
+        ゴース側だけが 2 つならゴース側の勝ち。"""
+        sudden = ("sudden_death", None)
+        for name, state, expected in (
+            ("both_last_prize", bonded(1, 1), sudden),
+            ("both_without_bench", bonded(3, 3, gastly_bench=(), attacker_bench=()), sudden),
+            ("attacker_last_prize_attacker_without_bench", bonded(3, 1, attacker_bench=()), sudden),
+            ("gastly_side_last_prize_gastly_side_without_bench", bonded(1, 3, gastly_bench=()), sudden),
+            ("both_last_prize_attacker_without_bench", bonded(1, 1, attacker_bench=()), ("win", GASTLY_SIDE)),
         ):
             with self.subTest(board=name):
-                self.assert_stops(state, UseAttack(1, 0), CODE, coins=((H,) * 4, (T,) * 4))
+                _, new = run(with_coin_results(state, H, H), UseAttack(1, 0))
+                self.assertEqual(len(kinds(state, new, "destiny_bond")), 1)
+                self.assertEqual((new.result.outcome, new.result.winner), expected)
 
     def test_both_keep_prizes_and_bench(self):
         """双方にサイドとベンチが残る（今までと同じ）: 双方がきぜつし、サイドを 1 枚ずつ取り、ゴース側からバトル場に出す。"""

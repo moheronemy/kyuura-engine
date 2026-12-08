@@ -2716,9 +2716,61 @@ def neutral_shield_hc3_board(attacker_player: int = 0, *, turn_number: int = 6):
 
 def with_last_prizes(state: GameState) -> GameState:
     """テスト専用（v0.244。docs/c18-no-win-v0.244.md）: 双方のサイドを 1 枚にした状態（複製。ほかのサイドは山札の下へ。カードの数は変えない）。2 匹のきぜつで双方が
-    勝ちの条件を満たすので、C18（ワザによるきぜつと特殊能力のダメージによるきぜつ）で止める盤面になる（双方とも満たさない盤面は v0.244 から止めない）。"""
+    勝ちの条件を満たすので、v0.244 までは C18（ワザによるきぜつと特殊能力のダメージによるきぜつ）で止める盤面だった。v0.245（docs/both-win-v0.245.md）からは止めず、
+    双方のきぜつを同じきぜつの処理で扱い、双方が最後のサイドを取ってサドン・デスになる（``assert_both_win_sudden_death``）。"""
     new = state.clone()
     for player in new.players:
         player.deck = list(player.deck) + list(player.prizes[:-1])
         player.prizes = list(player.prizes[-1:])
+    return new
+
+
+def play_first_options(state: GameState, command, **options) -> GameState:
+    """テスト専用（v0.245）: ``command`` のあと、対戦が終わるか決定がなくなるまで、決定にどれも最初の選択肢（``min_choices`` 個。0 なら 1 個）で答えた状態。``options`` は
+    ``apply_command_with`` に渡す（``preflight`` など）。"""
+    from kyuura_engine import ResolveDecision
+    from kyuura_engine.engine import apply_command_with
+
+    new = apply_command_with(state, command, **options)
+    while new.decision is not None and new.result is None:
+        d = new.decision
+        new = apply_command_with(new, ResolveDecision(d.player, d.id, tuple(d.options[:max(1, d.min_choices)])), **options)
+    return new
+
+
+EXP_ALL_TOOL = "neo4-109"  # 学習装置
+
+
+def with_exp_all(state: GameState) -> GameState:
+    """テスト専用（v0.245。docs/both-win-v0.245.md）: 番でないプレイヤーのベンチの最初のポケモンに学習装置（neo4-109）をつけた状態（複製。カードを加える）。そのプレイヤーの
+    対戦ポケモンに基本エネルギーカードがなければ、基本の闘エネルギーを 1 枚つける（学習装置で選べるカード。ダメージ・はんげきの量は変わらない）。その対戦ポケモンが
+    ワザできぜつすると、同じきぜつの判定で学習装置がはたらくので、v0.245 からも C18 で止める盤面になる（勝ちの条件によらない。``with_last_prizes`` の盤面は v0.245 から
+    止めない）。先読みがその結果を見つけることを確かめるテストに使う。"""
+    new = state.clone()
+    owner = 1 - new.current_player
+    pool = load_card_pool()
+
+    def add(card_id):
+        uid = max(new.cards) + 1
+        new.cards = freeze_mapping({**new.cards, uid: CardInstance(uid, card_id, owner)})
+        new.definitions = freeze_mapping({**new.definitions, card_id: pool.get(card_id)})
+        return uid
+
+    active = new.players[owner].active
+    if not any(new.card_def(uid).is_basic_energy for uid in active.energy):
+        active.energy.append(add(FIGHTING))
+    new.players[owner].bench[0].trainers.append(AttachedTrainer(add(EXP_ALL_TOOL), owner, None))
+    return new
+
+
+def assert_both_win_sudden_death(test, state: GameState, command, *, knock_outs: int = 2):
+    """テスト専用（v0.245。docs/both-win-v0.245.md）: v0.244 までの C18 で止める盤面（``with_last_prizes``。双方が最後のサイドを取る）が止まらないことの確かめ。宣言と決定
+    （どれも最初の選択肢。サイドの順番・サイド・［ファイナルビーム］など）に答え、``knock_outs`` 匹が同時のきぜつ（ログ ``knock_out`` の ``simultaneous``）として処理され、
+    双方がサイドを取り終えて勝ち負けの表（p.311）でサドン・デスになることを確かめる。渡した状態は変えない。最後の状態を返す。"""
+    new = play_first_options(state, command)
+    knocked = [e for e in new.log[len(state.log):] if e["kind"] == "knock_out"]
+    test.assertEqual((len(knocked), all(e.get("simultaneous") for e in knocked)), (knock_outs, True))
+    test.assertIsNotNone(new.result)
+    test.assertEqual((new.result.outcome, new.result.winner), ("sudden_death", None))
+    test.assertEqual(sorted(new.result.conditions), [(0, "ALL_PRIZES_TAKEN"), (1, "ALL_PRIZES_TAKEN")])
     return new

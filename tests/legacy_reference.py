@@ -17,6 +17,8 @@ test_preflight_v0_15c.py）は、同じ盤面・同じコマンドを旧経路�
   比べる（記録は変えない）。登録していない呼び出しの違いは、今までどおり失敗にする（停止コードの単位で比べを外さない）。
 - v0.244: 同じ形の登録を、C18 で双方とも勝ちの条件を満たさない盤面に加えた（tests/fixtures/legacy_reference_rule_changed_calls_v0_244.json。条件は
   ``counterattack_double_knockout_without_both_win``）。
+- v0.245: 双方が勝ちの条件を満たす盤面の条件（``counterattack_double_knockout_both_win``。docs/both-win-v0.245.md）。参照の比べの 8 モジュールの 1,875 の呼び出しに
+  違いは出なかった（記録にこの条件に当たる C18 の拒否がない）ので、登録はない（条件は作業記録の確かめに使う）。
 - 作り方: 旧経路がある木で ``KYUURA_RECORD_LEGACY_REFERENCE=1 python3 -m unittest <モジュール>``（``RECORDED_MODULES``）。今の版から
   作り直さないでください（作り直すと、旧経路との比較ではなくなる。旧経路がない木では作れない）。
 """
@@ -287,22 +289,41 @@ def coin_times_against_damage_only_prevention(state, command) -> bool:
     return type(effect) in (E.CoinFlipDamage, E.CoinFlipDamageThenSelfConfuse) and damage_prevention(state, defender) is not None
 
 
-def counterattack_double_knockout_without_both_win(state, command) -> bool:
-    """v0.244 の変更の条件: v0.13 の止める関数で確かめる型（``v013_checks.VERIFIED``）のワザを使うコマンドで、v0.13 の C18 の確かめに当たり、2 匹のきぜつで勝ちの条件を
-    双方が満たすのでない盤面（``v013_checks.counterattack_settled_unless_both_win``。docs/c18-no-win-v0.244.md）。参照データの比べに出る違いは、どれもどちらも満たさない盤面。"""
+def _counterattack_double_knockout_wins(state, command):
+    """v0.13 の止める関数で確かめる型（``v013_checks.VERIFIED``）のワザを使うコマンドで、v0.13 の C18 の確かめ（``v013_checks.counterattack_settled``）に当たるなら、2 匹の
+    きぜつ（相手の対戦ポケモンとワザを使ったポケモン）でプレイヤーごとに勝ちの条件を満たすか（``kernel.win_conditions``）。当たらなければ None。"""
     from kyuura_engine import EngineError, UseAttack
     from kyuura_engine.effects import AttackUse
     from kyuura_engine.resolution import v013_checks
     from kyuura_engine.resolution.flow import check_use_attack
+    from kyuura_engine.resolution.kernel import win_conditions
 
     if not isinstance(command, UseAttack):
-        return False
+        return None
     try:
         request = check_use_attack(state, command)[0]
     except EngineError:
-        return False
+        return None
     use = AttackUse(command.player, request.attacker.pokemon_id, request.key)
-    return type(request.effect) in v013_checks.VERIFIED and v013_checks.counterattack_settled_unless_both_win(state, use, request.effect)
+    if type(request.effect) not in v013_checks.VERIFIED or not v013_checks.counterattack_settled(state, use, request.effect):
+        return None
+    defender = state.players[1 - command.player].active
+    return win_conditions(state, [(1 - command.player, defender), (command.player, request.attacker)])
+
+
+def counterattack_double_knockout_without_both_win(state, command) -> bool:
+    """v0.244 の変更の条件: v0.13 の止める関数で確かめる型のワザを使うコマンドで、v0.13 の C18 の確かめに当たり、2 匹のきぜつで勝ちの条件を双方が満たすのでない盤面
+    （docs/c18-no-win-v0.244.md。v0.244 の ``v013_checks.counterattack_settled_unless_both_win`` と同じ答え。v0.245 でその関数を外したので、同じ式をここで求める）。
+    参照データの比べに出る違いは、どれもどちらも満たさない盤面。"""
+    wins = _counterattack_double_knockout_wins(state, command)
+    return wins is not None and not all(wins)
+
+
+def counterattack_double_knockout_both_win(state, command) -> bool:
+    """v0.245（docs/both-win-v0.245.md）: 同じ確かめに当たり、2 匹のきぜつで双方が勝ちの条件を満たす盤面。参照データの比べに違いは出なかったので登録の条件にはしていない
+    （``RULE_CHANGED_CONDITIONS`` にない）。"""
+    wins = _counterattack_double_knockout_wins(state, command)
+    return wins is not None and all(wins)
 
 
 RULE_CHANGED_CONDITIONS = {"v0.202": coin_times_against_damage_only_prevention, "v0.244": counterattack_double_knockout_without_both_win}

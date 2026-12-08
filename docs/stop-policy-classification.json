@@ -6734,10 +6734,9 @@
     "kyuura_engine/effects.py:1028",
     "kyuura_engine/effects.py:1032",
     "kyuura_engine/resolution/kernel.py:2202",
-    "kyuura_engine/resolution/kernel.py:2738",
     "kyuura_engine/resolution/questions.py:51"
    ],
-   "implementation_sites_total": 5,
+   "implementation_sites_total": 4,
    "current_stop": [
     {
      "mechanism": "command_rejection",
@@ -6745,17 +6744,15 @@
       "kyuura_engine/effects.py:1028",
       "kyuura_engine/effects.py:1032",
       "kyuura_engine/resolution/kernel.py:2202",
-      "kyuura_engine/resolution/kernel.py:2738",
       "kyuura_engine/resolution/questions.py:51"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
    ],
    "tests": {
-    "assert_like_lines": 15,
-    "mention_lines": 26,
+    "assert_like_lines": 14,
+    "mention_lines": 25,
     "files": [
-     "tests/log_audit.py",
      "tests/test_barrier_resume_coin_bonus_v0_34.py",
      "tests/test_c18_one_side_win_v0_243.py",
      "tests/test_coin_failure_status_flight_v0_107.py",
@@ -6773,10 +6770,11 @@
      "tests/test_pokemon_tools_stadiums_v0_81.py",
      "tests/test_power_damage_weakness_resistance_v0_242.py",
      "tests/test_preflight_v0_15c.py",
-     "tests/test_reactive_powers_trainer_damage_v0_61.py",
-     "tests/test_rocket_snorlax_v0_17b.py"
+     "tests/test_rocket_snorlax_v0_17b.py",
+     "tests/test_scyther_v0_27.py",
+     "tests/test_selfdestruct_spread_count_v0_39.py"
     ],
-    "files_total": 25,
+    "files_total": 23,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -6794,11 +6792,11 @@
    "reachability": {
     "status": "constructed_board",
     "evidence": [
-     "tests/log_audit.py",
      "tests/test_barrier_resume_coin_bonus_v0_34.py",
      "tests/test_c18_one_side_win_v0_243.py",
      "tests/test_coin_failure_status_flight_v0_107.py",
-     "tests/test_coin_groups_damage_order_v0_35.py"
+     "tests/test_coin_groups_damage_order_v0_35.py",
+     "tests/test_counterattack_v0_10.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
@@ -7478,8 +7476,8 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 4,
-    "mention_lines": 4,
+    "assert_like_lines": 3,
+    "mention_lines": 5,
     "files": [
      "tests/helpers.py",
      "tests/test_destiny_bond_one_side_win_v0_239.py",

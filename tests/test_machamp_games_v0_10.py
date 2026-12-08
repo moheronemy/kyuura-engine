@@ -482,7 +482,8 @@ class LogAuditCounterattackTest(unittest.TestCase):
 
     def test_14_another_knock_out_with_the_counter_knock_out(self):
         """「はんげき」でワザを使ったポケモンがきぜつしたワザで、ほかのポケモンもきぜつし、勝者 1 人でない終局になったことにすると報告する（C18 は止めるはず）。
-        v0.244（docs/c18-no-win-v0.244.md）: 双方とも勝ちの条件を満たさない（終局しない）2 匹のきぜつは止めないので、引き分けの終局のログも書き足す。"""
+        v0.244（docs/c18-no-win-v0.244.md）: 双方とも勝ちの条件を満たさない（終局しない）2 匹のきぜつは止めないので、引き分けの終局のログも書き足す。
+        v0.245（docs/both-win-v0.245.md）: 勝者 1 人でない終局（双方が満たす）も C18 で止めないので、この報告はしない（書き足したログのほかの食い違いは今までどおり報告する）。"""
         def both(log):
             counter = log[self.knock]
             ko = next(i for i in range(self.knock, len(log)) if log[i]["kind"] == "knock_out")
@@ -490,7 +491,9 @@ class LogAuditCounterattackTest(unittest.TestCase):
                             "discarded_energy": ()})
             log.insert(ko + 2, {"kind": "game_end", "turn": counter["turn"], "outcome": "draw", "winner": None})
 
-        self.assert_reported(both, "勝者 1 人でない終局になった")  # v0.244: 報告の文（tests/log_audit.py）
+        problems = self.broken(both)
+        self.assertTrue(problems)  # 書き足したきぜつ・終局のログはほかの組み立てと合わない
+        self.assertEqual([p for p in problems if "勝者 1 人でない終局" in p or "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT" in p], [])  # v0.245
 
     def test_15_heal_after_the_counter_knock_out(self):
         """「はんげき」できぜつしたポケモンのダメージカウンターをとりのぞいたことにすると報告する（C16）。"""

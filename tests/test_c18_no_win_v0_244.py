@@ -4,6 +4,9 @@ v0.243 の読み S（v0.239 の［みちづれ］と同じ。プレイ用エン�
 プレイヤーがサイドを取る順番を選び（``prize_first``）、双方がサイドを取り、双方がバトル場に出して対戦を続ける。通るのはワザのあとのきぜつの判定の枠の比べ
 （［わるいねぞう］・［ショックボム］・カイリキーの「はんげき」）で、［ファイナルビーム］は v0.61 からこの場合に進む（対照）。双方が勝ちの条件を満たす場合・同じきぜつの判定で
 ほかの効果がはたらく場合・答えていない選択がある段階（決定の前の確かめ）は C18 のまま。
+
+v0.245（docs/both-win-v0.245.md）: 双方が勝ちの条件を満たす場合も止めない（tests/test_both_win_v0_245.py）。``KeptC18Test.test_both_sides_win`` はその結果（サドン・デス）を
+確かめる形にし、ワザのあとの判定の引数は ``after_attack``、v0.13 の経路の確かめは ``v013_checks.counterattack_settled`` になった。
 """
 
 from __future__ import annotations
@@ -99,8 +102,10 @@ class NoWinTest(unittest.TestCase):
 
 class KeptC18Test(unittest.TestCase):
     def test_both_sides_win(self):
+        """v0.244 は C18。v0.245 から止めず、双方が最後のサイドを取ってサドン・デス。"""
         for state in (restless_sleep(prizes=1, opponent_prizes=1), shock_blast(prizes=1, opponent_prizes=1), strikes_back(prizes=1, opponent_prizes=1)):
-            rejects(self, state, UseAttack(0, 0), C18)
+            after, _ = play(state)
+            self.assertEqual((after.result.outcome, after.result.winner), ("sudden_death", None))
 
     def test_other_knock_out_effect(self):
         """同じきぜつの判定で学習装置がはたらく（カイリキーの持ち主のベンチ）なら、どちらも満たさなくても C18。"""
@@ -109,7 +114,7 @@ class KeptC18Test(unittest.TestCase):
     def test_unanswered_choice(self):
         """答えていない選択がある段階: 決定の前の確かめ（``programs.AttackRun.suspend`` の ``check_simultaneous(self.res)``。あとの要素できぜつが増えうる）は、勝ちの条件を見ずに
         C18 で止める。今のカードでは「はんげき」の型のダメージは決定をまたいで運ばれ、答えのあとのきぜつの判定で確かめるので、この段階で枠が分かれた盤面は起こらない。そのため、
-        枠が分かれた解決を直接作って確かめる（同じ盤面で、ワザのあとの判定の形 ``unless_both_win`` は止めない）。"""
+        枠が分かれた解決を直接作って確かめる（同じ盤面で、ワザのあとの判定の形 ``after_attack``（v0.244 の ``unless_both_win``）は止めない）。"""
         import inspect
 
         from kyuura_engine.resolution import programs
@@ -127,7 +132,7 @@ class KeptC18Test(unittest.TestCase):
         with self.assertRaises(OpenQuestion) as caught:
             kernel.check_simultaneous(res)
         self.assertEqual(caught.exception.key, "counterattack_double_knockout")
-        self.assertIsNone(kernel.check_simultaneous(res, unless_both_win=True))
+        self.assertIsNone(kernel.check_simultaneous(res, after_attack=True))
 
 
 class RoutesTest(unittest.TestCase):
@@ -145,7 +150,7 @@ class RoutesTest(unittest.TestCase):
         state = restless_sleep()
         gone = [(0, state.players[0].active), (1, state.players[1].active)]
         self.assertEqual(kernel.win_conditions(state, gone), (False, False))
-        self.assertTrue(v013_checks.counterattack_settled_unless_both_win(state, kernel_use(state), kernel_effect(state)))
+        self.assertTrue(v013_checks.counterattack_settled(state, kernel_use(state), kernel_effect(state)))
 
     def test_candidate_api(self):
         """候補 API: 宣言の check が受理し、決定（サイドの順番・サイド・バトル場に出す）に答えて、直接のコマンドと同じ状態・乱数・ログになる。"""
