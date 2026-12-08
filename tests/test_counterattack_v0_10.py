@@ -43,7 +43,7 @@ from kyuura_engine.state import Asleep, GameState, Phase
 from tests.helpers import (
     ABRA, ALAKAZAM, BULBASAUR, BUTTERFREE, CATERPIE, DEFENDER, DIGLETT, DODUO, FIGHTING, FIRE, GASTLY, GIOVANNIS_MACHAMP, GRASS, GRIMER,
     H, HAUNTER, HITMONCHAN, KADABRA, LIGHTNING, MACHAMP, MACHOKE, MACHOP, METAPOD, MUK, PARAS, PIKACHU, PONYTA,
-    PSYCHIC, RATTATA, T, WEEDLE, apply_kernel, build_test_state, coin_events, with_coin_results, with_exp_all,
+    PSYCHIC, RATTATA, T, WEEDLE, apply_kernel, build_test_state, coin_events, with_coin_results, with_two_exp_all,
 )
 from tests.test_effect_preflight_v0_3d import ATTACKS, EVOLVED_FROM, energy_for
 from tests.test_transparency_v0_9 import contextlib_exit, rng_draws
@@ -80,9 +80,9 @@ def both_win(attacker, defender=None, *, bench0=(), bench1=()):
 
 
 def kept_c18(attacker, defender=None, *, bench0=(), bench1=()):
-    """v0.245（docs/both-win-v0.245.md）: ``board`` と同じ盤面で、カイリキーの持ち主のベンチに学習装置（``tests.helpers.with_exp_all``。同じきぜつの判定ではたらくほかの
+    """v0.245（docs/both-win-v0.245.md）: ``board`` と同じ盤面で、カイリキーの持ち主のベンチに学習装置（``tests.helpers.with_two_exp_all``。同じきぜつの判定ではたらくほかの
     効果。勝ちの条件によらず C18 で止める盤面）。"""
-    return with_exp_all(board(attacker, defender, bench0=bench0, bench1=bench1))
+    return with_two_exp_all(board(attacker, defender, bench0=bench0, bench1=bench1))
 
 
 def run(state, command, *sides):
@@ -600,7 +600,7 @@ class CoinIndependenceTest(unittest.TestCase):
                 {"active": attacker, "bench": [PONYTA], "discard": [], "prizes": prizes}, {"active": machamp(**spec), "bench": [RATTATA], "prizes": prizes},
             ], turn_number=turn)
             if variant == "exp_all":
-                state = with_exp_all(state)
+                state = with_two_exp_all(state)
             results = set()
             for sides in coins:
                 try:

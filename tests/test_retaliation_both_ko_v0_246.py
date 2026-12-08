@@ -22,7 +22,7 @@ from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
 from kyuura_engine.effects import AttackUse
 from kyuura_engine.serialize import FORMAT_VERSIONS
 from tests.helpers import (
-    DARK_WARTORTLE, FIRE, H, PONYTA, RATTATA, ROCKET_SQUIRTLE, ROCKETS_MOLTRES, T, build_test_state, with_coin_results, with_exp_all,
+    DARK_WARTORTLE, FIRE, H, PONYTA, RATTATA, ROCKET_SQUIRTLE, ROCKETS_MOLTRES, T, build_test_state, with_coin_results, with_two_exp_all,
     with_last_prizes,
 )
 from tests.test_conditional_damage_energy_v0_45 import ROCKETS_HITMONCHAN, F, mon
@@ -159,9 +159,9 @@ class KeptStopsTest(unittest.TestCase):
             for kw in ({}, {"prizes": 1, "opponent_prizes": 1}):
                 with self.subTest(kind=kind, **kw):
                     state, command = retaliation(kind, **kw)
-                    rejects(self, with_exp_all(state), command, W24)
+                    rejects(self, with_two_exp_all(state), command, W24)
         state, command = cross_counter(H)
-        rejects(self, with_exp_all(state), command, W24)
+        rejects(self, with_two_exp_all(state), command, W24)
 
     def test_unanswered_choice(self):
         """答えていない選択がある段階（決定の前の確かめ ``check_simultaneous(res)``）は、W24・S37 で止める（枠が分かれた解決を直接作る。ワザのあとの判定の形

@@ -3421,9 +3421,9 @@
   "families": 23,
   "decisions": 37,
   "by_reachability": {
-   "constructed_board": 153,
+   "constructed_board": 154,
    "legal_sequence": 25,
-   "static_only": 179
+   "static_only": 178
   },
   "by_family": {
    "PF-COPY-TRANSFORM": 34,
@@ -6751,7 +6751,7 @@
    ],
    "tests": {
     "assert_like_lines": 14,
-    "mention_lines": 25,
+    "mention_lines": 26,
     "files": [
      "tests/test_barrier_resume_coin_bonus_v0_34.py",
      "tests/test_c18_one_side_win_v0_243.py",
@@ -6763,6 +6763,7 @@
      "tests/test_event_kernel_v0_14.py",
      "tests/test_existing_effect_pokemon_v0_28.py",
      "tests/test_existing_elements_v0_17a.py",
+     "tests/test_exp_all_both_ko_v0_247.py",
      "tests/test_giovanni_machamp_line_v0_11.py",
      "tests/test_guts_v0_11.py",
      "tests/test_legacy_reference_v0_16.py",
@@ -6771,10 +6772,9 @@
      "tests/test_power_damage_weakness_resistance_v0_242.py",
      "tests/test_preflight_v0_15c.py",
      "tests/test_rocket_snorlax_v0_17b.py",
-     "tests/test_scyther_v0_27.py",
-     "tests/test_selfdestruct_spread_count_v0_39.py"
+     "tests/test_scyther_v0_27.py"
     ],
-    "files_total": 23,
+    "files_total": 24,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -19968,18 +19968,19 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 0,
+    "assert_like_lines": 1,
     "mention_lines": 10,
     "files": [
      "tests/helpers.py",
      "tests/test_energy_control_rainbow_v0_199.py",
+     "tests/test_exp_all_both_ko_v0_247.py",
      "tests/test_stadium_reuse_special_energy_v0_58.py",
      "tests/test_type_energy_colors_v0_88.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/test_verification_ai_rules_v9.py",
      "tests/v017_games.py"
     ],
-    "files_total": 7,
+    "files_total": 8,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -19995,12 +19996,15 @@
    "mode_policy_status": "decision_required",
    "policy_basis": "族の案（families）。承認されていない",
    "reachability": {
-    "status": "static_only",
+    "status": "constructed_board",
     "evidence": [
-     "kyuura_engine/effects.py:9873",
-     "kyuura_engine/resolution/questions.py:250"
+     "tests/helpers.py",
+     "tests/test_energy_control_rainbow_v0_199.py",
+     "tests/test_exp_all_both_ko_v0_247.py",
+     "tests/test_stadium_reuse_special_energy_v0_58.py",
+     "tests/test_type_energy_colors_v0_88.py"
     ],
-    "basis": "エンジンに定義・参照がある。発生は未確認"
+    "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
   },
   {
@@ -21311,7 +21315,7 @@
    ],
    "tests": {
     "assert_like_lines": 4,
-    "mention_lines": 16,
+    "mention_lines": 17,
     "files": [
      "tests/legacy_reference.py",
      "tests/test_conditional_damage_energy_v0_45.py",
@@ -21319,6 +21323,7 @@
      "tests/test_dark_wartortle_games_v0_13.py",
      "tests/test_discard_energy_attacks_v0_30.py",
      "tests/test_event_kernel_v0_14.py",
+     "tests/test_exp_all_both_ko_v0_247.py",
      "tests/test_geodude_line_v0_64.py",
      "tests/test_kernel_integration_v0_15.py",
      "tests/test_legacy_reference_v0_16.py",
@@ -21329,7 +21334,7 @@
      "tests/test_shell_attack_v0_13.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 15,
+    "files_total": 16,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },

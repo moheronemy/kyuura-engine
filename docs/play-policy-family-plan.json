@@ -2075,9 +2075,9 @@
     "docs/type-energy-colors-v0.88.md"
    ],
    "reachability_counts": {
-    "constructed_board": 4,
+    "constructed_board": 5,
     "legal_sequence": 1,
-    "static_only": 4
+    "static_only": 3
    }
   },
   {
@@ -11697,7 +11697,7 @@
    "mechanisms": [
     "command_rejection"
    ],
-   "reachability": "static_only",
+   "reachability": "constructed_board",
    "whole_game": false,
    "whole_game_basis": null,
    "secret_dependency": null,

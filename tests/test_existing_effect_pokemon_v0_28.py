@@ -270,13 +270,13 @@ class ChanseyTest(unittest.TestCase):
         ラッキー（HP 120）はダメージ 30 + 自分への 80 = 110、はんげきの 10 で 120 になりうるので C18（UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT）で
         宣言の前に止まる（自分への 80 を数えなければ 40 で止まらない）。ダメージ 20 なら 110 でとどまり、受け付ける。どの先読みの方法でも同じ。
         v0.245（docs/both-win-v0.245.md）: 双方にベンチがない盤面（2 匹のきぜつで双方が勝ちの条件を満たす）は C18 で止めずサドン・デスになるので、止める盤面は
-        カイリキーの持ち主のベンチのコラッタに学習装置をつけた盤面（``with_exp_all``。同じきぜつの判定ではたらくほかの効果）にした。"""
-        from tests.helpers import play_first_options, with_exp_all
+        カイリキーの持ち主のベンチのコラッタに学習装置をつけた盤面（``with_two_exp_all``。同じきぜつの判定ではたらくほかの効果）にした。"""
+        from tests.helpers import play_first_options, with_two_exp_all
 
         machamp = {"card": MACHAMP, "evolved_from": [MACHOP, MACHOKE], "damage": 20}
         both = play_first_options(board(self.chansey(damage=30), machamp), UseAttack(0, 1))
         self.assertEqual((both.result.outcome, both.result.winner), ("sudden_death", None))
-        stopped = with_exp_all(build_test_state([{"active": self.chansey(damage=30)}, {"active": machamp, "bench": ["PMCG1-060"]}], turn_number=7))
+        stopped = with_two_exp_all(build_test_state([{"active": self.chansey(damage=30)}, {"active": machamp, "bench": ["PMCG1-060"]}], turn_number=7))
         accepted = board(self.chansey(damage=20), machamp)
         for mode in ("derived", "derived_full", "legacy"):
             with self.subTest(preflight=mode):

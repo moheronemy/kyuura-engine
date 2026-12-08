@@ -64,7 +64,7 @@ from kyuura_engine.state import (
 )
 from scripts import check_card_sources as cs
 from tests.helpers import neutral_shield_hc3_board  # v0.216
-from tests.helpers import play_first_options, with_exp_all  # v0.246
+from tests.helpers import play_first_options, with_two_exp_all  # v0.246
 from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17,
     BASE_GASTLY,
@@ -1056,7 +1056,7 @@ class CrossCounterTest(unittest.TestCase):
         コインの「おもて」なら 2 匹のきぜつを同じきぜつの処理で扱い（読み S）、「うら」ならエビワラーだけがきぜつする（どの先読みの方法でも同じ結果）。"""
         state = board(mon(ROCKETS_HITMONCHAN, (F, F, F), damage=40), mon(RATTATA, (F,)))
         done = attack(state, 0)
-        assert_stops(self, with_exp_all(done), UseAttack(1, 0), W24)
+        assert_stops(self, with_two_exp_all(done), UseAttack(1, 0), W24)
         for coin, knocked in ((H, [(0, True), (1, True)]), (T, [(0, None)])):
             finals = set()
             for mode in PREFLIGHT_MODES:

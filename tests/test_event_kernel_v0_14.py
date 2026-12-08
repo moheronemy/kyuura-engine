@@ -45,7 +45,7 @@ from kyuura_engine.resolution import kernel as KN
 from kyuura_engine.resolution.questions import QUESTIONS
 from kyuura_engine.rng import rng_fingerprint
 from tests import legacy_reference
-from tests.helpers import with_exp_all  # v0.245
+from tests.helpers import with_two_exp_all  # v0.245
 from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17,
     BUTTERFREE,
@@ -481,13 +481,13 @@ class UnresolvedTest(Both):
 
     # v0.244: 双方が勝つ盤面（双方のベンチが空）。v0.245（docs/both-win-v0.245.md）: 勝ちの条件では止めないので、同じきぜつの判定で学習装置がはたらく盤面。
     # 参照データの比べには使わない
-    C18_KEPT = (lambda: with_exp_all(board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80})), UseAttack(0, 1),
+    C18_KEPT = (lambda: with_two_exp_all(board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80})), UseAttack(0, 1),
                     "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
     # v0.246: W24・S37 で止める盤面（同じきぜつの判定で学習装置がはたらく。参照データの比べには使わない）
     RETALIATION_KEPT = {
-        "W24": (lambda: with_exp_all(board({**PONYTA_, "damage": 30}, {"card": ROCKETS_MOLTRES, "damage": 30, "retaliation": TURN - 1})), UseAttack(0, 1)),
-        "S37": (lambda: with_exp_all(board(PONYTA_, {**DARK_, "damage": 30, "retaliation_received": TURN - 1})), UseAttack(0, 1)),
+        "W24": (lambda: with_two_exp_all(board({**PONYTA_, "damage": 30}, {"card": ROCKETS_MOLTRES, "damage": 30, "retaliation": TURN - 1})), UseAttack(0, 1)),
+        "S37": (lambda: with_two_exp_all(board(PONYTA_, {**DARK_, "damage": 30, "retaliation_received": TURN - 1})), UseAttack(0, 1)),
     }
 
     def test_retaliation_kept_with_another_knock_out_effect(self):
@@ -532,7 +532,7 @@ class UnresolvedTest(Both):
         from kyuura_engine.resolution import preflight as P
         from kyuura_engine.resolution.flow import _attack_body
         from kyuura_engine.resolution.programs import compile_attack
-        state = with_exp_all(board(attacker, {**MACHAMP_, "damage": 80}))  # v0.244: 双方が勝つ盤面。v0.245: 学習装置がはたらく盤面（C18 で止める）
+        state = with_two_exp_all(board(attacker, {**MACHAMP_, "damage": 80}))  # v0.244: 双方が勝つ盤面。v0.245: 学習装置がはたらく盤面（C18 で止める）
 
         def body(res):
             pokemon = res.state.players[0].active

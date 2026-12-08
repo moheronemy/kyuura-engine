@@ -41,7 +41,7 @@ from tests.helpers import (
     ABRA, ALAKAZAM, BLASTOISE, BULBASAUR, BUTTERFREE, CATERPIE, DARK_WARTORTLE, DEFENDER, DODUO, FIGHTING, FIRE, GASTLY,
     GIOVANNIS_MACHAMP, GIOVANNIS_MACHOKE, GIOVANNIS_MACHOP, GRASS, GRIMER, GROWLITHE, H, HAUNTER, IVYSAUR, KADABRA, LIGHTNING, MACHAMP,
     MACHOKE, MACHOP, METAPOD, MUK, PIKACHU, PLUSPOWER, PONYTA, PSYCHIC, RATTATA, ROCKET_SQUIRTLE, ROCKETS_MOLTRES, SQUIRTLE, STARYU, T,
-    VENUSAUR, WARTORTLE, WATER, WEEDLE, build_test_state, play_first_options, with_coin_results, with_exp_all,
+    VENUSAUR, WARTORTLE, WATER, WEEDLE, build_test_state, play_first_options, with_coin_results, with_two_exp_all,
 )
 from tests.log_audit import serialization_problems
 
@@ -520,7 +520,7 @@ class DoubleKnockOutTest(unittest.TestCase):
     def test_stopped_before_the_declaration(self):
         """ほのおのしっぽ 30 → わるいカメール（ダメージ 30）がきぜつ → 返す 60 でポニータもきぜつ。v0.246（docs/retaliation-both-ko-v0.246.md）から、同じきぜつの判定で
         ほかの効果（ここでは学習装置）がはたらく盤面だけ、W24 のコードで宣言の前に止める。"""
-        error = self.assert_stopped(with_exp_all(board(PONYTA_ATTACKER, wartortle={"damage": 30})), 1)
+        error = self.assert_stopped(with_two_exp_all(board(PONYTA_ATTACKER, wartortle={"damage": 30})), 1)
         self.assertIn("こうらがえし", error.message)
 
     def test_both_knocked_out_together(self):
@@ -539,7 +539,7 @@ class DoubleKnockOutTest(unittest.TestCase):
         """みだれづき（0・10・20）でわるいカメール（ダメージ 50）はきぜつしうる。返すのはその結果の受けたダメージなので、ドードーがダメージ 30 なら
         20 の結果で双方がきぜつしうる（v0.246 から止めない。v0.245 までは止めた）、ダメージ 20 ならどの結果でもきぜつしない（受け付ける）。"""
         doduo = {"card": DODUO, "energy": [FIRE]}
-        self.assert_stopped(with_exp_all(board({**doduo, "damage": 30}, wartortle={"damage": 50})), 0)
+        self.assert_stopped(with_two_exp_all(board({**doduo, "damage": 30}, wartortle={"damage": 50})), 0)
         for coins in itertools.product((H, T), repeat=2):
             with self.subTest(damage=30, coins=coins):
                 state = board({**doduo, "damage": 30}, wartortle={"damage": 50})

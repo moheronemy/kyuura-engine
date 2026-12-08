@@ -30,7 +30,7 @@ from kyuura_engine.resolution import kernel as K
 from kyuura_engine.resolution import preflight, unbounded, v013_checks
 from kyuura_engine.serialize import state_to_dict
 from kyuura_engine.state import ZeroDamageBelow
-from tests.helpers import with_exp_all  # v0.246
+from tests.helpers import with_two_exp_all  # v0.246
 from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17,
     BROCKS_MANKEY,
@@ -333,7 +333,7 @@ class PreflightFinitenessTest(unittest.TestCase):
         # わるいカメールの残りの HP は 30（3 枚できぜつ）。返すダメージはイシツブテ（HP 50）が 5 枚ぶんまで分ける
         self.assertEqual(max(classes.representatives), 5)
         # v0.246（docs/retaliation-both-ko-v0.246.md）: S37 で止めるのは同じきぜつの判定でほかの効果（学習装置）がはたらく盤面だけなので、その盤面で確かめる
-        shell = with_exp_all(board(opponent=mon(DARK_WARTORTLE, retaliation_received=6), opponent_bench=(RATTATA,)))
+        shell = with_two_exp_all(board(opponent=mon(DARK_WARTORTLE, retaliation_received=6), opponent_bench=(RATTATA,)))
         for mode in MODES:
             self.assertEqual(outcome(shell, 0, mode)[1], "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT")
 
@@ -363,7 +363,7 @@ class PreflightFinitenessTest(unittest.TestCase):
 
     def test_preflight_does_not_change_input(self):
         # v0.246: 止める盤面は、同じきぜつの判定で学習装置がはたらく S37 の盤面
-        state = with_coin_bits(with_exp_all(board(opponent=mon(DARK_WARTORTLE, retaliation_received=6), opponent_bench=(RATTATA,))), H, H, T)
+        state = with_coin_bits(with_two_exp_all(board(opponent=mon(DARK_WARTORTLE, retaliation_received=6), opponent_bench=(RATTATA,))), H, H, T)
         before = written(state)
         for mode in MODES:
             with self.assertRaises(UnsupportedError):

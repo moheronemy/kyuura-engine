@@ -19,6 +19,7 @@ from kyuura_engine.engine import apply_command_with
 from kyuura_engine.resolution import kernel, v013_checks
 from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
 from kyuura_engine.serialize import FORMAT_VERSIONS
+from tests.helpers import with_two_exp_all
 from tests.test_c18_no_win_v0_244 import strikes_back
 from tests.test_c18_one_side_win_v0_243 import C18, final_beam, kernel_effect, kernel_use, restless_sleep, shock_blast
 from tests.test_destiny_bond_one_side_win_v0_239 import bonded
@@ -132,8 +133,8 @@ class BothWinTest(unittest.TestCase):
 
 class KeptStopsTest(unittest.TestCase):
     def test_other_knock_out_effect(self):
-        """同じきぜつの判定で学習装置がはたらくなら、双方が満たしても C18 のまま。"""
-        rejects(self, strikes_back(exp_all=True, prizes=1, opponent_prizes=1), UseAttack(0, 0), C18)
+        """同じきぜつの判定で学習装置がはたらくなら、双方が満たしても C18 のまま（v0.247 から学習装置の候補が 2 件の盤面）。"""
+        rejects(self, with_two_exp_all(strikes_back(prizes=1, opponent_prizes=1)), UseAttack(0, 0), C18)  # v0.247: 学習装置 2 枚（1 枚は止めない）
 
     def test_unanswered_choice(self):
         """答えていない選択がある段階（決定の前の確かめ ``check_simultaneous(res)``）は、勝ちの条件を見ずに C18 で止める（今のカードでは起こらない段階。枠が分かれた解決を

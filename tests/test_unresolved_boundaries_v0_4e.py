@@ -27,7 +27,7 @@ from kyuura_engine.conditions import paralysis_problem
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.state import Phase
 
-from tests.helpers import with_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）。v0.246 は W24 も
+from tests.helpers import with_two_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）。v0.246 は W24 も
 from tests.helpers import (
     BEEDRILL, BUTTERFREE, CATERPIE, DEFENDER, DEWGONG, DODUO, FEW_BASICS, GRASS, GROWLITHE, H, KAKUNA, METAPOD, PARAS, PLUSPOWER,
     POTION, PONYTA, RATTATA, SEEL, SWITCH, T, VULPIX, WATER, WEEDLE, FIRE, build_test_state, find_seed, uids, with_coin_results,
@@ -872,7 +872,7 @@ class CounterattackDoubleKnockoutBoundaryTest(BoundaryTestCase):
         for attacker, index, machamp in triggers:
             with self.subTest(attacker=attacker["card"], confused=attacker.get("confusion", False)):
                 # v0.244: 止めるのは双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）。v0.245（docs/both-win-v0.245.md）: 学習装置がはたらく盤面
-                self.assert_rejected(with_exp_all(self.board(attacker, machamp=machamp)), UseAttack(0, index), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+                self.assert_rejected(with_two_exp_all(self.board(attacker, machamp=machamp)), UseAttack(0, index), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         # 止めない 1: ねむりのカイリキー（「はんげき」ははたらかない）。カイリキーだけがきぜつする
         asleep = self.assert_proceeds(self.board(hitmonchan, machamp={"damage": 80, "sleep": True}), UseAttack(0, 1))
         self.assertNotIn("counterattack", [e["kind"] for e in asleep.log])
@@ -1000,7 +1000,7 @@ class RetaliationDoubleKnockoutBoundaryTest(BoundaryTestCase):
         for attacker, index, moltres, bench in triggers:
             with self.subTest(attacker=attacker["card"], moltres=moltres, gas=bool(bench), confused=attacker.get("confusion", False)):
                 if attacker["card"] != MACHAMP:  # カイリキーの盤面の R団のファイヤーは「はんげき」（特殊能力のダメージ）できぜつするので、学習装置ははたらかない
-                    self.assert_rejected(with_exp_all(self.board(attacker, moltres=moltres, mine_bench=bench)), UseAttack(0, index), code)
+                    self.assert_rejected(with_two_exp_all(self.board(attacker, moltres=moltres, mine_bench=bench)), UseAttack(0, index), code)
                 self.assert_proceeds(self.board(attacker, moltres=moltres, mine_bench=bench), UseAttack(0, index))
         together = self.assert_proceeds(self.board(hitmonchan, moltres={"damage": 50}), UseAttack(0, 1))
         self.assertEqual([(e["player"], e.get("simultaneous")) for e in together.log if e["kind"] == "knock_out"], [(1, True), (0, True)])

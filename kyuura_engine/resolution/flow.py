@@ -593,7 +593,7 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     res.trace.record(WindowOpened(Window.KO_CHECK, None))
     _time_travel(res)  # v0.117: ［ときわたり］（きぜつのかわりにコインで山札にもどる。ほかのきぜつの判定の効果とかかわるなら TW2）
     _survive_knockouts(res)  # v0.110: こらえる・こうてつか（同時のきぜつ・みちづれ・こんじょうなどの候補は、「きぜつ」しなかった結果で求める）
-    check_simultaneous(res, after_attack=True)  # v0.243〜v0.246: C18・W24・S37 は勝ちの条件によらず止めない（ほかのきぜつの判定の効果があれば止める）
+    check_simultaneous(res, after_attack=True)  # v0.243〜v0.247: C18・W24・S37 は勝ちの条件によらず止めない（ほかのきぜつの判定の効果があれば止める。学習装置 1 件だけは v0.247 から止めない）
     bonded = _destiny_bond(res)  # v0.31: 「みちづれ」
     offers = ko_prevention_offers(res)
     beams = knock_out_power_offers(res)  # v0.61: ［ファイナルビーム］
