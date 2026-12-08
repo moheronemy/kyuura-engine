@@ -27,7 +27,7 @@ from kyuura_engine.conditions import paralysis_problem
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.state import Phase
 
-from tests.helpers import with_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
+from tests.helpers import with_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）。v0.246 は W24 も
 from tests.helpers import (
     BEEDRILL, BUTTERFREE, CATERPIE, DEFENDER, DEWGONG, DODUO, FEW_BASICS, GRASS, GROWLITHE, H, KAKUNA, METAPOD, PARAS, PLUSPOWER,
     POTION, PONYTA, RATTATA, SEEL, SWITCH, T, VULPIX, WATER, WEEDLE, FIRE, build_test_state, find_seed, uids, with_coin_results,
@@ -995,9 +995,15 @@ class RetaliationDoubleKnockoutBoundaryTest(BoundaryTestCase):
             (hitmonchan, 1, {"damage": 50, "sleep": True}, ()),  # ねむりの R団のファイヤーでも効果ははたらく（W7）
             (hitmonchan, 1, {"damage": 50}, [{"card": MUK, "evolved_from": GRIMER}]),  # かがくへんかガスでも（W18）
         )
+        # v0.246（docs/retaliation-both-ko-v0.246.md）: 止めるのは、同じきぜつの判定でほかの効果（ここでは学習装置）がはたらく盤面だけ。ほかの効果がなければ止めず、
+        # 2 匹のきぜつを同じきぜつの処理で扱う（読み S。プレイ用エンジンの実装解釈）
         for attacker, index, moltres, bench in triggers:
             with self.subTest(attacker=attacker["card"], moltres=moltres, gas=bool(bench), confused=attacker.get("confusion", False)):
-                self.assert_rejected(self.board(attacker, moltres=moltres, mine_bench=bench), UseAttack(0, index), code)
+                if attacker["card"] != MACHAMP:  # カイリキーの盤面の R団のファイヤーは「はんげき」（特殊能力のダメージ）できぜつするので、学習装置ははたらかない
+                    self.assert_rejected(with_exp_all(self.board(attacker, moltres=moltres, mine_bench=bench)), UseAttack(0, index), code)
+                self.assert_proceeds(self.board(attacker, moltres=moltres, mine_bench=bench), UseAttack(0, index))
+        together = self.assert_proceeds(self.board(hitmonchan, moltres={"damage": 50}), UseAttack(0, 1))
+        self.assertEqual([(e["player"], e.get("simultaneous")) for e in together.log if e["kind"] == "knock_out"], [(1, True), (0, True)])
         # 止めない 1: 効果がない（R団のファイヤーだけがきぜつする）
         plain = self.assert_proceeds(self.board(hitmonchan, moltres={"damage": 50}, effect=False), UseAttack(0, 1))
         self.assertEqual([e["player"] for e in plain.log if e["kind"] == "knock_out"], [1])

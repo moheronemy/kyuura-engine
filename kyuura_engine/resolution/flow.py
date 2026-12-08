@@ -204,6 +204,9 @@ def _use_attack(ctx: Context, state, cmd: UseAttack) -> None:
         # v0.243〜v0.245: v0.13 の C18 の確かめに当たる盤面（``v013_checks.counterattack_settled``。勝ちの条件によらない。v0.243・v0.244 は双方が満たす盤面を除いた）は、
         # v0.13 の止める関数が知らない読みなので、すべての結果を試す（上限を超えたら、v0.13 の止める関数で確かめず拒否する）
         unknown = (*unknown, "v0.13 の C18 の確かめに当たる盤面")
+    if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and v013_checks.retaliation_settled(state, use, effect):
+        # v0.246: v0.13 の W24・S37 の確かめに当たる盤面（``v013_checks.retaliation_settled``）も同じ（C18 と同じ読み。すべての結果を試す）
+        unknown = (*unknown, "v0.13 の W24・S37 の確かめに当たる盤面")
     if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and coin_stadium is None and not unknown:  # v0.67: 知らない選択・役割があればすべての結果を試す
         # v0.57: クチバシティジムのコインを投げるワザは、v0.13 の止める関数が知らない（コインの +10・自分への 10）ので、すべての結果を試す方法で確かめる
         v013_checks.check(state, use, effect, attacker, ctx.trace, mode="legacy")
@@ -590,7 +593,7 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     res.trace.record(WindowOpened(Window.KO_CHECK, None))
     _time_travel(res)  # v0.117: ［ときわたり］（きぜつのかわりにコインで山札にもどる。ほかのきぜつの判定の効果とかかわるなら TW2）
     _survive_knockouts(res)  # v0.110: こらえる・こうてつか（同時のきぜつ・みちづれ・こんじょうなどの候補は、「きぜつ」しなかった結果で求める）
-    check_simultaneous(res, after_attack=True)  # v0.243〜v0.245: C18 は勝ちの条件によらず止めない（ほかのきぜつの判定の効果があれば止める）
+    check_simultaneous(res, after_attack=True)  # v0.243〜v0.246: C18・W24・S37 は勝ちの条件によらず止めない（ほかのきぜつの判定の効果があれば止める）
     bonded = _destiny_bond(res)  # v0.31: 「みちづれ」
     offers = ko_prevention_offers(res)
     beams = knock_out_power_offers(res)  # v0.61: ［ファイナルビーム］

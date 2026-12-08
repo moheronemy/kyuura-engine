@@ -41,7 +41,7 @@ from tests.helpers import (
     ABRA, ALAKAZAM, BLASTOISE, BULBASAUR, BUTTERFREE, CATERPIE, DARK_WARTORTLE, DEFENDER, DODUO, FIGHTING, FIRE, GASTLY,
     GIOVANNIS_MACHAMP, GIOVANNIS_MACHOKE, GIOVANNIS_MACHOP, GRASS, GRIMER, GROWLITHE, H, HAUNTER, IVYSAUR, KADABRA, LIGHTNING, MACHAMP,
     MACHOKE, MACHOP, METAPOD, MUK, PIKACHU, PLUSPOWER, PONYTA, PSYCHIC, RATTATA, ROCKET_SQUIRTLE, ROCKETS_MOLTRES, SQUIRTLE, STARYU, T,
-    VENUSAUR, WARTORTLE, WATER, WEEDLE, build_test_state, with_coin_results,
+    VENUSAUR, WARTORTLE, WATER, WEEDLE, build_test_state, play_first_options, with_coin_results, with_exp_all,
 )
 from tests.log_audit import serialization_problems
 
@@ -518,15 +518,36 @@ class DoubleKnockOutTest(unittest.TestCase):
         return ctx.exception
 
     def test_stopped_before_the_declaration(self):
-        """ほのおのしっぽ 30 → わるいカメール（ダメージ 30）がきぜつ → 返す 60 でポニータもきぜつ。新しいコードではなく W24 のコード。"""
-        error = self.assert_stopped(board(PONYTA_ATTACKER, wartortle={"damage": 30}), 1)
+        """ほのおのしっぽ 30 → わるいカメール（ダメージ 30）がきぜつ → 返す 60 でポニータもきぜつ。v0.246（docs/retaliation-both-ko-v0.246.md）から、同じきぜつの判定で
+        ほかの効果（ここでは学習装置）がはたらく盤面だけ、W24 のコードで宣言の前に止める。"""
+        error = self.assert_stopped(with_exp_all(board(PONYTA_ATTACKER, wartortle={"damage": 30})), 1)
         self.assertIn("こうらがえし", error.message)
+
+    def test_both_knocked_out_together(self):
+        """v0.246: 同じ盤面（ほかの効果なし）は止めず、2 匹のきぜつを同じきぜつの処理で扱う（読み S。プレイ用エンジンの実装解釈）。双方がサイドを取り、勝ち負けが決まらないので
+        双方がバトル場に出して対戦を続ける。"""
+        state = board(PONYTA_ATTACKER, wartortle={"damage": 30})
+        new = play_first_options(state, UseAttack(0, 1))
+        knocked = [e for e in new.log[len(state.log):] if e["kind"] == "knock_out"]
+        self.assertEqual(([e["player"] for e in knocked], all(e.get("simultaneous") for e in knocked)), ([1, 0], True))
+        self.assertIsNone(new.result)
+        self.assertEqual([len(p.prizes) for p in new.players], [5, 5])
+        self.assertEqual([new.card_def(p.active.card).id for p in new.players], [RATTATA, PONYTA])
+        self.assertEqual(check_invariants(new), [])
 
     def test_per_coin_outcome(self):
         """みだれづき（0・10・20）でわるいカメール（ダメージ 50）はきぜつしうる。返すのはその結果の受けたダメージなので、ドードーがダメージ 30 なら
-        20 の結果できぜつしうる（止める）、ダメージ 20 ならどの結果でもきぜつしない（受け付ける。コインの結果で受け付けるかは変わらない）。"""
+        20 の結果で双方がきぜつしうる（v0.246 から止めない。v0.245 までは止めた）、ダメージ 20 ならどの結果でもきぜつしない（受け付ける）。"""
         doduo = {"card": DODUO, "energy": [FIRE]}
-        self.assert_stopped(board({**doduo, "damage": 30}, wartortle={"damage": 50}), 0)
+        self.assert_stopped(with_exp_all(board({**doduo, "damage": 30}, wartortle={"damage": 50})), 0)
+        for coins in itertools.product((H, T), repeat=2):
+            with self.subTest(damage=30, coins=coins):
+                state = board({**doduo, "damage": 30}, wartortle={"damage": 50})
+                new = play_first_options(with_coin_results(state, *coins), UseAttack(0, 0))
+                knocked = [e["player"] for e in new.log[len(state.log):] if e["kind"] == "knock_out"]
+                # 「おもて」2 枚: 20 でわるいカメールがきぜつし、返す 20 でドードーもきぜつ。1 枚: 10 でわるいカメールだけ。0 枚: どちらもきぜつしない
+                self.assertEqual(knocked, {2: [1, 0], 1: [1], 0: []}[coins.count(H)])
+                self.assertEqual(check_invariants(new), [])
         for coins in itertools.product((H, T), repeat=2):
             with self.subTest(coins=coins):
                 state = apply_command(with_coin_results(board({**doduo, "damage": 20}, wartortle={"damage": 50}), *coins), UseAttack(0, 0))

@@ -204,7 +204,7 @@ def play_game(seed, *, cure=True, max_steps=10000):
 def observe(state, new, observed):
     """受け付けた操作のログを数え、受けたダメージ（retaliation の received_damage）を直前のダメージのログと比べる。"""
     events = [dict(e) for e in new.log[len(state.log):]]
-    last_damage = {}  # 場のポケモンの番号（または card）→ 直前に受けたワザのダメージのログ
+    last_damage = {}  # card → 直前に受けたワザのダメージのログ
     shell_back = False  # 直前のイベントが「こうらがえし」（そのあとのダメージの要素はわるいカメールのワザ）
     shell_holder = None
     for e in events:
@@ -215,7 +215,8 @@ def observe(state, new, observed):
         if kind == "attack" and new.cards[e["pokemon"]].card_id == DARK_WARTORTLE:
             observed[f"attack_{e['attack']}"] += 1
         if kind == "damage" and not e.get("retaliation"):
-            last_damage[e.get("pokemon_id", e["pokemon"])] = e
+            # v0.246: カードの番号だけを鍵にする（引くのはカードの番号。場のポケモンの番号の鍵は、別のカードの番号と同じ値になって上書きしうる。v0.245 までは
+            # そうなる局が W24 で止まっていた）
             last_damage[e["pokemon"]] = e
         if kind == "attack_evaded" and shell_back:
             observed["shell_evaded"] += 1
@@ -298,24 +299,24 @@ EXPECTED_COUNTS = {
     # accepted は v0.139 までの値にもどす（基点 d631038 の木で同じ seed の対戦を走らせ、答えを除いた操作の列・ログ・ほかの数が同じことを確かめた）
     # v0.244（docs/c18-no-win-v0.244.md）: C18 で双方とも勝ちの条件を満たさないなら止めないので、seed 46・94 の C18 の拒否（12 回）が受理に変わり、その局の続きが変わった
     # （seed 94 の S37 の拒否 2 回は、最初の差のあとの続きで起こらなくなった。ほかの局のログは同じ。変わった局と最初の差は文書の 3 章）
-    "accepted": 11277, "prize_first_answered": 5, "attack_おうふくびんた": 337, "attack_こうらがえし": 420, "counterattack_after_shell": 1, "decisive": 99,
-    "effect_added_prevent_damage": 6, "effect_added_retaliation": 52, "effect_added_retaliation_received_damage": 420,
-    "effect_removed_prevent_damage_expired": 6, "effect_removed_retaliation_expired": 36, "effect_removed_retaliation_knock_out": 7,
-    "effect_removed_retaliation_received_damage_expired": 369, "effect_removed_retaliation_received_damage_forced_switch": 3,
-    "effect_removed_retaliation_received_damage_knock_out": 41, "effect_skipped_retaliation": 1, "evolve_dark_wartortle": 202,
-    "evolve_dark_wartortle_from_PMCG1-023": 62, "evolve_dark_wartortle_from_PMCG4-018": 140, "fire_wall_triggered": 28,
-    "halted_UNRESOLVED_MULLIGAN_COMPENSATION": 1, "knock_out_simultaneous": 10, "phase_game_over": 99, "phase_halted": 1,
-    "rebirth_offered": 37, "rejected": 823, "rejected_attack_POKEMON_ASLEEP": 30, "rejected_attack_POKEMON_PARALYZED": 60,
-    "rejected_attack_UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS": 1, "rejected_declare_PMCG1-057": 54, "rejected_declare_PMCG3-007": 45,
-    "rejected_declare_PMCG3-030": 94, "rejected_declare_PMCG5-020": 97, "rejected_declare_PMCG6-061": 8,
-    "rejected_evolve2_EVOLVED_THIS_TURN": 40, "rejected_evolve_FIRST_TURN_EVOLUTION": 62, "rejected_evolve_PLAYED_THIS_TURN": 159,
-    "rejected_retreat_POKEMON_ASLEEP": 31, "rejected_retreat_POKEMON_PARALYZED": 65, "rejected_retreat_RETREAT_ALREADY_FAILED": 1,
-    "retaliation_skipped_shell": 1, "shell_base_total": 2500, "shell_damage_events": 144, "shell_defender": 5, "shell_evaded": 8,
-    "shell_final_differs_from_base": 18, "shell_final_total": 2600, "shell_holder_knocked_out": 40, "shell_knock_out": 25,
-    "shell_received_total": 2500, "shell_resistance": 0, "shell_triggered": 152, "shell_weakness": 13,
-    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 38,
-    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": 6,
-    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 32, "suppressed_power": 38, "take_prize": 535,
+    # v0.246（docs/retaliation-both-ko-v0.246.md）: W24・S37 で止めない（ほかのきぜつの判定の効果がない）ので、S37・W24 の拒否（38 回。こうらがえし 32・ほのおのかべ 6）が
+    # 受理に変わり、その局の続きが変わった（同時のきぜつ 10 → 52・prize_first の答え 5 → 26、seed 40・95 がサドン・デスで終わる。返すダメージで「はんげき」がはたらく
+    # 1 回は、局が分かれて起こらなくなった）。変わった局と最初の差は文書の 4 章
+    "accepted": 10789, "attack_おうふくびんた": 312, "attack_こうらがえし": 389, "decisive": 97, "effect_added_prevent_damage": 5, "effect_added_retaliation": 47,
+    "effect_added_retaliation_received_damage": 389, "effect_removed_prevent_damage_expired": 5, "effect_removed_retaliation_expired": 27,
+    "effect_removed_retaliation_knock_out": 11, "effect_removed_retaliation_received_damage_expired": 326,
+    "effect_removed_retaliation_received_damage_forced_switch": 3, "effect_removed_retaliation_received_damage_knock_out": 56,
+    "effect_skipped_retaliation": 2, "evolve_dark_wartortle": 198, "evolve_dark_wartortle_from_PMCG1-023": 59,
+    "evolve_dark_wartortle_from_PMCG4-018": 139, "fire_wall_triggered": 32, "halted_UNRESOLVED_MULLIGAN_COMPENSATION": 1,
+    "knock_out_simultaneous": 52, "phase_game_over": 97, "phase_halted": 1, "phase_sudden_death": 2, "prize_first_answered": 26,
+    "rebirth_offered": 39, "rejected": 741, "rejected_attack_POKEMON_ASLEEP": 30, "rejected_attack_POKEMON_PARALYZED": 55,
+    "rejected_attack_UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS": 1, "rejected_declare_PMCG1-057": 47, "rejected_declare_PMCG3-007": 40,
+    "rejected_declare_PMCG3-030": 88, "rejected_declare_PMCG5-020": 90, "rejected_declare_PMCG6-061": 8, "rejected_evolve2_EVOLVED_THIS_TURN": 38,
+    "rejected_evolve_FIRST_TURN_EVOLUTION": 62, "rejected_evolve_PLAYED_THIS_TURN": 152, "rejected_retreat_POKEMON_ASLEEP": 31,
+    "rejected_retreat_POKEMON_PARALYZED": 60, "rejected_retreat_RETREAT_ALREADY_FAILED": 1, "retaliation_skipped_shell": 1, "shell_base_total": 2990,
+    "shell_damage_events": 155, "shell_defender": 5, "shell_evaded": 8, "shell_final_differs_from_base": 17, "shell_final_total": 3100,
+    "shell_holder_knocked_out": 55, "shell_knock_out": 41, "shell_received_total": 2990, "shell_resistance": 0, "shell_triggered": 163,
+    "shell_weakness": 12, "suppressed_power": 38, "take_prize": 535,
 }
 HALTED_SEEDS = {27}
 
@@ -344,11 +345,14 @@ class FullGameWithDarkWartortleTest(unittest.TestCase):
         弱点・ディフェンダー・「とうめい」・「はんげき」・きぜつ・わるいカメールがきぜつしても返す）、期限・ふきとばし・きぜつで消え、S37 で止まる
         （1 回も起こらない試験を成功と数えない）。"""
         counted = self.total()
+        # v0.246（docs/retaliation-both-ko-v0.246.md）: S37 で止めずに 2 匹のきぜつを同じきぜつの処理で扱うので、S37 で止める回数は数えない（止める盤面は
+        # tests/test_shell_attack_v0_13.py の学習装置の盤面）。かわりに同時のきぜつを数える。返すダメージで「はんげき」がはたらく場面は、局が分かれて自然な対戦では
+        # 起こらなくなった（盤面を直接作ったテストで確かめる）
         for key in ("evolve_dark_wartortle_from_PMCG4-018", "evolve_dark_wartortle_from_PMCG1-023", "attack_おうふくびんた", "attack_こうらがえし",
                     "shell_triggered", "shell_damage_events", "shell_weakness", "shell_defender", "shell_evaded", "shell_knock_out",
-                    "shell_holder_knocked_out", "counterattack_after_shell", "effect_removed_retaliation_received_damage_expired",
+                    "shell_holder_knocked_out", "effect_removed_retaliation_received_damage_expired",
                     "effect_removed_retaliation_received_damage_forced_switch", "effect_removed_retaliation_received_damage_knock_out",
-                    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell", "fire_wall_triggered", "phase_game_over"):
+                    "knock_out_simultaneous", "fire_wall_triggered", "phase_game_over"):
             self.assertGreater(counted[key], 0, (key, counted))
         self.assertEqual(counted["attack_こうらがえし"], counted["effect_added_retaliation_received_damage"])
         self.assertEqual(counted["shell_triggered"], counted["shell_damage_events"] + counted["shell_evaded"])

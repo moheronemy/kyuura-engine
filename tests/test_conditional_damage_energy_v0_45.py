@@ -20,6 +20,7 @@ AC13（``UNRESOLVED_MULTIPLE_ATTACK_CHECKS``。v0.36 は対応カードで起こ
 from __future__ import annotations
 
 import copy
+import json
 import pathlib
 import pickle
 import re
@@ -63,6 +64,7 @@ from kyuura_engine.state import (
 )
 from scripts import check_card_sources as cs
 from tests.helpers import neutral_shield_hc3_board  # v0.216
+from tests.helpers import play_first_options, with_exp_all  # v0.246
 from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17,
     BASE_GASTLY,
@@ -1049,10 +1051,21 @@ class CrossCounterTest(unittest.TestCase):
         self.assertEqual(events(passed, len(done.log), "persistent_effect_removed")[0]["reason"], "expired")
 
     def test_double_knockout_is_w24(self):
-        """エビワラーがワザのダメージで、ワザを使ったポケモンが返すダメージで、そろってきぜつしうる場合は既存の W24（コインの「おもて」がありうる）。"""
+        """エビワラーがワザのダメージで、ワザを使ったポケモンが返すダメージで、そろってきぜつしうる場合は既存の W24（コインの「おもて」がありうる）。v0.246
+        （docs/retaliation-both-ko-v0.246.md）から、W24 で止めるのは同じきぜつの判定でほかの効果（ここでは学習装置）がはたらく盤面だけ。ほかの効果がなければ止めず、
+        コインの「おもて」なら 2 匹のきぜつを同じきぜつの処理で扱い（読み S）、「うら」ならエビワラーだけがきぜつする（どの先読みの方法でも同じ結果）。"""
         state = board(mon(ROCKETS_HITMONCHAN, (F, F, F), damage=40), mon(RATTATA, (F,)))
         done = attack(state, 0)
-        assert_stops(self, done, UseAttack(1, 0), W24)
+        assert_stops(self, with_exp_all(done), UseAttack(1, 0), W24)
+        for coin, knocked in ((H, [(0, True), (1, True)]), (T, [(0, None)])):
+            finals = set()
+            for mode in PREFLIGHT_MODES:
+                with self.subTest(coin=coin, mode=mode):
+                    new = play_first_options(with_coin_results(done, coin), UseAttack(1, 0), preflight=mode)
+                    self.assertEqual([(e["player"], e.get("simultaneous")) for e in new.log[len(done.log):] if e["kind"] == "knock_out"], knocked)
+                    self.assertEqual(check_invariants(new), [])
+                    finals.add(json.dumps(full(new), sort_keys=True, default=repr))
+            self.assertEqual(len(finals), 1)
 
     def test_copying_is_engine_unsupported(self):
         """相手のワザとして使う（ゆびをふる）のは、エンジンの未対応（v0.31 の SelfRetaliation と同じ）。"""

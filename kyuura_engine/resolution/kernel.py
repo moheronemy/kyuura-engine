@@ -2507,7 +2507,11 @@ def check_simultaneous(res: Resolution, *, after_attack: bool = False) -> None:
     ワザと特殊能力によるきぜつを同じきぜつの処理で扱い、両方のプレイヤーが取るならサイドを取る順番を番のプレイヤーが選び、サイドを取ったあとで勝ち負けを ``judge.decide``
     （p.311 の表。満たした条件の多いほうの勝ち、同じならサドン・デス）で決める。勝ち負けが決まらなければ、両方がバトル場に出して対戦を続ける。プレイ用エンジンの実装解釈で、
     当時の公式の裁定ではない）。同じきぜつの判定ではたらくほかの効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・学習装置・「みちづれ」）がある場合は今までどおり止める。
-    決定の前の確かめ（``programs`` の ``suspend``。答えていない選択があり、あとの要素できぜつが増えうる）は ``after_attack`` を使わない。W24・S37 は変えない。"""
+    決定の前の確かめ（``programs`` の ``suspend``。答えていない選択があり、あとの要素できぜつが増えうる）は ``after_attack`` を使わない。
+
+    v0.246（docs/retaliation-both-ko-v0.246.md）: 返す効果の枠（W24・S37。前の番のワザの効果で返すダメージ: ［ほのおのかべ］・［こうらがえし］・［クロスカウンター］・
+    「リフレクトシールド」・「どくをだす」）も、``after_attack`` で同じきぜつの判定のほかの効果がなければ止めない（C18 と同じ読み S。今のワザによるきぜつと、そのワザが
+    はたらかせた返すダメージによるきぜつを同じきぜつの処理で扱う。プレイ用エンジンの実装解釈）。"""
     frames = {res.knocked_by[pokemon.pokemon_id] for _, pokemon in knocked(res) if pokemon.pokemon_id in res.knocked_by}
     if len(frames) < 2:
         return
@@ -2516,7 +2520,7 @@ def check_simultaneous(res: Resolution, *, after_attack: bool = False) -> None:
                              (FrameKind.POWER_DAMAGE, "counterattack_double_knockout", _counterattack_error)):
         found = [frame for frame in involved.values() if frame.kind is kind]
         if found:
-            if kind is FrameKind.POWER_DAMAGE and after_attack and not _other_ko_window_effects(res):
+            if after_attack and not _other_ko_window_effects(res):
                 return
             raise res.question(key, f"枠 {sorted(frames)}", error(res, res.frames[min(f.id for f in found)]))
     raise RuntimeError(f"原因の枠が分かれたきぜつ（枠 {sorted(frames)}）の問いが questions にない（エンジンの不具合）")

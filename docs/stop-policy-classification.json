@@ -21310,23 +21310,26 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 3,
-    "mention_lines": 14,
+    "assert_like_lines": 4,
+    "mention_lines": 16,
     "files": [
+     "tests/legacy_reference.py",
      "tests/test_conditional_damage_energy_v0_45.py",
      "tests/test_counter_keep_energy_protection_v0_101.py",
      "tests/test_dark_wartortle_games_v0_13.py",
      "tests/test_discard_energy_attacks_v0_30.py",
      "tests/test_event_kernel_v0_14.py",
      "tests/test_geodude_line_v0_64.py",
+     "tests/test_kernel_integration_v0_15.py",
      "tests/test_legacy_reference_v0_16.py",
      "tests/test_moltres_games_v0_12.py",
+     "tests/test_retaliation_both_ko_v0_246.py",
      "tests/test_rocket_moltres_v0_12.py",
      "tests/test_rocket_snorlax_v0_17b.py",
      "tests/test_shell_attack_v0_13.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 12,
+    "files_total": 15,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },

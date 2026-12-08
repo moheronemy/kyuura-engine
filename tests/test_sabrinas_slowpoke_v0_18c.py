@@ -294,7 +294,8 @@ class NaturalGamesTest(unittest.TestCase):
         counted = self.total()
         for key in (f"attack_{LAZY}", "lazy_self_sleep", f"stopped_attack_{NO_DAMAGE}", "rejected_attack_POKEMON_ASLEEP", "sleep_check"):
             self.assertGreater(counted[key], 0, (key, dict(counted)))
-        self.assertEqual(counted["phase_game_over"] + counted["phase_halted"], len(SEEDS))
+        # v0.246（docs/retaliation-both-ko-v0.246.md）: W24・S37 で止めていたワザが受け付けになり、双方の勝ちの条件が同じ数でサドン・デスで終わる局がある
+        self.assertEqual(counted["phase_game_over"] + counted["phase_halted"] + counted["phase_sudden_death"], len(SEEDS))
 
     def test_resistance_stop_happens_in_natural_games(self):
         """抵抗力 超 の相手（R団のカビゴン・コラッタ・サカキのニャース）に対して、ぐうたらこうげきが Z23-b で止まる場面が自然な対戦で起こる

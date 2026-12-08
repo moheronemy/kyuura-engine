@@ -387,9 +387,14 @@ class TumbleTest(unittest.TestCase):
         new = apply_command(with_coin_results(board(snorlax(), wartortle), T), UseAttack(0, 0))
         self.assertEqual(new.players[0].active.damage, 20)
         self.assertTrue(new.players[0].active.conditions.asleep)
+        # v0.246（docs/retaliation-both-ko-v0.246.md）: そろってきぜつしうる盤面で W24 で止めるのは、同じきぜつの判定でほかの効果（学習装置）がはたらくときだけ。
+        # ほかの効果がなければ止めず、2 匹のきぜつを同じきぜつの処理で扱う
+        both = board(snorlax(damage=80), {"card": ROCKETS_MOLTRES, "retaliation": TURN - 1, "damage": 40})
         with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(board(snorlax(damage=80), {"card": ROCKETS_MOLTRES, "retaliation": TURN - 1, "damage": 40}), UseAttack(0, 0))
+            apply_command(with_exp_all(both), UseAttack(0, 0))
         self.assertEqual(ctx.exception.code, "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT")
+        new = apply_command(both, UseAttack(0, 0))
+        self.assertEqual([(e["player"], e.get("simultaneous")) for e in new.log[len(both.log):] if e["kind"] == "knock_out"], [(1, True), (0, True)])
 
     def test_no_damage_stops_before_the_attack(self):
         """ディフェンダーで 0・「ダメージを受けない」状態（かたまる）・「とうめい」で受けない、のどれかになりうると、自分をねむりにするかが決まらない
@@ -454,7 +459,9 @@ HALTED = {27: "UNRESOLVED_MULLIGAN_COMPENSATION"}  # 対戦準備の既存の未
 SUDDEN_DEATH_SEEDS = {52}  # v0.245: 双方が勝ちの条件を満たす C18 で拒否していた宣言を受理して、サドン・デスで終わる対戦（docs/both-win-v0.245.md）
 # たおれこむで自分をねむりにし、相手の番に［わるいねぞう］がはたらいた（20 でワザを使ったポケモンがきぜつ）対戦（v0.17b）
 GOLDEN_SEED = 4
-GOLDEN = (151, 46, Phase.GAME_OVER, "d2a4cb4068cb0710de4098897f0293b1e253d6252823e0552ffe6cee8c0990d6")
+# v0.246（docs/retaliation-both-ko-v0.246.md）: この局の番 25 で W24 で拒否していたワザ（「ほのおのかべ」の R団のファイヤーへ）が受理され、同時のきぜつのあとの続きが変わった
+# （v0.245 までは (151, 46, Phase.GAME_OVER, "d2a4cb4068cb0710de4098897f0293b1e253d6252823e0552ffe6cee8c0990d6")。最初の差は文書の 4 章）
+GOLDEN = (197, 60, Phase.GAME_OVER, "6153e19073bbfee6028ec706ea6a16d93a57e6e7babfe0f87339c4ddb986c977")
 
 
 def decks(seed):

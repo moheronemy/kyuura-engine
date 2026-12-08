@@ -73,4 +73,11 @@ def counterattack_settled(state: GameState, use: AttackUse, effect) -> bool:
     return counterattack_double_knockout_problem(state, use, effect) is not None
 
 
-__all__ = ["MODES", "VERIFIED", "check", "counterattack_settled"]
+def retaliation_settled(state: GameState, use: AttackUse, effect) -> bool:
+    """v0.246（docs/retaliation-both-ko-v0.246.md）: v0.13 の止める関数の W24・S37（``retaliation_double_knockout_problem``）に当たるか。``counterattack_settled`` と同じく、
+    解決の基盤はこの盤面を止めずに同じきぜつの処理で扱う（ほかのきぜつの判定の効果があれば止める）ので、比べる方法 legacy でもすべての結果を試す方法で確かめる。
+    状態を変えない。"""
+    return retaliation_double_knockout_problem(state, use, effect) is not None
+
+
+__all__ = ["MODES", "VERIFIED", "check", "counterattack_settled", "retaliation_settled"]
