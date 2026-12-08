@@ -1,0 +1,3332 @@
+{
+ "format": "kyuura-engine-c18-one-side-win/1",
+ "version": "0.243.0",
+ "base": "edc18d1",
+ "branch": "claude/c18-one-side-win-v0243",
+ "commits": {
+  "fix": "6d05f1a",
+  "version": "4e2422ecbf6dd2404ad4f945205c716e42362edf"
+ },
+ "reading": "C18 (a knock out by the attack and a knock out by the power damage it triggered): when, after both knock outs and prizes, only one player meets a win condition (all prizes taken / no Pokemon left on the opponent's field, p.311), both are handled in the same knock-out processing (reading S of v0.239 for ［みちづれ］; the turn player chooses who takes prizes first, the losing side also takes its prize, then the result is decided). Play-engine implementation interpretation, not a ruling of the time; the research question C18 stays open",
+ "kept": {
+  "both_sides_meet_a_win_condition": "C18",
+  "neither_side": "existing behavior: ［ファイナルビーム］ goes on; the frame comparison (［わるいねぞう］, ［ショックボム］, はんげき) stops with C18",
+  "unchanged": [
+   "W24 / S37 (other retaliation effects)",
+   "HC2 (［みちづれ］ both sides)",
+   "Z9 of ［わんぱくパンチ］ against a face-down active",
+   "はんげきのツメ (its own check)",
+   "card data",
+   "implementation-assumptions.json, USER_SPECIFIED_RULES"
+  ],
+  "still_c18_even_one_side": [
+   "other knock-out-check effects in the same check (こんじょう, ［ファイナルビーム］, きあいのハチマキ, 学習装置, ［みちづれ］)",
+   "the check before a decision (programs suspend)",
+   "v0.13 contract implementations and the check after the preflight limit"
+  ]
+ },
+ "shared_condition": "kernel.win_conditions, used by kernel.check_simultaneous(one_side_win=True) (flow._finish_attack only), kernel.knock_out_beam_problem, flow._destiny_bond (the v0.239 expression moved) and v013_checks.one_side_counterattack_win (legacy route: all results are tried)",
+ "log_audit": "tests/log_audit.py allows a はんげき-type knock out with another knock out in the same attack only when that knock-out processing ends the game with one winner",
+ "probe": {
+  "cases": 35,
+  "ok": true,
+  "versions": [
+   "0.242.0",
+   "0.243.0"
+  ],
+  "preflight_modes": [
+   "derived",
+   "legacy",
+   "derived_full"
+  ],
+  "changed": [
+   "FB-1S-OWN-first",
+   "FB-1S-OWN-last",
+   "FB-1S-ATK-first",
+   "FB-1S-ATK-last",
+   "FB-1S-BENCH-first",
+   "FB-1S-BENCH-last",
+   "FB-1S-OBENCH-first",
+   "FB-1S-OBENCH-last",
+   "RS-1S-OWN-first",
+   "RS-1S-OWN-last",
+   "RS-1S-ATK-first",
+   "RS-1S-ATK-last",
+   "RS-1S-BENCH-first",
+   "RS-1S-BENCH-last",
+   "RS-1S-OBENCH-first",
+   "RS-1S-OBENCH-last",
+   "SB-1S-OWN-first",
+   "SB-1S-OWN-last",
+   "SB-1S-ATK-first",
+   "SB-1S-ATK-last",
+   "MC-1S-OWN-first",
+   "MC-1S-OWN-last",
+   "SB-H-CTRL"
+  ],
+  "v0243_stops": {
+   "FB-BOTH-P": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "FB-BOTH-MIX": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "RS-BOTH-P": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "RS-BOTH-MIX": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "RS-BOTH-BENCH": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "SB-BOTH-P": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "MC-BOTH-P": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "RS-NOWIN": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "SB-NOWIN": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "MC-NOWIN": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+  },
+  "rows": [
+   {
+    "id": "FB-1S-OWN-first",
+    "note": "the owner of わるいギャラドス (player 1) takes the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-1S-OWN-last",
+    "note": "the owner of わるいギャラドス (player 1) takes the last prize",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-1S-ATK-first",
+    "note": "the attacking player (player 0) takes the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      0,
+      2
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-1S-ATK-last",
+    "note": "the attacking player (player 0) takes the last prize",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      0,
+      2
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-1S-BENCH-first",
+    "note": "the attacking player has no bench",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      2
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-1S-BENCH-last",
+    "note": "the attacking player has no bench",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      2
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-1S-OBENCH-first",
+    "note": "the owner has no bench",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      2
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-1S-OBENCH-last",
+    "note": "the owner has no bench",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      2
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-1S-OWN-first",
+    "note": "the owner of カビゴン (player 1) takes the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "R団のカビゴン",
+      "ワンリキー"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-1S-OWN-last",
+    "note": "the owner of カビゴン (player 1) takes the last prize",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "R団のカビゴン",
+      "ワンリキー"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-1S-ATK-first",
+    "note": "the attacking player takes the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "R団のカビゴン",
+      "ワンリキー"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-1S-ATK-last",
+    "note": "the attacking player takes the last prize",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "R団のカビゴン",
+      "ワンリキー"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-1S-BENCH-first",
+    "note": "the attacking player has no bench",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "R団のカビゴン",
+      "ワンリキー"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-1S-BENCH-last",
+    "note": "the attacking player has no bench",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "R団のカビゴン",
+      "ワンリキー"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-1S-OBENCH-first",
+    "note": "the owner has no bench",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "R団のカビゴン",
+      "ワンリキー"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-1S-OBENCH-last",
+    "note": "the owner has no bench",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のカビゴン",
+       40,
+       true
+      ],
+      [
+       "counterattack",
+       "ワンリキー",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "R団のカビゴン",
+      "ワンリキー"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SB-1S-OWN-first",
+    "note": "tails; the owner of マルマイン takes the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "マチスのマルマイン",
+       20,
+       true
+      ],
+      [
+       "shock_blast_damage",
+       "ディグダ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "マチスのマルマイン",
+      "ディグダ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SB-1S-OWN-last",
+    "note": "tails; the owner of マルマイン takes the last prize",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "マチスのマルマイン",
+       20,
+       true
+      ],
+      [
+       "shock_blast_damage",
+       "ディグダ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "マチスのマルマイン",
+      "ディグダ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SB-1S-ATK-first",
+    "note": "tails; the attacking player takes the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "マチスのマルマイン",
+       20,
+       true
+      ],
+      [
+       "shock_blast_damage",
+       "ディグダ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "マチスのマルマイン",
+      "ディグダ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SB-1S-ATK-last",
+    "note": "tails; the attacking player takes the last prize",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "マチスのマルマイン",
+       20,
+       true
+      ],
+      [
+       "shock_blast_damage",
+       "ディグダ",
+       20,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "マチスのマルマイン",
+      "ディグダ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-1S-OWN-first",
+    "note": "the owner of カイリキー takes the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-1S-OWN-last",
+    "note": "the owner of カイリキー takes the last prize",
+    "prize_order_answer": "last",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": true,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FB-BOTH-P",
+    "note": "both take the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "FB-BOTH-MIX",
+    "note": "player 0 takes the last prize, player 0 has no bench",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "use_option_processability": "unresolved_ruling",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "FB-BOTH-DECLINE",
+    "note": "both take the last prize; declining the beam goes on",
+    "prize_order_answer": "first",
+    "v0242": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス"
+     ],
+     "prizes": [
+      0,
+      1
+     ],
+     "active": [
+      [
+       "ヒトカゲ",
+       10
+      ],
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0
+     ],
+     "simultaneous": 0,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "v0243": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス"
+     ],
+     "prizes": [
+      0,
+      1
+     ],
+     "active": [
+      [
+       "ヒトカゲ",
+       10
+      ],
+      null
+     ],
+     "decisions": [
+      "knock_out_power",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0
+     ],
+     "simultaneous": 0,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": null,
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-BOTH-P",
+    "note": "both take the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "RS-BOTH-MIX",
+    "note": "player 0 takes the last prize, player 0 has no bench",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "RS-BOTH-BENCH",
+    "note": "neither has a bench",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "SB-BOTH-P",
+    "note": "tails; both take the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "MC-BOTH-P",
+    "note": "both take the last prize",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "FB-NOWIN",
+    "note": "prizes 3 / 3, both benches: goes on on both trees",
+    "prize_order_answer": "first",
+    "v0242": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      2
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "わるいギャラドス",
+       10,
+       false
+      ],
+      [
+       "knock_out_power_damage",
+       "ヒトカゲ",
+       40,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "わるいギャラドス",
+      "ヒトカゲ"
+     ],
+     "prizes": [
+      2,
+      2
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "knock_out_power",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": null,
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "knock_out_power",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "RS-NOWIN",
+    "note": "prizes 6 / 6: C18 on both trees",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "SB-NOWIN",
+    "note": "tails, prizes 6 / 6: C18 on both trees",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "MC-NOWIN",
+    "note": "prizes 6 / 6: C18 on both trees",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "same_final_on_both_trees": true,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": null,
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0243_decisions": null
+   },
+   {
+    "id": "SB-H-CTRL",
+    "note": "heads: only マルマイン is knocked out",
+    "prize_order_answer": "first",
+    "v0242": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0243": {
+     "coins": [
+      "power heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "マチスのマルマイン",
+       20,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "マチスのマルマイン"
+     ],
+     "prizes": [
+      5,
+      1
+     ],
+     "active": [
+      [
+       "ディグダ",
+       10
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "take_prize",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0
+     ],
+     "simultaneous": 0,
+     "result": null
+    },
+    "changed": true,
+    "same_final_on_both_trees": null,
+    "winner_as_expected_v0243": null,
+    "routes_compared_v0243": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0242": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0243": null,
+    "v0243_decisions": [
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ "fixed_games": {
+  "tests.test_machamp_games_v0_10": {
+   "games": 80,
+   "changed": []
+  },
+  "tests.test_moltres_games_v0_12": {
+   "games": 100,
+   "changed": [
+    {
+     "seed_index": 94,
+     "first_differing_event": 141,
+     "events": [
+      275,
+      149
+     ],
+     "turn": [
+      33,
+      17
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_c18_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT": 2
+      },
+      {}
+     ]
+    }
+   ]
+  },
+  "tests.test_dark_wartortle_games_v0_13": {
+   "games": 100,
+   "changed": []
+  },
+  "tests.test_rocket_snorlax_v0_17b": {
+   "games": 80,
+   "changed": [
+    {
+     "seed_index": 55,
+     "first_differing_event": 135,
+     "events": [
+      194,
+      145
+     ],
+     "turn": [
+      19,
+      12
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_c18_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT": 1
+      },
+      {}
+     ]
+    },
+    {
+     "seed_index": 64,
+     "first_differing_event": 224,
+     "events": [
+      436,
+      233
+     ],
+     "turn": [
+      41,
+      20
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_c18_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT": 1
+      },
+      {}
+     ]
+    }
+   ]
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_c18_one_side_win_v0_243.py",
+  "new_tests": 15,
+  "new_module_on_0242": {
+   "failures": 3,
+   "errors": 12,
+   "failed_tests": [
+    "FinalBeamTest.test_one_side_attacker_last_prize",
+    "FinalBeamTest.test_one_side_is_not_marked_unresolved",
+    "FinalBeamTest.test_one_side_last_prize",
+    "FinalBeamTest.test_one_side_no_bench",
+    "LogAuditTest.test_audit_allows_only_the_one_side_ending",
+    "RestlessSleepTest.test_one_side",
+    "RoutesTest.test_candidate_api",
+    "RoutesTest.test_legacy_route_uses_all_results",
+    "RoutesTest.test_preflight_modes_agree",
+    "SharedConditionTest.test_one_function",
+    "ShockBlastTest.test_one_side_goes_on_with_both_coins"
+   ]
+  },
+  "changed_tests": [
+   "tests/test_reactive_powers_trainer_damage_v0_61.py FinalBeamTest.test_double_knock_out_that_decides_the_game_stops -> test_double_knock_out_that_decides_the_game_stops_only_when_both_sides_win",
+   "tests/test_power_damage_weakness_resistance_v0_242.py FinalBeamTest.test_c18_and_energy_counting_stops_are_kept (both-sides board for C18)",
+   "tests/test_moltres_games_v0_12.py EXPECTED_COUNTS (seed index 94)",
+   "tests/log_audit.py (one-winner ending)"
+  ],
+  "first_related_run": {
+   "modules": 181,
+   "passed": 173,
+   "not_passed": [
+    [
+     "tests.helpers",
+     5
+    ],
+    [
+     "tests.log_audit",
+     5
+    ],
+    [
+     "tests.test_moltres_games_v0_12",
+     1
+    ],
+    [
+     "tests.test_mutation_definitions_v0_18e",
+     1
+    ],
+    [
+     "tests.test_power_damage_weakness_resistance_v0_242",
+     1
+    ],
+    [
+     "tests.test_reactive_powers_trainer_damage_v0_61",
+     1
+    ],
+    [
+     "tests.test_rocket_snorlax_v0_17b",
+     1
+    ],
+    [
+     "tests.v017_games",
+     5
+    ]
+   ],
+   "note": "run on the working tree during the fix (before the test updates; flow.py changed during the run to restore the S12 line); code 5 = modules without tests. The fixed games differed, so the full suite was run"
+  },
+  "full_suite": {
+   "tree": "4e2422e",
+   "modules": 413,
+   "passed": 413,
+   "tests": 9749,
+   "git_status_unchanged": true
+  },
+  "generators": {
+   "checks_gen_fix1": [
+    6,
+    5
+   ],
+   "checks_gen_version": [
+    6,
+    6
+   ],
+   "checks_version": [
+    2,
+    2
+   ]
+  },
+  "generators_note": "checks_gen_fix1: the stop-policy check was the only failure before the regeneration (--write); checks_gen_version after it: 6 / 6",
+  "stop_policy_ledger": "regenerated with --write (line numbers; C18 test mention lines and files); the C18 entry stays active",
+  "mutants": [
+   {
+    "id": "baseline",
+    "returncode": 0,
+    "failing": [],
+    "summary": "OK"
+   },
+   {
+    "id": "S10",
+    "status": "witness_failed",
+    "returncode": 1,
+    "failing": [
+     "tests.test_rocket_snorlax_v0_17b.RestlessSleepTest.test_weakness_resistance_guard"
+    ],
+    "witnesses_not_failing": [],
+    "summary": "FAILED (failures=1)"
+   },
+   {
+    "id": "S11",
+    "status": "witness_failed",
+    "returncode": 1,
+    "failing": [
+     "tests.test_rocket_snorlax_v0_17b.RestlessSleepTest.test_double_knock_out_stops_before_the_attack"
+    ],
+    "witnesses_not_failing": [],
+    "summary": "FAILED (failures=1)"
+   },
+   {
+    "id": "S12",
+    "status": "witness_failed",
+    "returncode": 1,
+    "failing": [
+     "tests.test_rocket_snorlax_v0_17b.TumbleTest.test_no_damage_stops_in_every_preflight_mode"
+    ],
+    "witnesses_not_failing": [],
+    "summary": "FAILED (failures=1)"
+   }
+  ]
+ },
+ "distribution": {
+  "version": "0.243.0",
+  "commit": "4e2422ecbf6dd2404ad4f945205c716e42362edf",
+  "wheel": "kyuura_engine-0.243.0-py3-none-any.whl",
+  "wheel_sha256": "7B14CFE80D7600B163CB33AD920D7BDF72E34A99D3BF131A1F6C2E89F94AE098",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@4e2422ecbf6dd2404ad4f945205c716e42362edf",
+  "installed_version": "0.243.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "game": "none (no new game; the fixed test games were replayed by their test drivers)"
+}
