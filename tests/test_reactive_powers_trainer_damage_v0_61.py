@@ -294,9 +294,17 @@ class FinalBeamTest(unittest.TestCase):
         offered = attack(state, 0)
         self.assertEqual(offered.decision.context_value("unresolved_code"), "UNRESOLVED_RAINBOW_ENERGY_TYPE")
 
-    def test_double_knock_out_that_decides_the_game_stops(self):
-        """［ファイナルビーム］のダメージできぜつさせたポケモンもきぜつし、どちらかがサイドを取り終える（勝ち負けが決まる）なら、同時のきぜつかで勝ち負けが変わる（C18）。"""
+    def test_double_knock_out_that_decides_the_game_stops_only_when_both_sides_win(self):
+        """［ファイナルビーム］のダメージできぜつさせたポケモンもきぜつし、双方が勝ちの条件を満たすなら、同時のきぜつかで勝ち負けが変わる（C18）。v0.243
+        （docs/c18-one-side-win-v0.243.md）: 片方だけ（ここではワザを使った側だけが最後のサイド）なら止めず、両方がサイドを取ってからその側の勝ち（v0.61〜v0.242 は C18）。"""
         state = table(mon(RATTATA, (F,)), opponent_active=gyarados(damage=50), prizes=1, opponent_prizes=3)
+        offered = attack(state, 0)
+        self.assertIsNone(offered.decision.context_value("unresolved_code"))
+        used = answer(offered, (offered.decision.options[0],))
+        while used.decision is not None and used.result is None:
+            used = answer(used, (used.decision.options[0],))
+        self.assertEqual((used.result.winner, [len(p.prizes) for p in used.players]), (0, [0, 2]))
+        state = table(mon(RATTATA, (F,)), opponent_active=gyarados(damage=50), prizes=1, opponent_prizes=1)
         offered = attack(state, 0)
         self.assertEqual(offered.decision.context_value("unresolved_code"), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         declined = answer(offered, ())

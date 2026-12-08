@@ -7046,6 +7046,11 @@ def log_problems(state) -> list[str]:
                     f"{e['turn']} 番のワザで、「はんげき」できぜつしたポケモン {attack_window['counter_ko']} のほかにポケモン {ids.get(e['pokemon'])} が"
                     "きぜつした（同時のきぜつか決められない。UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT で止めるはず）"
                 )
+                attack_window.setdefault("counter_double", []).append(problems[-1])
+            if kind == "game_end" and attack_window.get("counter_double") and e.get("outcome") == "win" and e.get("winner") is not None:
+                # v0.243（docs/c18-one-side-win-v0.243.md）: そのきぜつの処理で勝ちの条件を満たしたのが片方だけ（勝者 1 人で終局）なら、C18 で止めず同じきぜつの処理で扱う
+                for message in attack_window.pop("counter_double"):
+                    problems.remove(message)
             if kind == "drain_heal" and attack_window["counter_ko"] == e["pokemon_id"]:
                 problems.append(f"{e['turn']} 番に、「はんげき」できぜつしたポケモン {e['pokemon_id']} のダメージカウンターをとりのぞいた（C16）")
             if kind == "drain_heal_skipped" and (e["pokemon_id"] not in in_play or damage[e["pokemon_id"]] < max_hp_now(e["pokemon_id"])):

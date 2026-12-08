@@ -44,7 +44,7 @@ from .events import FrameKind, Suspended, Trace, Window, WindowOpened
 from ..persistent import RETURN_IN_PLAY_TO_DECK, attack_coin_checks, destiny_bond, leave_lock, remove_on_damage, remove_persistent_effects
 from .kernel import effect_ko_entries, restore_effect_ko
 from .kernel import (DryRunComplete, Resolution, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
-                     focus_band_offers, hp_of, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
+                     focus_band_offers, hp_of, knock_out_beam_problem, win_conditions, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
                      knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, time_travel_due, track_ko)
 from .programs import (
     resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ninja_trick, decision_index, declare, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
@@ -200,6 +200,10 @@ def _use_attack(ctx: Context, state, cmd: UseAttack) -> None:
     if ctx.preflight == "derived":
         P.after_real_run(state, base, body, ctx.catalog, ctx.trace, on_limit)  # 実際の処理を含む。v0.189: ほかの結果は base の複製で試す
         return
+    if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and v013_checks.one_side_counterattack_win(state, use, effect):
+        # v0.243: C18 で勝ちの条件を満たすのが片方だけの盤面（``v013_checks.one_side_counterattack_win``）は、v0.13 の止める関数が知らない読みなので、すべての結果を試す
+        # （上限を超えたら、v0.13 の止める関数で確かめず拒否する）
+        unknown = (*unknown, "C18 で勝ちの条件を満たすのが片方だけの盤面")
     if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and coin_stadium is None and not unknown:  # v0.67: 知らない選択・役割があればすべての結果を試す
         # v0.57: クチバシティジムのコインを投げるワザは、v0.13 の止める関数が知らない（コインの +10・自分への 10）ので、すべての結果を試す方法で確かめる
         v013_checks.check(state, use, effect, attacker, ctx.trace, mode="legacy")
@@ -586,7 +590,7 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     res.trace.record(WindowOpened(Window.KO_CHECK, None))
     _time_travel(res)  # v0.117: ［ときわたり］（きぜつのかわりにコインで山札にもどる。ほかのきぜつの判定の効果とかかわるなら TW2）
     _survive_knockouts(res)  # v0.110: こらえる・こうてつか（同時のきぜつ・みちづれ・こんじょうなどの候補は、「きぜつ」しなかった結果で求める）
-    check_simultaneous(res)
+    check_simultaneous(res, one_side_win=True)  # v0.243: C18 で勝ちの条件を満たすのが片方だけなら止めない
     bonded = _destiny_bond(res)  # v0.31: 「みちづれ」
     offers = ko_prevention_offers(res)
     beams = knock_out_power_offers(res)  # v0.61: ［ファイナルビーム］
@@ -777,15 +781,9 @@ def _destiny_bond(res: Resolution) -> bool:
     if not triggered or target is None or any(pokemon is target for _, pokemon in knocked(res)):
         return False
     res.forced.add(target.pokemon_id)
-    gone = knocked(res)
-    # v0.47: カウントされないきぜつ（なにかの化石・ピッピ人形）では、相手はサイドを取らない
-    taken = {player: sum(1 for owner, pokemon in gone if owner != player and counts_as_knockout(state, pokemon)) for player in PLAYERS}
-    wins = [  # v0.239: プレイヤーごとに、勝ちの条件（自分がサイドを取り終える・相手の場にポケモンがいなくなる）を満たすか
-        bool(taken[player] and taken[player] >= len(state.players[player].prizes))
-        or not [p for p in state.players[1 - player].in_play() if all(p is not k for _, k in gone)]
-        for player in PLAYERS
-    ]
-    if all(wins):
+    # v0.239: プレイヤーごとに、勝ちの条件（自分がサイドを取り終える・相手の場にポケモンがいなくなる。カウントされないきぜつでは相手はサイドを取らない）を満たすか。
+    # v0.243: C18 の確かめと同じ ``kernel.win_conditions``（同じ式を移した）
+    if all(win_conditions(state, knocked(res))):
         raise res.question("destiny_bond_knockout", f"ポケモン {[p.pokemon_id for _, p in triggered]} → {target.pokemon_id}")
     for owner, pokemon in triggered:
         state.add_event("destiny_bond", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, target_player=current,

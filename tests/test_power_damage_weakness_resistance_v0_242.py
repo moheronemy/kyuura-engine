@@ -82,8 +82,10 @@ class FinalBeamTest(unittest.TestCase):
         T61.audited(self, declined)
 
     def test_c18_and_energy_counting_stops_are_kept(self):
-        """40 でヒトカゲ（ダメージ 10）もきぜつし、わるいギャラドスの持ち主がサイドを取り終える（勝ち負けが決まる）なら C18。レインボーエネルギーは RB1。"""
-        offered = self.offered(attacker_damage=10, opponent_prizes=1)
+        """40 でヒトカゲ（ダメージ 10）もきぜつし、双方がサイドを取り終える（勝ち負けが決まる）なら C18。レインボーエネルギーは RB1。v0.243: 片方だけ（わるいギャラドスの
+        持ち主だけが最後のサイド）なら止めない（docs/c18-one-side-win-v0.243.md。v0.242 ではこの盤面を C18 として確かめていた）。"""
+        self.assertIsNone(self.offered(attacker_damage=10, opponent_prizes=1).decision.context_value("unresolved_code"))
+        offered = self.offered(attacker_damage=10, prizes=1, opponent_prizes=1)
         self.assertEqual(offered.decision.context_value("unresolved_code"), C18)
         T61.assert_stops(self, offered, ResolveDecision(1, offered.decision.id, (offered.decision.options[0],)), C18)
         rainbow = T61.attack(T61.table(T61.mon(H.RATTATA, (F,)), opponent_active=T61.gyarados((T61.W, T61.RAINBOW_ENERGY), damage=50)), 0)

@@ -65,4 +65,17 @@ def check(state: GameState, use: AttackUse, effect, attacker, trace: Trace, *, m
         raise problem
 
 
-__all__ = ["MODES", "VERIFIED", "check"]
+def one_side_counterattack_win(state: GameState, use: AttackUse, effect) -> bool:
+    """v0.243（docs/c18-one-side-win-v0.243.md）: v0.13 の止める関数の C18（``counterattack_double_knockout_problem``）に当たり、2 匹のきぜつ（相手の対戦ポケモンと
+    ワザを使ったポケモン）で勝ちの条件（``kernel.win_conditions``）を満たすのが片方のプレイヤーだけか。v0.13 の止める関数はこの読みを知らないので、比べる方法 legacy でも
+    すべての結果を試す方法（derived_full）で確かめる（``flow`` の宣言の前の確認。C18 で止めるかは解決の基盤の ``check_simultaneous`` が決める）。状態を変えない。"""
+    from .kernel import win_conditions
+
+    if counterattack_double_knockout_problem(state, use, effect) is None:
+        return False
+    defender = state.players[1 - use.player].active
+    attacker = state.find_pokemon(use.pokemon_id)[1]
+    return sum(win_conditions(state, [(1 - use.player, defender), (use.player, attacker)])) == 1
+
+
+__all__ = ["MODES", "VERIFIED", "check", "one_side_counterattack_win"]

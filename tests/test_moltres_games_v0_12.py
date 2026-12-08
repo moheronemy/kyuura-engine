@@ -350,19 +350,21 @@ def count_events(state):
 EXPECTED_COUNTS = {
     # v0.140 で accepted が 12266 → 12267（prize_first の答え 1 回）になった。v0.141（docs/prize-order-v0140-cleanup-v0.141.md 3 章）からその答えを prize_first_answered に分けて数え、
     # accepted は v0.139 までの値にもどす（基点 d631038 の木で同じ seed の対戦を走らせ、答えを除いた操作の列・ログ・ほかの数が同じことを確かめた）
-    "accepted": 12266, "prize_first_answered": 1, "attack_ほのおのかべ": 199, "counterattack_after_retaliation": 16, "decisive": 100, "knock_out_rockets_moltres": 79,
-    "knock_out_rockets_moltres_poison": 3, "knock_out_simultaneous": 2, "persistent_effect_skipped": 1, "phase_game_over": 100,
+    # v0.243（docs/c18-one-side-win-v0.243.md）: C18 で勝ちの条件を満たすのが片方だけなら止めないので、2 回の C18 の拒否（どちらも seed 94）が受理に変わり、その局の続きが変わった
+    # （accepted 12266 → 12219・prize_first_answered 1 → 2・knock_out_simultaneous 2 → 4・C18 の拒否 23 → 21 など。変わった局と最初の差は文書の 3 章）
+    "accepted": 12219, "prize_first_answered": 2, "attack_ほのおのかべ": 199, "counterattack_after_retaliation": 16, "decisive": 100, "knock_out_rockets_moltres": 78,
+    "knock_out_rockets_moltres_poison": 3, "knock_out_simultaneous": 4, "persistent_effect_skipped": 1, "phase_game_over": 100,
     "post_knockout_power_declared": 21, "post_knockout_power_declined": 11, "rebirth_blocked_condition": 34, "rebirth_blocked_gas": 4,
-    "rebirth_card_played_again": 19, "rebirth_not_offered_game_over": 9, "rebirth_offered": 32, "rejected": 1388,
+    "rebirth_card_played_again": 19, "rebirth_not_offered_game_over": 8, "rebirth_offered": 32, "rejected": 1385,
     "rejected_attack_POKEMON_ASLEEP": 72, "rejected_attack_POKEMON_PARALYZED": 55, "rejected_attack_UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS": 9,
-    "rejected_declare_PMCG1-057": 67, "rejected_declare_PMCG3-007": 41, "rejected_declare_PMCG3-030": 154, "rejected_declare_PMCG5-020": 355,
+    "rejected_declare_PMCG1-057": 67, "rejected_declare_PMCG3-007": 41, "rejected_declare_PMCG3-030": 154, "rejected_declare_PMCG5-020": 354,
     "rejected_declare_PMCG6-061": 15, "rejected_evolve2_EVOLVED_THIS_TURN": 56, "rejected_evolve_FIRST_TURN_EVOLUTION": 39,
     "rejected_evolve_PLAYED_THIS_TURN": 143, "rejected_retreat_POKEMON_ASLEEP": 86, "rejected_retreat_POKEMON_PARALYZED": 59,
     "rejected_retreat_RETREAT_ALREADY_FAILED": 30, "retaliation": 27, "retaliation_damage_events": 17, "retaliation_damage_total": 220,
     "retaliation_effect_added": 198, "retaliation_effect_removed_expired": 170, "retaliation_effect_removed_knock_out": 2,
     "retaliation_evaded": 10, "retaliation_knock_out": 6, "retaliation_weakness": 5, "return_to_hand": 21,
-    "stopped_attack_UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT": 23, "stopped_attack_UNRESOLVED_EVADED_EFFECT_COIN": 125,
-    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1, "suppressed_power": 58, "take_prize": 564,
+    "stopped_attack_UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT": 21, "stopped_attack_UNRESOLVED_EVADED_EFFECT_COIN": 125,
+    "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1, "suppressed_power": 58, "take_prize": 562,
 }
 
 # 「ふしちょう」を使う 1 回・使わない 1 回、「ほのおのかべ」の効果がはたらき「とうめい」で受けなかった 1 回、期限で消えた 15 回の対戦

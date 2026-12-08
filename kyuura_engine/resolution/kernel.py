@@ -2482,11 +2482,30 @@ def knocked(res: Resolution) -> list[tuple[int, PokemonInPlay]]:
     return knocked_out(res.state, res.forced)
 
 
-def check_simultaneous(res: Resolution) -> None:
+def win_conditions(state: GameState, gone) -> tuple[bool, bool]:
+    """v0.243（docs/c18-one-side-win-v0.243.md）: ポケモン ``gone``（(持ち主, ポケモン) の並び）が「きぜつ」してサイドを取ったとき、プレイヤーごとに勝ちの条件（自分がサイドを
+    取り終える・相手の場にポケモンがいなくなる。p.311）を満たすか。カウントされないきぜつ（なにかの化石・ピッピ人形。v0.47）では相手はサイドを取らない。v0.239 の「みちづれ」
+    （``flow._destiny_bond``）・C18 の枠の比べ（``check_simultaneous``）・［ファイナルビーム］の使う答えの確かめ（``knock_out_beam_problem``）・v0.13 の止める関数の経路の確かめ
+    （``v013_checks.one_side_counterattack_win``）が同じ条件を使う。状態を変えない。"""
+    taken = {player: sum(1 for owner, pokemon in gone if owner != player and E.counts_as_knockout(state, pokemon)) for player in (0, 1)}
+    return tuple(  # type: ignore[return-value]
+        bool(taken[player] and taken[player] >= len(state.players[player].prizes))
+        or not [p for p in state.players[1 - player].in_play() if all(p is not k for _, k in gone)]
+        for player in (0, 1)
+    )
+
+
+def check_simultaneous(res: Resolution, *, one_side_win: bool = False) -> None:
     """HP 以上のポケモンの「HP 以上になった枠」が分かれていれば、同時のきぜつか（p.324）が決まらない場合として止める。
 
     同じ枠（1 つのワザ）の中のきぜつは同時（p.324。CONFIRMED）。分かれる枠に返す効果の枠（またはその中の枠）があれば W24・S37、
-    特殊能力のダメージの枠があれば C18。記録のないポケモン（前のコマンドで HP 以上になった。決定のあと）は比べない。"""
+    特殊能力のダメージの枠があれば C18。記録のないポケモン（前のコマンドで HP 以上になった。決定のあと）は比べない。
+
+    v0.243（docs/c18-one-side-win-v0.243.md）: ``one_side_win`` なら（ワザのあとのきぜつの判定の窓。``flow._finish_attack``）、C18 の場合で、きぜつするポケモンをまとめて
+    サイドを取ったときに勝ちの条件（``win_conditions``）を満たすのが片方のプレイヤーだけなら止めない（v0.239 の「みちづれ」と同じ読み S: ワザと特殊能力によるきぜつを同じきぜつの
+    処理で扱い、両方のプレイヤーが取るならサイドを取る順番を番のプレイヤーが選び、サイドを取ったあとで勝ち負けを決める。プレイ用エンジンの実装解釈で、当時の公式の裁定ではない）。
+    双方が満たす・どちらも満たさない場合（今までの C18）と、同じきぜつの判定ではたらくほかの効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・学習装置・「みちづれ」）が
+    ある場合は今までどおり止める。決定の前の確かめ（``programs`` の ``suspend``。あとの要素できぜつが増えうる）は ``one_side_win`` を使わない。W24・S37 は変えない。"""
     frames = {res.knocked_by[pokemon.pokemon_id] for _, pokemon in knocked(res) if pokemon.pokemon_id in res.knocked_by}
     if len(frames) < 2:
         return
@@ -2495,8 +2514,21 @@ def check_simultaneous(res: Resolution) -> None:
                              (FrameKind.POWER_DAMAGE, "counterattack_double_knockout", _counterattack_error)):
         found = [frame for frame in involved.values() if frame.kind is kind]
         if found:
+            if kind is FrameKind.POWER_DAMAGE and one_side_win and sum(win_conditions(res.state, knocked(res))) == 1 and not _other_ko_window_effects(res):
+                return
             raise res.question(key, f"枠 {sorted(frames)}", error(res, res.frames[min(f.id for f in found)]))
     raise RuntimeError(f"原因の枠が分かれたきぜつ（枠 {sorted(frames)}）の問いが questions にない（エンジンの不具合）")
+
+
+def _other_ko_window_effects(res: Resolution) -> bool:
+    """v0.243: 同じきぜつの判定ではたらくほかの効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・学習装置・「みちづれ」）の候補があるか（解決の記録を残さない。
+    ``knockout_survival_overlap`` と同じ求め方）。あれば片方だけの勝ちでも C18 で止める（きぜつするポケモン・勝ち負けがその効果で変わりうる）。"""
+    state = res.state
+    current = state.current_player
+    if any(owner != current and destiny_bond(state, pokemon) is not None for owner, pokemon in knocked(res)):
+        return True
+    return bool(ko_prevention_offers(res, record=False) or knock_out_power_offers(res, record=False) or focus_band_offers(res, record=False)
+                or exp_all_offers(res, record=False))
 
 
 def _damage_target(res: Resolution, fs: FrameState) -> int:
@@ -2688,7 +2720,7 @@ def exp_all_unresolved(state: GameState, active: PokemonInPlay, holder: PokemonI
 def knock_out_beam_problem(res: Resolution, owner: int, pokemon: PokemonInPlay, instance: C.EffectInstance, source_id: int) -> tuple[str, str] | None:
     """［ファイナルビーム］を使うを選んだときに止める理由（v0.61）: 数え方・弱点・抵抗力（RB1・BZ2・Z9。``effects.BeamOnKnockOut.use_problem``）と、ダメージで「きぜつ」させた
     ポケモンもきぜつし、どちらのきぜつが先かで勝ち負けが変わる場合（C18 と同じ問い。同時のきぜつかが決まらない。勝ち負けが決まらなければ、どちらの読み方でもサイドを取る順番・
-    バトル場に出す順番は同じなので、同じきぜつの処理で扱う）。"""
+    バトル場に出す順番は同じなので、同じきぜつの処理で扱う）。v0.243: 勝ちの条件を満たすのが片方だけでも止めない（``win_conditions``。止めるのは双方が満たす場合だけ）。"""
     state = res.state
     source_owner, source = state.find_pokemon(source_id)
     effect = instance.implementation
@@ -2698,11 +2730,10 @@ def knock_out_beam_problem(res: Resolution, owner: int, pokemon: PokemonInPlay, 
     amount, _ = received_power_damage(state, source_owner, source, pokemon, effect.energy_count(state, pokemon) * effect.per)
     if amount <= 0 or source.damage + amount < hp_of(state, source):
         return None
+    # v0.243（docs/c18-one-side-win-v0.243.md）: 勝ちの条件（``win_conditions``。C18 の枠の比べと同じ）を満たすのが片方だけなら、使う答えで止めない（双方のきぜつを同じきぜつの
+    # 処理で扱い、サイドを取ったあとで勝ち負けを決める。v0.239 の「みちづれ」と同じ読み S）。双方が満たす場合だけ C18。どちらも満たさない場合は今までどおり止めない
     gone = knocked(res) + [(source_owner, source)]
-    taken = {player: sum(1 for o, p in gone if o != player and E.counts_as_knockout(state, p)) for player in (0, 1)}
-    ends = [(taken[player] and taken[player] >= len(state.players[player].prizes))
-            or not [p for p in state.players[player].in_play() if all(p is not k for _, k in gone)] for player in (0, 1)]
-    if any(ends):
+    if all(win_conditions(state, gone)):
         return ("UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
                 (f"［ファイナルビーム］のダメージ {amount} でポケモン {source_id} もきぜつする: ワザによるきぜつと、それがはたらかせた特殊能力のダメージによるきぜつが"
                  "「同時に「きぜつ」した」ことになるか（p.324）は決められず、どちらのきぜつを先に処理するかで勝ち負けが変わる（C18 と同じ問い）"))
