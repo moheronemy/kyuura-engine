@@ -1,0 +1,7328 @@
+{
+ "format": "kyuura-engine-retaliation-both-ko/1",
+ "version": "0.246.0",
+ "base": "762515a",
+ "branch": "claude/retaliation-both-ko-v0246",
+ "commits": {
+  "fix": "e9232a5",
+  "version": "6fa2b43"
+ },
+ "reading": "W24 / S37 (the attack knocks out the Pokémon with a returning effect given by its previous-turn attack, and the returned damage knocks out the attacker): when no other knock-out-check effect is a candidate, both knock outs are handled in the same knock-out processing (reading S of v0.239 - v0.245 for C18; the turn player chooses who takes prizes first, both take prizes), then judge.decide (p.311 table: no one wins -> both promote and the game goes on; more conditions wins; the same number is sudden death). Play-engine implementation interpretation, not a ruling of the time; the research questions W24 and S37 stay open",
+ "targets": {
+  "retaliation frames": [
+   "［ほのおのかべ］ (R団のファイヤー; W24)",
+   "［こうらがえし］ (わるいカメール; S37)",
+   "［クロスカウンター］ (R団のエビワラー; coin heads)",
+   "カウンター (ソーナンス; coin heads)",
+   "リフレクトシールド and どくをだす (the same frame kind; no board of these in this unit)"
+  ]
+ },
+ "kept": {
+  "other_knock_out_check_effects": "W24 / S37 when こんじょう, ［ファイナルビーム］, きあいのハチマキ, 学習装置 or ［みちづれ］ is a candidate in the same check",
+  "unanswered_choice": "W24 / S37 (the check before a decision: programs suspend; strict check_simultaneous)",
+  "fallback": "v0.13 contract implementations and the check after the preflight limit still refuse with W24 / S37 (no new reading there)",
+  "unchanged": [
+   "C18 (v0.243 - v0.245)",
+   "HC2",
+   "はんげきのツメ",
+   "card data",
+   "implementation-assumptions.json, USER_SPECIFIED_RULES",
+   "resolution/questions.py retaliation_double_knockout (still raised in the kept cases)"
+  ],
+  "not_a_knock_out_check_effect": "ふしちょう (R団のファイヤー) is offered in the knock-out processing after the prizes, as before; it is not one of the effects that keep the stop"
+ },
+ "processing": "kernel.check_simultaneous(after_attack=True) returns for the retaliation frame kind as for the power-damage frame kind when _other_ko_window_effects is false (flow._finish_attack only); v013_checks.retaliation_settled (legacy route: all results are tried when the v0.13 W24 / S37 check fires); no card-ID branch",
+ "legacy_reference": {
+  "reference_data": "tests/fixtures/legacy_reference_v0_15.json (unchanged)",
+  "registration": "tests/fixtures/legacy_reference_rule_changed_calls_v0_246.json (new; condition tests/legacy_reference.py retaliation_double_knockout)",
+  "chains": "tests/legacy_reference.py RETALIATION_CHANGED_CHAINS (the natural lockstep games of test_dark_wartortle_games_v0_13 seeds 0 and 1: a replay with the 0.245.0 stop restored for retaliation frames equals the record; the first differing step (135, 191) is a refusal with UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT in the replay and an acceptance now)",
+  "captured": {
+   "modules": [
+    "tests.test_event_kernel_v0_14",
+    "tests.test_event_kernel_games_v0_14",
+    "tests.test_kernel_integration_v0_15",
+    "tests.test_preflight_v0_15c",
+    "tests.test_legacy_reference_v0_16",
+    "tests.test_prize_order_cleanup_v0_141",
+    "tests.test_wrong_phase_message_v0_16d",
+    "tests.test_coin_times_prevented_damage_v0_202"
+   ],
+   "calls": 1875,
+   "differences": 120,
+   "explained": 120
+  },
+  "unexplained": 0
+ },
+ "probe": {
+  "cases": 33,
+  "ok": true,
+  "versions": [
+   "0.245.0",
+   "0.246.0"
+  ],
+  "preflight_modes": [
+   "derived",
+   "legacy",
+   "derived_full"
+  ],
+  "changed": [
+   "FW-GO-ON-first",
+   "FW-GO-ON-last",
+   "FW-1S-ATK-first",
+   "FW-1S-ATK-last",
+   "FW-1S-HOLD-first",
+   "FW-1S-HOLD-last",
+   "FW-BOTH-P-first",
+   "FW-BOTH-P-last",
+   "FW-BOTH-B-first",
+   "FW-BOTH-B-last",
+   "FW-2V1-first",
+   "FW-2V1-last",
+   "SH-GO-ON-first",
+   "SH-GO-ON-last",
+   "SH-1S-ATK-first",
+   "SH-1S-ATK-last",
+   "SH-1S-HOLD-first",
+   "SH-1S-HOLD-last",
+   "SH-BOTH-P-first",
+   "SH-BOTH-P-last",
+   "SH-BOTH-B-first",
+   "SH-BOTH-B-last",
+   "SH-2V1-first",
+   "SH-2V1-last",
+   "CC-H",
+   "CC-H-BOTH-P",
+   "CC-T",
+   "CC-T-BOTH-P"
+  ],
+  "v0246_stops": {
+   "FW-EXPALL": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+   "SH-EXPALL": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+   "FW-EXPALL-BOTH-P": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+   "CC-H-EXPALL": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+  },
+  "rows": [
+   {
+    "id": "FW-GO-ON-first",
+    "note": "［ほのおのかべ］ (W24): neither meets a win condition (both promote, the game goes on)",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "post_knockout_power",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "post_knockout_power",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-GO-ON-last",
+    "note": "［ほのおのかべ］ (W24): neither meets a win condition (both promote, the game goes on)",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "post_knockout_power",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": null
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "post_knockout_power",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-1S-ATK-first",
+    "note": "［ほのおのかべ］ (W24): only the attacker takes its last prize",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-1S-ATK-last",
+    "note": "［ほのおのかべ］ (W24): only the attacker takes its last prize",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-1S-HOLD-first",
+    "note": "［ほのおのかべ］ (W24): only the holder takes its last prize",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-1S-HOLD-last",
+    "note": "［ほのおのかべ］ (W24): only the holder takes its last prize",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-BOTH-P-first",
+    "note": "［ほのおのかべ］ (W24): both take the last prize",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true,
+     "phase": "SETUP_PLACEMENT",
+     "decision": null
+    },
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-BOTH-P-last",
+    "note": "［ほのおのかべ］ (W24): both take the last prize",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true,
+     "phase": "SETUP_PLACEMENT",
+     "decision": null
+    },
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-BOTH-B-first",
+    "note": "［ほのおのかべ］ (W24): neither has a bench",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ],
+       [
+        1,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true,
+     "phase": "SETUP_PLACEMENT",
+     "decision": null
+    },
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-BOTH-B-last",
+    "note": "［ほのおのかべ］ (W24): neither has a bench",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ],
+       [
+        1,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true,
+     "phase": "SETUP_PLACEMENT",
+     "decision": null
+    },
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-2V1-first",
+    "note": "［ほのおのかべ］ (W24): both last prize, holder without bench",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-2V1-last",
+    "note": "［ほのおのかべ］ (W24): both last prize, holder without bench",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-GO-ON-first",
+    "note": "［こうらがえし］ (S37): neither meets a win condition (both promote, the game goes on)",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-GO-ON-last",
+    "note": "［こうらがえし］ (S37): neither meets a win condition (both promote, the game goes on)",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": null
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-1S-ATK-first",
+    "note": "［こうらがえし］ (S37): only the attacker takes its last prize",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-1S-ATK-last",
+    "note": "［こうらがえし］ (S37): only the attacker takes its last prize",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-1S-HOLD-first",
+    "note": "［こうらがえし］ (S37): only the holder takes its last prize",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-1S-HOLD-last",
+    "note": "［こうらがえし］ (S37): only the holder takes its last prize",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-BOTH-P-first",
+    "note": "［こうらがえし］ (S37): both take the last prize",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-BOTH-P-last",
+    "note": "［こうらがえし］ (S37): both take the last prize",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-BOTH-B-first",
+    "note": "［こうらがえし］ (S37): neither has a bench",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ],
+       [
+        1,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-BOTH-B-last",
+    "note": "［こうらがえし］ (S37): neither has a bench",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ],
+       [
+        1,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-2V1-first",
+    "note": "［こうらがえし］ (S37): both last prize, holder without bench",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-2V1-last",
+    "note": "［こうらがえし］ (S37): both last prize, holder without bench",
+    "prize_order_answer": "last",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      1,
+      0
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        0,
+        "OPPONENT_CANNOT_FIELD_ACTIVE"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": true,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "CC-H",
+    "note": "［クロスカウンター］ heads",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [
+      "attack heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "R団のエビワラー",
+       20,
+       false
+      ],
+      [
+       "damage",
+       "コラッタ",
+       80,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "R団のエビワラー",
+      "コラッタ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      9,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "CC-H-BOTH-P",
+    "note": "［クロスカウンター］ heads, both last prize",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [
+      "attack heads"
+     ],
+     "damage": [
+      [
+       "damage",
+       "R団のエビワラー",
+       20,
+       false
+      ],
+      [
+       "damage",
+       "コラッタ",
+       80,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "R団のエビワラー",
+      "コラッタ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "prize_first",
+      1,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "CC-T",
+    "note": "［クロスカウンター］ tails",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [
+      "attack tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "R団のエビワラー",
+       20,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のエビワラー"
+     ],
+     "prizes": [
+      6,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "take_prize",
+      "promote_active"
+     ],
+     "next": [
+      9,
+      0
+     ],
+     "prize_takers": [
+      1
+     ],
+     "simultaneous": 0,
+     "result": null
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "CC-T-BOTH-P",
+    "note": "［クロスカウンター］ tails, both last prize",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "coins": [
+      "attack tails"
+     ],
+     "damage": [
+      [
+       "damage",
+       "R団のエビワラー",
+       20,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のエビワラー"
+     ],
+     "prizes": [
+      1,
+      0
+     ],
+     "active": [
+      null,
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "take_prize"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      1
+     ],
+     "simultaneous": 0,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0246": true,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-EXPALL",
+    "note": "学習装置 in the same knock-out check (other effect): W24 / S37 kept",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "outcome_ok_v0246": null,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": null,
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0246_decisions": null
+   },
+   {
+    "id": "SH-EXPALL",
+    "note": "学習装置 in the same knock-out check (other effect): W24 / S37 kept",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "outcome_ok_v0246": null,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": null,
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0246_decisions": null
+   },
+   {
+    "id": "FW-EXPALL-BOTH-P",
+    "note": "学習装置 in the same knock-out check (other effect): W24 / S37 kept",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "outcome_ok_v0246": null,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": null,
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0246_decisions": null
+   },
+   {
+    "id": "CC-H-EXPALL",
+    "note": "学習装置 in the same knock-out check (other effect): W24 / S37 kept",
+    "prize_order_answer": "first",
+    "v0245": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "outcome_ok_v0246": null,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": null,
+    "api_refusal_v0245": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0246_decisions": null
+   },
+   {
+    "id": "FW-ONE",
+    "note": "［ほのおのかべ］: the attacker survives (one knock out)",
+    "prize_order_answer": "first",
+    "v0245": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー"
+     ],
+     "prizes": [
+      5,
+      6
+     ],
+     "active": [
+      [
+       "ポニータ",
+       10
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "take_prize",
+      "post_knockout_power",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0
+     ],
+     "simultaneous": 0,
+     "result": null
+    },
+    "v0246": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー"
+     ],
+     "prizes": [
+      5,
+      6
+     ],
+     "active": [
+      [
+       "ポニータ",
+       10
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "take_prize",
+      "post_knockout_power",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0
+     ],
+     "simultaneous": 0,
+     "result": null
+    },
+    "changed": false,
+    "outcome_ok_v0246": null,
+    "orders_agree_v0246": null,
+    "sudden_death_start_v0246": null,
+    "routes_compared_v0246": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0245": null,
+    "api_refusal_v0246": null,
+    "v0246_decisions": [
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "post_knockout_power",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ "fixed_games": {
+  "tests.test_sabrinas_slowpoke_v0_18c": {
+   "games": 80,
+   "changed": [
+    {
+     "seed_index": 8,
+     "first_differing_event": 140,
+     "events": [
+      364,
+      335
+     ],
+     "turn": [
+      36,
+      35
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 2
+      },
+      {}
+     ],
+     "first_difference_turn": 15,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 15,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "ナツメのヤドン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "amount": 30
+      },
+      {
+       "kind": "retaliation",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "attacker_pokemon": "ナツメのヤドン",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "ナツメのヤドン",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "ナツメのヤドン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "R団のファイヤー",
+       1,
+       true
+      ],
+      [
+       "ナツメのヤドン",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 19,
+     "first_differing_event": 176,
+     "events": [
+      347,
+      348
+     ],
+     "turn": [
+      31,
+      31
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      0
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 3
+      },
+      {}
+     ],
+     "first_difference_turn": 15,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 15,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "ドードー",
+       "attack_index": 0
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 15,
+       "player": 1,
+       "result": "tails"
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 15,
+       "player": 1,
+       "result": "heads"
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "retaliation",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ドードー",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "ドードー",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       false
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 47,
+     "first_differing_event": 108,
+     "events": [
+      437,
+      118
+     ],
+     "turn": [
+      44,
+      11
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 11,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 11,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 30
+      },
+      {
+       "kind": "retaliation",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ナツメのヤドン",
+       "amount": 30
+      },
+      {
+       "kind": "damage",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "amount": 30
+      },
+      {
+       "kind": "knock_out",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ナツメのヤドン",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 51,
+     "first_differing_event": 530,
+     "events": [
+      565,
+      540
+     ],
+     "turn": [
+      55,
+      51
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "sudden_death",
+       null,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ],
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 2
+      },
+      {}
+     ],
+     "first_difference_turn": 51,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 51,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 51,
+       "player": 1,
+       "pokemon": "コラッタ",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 51,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 51,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "コラッタ",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 51,
+       "player": 1,
+       "pokemon": "コラッタ",
+       "amount": 20
+      },
+      {
+       "kind": "knock_out",
+       "turn": 51,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 51,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 51,
+       "player": 1,
+       "pokemon": "コラッタ",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "コラッタ",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 59,
+     "first_differing_event": 189,
+     "events": [
+      429,
+      384
+     ],
+     "turn": [
+      43,
+      37
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 3
+      },
+      {}
+     ],
+     "first_difference_turn": 17,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 17,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 30
+      },
+      {
+       "kind": "retaliation",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ナツメのヤドン",
+       "amount": 30
+      },
+      {
+       "kind": "damage",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "amount": 30
+      },
+      {
+       "kind": "knock_out",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ナツメのヤドン",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 60,
+     "first_differing_event": 414,
+     "events": [
+      427,
+      424
+     ],
+     "turn": [
+      40,
+      39
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "sudden_death",
+       null,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ],
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 39,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 39,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 39,
+       "player": 0,
+       "pokemon": "ナツメのヤドン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 39,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "amount": 30
+      },
+      {
+       "kind": "retaliation",
+       "turn": 39,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "attacker_pokemon": "ナツメのヤドン",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 39,
+       "player": 0,
+       "pokemon": "ナツメのヤドン",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 39,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 39,
+       "player": 1,
+       "pokemon": "R団のファイヤー"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 39,
+       "player": 0,
+       "pokemon": "ナツメのヤドン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "R団のファイヤー",
+       1,
+       true
+      ],
+      [
+       "ナツメのヤドン",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 67,
+     "first_differing_event": 189,
+     "events": [
+      253,
+      502
+     ],
+     "turn": [
+      23,
+      47
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "sudden_death",
+       null,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ],
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      4
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 17,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 17,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 30
+      },
+      {
+       "kind": "retaliation",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ナツメのヤドン",
+       "amount": 30
+      },
+      {
+       "kind": "damage",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "amount": 30
+      },
+      {
+       "kind": "knock_out",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "ナツメのヤドン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ナツメのヤドン",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    }
+   ],
+   "w24_refusals_on_0245": 13,
+   "w24_refusals_on_0246": 0
+  },
+  "tests.test_machamp_games_v0_10": {
+   "games": 80,
+   "changed": [],
+   "w24_refusals_on_0245": 0,
+   "w24_refusals_on_0246": 0
+  },
+  "tests.test_moltres_games_v0_12": {
+   "games": 100,
+   "changed": [],
+   "w24_refusals_on_0245": 0,
+   "w24_refusals_on_0246": 0
+  },
+  "tests.test_dark_wartortle_games_v0_13": {
+   "games": 100,
+   "changed": [
+    {
+     "seed_index": 0,
+     "first_differing_event": 382,
+     "events": [
+      399,
+      391
+     ],
+     "turn": [
+      40,
+      39
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      0
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 39,
+     "event_on_0245": {
+      "kind": "attack",
+      "turn": 39,
+      "player": 0,
+      "pokemon": "わるいカメール",
+      "attack_index": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 39,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attack_index": 0
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 39,
+       "player": 0,
+       "result": "heads"
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 39,
+       "player": 0,
+       "result": "tails"
+      },
+      {
+       "kind": "damage",
+       "turn": 39,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "amount": 10
+      },
+      {
+       "kind": "retaliation",
+       "turn": 39,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "attacker_pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 39,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 39,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       false
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 1,
+     "first_differing_event": 564,
+     "events": [
+      627,
+      574
+     ],
+     "turn": [
+      76,
+      68
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_DECK_EMPTY"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 68,
+     "event_on_0245": {
+      "kind": "attack",
+      "turn": 68,
+      "player": 0,
+      "pokemon": "ユンゲラー",
+      "attack_index": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 68,
+       "player": 0,
+       "pokemon": "ユンゲラー",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 68,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "amount": 70
+      },
+      {
+       "kind": "retaliation",
+       "turn": 68,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ユンゲラー",
+       "amount": 70
+      },
+      {
+       "kind": "damage",
+       "turn": 68,
+       "player": 0,
+       "pokemon": "ユンゲラー",
+       "amount": 70
+      },
+      {
+       "kind": "knock_out",
+       "turn": 68,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 68,
+       "player": 1,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 68,
+       "player": 0,
+       "pokemon": "ユンゲラー",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       1,
+       true
+      ],
+      [
+       "ユンゲラー",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 5,
+     "first_differing_event": 89,
+     "events": [
+      578,
+      99
+     ],
+     "turn": [
+      67,
+      8
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 8,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 8,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 8,
+       "player": 0,
+       "pokemon": "ピカチュウ",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 8,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 8,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ピカチュウ",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 8,
+       "player": 0,
+       "pokemon": "ピカチュウ",
+       "amount": 20
+      },
+      {
+       "kind": "knock_out",
+       "turn": 8,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 8,
+       "player": 1,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 8,
+       "player": 0,
+       "pokemon": "ピカチュウ",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       1,
+       true
+      ],
+      [
+       "ピカチュウ",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 7,
+     "first_differing_event": 223,
+     "events": [
+      262,
+      233
+     ],
+     "turn": [
+      28,
+      24
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 2,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 2
+      },
+      {}
+     ],
+     "first_difference_turn": 24,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 24,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 24,
+       "player": 0,
+       "pokemon": "ヒトデマン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 24,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 24,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ヒトデマン",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 24,
+       "player": 0,
+       "pokemon": "ヒトデマン",
+       "amount": 20
+      },
+      {
+       "kind": "knock_out",
+       "turn": 24,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 24,
+       "player": 1,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 24,
+       "player": 0,
+       "pokemon": "ヒトデマン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       1,
+       true
+      ],
+      [
+       "ヒトデマン",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 8,
+     "first_differing_event": 116,
+     "events": [
+      382,
+      345
+     ],
+     "turn": [
+      40,
+      34
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 5,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 4,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 12,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 12,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 40
+      },
+      {
+       "kind": "retaliation",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "R団のファイヤー",
+       "amount": 40
+      },
+      {
+       "kind": "damage",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "amount": 40
+      },
+      {
+       "kind": "persistent_effect_skipped",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "R団のファイヤー"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "R団のファイヤー",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 10,
+     "first_differing_event": 144,
+     "events": [
+      416,
+      400
+     ],
+     "turn": [
+      45,
+      41
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 12,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 12,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "ビードル",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "retaliation",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ビードル",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "ビードル",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "ビードル",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ビードル",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 20,
+     "first_differing_event": 58,
+     "events": [
+      518,
+      285
+     ],
+     "turn": [
+      53,
+      28
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ],
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 6,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 5,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 6,
+     "event_on_0245": {
+      "kind": "attack",
+      "turn": 6,
+      "player": 1,
+      "pokemon": "ポニータ",
+      "attack_index": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 6,
+       "player": 1,
+       "pokemon": "ポニータ",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 6,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 30
+      },
+      {
+       "kind": "retaliation",
+       "turn": 6,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ポニータ",
+       "amount": 30
+      },
+      {
+       "kind": "damage",
+       "turn": 6,
+       "player": 1,
+       "pokemon": "ポニータ",
+       "amount": 60
+      },
+      {
+       "kind": "knock_out",
+       "turn": 6,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 6,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 6,
+       "player": 1,
+       "pokemon": "ポニータ",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ポニータ",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 21,
+     "first_differing_event": 677,
+     "events": [
+      723,
+      717
+     ],
+     "turn": [
+      80,
+      78
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_DECK_EMPTY"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_DECK_EMPTY"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 74,
+     "event_on_0245": {
+      "kind": "attack",
+      "turn": 74,
+      "player": 0,
+      "pokemon": "ユンゲラー",
+      "attack_index": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 74,
+       "player": 0,
+       "pokemon": "ユンゲラー",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 74,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "amount": 60
+      },
+      {
+       "kind": "retaliation",
+       "turn": 74,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ユンゲラー",
+       "amount": 60
+      },
+      {
+       "kind": "damage",
+       "turn": 74,
+       "player": 0,
+       "pokemon": "ユンゲラー",
+       "amount": 60
+      },
+      {
+       "kind": "knock_out",
+       "turn": 74,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 74,
+       "player": 1,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 74,
+       "player": 0,
+       "pokemon": "ユンゲラー",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       1,
+       true
+      ],
+      [
+       "ユンゲラー",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 22,
+     "first_differing_event": 104,
+     "events": [
+      140,
+      114
+     ],
+     "turn": [
+      15,
+      12
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 12,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 12,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "ケーシィ",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "retaliation",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ケーシィ",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "ケーシィ",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 12,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 12,
+       "player": 1,
+       "pokemon": "ケーシィ",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ケーシィ",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 23,
+     "first_differing_event": 113,
+     "events": [
+      237,
+      216
+     ],
+     "turn": [
+      24,
+      21
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 11,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 11,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "ヒトデマン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ヒトデマン",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "ヒトデマン",
+       "amount": 20
+      },
+      {
+       "kind": "knock_out",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "ヒトデマン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ヒトデマン",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 25,
+     "first_differing_event": 310,
+     "events": [
+      632,
+      482
+     ],
+     "turn": [
+      74,
+      55
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 36,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 36,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 36,
+       "player": 0,
+       "pokemon": "カイリキー",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 36,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "amount": 60
+      },
+      {
+       "kind": "retaliation",
+       "turn": 36,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "カイリキー",
+       "amount": 60
+      },
+      {
+       "kind": "damage",
+       "turn": 36,
+       "player": 0,
+       "pokemon": "カイリキー",
+       "amount": 60
+      },
+      {
+       "kind": "counterattack_skipped",
+       "turn": 36,
+       "player": 0,
+       "pokemon": "カイリキー",
+       "attacker_pokemon": "わるいカメール",
+       "power": "PMCG1-057@power0"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 36,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 36,
+       "player": 1,
+       "pokemon": "わるいカメール"
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       1,
+       true
+      ],
+      [
+       "カイリキー",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 36,
+     "first_differing_event": 147,
+     "events": [
+      219,
+      205
+     ],
+     "turn": [
+      22,
+      20
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 15,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 15,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "パウワウ",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "amount": 10
+      },
+      {
+       "kind": "retaliation",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "attacker_pokemon": "パウワウ",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "パウワウ",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "パウワウ",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "R団のファイヤー",
+       1,
+       true
+      ],
+      [
+       "パウワウ",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 37,
+     "first_differing_event": 306,
+     "events": [
+      661,
+      647
+     ],
+     "turn": [
+      76,
+      76
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_DECK_EMPTY"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_DECK_EMPTY"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 3,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 3
+      },
+      {}
+     ],
+     "first_difference_turn": 32,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 32,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 32,
+       "player": 0,
+       "pokemon": "ワンリキー",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 32,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 32,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ワンリキー",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 32,
+       "player": 0,
+       "pokemon": "ワンリキー",
+       "amount": 20
+      },
+      {
+       "kind": "knock_out",
+       "turn": 32,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 32,
+       "player": 1,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 32,
+       "player": 0,
+       "pokemon": "ワンリキー",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       1,
+       true
+      ],
+      [
+       "ワンリキー",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 38,
+     "first_differing_event": 346,
+     "events": [
+      695,
+      477
+     ],
+     "turn": [
+      76,
+      51
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "OPPONENT_DECK_EMPTY"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 36,
+     "event_on_0245": {
+      "kind": "attack",
+      "turn": 36,
+      "player": 1,
+      "pokemon": "ゴーリキー",
+      "attack_index": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 36,
+       "player": 1,
+       "pokemon": "ゴーリキー",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 36,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 60
+      },
+      {
+       "kind": "damage",
+       "turn": 36,
+       "player": 1,
+       "pokemon": "ゴーリキー",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 36,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ゴーリキー",
+       "amount": 60
+      },
+      {
+       "kind": "damage",
+       "turn": 36,
+       "player": 1,
+       "pokemon": "ゴーリキー",
+       "amount": 60
+      },
+      {
+       "kind": "knock_out",
+       "turn": 36,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 36,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ゴーリキー",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 39,
+     "first_differing_event": 413,
+     "events": [
+      445,
+      423
+     ],
+     "turn": [
+      47,
+      44
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 44,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 44,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 44,
+       "player": 0,
+       "pokemon": "ヒトデマン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 44,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "amount": 30
+      },
+      {
+       "kind": "retaliation",
+       "turn": 44,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ヒトデマン",
+       "amount": 30
+      },
+      {
+       "kind": "damage",
+       "turn": 44,
+       "player": 0,
+       "pokemon": "ヒトデマン",
+       "amount": 30
+      },
+      {
+       "kind": "knock_out",
+       "turn": 44,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 44,
+       "player": 1,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 44,
+       "player": 0,
+       "pokemon": "ヒトデマン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       1,
+       true
+      ],
+      [
+       "ヒトデマン",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 40,
+     "first_differing_event": 79,
+     "events": [
+      102,
+      89
+     ],
+     "turn": [
+      10,
+      8
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "sudden_death",
+       null,
+       [
+        [
+         0,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ],
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 8,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 8,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 8,
+       "player": 1,
+       "pokemon": "ガーディ",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 8,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 8,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ガーディ",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 8,
+       "player": 1,
+       "pokemon": "ガーディ",
+       "amount": 40
+      },
+      {
+       "kind": "knock_out",
+       "turn": 8,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 8,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 8,
+       "player": 1,
+       "pokemon": "ガーディ",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ガーディ",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 54,
+     "first_differing_event": 358,
+     "events": [
+      603,
+      566
+     ],
+     "turn": [
+      75,
+      69
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 44,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 44,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 44,
+       "player": 1,
+       "pokemon": "カイリキー",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 44,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 60
+      },
+      {
+       "kind": "retaliation",
+       "turn": 44,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "カイリキー",
+       "amount": 60
+      },
+      {
+       "kind": "damage",
+       "turn": 44,
+       "player": 1,
+       "pokemon": "カイリキー",
+       "amount": 60
+      },
+      {
+       "kind": "knock_out",
+       "turn": 44,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 44,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 44,
+       "player": 1,
+       "pokemon": "カイリキー",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "カイリキー",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 60,
+     "first_differing_event": 363,
+     "events": [
+      476,
+      375
+     ],
+     "turn": [
+      46,
+      33
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ],
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 4,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 3
+      },
+      {}
+     ],
+     "first_difference_turn": 33,
+     "event_on_0245": {
+      "kind": "attack",
+      "turn": 33,
+      "player": 0,
+      "pokemon": "わるいカメール",
+      "attack_index": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 33,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attack_index": 0
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 33,
+       "player": 0,
+       "result": "heads"
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 33,
+       "player": 0,
+       "result": "tails"
+      },
+      {
+       "kind": "damage",
+       "turn": 33,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "amount": 10
+      },
+      {
+       "kind": "retaliation",
+       "turn": 33,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "attacker_pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 33,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 33,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "R団のファイヤー",
+       1,
+       true
+      ],
+      [
+       "わるいカメール",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 75,
+     "first_differing_event": 150,
+     "events": [
+      165,
+      160
+     ],
+     "turn": [
+      16,
+      15
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 15,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 15,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "ヒトデマン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ヒトデマン",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "ヒトデマン",
+       "amount": 20
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "ヒトデマン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "ヒトデマン",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 88,
+     "first_differing_event": 162,
+     "events": [
+      232,
+      204
+     ],
+     "turn": [
+      22,
+      18
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 15,
+     "event_on_0245": {
+      "kind": "attack",
+      "turn": 15,
+      "player": 0,
+      "pokemon": "わるいカメール",
+      "attack_index": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attack_index": 0
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 15,
+       "player": 0,
+       "result": "heads"
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 15,
+       "player": 0,
+       "result": "heads"
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "attacker_pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "R団のファイヤー",
+       1,
+       true
+      ],
+      [
+       "わるいカメール",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 95,
+     "first_differing_event": 302,
+     "events": [
+      725,
+      627
+     ],
+     "turn": [
+      76,
+      62
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "sudden_death",
+       null,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ],
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      4
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 3,
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": 3
+      },
+      {}
+     ],
+     "first_difference_turn": 30,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 30,
+      "player": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 30,
+       "player": 0,
+       "pokemon": "パウワウ",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 30,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "retaliation",
+       "turn": 30,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "パウワウ",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 30,
+       "player": 0,
+       "pokemon": "パウワウ",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 30,
+       "player": 1,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 30,
+       "player": 1,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 30,
+       "player": 0,
+       "pokemon": "パウワウ",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       1,
+       true
+      ],
+      [
+       "パウワウ",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    }
+   ],
+   "w24_refusals_on_0245": 76,
+   "w24_refusals_on_0246": 0
+  },
+  "tests.test_rocket_snorlax_v0_17b": {
+   "games": 80,
+   "changed": [
+    {
+     "seed_index": 4,
+     "first_differing_event": 264,
+     "events": [
+      491,
+      629
+     ],
+     "turn": [
+      46,
+      60
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 2
+      },
+      {}
+     ],
+     "first_difference_turn": 25,
+     "event_on_0245": {
+      "kind": "attack",
+      "turn": 25,
+      "player": 0,
+      "pokemon": "サカキのニャース",
+      "attack_index": 0
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 25,
+       "player": 0,
+       "pokemon": "サカキのニャース",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 25,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "amount": 30
+      },
+      {
+       "kind": "retaliation",
+       "turn": 25,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "attacker_pokemon": "サカキのニャース",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 25,
+       "player": 0,
+       "pokemon": "サカキのニャース",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 25,
+       "player": 1,
+       "pokemon": "R団のファイヤー",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 25,
+       "player": 1,
+       "pokemon": "R団のファイヤー"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 25,
+       "player": 0,
+       "pokemon": "サカキのニャース",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "R団のファイヤー",
+       1,
+       true
+      ],
+      [
+       "サカキのニャース",
+       0,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 19,
+     "first_differing_event": 176,
+     "events": [
+      370,
+      330
+     ],
+     "turn": [
+      34,
+      30
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      0
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 3
+      },
+      {}
+     ],
+     "first_difference_turn": 15,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 15,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "ドードー",
+       "attack_index": 0
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 15,
+       "player": 1,
+       "result": "tails"
+      },
+      {
+       "kind": "coin_flip",
+       "turn": 15,
+       "player": 1,
+       "result": "heads"
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 10
+      },
+      {
+       "kind": "retaliation",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "ドードー",
+       "amount": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 15,
+       "player": 1,
+       "pokemon": "ドードー",
+       "amount": 10
+      },
+      {
+       "kind": "knock_out",
+       "turn": 15,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       false
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 47,
+     "first_differing_event": 172,
+     "events": [
+      303,
+      662
+     ],
+     "turn": [
+      29,
+      66
+     ],
+     "result": [
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "OPPONENT_CANNOT_FIELD_ACTIVE"
+        ]
+       ]
+      ],
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      0,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 17,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 17,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "R団のカビゴン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "R団のカビゴン",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "R団のカビゴン",
+       "amount": 20
+      },
+      {
+       "kind": "knock_out",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 17,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 17,
+       "player": 1,
+       "pokemon": "R団のカビゴン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "R団のカビゴン",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    },
+    {
+     "seed_index": 75,
+     "first_differing_event": 118,
+     "events": [
+      490,
+      430
+     ],
+     "turn": [
+      50,
+      45
+     ],
+     "result": [
+      [
+       "win",
+       0,
+       [
+        [
+         0,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ],
+      [
+       "win",
+       1,
+       [
+        [
+         1,
+         "ALL_PRIZES_TAKEN"
+        ]
+       ]
+      ]
+     ],
+     "simultaneous_knock_outs": [
+      2,
+      2
+     ],
+     "driver_w24_refusals": [
+      {
+       "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": 1
+      },
+      {}
+     ],
+     "first_difference_turn": 11,
+     "event_on_0245": {
+      "kind": "end_turn_without_attack",
+      "turn": 11,
+      "player": 1
+     },
+     "events_on_0246": [
+      {
+       "kind": "attack",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "R団のカビゴン",
+       "attack_index": 0
+      },
+      {
+       "kind": "damage",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "amount": 20
+      },
+      {
+       "kind": "retaliation",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "attacker_pokemon": "R団のカビゴン",
+       "amount": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "R団のカビゴン",
+       "amount": 20
+      },
+      {
+       "kind": "knock_out",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール",
+       "simultaneous": true
+      },
+      {
+       "kind": "persistent_effect_removed",
+       "turn": 11,
+       "player": 0,
+       "pokemon": "わるいカメール"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 11,
+       "player": 1,
+       "pokemon": "R団のカビゴン",
+       "simultaneous": true
+      }
+     ],
+     "knock_outs_that_turn_on_0246": [
+      [
+       "わるいカメール",
+       0,
+       true
+      ],
+      [
+       "R団のカビゴン",
+       1,
+       true
+      ]
+     ],
+     "explained": true
+    }
+   ],
+   "w24_refusals_on_0245": 7,
+   "w24_refusals_on_0246": 0
+  }
+ },
+ "fixed_game_counts": {
+  "dark_wartortle_v0_13_diff_from_v0245_expected": {
+   "accepted": [
+    11277,
+    10789
+   ],
+   "attack_おうふくびんた": [
+    337,
+    312
+   ],
+   "attack_こうらがえし": [
+    420,
+    389
+   ],
+   "counterattack_after_shell": [
+    1,
+    null
+   ],
+   "decisive": [
+    99,
+    97
+   ],
+   "effect_added_prevent_damage": [
+    6,
+    5
+   ],
+   "effect_added_retaliation": [
+    52,
+    47
+   ],
+   "effect_added_retaliation_received_damage": [
+    420,
+    389
+   ],
+   "effect_removed_prevent_damage_expired": [
+    6,
+    5
+   ],
+   "effect_removed_retaliation_expired": [
+    36,
+    27
+   ],
+   "effect_removed_retaliation_knock_out": [
+    7,
+    11
+   ],
+   "effect_removed_retaliation_received_damage_expired": [
+    369,
+    326
+   ],
+   "effect_removed_retaliation_received_damage_knock_out": [
+    41,
+    56
+   ],
+   "effect_skipped_retaliation": [
+    1,
+    2
+   ],
+   "evolve_dark_wartortle": [
+    202,
+    198
+   ],
+   "evolve_dark_wartortle_from_PMCG1-023": [
+    62,
+    59
+   ],
+   "evolve_dark_wartortle_from_PMCG4-018": [
+    140,
+    139
+   ],
+   "fire_wall_triggered": [
+    28,
+    32
+   ],
+   "knock_out_simultaneous": [
+    10,
+    52
+   ],
+   "phase_game_over": [
+    99,
+    97
+   ],
+   "phase_sudden_death": [
+    null,
+    2
+   ],
+   "prize_first_answered": [
+    5,
+    26
+   ],
+   "rebirth_offered": [
+    37,
+    39
+   ],
+   "rejected": [
+    823,
+    741
+   ],
+   "rejected_attack_POKEMON_PARALYZED": [
+    60,
+    55
+   ],
+   "rejected_declare_PMCG1-057": [
+    54,
+    47
+   ],
+   "rejected_declare_PMCG3-007": [
+    45,
+    40
+   ],
+   "rejected_declare_PMCG3-030": [
+    94,
+    88
+   ],
+   "rejected_declare_PMCG5-020": [
+    97,
+    90
+   ],
+   "rejected_evolve2_EVOLVED_THIS_TURN": [
+    40,
+    38
+   ],
+   "rejected_evolve_PLAYED_THIS_TURN": [
+    159,
+    152
+   ],
+   "rejected_retreat_POKEMON_PARALYZED": [
+    65,
+    60
+   ],
+   "shell_base_total": [
+    2500,
+    2990
+   ],
+   "shell_damage_events": [
+    144,
+    155
+   ],
+   "shell_final_differs_from_base": [
+    18,
+    17
+   ],
+   "shell_final_total": [
+    2600,
+    3100
+   ],
+   "shell_holder_knocked_out": [
+    40,
+    55
+   ],
+   "shell_knock_out": [
+    25,
+    41
+   ],
+   "shell_received_total": [
+    2500,
+    2990
+   ],
+   "shell_triggered": [
+    152,
+    163
+   ],
+   "shell_weakness": [
+    13,
+    12
+   ],
+   "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT": [
+    38,
+    null
+   ],
+   "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_fire_wall": [
+    6,
+    null
+   ],
+   "stopped_attack_UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT_shell": [
+    32,
+    null
+   ]
+  },
+  "dark_wartortle_v0_13_sudden_death_seeds": [
+   40,
+   95
+  ],
+  "rocket_snorlax_v0_17b_golden": {
+   "seed": 4,
+   "expected": [
+    151,
+    46,
+    "game_over",
+    "d2a4cb4068cb0710de4098897f0293b1e253d6252823e0552ffe6cee8c0990d6"
+   ],
+   "now": [
+    197,
+    60,
+    "game_over",
+    "6153e19073bbfee6028ec706ea6a16d93a57e6e7babfe0f87339c4ddb986c977"
+   ]
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_retaliation_both_ko_v0_246.py",
+  "new_tests": 9,
+  "new_module_on_0245": {
+   "failures": 13,
+   "errors": 39,
+   "failed_tests": [
+    "KeptStopsTest.test_unanswered_choice",
+    "RetaliationBothKnockOutTest.test_cross_counter_both_coin_sides",
+    "RetaliationBothKnockOutTest.test_outcomes_with_both_prize_orders",
+    "RetaliationBothKnockOutTest.test_sudden_death_starts_one_prize_extension",
+    "RoutesTest.test_candidate_api",
+    "RoutesTest.test_legacy_route_uses_all_results",
+    "RoutesTest.test_preflight_modes_agree_with_direct_command"
+   ]
+  },
+  "changed_tests": [
+   "W24 / S37 stop tests moved to 学習装置 boards (tests/helpers.py with_exp_all): v0_4e, v0_13 shell attack, v0_14 event kernel (RETALIATION_KEPT), v0_15 kernel integration, v0_17b, v0_45, v0_64, v0_101",
+   "both-knock-out stops changed to the result: v0_4e, v0_13, v0_14 (W24 / S37 cases None), v0_17b, v0_45 (both coin sides), v0_101",
+   "tests/test_neutral_shield_attack_origin_v0_103.py (the origin check no longer expects the stop)",
+   "fixed game counts: v0_13 EXPECTED_COUNTS, v0_17b GOLDEN, v0_18c terminal count (sudden death), v0_15 invariants floor of stops 15 -> 10",
+   "tests/test_dark_wartortle_games_v0_13.py log check key (card uid only: a pokemon_id key could equal another card's uid)",
+   "tests/legacy_reference.py (v0.246 registration, condition and chains)"
+  ],
+  "first_related_run": {
+   "modules": 64,
+   "passed": 47,
+   "failed": [
+    "tests.test_conditional_damage_energy_v0_45",
+    "tests.test_counter_keep_energy_protection_v0_101",
+    "tests.test_dark_wartortle_games_v0_13",
+    "tests.test_event_kernel_games_v0_14",
+    "tests.test_event_kernel_v0_14",
+    "tests.test_geodude_line_v0_64",
+    "tests.test_kernel_integration_v0_15",
+    "tests.test_kernel_invariants_v0_15",
+    "tests.test_neutral_shield_attack_origin_v0_103",
+    "tests.test_preflight_v0_15c",
+    "tests.test_rocket_snorlax_v0_17b",
+    "tests.test_sabrinas_slowpoke_v0_18c",
+    "tests.test_shell_attack_v0_13",
+    "tests.test_unresolved_boundaries_v0_4e"
+   ],
+   "without_tests": [
+    "tests.helpers",
+    "tests.log_audit",
+    "tests.v017_games"
+   ],
+   "note": "run on the working tree after the engine change, before the tests were updated"
+  },
+  "retry": {
+   "modules": 14,
+   "not_passed": []
+  },
+  "full_suite": {
+   "tree": "6fa2b43",
+   "modules": 416,
+   "passed": 416,
+   "tests": 9782,
+   "git_status_unchanged": true
+  },
+  "generators": {
+   "checks_gen_first": [
+    6,
+    5
+   ],
+   "checks_gen_version": [
+    6,
+    6
+   ],
+   "checks_version": [
+    2,
+    2
+   ]
+  },
+  "generators_note": "checks_gen_first: the stop-policy check was the only failure before the regeneration (--write: only the W24 / S37 entry's test line counts change; the code stays active)"
+ },
+ "distribution": {
+  "version": "0.246.0",
+  "commit": "6fa2b432f77ef953e3fb41ef3192911eecbb0bde",
+  "wheel": "kyuura_engine-0.246.0-py3-none-any.whl",
+  "wheel_sha256": "5434609C8B6F03A4D22AACA4856592E82B5D0A4E124511382A3EC10CA71ED16D",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install of a local clone of the repository with the branch fetched and checked out at the version commit (pip's git+file URL is not read by git on Windows; the commit was not pushed before this check)",
+  "installed_version": "0.246.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "game": "none (no new game; the fixed test games were replayed by their test drivers)"
+}
