@@ -4710,7 +4710,7 @@ def _exp_all_decision_problems(state: GameState, d) -> list[str]:
     if holder is None or holder[0] != d.player or holder[1] is source[1]:
         return [f"学習装置の決定の学習装置をつけたポケモン {d.context_value('holder')!r} が、決めるプレイヤーの別の場のポケモンではない"]
     tool = tool_effect_of(state, holder[1], ExpAll)
-    problems = []
+    problems = _exp_all_legend_body_problems(state, source[1])
     if tool is None or tool[0].card != d.context_value("tool"):
         problems.append(f"学習装置の決定の学習装置 {d.context_value('tool')!r} が、ポケモン {holder[1].pokemon_id} についていない")
     if tuple(d.options) != exp_all_options(state, source[1]):
@@ -4722,6 +4722,16 @@ def _exp_all_decision_problems(state: GameState, d) -> list[str]:
                             or _exp_all_holder_problems(state, d.player, source[1], remaining)):
         problems.append(f"学習装置の決定の残りの学習装置 {remaining!r} が、決めるプレイヤーの、この決定の学習装置と別の学習装置をつけたポケモンではない")
     return problems
+
+
+def _exp_all_legend_body_problems(state: GameState, source) -> list[str]:
+    """v0.250（docs/exp-all-legend-body-v0.250.md）: 学習装置の決定の対戦ポケモンが［でんせつのからだ］で「トレーナーカード」の効果を受けない（学習装置の候補にならない。
+    ``kernel.exp_all_offers``）なら、その問題。"""
+    from .effects import trainer_immunity
+
+    if trainer_immunity(state, source) is None:
+        return []
+    return [f"学習装置の決定の対戦ポケモン {source.pokemon_id} が［でんせつのからだ］で「トレーナーカード」の効果を受けない（学習装置の決定を出さない）"]
 
 
 def _exp_all_holder_problems(state: GameState, player: int, source, holders) -> bool:
@@ -4749,7 +4759,7 @@ def _exp_all_order_decision_problems(state: GameState, d) -> list[str]:
     source = state.find_pokemon(d.context_value("source"))
     if source is None or source[0] != d.player or state.players[d.player].active is not source[1] or source[1].damage < max_hp(state, source[1]):
         return [f"学習装置の順番の決定の対戦ポケモン {d.context_value('source')!r} が、決めるプレイヤーの HP 以上のバトル場のポケモンではない"]
-    problems = []
+    problems = _exp_all_legend_body_problems(state, source[1])
     if len(d.options) < 2 or _exp_all_holder_problems(state, d.player, source[1], tuple(d.options)):
         problems.append(f"学習装置の順番の決定の選べるもの {d.options} が、決めるプレイヤーの、学習装置をつけた別の場のポケモン 2 匹以上ではない")
     if not exp_all_options(state, source[1]):
@@ -5925,7 +5935,7 @@ def _decision_problems(state: GameState) -> list[str]:
         # v0.65: 変わり身の術・［にげこむ］・［ベンチガード］の機会（NINJA_TRICK・REACTION_SWITCH・BENCH_GUARD。NT3・RX1・FL1・BG1・BG2・KD1 で使うと止める場合）も同じ
         # v0.66: ナツメのESPのやり直しの機会（ESP_REDO。ES1〜ES3 でやり直すと止める場合）も、やり直さない（0 個）がいつも答えになる
         # v0.67: マチスの秘策で出すカード（SECRET_PLAN_CARD。FD2 で出すと止める場合）も、出さない（0 個。「出してよい」）がいつも答えになる
-        # v0.81: 学習装置（EXP_ALL_ENERGY。LB1・CB1 で選ぶと止める場合。v0.248 までは RB3 も）も、つけ替えない（0 個）がいつも答えになる
+        # v0.81: 学習装置（EXP_ALL_ENERGY。CB1 で選ぶと止める場合。v0.248 までは RB3、v0.249 までは LB1 も）も、つけ替えない（0 個）がいつも答えになる
         # v0.86: 反応の特殊能力の使う機会（REACTION_POWER。RB1・MEC1・DV2 で使うと止める場合）も、使わない（0 個）がいつも答えになる
         # v0.88: 「変えてよい」色の決定（SELECT_COLOR の選ぶ数 0〜1。テクスチャー2・テクスチャーマジックの抵抗力。抵抗力のないポケモンが相手のワザとして使うと色を選ぶと PG1）も、
         # 変えない（0 個）がいつも答えになる

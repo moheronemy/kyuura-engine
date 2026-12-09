@@ -8,7 +8,8 @@
 - 基本エネルギーカードと混ざっていれば、基本エネルギーカードだけを選べるものにする。学習装置 2 枚で最後の基本エネルギーカードを移したら、残りの学習装置の決定は出さない
 - 単独のきぜつと C18・W24・S37 の同時のきぜつで、直接のコマンド・先読みの 3 つの方式・候補 API が同じ候補・移動・きぜつ・サイドになる。複数の学習装置の盤面 1 件で、決定の途中で
   保存して再開しても同じになる
-- 学習装置の LB1・CB1 の判定と、ほかのカードの RB3 は今までどおり（``KeptStopsTest``。CB1 は不変条件を満たす盤面を作れないので確かめない）
+- 学習装置の LB1・CB1 の判定と、ほかのカードの RB3 は今までどおり（``KeptStopsTest``。CB1 は不変条件を満たす盤面を作れないので確かめない）。v0.250 から、学習装置の
+  LB1 の盤面は決定を出さない（docs/exp-all-legend-body-v0.250.md）
 """
 
 from __future__ import annotations
@@ -219,39 +220,24 @@ class BasicOnlyTest(unittest.TestCase):
 
 
 class KeptStopsTest(unittest.TestCase):
-    """学習装置の LB1 と、ほかのカードの RB3 は今までどおり。学習装置の LB1 の選ぶと止めるカードにも、レインボーエネルギーは入らない。
+    """ほかのカードの RB3 は今までどおり。学習装置の LB1 は v0.249 で今までどおりだったが、v0.250 から決定を出さない（``test_legend_body_on_the_active_offers_nothing``）。
 
     学習装置の CB1（つけ替える先がクリスタルビームの効果を受けている）の判定（``kernel.exp_all_unresolved``）も変えていないが、その効果はバトル場のポケモンにだけ残り、学習装置を
     つけたポケモンはいつもベンチにいるので、不変条件を満たす盤面を作れない（ベンチのポケモンに持続する効果が残っているのは不変条件の問題）。ここでは確かめない。"""
 
-    def check_choice_stop(self, state, command, code):
-        declared = apply_command_with(state, command)
-        d = declared.decision
-        basics = tuple(u for u in state.players[1].active.energy if state.card_def(u).id == FIGHTING)
-        self.assertEqual((d.kind, tuple(d.options), d.context_value("unresolved_code")), (EXP_ALL_ENERGY, basics, code))
-        self.assertEqual(tuple(d.context_value("unresolved_choices")), basics)  # レインボーエネルギーは選べるもの・選ぶと止めるカードに入らない
-        self.assertEqual(check_invariants(declared), [])
-        self.assertEqual(rejects(self, declared, ResolveDecision(1, d.id, (basics[0],)), code).code, code)
-        after = apply_command_with(declared, ResolveDecision(1, d.id, ()))  # 見送りはいつも答えになる
-        self.assertEqual(len(new_events(declared, after, "exp_all_declined")), 1)
-        self.assertEqual([e["player"] for e in new_events(declared, after, "knock_out")], [1])
-
-    def test_legend_body_on_the_active_is_lb1(self):
-        for energy in ((FIGHTING,), (FIGHTING, RB), (RB, FIGHTING)):
+    def test_legend_body_on_the_active_offers_nothing(self):
+        """v0.250（docs/exp-all-legend-body-v0.250.md）から、きぜつする対戦ポケモンが［でんせつのからだ］なら、エネルギーによらず学習装置の決定を出さず、きぜつの処理に進む
+        （v0.249 は基本エネルギーカードを選べるが選ぶと LB1 で止めた。くわしい確かめは tests/test_exp_all_legend_body_v0_250.py）。"""
+        for energy in ((RB,), (FIGHTING,), (FIGHTING, RB), (RB, FIGHTING)):
             with self.subTest(energy=energy):
                 state, command = legend_board(energy)
-                self.check_choice_stop(state, command, E.LEGEND_BODY_TARGET_CODE)
-
-    def test_rainbow_only_with_lb1_offers_nothing(self):
-        """レインボーエネルギーだけなら、LB1 の盤面でも学習装置の決定を出さず（選べるものがない）、きぜつの処理に進む。"""
-        state, command = legend_board((RB,))
-        after = apply_command_with(state, command)
-        while after.decision is not None and after.result is None:
-            d = after.decision
-            self.assertNotIn(d.kind, EXP_KINDS)
-            after = apply_command_with(after, ResolveDecision(d.player, d.id, (d.options[0],)))
-        self.assertEqual([e["player"] for e in new_events(state, after, "knock_out")], [1])
-        self.assertEqual(new_events(state, after, "exp_all_declined") + new_events(state, after, "tool_move_energy"), [])
+                after = apply_command_with(state, command)
+                while after.decision is not None and after.result is None:
+                    d = after.decision
+                    self.assertNotIn(d.kind, EXP_KINDS)
+                    after = apply_command_with(after, ResolveDecision(d.player, d.id, (d.options[0],)))
+                self.assertEqual([e["player"] for e in new_events(state, after, "knock_out")], [1])
+                self.assertEqual(new_events(state, after, "exp_all_declined") + new_events(state, after, "tool_move_energy"), [])
 
     def test_rb3_of_other_cards(self):
         """ほかのカードの RB3（v0.88 の盤面: ミュウ（SI）の［レインボーウェーブ］・ホウオウ（PF3）の［レインボーバーン］の基本エネルギーカードの色）は止めるまま。"""
