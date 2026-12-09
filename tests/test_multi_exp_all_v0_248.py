@@ -4,7 +4,8 @@
 同じ学習装置を二度処理せず、移したカードは次の選べるものに入らない。エネルギーカードがなくなったら残りの学習装置の決定は出さない。すべて答えたあと、既存のきぜつの処理に進む:
 単独のきぜつと、C18・W24・S37 の同時のきぜつ（サイドの順番・双方のサイド・``judge.decide`` の勝ち負けか、双方がバトル場に出す）で同じ処理を使う。順番を持ち主が選ぶのは
 プレイ用エンジンの実装解釈で、当時の公式の裁定ではない。別の種類のきぜつの判定の効果（きあいのハチマキなど）・答えていない選択・先読みの上限・v0.13 の約束の経路で止めるのと、
-学習装置で選ぶと止めるカード（レインボーエネルギー。RB3）は今までどおり。
+学習装置で選ぶと止めるカード（レインボーエネルギー。RB3）は今までどおり（v0.249 からレインボーエネルギーは選べるものに入らない。
+tests/test_exp_all_basic_only_v0_249.py）。
 """
 
 from __future__ import annotations
@@ -13,11 +14,9 @@ import dataclasses
 import unittest
 
 from kyuura_engine import Phase, ResolveDecision, StartSuddenDeath, UseAttack, apply_command, state_to_dict
-from kyuura_engine import effects as E
 from kyuura_engine import legal_actions as L
 from kyuura_engine.decisions import EXP_ALL_ENERGY, EXP_ALL_ORDER, PRIZE_FIRST
 from kyuura_engine.engine import apply_command_with, check_invariants
-from kyuura_engine.errors import UnsupportedError
 from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
 from kyuura_engine.serialize import FORMAT_VERSIONS
 from kyuura_engine.snapshot import dumps_snapshot, loads_snapshot, restore_snapshot, save_snapshot
@@ -204,19 +203,14 @@ class KeptStopsTest(unittest.TestCase):
                     rejects(self, with_focus_band_on_active(state), command, DOUBLE.get(kind, G40))
 
     def test_rainbow_energy_option(self):
-        """きぜつするポケモンのエネルギーがレインボーエネルギーだけなら、順番のあとの学習装置の決定でそれを選ぶと今までどおり止め（RB3）、どちらも見送れば同時のきぜつに進む。"""
+        """きぜつするポケモンのエネルギーがレインボーエネルギーだけなら、v0.248 では順番のあとの学習装置の決定でそれを選ぶと止めた（RB3）。v0.249
+        （docs/exp-all-basic-only-v0.249.md）: レインボーエネルギーは選べるものに入らないので、順番・学習装置の決定を出さずに同時のきぜつに進む。"""
         state, command = board("counterattack", energy=(RAINBOW_ENERGY,))
         declared = apply_command(state, command)
-        d = declared.decision
-        self.assertEqual(d.kind, EXP_ALL_ORDER)
-        chosen = apply_command(declared, ResolveDecision(d.player, d.id, (d.options[0],)))
-        e = chosen.decision
-        self.assertEqual((e.kind, e.context_value("unresolved_code")), (EXP_ALL_ENERGY, E.RAINBOW_BASIC_CODE))
-        with self.assertRaises(UnsupportedError) as caught:
-            apply_command(chosen, ResolveDecision(e.player, e.id, (e.options[0],)))
-        self.assertEqual(caught.exception.code, E.RAINBOW_BASIC_CODE)
-        after, _ = play(state, command, "decline_all")
-        self.assertEqual(len(new_events(state, after, "exp_all_declined")), 2)
+        self.assertNotIn(declared.decision.kind, (EXP_ALL_ORDER, EXP_ALL_ENERGY))
+        after, answered = play(state, command, "decline_all")
+        self.assertEqual([a for a in answered if a[0] in (EXP_ALL_ORDER, EXP_ALL_ENERGY)], [])
+        self.assertEqual(new_events(state, after, "exp_all_declined") + new_events(state, after, "tool_move_energy"), [])
         self.assertTrue(all(x.get("simultaneous") for x in new_events(state, after, "knock_out")))
 
     def test_integrity_of_order_decision(self):

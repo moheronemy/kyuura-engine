@@ -4,7 +4,8 @@
 1 枚だけある盤面。学習装置はエネルギーを移すだけで、きぜつするポケモンと勝ちの条件を変えないので、既存の学習装置の決定（基本エネルギーカードを 1 枚移すか、移さない）を出し、
 答えのあとのきぜつの処理が 2 匹を同時のきぜつ（v0.243〜v0.246 の読み S）として扱う: サイドの順番・双方のサイド・``judge.decide`` の勝ち負けか、双方がバトル場に出す。プレイ用
 エンジンの実装解釈で、当時の公式の裁定ではない。学習装置が 2 枚以上・きぜつしない効果や加える効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・「みちづれ」）・答えていない
-選択がある段階は止めるまま。学習装置で選ぶと止めるカード（レインボーエネルギー。RB3）も今までどおり。
+選択がある段階は止めるまま。学習装置で選ぶと止めるカード（レインボーエネルギー。RB3）も今までどおり（v0.249 からレインボーエネルギーは選べるものに入らない。
+tests/test_exp_all_basic_only_v0_249.py）。
 v0.248（docs/multi-exp-all-v0.248.md）: 学習装置が 2 枚以上でも、同じ持ち主の同じ対戦ポケモンの学習装置だけなら止めない（tests/test_multi_exp_all_v0_248.py）。止めるままの
 確かめは、学習装置ときあいのハチマキの盤面にした。
 """
@@ -14,11 +15,9 @@ from __future__ import annotations
 import unittest
 
 from kyuura_engine import Phase, ResolveDecision, StartSuddenDeath, UseAttack, apply_command, state_to_dict
-from kyuura_engine import effects as E
 from kyuura_engine import legal_actions as L
 from kyuura_engine.decisions import EXP_ALL_ENERGY, PRIZE_FIRST
 from kyuura_engine.engine import apply_command_with
-from kyuura_engine.errors import UnsupportedError
 from kyuura_engine.resolution import kernel
 from kyuura_engine.resolution.flow import check_use_attack
 from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
@@ -180,16 +179,14 @@ class KeptStopsTest(unittest.TestCase):
                 self.assertIsNone(kernel.check_simultaneous(res, after_attack=True))
 
     def test_rainbow_energy_option(self):
-        """きぜつするカイリキーのエネルギーがレインボーエネルギーだけなら、学習装置の決定でそれを選ぶと今までどおり止め（RB3）、移さない答えなら同時のきぜつに進む。"""
+        """きぜつするカイリキーのエネルギーがレインボーエネルギーだけなら、v0.248 までは学習装置の決定でそれを選ぶと止めた（RB3）。v0.249（docs/exp-all-basic-only-v0.249.md）:
+        レインボーエネルギーは「基本エネルギーカード」に当たらない特殊エネルギーカードとして選べるものに入らないので、学習装置の決定を出さずに同時のきぜつに進む。"""
         state, command = counterattack(energy=(RAINBOW_ENERGY,))
         declared = apply_command(state, command)
-        d = declared.decision
-        self.assertEqual(d.kind, EXP_ALL_ENERGY)
-        with self.assertRaises(UnsupportedError) as caught:
-            apply_command(declared, ResolveDecision(d.player, d.id, (d.options[0],)))
-        self.assertEqual(caught.exception.code, E.RAINBOW_BASIC_CODE)
-        after, _ = play(state, command, move=False)
-        self.assertEqual(len(new_events(state, after, "exp_all_declined")), 1)
+        self.assertNotEqual(declared.decision.kind, EXP_ALL_ENERGY)
+        after, answered = play(state, command, move=False)
+        self.assertNotIn(EXP_ALL_ENERGY, [a[0] for a in answered])
+        self.assertEqual(new_events(state, after, "exp_all_declined") + new_events(state, after, "tool_move_energy"), [])
         self.assertTrue(all(e.get("simultaneous") for e in new_events(state, after, "knock_out")))
 
 

@@ -2695,7 +2695,7 @@ def exp_all_offers(res: Resolution, *, record: bool = True) -> list[tuple[int, P
 
     - 相手の番に（持ち主が番でないプレイヤー）、持ち主の対戦ポケモン（バトル場）が、相手のワザの分類のダメージで HP 以上になった（``res.damage_ko``）
     - 学習装置をつけたポケモンは、その対戦ポケモンと別で、同じ判定できぜつしない（つけ替えても結果が変わらないので聞かない。実装上の読み方）
-    - 対戦ポケモンに、選べるエネルギーカード（基本エネルギーカード・レインボーエネルギー）がある（なければ選ぶものがないので聞かない）"""
+    - 対戦ポケモンに、選べるエネルギーカード（基本エネルギーカード。v0.249 からレインボーエネルギーは入らない）がある（なければ選ぶものがないので聞かない）"""
     state = res.state
     gone = knocked(res)
     gone_ids = {pokemon.pokemon_id for _, pokemon in gone}
@@ -2718,13 +2718,17 @@ def exp_all_offers(res: Resolution, *, record: bool = True) -> list[tuple[int, P
 
 
 def exp_all_options(state: GameState, pokemon: PokemonInPlay) -> tuple[int, ...]:
-    """v0.81: 学習装置でつけ替えるのを選べるカード（ついている順）: 基本エネルギーカードと、場のレインボーエネルギー（「基本エネルギーカード」に当たるかが決まらない。RB3）。"""
-    rainbow = set(E.rainbow_cards_attached(state, [pokemon]))
-    return tuple(uid for uid in pokemon.energy if state.card_def(uid).is_basic_energy or uid in rainbow)
+    """v0.81: 学習装置でつけ替えるのを選べるカード（ついている順）: 基本エネルギーカード。
+
+    v0.249（docs/exp-all-basic-only-v0.249.md）: 場についているレインボーエネルギーは、カードの文面の「基本エネルギーカード」に当たらない特殊エネルギーカードとして外す（場で
+    基本タイプのエネルギーを供給していても、カード分類は特殊エネルギー。v0.199 のエナジーコントロールと同じ読みで、カード文面とカード分類に基づく実装解釈。当時の直接裁定は未確認）。
+    v0.248 までは選べるが選ぶと止める（RB3）カードとして入れていた。ほかの処理の RB3 には当てはめない。"""
+    return tuple(uid for uid in pokemon.energy if state.card_def(uid).is_basic_energy)
 
 
 def exp_all_unresolved(state: GameState, active: PokemonInPlay, holder: PokemonInPlay) -> tuple[tuple[int, ...], str | None, str | None]:
-    """v0.81: 学習装置の決定のうち、選ぶと止めるカード・停止コード・理由（つけ替える先がクリスタルビームの効果を受けている（CB1）・レインボーエネルギー（RB3））。"""
+    """v0.81: 学習装置の決定のうち、選ぶと止めるカード・停止コード・理由（きぜつする対戦ポケモンが［でんせつのからだ］（LB1）・つけ替える先がクリスタルビームの効果を
+    受けている（CB1））。v0.249: レインボーエネルギーは選べるもの（``exp_all_options``）に入らないので、RB3 の判定はない。"""
     options = exp_all_options(state, active)
     if E.trainer_immunity(state, active) is not None:
         # v0.117（LB1）: きぜつする対戦ポケモンが［でんせつのからだ］で「トレーナーカード」の効果を受けない。そのエネルギーカードを学習装置でつけ替えられるかは決まらない（つけ替えない答えは
@@ -2733,10 +2737,6 @@ def exp_all_unresolved(state: GameState, active: PokemonInPlay, holder: PokemonI
     if E.energy_attach_block(state, holder) is not None:
         error = E.attach_block_scope_error(holder, "学習装置のつけ替え")
         return options, error.code, error.message
-    rainbow = tuple(uid for uid in options if uid in set(E.rainbow_cards_attached(state, [active])))
-    if rainbow:
-        error = E.rainbow_basic_error(rainbow)
-        return rainbow, error.code, error.message
     return (), None, None
 
 
