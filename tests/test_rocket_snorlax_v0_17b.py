@@ -35,7 +35,7 @@ from kyuura_engine.resolution import catalog as C
 from kyuura_engine.resolution import PREFLIGHT_MODES, contract, programs
 from kyuura_engine.rng import copy_rng, rng_fingerprint
 from kyuura_engine.state import PreventDamage
-from tests.helpers import play_first_options, with_two_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
+from tests.helpers import play_first_options, with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.helpers import (
     CARD_DATA_COMMIT,
     with_card_data_commit_before_v0_69,
@@ -267,12 +267,12 @@ class RestlessSleepTest(unittest.TestCase):
         """カビゴンがワザのダメージで、ワザを使ったポケモンが 20 で、そろってきぜつしうるなら C18 と同じ問い（Z13。新しいコードにしない）で宣言の
         前に止める。理由の文は「わるいねぞう」と p.245。隣の止まらない場合: カビゴンがねむりでない・ワザを使ったポケモンが 20 で HP 未満。v0.243・v0.244
         （docs/c18-no-win-v0.244.md）は双方のベンチをなくした盤面（双方が勝ちの条件を満たす）で確かめた。v0.245（docs/both-win-v0.245.md）から勝ちの条件では止めないので、
-        同じきぜつの判定で学習装置がはたらく盤面（``with_two_exp_all``）で確かめる。双方のベンチをなくした盤面は、双方のきぜつを同時のきぜつとして処理してサドン・デスになる。"""
+        同じきぜつの判定で学習装置がはたらく盤面（``with_exp_all_focus_band``）で確かめる。双方のベンチをなくした盤面は、双方のきぜつを同時のきぜつとして処理してサドン・デスになる。"""
         bare = board(machop(damage=30), snorlax(sleep=True, damage=60), mine_bench=(), theirs_bench=())
         ended = play_first_options(bare, UseAttack(0, 0))
         self.assertEqual((ended.result.outcome, sorted(ended.result.conditions)),
                          ("sudden_death", [(0, "OPPONENT_CANNOT_FIELD_ACTIVE"), (1, "OPPONENT_CANNOT_FIELD_ACTIVE")]))
-        state = with_two_exp_all(board(machop(damage=30), snorlax(sleep=True, damage=60)))
+        state = with_exp_all_focus_band(board(machop(damage=30), snorlax(sleep=True, damage=60)))
         before = snapshot(state)
         with self.assertRaises(UnsupportedError) as ctx:
             apply_command(state, UseAttack(0, 0))
@@ -373,7 +373,7 @@ class TumbleTest(unittest.TestCase):
         self.assertEqual(events(new, len(state.log), "special_condition"), [])
         self.assertIn("knock_out", kinds(new, len(state.log)))
         with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(with_two_exp_all(board(snorlax(damage=80), machamp(damage=80), turn=TURN + 4)), UseAttack(0, 0))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
+            apply_command(with_exp_all_focus_band(board(snorlax(damage=80), machamp(damage=80), turn=TURN + 4)), UseAttack(0, 0))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
         self.assertEqual(ctx.exception.code, DOUBLE_KO)
 
     def test_retaliation_comes_before_self_sleep(self):
@@ -391,7 +391,7 @@ class TumbleTest(unittest.TestCase):
         # ほかの効果がなければ止めず、2 匹のきぜつを同じきぜつの処理で扱う
         both = board(snorlax(damage=80), {"card": ROCKETS_MOLTRES, "retaliation": TURN - 1, "damage": 40})
         with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(with_two_exp_all(both), UseAttack(0, 0))
+            apply_command(with_exp_all_focus_band(both), UseAttack(0, 0))
         self.assertEqual(ctx.exception.code, "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT")
         new = apply_command(both, UseAttack(0, 0))
         self.assertEqual([(e["player"], e.get("simultaneous")) for e in new.log[len(both.log):] if e["kind"] == "knock_out"], [(1, True), (0, True)])

@@ -1105,6 +1105,10 @@
    "status": "confirmed",
    "basis": "きぜつするバトル場のポケモン（場）についている基本エネルギーとレインボーエネルギー（resolution.kernel.exp_all_options）。決めるのは学習装置の持ち主（相手の番の決定）。選ぶと止めるカードは exp_all_unresolved（場の状態）"
   },
+  "exp_all_order": {
+   "status": "confirmed",
+   "basis": "選べるものの式が公開の値だけから決まる（場のポケモンの番号・公開の枚数の範囲・決まった語彙・(1,) などの決まった値）"
+  },
   "forced_switch": {
    "status": "confirmed",
    "basis": "v0.162 の監査で、生成箇所ごとに選べるもの・選ぶと止める選択・選ぶ数の式の情報源をたどった（docs/legal-actions-decision-audit.md。公開の値・本人のカード・始まった検索・持ち主の知識の関数だけ）"
@@ -2789,11 +2793,39 @@
    "kind": "exp_all_energy",
    "file": "kyuura_engine/resolution/flow.py",
    "class": null,
-   "func": "_finish_attack",
+   "func": "_offer_exp_all",
    "player": "owner",
    "options": [
     "exp_all_options(state, active)"
    ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
+   "kind": "exp_all_order",
+   "file": "kyuura_engine/resolution/codec.py",
+   "class": null,
+   "func": "exp_all_order_decision",
+   "player": "player",
+   "options": [
+    "holders"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
+   "kind": "exp_all_order",
+   "file": "kyuura_engine/resolution/flow.py",
+   "class": null,
+   "func": "_offer_exp_all",
+   "player": "owner",
+   "options": [],
    "max": [
     "1"
    ],

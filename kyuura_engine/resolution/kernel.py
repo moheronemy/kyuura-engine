@@ -2515,7 +2515,10 @@ def check_simultaneous(res: Resolution, *, after_attack: bool = False) -> None:
 
     v0.247（docs/exp-all-both-ko-v0.247.md）: 同じきぜつの判定のほかの効果が学習装置の候補 1 件だけなら、C18・W24・S37 で止めない（学習装置はエネルギーを移すだけで、
     きぜつするポケモンと勝ちの条件を変えない。``flow._finish_attack`` が今までどおり学習装置の決定を出し、答えのあとのきぜつの処理が 2 匹を同時のきぜつとして扱う。プレイ用
-    エンジンの実装解釈）。学習装置の候補が 2 件以上・きぜつしない効果や加える効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・「みちづれ」）がある場合は止める。"""
+    エンジンの実装解釈）。学習装置の候補が 2 件以上・きぜつしない効果や加える効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・「みちづれ」）がある場合は止める。
+
+    v0.248（docs/multi-exp-all-v0.248.md）: 学習装置の候補が 2 件以上でも、同じ持ち主の同じ対戦ポケモンのきぜつの候補だけなら止めない（``exp_all_group``。持ち主が順番を選んで
+    1 つずつ答え、すべて答えたあとのきぜつの処理が 2 匹を同時のきぜつとして扱う）。ほかの効果がある場合は止める。"""
     frames = {res.knocked_by[pokemon.pokemon_id] for _, pokemon in knocked(res) if pokemon.pokemon_id in res.knocked_by}
     if len(frames) < 2:
         return
@@ -2524,23 +2527,31 @@ def check_simultaneous(res: Resolution, *, after_attack: bool = False) -> None:
                              (FrameKind.POWER_DAMAGE, "counterattack_double_knockout", _counterattack_error)):
         found = [frame for frame in involved.values() if frame.kind is kind]
         if found:
-            if after_attack and not _other_ko_window_effects(res, single_exp_all=True):
+            if after_attack and not _other_ko_window_effects(res, exp_all_group=True):
                 return
             raise res.question(key, f"枠 {sorted(frames)}", error(res, res.frames[min(f.id for f in found)]))
     raise RuntimeError(f"原因の枠が分かれたきぜつ（枠 {sorted(frames)}）の問いが questions にない（エンジンの不具合）")
 
 
-def _other_ko_window_effects(res: Resolution, *, single_exp_all: bool = False) -> bool:
+def _other_ko_window_effects(res: Resolution, *, exp_all_group: bool = False) -> bool:
     """v0.243: 同じきぜつの判定ではたらくほかの効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・学習装置・「みちづれ」）の候補があるか（解決の記録を残さない。
     ``knockout_survival_overlap`` と同じ求め方）。あれば片方だけの勝ちでも C18 で止める（きぜつするポケモン・勝ち負けがその効果で変わりうる）。
-    v0.247: ``single_exp_all`` なら、学習装置の候補 1 件だけは数えない（エネルギーを移すだけで、きぜつするポケモン・勝ちの条件を変えない）。"""
+    v0.247: 学習装置の候補 1 件だけは数えない（エネルギーを移すだけで、きぜつするポケモン・勝ちの条件を変えない）。v0.248: ``exp_all_group`` なら、同じ持ち主の同じ対戦ポケモンの
+    きぜつの学習装置の候補（``exp_all_group``）は何件でも数えない。"""
     state = res.state
     current = state.current_player
     if any(owner != current and destiny_bond(state, pokemon) is not None for owner, pokemon in knocked(res)):
         return True
     if ko_prevention_offers(res, record=False) or knock_out_power_offers(res, record=False) or focus_band_offers(res, record=False):
         return True
-    return len(exp_all_offers(res, record=False)) > (1 if single_exp_all else 0)
+    exps = exp_all_offers(res, record=False)
+    return bool(exps) and not (exp_all_group and is_exp_all_group(exps))
+
+
+def is_exp_all_group(exps) -> bool:
+    """v0.248: 学習装置の候補（``exp_all_offers``）が、同じ持ち主の同じ対戦ポケモンのきぜつのものだけか（候補は番でないプレイヤーのバトル場のポケモンのきぜつだけなので、今の
+    写しではいつも真。持ち主が順番を選んで 1 つずつ処理できる場合）。空なら偽。"""
+    return bool(exps) and len({(owner, pokemon.pokemon_id) for owner, pokemon, _, _ in exps}) == 1
 
 
 def _damage_target(res: Resolution, fs: FrameState) -> int:

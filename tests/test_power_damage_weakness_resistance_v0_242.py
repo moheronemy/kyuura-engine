@@ -154,7 +154,7 @@ class RestlessSleepTest(unittest.TestCase):
         （docs/both-win-v0.245.md）から、双方のきぜつを同時のきぜつとして処理してサドン・デス。同じきぜつの判定で学習装置がはたらくなら C18 のまま。"""
         state, _ = self.attack(mon(H.MACHOP, (F,), damage=30), EnergyType.PSYCHIC, snorlax_damage=80)
         H.assert_both_win_sudden_death(self, with_last_prizes(state), UseAttack(0, 0))
-        rejected(self, H.with_two_exp_all(state), UseAttack(0, 0), C18)
+        rejected(self, H.with_exp_all_focus_band(state), UseAttack(0, 0), C18)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ from .. import judge
 from .. import procedures as PR
 from ..checks import PLAYERS, attack_request, require_turn
 from ..commands import EndTurn, PromoteActive, ResolveDecision, TakePrize, UseAttack
-from ..decisions import BENCH_GUARD, DAMAGE_OPTION, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, KNOCK_OUT_POWER, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
+from ..decisions import BENCH_GUARD, DAMAGE_OPTION, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
 from ..coins import CoinSide, flip_coins
 from .. import effects as E
 from ..effects import (AttackKey, AttackUse, PowerKey, usable_ninja_tricks, attach_converted_energy, attack_rebellion_powers, counts_as_knockout, dormant_scram, max_hp,
@@ -44,7 +44,7 @@ from .events import FrameKind, Suspended, Trace, Window, WindowOpened
 from ..persistent import RETURN_IN_PLAY_TO_DECK, attack_coin_checks, destiny_bond, leave_lock, remove_on_damage, remove_persistent_effects
 from .kernel import effect_ko_entries, restore_effect_ko
 from .kernel import (DryRunComplete, Resolution, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
-                     focus_band_offers, hp_of, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
+                     focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
                      knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, time_travel_due, track_ko)
 from .programs import (
     resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ninja_trick, decision_index, declare, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
@@ -593,7 +593,9 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     res.trace.record(WindowOpened(Window.KO_CHECK, None))
     _time_travel(res)  # v0.117: ［ときわたり］（きぜつのかわりにコインで山札にもどる。ほかのきぜつの判定の効果とかかわるなら TW2）
     _survive_knockouts(res)  # v0.110: こらえる・こうてつか（同時のきぜつ・みちづれ・こんじょうなどの候補は、「きぜつ」しなかった結果で求める）
-    check_simultaneous(res, after_attack=True)  # v0.243〜v0.247: C18・W24・S37 は勝ちの条件によらず止めない（ほかのきぜつの判定の効果があれば止める。学習装置 1 件だけは v0.247 から止めない）
+    # v0.243〜v0.248: C18・W24・S37 は勝ちの条件によらず止めない（ほかのきぜつの判定の効果があれば止める。学習装置 1 件だけは v0.247 から、同じ持ち主の同じ対戦ポケモンの学習装置
+    # だけなら何件でも v0.248 から止めない）
+    check_simultaneous(res, after_attack=True)
     bonded = _destiny_bond(res)  # v0.31: 「みちづれ」
     offers = ko_prevention_offers(res)
     beams = knock_out_power_offers(res)  # v0.61: ［ファイナルビーム］
@@ -601,7 +603,10 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     exps = exp_all_offers(res)  # v0.81: 学習装置
     if bonded and (offers or beams or bands):
         raise res.question("destiny_bond_with_ko_prevention", f"{[o[1].pokemon_id for o in offers + beams + bands]}")
-    if len(offers) + len(beams) + len(bands) + len(exps) > 1:
+    # v0.248（docs/multi-exp-all-v0.248.md）: 同じ持ち主の同じ対戦ポケモンのきぜつの学習装置は、何件でも 1 つの候補として数える（持ち主が順番を選んで 1 つずつ処理する。
+    # ``_offer_exp_all``）
+    exp_count = 1 if is_exp_all_group(exps) else len(exps)
+    if len(offers) + len(beams) + len(bands) + exp_count > 1:
         # v0.61: こんじょうと［ファイナルビーム］・2 匹の［ファイナルビーム］など、きぜつするときに使える特殊能力の候補が 2 つ以上（G40 と同じ問い）。v0.81: きあいのハチマキ・
         # 学習装置（きぜつの判定の窓ではたらくどうぐ）も同じ窓の候補として数える（どれを先に処理するかで結果・コインの割り当てが変わる。ポケモンの番号・学習装置をつけたポケモン）
         raise res.question("multiple_ko_prevention", f"{[o[1].pokemon_id for o in offers + beams + bands]}・学習装置 {[e[2].pokemon_id for e in exps]}")
@@ -638,15 +643,51 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     if bands:
         _focus_band(res, *bands[0])  # v0.81: きあいのハチマキ（決定を出さない。コインはここ）
     if exps:
-        # v0.81: 学習装置（つけ替えるかを持ち主に聞く。選ぶと止めるカードは ``unresolved_choices``。つけ替えない（0 個）はいつも答えになる）
-        owner, active, holder, attached = exps[0]
-        unresolved, code, reason = exp_all_unresolved(state, active, holder)
-        extra = (() if not unresolved else (("unresolved_choices", unresolved), ("unresolved_code", code), ("unresolved_reason", reason))) + effect_ko
-        codec.exp_all_decision(state, codec.KoCheckContinuation(use, None), player=owner, options=exp_all_options(state, active), tool=attached.card,
-                               holder=holder.pokemon_id, source=active.pokemon_id, extra=extra)
-        res.trace.record(Suspended(codec.KNOCK_OUT, state.decision.kind, owner))
+        # v0.81: 学習装置（つけ替えるかを持ち主に聞く。選ぶと止めるカードは ``unresolved_choices``。つけ替えない（0 個）はいつも答えになる）。v0.248: 2 つ以上なら、先に順番
+        owner, active = exps[0][0], exps[0][1]
+        _offer_exp_all(res, use, owner, active, tuple(e[2].pokemon_id for e in exps), effect_ko)
         return
     _knock_out_after_attack(res)
+
+
+def _offer_exp_all(res: Resolution, use, owner: int, active, holders: tuple[int, ...], effect_ko: tuple, chosen: int | None = None) -> None:
+    """v0.81・v0.248（docs/multi-exp-all-v0.248.md）: まだ処理していない学習装置（をつけたポケモン ``holders``。場の並び）の次の決定を出す。``chosen`` がなく 2 つ以上なら、次に処理する
+    学習装置を持ち主が選ぶ決定（``EXP_ALL_ORDER``。順番を持ち主が選ぶのはプレイ用エンジンの実装解釈）。そうでなければ、``chosen``（なければ 1 つだけの学習装置）でつけ替えるかの決定
+    （``EXP_ALL_ENERGY``。v0.81 と同じ形で、残りがあれば ``exp_all_remaining``）。``effect_ko`` は決定の続きの情報で運ぶワザの効果のきぜつ。"""
+    state = res.state
+    cont = codec.KoCheckContinuation(use, None)
+    if chosen is None and len(holders) > 1:
+        codec.exp_all_order_decision(state, cont, player=owner, holders=holders, source=active.pokemon_id, extra=effect_ko)
+    else:
+        holder_id = holders[0] if chosen is None else chosen
+        holder = state.find_pokemon(holder_id)[1]
+        attached = E.tool_effect_of(state, holder, E.ExpAll)[0]
+        remaining = tuple(pid for pid in holders if pid != holder_id)
+        unresolved, code, reason = exp_all_unresolved(state, active, holder)
+        extra = (() if not unresolved else (("unresolved_choices", unresolved), ("unresolved_code", code), ("unresolved_reason", reason)))
+        extra += (() if not remaining else (("exp_all_remaining", remaining),)) + effect_ko
+        codec.exp_all_decision(state, cont, player=owner, options=exp_all_options(state, active), tool=attached.card, holder=holder_id, source=active.pokemon_id,
+                               extra=extra)
+    res.trace.record(Suspended(codec.KNOCK_OUT, state.decision.kind, owner))
+
+
+def _resume_exp_all_next(res: Resolution, decision, cont: codec.KoCheckContinuation, choices) -> bool:
+    """v0.248: 学習装置の順番・つけ替えの答えのあと、まだ処理していない学習装置があり、対戦ポケモンにつけ替えられるエネルギーカードが残っていれば、次の決定を出して真（同じ学習装置を
+    二度処理しない。つけ替えたカードは対戦ポケモンについていないので、次の選べるものに入らない）。なければ偽（呼ぶ側がきぜつの処理に進む）。"""
+    state = res.state
+    owner = decision.player
+    source = state.find_pokemon(decision.context_value("source"))
+    if source is None:
+        raise RuntimeError("学習装置の決定の対戦ポケモンが場にいない（決定を待つ間に場は動かないので、エンジンの不具合）")
+    effect_ko = (("effect_ko", effect_ko_entries(res)),) if res.effect_ko else ()
+    if decision.kind == EXP_ALL_ORDER:
+        _offer_exp_all(res, cont.attack, owner, source[1], tuple(decision.options), effect_ko, chosen=choices[0])
+        return True
+    remaining = tuple(decision.context_value("exp_all_remaining", ()))
+    if not remaining or not exp_all_options(state, source[1]):
+        return False
+    _offer_exp_all(res, cont.attack, owner, source[1], remaining, effect_ko)
+    return True
 
 
 def _survive_knockouts(res: Resolution) -> None:
@@ -1440,8 +1481,13 @@ def _resume_ko_check(res: Resolution, decision, cont: codec.KoCheckContinuation,
     """きぜつの判定の任意の効果（こんじょう）の答えのあと: 宣言と効果の中身（v0.13 の実装の ``prevent``）→ きぜつの処理。"""
     state = res.state
     restore_effect_ko(res, decision.context_value("effect_ko", ()))  # v0.100: ワザの効果で「きぜつ」させたポケモン（決定の前の解決から運んだ）
+    if decision.kind == EXP_ALL_ORDER:
+        _resume_exp_all_next(res, decision, cont, choices)  # v0.248: 次に処理する学習装置を選んだ
+        return
     if decision.kind == EXP_ALL_ENERGY:
         _resume_exp_all(res, decision, choices)  # v0.81: 学習装置
+        if _resume_exp_all_next(res, decision, cont, choices):  # v0.248: 残りの学習装置
+            return
         _knock_out_after_attack(res)
         return
     owner = decision.player

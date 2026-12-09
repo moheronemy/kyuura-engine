@@ -83,6 +83,7 @@ from .decisions import (
     DECISION_PHASES,
     ENTRY_POWER,
     EXP_ALL_ENERGY,
+    EXP_ALL_ORDER,
     KNOCK_OUT_POWER,
     KO_PREVENTION,
     POST_KNOCKOUT_POWER,
@@ -4640,8 +4641,10 @@ def _ko_prevention_awaiting(state: GameState, player: int, pokemon: PokemonInPla
         return False
     if player == d.player and pokemon.pokemon_id in d.options:
         return True
-    if d.kind in (KNOCK_OUT_POWER, EXP_ALL_ENERGY):
-        return True  # v0.61: ［ファイナルビーム］（v0.81: 学習装置も）の決定を待つ間は、同じワザで HP 以上になったほかのポケモンも残る（答えのあとのきぜつの処理でまとめて処理する）
+    if d.kind in (KNOCK_OUT_POWER, EXP_ALL_ENERGY, EXP_ALL_ORDER):
+        # v0.61: ［ファイナルビーム］（v0.81: 学習装置も。v0.248: 学習装置の順番も）の決定を待つ間は、同じワザで HP 以上になったほかのポケモンも残る（答えのあとのきぜつの処理で
+        # まとめて処理する）
+        return True
     attack = d.context_value("attack")
     if not isinstance(attack, tuple) or len(attack) != 4 or (attack[0], attack[1]) != (player, pokemon.pokemon_id):
         return False
@@ -4714,6 +4717,45 @@ def _exp_all_decision_problems(state: GameState, d) -> list[str]:
         problems.append(f"学習装置の決定の選べるもの {d.options} が、対戦ポケモンのエネルギーカード {exp_all_options(state, source[1])} と合わない")
     if not any(event["kind"] == "attack" for event in _events_since_turn_start(state)):
         problems.append("学習装置の決定の前に、今の番のワザの宣言がない")
+    remaining = d.context_value("exp_all_remaining", ())  # v0.248: まだ処理していない学習装置（1 つ以上のときだけ書く）
+    if remaining != () and (not isinstance(remaining, tuple) or holder[1].pokemon_id in remaining
+                            or _exp_all_holder_problems(state, d.player, source[1], remaining)):
+        problems.append(f"学習装置の決定の残りの学習装置 {remaining!r} が、決めるプレイヤーの、この決定の学習装置と別の学習装置をつけたポケモンではない")
+    return problems
+
+
+def _exp_all_holder_problems(state: GameState, player: int, source, holders) -> bool:
+    """v0.248: 学習装置をつけたポケモンの並び ``holders`` が、空でなく、重ならず、どれも ``player`` の、``source`` と別の場のポケモンで学習装置がついているか（合わなければ真）。"""
+    from .effects import ExpAll
+
+    if not holders or len(set(holders)) != len(holders):
+        return True
+    for pid in holders:
+        found = state.find_pokemon(pid) if isinstance(pid, int) else None
+        if found is None or found[0] != player or found[1] is source or tool_effect_of(state, found[1], ExpAll) is None:
+            return True
+    return False
+
+
+def _exp_all_order_decision_problems(state: GameState, d) -> list[str]:
+    """学習装置の順番の決定（v0.248。``EXP_ALL_ORDER``・再開先 ``"knock_out"``）の整合性: 選ぶ数（ちょうど 1）、決めるのは番でないプレイヤー、``"source"`` がそのプレイヤーの HP 以上の
+    対戦ポケモンで選べるエネルギーカードがある、選べるもの（2 つ以上）がそのプレイヤーの別の場のポケモンで学習装置がついている、今の番にワザの宣言がある。"""
+    from .resolution.kernel import exp_all_options
+
+    if d.resume != "knock_out" or (d.min_choices, d.max_choices) != (1, 1):
+        return [f"学習装置の順番の決定の再開先 {d.resume!r}・選ぶ数 {d.min_choices}〜{d.max_choices} が正しくない（knock_out・1 つ）"]
+    if d.player != 1 - state.current_player:
+        return [f"学習装置の順番の決定を決めるのがプレイヤー {d.player}（番でないプレイヤー {1 - state.current_player} のはず）"]
+    source = state.find_pokemon(d.context_value("source"))
+    if source is None or source[0] != d.player or state.players[d.player].active is not source[1] or source[1].damage < max_hp(state, source[1]):
+        return [f"学習装置の順番の決定の対戦ポケモン {d.context_value('source')!r} が、決めるプレイヤーの HP 以上のバトル場のポケモンではない"]
+    problems = []
+    if len(d.options) < 2 or _exp_all_holder_problems(state, d.player, source[1], tuple(d.options)):
+        problems.append(f"学習装置の順番の決定の選べるもの {d.options} が、決めるプレイヤーの、学習装置をつけた別の場のポケモン 2 匹以上ではない")
+    if not exp_all_options(state, source[1]):
+        problems.append(f"学習装置の順番の決定の対戦ポケモン {source[1].pokemon_id} に、つけ替えられるエネルギーカードがない")
+    if not any(event["kind"] == "attack" for event in _events_since_turn_start(state)):
+        problems.append("学習装置の順番の決定の前に、今の番のワザの宣言がない")
     return problems
 
 
@@ -5850,6 +5892,8 @@ def _decision_problems(state: GameState) -> list[str]:
         problems.extend(_knock_out_power_decision_problems(state, d))  # v0.61
     elif d.kind == EXP_ALL_ENERGY:
         problems.extend(_exp_all_decision_problems(state, d))  # v0.81
+    elif d.kind == EXP_ALL_ORDER:
+        problems.extend(_exp_all_order_decision_problems(state, d))  # v0.248
     elif d.kind == KO_PREVENTION or d.resume == "knock_out":
         problems.extend(_ko_prevention_decision_problems(state, d))  # v0.11
     if d.kind == POST_KNOCKOUT_POWER or d.resume == "post_knockout":

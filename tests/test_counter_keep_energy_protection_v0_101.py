@@ -38,7 +38,7 @@ from kyuura_engine.state import (
     Retaliation,
 )
 from tests import helpers as H
-from tests.helpers import apply_kernel, play_first_options, with_coin_results, with_two_exp_all
+from tests.helpers import apply_kernel, play_first_options, with_coin_results, with_exp_all_focus_band
 from tests.log_audit import log_problems
 from tests.release_catalog import cards_after, cards_before
 from tests.test_neo_trainer_components_v0_80 import audited, new_events, rejects
@@ -274,7 +274,7 @@ class CounterTest(unittest.TestCase):
         v0.246（docs/retaliation-both-ko-v0.246.md）から、W24 で止めるのは同じきぜつの判定でほかの効果（ここでは学習装置）がはたらく盤面だけ。ほかの効果がなければ止めず、
         「おもて」なら 2 匹のきぜつを同じきぜつの処理で扱い（読み S）、「うら」ならソーナンスだけがきぜつする。"""
         _, given = counter_board(damage=80, opponent=mon(PARAS, (G, G), damage=20))
-        rejects(self, with_two_exp_all(given), UseAttack(1, 0), W24)
+        rejects(self, with_exp_all_focus_band(given), UseAttack(1, 0), W24)
         for coin, knocked in ((HD, [(0, True), (1, True)]), (TL, [(0, None)])):
             with self.subTest(coin=coin):
                 new = play_first_options(with_coin_results(given, coin), UseAttack(1, 0))

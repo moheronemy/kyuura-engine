@@ -84,8 +84,13 @@ KNOCK_OUT_POWER = "knock_out_power"
 # v0.81（docs/pokemon-tools-stadiums-v0.81.md 5 章）: ワザのあとのきぜつの判定で、相手の番にワザのダメージで「きぜつ」する対戦ポケモンについている基本エネルギーカードを、
 # 学習装置をつけたポケモンにつけ替えるか（どれをつけ替えるか）を、持ち主が決める。選べるものはきぜつする対戦ポケモンについている基本エネルギーカード（とレインボーエネルギー。
 # 選ぶと RB3 で止める）で、0 個（つけ替えない）か 1 個。``context`` は "attack"（こんじょうと同じ）・"tool"（学習装置のカード）・"holder"（学習装置をつけたポケモンの番号）・
-# "source"（きぜつする対戦ポケモンの番号）。再開先は "knock_out"。段階は Phase.DECISION
+# "source"（きぜつする対戦ポケモンの番号）。再開先は "knock_out"。段階は Phase.DECISION。v0.248: 学習装置の候補が 2 つ以上なら、"exp_all_remaining"（まだ処理していない学習装置をつけた
+# ポケモンの番号。1 つ以上のときだけ書く）
 EXP_ALL_ENERGY = "exp_all_energy"
+# v0.248（docs/multi-exp-all-v0.248.md）: 同じ対戦ポケモンのきぜつに、同じ持ち主の学習装置の候補が 2 つ以上あるとき、次にどの学習装置を処理するか。決めるのは持ち主（番でない
+# プレイヤー）。選べるものはまだ処理していない学習装置をつけたポケモンの番号（場の並び）で、ちょうど 1 つ。選んだ学習装置で ``EXP_ALL_ENERGY`` を出す（残りは "exp_all_remaining"）。
+# ``context`` は "attack"・"source"（きぜつする対戦ポケモンの番号）。順番を持ち主が選ぶのはプレイ用エンジンの実装解釈。再開先は "knock_out"。段階は Phase.DECISION
+EXP_ALL_ORDER = "exp_all_order"
 # v0.65（docs/reactive-decisions-v0.65.md）: ワザの途中の任意の決定（再開先は "attack"。続きの情報は ``resolution.codec.AttackContinuation`` の extra。段階は Phase.DECISION）
 # - 相手がワザを使う時（ワザの要素の前）に、つけた「キョウ秘伝,変わり身の術」で入れ替えるか。決めるのは、つけたポケモンの持ち主（ワザを使われた側）。選べるものは自分の控えの
 #   番号で、0 個（入れ替えない）か 1 個。``context`` の "boundary"（入れ替えのあとに処理を始める要素の位置。0）・"tricks"（ついている変わり身の術のカード）

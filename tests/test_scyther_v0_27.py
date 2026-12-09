@@ -31,7 +31,7 @@ from kyuura_engine.persistent import next_turn_attack_damage
 from kyuura_engine.resolution import PREFLIGHT_MODES, contract, programs
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.state import NextTurnAttackDamage
-from tests.helpers import with_two_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
+from tests.helpers import with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.helpers import (
     BUTTERFREE, CATERPIE, DEFENDER, DIGLETT, FIGHTING, FIRE, GRASS, GUST, HITMONCHAN, KAKUNA, MACHAMP, MACHOKE, MACHOP, METAPOD, PARAS, PARASECT,
     PLUSPOWER, RATTATA, SCYTHER, SWITCH, WEEDLE, apply_kernel, build_test_state, with_coin_results,
@@ -464,7 +464,7 @@ class PreflightTest(unittest.TestCase):
         カイリキーはきぜつせず、受け付ける。"""
         for mode in PREFLIGHT_MODES:
             with self.subTest(mode=mode):
-                state = with_two_exp_all(self._machamp_board(boosted(damage=60)))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
+                state = with_exp_all_focus_band(self._machamp_board(boosted(damage=60)))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
                 before = snapshot(state)
                 with self.assertRaises(UnsupportedError) as ctx:
                     apply_kernel(state, UseAttack(0, 1), preflight=mode)

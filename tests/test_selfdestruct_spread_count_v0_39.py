@@ -39,7 +39,7 @@ from kyuura_engine.rng import rng_fingerprint
 from scripts import check_card_sources as cs
 from scripts.extract_kyuura_cards import PREVIOUS_KYUURA_COMMIT as ADOPTED_COMMIT  # v0.69: 採用したときのデータのコミット（採用の記録は書き換えない）
 from tests.helpers import neutral_shield_hc3_board  # v0.216
-from tests.helpers import with_two_exp_all, with_last_prizes  # v0.244・v0.245（双方のサイドが 1 枚の盤面・学習装置がはたらく盤面）
+from tests.helpers import with_exp_all_focus_band, with_last_prizes  # v0.244・v0.245（双方のサイドが 1 枚の盤面・学習装置がはたらく盤面）
 from tests.helpers import (
     V0_69_STOP_CODE_ISSUES,
     kyuura_records_since_v0_69,
@@ -831,7 +831,7 @@ class CountDamageTest(unittest.TestCase):
         """先読み（C18）も同じ数で求める: 控え 3 匹のともだちのわ（40）は、相手のカイリキー（ダメージ 60）をきぜつさせ、「はんげき」でプクリン（ダメージ 70）も
         きぜつしうるので止める。控え 2 匹（30）ならカイリキーはきぜつしないので止めない。"""
         machamp = mon(MACHAMP, (F,), damage=60)
-        assert_stops(self, with_two_exp_all(board(mon(WIGGLYTUFF, damage=70), machamp, bench=(RATTATA, PIKACHU, BULBASAUR))), UseAttack(0, 1),  # v0.245: 学習装置がはたらく盤面
+        assert_stops(self, with_exp_all_focus_band(board(mon(WIGGLYTUFF, damage=70), machamp, bench=(RATTATA, PIKACHU, BULBASAUR))), UseAttack(0, 1),  # v0.245: 学習装置がはたらく盤面
                      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         state = board(mon(WIGGLYTUFF, damage=70), machamp, bench=(RATTATA, PIKACHU))
         self.assertEqual(opponent_damage(attack(state, 1), len(state.log)), [30])

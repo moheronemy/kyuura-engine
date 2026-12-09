@@ -22,7 +22,7 @@ from kyuura_engine.resolution import kernel, v013_checks
 from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
 from kyuura_engine.serialize import FORMAT_VERSIONS
 from tests import helpers as TH
-from tests.helpers import build_test_state, with_coin_results, with_two_exp_all
+from tests.helpers import build_test_state, with_coin_results, with_exp_all_focus_band
 from tests.test_c18_one_side_win_v0_243 import C18, final_beam, kernel_effect, kernel_use, restless_sleep, shock_blast
 from tests.test_neo_trainer_components_v0_80 import audited, new_events, rejects
 
@@ -109,7 +109,7 @@ class KeptC18Test(unittest.TestCase):
 
     def test_other_knock_out_effect(self):
         """同じきぜつの判定で学習装置がはたらく（カイリキーの持ち主のベンチ。v0.247 から 2 件）なら、どちらも満たさなくても C18。"""
-        rejects(self, with_two_exp_all(strikes_back()), UseAttack(0, 0), C18)  # v0.247: 学習装置 2 枚（1 枚は止めない）
+        rejects(self, with_exp_all_focus_band(strikes_back()), UseAttack(0, 0), C18)  # v0.248: 学習装置ときあいのハチマキ（学習装置だけなら何枚でも止めない）
 
     def test_unanswered_choice(self):
         """答えていない選択がある段階: 決定の前の確かめ（``programs.AttackRun.suspend`` の ``check_simultaneous(self.res)``。あとの要素できぜつが増えうる）は、勝ちの条件を見ずに

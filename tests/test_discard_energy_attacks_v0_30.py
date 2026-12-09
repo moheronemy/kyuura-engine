@@ -50,7 +50,7 @@ from kyuura_engine.cards import EnergyType, load_card_pool, pool_from_extract, r
 from kyuura_engine.resolution import PREFLIGHT_MODES, open_attack, programs, v013_checks
 from kyuura_engine.rng import rng_fingerprint
 from scripts import check_card_sources as cs
-from tests.helpers import with_two_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
+from tests.helpers import with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.helpers import (
     ARCANINE,
     CATERPIE,
@@ -491,7 +491,7 @@ class PreflightTest(unittest.TestCase):
             for mode in PREFLIGHT_MODES:
                 for side in (H, T):
                     with self.subTest(case=name, mode=mode, coin=side):
-                        state = with_coin_results(with_two_exp_all(board(spec, opponent)), side)  # v0.245: C18 で止めるのは学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
+                        state = with_coin_results(with_exp_all_focus_band(board(spec, opponent)), side)  # v0.245: C18 で止めるのは学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
                         before = snapshot(state)
                         with self.assertRaises(UnsupportedError) as ctx:
                             apply_kernel(state, UseAttack(0, 1), preflight=mode)

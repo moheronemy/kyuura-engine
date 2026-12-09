@@ -44,7 +44,7 @@ from kyuura_engine.state import PERSISTENT_EFFECT_TYPES, Poison, ReducedDamageTo
 from scripts import check_card_sources as cs
 from scripts.extract_kyuura_cards import PREVIOUS_KYUURA_COMMIT as ADOPTED_COMMIT  # v0.69: 採用したときのデータのコミット（採用の記録は書き換えない）
 from tests.helpers import neutral_shield_hc3_board  # v0.216
-from tests.helpers import with_two_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく）
+from tests.helpers import with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく）
 from tests.helpers import (
     kyuura_records_since_v0_69,
     BLAINES_KANGASKHAN,
@@ -597,8 +597,8 @@ class CarryAcrossDecisionTest(unittest.TestCase):
     def test_double_knockout_across_the_decision_is_c18(self):
         """カイリキーがワザ（40）で、ワザを使ったポケモンがはんげき（10）できぜつする場合は、決定をまたいでも宣言の前に C18 で止める（先読みが決定のすべての
         答えを試す）。v0.244 は、2 匹のきぜつで双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）で確かめた。v0.245（docs/both-win-v0.245.md）から勝ちの条件では止めない
-        ので、同じきぜつの判定で学習装置がはたらく盤面（``with_two_exp_all``）で確かめる。"""
-        state = with_two_exp_all(counter_board(mon(GIOVANNIS_PINSIR, (GRASS, GRASS, GRASS), damage=60), machamp_damage=60))
+        ので、同じきぜつの判定で学習装置がはたらく盤面（``with_exp_all_focus_band``）で確かめる。"""
+        state = with_exp_all_focus_band(counter_board(mon(GIOVANNIS_PINSIR, (GRASS, GRASS, GRASS), damage=60), machamp_damage=60))
         assert_stops(self, state, UseAttack(0, 1), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
     def test_preflight_modes_agree(self):
@@ -633,7 +633,7 @@ class CoinBonusOrSelfDamageTest(unittest.TestCase):
         new = play(state, UseAttack(0, 1))
         self.assertEqual(new.players[0].active.damage, 20)
         # v0.244: 止めるのは双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）。v0.245: 勝ちの条件では止めないので、学習装置がはたらく盤面
-        assert_stops(self, with_two_exp_all(counter_board(mon(ELECTABUZZ, (LIGHTNING, LIGHTNING), damage=50), machamp_damage=70)), UseAttack(0, 1),
+        assert_stops(self, with_exp_all_focus_band(counter_board(mon(ELECTABUZZ, (LIGHTNING, LIGHTNING), damage=50), machamp_damage=70)), UseAttack(0, 1),
                      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
 

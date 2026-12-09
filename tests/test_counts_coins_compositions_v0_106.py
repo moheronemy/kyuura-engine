@@ -47,7 +47,7 @@ from kyuura_engine.state import (
 )
 from tests import helpers as H
 from tests.helpers import apply_kernel, with_coin_results
-from tests.helpers import with_two_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
+from tests.helpers import with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.log_audit import LATEST_FORMAT, log_problems
 from tests.release_catalog import cards_after, cards_before
 from tests.test_counter_keep_energy_protection_v0_101 import attack
@@ -638,7 +638,7 @@ class RollingNeedleTest(unittest.TestCase):
             with self.subTest(mode=mode):
                 self.assertEqual(kinds(state, tails, "damage", "counterattack", "knock_out"), ["damage", "damage", "counterattack", "knock_out"])
                 self.assertEqual(kinds(state, heads, "damage", "counterattack", "knock_out"), ["damage", "damage", "knock_out", "knock_out"])
-        weak = with_two_exp_all(board(mon(SANDSLASH, (F, F, F), damage=60), opponent=mon(MACHAMP, (F,), damage=60)))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
+        weak = with_exp_all_focus_band(board(mon(SANDSLASH, (F, F, F), damage=60), opponent=mon(MACHAMP, (F,), damage=60)))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
         rejects(self, with_coin_results(weak, TL, TL, TL), UseAttack(0, 1), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
     def test_esp_redoes_the_group_together(self):

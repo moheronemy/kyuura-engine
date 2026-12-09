@@ -221,12 +221,12 @@ class TangelaTest(unittest.TestCase):
     def test_double_knock_out_with_counterattack_stops(self):
         """モンジャラ（HP 50）が 40、カイリキー（HP 100）が 80: 20 でカイリキー、はんげきの 10 でモンジャラがきぜつしうるので C18
         （UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT）で宣言の前に止まる。v0.245（docs/both-win-v0.245.md）: 双方にベンチがない盤面（双方が勝ちの条件を満たす）は
-        止めずサドン・デスになるので、止める盤面はカイリキーの持ち主のベンチのコラッタに学習装置をつけた盤面（``with_two_exp_all``）にした。"""
-        from tests.helpers import play_first_options, with_two_exp_all
+        止めずサドン・デスになるので、止める盤面はカイリキーの持ち主のベンチのコラッタに学習装置をつけた盤面（``with_exp_all_destiny_bond``）にした。"""
+        from tests.helpers import play_first_options, with_exp_all_destiny_bond
 
         both = play_first_options(with_coin_results(board(tangela(damage=40), machamp(damage=80)), T), UseAttack(0, 1))
         self.assertEqual((both.result.outcome, both.result.winner), ("sudden_death", None))
-        state = with_two_exp_all(build_test_state([{"active": tangela(damage=40)}, {"active": machamp(damage=80), "bench": ["PMCG1-060"]}], turn_number=7))
+        state = with_exp_all_destiny_bond(build_test_state([{"active": tangela(damage=40)}, {"active": machamp(damage=80), "bench": ["PMCG1-060"]}], turn_number=7))
         before = snapshot(state)
         with self.assertRaises(UnsupportedError) as ctx:
             apply_command(state, UseAttack(0, 1))

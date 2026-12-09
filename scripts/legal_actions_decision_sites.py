@@ -13,10 +13,10 @@ import pathlib
 import sys
 
 PUSHERS = {"push_decision": (None, 1), "push_attack_decision": (None, 1), "push_trainer_decision": (None, 2), "push_power_decision": (None, 2),
-           "push_stadium_decision": (None, 1), "attack_decision": (None, None), "ko_check_decision": (None, None), "exp_all_decision": (None, None),
+           "push_stadium_decision": (None, 1), "attack_decision": (None, None), "ko_check_decision": (None, None), "exp_all_decision": (None, None), "exp_all_order_decision": (None, None),
            "suspend": (None, None), "_boundary_answer": (1, 3), "_push_cards": (2, 3), "prize_decision": (None, None), "promote_decision": (None, None),
            "post_knockout_decision": (None, None), "prize_first_decision": (None, None)}
-FIXED = {"exp_all_decision": "exp_all_energy", "prize_decision": "take_prize", "promote_decision": "promote_active", "post_knockout_decision": "post_knockout_power",
+FIXED = {"exp_all_decision": "exp_all_energy", "exp_all_order_decision": "exp_all_order", "prize_decision": "take_prize", "promote_decision": "promote_active", "post_knockout_decision": "post_knockout_power",
          "prize_first_decision": "prize_first", "ko_check_decision": "ko_prevention"}
 
 # 種類を値として受け取って出すだけの包み（呼ぶ側の出し方を数える）
@@ -232,7 +232,9 @@ AUDIT = {
     ('evolution_song_pokemon', 'kyuura_engine/resolution/programs.py', 'EachPlayerEvolvesFromDeck', '_offer'): ('owner_knowledge', 'single'),
     ('evolution_song_pokemon', 'kyuura_engine/resolution/programs.py', 'EachPlayerStep', '_offer'): ('owner_knowledge', 'single'),
     ('exp_all_energy', 'kyuura_engine/resolution/codec.py', None, 'exp_all_decision'): ('public', 'single'),
-    ('exp_all_energy', 'kyuura_engine/resolution/flow.py', None, '_finish_attack'): ('public', 'single'),
+    ('exp_all_energy', 'kyuura_engine/resolution/flow.py', None, '_offer_exp_all'): ('public', 'single'),
+    ('exp_all_order', 'kyuura_engine/resolution/codec.py', None, 'exp_all_order_decision'): ('public', 'single'),
+    ('exp_all_order', 'kyuura_engine/resolution/flow.py', None, '_offer_exp_all'): ('public', 'single'),
     ('forced_switch', 'kyuura_engine/resolution/programs.py', 'ForceSwitch', 'run'): ('public', 'single'),
     ('hand_to_active', 'kyuura_engine/effects.py', 'BenchActiveThenHandBasicToActive', 'resolve'): ('own_cards', 'single'),
     ('hand_to_deck', 'kyuura_engine/effects.py', 'DrawThenReturnHandCardsToDeck', 'resolve'): ('own_cards', 'unconfirmed'),

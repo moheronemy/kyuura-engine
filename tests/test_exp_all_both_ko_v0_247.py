@@ -5,6 +5,8 @@
 答えのあとのきぜつの処理が 2 匹を同時のきぜつ（v0.243〜v0.246 の読み S）として扱う: サイドの順番・双方のサイド・``judge.decide`` の勝ち負けか、双方がバトル場に出す。プレイ用
 エンジンの実装解釈で、当時の公式の裁定ではない。学習装置が 2 枚以上・きぜつしない効果や加える効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・「みちづれ」）・答えていない
 選択がある段階は止めるまま。学習装置で選ぶと止めるカード（レインボーエネルギー。RB3）も今までどおり。
+v0.248（docs/multi-exp-all-v0.248.md）: 学習装置が 2 枚以上でも、同じ持ち主の同じ対戦ポケモンの学習装置だけなら止めない（tests/test_multi_exp_all_v0_248.py）。止めるままの
+確かめは、学習装置ときあいのハチマキの盤面にした。
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ from kyuura_engine.resolution.preflight import PREFLIGHT_MODES
 from kyuura_engine.serialize import FORMAT_VERSIONS
 from tests.helpers import (
     DARK_WARTORTLE, FIGHTING, FIRE, H, MACHAMP, MACHOKE, MACHOP, PONYTA, RAINBOW_ENERGY, RATTATA, ROCKET_SQUIRTLE, ROCKETS_MOLTRES, WATER, build_test_state,
-    with_coin_results, with_exp_all, with_two_exp_all,
+    with_coin_results, with_exp_all, with_focus_band_on_active, with_two_exp_all,
 )
 from tests.test_neo_trainer_components_v0_80 import audited, new_events, rejects
 from tests.test_sudden_death_v0_134 import with_decklists
@@ -138,13 +140,14 @@ class ExpAllBothKnockOutTest(unittest.TestCase):
 
 
 class KeptStopsTest(unittest.TestCase):
-    def test_two_exp_all(self):
-        """学習装置の候補が 2 件なら、勝ちの条件によらず C18・W24・S37 のまま（どの先読みの方法でも）。"""
+    def test_exp_all_with_focus_band(self):
+        """学習装置ときぜつしない効果（きあいのハチマキ。きぜつする対戦ポケモンに）が同じきぜつの判定の候補なら、勝ちの条件によらず C18・W24・S37 のまま（どの先読みの方法でも）。
+        v0.247 は学習装置 2 件の盤面で確かめた（v0.248 からは止めない）。"""
         for name, (make, code) in MAKERS.items():
             for kw in ({}, {"prizes": 1, "opponent_prizes": 1}):
                 with self.subTest(board=name, **kw):
                     state, command = make(**kw)
-                    rejects(self, with_two_exp_all(state), command, code)
+                    rejects(self, with_focus_band_on_active(state), command, code)
 
     def test_focus_band_with_exp_all(self):
         """きぜつしない効果（きあいのハチマキ）が学習装置といっしょに候補になれば C18 のまま。"""
@@ -153,7 +156,7 @@ class KeptStopsTest(unittest.TestCase):
 
     def test_unanswered_choice(self):
         """答えていない選択がある段階（決定の前の確かめ ``check_simultaneous(res)``）は、学習装置 1 件でも W24 で止める（枠が分かれた解決を直接作る）。ワザのあとの判定の形
-        ``after_attack`` は、学習装置 1 件なら止めず、2 件なら止める。"""
+        ``after_attack`` は、学習装置 1 件なら止めない。v0.247 は 2 件なら止めた。v0.248 からは同じ持ち主の同じ対戦ポケモンの学習装置なので 2 件でも止めない。"""
         from kyuura_engine.resolution.events import FrameKind
         from kyuura_engine.resolution.questions import OpenQuestion
 
@@ -174,11 +177,7 @@ class KeptStopsTest(unittest.TestCase):
                 with self.assertRaises(OpenQuestion) as caught:
                     kernel.check_simultaneous(res)
                 self.assertEqual(caught.exception.key, "retaliation_double_knockout")
-                if two:
-                    with self.assertRaises(OpenQuestion):
-                        kernel.check_simultaneous(res, after_attack=True)
-                else:
-                    self.assertIsNone(kernel.check_simultaneous(res, after_attack=True))
+                self.assertIsNone(kernel.check_simultaneous(res, after_attack=True))
 
     def test_rainbow_energy_option(self):
         """きぜつするカイリキーのエネルギーがレインボーエネルギーだけなら、学習装置の決定でそれを選ぶと今までどおり止め（RB3）、移さない答えなら同時のきぜつに進む。"""

@@ -60,6 +60,7 @@ from .decisions import (
     HAND_TO_DECK,
     KNOCK_OUT_POWER,
     EXP_ALL_ENERGY,
+    EXP_ALL_ORDER,
     NINJA_TRICK,
     REACTION_SWITCH,
     BENCH_GUARD,
@@ -185,6 +186,7 @@ OPTION_MEANINGS: dict[str, str] = {
     DISCARD_STADIUM: "card", EVOLUTION_SONG_POKEMON: "pokemon",
     # v0.81: 学習装置でつけ替える、きぜつする対戦ポケモンについているエネルギーカード（場のカード。公開）
     EXP_ALL_ENERGY: "card",
+    EXP_ALL_ORDER: "pokemon",  # v0.248: 次に処理する学習装置をつけたポケモン（場のポケモンの番号。公開）
     # v0.90: ボーンキラー・ころがるで取りのぞくカウンターの数（のっている数は公開）
     SELECT_MARKER_COUNT: "number",
     SELECT_ATTACHED_TRAINER: "card",  # v0.95: とりさる（相手の場のポケモンについているトレーナーカード。公開）

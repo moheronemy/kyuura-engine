@@ -74,6 +74,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `evolution_heal` | 4 | public 4 | confirmed | single |
 | `evolution_song_pokemon` | 2 | owner_knowledge 2 | confirmed | single |
 | `exp_all_energy` | 2 | public 2 | confirmed | single |
+| `exp_all_order` | 2 | public 2 | confirmed | single |
 | `forced_switch` | 1 | public 1 | confirmed | single |
 | `hand_to_active` | 1 | own_cards 1 | confirmed | single |
 | `hand_to_deck` | 5 | own_cards 5 | confirmed | unconfirmed |
@@ -257,7 +258,9 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `evolution_song_pokemon` | `resolution/programs.py` EachPlayerEvolvesFromDeck._offer | `player` | `options` | `1` | owner_knowledge | single |
 | `evolution_song_pokemon` | `resolution/programs.py` EachPlayerStep._offer | `player` | `options` | `high` | owner_knowledge | single |
 | `exp_all_energy` | `resolution/codec.py` .exp_all_decision | `player` | `options` | `1` | public | single |
-| `exp_all_energy` | `resolution/flow.py` ._finish_attack | `owner` | `exp_all_options(state, active)` | `1` | public | single |
+| `exp_all_energy` | `resolution/flow.py` ._offer_exp_all | `owner` | `exp_all_options(state, active)` | `1` | public | single |
+| `exp_all_order` | `resolution/codec.py` .exp_all_order_decision | `player` | `holders` | `1` | public | single |
+| `exp_all_order` | `resolution/flow.py` ._offer_exp_all | `owner` |  | `1` | public | single |
 | `forced_switch` | `resolution/programs.py` ForceSwitch.run | `chooser` | `list(options)` | `1` | public | single |
 | `hand_to_active` | `effects.py` BenchActiveThenHandBasicToActive.resolve | `use.player` | `_hand_basics(state, use.player, text_era(use.card_id))` | `1` | own_cards | single |
 | `hand_to_deck` | `effects.py` DrawThenReturnHandCardsToDeck.resolve | `use.player` | `state.players[use.player].hand` | `self.count` | own_cards | unconfirmed |

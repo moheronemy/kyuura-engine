@@ -50,7 +50,7 @@ from kyuura_engine.rules import RULES_2000_02_14
 from kyuura_engine.state import PERSISTENT_EFFECT_TYPES, CannotUseAttack, CannotUseOwnAttack, NextTurnAttackDamage
 from scripts import check_card_sources as cs
 from scripts.extract_kyuura_cards import PREVIOUS_KYUURA_COMMIT as ADOPTED_COMMIT  # v0.69: 採用したときのデータのコミット（採用の記録は書き換えない）
-from tests.helpers import with_two_exp_all  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
+from tests.helpers import with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.helpers import (
     BLAINES_TAUROS,
     BROCKS_RHYHORN,
@@ -334,15 +334,15 @@ class CoinGroupTest(unittest.TestCase):
             cases += [(f"たまなげMAX {n}", board(mon(EXEGGUTOR, (GRASS,) * n)), 1),
                       (f"たまなげMAX {n} かたまる", board(mon(EXEGGUTOR, (GRASS,) * n), mon(METAPOD, prevent_damage=TURN - 1)), 1),
                       (f"ウォーターパンチ 水 {n}", board(mon(MISTYS_POLIWHIRL, (WATER,) * n + (FIGHTING,) * max(0, 3 - n))), 1)]
-        # v0.244: C18 の盤面は双方のサイドが 1 枚。v0.245: 勝ちの条件では止めないので、同じきぜつの判定で学習装置がはたらく盤面（with_two_exp_all）
-        cases += [("たまなげMAX C18", with_two_exp_all(board(mon(EXEGGUTOR, (GRASS,) * 4, damage=70), mon(MACHAMP, (FIGHTING,), damage=40))), 1),
+        # v0.244: C18 の盤面は双方のサイドが 1 枚。v0.245: 勝ちの条件では止めないので、同じきぜつの判定で学習装置がはたらく盤面（with_exp_all_focus_band）
+        cases += [("たまなげMAX C18", with_exp_all_focus_band(board(mon(EXEGGUTOR, (GRASS,) * 4, damage=70), mon(MACHAMP, (FIGHTING,), damage=40))), 1),
                   ("たまなげMAX はんげき", board(mon(EXEGGUTOR, (GRASS,) * 4), mon(MACHAMP, (FIGHTING,))), 1),
                   ("ぜんりょくとっしん", board(mon(BLAINES_TAUROS, (FIRE,) * 3)), 1),
                   ("ぜんりょくとっしん かたまる", board(mon(BLAINES_TAUROS, (FIRE,) * 3), mon(METAPOD, prevent_damage=TURN - 1)), 1),
                   ("ぜんりょくとっしん C18 なし", board(mon(BLAINES_TAUROS, (FIRE,) * 3), mon(MACHAMP, (FIGHTING,), damage=40)), 1),
-                  ("ぜんりょくとっしん C18", with_two_exp_all(board(mon(BLAINES_TAUROS, (FIRE,) * 3), mon(MACHAMP, (FIGHTING,), damage=80))), 1),
+                  ("ぜんりょくとっしん C18", with_exp_all_focus_band(board(mon(BLAINES_TAUROS, (FIRE,) * 3), mon(MACHAMP, (FIGHTING,), damage=80))), 1),
                   ("ドリルタックル", board(mon(BROCKS_RHYHORN, (FIGHTING, FIGHTING))), 0),
-                  ("ドリルタックル C18", with_two_exp_all(board(mon(BROCKS_RHYHORN, (FIGHTING, FIGHTING), damage=60), mon(MACHAMP, (FIGHTING,), damage=40))), 0),
+                  ("ドリルタックル C18", with_exp_all_focus_band(board(mon(BROCKS_RHYHORN, (FIGHTING, FIGHTING), damage=60), mon(MACHAMP, (FIGHTING,), damage=40))), 0),
                   ("ほうでん", board(mon(LT_SURGES_ELECTABUZZ, (LIGHTNING,) * 3)), 1),
                   ("れんぞくファイヤーボール", board(mon(DARK_CHARIZARD, (FIRE,) * 4)), 1)]
         for label, state, index in cases:
@@ -373,7 +373,7 @@ class CoinGroupTest(unittest.TestCase):
         for mode in PREFLIGHT_MODES:
             with self.subTest(mode=mode):
                 play(accepted, UseAttack(0, 1), mode=mode)
-        assert_stops(self, with_two_exp_all(board(mon(BLAINES_TAUROS, (FIRE,) * 3), mon(MACHAMP, (FIGHTING,), damage=80))), UseAttack(0, 1),  # v0.245: 学習装置がはたらく盤面
+        assert_stops(self, with_exp_all_focus_band(board(mon(BLAINES_TAUROS, (FIRE,) * 3), mon(MACHAMP, (FIGHTING,), damage=80))), UseAttack(0, 1),  # v0.245: 学習装置がはたらく盤面
                      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         _, branches = traced(accepted, UseAttack(0, 1))
         self.assertEqual(branches, [5])  # 「おもて」0〜4 枚

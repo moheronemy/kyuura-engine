@@ -2747,7 +2747,7 @@ def with_exp_all(state: GameState) -> GameState:
     ワザできぜつすると、同じきぜつの判定で学習装置がはたらくので、v0.245 からも C18 で止める盤面になる（勝ちの条件によらない。``with_last_prizes`` の盤面は v0.245 から
     止めない）。先読みがその結果を見つけることを確かめるテストに使う。
     v0.247（docs/exp-all-both-ko-v0.247.md）: 学習装置の候補が 1 件だけなら C18・W24・S37 で止めない（学習装置の決定のあと、同時のきぜつとして処理する）。止める盤面は
-    ``with_two_exp_all``。"""
+    ``with_two_exp_all``。v0.248: 学習装置が 2 件でも止めない。止める盤面は ``with_exp_all_focus_band``。"""
     new = state.clone()
     owner = 1 - new.current_player
     pool = load_card_pool()
@@ -2767,7 +2767,9 @@ def with_exp_all(state: GameState) -> GameState:
 
 def with_two_exp_all(state: GameState) -> GameState:
     """テスト専用（v0.247。docs/exp-all-both-ko-v0.247.md）: ``with_exp_all`` の盤面で、番でないプレイヤーのベンチの 2 匹目にも学習装置をつけた状態（複製。ベンチが 1 匹なら
-    コラッタを 1 匹加える）。同じきぜつの判定で学習装置の候補が 2 件になるので、v0.247 からも C18・W24・S37 で止める盤面（学習装置が複数ある場合）。"""
+    コラッタを 1 匹加える）。同じきぜつの判定で学習装置の候補が 2 件になるので、v0.247 からも C18・W24・S37 で止める盤面（学習装置が複数ある場合）。
+    v0.248（docs/multi-exp-all-v0.248.md）: 同じ持ち主の同じ対戦ポケモンの学習装置だけなら何件でも止めない（持ち主が順番を選んで 1 つずつ答える）。止める盤面は
+    ``with_exp_all_focus_band``。"""
     new = with_exp_all(state)
     owner = 1 - new.current_player
     pool = load_card_pool()
@@ -2783,6 +2785,41 @@ def with_two_exp_all(state: GameState) -> GameState:
         bench.append(PokemonInPlay(add(RATTATA), pokemon_id=new.next_pokemon_id))
         new.next_pokemon_id += 1
     bench[1].trainers.append(AttachedTrainer(add(EXP_ALL_TOOL), owner, None))
+    return new
+
+
+FOCUS_BAND_TOOL = "neo1-088"  # きあいのハチマキ
+
+
+def with_exp_all_focus_band(state: GameState) -> GameState:
+    """テスト専用（v0.248。docs/multi-exp-all-v0.248.md）: ``with_exp_all`` の盤面で、番でないプレイヤーの対戦ポケモンにきあいのハチマキ（neo1-088）もつけた状態（複製。カードを
+    加える）。その対戦ポケモンがワザできぜつすると、同じきぜつの判定で学習装置と別の種類の効果（きあいのハチマキ）がはたらくので、v0.248 からも C18・W24・S37 で止める盤面。"""
+    return with_focus_band_on_active(with_exp_all(state))
+
+
+def with_exp_all_destiny_bond(state: GameState) -> GameState:
+    """テスト専用（v0.248。docs/multi-exp-all-v0.248.md）: ``with_exp_all`` の盤面で、番でないプレイヤーの対戦ポケモンに今の番の「みちづれ」（``DestinyBond``）の効果を加えた
+    状態（複製）。ワザのダメージのあとにほかの要素があるワザでは、きあいのハチマキが先に FB1 で止めるので、同じきぜつの判定ではたらく別の種類の効果にこれを使う（C18 で止める盤面）。"""
+    from kyuura_engine.persistent import DestinyBond
+
+    new = with_exp_all(state)
+    owner = 1 - new.current_player
+    active = new.players[owner].active
+    turn = new.turn_number
+    active.persistent_effects = (*active.persistent_effects,
+                                 DestinyBond(source_card=active.card, source_player=owner, created_turn=turn - 1, active_turn=turn))
+    return new
+
+
+def with_focus_band_on_active(state: GameState) -> GameState:
+    """テスト専用（v0.248）: 番でないプレイヤーの対戦ポケモンにきあいのハチマキ（neo1-088）をつけた状態（複製。カードを加える。どうぐがついていない対戦ポケモンに）。"""
+    new = state.clone()
+    owner = 1 - new.current_player
+    pool = load_card_pool()
+    uid = max(new.cards) + 1
+    new.cards = freeze_mapping({**new.cards, uid: CardInstance(uid, FOCUS_BAND_TOOL, owner)})
+    new.definitions = freeze_mapping({**new.definitions, FOCUS_BAND_TOOL: pool.get(FOCUS_BAND_TOOL)})
+    new.players[owner].active.trainers.append(AttachedTrainer(uid, owner, None))
     return new
 
 

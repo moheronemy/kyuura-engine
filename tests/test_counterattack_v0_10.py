@@ -43,7 +43,8 @@ from kyuura_engine.state import Asleep, GameState, Phase
 from tests.helpers import (
     ABRA, ALAKAZAM, BULBASAUR, BUTTERFREE, CATERPIE, DEFENDER, DIGLETT, DODUO, FIGHTING, FIRE, GASTLY, GIOVANNIS_MACHAMP, GRASS, GRIMER,
     H, HAUNTER, HITMONCHAN, KADABRA, LIGHTNING, MACHAMP, MACHOKE, MACHOP, METAPOD, MUK, PARAS, PIKACHU, PONYTA,
-    PSYCHIC, RATTATA, T, WEEDLE, apply_kernel, build_test_state, coin_events, with_coin_results, with_two_exp_all,
+    PSYCHIC, RATTATA, T, WEEDLE, apply_kernel, build_test_state, coin_events, with_coin_results, with_exp_all_focus_band,
+    with_two_exp_all,
 )
 from tests.test_effect_preflight_v0_3d import ATTACKS, EVOLVED_FROM, energy_for
 from tests.test_transparency_v0_9 import contextlib_exit, rng_draws
@@ -80,9 +81,9 @@ def both_win(attacker, defender=None, *, bench0=(), bench1=()):
 
 
 def kept_c18(attacker, defender=None, *, bench0=(), bench1=()):
-    """v0.245（docs/both-win-v0.245.md）: ``board`` と同じ盤面で、カイリキーの持ち主のベンチに学習装置（``tests.helpers.with_two_exp_all``。同じきぜつの判定ではたらくほかの
+    """v0.245（docs/both-win-v0.245.md）: ``board`` と同じ盤面で、カイリキーの持ち主のベンチに学習装置（``tests.helpers.with_exp_all_focus_band``。同じきぜつの判定ではたらくほかの
     効果。勝ちの条件によらず C18 で止める盤面）。"""
-    return with_two_exp_all(board(attacker, defender, bench0=bench0, bench1=bench1))
+    return with_exp_all_focus_band(board(attacker, defender, bench0=bench0, bench1=bench1))
 
 
 def run(state, command, *sides):
@@ -578,7 +579,8 @@ class CoinIndependenceTest(unittest.TestCase):
     （v0.3d の CoinIndependenceTest と同じ確かめ方）。止めるのは C18 の場合だけで、その条件をエンジンとは別に求めて比べる。v0.244 から、双方のサイドが 6 枚の盤面
     （2 匹のきぜつで双方とも勝ちの条件を満たさない）では C18 で止めず、双方のサイドが 1 枚の盤面（``prizes``。双方が満たす）で今までの条件で止める。v0.245
     （docs/both-win-v0.245.md）から双方のサイドが 1 枚の盤面でも止めず、カイリキーの持ち主のベンチに学習装置をつけた盤面（``variant`` が "exp_all"。同じきぜつの判定で
-    ほかの効果がはたらく）で今までの条件で止める。"""
+    ほかの効果がはたらく）で今までの条件で止める。v0.248（docs/multi-exp-all-v0.248.md）: ``variant`` が "exp_all" の盤面は学習装置 2 件（同じ持ち主の同じ対戦ポケモンの
+    きぜつ）にし、今までの条件の盤面を止めずに受け付ける（``stopped`` はその盤面の数）。"""
 
     def test_acceptance_does_not_depend_on_the_coins(self):
         coins = list(itertools.product((H, T), repeat=3))
@@ -600,7 +602,7 @@ class CoinIndependenceTest(unittest.TestCase):
                 {"active": attacker, "bench": [PONYTA], "discard": [], "prizes": prizes}, {"active": machamp(**spec), "bench": [RATTATA], "prizes": prizes},
             ], turn_number=turn)
             if variant == "exp_all":
-                state = with_two_exp_all(state)
+                state = with_two_exp_all(state)  # v0.248: 学習装置 2 件（同じ持ち主の同じ対戦ポケモンのきぜつ）。止めずに 1 つずつ答える
             results = set()
             for sides in coins:
                 try:
@@ -613,7 +615,7 @@ class CoinIndependenceTest(unittest.TestCase):
             with self.subTest(card=card, index=index, confused=confused, machamp=machamp_state, near=near, variant=variant):
                 self.assertEqual(len(results), 1, results)
                 if expected:
-                    self.assertEqual(results, {"UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"})
+                    self.assertEqual(results, {"accepted"})  # v0.248: v0.247 まで C18 で止めた盤面を、どのコインの結果でも受け付ける
                 else:
                     self.assertNotIn("UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT", results)
             stopped += expected

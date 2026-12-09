@@ -142,7 +142,7 @@ ORDER_NOT_SIGNIFICANT_KINDS = frozenset({"attach_from_discard", "attach_from_han
 # 山札をさがす決定・見た手札の決定は、始まった検索・見たカードの本人の選択肢として実際のカードを示してよい（契約の例外）
 DISCLOSURE_CONFIRMED_KINDS = frozenset({
     # カードでない値（選べるものが公開の数・位置・場のポケモン・決まった語彙だけから決まる）
-    "accept_request", "allocate_damage", "damage_option", "damage_step_order", "entry_power", "esp_redo", "evolution_heal", "heal_allocation", "janken_hand",
+    "accept_request", "allocate_damage", "damage_option", "damage_step_order", "entry_power", "esp_redo", "evolution_heal", "exp_all_order", "heal_allocation", "janken_hand",
     "knock_out_power", "optional_coin", "optional_discard_all", "optional_drain", "optional_heal", "optional_shuffle", "peek_card", "prize_first", "promote_active",
     "quiz_answer", "quiz_attack", "quiz_height_answer", "reaction_order", "reaction_power", "remove_counters", "select_counter_count", "select_devolve_count",
     "select_draw_count", "select_hand_card", "select_look_count", "select_opponent_attack", "select_prize_card", "stadium_return_bench", "take_prize",
