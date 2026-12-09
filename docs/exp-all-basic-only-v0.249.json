@@ -1,0 +1,3245 @@
+{
+ "version": "0.249.0",
+ "title": "学習装置で選べるものを基本エネルギーカードだけにする",
+ "base": {
+  "branch": "claude/multi-exp-all-v0248",
+  "commit": "35c05fe",
+  "version": "0.248.0"
+ },
+ "branch": "claude/exp-all-basic-only-v0249",
+ "commits": {
+  "fix": "b3d4bad",
+  "version": "77e3b67",
+  "docs": "this commit"
+ },
+ "interpretation": {
+  "kind": "card text and card classification (implementation interpretation; no direct ruling of the time confirmed)",
+  "text": "あなたの対戦ポケモンについている「基本エネルギーカード」を1枚選んでよい",
+  "reading": "場のレインボーエネルギーは、場で基本タイプのエネルギーを供給していても、カード分類は特殊エネルギーなので「基本エネルギーカード」に当たらない（v0.199 のエナジーコントロールと同じ読み）",
+  "applies_to": "学習装置（neo4-109）の選べるもの（kernel.exp_all_options）だけ。ほかの処理の RB3 には当てはめない"
+ },
+ "kept": [
+  "学習装置の LB1（きぜつする対戦ポケモンが［でんせつのからだ］。選ぶと止める基本エネルギーカード）",
+  "学習装置の CB1（つけ替える先がクリスタルビームの効果を受けている。判定はそのまま。不変条件を満たす盤面を作れないので確かめていない）",
+  "ほかのカードの RB3（UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD）"
+ ],
+ "probe": {
+  "script": "verifier/runs/vai-eb249-run/scripts/probe_eb249.py",
+  "trees": {
+   "before": "0.248.0",
+   "after": "0.249.0"
+  },
+  "routes": [
+   "direct",
+   "preflight_derived",
+   "preflight_legacy",
+   "preflight_derived_full",
+   "restore_each_decision",
+   "candidate_api (not for the RB3 controls)"
+  ],
+  "totals_before": {
+   "cases": 42,
+   "ok": 7,
+   "stop": 35,
+   "routes_agree": 9,
+   "stop_codes": [
+    "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+    "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+   ]
+  },
+  "totals_after": {
+   "cases": 42,
+   "ok": 40,
+   "stop": 2,
+   "routes_agree": 42,
+   "stop_codes": [
+    "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+   ]
+  },
+  "transitions": {
+   "stop:UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD -> ok:-": 32,
+   "ok:- -> ok:-": 7,
+   "stop:UNRESOLVED_LEGEND_BODY_TRAINER_TARGET -> ok:-": 1,
+   "stop:UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD -> stop:UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD": 2
+  },
+  "cases": [
+   {
+    "case": "single/rainbow_only_one",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "single/rainbow_only_two",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "single/rainbow_rainbow_two",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "single/mixed_one_move",
+    "policy": [
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "single/mixed_one_decline",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "ok"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [],
+     "declined": 1,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": true
+   },
+   {
+    "case": "single/two_last_basic",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "single/two_last_basic_second_first",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_1",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "single/two_decline_then_last_basic",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "decline",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 1,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "single/two_separate_with_rainbow",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      },
+      {
+       "holder": "bench_1",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "counterattack/rainbow_only_one",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "counterattack/rainbow_only_two",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "counterattack/rainbow_rainbow_two",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "counterattack/mixed_one_move",
+    "policy": [
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "counterattack/mixed_one_decline",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "ok"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [],
+     "declined": 1,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": true
+   },
+   {
+    "case": "counterattack/two_last_basic",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "counterattack/two_last_basic_second_first",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_1",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "counterattack/two_decline_then_last_basic",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "decline",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 1,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "counterattack/two_separate_with_rainbow",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      },
+      {
+       "holder": "bench_1",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "fire_wall/rainbow_only_one",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "fire_wall/rainbow_only_two",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "fire_wall/rainbow_rainbow_two",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "fire_wall/mixed_one_move",
+    "policy": [
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "fire_wall/mixed_one_decline",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "ok"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [],
+     "declined": 1,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": true
+   },
+   {
+    "case": "fire_wall/two_last_basic",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "fire_wall/two_last_basic_second_first",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_1",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "fire_wall/two_decline_then_last_basic",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "decline",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 1,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "fire_wall/two_separate_with_rainbow",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      },
+      {
+       "holder": "bench_1",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "shell/rainbow_only_one",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "shell/rainbow_only_two",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "shell/rainbow_rainbow_two",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "shell/mixed_one_move",
+    "policy": [
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "shell/mixed_one_decline",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "ok"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [],
+     "declined": 1,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": true
+   },
+   {
+    "case": "shell/two_last_basic",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "shell/two_last_basic_second_first",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_1",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "shell/two_decline_then_last_basic",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "decline",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      }
+     ],
+     "declined": 1,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "shell/two_separate_with_rainbow",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "moves": [
+      {
+       "holder": "bench_0",
+       "card": "fighting"
+      },
+      {
+       "holder": "bench_1",
+       "card": "fighting"
+      }
+     ],
+     "declined": 0,
+     "knock_out_players": [
+      1,
+      0
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "single/lb1_basic",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "candidate_api": "ok"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "moves": [],
+     "declined": 1,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": true
+   },
+   {
+    "case": "single/lb1_basic_rainbow",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "candidate_api": "ok"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "moves": [],
+     "declined": 1,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": true
+   },
+   {
+    "case": "single/lb1_rainbow_basic",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow",
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "candidate_api": "ok"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "moves": [],
+     "declined": 1,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": [
+      "fighting"
+     ]
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": true
+   },
+   {
+    "case": "single/lb1_rainbow_only",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "rainbow"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "candidate_api": "api_refused"
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": 0,
+     "knock_out_players": [
+      1
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "phase": "Phase.MAIN",
+     "current_player": 1,
+     "candidate_api_options_same_as_decision": true,
+     "candidate_api_energy_card_ids": []
+    },
+    "routes_after": [
+     "candidate_api",
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": false,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "rb3_control/mew_rainbow_wave",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [],
+     "candidate_api": null
+    },
+    "after": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": null,
+     "knock_out_players": null,
+     "prizes_left": null,
+     "result": null,
+     "phase": null,
+     "current_player": null,
+     "candidate_api_options_same_as_decision": null,
+     "candidate_api_energy_card_ids": null
+    },
+    "routes_after": [
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": null
+   },
+   {
+    "case": "rb3_control/ho_oh_rainbow_burn",
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [],
+     "candidate_api": null
+    },
+    "after": {
+     "status": "stop",
+     "code": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+     "exp_all_decisions": [],
+     "moves": [],
+     "declined": null,
+     "knock_out_players": null,
+     "prizes_left": null,
+     "result": null,
+     "phase": null,
+     "current_player": null,
+     "candidate_api_options_same_as_decision": null,
+     "candidate_api_energy_card_ids": null
+    },
+    "routes_after": [
+     "direct",
+     "preflight_derived",
+     "preflight_derived_full",
+     "preflight_legacy",
+     "restore_each_decision"
+    ],
+    "routes_agree_after": true,
+    "routes_agree_before": true,
+    "same_final_state_as_before_except_version": null
+   }
+  ]
+ },
+ "tests": {
+  "scope": "学習装置の既存テスト・影響を受ける停止コード（RB3・LB1）のテスト・台帳と設計案と候補 API のテスト",
+  "modules": 71,
+  "exit_0": 71,
+  "tests_ran": 1899,
+  "git_status_unchanged": true,
+  "names": [
+   "tests.test_barrier_resume_coin_bonus_v0_34",
+   "tests.test_c18_no_win_v0_244",
+   "tests.test_both_win_v0_245",
+   "tests.test_coin_failure_status_flight_v0_107",
+   "tests.test_coin_groups_damage_order_v0_35",
+   "tests.test_conditional_damage_energy_v0_45",
+   "tests.test_counter_keep_energy_protection_v0_101",
+   "tests.test_counts_coins_compositions_v0_106",
+   "tests.test_dark_wartortle_games_v0_13",
+   "tests.test_counterattack_v0_10",
+   "tests.test_diagnostics_adapter_v0_152",
+   "tests.test_discard_energy_attacks_v0_30",
+   "tests.test_energy_control_rainbow_v0_199",
+   "tests.test_event_kernel_v0_14",
+   "tests.test_endure_armor_up_v0_110",
+   "tests.test_existing_effect_pokemon_v0_28",
+   "tests.test_exp_all_both_ko_v0_247",
+   "tests.test_exp_all_basic_only_v0_249",
+   "tests.test_giovanni_machamp_line_v0_11",
+   "tests.test_existing_elements_v0_17a",
+   "tests.test_guts_v0_11",
+   "tests.test_geodude_line_v0_64",
+   "tests.test_kernel_integration_v0_15",
+   "tests.test_legal_actions_f1_v0_180",
+   "tests.test_legal_actions_p6_face_down_retreat_v0_174",
+   "tests.test_legal_actions_pt5e_v0_176",
+   "tests.test_legal_actions_pt5t_c1_v0_179",
+   "tests.test_legal_actions_r2_stadium_coin_v0_188",
+   "tests.test_legal_actions_decision_audit",
+   "tests.test_legal_actions_r2_unown_self_v0_192",
+   "tests.test_legal_actions_r2_with_power_v0_190",
+   "tests.test_legal_actions_r2_unown_v0_191",
+   "tests.test_legal_actions_u7_1",
+   "tests.test_legal_actions_u7_2",
+   "tests.test_legal_actions_u7_3",
+   "tests.test_legal_actions_u7_4",
+   "tests.test_legal_actions_u7_5ab",
+   "tests.test_legal_actions_u7_5_design",
+   "tests.test_legal_actions_u7_5c",
+   "tests.test_legal_actions_api_design",
+   "tests.test_legal_actions_u7_5d",
+   "tests.test_legal_actions_u7_5e",
+   "tests.test_legal_actions_u7_5f",
+   "tests.test_legal_actions_u7_5fg_spec",
+   "tests.test_legal_actions_u7_5g_energy2",
+   "tests.test_legal_actions_u7_5g_face_down_power",
+   "tests.test_legal_actions_u7_5g_residual",
+   "tests.test_legal_actions_u_r3a_v0_175",
+   "tests.test_multi_exp_all_v0_248",
+   "tests.test_play_policy_family_plan",
+   "tests.test_legal_actions_up5t_c1_v0_178",
+   "tests.test_pokemon_tools_stadiums_v0_81",
+   "tests.test_play_policy_s2a_spec",
+   "tests.test_power_damage_weakness_resistance_v0_242",
+   "tests.test_preset_decks_v0_20",
+   "tests.test_research_links_v0_18e",
+   "tests.test_retaliation_both_ko_v0_246",
+   "tests.test_preflight_v0_15c",
+   "tests.test_scyther_v0_27",
+   "tests.test_retreat_return_active_powers_v0_117",
+   "tests.test_selfdestruct_spread_count_v0_39",
+   "tests.test_shell_attack_v0_13",
+   "tests.test_rocket_snorlax_v0_17b",
+   "tests.test_stadium_reuse_special_energy_v0_58",
+   "tests.test_stop_policy_generator_tr3_v0_186",
+   "tests.test_stop_policy_token_roles_v0_186",
+   "tests.test_trainers",
+   "tests.test_stop_policy_classification",
+   "tests.test_type_energy_colors_v0_88",
+   "tests.test_unresolved_boundaries_v0_4e",
+   "tests.test_verification_ai_rules_v9"
+  ]
+ },
+ "generator_checks": [
+  {
+   "name": "build_convention_records_check",
+   "code": 0
+  },
+  {
+   "name": "build_diagnostic_catalog_check",
+   "code": 0
+  },
+  {
+   "name": "build_play_policy_family_plan_check",
+   "code": 0
+  },
+  {
+   "name": "build_stop_policy_classification_check",
+   "code": 0
+  },
+  {
+   "name": "check_implementation_assumptions_check",
+   "code": 0
+  },
+  {
+   "name": "check_implementation_assumptions_sites",
+   "code": 0
+  }
+ ],
+ "version_checks": [
+  {
+   "name": "tests.test_distribution",
+   "code": 0
+  },
+  {
+   "name": "tests.test_preset_decks_v0_20",
+   "code": 0
+  }
+ ],
+ "stop_ledger": {
+  "regenerated": true,
+  "diff_without_line_numbers": "RB3 のテストの根拠のファイルの一覧と行の数だけ（raw/stop_ledger_diff_without_lines.txt）",
+  "family_plan_check_at_the_same_stage": 0
+ },
+ "distribution": {
+  "version": "0.249.0",
+  "commit": "77e3b672e59bca6c8c262df75086c1f76d8bf606",
+  "wheel": "kyuura_engine-0.249.0-py3-none-any.whl",
+  "wheel_sha256": "01E81263D0981738C86A2750D374467A6A7EDBC5DD6014230A8FDA75D6A3113A",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install of a local clone of the repository with the branch fetched from the worktree and checked out at the version commit (the commit was not pushed before this check)",
+  "installed_version": "0.249.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "not_run": [
+  "全体のテスト（変更が学習装置の選べるものにとどまり、共通のきぜつの処理に広がらず、関連の検査で説明できない差がないため）",
+  "固定の対戦・v0.13 の参照データの比較・新しい通常の対戦"
+ ]
+}
