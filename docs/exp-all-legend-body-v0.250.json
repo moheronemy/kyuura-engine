@@ -1,0 +1,1771 @@
+{
+ "version": "0.250.0",
+ "title": "学習装置で、きぜつする対戦ポケモンが［でんせつのからだ］なら決定を出さずにきぜつの処理に進む",
+ "base": {
+  "branch": "claude/exp-all-basic-only-v0249",
+  "commit": "a56d4bb",
+  "version": "0.249.0"
+ },
+ "branch": "claude/exp-all-legend-body-v0250",
+ "commits": {
+  "fix": "707fa3e",
+  "version": "96f4027",
+  "docs": "this commit"
+ },
+ "interpretation": {
+  "kind": "card text (implementation interpretation; no direct ruling of the time confirmed)",
+  "legend_body_text": "このカードは、バトル場にいるかぎり、「トレーナーカード」(「スタジアムカード」以外)の効果を受けない。",
+  "reading": "学習装置は、きぜつの処理の前にバトル場のポケモンから基本エネルギーカードを移す効果。きぜつする対戦ポケモンの［でんせつのからだ］がはたらいていれば、その移動を受けない。学習装置の決定（学習装置が 2 枚以上なら順番の決定も）を出さずにきぜつの処理に進む",
+  "applies_to": "学習装置（neo4-109。kernel.exp_all_offers）だけ。トレーナーの効果のほかの LB1、学習装置の CB1 は変えない"
+ },
+ "kept": [
+  "トレーナーの効果の LB1（UNRESOLVED_LEGEND_BODY_TRAINER_TARGET。突風・エネルギー・リムーブなど）",
+  "学習装置の CB1（つけ替える先がクリスタルビームの効果を受けている。判定はそのまま。不変条件を満たす盤面を作れないので確かめていない）",
+  "ほかのカードの RB3（v0.249 の確かめのまま）"
+ ],
+ "probe": {
+  "script": "verifier/runs/vai-elb250-run/scripts/probe_elb250.py",
+  "trees": {
+   "before": "0.249.0",
+   "after": "0.250.0"
+  },
+  "routes": [
+   "direct",
+   "preflight_derived",
+   "preflight_legacy",
+   "preflight_derived_full",
+   "restore_each_decision",
+   "candidate_api (not for the LB1 controls)"
+  ],
+  "totals_before": {
+   "cases": 17,
+   "ok": 11,
+   "stop": 6,
+   "routes_agree": 13,
+   "stop_codes": [
+    "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+   ]
+  },
+  "totals_after": {
+   "cases": 17,
+   "ok": 15,
+   "stop": 2,
+   "routes_agree": 17,
+   "stop_codes": [
+    "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+   ]
+  },
+  "transitions": {
+   "stop:UNRESOLVED_LEGEND_BODY_TRAINER_TARGET -> ok:-": 4,
+   "ok:- -> ok:-": 11,
+   "stop:UNRESOLVED_LEGEND_BODY_TRAINER_TARGET -> stop:UNRESOLVED_LEGEND_BODY_TRAINER_TARGET": 2
+  },
+  "cases": [
+   {
+    "case": "on_one_basic_move",
+    "power": "on",
+    "policy": [
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "outcome": null,
+     "candidate_api": "api_refused",
+     "routes_agree": false
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "fighting"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": null
+   },
+   {
+    "case": "on_one_basic_decline",
+    "power": "on",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "outcome": {
+      "moves": [],
+      "declined": 1,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "fighting"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "fighting"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "on_one_lightning_rainbow_move",
+    "power": "on",
+    "policy": [
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "lightning"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "outcome": null,
+     "candidate_api": "api_refused",
+     "routes_agree": false
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "lightning",
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": null
+   },
+   {
+    "case": "on_one_rainbow_only",
+    "power": "on",
+    "policy": [],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "on_two_basic_move_move",
+    "power": "on",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move",
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "outcome": null,
+     "candidate_api": "api_refused",
+     "routes_agree": false
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       [
+        "exp_all"
+       ]
+      ],
+      "raikou_energy_in_discard": [
+       "fighting",
+       "lightning"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": null
+   },
+   {
+    "case": "on_two_basic_decline_decline",
+    "power": "on",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "decline",
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "outcome": {
+      "moves": [],
+      "declined": 2,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       [
+        "exp_all"
+       ]
+      ],
+      "raikou_energy_in_discard": [
+       "fighting",
+       "lightning"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       [
+        "exp_all"
+       ]
+      ],
+      "raikou_energy_in_discard": [
+       "fighting",
+       "lightning"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "on_two_rainbow_basic_move",
+    "power": "on",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "outcome": null,
+     "candidate_api": "api_refused",
+     "routes_agree": false
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       [
+        "exp_all"
+       ]
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow",
+       "fighting"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": null
+   },
+   {
+    "case": "on_two_basic_last_prize",
+    "power": "on",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "decline",
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+      }
+     ],
+     "outcome": {
+      "moves": [],
+      "declined": 2,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       [
+        "exp_all"
+       ]
+      ],
+      "raikou_energy_in_discard": [
+       "fighting",
+       "lightning"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       0,
+       6
+      ],
+      "result": [
+       "win",
+       0
+      ],
+      "phase": "Phase.GAME_OVER",
+      "current_player": 0
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [],
+     "outcome": {
+      "moves": [],
+      "declined": 0,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       [
+        "exp_all"
+       ]
+      ],
+      "raikou_energy_in_discard": [
+       "fighting",
+       "lightning"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       0,
+       6
+      ],
+      "result": [
+       "win",
+       0
+      ],
+      "phase": "Phase.GAME_OVER",
+      "current_player": 0
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "off_one_basic_move",
+    "power": "off (Muk, Toxic Gas)",
+    "policy": [
+     "move"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_0",
+        "card": "fighting"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       []
+      ],
+      "raikou_energy_in_discard": [],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_0",
+        "card": "fighting"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       []
+      ],
+      "raikou_energy_in_discard": [],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "off_one_basic_decline",
+    "power": "off (Muk, Toxic Gas)",
+    "policy": [
+     "decline"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [],
+      "declined": 1,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "fighting"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [],
+      "declined": 1,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "fighting"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "off_one_basic_rainbow_move",
+    "power": "off (Muk, Toxic Gas)",
+    "policy": [
+     "move"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_0",
+        "card": "fighting"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_0",
+        "card": "fighting"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "off_two_move_move",
+    "power": "off (Muk, Toxic Gas)",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "move",
+     "move"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "lightning"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_1",
+        "card": "fighting"
+       },
+       {
+        "holder": "bench_0",
+        "card": "lightning"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       []
+      ],
+      "raikou_energy_in_discard": [],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "lightning"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_1",
+        "card": "fighting"
+       },
+       {
+        "holder": "bench_0",
+        "card": "lightning"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       []
+      ],
+      "raikou_energy_in_discard": [],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "off_two_decline_move",
+    "power": "off (Muk, Toxic Gas)",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "decline",
+     "move"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_1",
+        "card": "fighting"
+       }
+      ],
+      "declined": 1,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_1",
+        "card": "fighting"
+       }
+      ],
+      "declined": 1,
+      "bench_tools_after": [
+       [
+        "exp_all"
+       ],
+       []
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "off_two_last_basic",
+    "power": "off (Muk, Toxic Gas)",
+    "policy": [
+     [
+      "order",
+      0
+     ],
+     "move"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_0",
+        "card": "fighting"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       [
+        "exp_all"
+       ]
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_0",
+        "card": "fighting"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       [
+        "exp_all"
+       ]
+      ],
+      "raikou_energy_in_discard": [
+       "rainbow"
+      ],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       5,
+       6
+      ],
+      "result": null,
+      "phase": "Phase.MAIN",
+      "current_player": 1
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "off_two_move_move_last_prize",
+    "power": "off (Muk, Toxic Gas)",
+    "policy": [
+     [
+      "order",
+      1
+     ],
+     "move",
+     "move"
+    ],
+    "before": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "lightning"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_1",
+        "card": "fighting"
+       },
+       {
+        "holder": "bench_0",
+        "card": "lightning"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       []
+      ],
+      "raikou_energy_in_discard": [],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       0,
+       6
+      ],
+      "result": [
+       "win",
+       0
+      ],
+      "phase": "Phase.GAME_OVER",
+      "current_player": 0
+     },
+     "candidate_api": "ok",
+     "routes_agree": true
+    },
+    "after": {
+     "status": "ok",
+     "code": null,
+     "exp_all_decisions": [
+      {
+       "kind": "exp_all_order",
+       "options": [
+        "bench_0",
+        "bench_1"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "fighting",
+        "lightning"
+       ],
+       "unresolved_code": null
+      },
+      {
+       "kind": "exp_all_energy",
+       "options": [
+        "lightning"
+       ],
+       "unresolved_code": null
+      }
+     ],
+     "outcome": {
+      "moves": [
+       {
+        "holder": "bench_1",
+        "card": "fighting"
+       },
+       {
+        "holder": "bench_0",
+        "card": "lightning"
+       }
+      ],
+      "declined": 0,
+      "bench_tools_after": [
+       [],
+       []
+      ],
+      "raikou_energy_in_discard": [],
+      "knock_out_players": [
+       1
+      ],
+      "prizes_left": [
+       0,
+       6
+      ],
+      "result": [
+       "win",
+       0
+      ],
+      "phase": "Phase.GAME_OVER",
+      "current_player": 0
+     },
+     "candidate_api_options_same_as_decision": true,
+     "routes": [
+      "candidate_api",
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": true
+   },
+   {
+    "case": "lb1_control/gust_of_wind",
+    "power": null,
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [],
+     "outcome": null,
+     "candidate_api": null,
+     "routes_agree": true
+    },
+    "after": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [],
+     "outcome": null,
+     "candidate_api_options_same_as_decision": null,
+     "routes": [
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": null
+   },
+   {
+    "case": "lb1_control/energy_removal",
+    "power": null,
+    "policy": [],
+    "before": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [],
+     "outcome": null,
+     "candidate_api": null,
+     "routes_agree": true
+    },
+    "after": {
+     "status": "stop",
+     "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "exp_all_decisions": [],
+     "outcome": null,
+     "candidate_api_options_same_as_decision": null,
+     "routes": [
+      "direct",
+      "preflight_derived",
+      "preflight_derived_full",
+      "preflight_legacy",
+      "restore_each_decision"
+     ],
+     "routes_agree": true
+    },
+    "same_board_after_as_before_except_declines": null
+   }
+  ]
+ },
+ "tests": {
+  "scope": "学習装置の既存テスト・影響を受ける停止コード（LB1・RB3）のテスト・台帳と設計案と候補 API のテスト",
+  "modules": 72,
+  "exit_0": 72,
+  "tests_ran": 1904,
+  "git_status_unchanged": true,
+  "names": [
+   "tests.test_barrier_resume_coin_bonus_v0_34",
+   "tests.test_both_win_v0_245",
+   "tests.test_c18_no_win_v0_244",
+   "tests.test_coin_failure_status_flight_v0_107",
+   "tests.test_coin_groups_damage_order_v0_35",
+   "tests.test_conditional_damage_energy_v0_45",
+   "tests.test_counter_keep_energy_protection_v0_101",
+   "tests.test_counterattack_v0_10",
+   "tests.test_counts_coins_compositions_v0_106",
+   "tests.test_dark_wartortle_games_v0_13",
+   "tests.test_diagnostics_adapter_v0_152",
+   "tests.test_discard_energy_attacks_v0_30",
+   "tests.test_endure_armor_up_v0_110",
+   "tests.test_energy_control_rainbow_v0_199",
+   "tests.test_event_kernel_v0_14",
+   "tests.test_existing_effect_pokemon_v0_28",
+   "tests.test_existing_elements_v0_17a",
+   "tests.test_exp_all_basic_only_v0_249",
+   "tests.test_exp_all_both_ko_v0_247",
+   "tests.test_geodude_line_v0_64",
+   "tests.test_giovanni_machamp_line_v0_11",
+   "tests.test_guts_v0_11",
+   "tests.test_kernel_integration_v0_15",
+   "tests.test_legal_actions_api_design",
+   "tests.test_legal_actions_decision_audit",
+   "tests.test_legal_actions_f1_v0_180",
+   "tests.test_legal_actions_p6_face_down_retreat_v0_174",
+   "tests.test_legal_actions_pt5e_v0_176",
+   "tests.test_legal_actions_pt5t_c1_v0_179",
+   "tests.test_legal_actions_r2_stadium_coin_v0_188",
+   "tests.test_legal_actions_r2_unown_self_v0_192",
+   "tests.test_legal_actions_r2_unown_v0_191",
+   "tests.test_legal_actions_r2_with_power_v0_190",
+   "tests.test_legal_actions_u7_1",
+   "tests.test_legal_actions_u7_2",
+   "tests.test_legal_actions_u7_3",
+   "tests.test_legal_actions_u7_4",
+   "tests.test_legal_actions_u7_5_design",
+   "tests.test_legal_actions_u7_5ab",
+   "tests.test_legal_actions_u7_5c",
+   "tests.test_legal_actions_u7_5d",
+   "tests.test_legal_actions_u7_5e",
+   "tests.test_legal_actions_u7_5f",
+   "tests.test_legal_actions_u7_5fg_spec",
+   "tests.test_legal_actions_u7_5g_energy2",
+   "tests.test_legal_actions_u7_5g_face_down_power",
+   "tests.test_legal_actions_u7_5g_residual",
+   "tests.test_legal_actions_u_r3a_v0_175",
+   "tests.test_legal_actions_up5t_c1_v0_178",
+   "tests.test_multi_exp_all_v0_248",
+   "tests.test_play_policy_family_plan",
+   "tests.test_play_policy_s2a_spec",
+   "tests.test_pokemon_tools_stadiums_v0_81",
+   "tests.test_power_damage_weakness_resistance_v0_242",
+   "tests.test_preflight_v0_15c",
+   "tests.test_preset_decks_v0_20",
+   "tests.test_research_links_v0_18e",
+   "tests.test_retaliation_both_ko_v0_246",
+   "tests.test_retreat_return_active_powers_v0_117",
+   "tests.test_rocket_snorlax_v0_17b",
+   "tests.test_scyther_v0_27",
+   "tests.test_selfdestruct_spread_count_v0_39",
+   "tests.test_shell_attack_v0_13",
+   "tests.test_stadium_reuse_special_energy_v0_58",
+   "tests.test_stop_policy_classification",
+   "tests.test_stop_policy_generator_tr3_v0_186",
+   "tests.test_stop_policy_token_roles_v0_186",
+   "tests.test_trainers",
+   "tests.test_type_energy_colors_v0_88",
+   "tests.test_unresolved_boundaries_v0_4e",
+   "tests.test_verification_ai_rules_v9",
+   "tests.test_exp_all_legend_body_v0_250"
+  ]
+ },
+ "generator_checks": [
+  {
+   "name": "build_convention_records_check",
+   "code": 0
+  },
+  {
+   "name": "build_diagnostic_catalog_check",
+   "code": 0
+  },
+  {
+   "name": "build_play_policy_family_plan_check",
+   "code": 0
+  },
+  {
+   "name": "build_stop_policy_classification_check",
+   "code": 0
+  },
+  {
+   "name": "check_implementation_assumptions_check",
+   "code": 0
+  },
+  {
+   "name": "check_implementation_assumptions_sites",
+   "code": 0
+  }
+ ],
+ "version_checks": [
+  {
+   "name": "tests.test_preset_decks_v0_20",
+   "code": 0
+  },
+  {
+   "name": "tests.test_distribution",
+   "code": 0
+  }
+ ],
+ "stop_ledger": {
+  "first_check": "落ちた（コードとテストの変更で行の番号が動いた）",
+  "family_plan_first_check": 0,
+  "regenerated": true,
+  "diff_without_line_numbers": "LB1 の項のテストのファイルの一覧で tests/test_exp_all_basic_only_v0_249.py が tests/test_exp_all_legend_body_v0_250.py に替わっただけ（raw/stop_ledger_diff_without_lines.txt）",
+  "checks_after_regeneration": {
+   "stop_policy_classification": 0,
+   "play_policy_family_plan": 0
+  },
+  "family_plan_regenerated": false
+ },
+ "distribution": {
+  "version": "0.250.0",
+  "commit": "96f4027119dc5dff4f299df1fa8df879e0bc0d7f",
+  "wheel": "kyuura_engine-0.250.0-py3-none-any.whl",
+  "wheel_sha256": "E108876B79144C297E72D12825119F41E957A6C831F616E4B8635F834DC72B4E",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install of a local clone of the repository with the branch fetched from the worktree and checked out at the version commit (the commit was not pushed before this check)",
+  "installed_version": "0.250.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "not_run": [
+  "全体のテスト（変更が学習装置の候補にとどまり、共通のきぜつの処理に広がらず、関連の検査で説明できない差がないため）",
+  "固定の対戦・v0.13 の参照データの比較・新しい通常の対戦"
+ ]
+}
