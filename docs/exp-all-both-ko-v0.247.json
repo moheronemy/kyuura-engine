@@ -1,0 +1,3973 @@
+{
+ "format": "kyuura-engine-exp-all-both-ko/1",
+ "version": "0.247.0",
+ "base": "96aac7d",
+ "branch": "claude/exp-all-both-ko-v0247",
+ "commits": {
+  "fix": "ed39502",
+  "version": "988bfab",
+  "earlier_local_version_commit": "7e1c526 (not pushed; the version tree of probe_after and fixed_games_after, same code; only docs/play-policy-family-plan.json differs)"
+ },
+ "reading": "C18 / W24 / S37 (the attack knocks out the defending Pokémon, and the damage it set off (はんげき / returned damage) knocks out the attacker): when the only other candidate of the same knock-out check is one 学習装置 (it moves energy and changes neither the Pokémon knocked out nor the win conditions), the existing 学習装置 decision is offered (move one basic energy card or decline), then both knock outs are handled in the same knock-out processing (reading S of v0.243 - v0.246: prize order, both take prizes, judge.decide or both promote). Play-engine implementation interpretation, not a ruling of the time; the research questions C18, W24 and S37 stay open",
+ "kept": {
+  "two_or_more_exp_all": "C18 / W24 / S37 (the stop code of the frame kind)",
+  "other_effects": "こんじょう, ［ファイナルビーム］, きあいのハチマキ, ［みちづれ］ in the same check: C18 / W24 / S37",
+  "unanswered_choice": "the check before a decision (programs suspend; strict check_simultaneous)",
+  "fallback": "v0.13 contract implementations and the check after the preflight limit (unchanged)",
+  "exp_all_choices": "the candidate conditions of 学習装置 and its stopping options (レインボーエネルギー RB3, CB1, LB1) are unchanged"
+ },
+ "processing": "kernel.check_simultaneous(after_attack=True): _other_ko_window_effects(single_exp_all=True) does not count one 学習装置 candidate; flow._finish_attack then offers the 学習装置 decision as before, and _resume_ko_check -> _knock_out_after_attack handles both knock outs; no card-ID branch; the legacy route already tries all results when a 学習装置 is in play (v0.81)",
+ "probe": {
+  "cases": 30,
+  "versions": [
+   "0.246.0",
+   "0.247.0"
+  ],
+  "preflight_modes": [
+   "derived",
+   "legacy",
+   "derived_full"
+  ],
+  "changed": [
+   "MC-GO-ON-MOVE",
+   "MC-GO-ON-DECLINE",
+   "MC-1S-ATK-MOVE",
+   "MC-1S-ATK-DECLINE",
+   "MC-1S-HOLD-MOVE",
+   "MC-1S-HOLD-DECLINE",
+   "MC-BOTH-P-MOVE",
+   "MC-BOTH-P-DECLINE",
+   "FW-GO-ON-MOVE",
+   "FW-GO-ON-DECLINE",
+   "FW-1S-ATK-MOVE",
+   "FW-1S-ATK-DECLINE",
+   "FW-1S-HOLD-MOVE",
+   "FW-1S-HOLD-DECLINE",
+   "FW-BOTH-P-MOVE",
+   "FW-BOTH-P-DECLINE",
+   "SH-GO-ON-MOVE",
+   "SH-GO-ON-DECLINE",
+   "SH-1S-ATK-MOVE",
+   "SH-1S-ATK-DECLINE",
+   "SH-1S-HOLD-MOVE",
+   "SH-1S-HOLD-DECLINE",
+   "SH-BOTH-P-MOVE",
+   "SH-BOTH-P-DECLINE",
+   "MC-RAINBOW-MOVE",
+   "MC-RAINBOW-DECLINE"
+  ],
+  "v0247_stops": {
+   "MC-TWO-EXPALL": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "FW-TWO-EXPALL": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+   "SH-TWO-EXPALL": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+   "MC-EXPALL-BAND": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+   "MC-RAINBOW-MOVE": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+  },
+  "ok": true,
+  "rows": [
+   {
+    "id": "MC-GO-ON-MOVE",
+    "note": "「はんげき」 (C18) + 学習装置: neither meets a win condition (both promote), move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "ワンリキー",
+       0
+      ]
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null,
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "ワンリキー",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-GO-ON-DECLINE",
+    "note": "「はんげき」 (C18) + 学習装置: neither meets a win condition (both promote), decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "ワンリキー",
+       0
+      ]
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null,
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "ワンリキー",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-1S-ATK-MOVE",
+    "note": "「はんげき」 (C18) + 学習装置: only the attacker takes its last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "ワンリキー",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-1S-ATK-DECLINE",
+    "note": "「はんげき」 (C18) + 学習装置: only the attacker takes its last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "ワンリキー",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-1S-HOLD-MOVE",
+    "note": "「はんげき」 (C18) + 学習装置: only the holder takes its last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "ワンリキー",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-1S-HOLD-DECLINE",
+    "note": "「はんげき」 (C18) + 学習装置: only the holder takes its last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "ワンリキー",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-BOTH-P-MOVE",
+    "note": "「はんげき」 (C18) + 学習装置: both take the last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "ワンリキー",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-BOTH-P-DECLINE",
+    "note": "「はんげき」 (C18) + 学習装置: both take the last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "ワンリキー",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-GO-ON-MOVE",
+    "note": "［ほのおのかべ］ (W24) + 学習装置: neither meets a win condition (both promote), move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "post_knockout_power",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null,
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "post_knockout_power",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-GO-ON-DECLINE",
+    "note": "［ほのおのかべ］ (W24) + 学習装置: neither meets a win condition (both promote), decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "post_knockout_power",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null,
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "post_knockout_power",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-1S-ATK-MOVE",
+    "note": "［ほのおのかべ］ (W24) + 学習装置: only the attacker takes its last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "R団のファイヤー",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-1S-ATK-DECLINE",
+    "note": "［ほのおのかべ］ (W24) + 学習装置: only the attacker takes its last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "R団のファイヤー",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-1S-HOLD-MOVE",
+    "note": "［ほのおのかべ］ (W24) + 学習装置: only the holder takes its last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "R団のファイヤー",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-1S-HOLD-DECLINE",
+    "note": "［ほのおのかべ］ (W24) + 学習装置: only the holder takes its last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "R団のファイヤー",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-BOTH-P-MOVE",
+    "note": "［ほのおのかべ］ (W24) + 学習装置: both take the last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "R団のファイヤー",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true,
+     "phase": "SETUP_PLACEMENT",
+     "decision": null
+    },
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "FW-BOTH-P-DECLINE",
+    "note": "［ほのおのかべ］ (W24) + 学習装置: both take the last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "R団のファイヤー",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       10,
+       false
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "R団のファイヤー",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true,
+     "phase": "SETUP_PLACEMENT",
+     "decision": null
+    },
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-GO-ON-MOVE",
+    "note": "［こうらがえし］ (S37) + 学習装置: neither meets a win condition (both promote), move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null,
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "わるいカメール",
+       "ゼニガメ",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-GO-ON-DECLINE",
+    "note": "［こうらがえし］ (S37) + 学習装置: neither meets a win condition (both promote), decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "コラッタ",
+       0
+      ]
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null,
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "わるいカメール",
+       "ゼニガメ",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-1S-ATK-MOVE",
+    "note": "［こうらがえし］ (S37) + 学習装置: only the attacker takes its last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "わるいカメール",
+       "ゼニガメ",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-1S-ATK-DECLINE",
+    "note": "［こうらがえし］ (S37) + 学習装置: only the attacker takes its last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      5
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "わるいカメール",
+       "ゼニガメ",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-1S-HOLD-MOVE",
+    "note": "［こうらがえし］ (S37) + 学習装置: only the holder takes its last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "わるいカメール",
+       "ゼニガメ",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-1S-HOLD-DECLINE",
+    "note": "［こうらがえし］ (S37) + 学習装置: only the holder takes its last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      5,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "わるいカメール",
+       "ゼニガメ",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-BOTH-P-MOVE",
+    "note": "［こうらがえし］ (S37) + 学習装置: both take the last prize, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [
+         "闘エネルギー"
+        ],
+        []
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "わるいカメール",
+       "ゼニガメ",
+       "学習装置"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "SH-BOTH-P-DECLINE",
+    "note": "［こうらがえし］ (S37) + 学習装置: both take the last prize, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "わるいカメール",
+       30,
+       false
+      ],
+      [
+       "damage",
+       "ポニータ",
+       60,
+       true
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "prizes": [
+      0,
+      0
+     ],
+     "active": [
+      null,
+      null
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize"
+     ],
+     "next": [
+      7,
+      0
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "コラッタ",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "ポニータ",
+       "炎エネルギー",
+       "炎エネルギー"
+      ],
+      [
+       "わるいカメール",
+       "ゼニガメ",
+       "闘エネルギー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      null
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "id": "MC-TWO-EXPALL",
+    "note": "「はんげき」 (C18) + two 学習装置: kept",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "outcome_ok_v0247": null,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": null,
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0247_decisions": null
+   },
+   {
+    "id": "FW-TWO-EXPALL",
+    "note": "［ほのおのかべ］ (W24) + two 学習装置: kept",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "outcome_ok_v0247": null,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": null,
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0247_decisions": null
+   },
+   {
+    "id": "SH-TWO-EXPALL",
+    "note": "［こうらがえし］ (S37) + two 学習装置: kept",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "outcome_ok_v0247": null,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": null,
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0247_decisions": null
+   },
+   {
+    "id": "MC-EXPALL-BAND",
+    "note": "「はんげき」 (C18) + 学習装置 + きあいのハチマキ on カイリキー: kept",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "changed": false,
+    "outcome_ok_v0247": null,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": null,
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "v0247_decisions": null
+   },
+   {
+    "id": "MC-RAINBOW-MOVE",
+    "note": "「はんげき」 (C18) + 学習装置, カイリキー with レインボーエネルギー only, move",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": null,
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "unchanged": true
+    },
+    "v0247_decisions": null
+   },
+   {
+    "id": "MC-RAINBOW-DECLINE",
+    "note": "「はんげき」 (C18) + 学習装置, カイリキー with レインボーエネルギー only, decline",
+    "v0246": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0247": {
+     "coins": [],
+     "damage": [
+      [
+       "damage",
+       "カイリキー",
+       20,
+       false
+      ],
+      [
+       "counterattack",
+       "エビワラー",
+       10,
+       null
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "prizes": [
+      5,
+      5
+     ],
+     "active": [
+      [
+       "コラッタ",
+       0
+      ],
+      [
+       "ワンリキー",
+       0
+      ]
+     ],
+     "decisions": [
+      "exp_all_energy",
+      "prize_first",
+      "take_prize",
+      "take_prize",
+      "promote_active",
+      "promote_active"
+     ],
+     "next": [
+      8,
+      1
+     ],
+     "prize_takers": [
+      0,
+      1
+     ],
+     "simultaneous": 2,
+     "result": null,
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "energy_in_play": [
+      [
+       [
+        "コラッタ",
+        [],
+        []
+       ]
+      ],
+      [
+       [
+        "ワンリキー",
+        [],
+        [
+         "学習装置"
+        ]
+       ]
+      ]
+     ],
+     "discard": [
+      [
+       "エビワラー",
+       "闘エネルギー",
+       "闘エネルギー",
+       "闘エネルギー"
+      ],
+      [
+       "カイリキー",
+       "ゴーリキー",
+       "レインボーエネルギー",
+       "ワンリキー"
+      ]
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0247": true,
+    "sudden_death_start_v0247": null,
+    "routes_compared_v0247": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ],
+    "api_refusal_v0246": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    },
+    "api_refusal_v0247": null,
+    "v0247_decisions": [
+     [
+      "exp_all_energy",
+      1,
+      "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+     ],
+     [
+      "prize_first",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      0,
+      null
+     ],
+     [
+      "take_prize",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      1,
+      null
+     ],
+     [
+      "promote_active",
+      0,
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ "fixed_games": {
+  "before": "vai-rt246-run out/fixed_games_after.json (0.246.0)",
+  "after": "out/fixed_games_after.json (0.247.0)",
+  "equal": true,
+  "games": {
+   "tests.test_sabrinas_slowpoke_v0_18c": 80,
+   "tests.test_machamp_games_v0_10": 80,
+   "tests.test_moltres_games_v0_12": 100,
+   "tests.test_dark_wartortle_games_v0_13": 100,
+   "tests.test_rocket_snorlax_v0_17b": 80
+  }
+ },
+ "legacy_reference": {
+  "reference_data": "tests/fixtures/legacy_reference_v0_15.json (unchanged)",
+  "registration": "none (no difference)",
+  "captured": {
+   "modules": [
+    "tests.test_event_kernel_v0_14",
+    "tests.test_event_kernel_games_v0_14",
+    "tests.test_kernel_integration_v0_15",
+    "tests.test_preflight_v0_15c",
+    "tests.test_legacy_reference_v0_16",
+    "tests.test_prize_order_cleanup_v0_141",
+    "tests.test_wrong_phase_message_v0_16d",
+    "tests.test_coin_times_prevented_damage_v0_202"
+   ],
+   "calls": 1875,
+   "differences": 0,
+   "explained": 0
+  },
+  "unexplained": 0
+ },
+ "tests": {
+  "new_module": "tests/test_exp_all_both_ko_v0_247.py",
+  "new_tests": 8,
+  "new_module_on_0246": {
+   "engine": "0.246.0 (lt206r)",
+   "tests_package": "0.247.0 (for tests.helpers.with_two_exp_all; scripts/run_test_file_on_tree_overlay.py)",
+   "failures": 6,
+   "errors": 31,
+   "failed_tests": [
+    "ExpAllBothKnockOutTest.test_move_and_decline",
+    "ExpAllBothKnockOutTest.test_sudden_death_starts_one_prize_extension",
+    "KeptStopsTest.test_rainbow_energy_option",
+    "KeptStopsTest.test_unanswered_choice",
+    "RoutesTest.test_candidate_api",
+    "RoutesTest.test_preflight_modes_agree_with_direct_command"
+   ]
+  },
+  "changed_tests": [
+   "tests/helpers.py with_two_exp_all (new; two 学習装置 candidates) and the with_exp_all note",
+   "the C18 / W24 / S37 stop tests on with_exp_all boards moved to with_two_exp_all (22 modules)",
+   "tests/test_both_win_v0_245.py and tests/test_c18_no_win_v0_244.py: the kept-stop board with its own 学習装置 -> with_two_exp_all"
+  ],
+  "first_related_run": {
+   "modules": 79,
+   "passed": 74,
+   "failed": [
+    "tests.test_both_win_v0_245",
+    "tests.test_c18_no_win_v0_244"
+   ],
+   "without_tests": [
+    "tests.helpers",
+    "tests.log_audit",
+    "tests.v017_games"
+   ],
+   "note": "run on the working tree after the engine change and the helper rename, before the two kept-stop boards of v0.244 / v0.245 were updated; the new module was written after the module list"
+  },
+  "retry": {
+   "modules": 3,
+   "not_passed": []
+  },
+  "full_suite": {
+   "tree": "988bfab",
+   "modules": 417,
+   "passed": 417,
+   "tests": 9790,
+   "git_status_unchanged": true
+  },
+  "full_suite_first": {
+   "tree": "7e1c526 (the earlier local version commit)",
+   "modules": 417,
+   "not_passed": [
+    "tests.test_play_policy_family_plan"
+   ],
+   "note": "docs/play-policy-family-plan.json (built from the stop-policy ledger) was not rebuilt after the ledger; it was rebuilt with --write (RB3 reachability and its counts only) and folded into the fix commit, the version commit re-applied, and the full suite run again on 988bfab"
+  },
+  "generators": {
+   "checks_gen_first": [
+    6,
+    5
+   ],
+   "checks_gen_version": [
+    6,
+    6
+   ],
+   "checks_version": [
+    2,
+    2
+   ]
+  },
+  "generators_note": "checks_gen_first: the stop-policy check was the only failure before the regeneration (--write: test line counts of the C18 / W24 entries and RB3 UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD static_only -> constructed_board, asserted by the new module); the family plan check passed there because it reads the ledger file, which was rebuilt after that run (out/family_plan_write.txt)"
+ },
+ "distribution": {
+  "version": "0.247.0",
+  "commit": "988bfabb32fe2fb2da5d68ca2cec1daf54e087a9",
+  "wheel": "kyuura_engine-0.247.0-py3-none-any.whl",
+  "wheel_sha256": "49E4E890685223063637230A8475A0E79BFAF9BE9E95949C83E62E1F2A84C21E",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install of a local clone of the repository with the branch fetched and checked out at the version commit (pip's git+file URL is not read by git on Windows; the commit was not pushed before this check)",
+  "installed_version": "0.247.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "game": "none (no new game; the fixed test games were replayed by their test drivers)"
+}
