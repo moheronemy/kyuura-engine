@@ -10,7 +10,9 @@
  "commits": {
   "fix": "707fa3e",
   "version": "96f4027",
-  "docs": "this commit"
+  "docs": "e3b87a7",
+  "legacy_save_fix": "058c511",
+  "docs_update": "this commit"
  },
  "interpretation": {
   "kind": "card text (implementation interpretation; no direct ruling of the time confirmed)",
@@ -1747,6 +1749,1640 @@
  },
  "distribution": {
   "version": "0.250.0",
+  "commit": "058c511772f11417faab98a3baf85d3c1a0a8964",
+  "wheel": "kyuura_engine-0.250.0-py3-none-any.whl",
+  "wheel_sha256": "F56334A158BB8E77C4811C44B1E5A5C7F10F036662AC00C7A1A83B80A90E6235",
+  "built_from": "git archive of the legacy-save fix commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install of a local clone of the repository with the branch fetched from the worktree and checked out at the fix commit (not pushed before this check)",
+  "installed_version": "0.250.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files under kyuura_engine/ in the installed record outside __pycache__ (dist-info not counted)",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's. The version stays 0.250.0 (96f4027); this commit changes code after the version commit"
+ },
+ "not_run": [
+  "全体のテスト（変更が学習装置の候補と、その決定の不変条件・0.249.0 の写しの続きにとどまり、共通のきぜつの処理に広がらず、関連の検査で説明できない差がないため）",
+  "固定の対戦・v0.13 の参照データの比較・新しい通常の対戦",
+  "修正後の 72 モジュールの全体の再実行（変更にふれる 40 モジュールだけ）"
+ ],
+ "legacy_saves": {
+  "question": "0.249.0 で作った、［でんせつのからだ］がはたらく対戦ポケモンの学習装置の決定（移すかの決定・複数の学習装置の順番の決定）を待つ保存を、0.250.0 で読み込めるか",
+  "contracts": {
+   "snapshot": "状態スナップショット（kyuura_snapshot_format 1。kyuura_engine/snapshot.py・docs/state-snapshot-design.md）は、同じ実装・版で復元する形式。版・実装の識別が違えば unsupported（engine_version_differs・implementation_differs）。版をまたぐ互換の対象ではない",
+   "replay_record": "再現用記録（replay_record・replay_run）も、版・実装の識別が違えば unsupported で再実行しない。版をまたぐ対戦のリプレイは互換の対象ではない",
+   "pickle": "Python の状態の写し（pickle・clone。EX-PICKLE、internal_only）は、前の版の写しを後の版で読む向きの互換を約束している（kyuura_engine/serialize.py の互換性の約束・docs/prize-order-user-rule-v0.140.md 4 章）。v0.140 から、続けない前の版の決定は UNSUPPORTED_DECISION、知っている再開先で情報が欠ける状態は StateIntegrityError",
+   "decision": "pickle の写しは互換の対象。学習装置の順番・つけ替えの決定は続ける決定（RETIRED_DECISIONS ではない）なので、0.249.0 の正規の形の決定を読み込めるようにした"
+  },
+  "fix": {
+   "engine._exp_all_legend_body_problems": "［でんせつのからだ］の対戦ポケモンの学習装置の決定は、0.249.0 の正規の形（選べるものすべてを、選ぶと LB1 で止める選択にしている）なら問題にしない。止める印が欠ける・合わない形は問題にする。順番の決定は確かめない（0.249.0 と同じ形）",
+   "kernel.exp_all_unresolved": "LB1 の判定をもどした。新しい対戦では exp_all_offers が候補にしないので来ない。0.249.0 の写しの順番の決定に答えたあとの学習装置の決定に、0.249.0 と同じ止める印をつける",
+   "move_answer": "移すは decisions.check_choices が状態を変えずに UnsupportedError（UNRESOLVED_LEGEND_BODY_TRAINER_TARGET）で断る。保存した決定の止める印による（0.249.0 と同じ断り方）"
+  },
+  "saves_made_on": "0.249.0",
+  "replay_record_of_new_game": {
+   "decks": [
+    "hitmonchan-dewgong",
+    "venusaur-parasect"
+   ],
+   "seed": 1,
+   "by_engine": {
+    "0.249.0": {
+     "status": "succeeded",
+     "executed": true,
+     "problems": []
+    },
+    "0.250.0_96f4027": {
+     "status": "unsupported",
+     "executed": false,
+     "problems": [
+      "engine_version_differs",
+      "implementation_differs"
+     ]
+    },
+    "0.250.0_fix": {
+     "status": "unsupported",
+     "executed": false,
+     "problems": [
+      "engine_version_differs",
+      "implementation_differs"
+     ]
+    }
+   }
+  },
+  "boards": {
+   "on_one_move_wait": {
+    "power_on": true,
+    "devices": 1,
+    "energy": [
+     "fighting"
+    ],
+    "prizes": 6,
+    "waiting": {
+     "kind": "exp_all_energy",
+     "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "remaining_devices": 0
+    },
+    "policy_after_load": [
+     "decline"
+    ],
+    "by_engine": {
+     "0.249.0": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "restored",
+       "problems": []
+      }
+     },
+     "0.250.0_96f4027": {
+      "pickle_loaded": true,
+      "invariant_problems": 1,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "error",
+       "error": "StateIntegrityError",
+       "code": "STATE_INTEGRITY"
+      },
+      "candidate_api": {
+       "status": "host_refused",
+       "error": "UnusableStateError",
+       "code": "STATE_INTEGRITY"
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     },
+     "0.250.0_fix": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     }
+    }
+   },
+   "on_two_order_wait": {
+    "power_on": true,
+    "devices": 2,
+    "energy": [
+     "fighting",
+     "lightning"
+    ],
+    "prizes": 6,
+    "waiting": {
+     "kind": "exp_all_order",
+     "unresolved_code": null,
+     "remaining_devices": 0
+    },
+    "policy_after_load": [
+     [
+      "order",
+      0
+     ],
+     "decline",
+     "decline"
+    ],
+    "by_engine": {
+     "0.249.0": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "restored",
+       "problems": []
+      }
+     },
+     "0.250.0_96f4027": {
+      "pickle_loaded": true,
+      "invariant_problems": 1,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "error",
+       "error": "StateIntegrityError",
+       "code": "STATE_INTEGRITY"
+      },
+      "candidate_api": {
+       "status": "host_refused",
+       "error": "UnusableStateError",
+       "code": "STATE_INTEGRITY"
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     },
+     "0.250.0_fix": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     }
+    }
+   },
+   "on_two_energy_wait": {
+    "power_on": true,
+    "devices": 2,
+    "energy": [
+     "fighting",
+     "lightning"
+    ],
+    "prizes": 6,
+    "waiting": {
+     "kind": "exp_all_energy",
+     "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+     "remaining_devices": 1
+    },
+    "policy_after_load": [
+     "decline",
+     "decline"
+    ],
+    "by_engine": {
+     "0.249.0": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "restored",
+       "problems": []
+      }
+     },
+     "0.250.0_96f4027": {
+      "pickle_loaded": true,
+      "invariant_problems": 1,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "error",
+       "error": "StateIntegrityError",
+       "code": "STATE_INTEGRITY"
+      },
+      "candidate_api": {
+       "status": "host_refused",
+       "error": "UnusableStateError",
+       "code": "STATE_INTEGRITY"
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     },
+     "0.250.0_fix": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     }
+    }
+   },
+   "on_two_order_wait_last_prize": {
+    "power_on": true,
+    "devices": 2,
+    "energy": [
+     "fighting",
+     "lightning"
+    ],
+    "prizes": 1,
+    "waiting": {
+     "kind": "exp_all_order",
+     "unresolved_code": null,
+     "remaining_devices": 0
+    },
+    "policy_after_load": [
+     [
+      "order",
+      0
+     ],
+     "decline",
+     "decline"
+    ],
+    "by_engine": {
+     "0.249.0": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        0,
+        6
+       ],
+       "result": [
+        "win",
+        0
+       ],
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        0,
+        6
+       ],
+       "result": [
+        "win",
+        0
+       ],
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "restored",
+       "problems": []
+      }
+     },
+     "0.250.0_96f4027": {
+      "pickle_loaded": true,
+      "invariant_problems": 1,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "error",
+       "error": "StateIntegrityError",
+       "code": "STATE_INTEGRITY"
+      },
+      "candidate_api": {
+       "status": "host_refused",
+       "error": "UnusableStateError",
+       "code": "STATE_INTEGRITY"
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     },
+     "0.250.0_fix": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+         "move_answer": {
+          "outcome": "UnsupportedError",
+          "code": "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        0,
+        6
+       ],
+       "result": [
+        "win",
+        0
+       ],
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "unresolved_ruling",
+          "unresolved_ruling"
+         ],
+         "move_answer": {
+          "outcome": "refused",
+          "code": null,
+          "check_valid": false,
+          "state_rng_log_unchanged": true
+         }
+        }
+       ],
+       "moves": 0,
+       "declined": 2,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        0,
+        6
+       ],
+       "result": [
+        "win",
+        0
+       ],
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     }
+    }
+   },
+   "off_one_move_wait": {
+    "power_on": false,
+    "devices": 1,
+    "energy": [
+     "fighting"
+    ],
+    "prizes": 6,
+    "waiting": {
+     "kind": "exp_all_energy",
+     "unresolved_code": null,
+     "remaining_devices": 0
+    },
+    "policy_after_load": [
+     "move"
+    ],
+    "by_engine": {
+     "0.249.0": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "unresolved_code": null
+        }
+       ],
+       "moves": 1,
+       "declined": 0,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "processability": [
+          "may_stop_later"
+         ]
+        }
+       ],
+       "moves": 1,
+       "declined": 0,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "restored",
+       "problems": []
+      }
+     },
+     "0.250.0_96f4027": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "unresolved_code": null
+        }
+       ],
+       "moves": 1,
+       "declined": 0,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "processability": [
+          "may_stop_later"
+         ]
+        }
+       ],
+       "moves": 1,
+       "declined": 0,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     },
+     "0.250.0_fix": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "unresolved_code": null
+        }
+       ],
+       "moves": 1,
+       "declined": 0,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "processability": [
+          "may_stop_later"
+         ]
+        }
+       ],
+       "moves": 1,
+       "declined": 0,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     }
+    }
+   },
+   "off_two_order_wait": {
+    "power_on": false,
+    "devices": 2,
+    "energy": [
+     "fighting",
+     "lightning"
+    ],
+    "prizes": 6,
+    "waiting": {
+     "kind": "exp_all_order",
+     "unresolved_code": null,
+     "remaining_devices": 0
+    },
+    "policy_after_load": [
+     [
+      "order",
+      1
+     ],
+     "decline",
+     "move"
+    ],
+    "by_engine": {
+     "0.249.0": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "unresolved_code": null
+        }
+       ],
+       "moves": 1,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        }
+       ],
+       "moves": 1,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "restored",
+       "problems": []
+      }
+     },
+     "0.250.0_96f4027": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "unresolved_code": null
+        }
+       ],
+       "moves": 1,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        }
+       ],
+       "moves": 1,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     },
+     "0.250.0_fix": {
+      "pickle_loaded": true,
+      "invariant_problems": 0,
+      "unsupported_decision": null,
+      "observe": {
+       "0": "ok",
+       "1": "ok"
+      },
+      "direct": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "unresolved_code": null
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "unresolved_code": null
+        }
+       ],
+       "moves": 1,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "candidate_api": {
+       "status": "ok",
+       "exp_all_steps": [
+        {
+         "kind": "exp_all_order",
+         "answer": "order",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "decline",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        },
+        {
+         "kind": "exp_all_energy",
+         "answer": "move",
+         "processability": [
+          "may_stop_later",
+          "may_stop_later"
+         ]
+        }
+       ],
+       "moves": 1,
+       "declined": 1,
+       "knock_out_players": [
+        1
+       ],
+       "prizes_left": [
+        5,
+        6
+       ],
+       "result": null,
+       "same_as_0249_continuation": true
+      },
+      "resave_snapshot_of_pickle": "save_refused (effects)",
+      "snapshot_0249": {
+       "status": "unsupported",
+       "problems": [
+        "engine_version_differs",
+        "implementation_differs"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "probe_after_legacy_fix": {
+  "cases": 17,
+  "totals": {
+   "cases": 17,
+   "ok": 15,
+   "stop": 2,
+   "routes_agree": 17,
+   "stop_codes": [
+    "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+   ]
+  },
+  "equal_to_96f4027_in_every_route": 17,
+  "note": "同じ 17 盤面を修正後の木で。0.250.0（96f4027）の結果と、6 つの経路の状態・乱数・ログの値（sha256）と記録した項目がすべて同じ"
+ },
+ "tests_after_legacy_fix": {
+  "scope": "72 モジュールのうち、学習装置・LB1・台帳・設計案にふれる 40 モジュール（新しいモジュールを含む）",
+  "modules": 40,
+  "exit_0": 40,
+  "tests_ran": 1270,
+  "git_status_unchanged": true,
+  "names": [
+   "tests.test_barrier_resume_coin_bonus_v0_34",
+   "tests.test_both_win_v0_245",
+   "tests.test_c18_no_win_v0_244",
+   "tests.test_coin_failure_status_flight_v0_107",
+   "tests.test_coin_groups_damage_order_v0_35",
+   "tests.test_conditional_damage_energy_v0_45",
+   "tests.test_counter_keep_energy_protection_v0_101",
+   "tests.test_counterattack_v0_10",
+   "tests.test_counts_coins_compositions_v0_106",
+   "tests.test_diagnostics_adapter_v0_152",
+   "tests.test_discard_energy_attacks_v0_30",
+   "tests.test_endure_armor_up_v0_110",
+   "tests.test_event_kernel_v0_14",
+   "tests.test_existing_effect_pokemon_v0_28",
+   "tests.test_existing_elements_v0_17a",
+   "tests.test_exp_all_basic_only_v0_249",
+   "tests.test_exp_all_both_ko_v0_247",
+   "tests.test_geodude_line_v0_64",
+   "tests.test_giovanni_machamp_line_v0_11",
+   "tests.test_guts_v0_11",
+   "tests.test_legal_actions_u7_1",
+   "tests.test_multi_exp_all_v0_248",
+   "tests.test_play_policy_family_plan",
+   "tests.test_play_policy_s2a_spec",
+   "tests.test_pokemon_tools_stadiums_v0_81",
+   "tests.test_power_damage_weakness_resistance_v0_242",
+   "tests.test_preflight_v0_15c",
+   "tests.test_research_links_v0_18e",
+   "tests.test_retaliation_both_ko_v0_246",
+   "tests.test_retreat_return_active_powers_v0_117",
+   "tests.test_rocket_snorlax_v0_17b",
+   "tests.test_scyther_v0_27",
+   "tests.test_selfdestruct_spread_count_v0_39",
+   "tests.test_shell_attack_v0_13",
+   "tests.test_stop_policy_classification",
+   "tests.test_stop_policy_generator_tr3_v0_186",
+   "tests.test_stop_policy_token_roles_v0_186",
+   "tests.test_trainers",
+   "tests.test_unresolved_boundaries_v0_4e",
+   "tests.test_exp_all_legend_body_v0_250"
+  ]
+ },
+ "generator_checks_after_legacy_fix": [
+  {
+   "name": "build_convention_records_check",
+   "code": 0
+  },
+  {
+   "name": "build_diagnostic_catalog_check",
+   "code": 0
+  },
+  {
+   "name": "build_play_policy_family_plan_check",
+   "code": 0
+  },
+  {
+   "name": "build_stop_policy_classification_check",
+   "code": 0
+  },
+  {
+   "name": "check_implementation_assumptions_check",
+   "code": 0
+  },
+  {
+   "name": "check_implementation_assumptions_sites",
+   "code": 0
+  }
+ ],
+ "version_checks_after_legacy_fix": [
+  {
+   "name": "tests.test_preset_decks_v0_20",
+   "code": 0
+  },
+  {
+   "name": "tests.test_distribution",
+   "code": 0
+  }
+ ],
+ "stop_ledger_after_legacy_fix": {
+  "first_check": "落ちた（行の番号）。設計案の確かめは通った",
+  "diff_without_line_numbers_vs_e3b87a7": "LB1 の項の到達の分類が static_only から constructed_board に（新しいテストが LB1 のコードを表明する）。数の constructed_board 154→155・static_only 178→177（raw/stop_ledger_diff_vs_e3b87a7.txt）",
+  "family_plan": "台帳を作り直すと設計案の確かめが落ちた。作り直した差は LB1 の場面の reachability（static_only → constructed_board）の 1 行だけ（raw/family_plan_diff.txt）",
+  "checks_after_regeneration": {
+   "stop_policy_classification": 0,
+   "play_policy_family_plan": 0
+  }
+ },
+ "distribution_version_commit": {
+  "version": "0.250.0",
   "commit": "96f4027119dc5dff4f299df1fa8df879e0bc0d7f",
   "wheel": "kyuura_engine-0.250.0-py3-none-any.whl",
   "wheel_sha256": "E108876B79144C297E72D12825119F41E957A6C831F616E4B8635F834DC72B4E",
@@ -1763,9 +3399,5 @@
    "pip"
   ],
   "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
- },
- "not_run": [
-  "全体のテスト（変更が学習装置の候補にとどまり、共通のきぜつの処理に広がらず、関連の検査で説明できない差がないため）",
-  "固定の対戦・v0.13 の参照データの比較・新しい通常の対戦"
- ]
+ }
 }
