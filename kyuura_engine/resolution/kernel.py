@@ -2730,10 +2730,16 @@ def exp_all_options(state: GameState, pokemon: PokemonInPlay) -> tuple[int, ...]
 
 
 def exp_all_unresolved(state: GameState, active: PokemonInPlay, holder: PokemonInPlay) -> tuple[tuple[int, ...], str | None, str | None]:
-    """v0.81: 学習装置の決定のうち、選ぶと止めるカード・停止コード・理由（つけ替える先がクリスタルビームの効果を受けている（CB1））。v0.249: レインボーエネルギーは選べるもの
-    （``exp_all_options``）に入らないので、RB3 の判定はない。v0.250: きぜつする対戦ポケモンが［でんせつのからだ］なら学習装置の候補にならない（``exp_all_offers``）ので、
-    v0.117 からの LB1 の判定はない。"""
+    """v0.81: 学習装置の決定のうち、選ぶと止めるカード・停止コード・理由（きぜつする対戦ポケモンが［でんせつのからだ］（LB1）・つけ替える先がクリスタルビームの効果を受けている
+    （CB1））。v0.249: レインボーエネルギーは選べるもの（``exp_all_options``）に入らないので、RB3 の判定はない。
+
+    v0.250（docs/exp-all-legend-body-v0.250.md）: 新しい対戦では、［でんせつのからだ］の対戦ポケモンは学習装置の候補にならない（``exp_all_offers``）ので、LB1 の判定に来ない。
+    来るのは、v0.249 までに作った状態の写し（pickle。前の版の写しを後の版で読む向きの互換）が待つ学習装置の順番の決定に答えたあとだけで、その写しの決定と同じ形（移すを選ぶと
+    LB1 で止める。見送るはいつも答えになる）で次の決定を出す。"""
     options = exp_all_options(state, active)
+    if E.trainer_immunity(state, active) is not None:
+        # v0.117（LB1）: v0.249 までの形の写しの続きだけ（上の説明）。つけ替えない答えはいつも選べる
+        return options, E.LEGEND_BODY_TARGET_CODE, E.LEGEND_BODY_TARGET_REASON
     if E.energy_attach_block(state, holder) is not None:
         error = E.attach_block_scope_error(holder, "学習装置のつけ替え")
         return options, error.code, error.message
