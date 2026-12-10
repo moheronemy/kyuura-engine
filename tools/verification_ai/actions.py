@@ -11,6 +11,8 @@ v0.174.0（R-5 の P6）: 段の ``cost_evaluation``（本人のうらのバト�
 - 知らない項目・知らない ``input`` は推測しない: ``ContractUnknown``
 - 入力を作れない（選べるものが足りない・経路の鍵がない必須の段・数え上げの上限）: ``Unbuildable``（理由のコードつき）
 - 選び方は方策に任せる（``policy.choose``）。均等の方策なら、各段で「前の段の選び方のもとで契約が許す選べるもの」を均等に選ぶ分布になる
+- 範囲が上限（``VALUE_RANGE_LIMIT``）を超える ``choose_value`` の段は ``range_too_large``。ただし段の公開の項目 ``decision_kind`` が ``LARGE_RANGE_VALUES`` に
+  ある場合は、範囲の中のその 1 つの値だけを選べるものにする（今は ``quiz_height_answer`` の 100 cm だけ。検証用の答えで、相手の非公開の情報を読まない）
 """
 
 from __future__ import annotations
@@ -34,6 +36,10 @@ COST_OMITTED = ("total_units", "units")
 RETREAT_KIND, RETREAT_DISCARD_ROLE = "retreat", "discard"  # API の候補の種類と段の役割（にげるのトラッシュの段）。カード・効果では見分けない
 # 入力の組み立てに使う制約の項目（ほかの項目は表示用で、組み立てに使わない）
 VALUE_RANGE_LIMIT = 10_000  # choose_value の範囲の大きさの上限（無制限に並べない）
+# 範囲が上限を超える choose_value の段のうち、決定の種類（段の公開の項目 decision_kind）ごとに、検証用に送る 1 つの値。
+# quiz_height_answer（［カツラのクイズ その1］で相手プレイヤーが答える高さ。範囲は 1 以上の整数 cm で上限がない）は 100 cm。
+# 公開の段の範囲の中にある場合だけ使い、相手の伏せたカード・正解（非公開の情報）を読まない。ほかの決定の種類は今までどおり range_too_large
+LARGE_RANGE_VALUES = {"quiz_height_answer": 100}
 TOTAL_UNITS_COMBINATIONS_LIMIT = 4_096  # total_units の段で調べる組み合わせの数の上限（無制限に列挙しない）
 
 # 深く進める範囲（プロファイル deep。仕様 4.5 節）の処理可能性。unverified は、ほかに進む道がない場面だけ許す（ランナーが決める）
@@ -160,15 +166,23 @@ def _count(stage: dict[str, Any]) -> tuple[int, int]:
     return count["min"], count["max"]
 
 
-def _choose_value(stage, policy, context, picks) -> int:
+def _values(stage) -> list[int]:
+    """choose_value の段で選べる値（範囲の中を並べる）。範囲が上限を超えれば、決定の種類が LARGE_RANGE_VALUES にあり、その値が範囲の中にある場合だけ、その 1 つ。"""
     lo, hi = stage["range"]["min"], stage["range"]["max"]
     if _count(stage) != (1, 1):
         raise ContractUnknown(f"stage {stage['stage']}: choose_value with count {stage['count']!r}")
     if hi < lo:
         raise Unbuildable("empty_range", stage["stage"])
     if hi - lo + 1 > VALUE_RANGE_LIMIT:
-        raise Unbuildable("range_too_large", stage["stage"])
-    values = list(range(lo, hi + 1))
+        fixed = LARGE_RANGE_VALUES.get(stage.get("decision_kind"))
+        if fixed is None or not lo <= fixed <= hi:
+            raise Unbuildable("range_too_large", stage["stage"])
+        return [fixed]
+    return list(range(lo, hi + 1))
+
+
+def _choose_value(stage, policy, context, picks) -> int:
+    values = _values(stage)
     index, reason = policy.choose("value", values, {**context, "stage": stage})
     picks.append({"stage": stage["stage"], "purpose": "value", "items": len(values), "index": index, "reason": reason})
     return values[index]
@@ -444,12 +458,8 @@ def enumerate_inputs(stages: list[dict[str, Any]], allowed: frozenset[str] = DEE
         stage = stages[k]
         number = stage["stage"]
         if stage["input"] == CHOOSE_VALUE:
-            lo, hi = stage["range"]["min"], stage["range"]["max"]
-            if _count(stage) != (1, 1):
-                raise ContractUnknown(f"stage {number}: choose_value with count {stage['count']!r}")
-            if hi - lo + 1 > VALUE_RANGE_LIMIT:
-                raise Unbuildable("range_too_large", number)
-            for value in range(lo, hi + 1):
+            empty = _count(stage) == (1, 1) and stage["range"]["max"] < stage["range"]["min"]  # 空の範囲は組なし（数え上げは今までどおり例外にしない）
+            for value in ([] if empty else _values(stage)):
                 nodes[0] += 1
                 if nodes[0] > node_limit:
                     raise TupleLimit("node_limit", nodes[0])
