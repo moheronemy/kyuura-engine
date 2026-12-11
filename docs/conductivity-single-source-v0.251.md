@@ -62,10 +62,10 @@
 
 ## 4. 検査
 
-［かんでん］・CV1・エネルギーをつける操作・きぜつとサイドの関連テストと、台帳と生成物のテストを 1 つの処理で行いました（21 モジュール・471 件）。全体のテストは今回の確かめに含めていません。
+［かんでん］・CV1・エネルギーをつける操作・きぜつとサイドの関連テストと、台帳と生成物・版のテストを、文書のコミットで 1 つの処理で行いました（22 モジュール・487 件）。全体のテストは今回の確かめに含めていません。
 
 - **関連テスト:** 新しいテスト、v0.86 の反応、未解決の境界・研究の記録（v0.4e・v0.18e・v0.97）、かがくへんかガス・効果・反応の共通処理・特殊能力、つける操作の候補（U7-3）、エネルギーの移動とつけること（v0.116）、同時のきぜつ（v0.246・v0.247）、サイドの順番、［ひかりのはどう］とエネルギーをつける禁止（v0.232）、診断のアダプタ、規約集合。
-- **台帳と生成物:** 停止の方針の台帳・生成の手順・語の分類・族ごとの設計案のテストが通りました。生成の確かめ 7 つ（`check_implementation_assumptions` の `--check`・`--sites`、`check_normalization_revalidation`、`build_convention_records`、`build_diagnostic_catalog`、`build_play_policy_family_plan`、`build_stop_policy_classification`）も通りました。`--sites` の出力は `81b17b6` と同じです。
+- **台帳と生成物:** 停止の方針の台帳・生成の手順・語の分類・族ごとの設計案のテストが通りました。生成の確かめ 7 つ（`check_implementation_assumptions` の `--check`・`--sites`、`check_normalization_revalidation`、`build_convention_records`、`build_diagnostic_catalog`、`build_play_policy_family_plan`、`build_stop_policy_classification`）も通りました。`--sites` の数（新しい場所 283・なくなった場所 9）は `81b17b6` と同じです。違う識別は、版の更新で文が変わった版のテストの行の 1 件だけです。
 - **版:** `test_preset_decks_v0_20` の版の確かめが 0.251.0 で通りました。
 
 ## 5. 次の作業

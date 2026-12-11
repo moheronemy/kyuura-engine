@@ -198,7 +198,7 @@ class DocumentTest(unittest.TestCase):
         text = (ROOT / "docs" / "conductivity-single-source-v0.251.md").read_text(encoding="utf-8")
         raw = (ROOT / "docs" / "conductivity-single-source-v0.251.json").read_text(encoding="utf-8")
         for phrase in ("CONDUCTIVITY_SOURCES_RULE", "collect_attach", "RESOLVED_BY_PLAY_INTERPRETATION", "not_raised", "81b17b6", "2fb5a3b", "d97d6fc",
-                       "vai-cv251-run", "107", "F94 対 R86", "G102 対 R86", "UNRESOLVED_STATED_CARDS_SHORT", "471 件"):
+                       "vai-cv251-run", "107", "F94 対 R86", "G102 対 R86", "UNRESOLVED_STATED_CARDS_SHORT", "487 件"):
             self.assertIn(phrase, text)
         data = json.loads(raw)
         self.assertEqual(data["engine_version"], "0.251.0")
