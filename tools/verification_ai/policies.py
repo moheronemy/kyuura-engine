@@ -1417,6 +1417,190 @@ class BasicMovesProgressRulePolicy(RefusedInputRulePolicy):
         return {**super().loop_summary(), "energy_trans_basic_moves": self.energy_trans_basic_moves}
 
 
+# ---------------------------------------------------------------- rules-v11（試験の方策）: rules-v10 に、同じ番のあいだ、守る特殊能力で未裁定として拒否された操作を、盤面が変わっても
+# 同じカード・同じ使い方・同じ保護対象に戻ったときは送り直さない規則を加える（docs/vai-lb1-turn-memory-v0.250.md）。0.250.0 の全デッキ監査で、［でんせつのからだ］のバトル場の
+# ポケモンへのトレーナー（ポケモンいれかえ・プラスパワー）が LB1 で拒否されたあと、にげるエネルギー 0 の「にげる」の受理で局面が変わるたびに rules-v9 の記憶が消え、
+# 同じ番に最大 28 回送り直された（docs/all-decks-audit-v0.250.md 6 章）。記憶は rules-v9 と同じ拒否（公開の結果が未裁定・continuable）のうち、公開の結果の
+# diagnostic_id が ``TURN_MEMORY_CODES`` の表にあるものだけ。保護対象は、本人の観測のバトル場のポケモンのうち、表の特殊能力の名前を ``powers`` に持つもの
+# （持ち主, pokemon_id）。エンジンの拒否・LB1 の裁定・候補の API・judge・停止方針は変えない
+
+RULES11_VERSION = 11
+RULES11_DISTRIBUTION = "rules-v11-candidate+uniform-stage"
+# 診断コード → 守る特殊能力の公開の名前（本人の観測の ``powers[].name_ja``）。方策の表で、エンジンの分岐ではない
+TURN_MEMORY_CODES = {"UNRESOLVED_LEGEND_BODY_TRAINER_TARGET": "でんせつのからだ"}
+TURN_REFUSAL_MEMORY = {
+    "version": 1,
+    "target": "submit outcome rejected whose public result category is unresolved_ruling, continuable is true and diagnostic_id is in the "
+              "code table (UNRESOLVED_LEGEND_BODY_TRAINER_TARGET -> power でんせつのからだ); other codes keep the rules-v9 memory only",
+    "key": "same actor, same turn; (code, usage, protected target). usage = candidate kind and candidate without ids + input meaning with the "
+           "hand card uid replaced by its card_id (same card, other copies included; other inputs and Pokemon targets stay distinct). "
+           "protected target = the active Pokemon (owner, pokemon_id) in the actor's public view whose powers list the code's power",
+    "suppression": "before a candidate with inputs is built, every buildable input whose usage matches an entry with the same protected target "
+                   "and the same public protection context is removed (rules-v9 filter); when all are removed the candidate goes to rank 8 "
+                   "for the episode; nothing is sent",
+    "reevaluation": "the entry does not apply when the protected target differs (another active, no protected active) or the public protection "
+                    "context differs (protector card, form, powers and special conditions; powers of the other Pokemon in play; trainer "
+                    "effects and locks; stadium)",
+    "unidentified": "no active with the code's power in the public view: not recorded (rules-v9 same-position memory only)",
+    "reset": "turn change (segment, turn of the actor's public view)",
+    "counts": "suppressions (turn_memory_suppressed_inputs, turn_memory_suppressed_builds, turn_memory_candidate_excluded) are counted "
+              "apart from real refusals (submit outcome rejected)",
+    "unchanged": "engine refusal, LB1 ruling, candidate API, judge classification, stop policy, rules-v10 ranks and draws otherwise"}
+
+
+def _usage_option(option: dict[str, Any]) -> dict[str, Any]:
+    out = _strip(option)
+    if "card_id" in out:
+        out.pop("card", None)  # 手札のカードの番号を除く（同じカードの別の写しも同じ使い方）。場のポケモンの pokemon_id は残す
+    return out
+
+
+def usage_key(candidate: dict[str, Any], meaning: list[dict[str, Any]]) -> str:
+    """rules-v11: 同じカード・同じ使い方の鍵（候補の種類と中身・入力の意味。カードの番号は card_id に置きかえる）。"""
+    items = [{"stage": m.get("stage"), **({"value": m["value"]} if "value" in m else {"option": _usage_option(m.get("option") or {})})} for m in meaning]
+    return _canon({"kind": candidate.get("kind"), "candidate": _strip(candidate), "input": items})
+
+
+def protected_target(view: dict[str, Any] | None, power_name: str) -> tuple | None:
+    """rules-v11: 本人の観測で、特殊能力 ``power_name`` を持つバトル場のポケモン（(持ち主, pokemon_id) の並び）。識別できなければ None。"""
+    players = ((view or {}).get("observation") or {}).get("players")
+    if not isinstance(players, list):
+        return None
+    found = []
+    for owner, side in enumerate(players):
+        active = side.get("active") if isinstance(side, dict) else None
+        if isinstance(active, dict) and any(isinstance(p, dict) and p.get("name_ja") == power_name for p in active.get("powers") or []):
+            if active.get("pokemon_id") is None:
+                return None
+            found.append((owner, active["pokemon_id"]))
+    return tuple(found) or None
+
+
+def protection_context(view: dict[str, Any] | None, protected: tuple) -> str:
+    """rules-v11: 守りがはたらくかに関わりうる公開の値（保護対象のカード・姿・特殊能力・特殊状態、ほかの場のポケモンの特殊能力、トレーナーの効果と禁止、スタジアム）。
+    場所の入れかわり（にげる）だけでは変わらない（ほかのポケモンの特殊能力は場所を問わない集まり）。"""
+    obs = (view or {}).get("observation") or {}
+    ids = set(protected)
+    mine, others = [], []
+    for owner, side in enumerate(obs.get("players") or []):
+        side = side if isinstance(side, dict) else {}
+        active = side.get("active")
+        for pokemon in [active] + list(side.get("bench") or []):
+            if not isinstance(pokemon, dict):
+                continue
+            powers = sorted(_canon(_strip(p)) for p in pokemon.get("powers") or [] if isinstance(p, dict))
+            if pokemon is active and (owner, pokemon.get("pokemon_id")) in ids:
+                mine.append([owner, pokemon.get("pokemon_id"), pokemon.get("card_id"), (pokemon.get("form") or {}).get("card_id"), powers,
+                             sorted(_canon(c) for c in pokemon.get("special_conditions") or [])])
+            else:
+                others.extend([owner, p] for p in powers)
+    return _canon({"protected": sorted(mine), "other_powers": sorted(others), "trainer_effects": sorted(_canon(e) for e in obs.get("trainer_effects") or []),
+                   "trainer_locks": sorted(_canon(e) for e in obs.get("trainer_locks") or []), "stadium": _canon(obs.get("stadium"))})
+
+
+class TurnRefusalMemoryRulePolicy(BasicMovesProgressRulePolicy):
+    """rules-v11: rules-v10 に ``TURN_REFUSAL_MEMORY`` を加える。
+
+    - ランナーの差し込み口（この方策だけが持つ）: ``turn_input_refused(candidate, meaning, result)``（拒否のあと。rules-v9 の ``input_refused`` のあと）、
+      ``turn_memory_active(candidate)``・``turn_memory_signatures(candidate, tuples, why)``（組み立ての前。返した署名を rules-v9 の拒否済みの署名に足して除く）
+    - 候補の順位・抽選は rules-v10 のまま（作れる入力がすべて除かれた候補は rules-v9 と同じ順位 8）"""
+
+    def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
+                 cards: dict[str, dict[str, Any]] | None = None):
+        super().__init__(seed, STAGE, threshold=threshold, cap=cap, cards=cards)
+        self.version = RULES11_VERSION
+        self.distribution = RULES11_DISTRIBUTION
+        self.turn_refusal_memory = TURN_REFUSAL_MEMORY
+        self._tm_turn = None
+        self._tm: dict[tuple, str] = {}  # (コード, 種類, 使い方, 保護対象) → 拒否のときの守りの公開の値
+        self._tm_view: dict[str, Any] | None = None
+        self._tm_hit_now = False
+        self.last_turn_memory: dict[str, Any] | None = None
+
+    def observe_view(self, view: dict[str, Any], position: int) -> None:
+        super().observe_view(view, position)
+        self._tm_view = view
+        turn = turn_of(view) if isinstance(view, dict) else None
+        if turn != self._tm_turn:
+            if self._tm:
+                self.loop_counts["turn_memory_cleared"] += len(self._tm)
+            self._tm_turn, self._tm = turn, {}
+
+    def turn_input_refused(self, candidate: dict[str, Any], meaning: list[dict[str, Any]], result: dict[str, Any] | None) -> dict[str, Any]:
+        result = result if isinstance(result, dict) else {}
+        code = result.get("diagnostic_id")
+        if result.get("category") != RULING_UNRESOLVED or result.get("continuable") is not True or code not in TURN_MEMORY_CODES:
+            self.loop_counts["turn_memory_not_recorded"] += 1
+            return {"result": "not_recorded", "code": code}
+        if not meaning:
+            self.loop_counts["turn_memory_not_recorded"] += 1
+            return {"result": "not_recorded:no_inputs", "code": code}
+        protected = protected_target(self._tm_view, TURN_MEMORY_CODES[code])
+        if protected is None:
+            self.loop_counts["turn_memory_unidentified"] += 1
+            return {"result": "unidentified", "code": code}
+        key = (code, candidate.get("kind"), usage_key(candidate, meaning), protected)
+        self._tm[key] = protection_context(self._tm_view, protected)
+        self.loop_counts["turn_memory_recorded"] += 1
+        return {"result": "recorded", "code": code, "protected": [list(p) for p in protected], "entries": len(self._tm)}
+
+    def turn_memory_active(self, candidate: dict[str, Any]) -> bool:
+        self._tm_hit_now = False
+        kind = candidate.get("kind")
+        return any(k == kind for _code, k, _usage, _p in self._tm)
+
+    def turn_memory_signatures(self, candidate: dict[str, Any], tuples, why: str | None) -> frozenset:
+        record: dict[str, Any] = {"entries": len(self._tm)}
+        self.last_turn_memory = record
+        self._tm_hit_now = False
+        if tuples is None:
+            record["result"] = f"not_applied:{why}"
+            self.loop_counts["turn_memory_not_applied"] += 1
+            return frozenset()
+        now: dict[str, tuple] = {}
+        for code, _k, _usage, _p in self._tm:
+            if code not in now:
+                prot = protected_target(self._tm_view, TURN_MEMORY_CODES[code])
+                now[code] = (prot, None if prot is None else protection_context(self._tm_view, prot))
+        hits, other_target, changed, hit_cards = set(), 0, 0, []
+        for _choices, meaning, signature in tuples:
+            usage = usage_key(candidate, meaning)
+            for (code, _k, u, prot), context in self._tm.items():
+                if u != usage:
+                    continue
+                current, current_context = now[code]
+                if current != prot:
+                    other_target += 1
+                elif current_context != context:
+                    changed += 1
+                else:
+                    hits.add(signature)
+                    hit_cards.extend(m["option"]["card_id"] for m in meaning  # 使うカード（場のポケモンの選べるものは除く）
+                                     if isinstance(m.get("option"), dict) and m["option"].get("card_id") and "pokemon_id" not in m["option"])
+                    break
+        record.update({"buildable": len(tuples), "suppressed": len(hits), "other_target": other_target, "context_changed": changed,
+                       "result": "suppressed" if hits else "no_match"})
+        if hits:
+            record["suppressed_cards"] = sorted(hit_cards)
+        if hits:
+            self._tm_hit_now = True
+            self.loop_counts["turn_memory_suppressed_builds"] += 1
+            self.loop_counts["turn_memory_suppressed_inputs"] += len(hits)
+        if changed:
+            self.loop_counts["turn_memory_context_changed"] += changed
+        if other_target:
+            self.loop_counts["turn_memory_other_target"] += other_target
+        return frozenset(hits)
+
+    def mark_refused_all(self, candidate: dict[str, Any]) -> None:
+        super().mark_refused_all(candidate)
+        if self._tm_hit_now:
+            self.loop_counts["turn_memory_candidate_excluded"] += 1
+
+    def loop_summary(self) -> dict[str, Any]:
+        return {**super().loop_summary(), "turn_refusal_memory": self.turn_refusal_memory}
+
+
 def mix_seed(policy_seed: int, player: int) -> str:
     """混合の判定の乱数の種（候補・入力の選択の乱数と別。ゲームの乱数とも別）。"""
     return f"kyuura-vai-v2:mix:{policy_seed}:{player}"

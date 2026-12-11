@@ -13645,15 +13645,16 @@
    ],
    "tests": {
     "assert_like_lines": 2,
-    "mention_lines": 13,
+    "mention_lines": 15,
     "files": [
      "tests/test_exp_all_legend_body_v0_250.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_retreat_return_active_powers_v0_117.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
+     "tests/test_verification_ai_rules_v11.py",
      "tests/v017_games.py"
     ],
-    "files_total": 5,
+    "files_total": 6,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -13675,7 +13676,7 @@
      "tests/test_research_links_v0_18e.py",
      "tests/test_retreat_return_active_powers_v0_117.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
-     "tests/v017_games.py"
+     "tests/test_verification_ai_rules_v11.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
@@ -19977,7 +19978,7 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 2,
+    "assert_like_lines": 4,
     "mention_lines": 10,
     "files": [
      "tests/helpers.py",
@@ -19986,10 +19987,11 @@
      "tests/test_stadium_reuse_special_energy_v0_58.py",
      "tests/test_type_energy_colors_v0_88.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
+     "tests/test_verification_ai_rules_v11.py",
      "tests/test_verification_ai_rules_v9.py",
      "tests/v017_games.py"
     ],
-    "files_total": 8,
+    "files_total": 9,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },

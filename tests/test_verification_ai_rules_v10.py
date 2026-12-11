@@ -98,7 +98,7 @@ class WiringTest(unittest.TestCase):
 
     def test_mode_and_factory(self):
         self.assertEqual(B.MODES["rules-v10"], {"policy": "rules", "rules_version": 10, "repeat_threshold": 2})
-        self.assertEqual(B.TOOL_VERSION, 21)
+        self.assertEqual(B.TOOL_VERSION, 22)
         config = V.Config(policy="rules", rules_version=10, repeat_threshold=2, policy_seed=1, host_seed=1, game_seed=1)
         players = V.make_policies(config)
         self.assertIsInstance(players[0], BasicMovesProgressRulePolicy)
