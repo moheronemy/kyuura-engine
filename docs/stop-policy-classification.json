@@ -24165,10 +24165,11 @@
    ],
    "tests": {
     "assert_like_lines": 1,
-    "mention_lines": 24,
+    "mention_lines": 25,
     "files": [
      "tests/helpers.py",
      "tests/test_card_flip_answer_rejection_v0_136.py",
+     "tests/test_conductivity_single_source_v0_251.py",
      "tests/test_continuous_powers_v0_46.py",
      "tests/test_counter_keep_energy_protection_v0_101.py",
      "tests/test_deck_search_decision_presence_v0_150.py",
@@ -24185,10 +24186,9 @@
      "tests/test_private_looks_deck_movement_v0_95.py",
      "tests/test_search_energy_pokemon_v0_75.py",
      "tests/test_search_evolution_once_attacks_v0_44.py",
-     "tests/test_search_retrieval_v0_53.py",
-     "tests/test_unresolved_boundaries_v0_4e.py"
+     "tests/test_search_retrieval_v0_53.py"
     ],
-    "files_total": 20,
+    "files_total": 21,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -24212,7 +24212,7 @@
      "PSP-DECK-SEARCH-STOP-ORACLES（比較プローブ）",
      "tests/helpers.py",
      "tests/test_card_flip_answer_rejection_v0_136.py",
-     "tests/test_continuous_powers_v0_46.py"
+     "tests/test_conductivity_single_source_v0_251.py"
     ],
     "basis": "比較プローブで発生を確かめた（構築盤面）"
    },

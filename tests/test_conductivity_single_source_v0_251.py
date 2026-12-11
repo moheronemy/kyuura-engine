@@ -193,5 +193,27 @@ class RoutesTest(unittest.TestCase):
                     self.assertEqual(fingerprint(play_direct(case_board(name), mode=mode)), direct, mode)
 
 
+class DocumentTest(unittest.TestCase):
+    def test_document_and_numbers(self):
+        text = (ROOT / "docs" / "conductivity-single-source-v0.251.md").read_text(encoding="utf-8")
+        raw = (ROOT / "docs" / "conductivity-single-source-v0.251.json").read_text(encoding="utf-8")
+        for phrase in ("CONDUCTIVITY_SOURCES_RULE", "collect_attach", "RESOLVED_BY_PLAY_INTERPRETATION", "not_raised", "81b17b6", "2fb5a3b", "d97d6fc",
+                       "vai-cv251-run", "107", "F94 対 R86", "G102 対 R86", "UNRESOLVED_STATED_CARDS_SHORT", "471 件"):
+            self.assertIn(phrase, text)
+        data = json.loads(raw)
+        self.assertEqual(data["engine_version"], "0.251.0")
+        self.assertEqual(data["total"], {"games": 2, "reached_first_cv1_scene": 2, "accepted_at_first_cv1_scene": 2, "cv1_rejections": {"audit": 107, "rerun": 0},
+                                         "rerun_ended_by_game_over": 2})
+        for g in data["games"]:
+            self.assertTrue(g["plan_same_as_audit"])
+            self.assertEqual(g["run_code"], [0])
+            self.assertEqual(set(g["rerun"]["conductivity_amounts"]), {"10"})
+            self.assertTrue(g["rerun"]["source_is_first_without_conditions"])
+        for t in (text, raw):
+            self.assertNotRegex(t, r"(?<![0-9a-f])91[0-9]{2}(?![0-9a-f])")  # seed の値を公開の文書に書かない
+            self.assertNotIn("\r", t)
+            self.assertNotIn("は変わらない", t)
+
+
 if __name__ == "__main__":
     unittest.main()
