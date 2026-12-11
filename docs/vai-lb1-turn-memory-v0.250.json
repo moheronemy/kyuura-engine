@@ -1,0 +1,828 @@
+{
+ "format": "kyuura-vai-lb1-turn-memory/1",
+ "date": "2026-12-11",
+ "document": "docs/vai-lb1-turn-memory-v0.250.md",
+ "branch": "claude/vai-lb1-turn-memory-v0250",
+ "base_commit": "281025d",
+ "tool_commit": "727b3e3",
+ "engine_version": "0.250.0",
+ "tool_version": 22,
+ "mode": {
+  "name": "rules-v11",
+  "policy": "rules",
+  "rules_version": 11,
+  "repeat_threshold": 2
+ },
+ "evidence": "kyuura-engine-verification-vai/verifier/runs/vai-lb1v11-run/",
+ "audit_context": {
+  "lb1_refusals": 1736,
+  "games_with_lb1": 13,
+  "same_turn_repeats": 1683,
+  "games_in_audit": 2144
+ },
+ "cards": {
+  "PMCG1-070": "エネルギー・リムーブ",
+  "PMCG1-071": "きずぐすり",
+  "PMCG1-072": "突風",
+  "PMCG1-073": "ポケモンいれかえ",
+  "PMCG1-074": "マサキ",
+  "PMCG1-079": "ディフェンダー",
+  "PMCG1-080": "なんでもなおし",
+  "PMCG1-081": "プラスパワー",
+  "PMCG5-070": "せまいジム"
+ },
+ "games": [
+  {
+   "plan": "vai-batch-lb1v11-g1",
+   "audit_call": 526,
+   "audit_plan": "vai-batch-ad250-p0132b",
+   "seats": [
+    "L57",
+    "L117"
+   ],
+   "run_code": [
+    62,
+    0
+   ],
+   "divergence": {
+    "common_prefix_attempts": 96,
+    "first_suppression_attempt": 96,
+    "divergence_is_first_suppression": true,
+    "rules_v10_at_divergence": {
+     "kind": "play_trainer",
+     "cards": [
+      "PMCG1-073"
+     ],
+     "build": "ok",
+     "outcome": "rejected",
+     "lb1": true
+    },
+    "rules_v11_at_divergence": {
+     "kind": "play_trainer",
+     "build": "refused_inputs_all",
+     "turn_memory": {
+      "buildable": 1,
+      "context_changed": 0,
+      "entries": 1,
+      "other_target": 0,
+      "result": "suppressed",
+      "suppressed": 1,
+      "suppressed_cards": [
+       "PMCG1-073"
+      ]
+     }
+    }
+   },
+   "same_board_prefix": {
+    "rules_v10": {
+     "attempts": 96,
+     "lb1_sent": 2,
+     "lb1_by_card": {
+      "PMCG1-070": 1,
+      "PMCG1-073": 1
+     },
+     "lb1_turns": 2,
+     "repeated_same_turn_audit_key": 0,
+     "resent_same_card_same_turn": 0,
+     "max_same_card_one_turn": 1,
+     "next_accepted_after_lb1": {
+      "end_turn": 1,
+      "retreat": 1
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     }
+    },
+    "rules_v11": {
+     "attempts": 96,
+     "lb1_sent": 2,
+     "lb1_by_card": {
+      "PMCG1-070": 1,
+      "PMCG1-073": 1
+     },
+     "lb1_turns": 2,
+     "repeated_same_turn_audit_key": 0,
+     "resent_same_card_same_turn": 0,
+     "max_same_card_one_turn": 1,
+     "next_accepted_after_lb1": {
+      "end_turn": 1,
+      "retreat": 1
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 2,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     }
+    }
+   },
+   "after_divergence_branch": {
+    "rules_v10": {
+     "attempts": 1449,
+     "lb1_sent": 445,
+     "lb1_by_card": {
+      "PMCG1-072": 5,
+      "PMCG1-073": 415,
+      "PMCG1-081": 25
+     },
+     "lb1_turns": 40,
+     "repeated_same_turn_audit_key": 440,
+     "resent_same_card_same_turn": 402,
+     "max_same_card_one_turn": 27,
+     "next_accepted_after_lb1": {
+      "end_turn": 46,
+      "play_trainer:PMCG1-074": 2,
+      "play_trainer:PMCG1-079": 1,
+      "retreat": 396
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     }
+    },
+    "rules_v11": {
+     "attempts": 1388,
+     "lb1_sent": 173,
+     "lb1_by_card": {
+      "PMCG1-071": 1,
+      "PMCG1-072": 9,
+      "PMCG1-073": 153,
+      "PMCG1-081": 10
+     },
+     "lb1_turns": 43,
+     "repeated_same_turn_audit_key": 166,
+     "resent_same_card_same_turn": 127,
+     "max_same_card_one_turn": 6,
+     "next_accepted_after_lb1": {
+      "end_turn": 17,
+      "play_trainer:PMCG1-071": 1,
+      "play_trainer:PMCG1-074": 1,
+      "play_trainer:PMCG1-079": 1,
+      "play_trainer:PMCG5-070": 1,
+      "retreat": 152
+     },
+     "turn_memory": {
+      "suppressed_builds": 225,
+      "suppressed_inputs": 299,
+      "suppressed_by_card": {
+       "PMCG1-072": 8,
+       "PMCG1-073": 280,
+       "PMCG1-081": 11
+      },
+      "candidate_excluded": 215,
+      "recorded": 173,
+      "unidentified": 0,
+      "context_changed": 2,
+      "other_target": 884
+     }
+    }
+   },
+   "whole_game": {
+    "rules_v10": {
+     "attempts": 1545,
+     "lb1_sent": 447,
+     "lb1_by_card": {
+      "PMCG1-070": 1,
+      "PMCG1-072": 5,
+      "PMCG1-073": 416,
+      "PMCG1-081": 25
+     },
+     "lb1_turns": 41,
+     "repeated_same_turn_audit_key": 441,
+     "resent_same_card_same_turn": 403,
+     "max_same_card_one_turn": 27,
+     "next_accepted_after_lb1": {
+      "end_turn": 47,
+      "play_trainer:PMCG1-074": 2,
+      "play_trainer:PMCG1-079": 1,
+      "retreat": 397
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     },
+     "end": {
+      "termination": "game_over",
+      "result": null,
+      "winner": 0,
+      "turns": 90,
+      "accepted": 960,
+      "rejected": 447
+     }
+    },
+    "rules_v11": {
+     "attempts": 1484,
+     "lb1_sent": 175,
+     "lb1_by_card": {
+      "PMCG1-070": 1,
+      "PMCG1-071": 1,
+      "PMCG1-072": 9,
+      "PMCG1-073": 154,
+      "PMCG1-081": 10
+     },
+     "lb1_turns": 44,
+     "repeated_same_turn_audit_key": 167,
+     "resent_same_card_same_turn": 128,
+     "max_same_card_one_turn": 6,
+     "next_accepted_after_lb1": {
+      "end_turn": 18,
+      "play_trainer:PMCG1-071": 1,
+      "play_trainer:PMCG1-074": 1,
+      "play_trainer:PMCG1-079": 1,
+      "play_trainer:PMCG5-070": 1,
+      "retreat": 153
+     },
+     "turn_memory": {
+      "suppressed_builds": 225,
+      "suppressed_inputs": 299,
+      "suppressed_by_card": {
+       "PMCG1-072": 8,
+       "PMCG1-073": 280,
+       "PMCG1-081": 11
+      },
+      "candidate_excluded": 215,
+      "recorded": 175,
+      "unidentified": 0,
+      "context_changed": 2,
+      "other_target": 884
+     },
+     "end": {
+      "termination": "game_over",
+      "result": null,
+      "winner": 0,
+      "turns": 90,
+      "accepted": 935,
+      "rejected": 175
+     }
+    }
+   },
+   "same_target_check_rules_v11": {
+    "recorded_refusals": 175,
+    "protected_size": {
+     "1": 175
+    },
+    "same_target_resends": 1,
+    "same_target_resends_after_context_change": 1,
+    "max_same_target_one_turn": 2,
+    "max_distinct_protected_per_card_turn": 6,
+    "context_changed_builds": 2
+   }
+  },
+  {
+   "plan": "vai-batch-lb1v11-g2",
+   "audit_call": 1585,
+   "audit_plan": "vai-batch-ad250-p0397a",
+   "seats": [
+    "L117",
+    "L93"
+   ],
+   "run_code": [
+    0
+   ],
+   "divergence": {
+    "common_prefix_attempts": 137,
+    "first_suppression_attempt": 73,
+    "divergence_is_first_suppression": false,
+    "rules_v10_at_divergence": {
+     "kind": "play_trainer",
+     "cards": [
+      "PMCG1-073"
+     ],
+     "build": "ok",
+     "outcome": "rejected",
+     "lb1": true
+    },
+    "rules_v11_at_divergence": {
+     "kind": "play_trainer",
+     "build": "refused_inputs_all",
+     "turn_memory": {
+      "buildable": 1,
+      "context_changed": 0,
+      "entries": 2,
+      "other_target": 0,
+      "result": "suppressed",
+      "suppressed": 1,
+      "suppressed_cards": [
+       "PMCG1-073"
+      ]
+     }
+    }
+   },
+   "same_board_prefix": {
+    "rules_v10": {
+     "attempts": 137,
+     "lb1_sent": 5,
+     "lb1_by_card": {
+      "PMCG1-072": 3,
+      "PMCG1-073": 2
+     },
+     "lb1_turns": 4,
+     "repeated_same_turn_audit_key": 2,
+     "resent_same_card_same_turn": 1,
+     "max_same_card_one_turn": 2,
+     "next_accepted_after_lb1": {
+      "end_turn": 1,
+      "play_trainer:PMCG1-073": 1,
+      "retreat": 3
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     }
+    },
+    "rules_v11": {
+     "attempts": 137,
+     "lb1_sent": 5,
+     "lb1_by_card": {
+      "PMCG1-072": 3,
+      "PMCG1-073": 2
+     },
+     "lb1_turns": 4,
+     "repeated_same_turn_audit_key": 2,
+     "resent_same_card_same_turn": 1,
+     "max_same_card_one_turn": 2,
+     "next_accepted_after_lb1": {
+      "end_turn": 1,
+      "play_trainer:PMCG1-073": 1,
+      "retreat": 3
+     },
+     "turn_memory": {
+      "suppressed_builds": 1,
+      "suppressed_inputs": 1,
+      "suppressed_by_card": {
+       "PMCG1-072": 1
+      },
+      "candidate_excluded": 0,
+      "recorded": 5,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 1
+     }
+    }
+   },
+   "after_divergence_branch": {
+    "rules_v10": {
+     "attempts": 774,
+     "lb1_sent": 205,
+     "lb1_by_card": {
+      "PMCG1-073": 49,
+      "PMCG1-081": 156
+     },
+     "lb1_turns": 25,
+     "repeated_same_turn_audit_key": 202,
+     "resent_same_card_same_turn": 178,
+     "max_same_card_one_turn": 19,
+     "next_accepted_after_lb1": {
+      "end_turn": 31,
+      "play_trainer:PMCG1-071": 1,
+      "play_trainer:PMCG1-072": 1,
+      "retreat": 172
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     }
+    },
+    "rules_v11": {
+     "attempts": 513,
+     "lb1_sent": 99,
+     "lb1_by_card": {
+      "PMCG1-072": 1,
+      "PMCG1-073": 53,
+      "PMCG1-080": 4,
+      "PMCG1-081": 41
+     },
+     "lb1_turns": 23,
+     "repeated_same_turn_audit_key": 94,
+     "resent_same_card_same_turn": 62,
+     "max_same_card_one_turn": 5,
+     "next_accepted_after_lb1": {
+      "end_turn": 15,
+      "play_trainer:PMCG1-073": 1,
+      "retreat": 83
+     },
+     "turn_memory": {
+      "suppressed_builds": 102,
+      "suppressed_inputs": 175,
+      "suppressed_by_card": {
+       "PMCG1-072": 2,
+       "PMCG1-073": 80,
+       "PMCG1-080": 5,
+       "PMCG1-081": 88
+      },
+      "candidate_excluded": 63,
+      "recorded": 99,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 401
+     }
+    }
+   },
+   "whole_game": {
+    "rules_v10": {
+     "attempts": 911,
+     "lb1_sent": 210,
+     "lb1_by_card": {
+      "PMCG1-072": 3,
+      "PMCG1-073": 51,
+      "PMCG1-081": 156
+     },
+     "lb1_turns": 28,
+     "repeated_same_turn_audit_key": 204,
+     "resent_same_card_same_turn": 180,
+     "max_same_card_one_turn": 19,
+     "next_accepted_after_lb1": {
+      "end_turn": 32,
+      "play_trainer:PMCG1-071": 1,
+      "play_trainer:PMCG1-072": 1,
+      "play_trainer:PMCG1-073": 1,
+      "retreat": 175
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     },
+     "end": {
+      "termination": "game_over",
+      "result": null,
+      "winner": 1,
+      "turns": 89,
+      "accepted": 616,
+      "rejected": 210
+     }
+    },
+    "rules_v11": {
+     "attempts": 650,
+     "lb1_sent": 104,
+     "lb1_by_card": {
+      "PMCG1-072": 4,
+      "PMCG1-073": 55,
+      "PMCG1-080": 4,
+      "PMCG1-081": 41
+     },
+     "lb1_turns": 26,
+     "repeated_same_turn_audit_key": 97,
+     "resent_same_card_same_turn": 64,
+     "max_same_card_one_turn": 5,
+     "next_accepted_after_lb1": {
+      "end_turn": 16,
+      "play_trainer:PMCG1-073": 2,
+      "retreat": 86
+     },
+     "turn_memory": {
+      "suppressed_builds": 103,
+      "suppressed_inputs": 176,
+      "suppressed_by_card": {
+       "PMCG1-072": 3,
+       "PMCG1-073": 80,
+       "PMCG1-080": 5,
+       "PMCG1-081": 88
+      },
+      "candidate_excluded": 63,
+      "recorded": 104,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 402
+     },
+     "end": {
+      "termination": "game_over",
+      "result": null,
+      "winner": 1,
+      "turns": 79,
+      "accepted": 426,
+      "rejected": 104
+     }
+    }
+   },
+   "same_target_check_rules_v11": {
+    "recorded_refusals": 104,
+    "protected_size": {
+     "1": 104
+    },
+    "same_target_resends": 0,
+    "same_target_resends_after_context_change": 0,
+    "max_same_target_one_turn": 1,
+    "max_distinct_protected_per_card_turn": 5,
+    "context_changed_builds": 0
+   }
+  },
+  {
+   "plan": "vai-batch-lb1v11-g3",
+   "audit_call": 1054,
+   "audit_plan": "vai-batch-ad250-p0264b",
+   "seats": [
+    "L82",
+    "L117"
+   ],
+   "run_code": [
+    0
+   ],
+   "divergence": {
+    "common_prefix_attempts": 87,
+    "first_suppression_attempt": 87,
+    "divergence_is_first_suppression": true,
+    "rules_v10_at_divergence": {
+     "kind": "play_trainer",
+     "cards": [
+      "PMCG1-073"
+     ],
+     "build": "ok",
+     "outcome": "rejected",
+     "lb1": true
+    },
+    "rules_v11_at_divergence": {
+     "kind": "play_trainer",
+     "build": "refused_inputs_all",
+     "turn_memory": {
+      "buildable": 1,
+      "context_changed": 0,
+      "entries": 1,
+      "other_target": 0,
+      "result": "suppressed",
+      "suppressed": 1,
+      "suppressed_cards": [
+       "PMCG1-073"
+      ]
+     }
+    }
+   },
+   "same_board_prefix": {
+    "rules_v10": {
+     "attempts": 87,
+     "lb1_sent": 1,
+     "lb1_by_card": {
+      "PMCG1-073": 1
+     },
+     "lb1_turns": 1,
+     "repeated_same_turn_audit_key": 0,
+     "resent_same_card_same_turn": 0,
+     "max_same_card_one_turn": 1,
+     "next_accepted_after_lb1": {
+      "retreat": 1
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     }
+    },
+    "rules_v11": {
+     "attempts": 87,
+     "lb1_sent": 1,
+     "lb1_by_card": {
+      "PMCG1-073": 1
+     },
+     "lb1_turns": 1,
+     "repeated_same_turn_audit_key": 0,
+     "resent_same_card_same_turn": 0,
+     "max_same_card_one_turn": 1,
+     "next_accepted_after_lb1": {
+      "retreat": 1
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 1,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     }
+    }
+   },
+   "after_divergence_branch": {
+    "rules_v10": {
+     "attempts": 1154,
+     "lb1_sent": 333,
+     "lb1_by_card": {
+      "PMCG1-071": 1,
+      "PMCG1-073": 324,
+      "PMCG1-081": 8
+     },
+     "lb1_turns": 33,
+     "repeated_same_turn_audit_key": 333,
+     "resent_same_card_same_turn": 297,
+     "max_same_card_one_turn": 19,
+     "next_accepted_after_lb1": {
+      "end_turn": 42,
+      "play_trainer:PMCG1-071": 1,
+      "play_trainer:PMCG1-072": 1,
+      "play_trainer:PMCG1-074": 1,
+      "play_trainer:PMCG1-079": 1,
+      "retreat": 287
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     }
+    },
+    "rules_v11": {
+     "attempts": 1253,
+     "lb1_sent": 138,
+     "lb1_by_card": {
+      "PMCG1-071": 1,
+      "PMCG1-073": 130,
+      "PMCG1-081": 7
+     },
+     "lb1_turns": 33,
+     "repeated_same_turn_audit_key": 137,
+     "resent_same_card_same_turn": 102,
+     "max_same_card_one_turn": 6,
+     "next_accepted_after_lb1": {
+      "end_turn": 6,
+      "play_trainer:PMCG1-071": 1,
+      "retreat": 131
+     },
+     "turn_memory": {
+      "suppressed_builds": 172,
+      "suppressed_inputs": 219,
+      "suppressed_by_card": {
+       "PMCG1-071": 1,
+       "PMCG1-073": 212,
+       "PMCG1-081": 6
+      },
+      "candidate_excluded": 164,
+      "recorded": 138,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 569
+     }
+    }
+   },
+   "whole_game": {
+    "rules_v10": {
+     "attempts": 1241,
+     "lb1_sent": 334,
+     "lb1_by_card": {
+      "PMCG1-071": 1,
+      "PMCG1-073": 325,
+      "PMCG1-081": 8
+     },
+     "lb1_turns": 33,
+     "repeated_same_turn_audit_key": 334,
+     "resent_same_card_same_turn": 298,
+     "max_same_card_one_turn": 19,
+     "next_accepted_after_lb1": {
+      "end_turn": 42,
+      "play_trainer:PMCG1-071": 1,
+      "play_trainer:PMCG1-072": 1,
+      "play_trainer:PMCG1-074": 1,
+      "play_trainer:PMCG1-079": 1,
+      "retreat": 288
+     },
+     "turn_memory": {
+      "suppressed_builds": 0,
+      "suppressed_inputs": 0,
+      "suppressed_by_card": {},
+      "candidate_excluded": 0,
+      "recorded": 0,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 0
+     },
+     "end": {
+      "termination": "game_over",
+      "result": null,
+      "winner": 0,
+      "turns": 80,
+      "accepted": 775,
+      "rejected": 334
+     }
+    },
+    "rules_v11": {
+     "attempts": 1340,
+     "lb1_sent": 139,
+     "lb1_by_card": {
+      "PMCG1-071": 1,
+      "PMCG1-073": 131,
+      "PMCG1-081": 7
+     },
+     "lb1_turns": 33,
+     "repeated_same_turn_audit_key": 138,
+     "resent_same_card_same_turn": 103,
+     "max_same_card_one_turn": 6,
+     "next_accepted_after_lb1": {
+      "end_turn": 6,
+      "play_trainer:PMCG1-071": 1,
+      "retreat": 132
+     },
+     "turn_memory": {
+      "suppressed_builds": 172,
+      "suppressed_inputs": 219,
+      "suppressed_by_card": {
+       "PMCG1-071": 1,
+       "PMCG1-073": 212,
+       "PMCG1-081": 6
+      },
+      "candidate_excluded": 164,
+      "recorded": 139,
+      "unidentified": 0,
+      "context_changed": 0,
+      "other_target": 569
+     },
+     "end": {
+      "termination": "game_over",
+      "result": null,
+      "winner": 0,
+      "turns": 86,
+      "accepted": 882,
+      "rejected": 139
+     }
+    }
+   },
+   "same_target_check_rules_v11": {
+    "recorded_refusals": 139,
+    "protected_size": {
+     "1": 139
+    },
+    "same_target_resends": 0,
+    "same_target_resends_after_context_change": 0,
+    "max_same_target_one_turn": 1,
+    "max_distinct_protected_per_card_turn": 6,
+    "context_changed_builds": 0
+   }
+  }
+ ],
+ "total": {
+  "games": 3,
+  "whole_game_lb1_sent": {
+   "rules_v10": 991,
+   "rules_v11": 418
+  },
+  "whole_game_resent_same_card_same_turn": {
+   "rules_v10": 881,
+   "rules_v11": 295
+  },
+  "whole_game_repeated_same_turn_audit_key": {
+   "rules_v10": 979,
+   "rules_v11": 402
+  },
+  "suppressed_inputs_rules_v11": 694,
+  "same_target_resends_rules_v11": 1,
+  "same_target_resends_after_context_change_rules_v11": 1
+ },
+ "interrupted": {
+  "plan": "vai-batch-lb1v11-g1",
+  "attempt": "attempt-001",
+  "cause": "Claude Code low-memory reap during the game",
+  "replayed_as": "attempt-002"
+ },
+ "notes": [
+  "the same-board comparison is the common prefix of the two traces; after the divergence the boards differ",
+  "whole-game and after-divergence differences are branch comparisons of 3 chosen games, not an estimate for the 2,144 audit games",
+  "suppressions are counted separately from refusals actually sent"
+ ]
+}

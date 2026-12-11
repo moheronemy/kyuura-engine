@@ -17,7 +17,9 @@ rules-v11 は rules-v10 に、submit の拒否のうち公開の結果が未裁�
 from __future__ import annotations
 
 import dataclasses
+import json
 import unittest
+from pathlib import Path
 
 from kyuura_engine import conventions as C
 from tests.helpers import build_test_state
@@ -318,6 +320,34 @@ class WiringTest(unittest.TestCase):
         self.assertIsInstance(V.make_policies(config)[0], TurnRefusalMemoryRulePolicy)
         config10 = V.Config(policy="rules", rules_version=10, repeat_threshold=2, policy_seed=1, host_seed=1, game_seed=1)
         self.assertNotIsInstance(V.make_policies(config10)[0], TurnRefusalMemoryRulePolicy)
+
+
+class DocumentTest(unittest.TestCase):
+    def test_document_and_numbers(self):
+        docs = Path(__file__).resolve().parent.parent / "docs"
+        text = (docs / "vai-lb1-turn-memory-v0.250.md").read_text(encoding="utf-8")
+        raw = (docs / "vai-lb1-turn-memory-v0.250.json").read_text(encoding="utf-8")
+        for phrase in ("TurnRefusalMemoryRulePolicy", "TURN_MEMORY_CODES", "usage_key", "protected_target", "protection_context", "context_changed",
+                       "rules-v11", "TOOL_VERSION` 22", "281025d", "727b3e3", "vai-lb1v11-run", "1,683", "2,144"):
+            self.assertIn(phrase, text)
+        data = json.loads(raw)
+        self.assertEqual((data["tool_version"], data["mode"]["rules_version"], data["total"]["games"]), (B.TOOL_VERSION, RULES11_VERSION, 3))
+        self.assertEqual(data["mode"]["name"], "rules-v11")
+        self.assertEqual({k: v for k, v in data["mode"].items() if k != "name"}, B.MODES["rules-v11"])
+        total = data["total"]
+        self.assertEqual(total["whole_game_lb1_sent"], {"rules_v10": 991, "rules_v11": 418})
+        self.assertEqual(total["same_target_resends_rules_v11"], total["same_target_resends_after_context_change_rules_v11"])
+        for g in data["games"]:
+            d = g["divergence"]
+            self.assertEqual(g["same_board_prefix"]["rules_v10"]["lb1_sent"], g["same_board_prefix"]["rules_v11"]["lb1_sent"])
+            self.assertTrue(d["rules_v10_at_divergence"]["lb1"])
+            self.assertEqual(d["rules_v11_at_divergence"]["turn_memory"]["result"], "suppressed")
+            self.assertEqual(g["whole_game"]["rules_v11"]["turn_memory"]["unidentified"], 0)
+        self.assertEqual(sum(g["whole_game"]["rules_v10"]["lb1_sent"] for g in data["games"]), total["whole_game_lb1_sent"]["rules_v10"])
+        for t in (text, raw):
+            self.assertNotRegex(t, r"(?<![0-9a-f])91[0-9]{2}(?![0-9a-f])")  # seed の値を公開の文書に書かない
+            self.assertNotIn("\r", t)
+            self.assertNotIn("は変わらない", t)
 
 
 if __name__ == "__main__":
