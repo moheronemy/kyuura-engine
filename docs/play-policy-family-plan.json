@@ -6710,32 +6710,6 @@
    "coverage": "unverified"
   },
   {
-   "id": "UNRESOLVED_CONDUCTIVITY_MULTIPLE_SOURCES",
-   "parent": null,
-   "code": "UNRESOLVED_CONDUCTIVITY_MULTIPLE_SOURCES",
-   "entry_kind": "research_stop_code",
-   "family": "PF-TEXT-READING",
-   "ledger_classification": "C",
-   "plan_class": "A",
-   "class_reason": "研究上の未決の裁定（固定研究基準の対応表の停止コード）",
-   "mechanisms": [
-    "command_rejection"
-   ],
-   "reachability": "constructed_board",
-   "whole_game": false,
-   "whole_game_basis": null,
-   "secret_dependency": null,
-   "ruling_ids": [
-    "CV1"
-   ],
-   "kyuura_issue": "UQ-SELF-EXCLUDING-POWER-COPIES",
-   "ruling_documents": [
-    "docs/entry-energy-evolution-reactions-v0.86.md"
-   ],
-   "candidate": null,
-   "individual_reason": "カード固有の説明の読み方（同じ言い回しの別のカードに広げない）"
-  },
-  {
    "id": "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS",
    "parent": null,
    "code": "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS",
@@ -15740,19 +15714,19 @@
  ],
  "internal_guard_sites": 621,
  "counts": {
-  "scenes": 392,
-  "stop_code_scenes": 369,
-  "stop_codes": 357,
+  "scenes": 391,
+  "stop_code_scenes": 368,
+  "stop_codes": 356,
   "by_plan_class": {
-   "A": 328,
+   "A": 327,
    "B": 33,
    "C": 14,
    "D": 6,
    "E": 11
   },
-  "a_scenes": 328,
+  "a_scenes": 327,
   "a_scenes_with_candidate": 172,
-  "a_scenes_individual": 156,
+  "a_scenes_individual": 155,
   "candidates": 27,
   "candidate_scenes_with_duplicates": 172,
   "candidate_scenes_unique": 172,

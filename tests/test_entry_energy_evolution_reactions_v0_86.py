@@ -637,9 +637,12 @@ class ConductivityTest(unittest.TestCase):
                                                    target=moved.players[0].active.pokemon_id))
         self.assertEqual(done.players[0].active.damage, 0)  # 場のつけかえは手札からつけたことではない
 
-    def test_multiple_working_sources_is_cv1_and_disabled_ones_do_not_count(self):
+    def test_multiple_working_sources_once_and_disabled_ones_do_not_count(self):
+        # v0.86〜v0.250 は CV1 で止めた。v0.251 から 1 匹分だけ（場の並びで最初のはたらきうる個体。tests/test_conductivity_single_source_v0_251.py）
         two = board(mon(H.RATTATA), hand=(W,), opponent=ampharos(), opponent_bench=(ampharos(),))
-        rejects(self, two, AttachEnergy(0, uid(two, W), two.players[0].active.card), CV1)
+        done_two = attach(two, W)
+        self.assertEqual(done_two.players[0].active.damage, 10)
+        self.assertEqual([e["pokemon_id"] for e in new_events(two, done_two, "conductivity")], [two.players[1].active.pokemon_id])
         one_asleep = board(mon(H.HITMONCHAN), hand=(W,), opponent=ampharos(sleep=True), opponent_bench=(ampharos(),))
         done = attach(one_asleep, W)
         self.assertEqual(done.players[0].active.damage, 10)
