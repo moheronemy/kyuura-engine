@@ -7,6 +7,7 @@
 - QuizValueTest: 範囲に上限のない quiz_height_answer の段だけ、100 cm の 1 つを作ること（段ごとの方式・組の列挙の両方）。ほかの決定の種類・100 を含まない範囲・
   小さな範囲は今までどおり
 - QuizEngineTest: ［カツラのクイズ その1］の本物の盤面で、答える側の公開の入力契約から 100 cm を作り、check が valid・submit が受理されること
+- DocumentTest: 文書の記録（修正・結果・seed の値を書かないこと）
 """
 
 from __future__ import annotations
@@ -188,6 +189,19 @@ class QuizEngineTest(unittest.TestCase):
         self.assertTrue(checked["valid"])
         submitted = me.handle({**REQ, "type": "submit", **handle, "choices": choices, "operation_id": "sdq-quiz-1"})
         self.assertEqual((submitted["ok"], submitted["outcome"], submitted["result"]["outcome"]), (True, "accepted", "accepted"))
+
+
+class DocumentTest(unittest.TestCase):
+    def test_document_records_the_fixes_and_results(self):
+        text = (Path(__file__).resolve().parent.parent / "docs" / "vai-sudden-death-quiz-v0.250.md").read_text(encoding="utf-8")
+        for phrase in ("log_range_ok", "verify_view_records", "reverify_saved", "LARGE_RANGE_VALUES", "quiz_height_answer", "100 cm", "range_too_large",
+                       "view_entry_log_range", "c2c9dfb", "eb29c5a", "vai-sdq250-run", "PYTHONPYCACHEPREFIX", "160 件", "LB1"):
+            self.assertIn(phrase, text)
+        self.assertEqual(O.log_range_ok.__module__, O.__name__)
+        self.assertEqual(B.LARGE_RANGE_VALUES, {QUIZ_HEIGHT_ANSWER: 100})
+        self.assertNotRegex(text, r"(?<![0-9a-f])91[0-9]{2}(?![0-9a-f])")  # seed の値を公開の文書に書かない
+        self.assertNotIn("\r", text)
+        self.assertNotIn("は変わらない", text)
 
 
 if __name__ == "__main__":
