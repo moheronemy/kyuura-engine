@@ -1,0 +1,166 @@
+{
+ "format": "kyuura-pokemon-check-double-knockout/1",
+ "engine_version": "0.253.0",
+ "base_commit": "ccefd51",
+ "branch": "claude/pokemon-check-double-knockout-v0253",
+ "conditions": {
+  "mode": "rules-v10",
+  "conventions": "CS-KYUURA-PLAY-TR8@1",
+  "same_as_audit": [
+   "デッキ",
+   "席",
+   "seed",
+   "方式",
+   "規約集合",
+   "観測",
+   "上限"
+  ]
+ },
+ "stop": {
+  "audit_call": 576,
+  "pair": "Z59 対 C116",
+  "engine_version_replayed": "0.250.0",
+  "code": "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT",
+  "turn": 9,
+  "turn_ended_by": 0,
+  "command": "use_attack",
+  "seats": [
+   {
+    "active": {
+     "card": "PMCG4-001",
+     "name": "アーボ",
+     "max_hp": 50,
+     "damage_before_check": 40,
+     "poison_damage": 10
+    },
+    "bench": 1,
+    "prizes": 5
+   },
+   {
+    "active": {
+     "card": "neo3-001",
+     "name": "ズバット",
+     "max_hp": 40,
+     "damage_before_check": 30,
+     "poison_damage": 10
+    },
+    "bench": 0,
+    "prizes": 6
+   }
+  ],
+  "step_one": {
+   "darkness_energy": 0,
+   "char_markers": 0,
+   "berries": 0
+  },
+  "knocked_out_only_by_poison": true
+ },
+ "audit": {
+  "attempts": 26,
+  "rejected": 0,
+  "end": {
+   "termination": "halted_known",
+   "turns": 9
+  }
+ },
+ "rerun": {
+  "reached_same_pokemon_check": true,
+  "common_prefix_attempts": 26,
+  "same_pokemon_check": {
+   "turn": 9,
+   "poison_damage": [
+    {
+     "player": 0,
+     "amount": 10,
+     "total_damage": 50
+    },
+    {
+     "player": 1,
+     "amount": 10,
+     "total_damage": 40
+    }
+   ],
+   "knock_out": [
+    {
+     "player": 0,
+     "timing": "pokemon_check"
+    },
+    {
+     "player": 1,
+     "timing": "pokemon_check"
+    }
+   ],
+   "take_prize": [
+    0,
+    1
+   ],
+   "promote": [],
+   "game_end": [
+    {
+     "outcome": "win",
+     "winner": 0,
+     "conditions": [
+      [
+       0,
+       "OPPONENT_CANNOT_FIELD_ACTIVE"
+      ]
+     ]
+    }
+   ],
+   "halted": []
+  },
+  "decisions_after": [
+   {
+    "actor": 0,
+    "kind": "answer_decision",
+    "decision_kind": "prize_first",
+    "outcome": "accepted"
+   },
+   {
+    "actor": 0,
+    "kind": "take_prize",
+    "decision_kind": "take_prize",
+    "outcome": "accepted"
+   },
+   {
+    "actor": 1,
+    "kind": "take_prize",
+    "decision_kind": "take_prize",
+    "outcome": "accepted"
+   }
+  ],
+  "rejections_by_code": {},
+  "halted": 0,
+  "double_knockout_checks": 1,
+  "end": {
+   "termination": "game_over",
+   "outcome": "win",
+   "winner": 0,
+   "turns": 9,
+   "accepted": 29,
+   "rejected": 0
+  }
+ },
+ "total": {
+  "games": 1,
+  "reached_same_pokemon_check": 1,
+  "both_knocked_out_there": 1,
+  "rerun_halted": 0,
+  "rerun_ended_by_game_over": 1
+ },
+ "distribution": {
+  "source": "git archive 23c62a2",
+  "wheel": "kyuura_engine-0.253.0-py3-none-any.whl",
+  "wheel_sha256": "11c756d7c2838d9a31410afed11bf7e9782d6f68d0b0d8fd294362200fb44715",
+  "check_distribution": {
+   "exit": 0,
+   "required": 62,
+   "problems": 0
+  },
+  "fresh_venv": {
+   "version": "0.253.0",
+   "py": 55,
+   "data_json": 7
+  }
+ }
+}

@@ -214,5 +214,31 @@ class ContrastTest(unittest.TestCase):
         self.assertEqual((done.phase, done.current_player), (Phase.MAIN, 1))
 
 
+class DocumentTest(unittest.TestCase):
+    def test_document_and_numbers(self):
+        text = (ROOT / "docs" / "pokemon-check-double-knockout-v0.253.md").read_text(encoding="utf-8")
+        raw = (ROOT / "docs" / "pokemon-check-double-knockout-v0.253.json").read_text(encoding="utf-8")
+        for phrase in ("_pokemon_check_plan", "knockout_check", "_pokemon_check_knocked_both", "prize_first", "judge.decide", "ccefd51", "c2fb091", "23c62a2",
+                       "vai-pcdk253-run", "Z59 対 C116", "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER", "問題は 0", "P19", "P32"):
+            self.assertIn(phrase, text)
+        data = json.loads(raw)
+        self.assertEqual(data["engine_version"], "0.253.0")
+        self.assertEqual(data["total"], {"games": 1, "reached_same_pokemon_check": 1, "both_knocked_out_there": 1, "rerun_halted": 0, "rerun_ended_by_game_over": 1})
+        stop = data["stop"]
+        self.assertEqual((stop["code"], stop["turn"], stop["turn_ended_by"]), (DOUBLE_KO, 9, 0))
+        self.assertEqual(stop["step_one"], {"darkness_energy": 0, "char_markers": 0, "berries": 0})
+        self.assertTrue(stop["knocked_out_only_by_poison"])
+        rerun = data["rerun"]
+        self.assertEqual([k["player"] for k in rerun["same_pokemon_check"]["knock_out"]], [0, 1])
+        self.assertEqual([(d["actor"], d["decision_kind"], d["outcome"]) for d in rerun["decisions_after"]],
+                         [(0, "prize_first", "accepted"), (0, "take_prize", "accepted"), (1, "take_prize", "accepted")])
+        self.assertEqual((rerun["end"]["termination"], rerun["end"]["winner"], rerun["halted"]), ("game_over", 0, 0))
+        self.assertEqual(data["distribution"]["check_distribution"], {"exit": 0, "required": 62, "problems": 0})
+        for t in (text, raw):
+            self.assertNotRegex(t, r"(?<![0-9a-f])91[0-9]{2}(?![0-9a-f])")  # seed の値を公開の文書に書かない
+            self.assertNotIn("\r", t)
+            self.assertNotIn("は変わらない", t)
+
+
 if __name__ == "__main__":
     unittest.main()

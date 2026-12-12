@@ -17547,16 +17547,17 @@
    ],
    "tests": {
     "assert_like_lines": 1,
-    "mention_lines": 6,
+    "mention_lines": 7,
     "files": [
      "tests/test_berry_maxhp_fixes_v0_81a.py",
      "tests/test_marker_check_field_reset_v0_91.py",
      "tests/test_play_policy_s2a_v0_143.py",
+     "tests/test_pokemon_check_double_knockout_v0_253.py",
      "tests/test_pokemon_tools_stadiums_v0_81.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 6,
+    "files_total": 7,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -17578,8 +17579,8 @@
      "tests/test_berry_maxhp_fixes_v0_81a.py",
      "tests/test_marker_check_field_reset_v0_91.py",
      "tests/test_play_policy_s2a_v0_143.py",
-     "tests/test_pokemon_tools_stadiums_v0_81.py",
-     "tests/test_research_links_v0_18e.py"
+     "tests/test_pokemon_check_double_knockout_v0_253.py",
+     "tests/test_pokemon_tools_stadiums_v0_81.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
