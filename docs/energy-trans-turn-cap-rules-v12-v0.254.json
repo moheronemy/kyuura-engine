@@ -1,0 +1,193 @@
+{
+ "format": "kyuura-energy-trans-turn-cap-rules-v12/1",
+ "policy": {
+  "mode": "rules-v12",
+  "base": "rules-v11",
+  "tool_version": 23,
+  "cap": 6,
+  "cap_origin": "rules-v5 Damage Swap cap (SWAP_CAP)",
+  "conditions": [
+   "own accepted Energy Trans this turn >= 6 (all holders summed; rejected / not sent not counted; reset at turn change)",
+   "own active asleep or paralyzed (actor's public view)",
+   "every candidate presented by the candidate API is Energy Trans or end_turn"
+  ],
+  "default_mode_changed": false,
+  "engine_version": "0.254.0",
+  "engine_changed": false,
+  "accepted_limit_per_game": 1000
+ },
+ "source": {
+  "audit_call": 1638,
+  "audit_plan": "vai-batch-ad250-p0410b",
+  "game_in_plan": 1,
+  "seat0": "venusaur-parasect",
+  "seat1": "C121",
+  "audit_mode": "rules-v10",
+  "audit_engine": "0.250.0"
+ },
+ "plan_check": {
+  "ok": true,
+  "game_entry_differences": [],
+  "mode_differences": [
+   ".config.rules_version",
+   ".mode",
+   ".policies.0.distribution",
+   ".policies.0.energy_trans_turn_cap",
+   ".policies.0.turn_refusal_memory",
+   ".policies.0.version",
+   ".policies.1.distribution",
+   ".policies.1.energy_trans_turn_cap",
+   ".policies.1.turn_refusal_memory",
+   ".policies.1.version"
+  ],
+  "engine_version_differences": 4
+ },
+ "rerun": {
+  "termination": "game_over",
+  "winner": 1,
+  "reason": null,
+  "turns": 51,
+  "accepted": 176,
+  "rejected": 0,
+  "attempts": 198,
+  "policy_suppressed": 0,
+  "post_game_checks": {
+   "records_ok": true,
+   "go": true,
+   "policy_stop": false,
+   "mode_identity": true
+  },
+  "end": "seat 0 deck out at the start of turn 52 (OPPONENT_DECK_EMPTY)"
+ },
+ "audit": {
+  "termination": "limit_accepted",
+  "winner": null,
+  "reason": null,
+  "turns": 50,
+  "accepted": 1000,
+  "rejected": 0,
+  "attempts": 1142,
+  "policy_suppressed": 120
+ },
+ "first_difference": {
+  "common_prefix_attempts": 152,
+  "turn": 42,
+  "position": 130,
+  "energy_trans_accepted_before_in_that_turn": 6,
+  "audit_choice": {
+   "kind": "use_power",
+   "energy_trans": true,
+   "reason": "rule7:priority5:use_power:tie2"
+  },
+  "rerun_choice": {
+   "kind": "end_turn",
+   "reason": "rule12:et_cap6:end_turn",
+   "et_cap": {
+    "accepted_this_turn": 6,
+    "cap": 6,
+    "result": "applied"
+   }
+  }
+ },
+ "energy_trans_per_turn_seat0": [
+  {
+   "turn": 36,
+   "audit": 2,
+   "rerun": 2
+  },
+  {
+   "turn": 42,
+   "audit": 493,
+   "rerun": 6
+  },
+  {
+   "turn": 44,
+   "audit": 0,
+   "rerun": 1
+  },
+  {
+   "turn": 48,
+   "audit": 3,
+   "rerun": 8
+  },
+  {
+   "turn": 50,
+   "audit": 354,
+   "rerun": 6
+  }
+ ],
+ "energy_trans_accepted_total": {
+  "audit": 852,
+  "rerun": 23
+ },
+ "et_cap_rows": {
+  "applied": 2,
+  "by_result": {
+   "active_not_asleep_or_paralyzed": 1,
+   "applied": 2,
+   "other_candidates": 7
+  },
+  "rows": [
+   {
+    "turn": 42,
+    "result": "applied",
+    "accepted_this_turn": 6,
+    "chosen": "end_turn"
+   },
+   {
+    "turn": 48,
+    "result": "other_candidates",
+    "accepted_this_turn": 6,
+    "chosen": "use_power"
+   },
+   {
+    "turn": 48,
+    "result": "other_candidates",
+    "accepted_this_turn": 7,
+    "chosen": "play_trainer"
+   },
+   {
+    "turn": 48,
+    "result": "other_candidates",
+    "accepted_this_turn": 7,
+    "chosen": "play_trainer"
+   },
+   {
+    "turn": 48,
+    "result": "other_candidates",
+    "accepted_this_turn": 7,
+    "chosen": "answer_decision"
+   },
+   {
+    "turn": 48,
+    "result": "other_candidates",
+    "accepted_this_turn": 7,
+    "chosen": "use_power"
+   },
+   {
+    "turn": 48,
+    "result": "other_candidates",
+    "accepted_this_turn": 8,
+    "chosen": "play_trainer"
+   },
+   {
+    "turn": 48,
+    "result": "other_candidates",
+    "accepted_this_turn": 8,
+    "chosen": "answer_decision"
+   },
+   {
+    "turn": 48,
+    "result": "active_not_asleep_or_paralyzed",
+    "accepted_this_turn": 8,
+    "chosen": "use_attack"
+   },
+   {
+    "turn": 50,
+    "result": "applied",
+    "accepted_this_turn": 6,
+    "chosen": "end_turn"
+   }
+  ]
+ }
+}
