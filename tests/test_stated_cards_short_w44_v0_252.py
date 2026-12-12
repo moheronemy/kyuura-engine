@@ -215,5 +215,29 @@ class KeptTest(unittest.TestCase):
         self.assertEqual(command_outcome(lucky, UseAttack(0, 0))[0][:2], ("UnsupportedError", FC1))  # ラッキーたまごの「うら」で手札 1 枚
 
 
+class DocumentTest(unittest.TestCase):
+    def test_document_and_numbers(self):
+        text = (ROOT / "docs" / "stated-cards-short-w44-v0.252.md").read_text(encoding="utf-8")
+        raw = (ROOT / "docs" / "stated-cards-short-w44-v0.252.json").read_text(encoding="utf-8")
+        for phrase in ("ReturnHandThenRevealEnergy.resume", "reveal_basic_energy_from_deck", "HIDDEN_COUNT_ELEMENTS", "check_quantity", "cfec7b8", "cdaa9ef", "b8643d8",
+                       "vai-fc1w44-run", "C72 対 W44", "C95 対 W44", "UQ-STATED-COUNT-SHORT", "468 件", "問題は 0", "GS1"):
+            self.assertIn(phrase, text)
+        data = json.loads(raw)
+        self.assertEqual(data["engine_version"], "0.252.0")
+        self.assertEqual(data["total"], {"games": 2, "reached_first_fc1_decision": 2, "accepted_at_first_fc1_decision": 2, "fc1_rejections": {"audit": 42, "rerun": 0},
+                                         "rerun_halted_by_fc1": 0, "rerun_ended_by_game_over": 2})
+        for g in data["games"]:
+            first = g["first_rejection"]
+            self.assertEqual((first["card"], first["attack"], first["decision_kind"]), ("PMCG6-046", "てじな", "hand_to_deck"))
+            self.assertTrue(first["rejected_answer"]["actually_enough"])
+            self.assertTrue(all(v["actually_enough"] == v["answers"] for v in first["answers_by_size"].values()))
+            self.assertEqual((g["rerun"]["first_fc1_answer_outcome"], g["rerun"]["fc1_rejections"], g["rerun"]["end"]["termination"]), ("accepted", 0, "game_over"))
+        self.assertEqual(data["distribution"]["check_distribution"], {"exit": 0, "required": 62, "problems": 0})
+        for t in (text, raw):
+            self.assertNotRegex(t, r"(?<![0-9a-f])91[0-9]{2}(?![0-9a-f])")  # seed の値を公開の文書に書かない
+            self.assertNotIn("\r", t)
+            self.assertNotIn("は変わらない", t)
+
+
 if __name__ == "__main__":
     unittest.main()
