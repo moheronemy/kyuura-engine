@@ -12,6 +12,8 @@ v0.253 までは BY1（``UNRESOLVED_POKEMON_CHECK_BERRY_ORDER``）で止めて�
 
 from __future__ import annotations
 
+import json
+import pathlib
 import unittest
 
 from kyuura_engine import EndTurn, Phase
@@ -21,6 +23,7 @@ from tests import helpers as H
 from tests.helpers import apply_kernel, build_test_state
 from tests.test_neo_trainer_components_v0_80 import audited, mon
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 TURN = 7
 W, FT = H.WATER, H.FIGHTING
 DK = H.DARKNESS_ENERGY_NEO1
@@ -145,6 +148,38 @@ class KeptStopTest(unittest.TestCase):
         """くろこげマーカーのダメージがある読み方は当てはめない（コインの前に止める）。"""
         state = check_board(mon(H.HITMONCHAN, (FT,)), mon(H.CHANSEY, (DK,), trainers=[berry()], markers=[MARKER_CHAR]))
         self.assert_by1_before_change(state)
+
+
+class DocumentTest(unittest.TestCase):
+    def test_document_and_numbers(self):
+        text = (ROOT / "docs" / "pokemon-check-berry-order-v0.254.md").read_text(encoding="utf-8")
+        raw = (ROOT / "docs" / "pokemon-check-berry-order-v0.254.json").read_text(encoding="utf-8")
+        for phrase in ("_step_one_stop", "pokemon_check_poison", "eb238a6", "6eead39", "bebf135", "vai-by1254-run", "W118 対 D81", BY1, "実装解釈",
+                       "カードの公式裁定ではありません", "問題は 0", "IA-POKEMON-CHECK-DARKNESS-BEFORE-BERRY"):
+            self.assertIn(phrase, text)
+        data = json.loads(raw)
+        self.assertEqual(data["engine_version"], "0.254.0")
+        self.assertEqual(data["total"], {"games": 1, "reached_same_pokemon_check": 1, "berry_used_there": 1, "continued_to_next_turn": 1, "rerun_halted": 0,
+                                         "rerun_ended_by_game_over": 1})
+        stop = data["stop"]
+        self.assertEqual((stop["code"], stop["turn"], stop["turn_ended_by"]), (BY1, 63, 0))
+        self.assertEqual(stop["step_one"], {"darkness_energy": 1, "char_markers": 0, "berries": 2, "berries_triggered_before_darkness": 0})
+        self.assertEqual(stop["distinct_results"], 2)
+        self.assertEqual(sorted((r["berries_before_darkness"] == [] or r["berries_before_darkness"] == [11], r["result"][0]["damage"], r["result"][0]["berry_left"])
+                                for r in stop["readings"]), [(False, 20, True), (False, 20, True), (True, 0, False), (True, 0, False)])
+        for r in stop["readings"]:
+            self.assertEqual((r["stop"], r["darkness"], r["hp_reached_mid_check"], r["hp_or_more_after_two"]), (None, [{"pokemon_id": 9, "amount": 10}], [], []))
+        rerun = data["rerun"]
+        check = rerun["same_pokemon_check"]
+        self.assertEqual(check["kinds"], ["darkness_energy_damage", "tool_heal", "discard_attached_trainer"])
+        self.assertEqual((check["tool_heal"][0]["counters"], check["tool_heal"][0]["total_damage"]), (2, 0))
+        self.assertEqual((rerun["common_prefix_attempts"], rerun["continued_to_next_turn"], rerun["berry_order_rejections"], rerun["halted"]), (188, True, 0, 0))
+        self.assertEqual((rerun["end"]["termination"], rerun["end"]["winner"], rerun["end"]["rejected"]), ("game_over", 0, 0))
+        self.assertEqual(data["distribution"]["check_distribution"], {"exit": 0, "required": 62, "problems": 0})
+        for t in (text, raw):
+            self.assertNotRegex(t, r"(?<![0-9a-f])91[0-9]{2}(?![0-9a-f])")  # seed の値を公開の文書に書かない
+            self.assertNotIn("\r", t)
+            self.assertNotIn("は変わらない", t)
 
 
 if __name__ == "__main__":

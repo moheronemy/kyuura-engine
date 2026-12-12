@@ -6480,13 +6480,13 @@
     "kyuura_engine/effects.py:13754",
     "kyuura_engine/effects.py:33306",
     "kyuura_engine/effects.py:39060",
-    "kyuura_engine/procedures.py:1226",
-    "kyuura_engine/procedures.py:1240",
-    "kyuura_engine/procedures.py:1259",
-    "kyuura_engine/procedures.py:1267",
-    "kyuura_engine/procedures.py:1276",
-    "kyuura_engine/procedures.py:1284",
-    "kyuura_engine/procedures.py:1294",
+    "kyuura_engine/procedures.py:1239",
+    "kyuura_engine/procedures.py:1253",
+    "kyuura_engine/procedures.py:1272",
+    "kyuura_engine/procedures.py:1280",
+    "kyuura_engine/procedures.py:1289",
+    "kyuura_engine/procedures.py:1297",
+    "kyuura_engine/procedures.py:1307",
     "kyuura_engine/resolution/questions.py:46"
    ],
    "implementation_sites_total": 13,
@@ -6498,13 +6498,13 @@
       "kyuura_engine/effects.py:13754",
       "kyuura_engine/effects.py:33306",
       "kyuura_engine/effects.py:39060",
-      "kyuura_engine/procedures.py:1226",
-      "kyuura_engine/procedures.py:1240",
-      "kyuura_engine/procedures.py:1259",
-      "kyuura_engine/procedures.py:1267",
-      "kyuura_engine/procedures.py:1276",
-      "kyuura_engine/procedures.py:1284",
-      "kyuura_engine/procedures.py:1294",
+      "kyuura_engine/procedures.py:1239",
+      "kyuura_engine/procedures.py:1253",
+      "kyuura_engine/procedures.py:1272",
+      "kyuura_engine/procedures.py:1280",
+      "kyuura_engine/procedures.py:1289",
+      "kyuura_engine/procedures.py:1297",
+      "kyuura_engine/procedures.py:1307",
       "kyuura_engine/resolution/questions.py:46"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -17533,7 +17533,7 @@
     {
      "mechanism": "pokemon_check_halt",
      "sites": [
-      "kyuura_engine/procedures.py:825"
+      "kyuura_engine/procedures.py:838"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -17547,17 +17547,18 @@
    ],
    "tests": {
     "assert_like_lines": 1,
-    "mention_lines": 7,
+    "mention_lines": 9,
     "files": [
      "tests/test_berry_maxhp_fixes_v0_81a.py",
      "tests/test_marker_check_field_reset_v0_91.py",
      "tests/test_play_policy_s2a_v0_143.py",
+     "tests/test_pokemon_check_berry_order_v0_254.py",
      "tests/test_pokemon_check_double_knockout_v0_253.py",
      "tests/test_pokemon_tools_stadiums_v0_81.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 7,
+    "files_total": 8,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -17579,8 +17580,8 @@
      "tests/test_berry_maxhp_fixes_v0_81a.py",
      "tests/test_marker_check_field_reset_v0_91.py",
      "tests/test_play_policy_s2a_v0_143.py",
-     "tests/test_pokemon_check_double_knockout_v0_253.py",
-     "tests/test_pokemon_tools_stadiums_v0_81.py"
+     "tests/test_pokemon_check_berry_order_v0_254.py",
+     "tests/test_pokemon_check_double_knockout_v0_253.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
@@ -17785,7 +17786,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:278",
-    "kyuura_engine/procedures.py:836"
+    "kyuura_engine/procedures.py:849"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -17800,7 +17801,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:278",
-      "kyuura_engine/procedures.py:836"
+      "kyuura_engine/procedures.py:849"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -17872,15 +17873,15 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:261",
     "kyuura_engine/effects.py:2236",
-    "kyuura_engine/procedures.py:1030",
-    "kyuura_engine/procedures.py:1034"
+    "kyuura_engine/procedures.py:1043",
+    "kyuura_engine/procedures.py:1047"
    ],
    "implementation_sites_total": 4,
    "current_stop": [
     {
      "mechanism": "pokemon_check_halt",
      "sites": [
-      "kyuura_engine/procedures.py:1062"
+      "kyuura_engine/procedures.py:1075"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -17889,8 +17890,8 @@
      "sites": [
       "kyuura_engine/conventions.py:261",
       "kyuura_engine/effects.py:2236",
-      "kyuura_engine/procedures.py:1030",
-      "kyuura_engine/procedures.py:1034"
+      "kyuura_engine/procedures.py:1043",
+      "kyuura_engine/procedures.py:1047"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
