@@ -190,13 +190,16 @@ class BothAsleepTest(unittest.TestCase):
         self.assertEqual((state.players[1].active.conditions, state.phase, state.current_player), (NO_SPECIAL_CONDITIONS, Phase.MAIN, 1))
 
     def test_double_poison_knock_out_still_halts_before_the_damage_and_coins(self):
-        """v0.3a の未解決（両方がどくできぜつ）はそのまま。ねむりがあっても、ダメージ・コインの前に止める。"""
+        """v0.3a〜v0.252 は、両方がどくできぜつするなら、ねむりがあってもダメージ・コインの前に止めた（``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``）。v0.253 から、
+        2 の「どく」だけなら両方にダメージを与えてきぜつさせる（docs/pokemon-check-double-knockout-v0.253.md）。ねむりのポケモンはどちらもきぜつしたので、3 のコインは投げない。"""
         state = board({"active": {"card": RATTATA, "damage": 20, "poison": 10, "sleep": True}, "bench": [PONYTA]},
                       {"active": {"card": RATTATA, "damage": 20, "poison": 10, "sleep": True}, "bench": [PONYTA]})
         fingerprint = rng_fingerprint(state.rng)
         new, events = end_turn(state)
-        self.assertEqual((new.phase, new.halt.code), (Phase.HALTED, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT"))
-        self.assertEqual(kinds(events)[-3:], ["turn_end", "pokemon_check", "halted"])
+        self.assertEqual(kinds(events)[-5:], ["pokemon_check", "poison_damage", "poison_damage", "knock_out", "knock_out"])
+        new, answered = answer_all(new)
+        self.assertEqual([k for k, _ in answered], ["prize_first", "take_prize", "take_prize", "promote_active", "promote_active"])
+        self.assertNotIn("coin_flip", kinds(check_events(new)))
         self.assertEqual(rng_fingerprint(new.rng), fingerprint)
 
 

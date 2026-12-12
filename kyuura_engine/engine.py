@@ -5864,11 +5864,16 @@ def _decision_problems(state: GameState) -> list[str]:
         kinds = {TAKE_PRIZE: TAKE_PRIZE, PROMOTE_ACTIVE: PROMOTE_ACTIVE, POST_KNOCKOUT_POWER: "post_knockout", PRIZE_FIRST: PRIZE_FIRST}
         if then not in (NEXT_TURN, CONTINUE_TURN) or kinds.get(d.kind) != d.resume:
             problems.append(f"決定 {d.kind} の続き {then!r} が正しくない")
-        if d.kind == PRIZE_FIRST and then == NEXT_TURN:
-            # v0.139・v0.140: ポケモンチェックはどちらの番でもない。両方のポケモンがきぜつする場合は、ダメージの前に止めている（UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
-            problems.append("ポケモンチェックのあとに、先にサイドを取るプレイヤーの決定がある")
+        both = then == NEXT_TURN and _pokemon_check_knocked_both(state)
+        if d.kind == PRIZE_FIRST and then == NEXT_TURN and not both:
+            # v0.139・v0.140: ポケモンチェックはどちらの番でもない。v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつした場合だけ、番を終えたプレイヤーが選ぶ
+            # （それ以外の両方のきぜつは、ダメージの前に止めている。UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
+            problems.append("ポケモンチェックのあとに、先にサイドを取るプレイヤーの決定がある（このポケモンチェックで両方のプレイヤーのポケモンがきぜつしていない）")
         if d.kind == PROMOTE_ACTIVE and remaining:
-            problems.append(f"{'ポケモンチェック' if then == NEXT_TURN else '特殊能力の処理'}のあとにバトル場に出すプレイヤーが複数いる {(d.player, *remaining)}")
+            if not both:
+                problems.append(f"{'ポケモンチェック' if then == NEXT_TURN else '特殊能力の処理'}のあとにバトル場に出すプレイヤーが複数いる {(d.player, *remaining)}")
+            elif (d.player, *remaining) != (1 - state.current_player, state.current_player):
+                problems.append(f"ポケモンチェックのあとにバトル場に出す順番 {(d.player, *remaining)} が、次の番のプレイヤーからではない（v0.253）")
         if then == CONTINUE_TURN:
             problems.extend(_power_aftermath_problems(state))
     if d.kind == PRIZE_FIRST:
@@ -6086,6 +6091,20 @@ def _knockout_bookkeeping(event) -> bool:
         or (kind == "energy_returned_to_hand" and event.get("cause") == "knock_out") \
         or (kind == "color_effect_removed" and event.get("reason") == "target_gone") \
         or kind == "poison_mist_interrupted"  # v0.119: きぜつで場をはなれた［ポイズンミスト］の発生源の中断を、コマンドの終わり（effects.poison_mist_upkeep）に書いた
+
+
+def _pokemon_check_knocked_both(state: GameState) -> bool:
+    """v0.253（docs/pokemon-check-double-knockout-v0.253.md）: いちばん新しいポケモンチェック（ログ ``pokemon_check``）のあとに、両方のプレイヤーのポケモンのポケモンチェックでの
+    きぜつ（ログ ``knock_out`` の ``timing`` が ``"pokemon_check"``）があるか。2 の「どく」だけで両方がきぜつしたときだけ真になる（ほかの両方のきぜつはダメージの前に止める）。"""
+    owners = set()
+    for event in reversed(state.log):
+        if event["kind"] == "pokemon_check":
+            break
+        if event["kind"] == "knock_out" and event.get("timing") == "pokemon_check":
+            owners.add(event.get("player"))
+    else:
+        return False
+    return owners == set(PLAYERS)
 
 
 def _prize_first_decision_problems(state: GameState, d, remaining) -> list[str]:

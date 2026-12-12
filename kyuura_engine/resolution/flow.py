@@ -1002,9 +1002,10 @@ def _promotions_after_judge(res: Resolution, then) -> None:
     state = res.state
     order = (1 - state.current_player, state.current_player)
     queue = tuple(p for p in order if state.players[p].active is None)
-    if then in (NEXT_TURN, CONTINUE_TURN) and len(queue) > 1:
-        # v0.42: 特殊能力の処理のあと（1 回の使用できぜつする・場をはなれるのは 1 匹）も、両方のバトル場が空くことはない
-        raise RuntimeError(f"{'ポケモンチェック' if then == NEXT_TURN else '特殊能力の処理'}のあとで両方のプレイヤーがバトル場に出そうとした（エンジンの不具合）")
+    if then == CONTINUE_TURN and len(queue) > 1:
+        # v0.42: 特殊能力の処理のあと（1 回の使用できぜつする・場をはなれるのは 1 匹）は、両方のバトル場が空くことはない
+        raise RuntimeError("特殊能力の処理のあとで両方のプレイヤーがバトル場に出そうとした（エンジンの不具合）")
+    # v0.253: ポケモンチェックの「どく」で両方のバトル場が空いたら、次の番のプレイヤーから出す（``order``。docs/pokemon-check-double-knockout-v0.253.md）
     _next_promotion_or_end(res, queue, then)
 
 
@@ -1339,7 +1340,18 @@ def _end_turn(res: Resolution) -> None:
 def _pokemon_check(res: Resolution) -> None:
     """ポケモンチェック（p.323）。どくのきぜつのあとは、ワザのあとと同じきぜつの処理の窓（ふしちょうの写し）を通る。"""
     state = res.state
-    knocked = PR.pokemon_check_poison(state)  # 始まり・1 の悪エネルギー（v0.78）・2 の「どく」・両方のきぜつで止める処理（v0.13 の経路と同じ手続き）
+
+    def knockout_check(after, knocked_after) -> str | None:
+        # v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつするとき、きぜつの処理の窓（ふしちょう）の問い（P19・P32）に当たるかを、ダメージの前に複製の上で確かめる
+        # （記録を残さない。当たれば ``procedures`` がダメージの前に止める）
+        try:
+            capture_post_knockout(Resolution(after, catalog=res.catalog), knocked_after, record=False)
+        except OpenQuestion as question:
+            error = to_error(question.key, question.detail, question.error)
+            return f"{error.code}: {error.message}"
+        return None
+
+    knocked = PR.pokemon_check_poison(state, knockout_check)  # 始まり・1 の悪エネルギー（v0.78）・2 の「どく」・両方のきぜつで止める処理（v0.13 の経路と同じ手続き）
     if knocked is None:
         return
     try:

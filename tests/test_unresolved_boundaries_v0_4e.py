@@ -504,11 +504,12 @@ class PokemonCheckBoundaryTest(BoundaryTestCase):
 
     def test_double_poison_knock_out(self):
         state = self.board({"card": RATTATA, "damage": 20, "poison": 10}, {"card": RATTATA, "damage": 20, "poison": 10})
-        halted = apply_command(state, EndTurn(0))
-        self.assert_halted(halted, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT")
-        self.assertEqual([p.active.damage for p in halted.players], [20, 20])  # ダメージを与える前に止めた
-        self.assertNotIn("poison_damage", [e["kind"] for e in halted.log])
-        self.assertEqual(rng_fingerprint(halted.rng), rng_fingerprint(state.rng))
+        # v0.253（docs/pokemon-check-double-knockout-v0.253.md）: 2 の「どく」だけで両方がきぜつするなら止めずに、両方にダメージを与えてきぜつさせる（v0.3a〜v0.252 は止めた）
+        new = self.assert_proceeds(state, EndTurn(0))
+        self.assertEqual([e["player"] for e in new.log if e["kind"] == "poison_damage"], [0, 1])
+        self.assertEqual([e["player"] for e in new.log if e["kind"] == "knock_out"], [0, 1])
+        self.assertEqual((new.decision.kind, new.decision.player), ("prize_first", 0))
+        self.assertEqual(rng_fingerprint(new.rng), rng_fingerprint(state.rng))
         # 片方だけきぜつ・どちらもきぜつしない・片方だけどく は止めない
         for own, opponent in (
             ({"card": RATTATA, "damage": 10, "poison": 10}, {"card": RATTATA, "damage": 20, "poison": 10}),
@@ -518,12 +519,12 @@ class PokemonCheckBoundaryTest(BoundaryTestCase):
             self.assert_proceeds(self.board(own, opponent), EndTurn(0))
 
     def test_double_poison_knock_out_of_evolved_pokemon(self):
-        """進化したポケモン（重なり 3 枚）でも同じ（v0.4c の 2 進化。きぜつの処理の前に止めるので、重なりのトラッシュもない）。"""
+        """進化したポケモン（重なり 3 枚）でも同じ（v0.4c の 2 進化）。v0.253 から、重なりのカードもいっしょにトラッシュする（v0.3a〜v0.252 はきぜつの処理の前に止めた）。"""
         evolved = {"card": BEEDRILL, "evolved_from": [WEEDLE, KAKUNA], "damage": 70, "poison": 10}
         state = self.board(evolved, {"card": RATTATA, "damage": 20, "poison": 10})
-        halted = apply_command(state, EndTurn(0))
-        self.assert_halted(halted, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT")
-        self.assertEqual(len(halted.players[0].active.evolution_stack), 2)
+        new = self.assert_proceeds(state, EndTurn(0))
+        knocked = [e for e in new.log if e["kind"] == "knock_out"]
+        self.assertEqual([(e["player"], len(e.get("evolution_stack", ()))) for e in knocked], [(0, 2), (1, 0)])
 
     def test_both_asleep(self):
         state = self.board({"card": PARAS, "sleep": True}, {"card": PARAS, "sleep": True})

@@ -282,14 +282,29 @@ class DoubleKnockOutBoundaryTest(unittest.TestCase):
         return state, new, [dict(e) for e in new.log[start:]]
 
     def test_both_lethal_halts_before_the_damage(self):
-        """控え・サイドの残りに関係なく止める（どの場合も、処理の順番によって結果か、決定を出す順番が変わる）。"""
+        """v0.3a〜v0.252 は、控え・サイドの残りに関係なく止めた（処理の順番によって結果か、決定を出す順番が変わる）。v0.253 から、実装解釈として両方にダメージを与えて
+        きぜつさせ、番を終えたプレイヤーが先にサイドを取るプレイヤーを選び、勝ち負けは既存の判定（同じ数ならサドン・デス）、続くなら次の番のプレイヤーから出す
+        （docs/pokemon-check-double-knockout-v0.253.md）。"""
+        from kyuura_engine import ResolveDecision, judge
+
         for my_bench, their_bench, my_prizes, their_prizes in itertools.product(((PONYTA,), ()), ((RATTATA,), ()), (6, 1), (6, 1)):
             with self.subTest(my_bench=my_bench, their_bench=their_bench, my_prizes=my_prizes, their_prizes=their_prizes):
                 state, new, events = self.check({"poison": 10, "damage": 40}, {"poison": 10, "damage": 50}, my_bench=my_bench,
                                                 their_bench=their_bench, my_prizes=my_prizes, their_prizes=their_prizes)
-                self.assertEqual((new.phase, new.halt.code), (Phase.HALTED, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT"))
-                self.assertEqual(kinds(events)[-3:], ["turn_end", "pokemon_check", "halted"])
-                self.assertEqual((new.players[0].active.damage, new.players[1].active.damage), (40, 50))  # ダメージの前
+                self.assertEqual(kinds(events)[-5:], ["pokemon_check", "poison_damage", "poison_damage", "knock_out", "knock_out"])
+                self.assertEqual((new.decision.kind, new.decision.player), ("prize_first", 0))
+                answered = []
+                while new.decision is not None:
+                    d = new.decision
+                    answered.append((d.kind, d.player))
+                    new = apply_command(new, ResolveDecision(d.player, d.id, (d.options[0],)))
+                    self.assertEqual(check_invariants(new), [])
+                expected = judge.decide(all_prizes_taken=[my_prizes == 1, their_prizes == 1], cannot_field_active=[not my_bench, not their_bench])
+                if expected is None:
+                    self.assertEqual(answered[-2:], [("promote_active", 1), ("promote_active", 0)])  # 次の番のプレイヤーから
+                    self.assertEqual((new.phase, new.current_player), (Phase.MAIN, 1))
+                else:
+                    self.assertEqual(new.result, expected)
                 self.assertEqual(rng_fingerprint(new.rng), rng_fingerprint(state.rng))
 
     def test_only_one_lethal_is_processed(self):

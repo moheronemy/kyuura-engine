@@ -799,15 +799,17 @@ class SpecialPoisonTest(unittest.TestCase):
                 self.assertIn(name, new.players[1].active.conditions.names())
 
     def test_knock_out_in_pokemon_check_and_double_knockout(self):
-        """ポケモンチェックの 20 できぜつする。両方の対戦ポケモンがどくできぜつする場合は、どくの量が違っても v0.3a の
-        ``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT`` で止める。"""
+        """ポケモンチェックの 20 できぜつする。両方の対戦ポケモンがどくできぜつする場合は、v0.3a〜v0.252 は、どくの量が違っても
+        ``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT`` で止めた。v0.253 から、2 の「どく」だけなら両方にそれぞれの量を与えてきぜつさせ、番を終えたプレイヤーが
+        先にサイドを取るプレイヤーを選ぶ（docs/pokemon-check-double-knockout-v0.253.md）。"""
         state = board(self.nidoking(), mon(HITMONCHAN, damage=40))
         new = play(state, UseAttack(0, 1))
         self.assertTrue([e for e in events(new, len(state.log), "knock_out")])
         both = board(self.nidoking(damage=80, poison=10), mon(HITMONCHAN, damage=40))
-        halted = play(both, UseAttack(0, 1))
-        self.assertEqual(halted.phase.value, "halted")
-        self.assertEqual(events(halted, len(both.log), "halted")[0]["code"], "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT")
+        done = play(both, UseAttack(0, 1))
+        self.assertEqual([(e["player"], e["amount"]) for e in events(done, len(both.log), "poison_damage")], [(0, 10), (1, 20)])
+        self.assertEqual([e["player"] for e in events(done, len(both.log), "knock_out")], [0, 1])
+        self.assertEqual((done.decision.kind, done.decision.player), ("prize_first", 0))
 
     def test_evolution_and_bench_clear_special_poison(self):
         state = board(mon(NIDORAN_M, (GRASS,), poison=20, played_turn=1), hand=[NIDORINO])
