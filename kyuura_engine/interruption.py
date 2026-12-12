@@ -39,6 +39,10 @@ STATED_COUNT_SHORT_ISSUE = "UQ-STATED-COUNT-SHORT"
 # 数え方は要素の実装と同じ関数（``effects.attached_typed_energy_cards``・場のエネルギーカード）
 DISCARD_WATER_ENERGY_CARDS = "discard_water_energy_cards"  # ドライアップ（選んだポケモンの「水」エネルギーカードをトラッシュ）
 RETURN_ENERGY_CARDS_TO_HAND = "return_energy_cards_to_hand"  # 怪電波マシーン（相手の対戦ポケモンのエネルギーカードを相手の手札にもどす）
+# v0.252（docs/stated-cards-short-w44-v0.252.md）: ［てじな］で手札をもどしたあと、山札から基本エネルギーカードを選び出す要素。処理できる数（山札の基本エネルギーカードの枚数）は
+# 山札の中身なので、公開の記録（halted のログ・観測・書き出しの interruption）に書かない（``HIDDEN_COUNT_ELEMENTS``）。対象は使ったポケモン（持ち主の山札を数える）
+REVEAL_BASIC_ENERGY_FROM_DECK = "reveal_basic_energy_from_deck"
+HIDDEN_COUNT_ELEMENTS = frozenset({REVEAL_BASIC_ENERGY_FROM_DECK})
 
 
 def _water_energy_cards(state: GameState, pokemon) -> int:
@@ -52,9 +56,17 @@ def _energy_cards(state: GameState, pokemon) -> int:
     return len([uid for uid in pokemon.energy if state.card_def(uid).category == "energy"])
 
 
+def _deck_basic_energy_cards(state: GameState, pokemon) -> int:
+    from .effects import deck_basic_energy_cards
+
+    found = state.find_pokemon(pokemon.pokemon_id)
+    return len(deck_basic_energy_cards(state, found[0])) if found is not None else -1
+
+
 ELEMENT_COUNTS: dict[str, Callable[[GameState, object], int]] = {
     DISCARD_WATER_ENERGY_CARDS: _water_energy_cards,
     RETURN_ENERGY_CARDS_TO_HAND: _energy_cards,
+    REVEAL_BASIC_ENERGY_FROM_DECK: _deck_basic_energy_cards,
 }
 
 
@@ -119,15 +131,19 @@ def interrupt(state: GameState, shortage: DeferredShortage) -> None:
                           available=shortage.available, pending=tuple(shortage.pending), in_transit=in_transit_cards(state), log_index=len(state.log))
     state.phase = Phase.HALTED
     state.halt = Halt(code=shortage.code, message=shortage.message, references=tuple(shortage.references), interruption=record)
+    # v0.252: 処理できる数が山札の中身の要素（HIDDEN_COUNT_ELEMENTS）は、ログに available を書かない（足りないことだけが公開）
+    counts = {"required": record.required} if record.element in HIDDEN_COUNT_ELEMENTS else {"required": record.required, "available": record.available}
     state.add_event("halted", code=shortage.code, interrupted=record.kind, source=record.source, player=record.player, element=record.element,
-                    required=record.required, available=record.available, target_owner=record.target_owner, target=record.target)
+                    **counts, target_owner=record.target_owner, target=record.target)
 
 
 def public_record(record: Interruption) -> dict:
-    """観測・書き出しの形（全員に見える項目だけ。診断用の文 ``Halt.message`` は書かない）。"""
+    """観測・書き出しの形（全員に見える項目だけ。診断用の文 ``Halt.message`` は書かない）。v0.252: 処理できる数が山札の中身の要素（``HIDDEN_COUNT_ELEMENTS``）の
+    ``available`` は None（正確な枚数を書かない）。"""
     return {"kind": record.kind, "code": record.code, "kyuura_issue": record.kyuura_issue, "source": record.source, "player": record.player,
             "target_owner": record.target_owner, "target": record.target, "element": record.element, "required": record.required,
-            "available": record.available, "pending": list(record.pending), "in_transit": list(record.in_transit), "log_index": record.log_index}
+            "available": None if record.element in HIDDEN_COUNT_ELEMENTS else record.available, "pending": list(record.pending),
+            "in_transit": list(record.in_transit), "log_index": record.log_index}
 
 
 def interruption_problems(state: GameState) -> list[str]:
@@ -173,8 +189,16 @@ def interruption_problems(state: GameState) -> list[str]:
     last = log[record.log_index]
     if last.get("kind") != "halted" or last.get("code") != record.code or last.get("interrupted") != record.kind:
         problems.append(f"途中停止のログの位置に、同じコードの途中停止の halted がない（{dict(last)!r}）")
-    problems.extend(_coin_problems(log, record))
+    problems.extend(_returned_problems(log, record) if record.element == REVEAL_BASIC_ENERGY_FROM_DECK else _coin_problems(log, record))
     return problems
+
+
+def _returned_problems(log, record: Interruption) -> list[str]:
+    """v0.252: ［てじな］の途中停止の直前のログが、使ったプレイヤーが手札から必要な数のカードを山札にもどした ``hand_to_deck`` か（もどしたあと、選び出す前に止めた）。"""
+    last = log[record.log_index - 1] if record.log_index >= 1 else {}
+    if last.get("kind") != "hand_to_deck" or last.get("player") != record.player or len(last.get("cards") or ()) != record.required:
+        return [f"途中停止の直前のログが、プレイヤー {record.player} が {record.required} 枚を山札にもどした hand_to_deck ではない（{dict(last)!r}）"]
+    return []
 
 
 def _until_sides(sides) -> bool:

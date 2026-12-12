@@ -7949,8 +7949,11 @@ class ReturnHandThenRevealEnergy(Element):
     - 手札がなければ決定を出さず、もどすもの・選び出すものはなく、そのあと山札を切る（p.309。説明の「その後、その山札をよく切る」は別の文）
     - 手札があるとき 0 枚を選べるかは決められない（v0.39 の GS1 と同じ問い。答えのときに止め、決定は待ったまま。先読みは 0 枚を試さない）
     - もどしたカードを含む山札の基本エネルギーカードが、もどした枚数より少ないとき: 0 枚なら選び出す内容の対象がないので、そのあと山札を切る（p.309。ログ
-      ``reveal_from_deck_none`` の ``category`` は ``"basic_energy"``）。1 枚以上あるが足りなければ FC1（その答えのときに止める。決定は待ったまま。先読みは試さない）。
-      v0.150: 0 枚でも段階 2 の決定（選べるものが空の 0〜0 枚）を出して答えを待ち、答えのあとに ``reveal_from_deck_none``（決定の有無を山札の中身で変えない）
+      ``reveal_from_deck_none`` の ``category`` は ``"basic_energy"``）。v0.150: 0 枚でも段階 2 の決定（選べるものが空の 0〜0 枚）を出して答えを待ち、答えのあとに
+      ``reveal_from_deck_none``（決定の有無を山札の中身で変えない）
+    - v0.252: 段階 1 の答え（1 枚以上）は山札の中身によらずに受け付け、もどすことを確定する。もどしたあとの山札の基本エネルギーカードが 1 枚以上あって、もどした枚数より少なければ、
+      選び出す前に FC1 の途中停止（``interruption.check_quantity``。要素 ``REVEAL_BASIC_ENERGY_FROM_DECK``。対戦の終端で、別の答えを試せる状態にもどさない。処理できる数は
+      公開の記録に書かない）。足りていれば今までどおり段階 2。v0.151〜v0.251 は、持ち主の知識で足りないかもしれない答えを、実際の山札が足りていても段階 1 で拒否した
     - 段階 2 の不正な答え（枚数・選べないカード）は決定の確かめが拒否し、段階 1 でもどしたカードは取り消さない（決定は待ったまま）
     """
 
@@ -7970,17 +7973,12 @@ class ReturnHandThenRevealEnergy(Element):
 
     def _may_fall_short(self, run: AttackRun, choices: tuple[int, ...]) -> bool:
         """v0.151（docs/deck-search-stop-oracles-v0.151.md 3 章）: 段階 1 の答え ``choices``（山札を見る前）で、もどしたあとの山札の基本エネルギーカードがもどした枚数より少なく 1 枚以上
-        （FC1）になるかもしれないか。実際の山札ではなく、配分を読まない下限と山札にあるかもしれないカード（``effects.deck_count_may_fall_short``。もどすカードの基本エネルギーカードは
+        （FC1）になるかもしれないか。v0.252 からは宣言の前の先読み（``dry_choices``）だけが使う（先読みは途中停止になりうる答えを試さず、結果を実際の山札で変えない。答えは拒否しない）。実際の山札ではなく、配分を読まない下限と山札にあるかもしれないカード（``effects.deck_count_may_fall_short``。もどすカードの基本エネルギーカードは
         山札に入ることが分かっている）で決める。v0.150 までは実際の山札の枚数を読み（``_available``）、答えの拒否（決定は待ったまま）と理由の文の枚数から、答えを選び直して山札の
         枚数を探れた（PSP-DECK-SEARCH-STOP-ORACLES）。"""
         state = run.state
         returned = sum(1 for uid in choices if state.card_def(uid).is_basic_energy)
         return E.deck_count_may_fall_short(state, run.player, lambda uid: state.card_def(uid).is_basic_energy, len(choices), added=returned)
-
-    def _available(self, run: AttackRun, choices: tuple[int, ...]) -> int:
-        """段階 1 の答え ``choices`` でもどしたあとの、山札の基本エネルギーカードの枚数（もどしたカードを含む）。"""
-        state = run.state
-        return len(E.deck_basic_energy_cards(state, run.player)) + sum(1 for uid in choices if state.card_def(uid).is_basic_energy)
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         state = run.state
@@ -7991,14 +7989,20 @@ class ReturnHandThenRevealEnergy(Element):
                     f"手札があるときに 0 枚を選べるか（「最大{self.max_cards}枚のカードを選び」が 0 枚を含むか）は、記録から決められないので扱わない"
                     "（v0.39 の GS1 と同じ問い。ワザの説明の「最大N」が 0 を含むか）。1 枚以上を選ぶ",
                 )
+            from ..interruption import REVEAL_BASIC_ENERGY_FROM_DECK, check_quantity
+
             count = len(choices)
-            if self._may_fall_short(run, choices):
-                raise UnsupportedError(E.STATED_CARDS_SHORT_CODE, f"{E.STATED_CARDS_SHORT_REASON}（FC1。もどす {count} 枚。もどしたあとの山札の基本エネルギーカードが {count} 枚より"
-                                                                  f"少ないかもしれない。{DECK_PRECHECK_NOTE}）")
-            available = self._available(run, choices)
-            if 0 < available < count:
-                raise RuntimeError(f"てじなの山札を見る前の確かめを通ったのに、山札の基本エネルギーカード {available} 枚がもどす {count} 枚より少ない（エンジンの不具合）")
+            # v0.252（docs/stated-cards-short-w44-v0.252.md）: 手札をもどす段階は、山札の中身によらずに受け付けて確定する（v0.151〜v0.251 は、持ち主の知識で足りないかもしれない
+            # 答えを、実際の山札が足りていても FC1 で拒否した）。もどしたあとに山札の基本エネルギーカードを数え、1 枚以上あって足りなければ、選び出す前に FC1 の途中停止にする
+            # （別の答えを試せる状態にもどさない。処理できる数は公開の記録に書かない）。0 枚なら今までどおり選び出す内容の対象がない（p.309）
             _hand_to_deck(run, choices)
+            available = len(E.deck_basic_energy_cards(state, run.player))
+            if available:
+                check_quantity(state, required=count, available=available, code=E.STATED_CARDS_SHORT_CODE,
+                               message=f"てじなで、もどしたあとの山札の基本エネルギーカードが、もどした枚数より少ない: {E.STATED_CARDS_SHORT_REASON}",
+                               references=("kyuura UQ-STATED-COUNT-SHORT", "docs/stated-cards-short-w44-v0.252.md"), source=str(run.key), player=run.player,
+                               target_owner=run.player, target=run.fs.frame.source_pid, element=REVEAL_BASIC_ENERGY_FROM_DECK,
+                               pending=(REVEAL_BASIC_ENERGY_FROM_DECK, "shuffle_deck", "finish_attack"))
             # v0.150（docs/deck-search-decision-presence-v0.150.md 3 章）: もどしたあとの山札（1 枚以上ある）の基本エネルギーカードが 0 枚でも、選べるもののない決定（0〜0 枚）を出して
             # 答えを待つ（v0.84 の A3。山札の中身で決定の有無を変えない）。答えのあとログ ``reveal_from_deck_none``
             wanted = count if available else 0

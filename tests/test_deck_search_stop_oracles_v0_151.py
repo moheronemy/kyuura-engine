@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from kyuura_engine import ResolveDecision, UseAttack, apply_command
 from kyuura_engine import effects as E
 from kyuura_engine.errors import EngineError
+from kyuura_engine.state import Phase
 from tests import helpers as H
 from tests.helpers import with_coin_results
 from tests.log_audit import command_outcome, twin_command_problems
@@ -198,19 +199,24 @@ class Fc1DeclarationTwinTest(unittest.TestCase):
 
 
 class TrickStageOneTest(unittest.TestCase):
-    """てじな（``ReturnHandThenRevealEnergy``）の段階 1（手札をもどす答え。山札を見る前）: 山札の基本エネルギーカードの枚数だけが違う双子で、答えの受理・拒否・理由の文が同じ。修正の前の
-    木では、1 枚以上あって足りないほうだけ FC1 で拒否し（理由の文に枚数。決定は待ったまま）、答えを選び直して山札の枚数を探れた。"""
+    """てじな（``ReturnHandThenRevealEnergy``）の段階 1（手札をもどす答え。山札を見る前）。v0.150 までの木では、1 枚以上あって足りないほうだけ FC1 で拒否し（理由の文に枚数。決定は
+    待ったまま）、答えを選び直して山札の枚数を探れた。v0.151〜v0.251 は持ち主の知識で足りないかもしれない答えを拒否した（実際に足りていても）。v0.252（docs/stated-cards-short-w44-v0.252.md）
+    からは答えを受け付けてもどすことを確定し、実際に足りないときだけ選び出す前に途中停止（終端。選び直せない）。宣言と、もどす前の決定は双子で同じ。"""
 
     def test_return_answer_twins(self):
         for conventions in SETS:
             with self.subTest(conventions=conventions):
                 s = trick([H.GRASS] + [P] * 5, conventions=conventions)
-                steps = [UseAttack(0, 0), returning(2)]
-                self.assertEqual(twin_command_problems([s, swap_hidden(s, H.GRASS)], steps, viewers=VIEWERS, owner_knowledge=True, until_public_difference=False), [])
-                asked = apply_command(s, UseAttack(0, 0))
-                outcome = command_outcome(asked, returning(2)(asked))[0]
-                self.assertEqual(outcome[:2], ("UnsupportedError", FC1))
-                self.assertNotIn("山札の基本エネルギーカード 1 枚", outcome[2])
+                twin = swap_hidden(s, H.GRASS)  # 山札の基本エネルギーカードがうらのサイドに入れかわった双子（山札 0 枚）
+                self.assertEqual(twin_command_problems([s, twin], [UseAttack(0, 0)], viewers=VIEWERS, owner_knowledge=True, until_public_difference=False), [])
+                short, none = (apply_command(x, UseAttack(0, 0)) for x in (s, twin))
+                halted, searching = (apply_command(x, returning(2)(x)) for x in (short, none))
+                self.assertEqual((halted.phase, halted.halt.code), (Phase.HALTED, FC1))
+                self.assertEqual((searching.decision.min_choices, searching.decision.max_choices), (0, 0))
+                last = halted.log[-1]
+                self.assertEqual((last["kind"], last["required"]), ("halted", 2))
+                self.assertNotIn("available", last)  # 山札の基本エネルギーカードの枚数は公開のログに書かない
+                self.assertNotIn("1 枚", halted.halt.message)
 
     def test_set_aside_pool(self):
         # 山札と持ち主に見えない置いておくカードの双子は、くすぐりマシーンが手札をすべて置いておくので（手札は引いた 1 枚。2 枚をもどす答えを作れない）、補助関数で確かめる
@@ -220,23 +226,22 @@ class TrickStageOneTest(unittest.TestCase):
             self.assertTrue(E.deck_count_may_fall_short(x, 0, lambda uid, x=x: x.card_def(uid).is_basic_energy, 2))
 
     def test_probing_answers_learns_nothing(self):
-        # 拒否のあと別の答え（1 枚）を試しても、双子で同じ結果（答えを選び直して山札の中身を探れない）。1 枚をもどす答えは配分によらず受理
+        # v0.252: 途中停止のあとは、別の答え（1 枚）を試せない（どの操作も止めたコードで断り、状態を変えない）。1 枚をもどす答えは配分によらず受理
         for conventions in SETS:
             with self.subTest(conventions=conventions):
-                s = trick([H.GRASS] + [P] * 5, conventions=conventions)
-                outcomes = []
-                for x in (s, swap_hidden(s, H.GRASS)):
-                    asked = apply_command(x, UseAttack(0, 0))
-                    outcomes.append([command_outcome(asked, returning(n)(asked))[0] for n in (2, 1)])
-                self.assertEqual(outcomes[0], outcomes[1])
-                self.assertEqual(outcomes[0][0][:2], ("UnsupportedError", FC1))
-                self.assertEqual(outcomes[0][1], ("accepted",))
+                asked = apply_command(trick([H.GRASS] + [P] * 5, conventions=conventions), UseAttack(0, 0))
+                halted = apply_command(asked, returning(2)(asked))
+                before = snapshot(halted)
+                self.assertEqual(command_outcome(halted, ResolveDecision(0, asked.decision.id, tuple(asked.players[0].hand[:1])))[0][:2], ("UnsupportedError", FC1))
+                self.assertEqual(snapshot(halted), before)
+                self.assertEqual(command_outcome(asked, returning(1)(asked))[0], ("accepted",))
 
     def test_returned_basic_energy_counts(self):
-        # もどすカードの基本エネルギーカードは山札に入ることが分かっている（持ち主が選んだ）。ほかに基本エネルギーカードがなければ、もどしたあとちょうど 1 枚で FC1（今までどおり）
+        # もどすカードの基本エネルギーカードは山札に入る。ほかに基本エネルギーカードがなければ、2 枚をもどしたあとちょうど 1 枚で、選び出す前に FC1 の途中停止
         s = trick([P] * 6, hand=(H.GRASS, P))
         asked = apply_command(s, UseAttack(0, 0))
-        self.assertEqual(command_outcome(asked, returning(2)(asked))[0][:2], ("UnsupportedError", FC1))
+        halted = apply_command(asked, returning(2)(asked))
+        self.assertEqual((halted.phase, halted.halt.code, halted.halt.interruption.required, halted.halt.interruption.available), (Phase.HALTED, FC1, 2, 1))
         # もどすのが 1 枚（基本エネルギーカード）なら受理し、段階 2 で山札（もどしたカード）から 1 枚を選ぶ
         searching = apply_command(asked, returning(1)(asked))
         self.assertEqual((searching.decision.min_choices, searching.decision.max_choices, len(searching.decision.options)), (1, 1, 1))
@@ -288,7 +293,10 @@ class NormalUseAndBoundaryTest(unittest.TestCase):
 
     def test_trick_boundary(self):
         self.assertEqual(self._return(trick([H.GRASS] * 8 + [P] * 2), 2), ("accepted",))  # 下限 2
-        self.assertEqual(self._return(trick([H.GRASS] * 7 + [P] * 3), 2)[:2], ("UnsupportedError", FC1))  # 下限 1
+        # v0.252: 下限 1 でも、実際の山札に 7 枚あれば受理して段階 2（v0.151〜v0.251 はここで FC1 で拒否した）
+        searching = self._apply(trick([H.GRASS] * 7 + [P] * 3), 2)
+        self.assertEqual((searching.phase, searching.decision.min_choices), (Phase.DECISION, 2))
+        self.assertEqual(self._apply(trick([H.GRASS] + [P] * 5), 2).phase, Phase.HALTED)  # 実際に 1 枚で足りない: 途中停止
         self.assertEqual(self._return(trick([P] * 6), 2), ("accepted",))  # どこにもない: 段階 2 は選べるもののない決定
         for deck in ([H.GRASS] * 7 + [P] * 3, [H.GRASS] + [P] * 5):
             self.assertEqual(self._return(trick(deck), 1), ("accepted",))  # 1 枚は配分によらず受理
@@ -297,13 +305,17 @@ class NormalUseAndBoundaryTest(unittest.TestCase):
         asked = apply_command(s, UseAttack(0, 0))
         return command_outcome(asked, returning(n)(asked))[0]
 
+    def _apply(self, s, n):
+        asked = apply_command(s, UseAttack(0, 0))
+        return apply_command(asked, returning(n)(asked))
+
 
 class InvalidAndSaveRestoreTest(unittest.TestCase):
     def test_invalid_commands_leave_state(self):
         s = trick([H.GRASS] + [P] * 5)
         asked = apply_command(s, UseAttack(0, 0))
         before = snapshot(asked)
-        for command in (ResolveDecision(0, asked.decision.id + 1, tuple(asked.players[0].hand[:1])), ResolveDecision(1, asked.decision.id, ()), returning(2)(asked)):
+        for command in (ResolveDecision(0, asked.decision.id + 1, tuple(asked.players[0].hand[:1])), ResolveDecision(1, asked.decision.id, ())):  # v0.252: 2 枚をもどす答えは途中停止（受理）
             with self.subTest(command=command):
                 with self.assertRaises(EngineError):
                     apply_command(asked, command)
