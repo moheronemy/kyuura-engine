@@ -1601,6 +1601,100 @@ class TurnRefusalMemoryRulePolicy(BasicMovesProgressRulePolicy):
         return {**super().loop_summary(), "turn_refusal_memory": self.turn_refusal_memory}
 
 
+# ---------------------------------------------------------------- rules-v12（試験の方策）: rules-v11 に、目標のない［エナジートランス］の連続を、局面を限って番を終える規則を加える
+# （docs/energy-trans-limit-analysis-v0.254.md 4 章の 2 案目・docs/energy-trans-turn-cap-rules-v12-v0.254.md）。0.250.0 の全デッキ監査で、バトル場のポケモンがマヒで、
+# 候補が［エナジートランス］と番を終えることだけの番に、2 匹のフシギバナの［エナジートランス］が 493 回・354 回受理され、局の受理の上限 1,000 に達した。
+# 回数の初期値 6 は rules-v5 の［ダメージスワップ］の上限（SWAP_CAP）に合わせた。3 つの条件がそろわない局面の選択は rules-v11 のまま。候補を消さず、合法性を判定しない
+
+RULES12_VERSION = 12
+RULES12_DISTRIBUTION = "rules-v12-candidate+uniform-stage"
+ENERGY_TRANS_CAP = 6
+ENERGY_TRANS_TURN_CAP = {
+    "version": 1, "kind": LOOP_KIND, "powers": list(ENERGY_TRANS_NAMES), "cap": ENERGY_TRANS_CAP,
+    "count": "own accepted Energy Trans in the own (segment, turn), all holders summed; rejected, unbuildable, suppressed and restricted-out attempts "
+             "are not counted; other accepted operations do not reset",
+    "conditions": ["accepted this turn >= cap",
+                   "own active (actor's public view) is asleep or paralyzed (special_conditions sleep / paralysis)",
+                   "every candidate presented by the candidate API is an Energy Trans declaration or end_turn, and end_turn is among the choosable ones"],
+    "effect": "when all three hold, end_turn is chosen (no draw); otherwise the rules-v11 choice",
+    "not_applicable": "view unavailable or no active: rules-v11 choice",
+    "base": "rules-v11", "reset": "turn change",
+    "unchanged": "default mode, engine, accepted limit per game, rules-v11 choice in every other situation"}
+
+
+class EnergyTransTurnCapRulePolicy(TurnRefusalMemoryRulePolicy):
+    """rules-v12: rules-v11 に ``ENERGY_TRANS_TURN_CAP`` を加える。
+
+    - 数えるのは本人の［エナジートランス］の受理だけ（``accepted_input``。持ち主をまたいで合計）。番（本人の観測の（区間, 番））が変われば 0 に戻す
+    - 3 つの条件（回数が ``cap`` 以上・本人の観測のバトル場のポケモンがねむりかマヒ・候補の API が示した候補が［エナジートランス］と番を終えることだけ）が
+      そろったときだけ、番を終える候補を選ぶ（抽選しない）。ほかの局面は rules-v11 の選択"""
+
+    def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
+                 cards: dict[str, dict[str, Any]] | None = None, et_cap: int = ENERGY_TRANS_CAP):
+        super().__init__(seed, STAGE, threshold=threshold, cap=cap, cards=cards)
+        if type(et_cap) is not int or et_cap < 1:
+            raise ValueError("et_cap は 1 以上の整数")
+        self.version = RULES12_VERSION
+        self.distribution = RULES12_DISTRIBUTION
+        self.energy_trans_turn_cap = {**ENERGY_TRANS_TURN_CAP, "cap": et_cap}
+        self.et_cap = et_cap
+        self._et_count = 0
+        self._et_count_turn = None
+        self.last_et_cap: dict[str, Any] | None = None
+
+    def observe_view(self, view: dict[str, Any], position: int) -> None:
+        super().observe_view(view, position)
+        if self._turn != self._et_count_turn:
+            if self._et_count >= self.et_cap:
+                self.loop_counts["et_cap_turn_resets_at_cap"] += 1
+            self._et_count_turn, self._et_count = self._turn, 0
+
+    def accepted_input(self, candidate: dict[str, Any], meaning: list[dict[str, Any]], position: int) -> None:
+        super().accepted_input(candidate, meaning, position)
+        if et_target(candidate):
+            self._et_count += 1
+            self.loop_counts["et_cap_accepted_counted"] += 1
+            if self._et_count == self.et_cap:
+                self.loop_counts["et_cap_reached"] += 1
+
+    def begin_episode(self) -> dict[str, Any]:
+        info = super().begin_episode()
+        if self._et_count:
+            info["et_count"] = {"accepted_this_turn": self._et_count, "cap": self.et_cap}
+        return info
+
+    def _et_cap_applies(self, items, context) -> tuple[int | None, str]:
+        if self._et_count < self.et_cap:
+            return None, "below_cap"
+        me = _own_player(self._view)
+        active = (me or {}).get("active")
+        if not isinstance(active, dict):
+            return None, "no_active_view"
+        if not any(c in SLEEP_PARALYSIS for c in active.get("special_conditions") or []):
+            return None, "active_not_asleep_or_paralyzed"
+        presented = (((context or {}).get("candidates") or {}).get("candidates"))
+        if not isinstance(presented, list) or not presented:
+            return None, "candidates_unavailable"
+        if not all(isinstance(c, dict) and (c.get("kind") == "end_turn" or et_target(c)) for c in presented):
+            return None, "other_candidates"
+        ends = [i for i, c in enumerate(items) if isinstance(c, dict) and c.get("kind") == "end_turn"]
+        if not ends:
+            return None, "end_turn_not_choosable"
+        return ends[0], "applied"
+
+    def _rule_candidate(self, items, context) -> tuple[int, str]:
+        index, why = self._et_cap_applies(items, context)
+        self.last_et_cap = {"accepted_this_turn": self._et_count, "cap": self.et_cap, "result": why}
+        if self._et_count >= self.et_cap:
+            self.loop_counts[f"et_cap_check:{why}"] += 1
+        if index is not None:
+            return index, f"rule12:et_cap{self._et_count}:end_turn"
+        return super()._rule_candidate(items, context)
+
+    def loop_summary(self) -> dict[str, Any]:
+        return {**super().loop_summary(), "energy_trans_turn_cap": self.energy_trans_turn_cap}
+
+
 def mix_seed(policy_seed: int, player: int) -> str:
     """混合の判定の乱数の種（候補・入力の選択の乱数と別。ゲームの乱数とも別）。"""
     return f"kyuura-vai-v2:mix:{policy_seed}:{player}"

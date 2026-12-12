@@ -24,7 +24,7 @@ from kyuura_engine.observation import visible_log
 from . import actions as B
 from .judge import accepted_content_check, is_face_down_power, judge_normal, judge_recorded_accepted_content, judge_run_termination, submit_evidence
 from .metrics import Metrics, repetition_summary
-from .policies import DEFER_ALL, REFUSED_ALL, RULES3_VERSION, RULES4_VERSION, RULES5_VERSION, RULES6_VERSION, RULES7_VERSION, RULES8_VERSION, RULES9_VERSION, RULES10_VERSION, RULES11_VERSION, STAGE, TUPLE, BoundaryPolicy, EnergyTransProgressRulePolicy, RefusedInputRulePolicy, BasicMovesProgressRulePolicy, TurnRefusalMemoryRulePolicy, EnergyTransRulePolicy, LoopRulePolicy, MixedPolicy, RetreatDeferralRulePolicy, RulePolicy, SwapCapRulePolicy, TransitionRulePolicy, UniformPolicy, action_key, host_seed, mix_seed, player_seed, short_key, turn_of
+from .policies import DEFER_ALL, REFUSED_ALL, RULES3_VERSION, RULES4_VERSION, RULES5_VERSION, RULES6_VERSION, RULES7_VERSION, RULES8_VERSION, RULES9_VERSION, RULES10_VERSION, RULES11_VERSION, RULES12_VERSION, STAGE, TUPLE, BoundaryPolicy, EnergyTransProgressRulePolicy, RefusedInputRulePolicy, BasicMovesProgressRulePolicy, TurnRefusalMemoryRulePolicy, EnergyTransTurnCapRulePolicy, EnergyTransRulePolicy, LoopRulePolicy, MixedPolicy, RetreatDeferralRulePolicy, RulePolicy, SwapCapRulePolicy, TransitionRulePolicy, UniformPolicy, action_key, host_seed, mix_seed, player_seed, short_key, turn_of
 from .reach import ReachBudget, ReachPolicy
 from kyuura_engine.replay_record import checks
 
@@ -483,6 +483,8 @@ class Runner:
             entry = self._attempt(actor, candidate, reason, scope)
             if hasattr(policy, "scope_profile"):
                 entry["scope_profile"] = profile
+            if getattr(policy, "last_et_cap", None) is not None and policy.last_et_cap["accepted_this_turn"] >= policy.et_cap:  # rules-v12（TOOL_VERSION 23）
+                entry["et_cap"] = dict(policy.last_et_cap)
             log = {"type": "attempt", "n": entry["n"], "position": self.position, "candidates": response,
                    "choice": {"candidate": candidate["id"], "reason": reason}}
             self.actor_logs[actor].append(log)
@@ -868,6 +870,10 @@ def make_policies(config: Config, policy_factory=None) -> dict[Any, Any]:
         host = UniformPolicy(host_seed(config.host_seed), config.distribution)
     elif config.policy == "boundary":
         players = {p: BoundaryPolicy(player_seed(config.policy_seed, p)) for p in (0, 1)}
+        host = UniformPolicy(host_seed(config.host_seed), STAGE)
+    elif config.policy == "rules" and config.rules_version == RULES12_VERSION:  # rules-v12（試験。明示的に選んだときだけ。rules-v11 + 局面を限った［エナジートランス］の番の上限）
+        cards = progress_card_table()
+        players = {p: EnergyTransTurnCapRulePolicy(player_seed(config.policy_seed, p), threshold=config.repeat_threshold, cards=cards) for p in (0, 1)}
         host = UniformPolicy(host_seed(config.host_seed), STAGE)
     elif config.policy == "rules" and config.rules_version == RULES11_VERSION:  # rules-v11（試験。明示的に選んだときだけ。rules-v10 + 同じ番の守る特殊能力の拒否の記憶）
         cards = progress_card_table()

@@ -315,7 +315,7 @@ class WiringTest(unittest.TestCase):
     def test_mode_and_factory(self):
         self.assertEqual(B.MODES["rules-v11"], {"policy": "rules", "rules_version": 11, "repeat_threshold": 2})
         self.assertEqual(B.MODES["rules-v10"], {"policy": "rules", "rules_version": 10, "repeat_threshold": 2})
-        self.assertEqual(B.TOOL_VERSION, 22)
+        self.assertEqual(B.TOOL_VERSION, 23)  # 23: rules-v12（旧の期待は 22）
         config = V.Config(policy="rules", rules_version=11, repeat_threshold=2, policy_seed=1, host_seed=1, game_seed=1)
         self.assertIsInstance(V.make_policies(config)[0], TurnRefusalMemoryRulePolicy)
         config10 = V.Config(policy="rules", rules_version=10, repeat_threshold=2, policy_seed=1, host_seed=1, game_seed=1)
@@ -331,7 +331,7 @@ class DocumentTest(unittest.TestCase):
                        "rules-v11", "TOOL_VERSION` 22", "281025d", "727b3e3", "vai-lb1v11-run", "1,683", "2,144"):
             self.assertIn(phrase, text)
         data = json.loads(raw)
-        self.assertEqual((data["tool_version"], data["mode"]["rules_version"], data["total"]["games"]), (B.TOOL_VERSION, RULES11_VERSION, 3))
+        self.assertEqual((data["tool_version"], data["mode"]["rules_version"], data["total"]["games"]), (22, RULES11_VERSION, 3))  # rules-v11 の記録は TOOL_VERSION 22 の道具（v0.254 の rules-v12 で 23 になった）
         self.assertEqual(data["mode"]["name"], "rules-v11")
         self.assertEqual({k: v for k, v in data["mode"].items() if k != "name"}, B.MODES["rules-v11"])
         total = data["total"]
