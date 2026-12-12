@@ -234,7 +234,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[in
         state.add_event("char_damage", player=owner, pokemon=pokemon.card, pokemon_id=pid, amount=amount, total_damage=pokemon.damage)
         remove_on_damage(state, owner, pokemon, amount)
     for owner, pokemon, attached, effect in berries:
-        if effect.triggers(state, pokemon):  # 悪エネルギーのあとの今の場で（読み方で結果が変わらないことは BY1 で確かめた）
+        if effect.triggers(state, pokemon):  # 悪エネルギーのあとの今の場で（読み方で結果が変わらないことは BY1 で確かめた。v0.254: 前後関係だけで変わるなら、この順番）
             effect.consume(state, owner, pokemon, attached)
     poisoned = [state.find_pokemon(pid) for pid in poisoned_ids]  # 1 のあと（きのみで回復したあと）にどく状態のポケモン
     for owner, pokemon in poisoned:
@@ -811,11 +811,24 @@ def _step_one_readings(state: GameState, order: tuple[int, int], char_damages: t
 
 def _step_one_stop(readings: list[_StepOneReading]) -> Halt | None:
     """読み方の結果から止める理由（v0.81a）: 読み方で結果（のっているダメージ・特殊状態・残るきのみ・止める理由）が変わる、または途中で HP 以上になってから最後に HP より
-    小さくなるなら BY1。どの読み方も同じ理由で止まるなら、その理由（DE1・MH1 など）。"""
+    小さくなるなら BY1。どの読み方も同じ理由で止まるなら、その理由（DE1・MH1 など）。v0.254: 悪エネルギーのダメージで、きのみがはたらくかだけが変わるなら止めない
+    （悪エネルギーが先の読み方の結果。実際の処理の順番）。"""
     signatures = {reading.signature() for reading in readings}
     passed = [reading for reading in readings if reading.stop is None and reading.passed]
     if len(signatures) == 1 and not passed:
         return readings[0].stop
+    # v0.254（docs/pokemon-check-berry-order-v0.254.md）: 悪エネルギーのダメージで、きのみがはたらく条件を満たすかだけが変わるなら、プレイ用エンジンの実装解釈として、
+    # 普段の処理と同じく悪エネルギーの効果を先に処理し、その時点の場で、きのみがはたらく条件を判断する（カードの公式裁定ではない）。当てはめるのは、次のすべてを満たす場面だけ:
+    # - くろこげマーカーのダメージがない（``groups`` のない読み方）。悪エネルギーの効果がある（先に処理するきのみのある読み方がある）
+    # - どの読み方も止まらず、悪エネルギーの効果（対象・量）がどの読み方でも同じ（きのみの回復が悪エネルギーの効果を変える場面は BY1 のまま）
+    # - 悪エネルギーが先の読み方（きのみどうしの順番の比べ方はすべて）の結果が 1 つ（きのみどうしの順番で変わる場面は BY1 のまま）
+    # - どの読み方でも、途中で HP 以上になってから、きのみで HP より小さくなるポケモンがない（1 の途中のきぜつの判定の時点の問いは BY1 のまま）
+    darkness_first = [reading for reading in readings if reading.groups is None and not reading.first]
+    if darkness_first and len(darkness_first) < len(readings) and all(reading.groups is None for reading in readings) \
+            and all(reading.stop is None and not reading.passed for reading in readings) \
+            and len({tuple(sorted(reading.penalties)) for reading in readings}) == 1 \
+            and len({reading.signature() for reading in darkness_first}) == 1:
+        return None
     detail = "・".join(
         (f"きのみ {sorted(r.first) or 'なし'} を先" if r.groups is None else f"順番 {list(r.blocks)}・きのみ {[sorted(g) for g in r.groups]}")
         + (f"（順番 {[sorted(g) for plan in r.plans for g in plan]}）" if len(readings) > 1 else "") + ": " + (f"止まる（{r.stop.code}）" if r.stop is not None else

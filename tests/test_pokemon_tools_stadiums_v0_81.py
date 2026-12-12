@@ -307,9 +307,16 @@ class BerryTest(unittest.TestCase):
 
     def test_darkness_energy_and_berry_order_stops_only_when_it_matters(self):
         dk = H.DARKNESS_ENERGY_NEO1
+        # v0.254（docs/pokemon-check-berry-order-v0.254.md）: 悪エネルギーのダメージで、きのみの条件を満たすかだけが変わる盤面は止めない（悪エネルギーが先。10 + 10 = 20 で
+        # きのみがはたらき 0 になる）。v0.253 までは BY1 で止めていた
         stops = check_board(mon(H.HITMONCHAN, (FT, dk), damage=10, trainers=[tool(BERRY)]))
         after = apply_kernel(stops, EndTurn(0))
-        self.assertEqual((after.phase, after.halt.code), (Phase.HALTED, NEW_CODES["BY1"]))
+        self.assertIs(after.phase, Phase.MAIN)
+        holder = next(p for p in after.players[0].in_play() if p.pokemon_id == pid(stops, 0))
+        self.assertEqual((holder.damage, E.attached_tools(after, holder)), (0, ()))
+        self.assertEqual([e["kind"] for e in after.log[len(stops.log):] if e["kind"] in ("darkness_energy_damage", "tool_heal")],
+                         ["darkness_energy_damage", "tool_heal"])
+        audited(self, after)
         same = check_board(mon(H.HITMONCHAN, (FT, dk), damage=30, trainers=[tool(BERRY)]))
         done = apply_kernel(same, EndTurn(0))
         holder = next(p for p in done.players[0].in_play() if p.pokemon_id == pid(same, 0))
