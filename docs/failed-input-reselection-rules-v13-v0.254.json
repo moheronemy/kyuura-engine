@@ -1,0 +1,451 @@
+{
+ "format": "kyuura-vai-rules-v13-rerun/1",
+ "engine": "0.254.0",
+ "policy": {
+  "mode": "rules-v13",
+  "base": "rules-v12",
+  "tool_version": 24
+ },
+ "unit": "vai-fir13-run",
+ "plans": [
+  "vai-batch-fir13-g1",
+  "vai-batch-fir13-g2",
+  "vai-batch-fir13-g3"
+ ],
+ "accepted_limit": 1000,
+ "summary": {
+  "games": 3,
+  "game_over": 3,
+  "all_checks_passed": true,
+  "all_prefix_through_first_failure_equal": true,
+  "same_input_resent_in_position": 0,
+  "ok_already_tried": 0,
+  "evidence_bytes": 15438370
+ },
+ "games": [
+  {
+   "audit_call": 812,
+   "decks": {
+    "seat0": "T113",
+    "seat1": "G55"
+   },
+   "audit": {
+    "termination": "no_progress",
+    "reason": "draws_per_position",
+    "winner": null,
+    "turns": 15,
+    "accepted": 45,
+    "rejected": 0,
+    "refused": 0,
+    "check_invalid": 1,
+    "attempts": 109,
+    "failures": {
+     "check_invalid:CANDIDATE_NOT_EXECUTABLE": 1
+    },
+    "same_input_resent_in_position": 0,
+    "ok_already_tried": 63
+   },
+   "rerun": {
+    "termination": "game_over",
+    "reason": null,
+    "winner": 0,
+    "turns": 40,
+    "accepted": 136,
+    "rejected": 3,
+    "refused": 0,
+    "check_invalid": 1,
+    "attempts": 145,
+    "failures": {
+     "check_invalid:CANDIDATE_NOT_EXECUTABLE": 1,
+     "submit_rejected:UNRESOLVED_DISCARD_ENERGY_TIMING": 3
+    },
+    "same_input_resent_in_position": 0,
+    "ok_already_tried": 0
+   },
+   "common_prefix_attempts": 46,
+   "first_failure_index": 45,
+   "prefix_through_first_failure_equal": true,
+   "first_difference": {
+    "audit": {
+     "n": 47,
+     "actor": 1,
+     "position": 45,
+     "episode": 46,
+     "turn": null,
+     "kind": "retreat",
+     "candidate_reason": "rule7:priority5:retreat",
+     "build": "ok_already_tried",
+     "check_valid": null,
+     "outcome": null,
+     "failure": null,
+     "failed_excluded": null
+    },
+    "rerun": {
+     "n": 47,
+     "actor": 1,
+     "position": 45,
+     "episode": 46,
+     "turn": [
+      0,
+      15
+     ],
+     "kind": "end_turn",
+     "candidate_reason": "rule7:priority6:end_turn:failed_excluded1",
+     "build": "ok",
+     "check_valid": true,
+     "outcome": "accepted",
+     "failure": null,
+     "failed_excluded": [
+      "retreat"
+     ]
+    }
+   },
+   "rerun_failures": [
+    {
+     "attempt": 46,
+     "turn": [
+      0,
+      15
+     ],
+     "seat": 1,
+     "kind": "retreat",
+     "stage": "check_invalid",
+     "code": "CANDIDATE_NOT_EXECUTABLE",
+     "buildable_inputs": 1,
+     "remaining_inputs": 0,
+     "candidate_excluded": true,
+     "next_in_same_position": {
+      "kind": "end_turn",
+      "candidate_reason": "rule7:priority6:end_turn:failed_excluded1",
+      "outcome": "accepted",
+      "failed_excluded": [
+       "retreat"
+      ]
+     }
+    },
+    {
+     "attempt": 79,
+     "turn": [
+      0,
+      25
+     ],
+     "seat": 1,
+     "kind": "use_attack",
+     "stage": "submit_rejected",
+     "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+     "buildable_inputs": 1,
+     "remaining_inputs": 0,
+     "candidate_excluded": true,
+     "next_in_same_position": {
+      "kind": "play_trainer",
+      "candidate_reason": "rule7:priority5:play_trainer:failed_excluded1",
+      "outcome": "accepted",
+      "failed_excluded": [
+       "use_attack"
+      ]
+     }
+    },
+    {
+     "attempt": 81,
+     "turn": [
+      0,
+      25
+     ],
+     "seat": 1,
+     "kind": "use_attack",
+     "stage": "submit_rejected",
+     "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+     "buildable_inputs": 1,
+     "remaining_inputs": 0,
+     "candidate_excluded": true,
+     "next_in_same_position": {
+      "kind": "play_trainer",
+      "candidate_reason": "rule7:priority5:play_trainer:failed_excluded1",
+      "outcome": "accepted",
+      "failed_excluded": [
+       "use_attack"
+      ]
+     }
+    },
+    {
+     "attempt": 84,
+     "turn": [
+      0,
+      25
+     ],
+     "seat": 1,
+     "kind": "use_attack",
+     "stage": "submit_rejected",
+     "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+     "buildable_inputs": 1,
+     "remaining_inputs": 0,
+     "candidate_excluded": true,
+     "next_in_same_position": {
+      "kind": "retreat",
+      "candidate_reason": "rule7:priority5:retreat:tie2:failed_excluded1",
+      "outcome": "accepted",
+      "failed_excluded": [
+       "use_attack"
+      ]
+     }
+    }
+   ],
+   "checks": {
+    "code": 0,
+    "step": "ok",
+    "check_pyc_cache": true
+   },
+   "seconds": {
+    "outer": 11.165,
+    "run_wall": 5.355,
+    "check_wall": 4.833
+   },
+   "evidence_bytes": 7363993
+  },
+  {
+   "audit_call": 1336,
+   "decks": {
+    "seat0": "U96",
+    "seat1": "G55"
+   },
+   "audit": {
+    "termination": "no_progress",
+    "reason": "draws_per_position",
+    "winner": null,
+    "turns": 15,
+    "accepted": 50,
+    "rejected": 0,
+    "refused": 0,
+    "check_invalid": 1,
+    "attempts": 114,
+    "failures": {
+     "check_invalid:CANDIDATE_NOT_EXECUTABLE": 1
+    },
+    "same_input_resent_in_position": 0,
+    "ok_already_tried": 63
+   },
+   "rerun": {
+    "termination": "game_over",
+    "reason": null,
+    "winner": 0,
+    "turns": 19,
+    "accepted": 65,
+    "rejected": 0,
+    "refused": 0,
+    "check_invalid": 1,
+    "attempts": 66,
+    "failures": {
+     "check_invalid:CANDIDATE_NOT_EXECUTABLE": 1
+    },
+    "same_input_resent_in_position": 0,
+    "ok_already_tried": 0
+   },
+   "common_prefix_attempts": 51,
+   "first_failure_index": 50,
+   "prefix_through_first_failure_equal": true,
+   "first_difference": {
+    "audit": {
+     "n": 52,
+     "actor": 1,
+     "position": 50,
+     "episode": 51,
+     "turn": null,
+     "kind": "retreat",
+     "candidate_reason": "rule7:priority5:retreat",
+     "build": "ok_already_tried",
+     "check_valid": null,
+     "outcome": null,
+     "failure": null,
+     "failed_excluded": null
+    },
+    "rerun": {
+     "n": 52,
+     "actor": 1,
+     "position": 50,
+     "episode": 51,
+     "turn": [
+      0,
+      15
+     ],
+     "kind": "end_turn",
+     "candidate_reason": "rule7:priority6:end_turn:failed_excluded1",
+     "build": "ok",
+     "check_valid": true,
+     "outcome": "accepted",
+     "failure": null,
+     "failed_excluded": [
+      "retreat"
+     ]
+    }
+   },
+   "rerun_failures": [
+    {
+     "attempt": 51,
+     "turn": [
+      0,
+      15
+     ],
+     "seat": 1,
+     "kind": "retreat",
+     "stage": "check_invalid",
+     "code": "CANDIDATE_NOT_EXECUTABLE",
+     "buildable_inputs": 1,
+     "remaining_inputs": 0,
+     "candidate_excluded": true,
+     "next_in_same_position": {
+      "kind": "end_turn",
+      "candidate_reason": "rule7:priority6:end_turn:failed_excluded1",
+      "outcome": "accepted",
+      "failed_excluded": [
+       "retreat"
+      ]
+     }
+    }
+   ],
+   "checks": {
+    "code": 0,
+    "step": "ok",
+    "check_pyc_cache": true
+   },
+   "seconds": {
+    "outer": 9.661,
+    "run_wall": 4.22,
+    "check_wall": 4.561
+   },
+   "evidence_bytes": 3716959
+  },
+  {
+   "audit_call": 2016,
+   "decks": {
+    "seat0": "S35",
+    "seat1": "P99"
+   },
+   "audit": {
+    "termination": "no_progress",
+    "reason": "draws_per_position",
+    "winner": null,
+    "turns": 15,
+    "accepted": 48,
+    "rejected": 2,
+    "refused": 0,
+    "check_invalid": 0,
+    "attempts": 115,
+    "failures": {
+     "submit_rejected:UNSUPPORTED_MIRROR_MOVE_ATTACK": 2
+    },
+    "same_input_resent_in_position": 0,
+    "ok_already_tried": 63
+   },
+   "rerun": {
+    "termination": "game_over",
+    "reason": null,
+    "winner": 0,
+    "turns": 24,
+    "accepted": 75,
+    "rejected": 2,
+    "refused": 0,
+    "check_invalid": 0,
+    "attempts": 79,
+    "failures": {
+     "submit_rejected:UNSUPPORTED_MIRROR_MOVE_ATTACK": 2
+    },
+    "same_input_resent_in_position": 0,
+    "ok_already_tried": 0
+   },
+   "common_prefix_attempts": 39,
+   "first_failure_index": 32,
+   "prefix_through_first_failure_equal": true,
+   "first_difference": {
+    "audit": {
+     "n": 40,
+     "actor": 1,
+     "position": 36,
+     "episode": 37,
+     "turn": [
+      0,
+      11
+     ],
+     "kind": "attach_energy",
+     "candidate_reason": "rule7:priority3:attach_energy",
+     "build": "ok",
+     "check_valid": true,
+     "outcome": "accepted",
+     "failure": null,
+     "failed_excluded": null
+    },
+    "rerun": {
+     "n": 40,
+     "actor": 1,
+     "position": 36,
+     "episode": 37,
+     "turn": [
+      0,
+      11
+     ],
+     "kind": "attach_energy",
+     "candidate_reason": "rule7:priority3:attach_energy",
+     "build": "ok",
+     "check_valid": true,
+     "outcome": "accepted",
+     "failure": null,
+     "failed_excluded": null
+    }
+   },
+   "rerun_failures": [
+    {
+     "attempt": 33,
+     "turn": [
+      0,
+      9
+     ],
+     "seat": 1,
+     "kind": "use_attack",
+     "stage": "submit_rejected",
+     "code": "UNSUPPORTED_MIRROR_MOVE_ATTACK",
+     "buildable_inputs": 2,
+     "remaining_inputs": 1,
+     "candidate_excluded": false,
+     "next_in_same_position": {
+      "kind": "use_attack",
+      "candidate_reason": "rule7:priority4:use_attack",
+      "outcome": "accepted",
+      "failed_excluded": null
+     }
+    },
+    {
+     "attempt": 52,
+     "turn": [
+      0,
+      15
+     ],
+     "seat": 1,
+     "kind": "use_attack",
+     "stage": "submit_rejected",
+     "code": "UNSUPPORTED_MIRROR_MOVE_ATTACK",
+     "buildable_inputs": 1,
+     "remaining_inputs": 0,
+     "candidate_excluded": true,
+     "next_in_same_position": {
+      "kind": "retreat",
+      "candidate_reason": "rule7:priority5:retreat:failed_excluded1",
+      "outcome": "accepted",
+      "failed_excluded": [
+       "use_attack"
+      ]
+     }
+    }
+   ],
+   "checks": {
+    "code": 0,
+    "step": "ok",
+    "check_pyc_cache": true
+   },
+   "seconds": {
+    "outer": 9.51,
+    "run_wall": 4.071,
+    "check_wall": 4.579
+   },
+   "evidence_bytes": 4357418
+  }
+ ]
+}
