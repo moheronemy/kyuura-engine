@@ -1695,6 +1695,120 @@ class EnergyTransTurnCapRulePolicy(TurnRefusalMemoryRulePolicy):
         return {**super().loop_summary(), "energy_trans_turn_cap": self.energy_trans_turn_cap}
 
 
+# ---------------------------------------------------------------- rules-v13（試験の方策）: rules-v12 に、同じ局面で続行可能な失敗をした（候補, 入力）を選び直さない規則を加える
+# （docs/failed-input-reselection-rules-v13-v0.254.md）。0.254.0 の全デッキ監査で、番を終える候補があるのに、check で弾かれた「にげる」（CANDIDATE_NOT_EXECUTABLE。2 局）と
+# submit で未対応として拒否された［オウムがえし］（UNSUPPORTED_MIRROR_MOVE_ATTACK。1 局）を、同じ局面で 64 回選び直して no_progress になった
+# （docs/all-decks-audit-v0.254.md）。rules-v9 の記憶は未裁定の拒否だけで、check の invalid・submit の refused・未対応の拒否を数えなかった。
+# 候補を消さず、合法性を判定しない。続行できない拒否・failed・状態の不整合は今までどおりその時点で止める
+
+RULES13_VERSION = 13
+RULES13_DISTRIBUTION = "rules-v13-candidate+uniform-stage"
+FAILED_STAGES = ("check_invalid", "submit_refused", "submit_rejected")
+FAILED_INPUT_RESELECTION = {
+    "version": 1,
+    "target": "continuable failures in the same position: check invalid (any refusal code), submit refused (any refusal code), submit rejected whose "
+              "public result has continuable true (any category). Build failures keep the existing unbuildable exclusion",
+    "key": "same actor, same episode (position); (candidate identity without ids, canonical input meaning signature) — the same signature as the "
+           "runner's tried set",
+    "inputs": "a candidate with failed signatures is built from the enumerated buildable inputs minus the failed ones (rules-v9 filter; other inputs "
+              "of the same candidate stay selectable)",
+    "candidate": "when every buildable input of a candidate has failed (a candidate without inputs: its one failure), the candidate is removed from "
+                 "the choice for the episode and the rules-v12 choice is made among the others (same priorities; end_turn when only it remains)",
+    "forced": "when every choosable candidate is exhausted (no end_turn or other alternative), the runner stops with no_progress, reason "
+              "failed_alternatives_exhausted, and records the exhausted candidates; nothing is sent",
+    "not_continuable": "submit rejected whose public result is not continuable: the runner stops at once (halted_known / halted_unclassified from the "
+                       "host status, otherwise no_progress reason rejected_not_continuable)",
+    "not_evaluable": "enumeration limit or a rules-v4..v8 input restriction: the existing build (failed signatures still not resent; draws limit applies)",
+    "reset": "new episode (acceptance moves to the next position, or a new decision)",
+    "base": "rules-v12",
+    "unchanged": "engine refusal, judge classification, failed / state_integrity stops, rules-v12 choice before the first failure of a position"}
+
+
+class FailedInputRulePolicy(EnergyTransTurnCapRulePolicy):
+    """rules-v13: rules-v12 に ``FAILED_INPUT_RESELECTION`` を加える。
+
+    - ランナーの差し込み口（この方策だけが持つ）: ``input_failed(candidate, signature, stage, result, signatures)``（check の invalid・submit の refused・
+      rejected のあと。``signatures`` はその応答で作れる入力の署名の一覧、作れなければ None）。``refused_signatures``（組み立ての前）は rules-v9 の拒否済みと
+      失敗済みの和。``alternatives_exhausted``（候補の選択のあと）が真なら、ランナーは送らずに止める
+    - 候補の選択: 作れる入力がすべて失敗済みの候補を除いて rules-v12 の選択をする（除いた残りがなければ、強制の場面として止める印を立てる）"""
+
+    def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
+                 cards: dict[str, dict[str, Any]] | None = None, et_cap: int = ENERGY_TRANS_CAP):
+        super().__init__(seed, STAGE, threshold=threshold, cap=cap, cards=cards, et_cap=et_cap)
+        self.version = RULES13_VERSION
+        self.distribution = RULES13_DISTRIBUTION
+        self.failed_input_reselection = FAILED_INPUT_RESELECTION
+        self._failed: dict[str, set[str]] = {}
+        self._exhausted: dict[str, str] = {}  # 候補の中身 → 最後の失敗の段
+        self.alternatives_exhausted = False
+        self.last_exhausted: list[str] = []
+
+    def begin_episode(self) -> dict[str, Any]:
+        info = super().begin_episode()
+        if self._failed:
+            info["failed_inputs_cleared"] = sum(len(s) for s in self._failed.values())
+        self._failed, self._exhausted = {}, {}
+        self.alternatives_exhausted, self.last_exhausted = False, []
+        return info
+
+    def input_failed(self, candidate: dict[str, Any], signature: str, stage: str, result: dict[str, Any] | None,
+                     signatures: list[str] | None) -> dict[str, Any]:
+        if stage not in FAILED_STAGES:
+            raise ValueError(f"知らない失敗の段 {stage!r}")
+        result = result if isinstance(result, dict) else {}
+        record: dict[str, Any] = {"stage": stage}
+        if stage == "submit_rejected":
+            record.update({"category": result.get("category"), "diagnostic_id": result.get("diagnostic_id"), "continuable": result.get("continuable")})
+            if result.get("continuable") is not True:
+                self.loop_counts["failed_not_continuable"] += 1
+                record["result"] = "stop:not_continuable"
+                return record
+        else:
+            record["code"] = result.get("code")
+        cid = candidate_identity(candidate)
+        failed = self._failed.setdefault(cid, set())
+        failed.add(signature)
+        self.loop_counts[f"failed_recorded:{stage}"] += 1
+        record.update({"result": "recorded", "failed_for_candidate": len(failed)})
+        if signatures is None:
+            record["all_failed"] = None  # 作れる入力を列挙できない（上限など）: 候補は除かない
+        else:
+            remaining = [s for s in signatures if s not in failed]
+            record.update({"buildable": len(signatures), "remaining": len(remaining), "all_failed": not remaining})
+            if not remaining:
+                self._exhausted[cid] = stage
+                self.loop_counts["failed_all_inputs"] += 1
+        return record
+
+    def refused_signatures(self, candidate: dict[str, Any]) -> frozenset:
+        return super().refused_signatures(candidate) | frozenset(self._failed.get(candidate_identity(candidate), ()))
+
+    def mark_refused_all(self, candidate: dict[str, Any]) -> None:
+        cid = candidate_identity(candidate)
+        if cid in self._failed:  # 失敗済みの入力を除いた結果、作れる入力が残らなかった（rules-v9 の拒否済みとの和）
+            self._exhausted.setdefault(cid, "at_build")
+            self.loop_counts["failed_all_inputs_at_build"] += 1
+        super().mark_refused_all(candidate)
+
+    def _rule_candidate(self, items, context) -> tuple[int, str]:
+        self.alternatives_exhausted, self.last_exhausted = False, []
+        out = [i for i, c in enumerate(items) if isinstance(c, dict) and candidate_identity(c) in self._exhausted]
+        if not out:
+            return super()._rule_candidate(items, context)
+        keep = [i for i in range(len(items)) if i not in set(out)]
+        self.last_exhausted = [items[i].get("kind") for i in out]
+        if not keep:
+            self.alternatives_exhausted = True
+            self.loop_counts["failed_alternatives_exhausted"] += 1
+            return out[0], f"rule13:failed_alternatives_exhausted{len(out)}"
+        self.loop_counts["failed_choices_excluded"] += 1
+        index, reason = super()._rule_candidate([items[i] for i in keep], context)
+        return keep[index], f"{reason}:failed_excluded{len(out)}"
+
+    def loop_summary(self) -> dict[str, Any]:
+        return {**super().loop_summary(), "failed_input_reselection": self.failed_input_reselection}
+
+
 def mix_seed(policy_seed: int, player: int) -> str:
     """混合の判定の乱数の種（候補・入力の選択の乱数と別。ゲームの乱数とも別）。"""
     return f"kyuura-vai-v2:mix:{policy_seed}:{player}"

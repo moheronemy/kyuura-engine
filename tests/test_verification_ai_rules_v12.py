@@ -193,7 +193,7 @@ class WiringTest(unittest.TestCase):
     def test_mode_and_factory(self):
         self.assertEqual(B.MODES["rules-v12"], {"policy": "rules", "rules_version": 12, "repeat_threshold": 2})
         self.assertEqual(B.MODES["rules-v11"], {"policy": "rules", "rules_version": 11, "repeat_threshold": 2})
-        self.assertEqual(B.TOOL_VERSION, 23)
+        self.assertEqual(B.TOOL_VERSION, 24)  # 24: rules-v13（旧の期待は 23）
         config = V.Config(policy="rules", rules_version=12, repeat_threshold=2, policy_seed=1, host_seed=1, game_seed=1)
         self.assertIsInstance(V.make_policies(config)[0], EnergyTransTurnCapRulePolicy)
         config11 = V.Config(policy="rules", rules_version=11, repeat_threshold=2, policy_seed=1, host_seed=1, game_seed=1)
