@@ -158,13 +158,24 @@ class BoundaryTest(unittest.TestCase):
         base = V91.board(V91.mon(H.RATTATA, damage=20, poison=10), opponent=gas(), opponent_bench=(primeape(),))
         self.assert_runs(base, Phase.TAKE_PRIZE)
 
-    def test_both_sides_knock_out_keeps_the_double_knockout_stop(self):
-        """両方のプレイヤーのポケモンがきぜつする: 今までどおり両方のきぜつの停止（先に確かめる）。"""
+    def test_both_sides_knock_out_by_poison_only_halts_with_sc2(self):
+        """両方のプレイヤーのポケモンが 2 の「どく」だけできぜつする: v0.253 から両方のきぜつでは止めないので（docs/pokemon-check-double-knockout-v0.253.md 2 章）、
+        ガスの発生源のきぜつで［ずらかる］の力がもどる問い（SC2）で、ダメージの前に止める（v0.252 までは両方のきぜつの停止が先だった）。"""
         base = V91.board(V91.mon(H.RATTATA, damage=20, poison=10), opponent=gas(damage=60, poison=10), opponent_bench=(primeape(),))
         for name, state in both_sets(base):
             with self.subTest(name):
                 done = V91.end_turn(state)
-                self.assertEqual(done.halt.code, DOUBLE_KO)
+                self.assertEqual((done.phase, done.halt.code), (Phase.HALTED, SC2))
+                self.assertEqual(damage_of(done), damage_of(base))
+
+    def test_both_sides_knock_out_with_a_berry_keeps_the_double_knockout_stop(self):
+        """同じ盤面で、場にきのみ（1 の「指示されたこと」。はたらかない控えのポケモン）がある: 今までどおり両方のきぜつの停止（SC2 より先に確かめる）。"""
+        base = V91.board(V91.mon(H.RATTATA, damage=20, poison=10), bench=({"card": H.RATTATA, "trainers": [(V91.BERRY, None)]},),
+                         opponent=gas(damage=60, poison=10), opponent_bench=(primeape(),))
+        for name, state in both_sets(base):
+            with self.subTest(name):
+                done = V91.end_turn(state)
+                self.assertEqual((done.phase, done.halt.code), (Phase.HALTED, DOUBLE_KO))
                 self.assertEqual(damage_of(done), damage_of(base))
 
     def test_char_coin_that_could_knock_out_the_source_halts_before_coins(self):
