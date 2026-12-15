@@ -1,0 +1,157 @@
+{
+ "format": "kyuura-vai-fc1-call-analysis/1",
+ "engine": "0.254.0",
+ "source": {
+  "audit": "all-decks-audit-v0.254",
+  "policy": "rules-v12",
+  "audit_call": 862,
+  "decks": {
+   "seat0": "W44",
+   "seat1": "A49"
+  },
+  "termination": "halted_known",
+  "diagnostic_id": "UNRESOLVED_STATED_CARDS_SHORT",
+  "accepted_at_stop": 175,
+  "attempts_at_stop": 228,
+  "turns": 68
+ },
+ "unit": "vai-fc1862-run",
+ "replay": {
+  "tree": "audit execution tree (engine 0.254.0, a3d3042)",
+  "method": "replay_run.run_start + run_rows (recorded rows checked one by one)",
+  "rows_verified_before_stop": 191,
+  "accepted_before_stop": 174,
+  "stop_row_verified_on_copy": true
+ },
+ "scene": {
+  "turn": 68,
+  "player": 0,
+  "card": {
+   "card_id": "PMCG6-046",
+   "name_ja": "ナツメのバリヤード"
+  },
+  "attack": {
+   "name_ja": "てじな",
+   "printed_text_ja": "自分の手札から最大3枚のカードを選び、山札にもどす。もどしたのと同じ枚数の基本エネルギーカードを山札から選び出し、相手プレイヤーに見せてから、手札に加える。その後、その山札をよく切る。",
+   "latest_description": null,
+   "errata": null
+  },
+  "decision": {
+   "kind": "hand_to_deck",
+   "min": 0,
+   "max": 3,
+   "options": 7
+  },
+  "public_counts_before_answer": {
+   "hand": 7,
+   "deck": 9,
+   "prizes": 6
+  },
+  "confirmed_before_stop": [
+   "attach_energy (same turn)",
+   "use_attack てじな (accepted, decision hand_to_deck)",
+   "hand_to_deck: 3 cards returned to the deck (cards not public)"
+  ],
+  "stop_stage": "after hand_to_deck, before choosing basic energy (element reveal_basic_energy_from_deck); deck not shuffled",
+  "required": 3,
+  "halted_event_public_fields": [
+   "code",
+   "element",
+   "interrupted",
+   "player",
+   "required",
+   "source",
+   "target",
+   "target_owner",
+   "turn"
+  ],
+  "available_in_public_record": false
+ },
+ "judgment": {
+  "class": "actual_shortage",
+  "precheck_stop": false,
+  "basis": [
+   "the stop is the 0.252.0 post-return interruption (ReturnHandThenRevealEnergy.resume -> interruption.check_quantity); it runs only when the deck after return has 1 or more basic Energy cards and fewer than the returned count",
+   "replaying the recorded answer on a copy of the replayed state gives the same accepted + halted result",
+   "all hand answers of 1-3 cards (by combination) were sent to copies: no answer halted while the deck had enough, and no short answer continued",
+   "exact counts of the deck are kept in the non-public verification record (checks/fc1_call862.json)"
+  ],
+  "answers_tested": 63,
+  "halted_though_enough": 0,
+  "short_not_halted": 0,
+  "recorded_answer": {
+   "count": 3,
+   "outcome": "accepted",
+   "status": "halted",
+   "diagnostic": "UNRESOLVED_STATED_CARDS_SHORT",
+   "flagged_by_owner_knowledge_preflight": true
+  },
+  "retry_after_stop": "not possible: the interruption is terminal (no decision remains; later commands are refused with FC1)"
+ },
+ "research": {
+  "kyuura_commit": "71d1728938fb4c8fefde9b82779cdef74beb612d",
+  "issue": "UQ-STATED-COUNT-SHORT",
+  "status": "UNRESOLVED",
+  "official_material": "insufficient",
+  "sources": [
+   "P43 p.309",
+   "P43 p.312",
+   "P43 p.82"
+  ],
+  "case": "PMCG6-046 てじな: もどした枚数より山札の基本エネルギーカードが少ない (engine FC1)",
+  "engine_rulings": [
+   "FC1 (docs/search-evolution-once-attacks-v0.44.md)",
+   "v0.151 / v0.252 handling"
+  ],
+  "play_conventions": {
+   "PC-STATED-COUNT-SHORT": "public counts only (STATED_CARDS_SHORT#public-counts); recommends processing as many as available; does not cover this hidden count",
+   "PC-HIDDEN-SEARCH-EMPTY": "deck search with no target card (STATED_CARDS_SHORT#deck-contents is Energy Ark); does not cover a partial shortage",
+   "ledger_gap": "the post-return interruption site (programs.py ReturnHandThenRevealEnergy.resume) is listed as deferred_interruption of the code but has no case entry"
+  }
+ },
+ "readings": [
+  {
+   "id": "R0-current",
+   "processing": "interrupt after returning (terminal)",
+   "choice": "none",
+   "public": "returned count and 'short'; available not written",
+   "next": "game ends as halted_known"
+  },
+  {
+   "id": "R1-as-many-as-possible",
+   "processing": "choose all a available basic Energy cards (no choice), reveal, add to hand, shuffle",
+   "choice": "none (a of a)",
+   "public": "a revealed cards -> the number a (deck basic Energy count) becomes known to the opponent",
+   "next": "hand 7-3+a, deck 9+3-a; attack ends; turn passes",
+   "fits_engine": "check_quantity already returns available under a continuation convention, but the caller ignores the return value and suspends for count cards"
+  },
+  {
+   "id": "R2-skip-choose-then-shuffle",
+   "processing": "do not choose / reveal / add; shuffle (separate sentence)",
+   "choice": "none",
+   "public": "nothing revealed; 'short' is implied because a sufficient deck would reveal",
+   "next": "hand 4, deck 12; attack ends; turn passes",
+   "fits_engine": "same shape as the existing 0-card path (reveal_from_deck_none then shuffle)"
+  },
+  {
+   "id": "R3-skip-without-shuffle",
+   "processing": "do not choose and do not shuffle",
+   "choice": "none",
+   "public": "owner knows where the returned cards are in the unshuffled deck",
+   "next": "hand 4, deck 12 (order kept)",
+   "fits_engine": "no existing path; the 0-card path shuffles (p.309)"
+  }
+ ],
+ "decision_material": [
+  "R1 and R2 both continue the game; R1 discloses the deck count a by revealing, R2 discloses only that the deck was short",
+  "R1 matches p.312 (draw as many as possible) by analogy and the PC-COIN-COUNT-SHORT style (process available); R2 matches the engine's 0-card handling",
+  "R3 has no support in the text (the shuffle is a separate sentence) and keeps information about deck order",
+  "no reading is supported by the printed text, the rulebook pages or the kyuura record; the current stop stays until one is chosen as a play interpretation"
+ ],
+ "out_of_scope": [
+  "engine change",
+  "policy change",
+  "rerun of the game",
+  "rules-v14 for L117"
+ ]
+}
