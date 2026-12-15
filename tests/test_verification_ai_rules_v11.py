@@ -315,7 +315,7 @@ class WiringTest(unittest.TestCase):
     def test_mode_and_factory(self):
         self.assertEqual(B.MODES["rules-v11"], {"policy": "rules", "rules_version": 11, "repeat_threshold": 2})
         self.assertEqual(B.MODES["rules-v10"], {"policy": "rules", "rules_version": 10, "repeat_threshold": 2})
-        self.assertEqual(B.TOOL_VERSION, 24)  # 24: rules-v13（旧の期待は 23）。 23: rules-v12（旧の期待は 22）
+        self.assertEqual(B.TOOL_VERSION, 25)  # 25: rules-v14（旧の期待は 24）。 24: rules-v13（旧の期待は 23）。 23: rules-v12（旧の期待は 22）
         config = V.Config(policy="rules", rules_version=11, repeat_threshold=2, policy_seed=1, host_seed=1, game_seed=1)
         self.assertIsInstance(V.make_policies(config)[0], TurnRefusalMemoryRulePolicy)
         config10 = V.Config(policy="rules", rules_version=10, repeat_threshold=2, policy_seed=1, host_seed=1, game_seed=1)

@@ -1809,6 +1809,234 @@ class FailedInputRulePolicy(EnergyTransTurnCapRulePolicy):
         return {**super().loop_summary(), "failed_input_reselection": self.failed_input_reselection}
 
 
+# ---------------------------------------------------------------- rules-v14（試験の方策）: rules-v13 に、配置だけを変える「にげる」の同じ番の反復を後回しにする規則を加える
+# （docs/accept-cap-l117-analysis-v0.254.md 6 章・docs/retreat-repeat-rules-v14-v0.254.md）。0.254.0 の全デッキ監査で、にげるエネルギー 0 のポケモンだけの L117 が、
+# エネルギーを使わず配置だけを変える「にげる」を 1 つの番に十数〜三十数回選び、受理 1,000 回のうち 794 回・827 回を占めて局の受理の上限に達した。rules-v2 の反復の抑止は
+# （新しいバトル場のポケモンのベンチの番号, ポケモン）の鍵で数えるので、配置が回るたびに別の鍵になり、反復を止めなかった。
+# 候補を消さず、合法性を判定しない。エンジン・受理の上限・ほかの候補の順位は変えない
+
+RULES14_VERSION = 14
+RULES14_DISTRIBUTION = "rules-v14-candidate+uniform-stage"
+RETREAT_RANK_FIELDS = ("special_conditions", "persistent_effects", "markers", "trainers")  # にげる前のバトル場・入れ替える控えのどちらかに 1 つでもあれば、配置だけとは確かめられない
+RETREAT_FIELD_EFFECTS = ("trainer_effects", "color_effects", "poison_mists", "replacement_poisons", "trainer_locks")  # 場全体の効果。1 つでもあれば確かめられない
+RETREAT_LAYOUT_ROLES = frozenset({"new_active", "discard"})
+RETREAT_REPEAT_DEFERRAL = {
+    "version": 1, "kind": RETREAT_KIND,
+    "trigger": "an own retreat accepted in the own (segment, turn) whose input was layout-only (below) and whose next own view, with each player's "
+               "active and bench replaced by the multiset of their Pokemon, equals the view before it (nothing but the layout changed)",
+    "layout_only_input": "the discard stage (if any) has total_units max 0 (count may be above 0 when Energy is attached) and the input discards nothing; the outgoing active and "
+                         "the incoming bench Pokemon (actor's public view) have no special_conditions, persistent_effects, markers or trainers and "
+                         "no disguise; the observation has no trainer_effects, color_effects, poison_mists, replacement_poisons or trainer_locks; "
+                         "the stages have no role other than new_active / discard",
+    "effect": f"after the trigger, for the rest of the turn the layout-only inputs of retreat candidates are removed from the input choice (other "
+              f"inputs of the same candidate stay selectable at the normal rank); when every buildable input that is not refused is layout-only, "
+              f"the candidate ranks {DEMOTED_RANK} (after end_turn) for the episode; candidate kept; when it is chosen because only rank "
+              f"{DEMOTED_RANK} remains, its inputs are not restricted (:retreat_repeat_no_alternative)",
+    "not_applicable": "view unavailable, inputs not enumerable, or another rules-v4..v8 restriction on the same inputs: the rules-v13 choice; an input "
+                      "that is not confirmed layout-only keeps the normal rank",
+    "first": "the first layout-only retreat of a turn is chosen as in rules-v13",
+    "reset": "turn change", "base": "rules-v13",
+    "unchanged": "engine, legality, accepted limit per game, other candidates' ranks, rules-v2 repeat suppression"}
+
+
+def layout_signature(view: dict[str, Any]) -> str | None:
+    """配置を除いた本人の観測（両者の active・bench を、場のポケモンの中身の多重集合に置きかえる）。取れなければ None。"""
+    if not isinstance(view, dict) or not view.get("ok") or not isinstance(view.get("observation"), dict):
+        return None
+    players = view["observation"].get("players")
+    if not isinstance(players, list):
+        return None
+    out = copy.deepcopy({k: v for k, v in view.items() if k not in VIEW_OUTSIDE_FIELDS})
+    for p in out["observation"]["players"]:
+        if not isinstance(p, dict):
+            return None
+        in_play = ([p["active"]] if p.get("active") is not None else []) + list(p.get("bench") or [])
+        p.pop("active", None)
+        p.pop("bench", None)
+        p["in_play"] = sorted(_canon(x) for x in in_play)
+    return _canon(out)
+
+
+def retreat_layout_only(view: dict[str, Any] | None, stages: list[dict[str, Any]] | None, meaning: list[dict[str, Any]]) -> tuple[bool, str]:
+    """「にげる」の 1 つの入力が、コスト 0・トラッシュなしで配置だけを変えると、本人の観測と入力の段から確かめられるか（真, "layout_only"）。
+    確かめられなければ（偽, 理由）。推測で配置だけとみなさない。"""
+    me = _own_player(view) if isinstance(view, dict) else None
+    if me is None:
+        return False, "view_unavailable"
+    if not isinstance(stages, list) or not stages:
+        return False, "stages_unavailable"
+    roles = {s.get("stage"): s.get("role") for s in stages if isinstance(s, dict)}
+    if any(r not in RETREAT_LAYOUT_ROLES for r in roles.values()) or list(roles.values()).count("new_active") != 1:
+        return False, "stages_unrecognized"
+    for s in stages:
+        if s.get("role") == "discard":  # 費用は total_units（エネルギーの個数）。count は枚数の範囲で、エネルギーがついていれば費用 0 でも 1 以上になる
+            total = s.get("total_units")
+            if not isinstance(total, dict) or "max" not in total:
+                return False, "retreat_cost_unknown"
+            if total["max"] != 0:
+                return False, "retreat_cost"
+    targets = []
+    for m in meaning or []:
+        role = roles.get(m.get("stage"))
+        if role == "discard":
+            return False, "discard"
+        if role == "new_active":
+            targets.append((m.get("option") or {}).get("pokemon"))
+    if len(targets) != 1 or type(targets[0]) is not int:
+        return False, "target_unknown"
+    active = me.get("active")
+    incoming = [b for b in me.get("bench") or [] if isinstance(b, dict) and b.get("pokemon_id") == targets[0]]
+    if not isinstance(active, dict) or len(incoming) != 1:
+        return False, "target_unknown"
+    for where, p in (("active", active), ("incoming", incoming[0])):
+        for f in RETREAT_RANK_FIELDS:
+            if p.get(f):
+                return False, f"{where}_{f}"
+        if p.get("disguise") is not None:
+            return False, f"{where}_disguise"
+    obs = view.get("observation") or {}
+    for f in RETREAT_FIELD_EFFECTS:
+        if obs.get(f):
+            return False, f"field_{f}"
+    return True, "layout_only"
+
+
+class RetreatRepeatRulePolicy(FailedInputRulePolicy):
+    """rules-v14: rules-v13 に ``RETREAT_REPEAT_DEFERRAL`` を加える。
+
+    - ランナーの差し込み口（この方策だけが持つ）: ``retreat_repeat_signatures(candidate, stages, tuples, why)``（「にげる」の組み立ての前。後回しにする入力の署名を返す）、
+      ``mark_retreat_deferred_all(candidate)``（拒否済みでない作れる入力がすべて後回しのとき）、``last_retreat_repeat``（試みの記録）
+    - 引き金: 本人の「にげる」の受理のうち、入力が配置だけと確かめられ、受理のあとの最初の本人の観測が、配置を除いて受理の前と同じもの（``layout_signature``）
+    - 番（本人の観測の（区間, 番））が変われば引き金と記録を消す"""
+
+    def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
+                 cards: dict[str, dict[str, Any]] | None = None, et_cap: int = ENERGY_TRANS_CAP):
+        super().__init__(seed, STAGE, threshold=threshold, cap=cap, cards=cards, et_cap=et_cap)
+        self.version = RULES14_VERSION
+        self.distribution = RULES14_DISTRIBUTION
+        self.retreat_repeat_deferral = RETREAT_REPEAT_DEFERRAL
+        self._rr_turn = None
+        self._rr_armed: dict[str, Any] | None = None  # 引き金になった受理（番の中だけ）
+        self._rr_pending: dict[str, Any] | None = None  # 受理した「にげる」（次の本人の観測で確かめる）
+        self._rr_stages: dict[str, list] = {}  # 候補の中身 → この局面の inputs の段
+        self._rr_episode_deferred: set[str] = set()
+        self._rr_demoted_now: set[str] = set()
+        self._rr_lifted: str | None = None
+        self.last_retreat_repeat: dict[str, Any] | None = None
+
+    def observe_view(self, view: dict[str, Any], position: int) -> None:
+        super().observe_view(view, position)
+        if self._turn != self._rr_turn:
+            if self._rr_armed is not None:
+                self.loop_counts["retreat_repeat_turn_resets_armed"] += 1
+            self._rr_turn, self._rr_armed, self._rr_pending = self._turn, None, None
+        pending, self._rr_pending = self._rr_pending, None
+        if pending is None or self._rr_armed is not None:
+            return
+        if pending["position"] != position:
+            self.loop_counts["retreat_repeat_unverified:other_acceptance"] += 1
+            return
+        after = layout_signature(view)
+        if after is None or pending["before"] is None:
+            self.loop_counts["retreat_repeat_unverified:view_unavailable"] += 1
+        elif after != pending["before"]:
+            self.loop_counts["retreat_repeat_unverified:content_changed"] += 1
+        else:
+            self._rr_armed = {"position": position, "turn": list(self._turn) if self._turn is not None else None, "view": short_key(after)}
+            self.loop_counts["retreat_repeat_armed"] += 1
+
+    def observe_inputs(self, candidate: dict[str, Any], stages: list[dict[str, Any]], allowed) -> None:
+        if isinstance(candidate, dict) and candidate.get("kind") == RETREAT_KIND:
+            self._rr_stages[candidate_identity(candidate)] = stages
+        return super().observe_inputs(candidate, stages, allowed)
+
+    def accepted_input(self, candidate: dict[str, Any], meaning: list[dict[str, Any]], position: int) -> None:
+        super().accepted_input(candidate, meaning, position)
+        if not isinstance(candidate, dict) or candidate.get("kind") != RETREAT_KIND:
+            return
+        self.loop_counts["retreat_accepted"] += 1
+        stages = self._rr_stages.get(candidate_identity(candidate))
+        ok, why = retreat_layout_only(self._view, stages, meaning)
+        if self._rr_armed is not None:
+            self.loop_counts["retreat_accepted_after_armed:" + ("layout_only" if ok else "kept")] += 1
+            return
+        if not ok:
+            self.loop_counts[f"retreat_repeat_not_trigger:{why}"] += 1
+            return
+        self._rr_pending = {"position": position, "before": layout_signature(self._view)}
+
+    def begin_episode(self) -> dict[str, Any]:
+        info = super().begin_episode()
+        self._rr_stages, self._rr_episode_deferred, self._rr_demoted_now, self._rr_lifted = {}, set(), set(), None
+        self.last_retreat_repeat = None
+        if self._rr_armed is not None:
+            info["retreat_repeat_armed"] = dict(self._rr_armed)
+        return info
+
+    def retreat_repeat_signatures(self, candidate: dict[str, Any], stages: list[dict[str, Any]], tuples, why: str | None) -> frozenset:
+        self.last_retreat_repeat = None
+        if self._rr_armed is None or not isinstance(candidate, dict) or candidate.get("kind") != RETREAT_KIND:
+            return frozenset()
+        record: dict[str, Any] = {"armed_at": self._rr_armed["position"]}
+        self.last_retreat_repeat = record
+        cid = candidate_identity(candidate)
+        if self._rr_lifted == cid:
+            record["result"] = "lifted_no_alternative"
+            self.loop_counts["retreat_repeat_lifted"] += 1
+            return frozenset()
+        if tuples is None:
+            record["result"] = f"not_applied:{why}"
+            self.loop_counts["retreat_repeat_not_applied"] += 1
+            return frozenset()
+        deferred, kept = set(), Counter()
+        for _choices, meaning, signature in tuples:
+            ok, reason = retreat_layout_only(self._view, stages, meaning)
+            if ok:
+                deferred.add(signature)
+            else:
+                kept[reason] += 1
+        record.update({"buildable": len(tuples), "deferred": len(deferred), "kept": len(tuples) - len(deferred),
+                       "result": "deferred" if deferred else "none_layout_only"})
+        if kept:
+            record["kept_reasons"] = dict(sorted(kept.items()))
+            for reason, n in kept.items():
+                self.loop_counts[f"retreat_repeat_kept:{reason}"] += n
+        if deferred:
+            self.loop_counts["retreat_repeat_deferred_builds"] += 1
+            self.loop_counts["retreat_repeat_deferred_inputs"] += len(deferred)
+        return frozenset(deferred)
+
+    def mark_retreat_deferred_all(self, candidate: dict[str, Any]) -> None:
+        self._rr_episode_deferred.add(candidate_identity(candidate))
+        self.loop_counts["retreat_repeat_deferred_all"] += 1
+        if self.last_retreat_repeat is not None:
+            self.last_retreat_repeat["result"] = "deferred_all"
+
+    def _adjust_ranks(self, items, ranks, prefix) -> tuple[list, str, str]:
+        ranks, prefix, note = super()._adjust_ranks(items, ranks, prefix)
+        hit = [r is not None and isinstance(c, dict) and c.get("kind") == RETREAT_KIND and candidate_identity(c) in self._rr_episode_deferred
+               for r, c in zip(ranks, items)]
+        self._rr_demoted_now = {candidate_identity(c) for c, x in zip(items, hit) if x}
+        n = sum(hit)
+        if n:
+            self.loop_counts["retreat_repeat_choices_deferred"] += 1
+        return [DEMOTED_RANK if x and (r is None or r < DEMOTED_RANK) else r for r, x in zip(ranks, hit)], prefix, \
+            note + (f":retreat_repeat_deferred{n}" if n else "")
+
+    def _rule_candidate(self, items, context) -> tuple[int, str]:
+        self._rr_lifted, self._rr_demoted_now = None, set()
+        index, reason = super()._rule_candidate(items, context)
+        chosen = items[index]
+        if isinstance(chosen, dict) and chosen.get("kind") == RETREAT_KIND and candidate_identity(chosen) in self._rr_demoted_now and ":demoted:" in reason:
+            self._rr_lifted = candidate_identity(chosen)
+            self.loop_counts["retreat_repeat_no_alternative"] += 1
+            reason += ":retreat_repeat_no_alternative"
+        return index, reason
+
+    def loop_summary(self) -> dict[str, Any]:
+        return {**super().loop_summary(), "retreat_repeat_deferral": self.retreat_repeat_deferral}
+
+
 def mix_seed(policy_seed: int, player: int) -> str:
     """混合の判定の乱数の種（候補・入力の選択の乱数と別。ゲームの乱数とも別）。"""
     return f"kyuura-vai-v2:mix:{policy_seed}:{player}"
