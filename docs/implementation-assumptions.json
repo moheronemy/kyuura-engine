@@ -14868,7 +14868,7 @@
    "id": "IA-UNOWN-BYVG-READINGS",
    "name": "アンノーンB・Y・V・G の読み方",
    "category": "inference",
-   "statement": "［BEAR］は 1 回の使用で 1 個（文面どおり）、残りHPは今有効な最大HPから求める。［YIELD］・［GIVE］の決定はカード → つける先の順（説明の順）。［VANISH］の「このカード以外」は場のポケモンの個体の区別（別の V は選べる）。［YIELD］の「「超」エネルギーカード」は「超」の基本エネルギーカード（レインボーは RB2 で止める）。",
+   "statement": "［BEAR］は 1 回の使用で 1 個（文面どおり）、残りHPは今有効な最大HPから求める。［YIELD］・［GIVE］の決定はカード → つける先の順（説明の順）。［VANISH］の「このカード以外」は場のポケモンの個体の区別（別の V は選べる）。［YIELD］の「「超」エネルギーカード」は「超」の基本エネルギーカード（レインボーは、v0.255 から選べるものに入れない。v0.254 までは RB2 で止めた）。",
    "applies_when": "［BEAR］・［YIELD］・［VANISH］・［GIVE］の使用",
    "targets": [
     "［BEAR］",
@@ -14923,8 +14923,8 @@
     },
     {
      "path": "tests/test_unown_bear_yield_vanish_give_v0_98.py",
-     "name": "YieldTest.test_rainbow_in_the_deck_is_rb2_when_chosen",
-     "checks": "レインボーは選ぶと RB2（名前から）"
+     "name": "YieldTest.test_rainbow_in_the_deck_is_not_offered",
+     "checks": "レインボーは選べるものに入らない（v0.255。名前から）"
     }
    ],
    "research_refs": [

@@ -29,6 +29,7 @@ from tests.log_audit import command_outcome, twin_command_problems
 from tests.test_deck_content_prechecks_v0_147 import SETS, swap_hidden
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+DOC = ROOT / "docs" / "off-field-rainbow-v0.255.md"
 RB1, RB2, FV1, RB5, FC1 = ("UNRESOLVED_RAINBOW_ENERGY_TYPE", "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE", "UNRESOLVED_FERVOR_RAINBOW_ENERGY",
                            "UNRESOLVED_RAINBOW_RECOVER_AS_TYPE", "UNRESOLVED_STATED_CARDS_SHORT")
 RAINBOW, W, F, L, P = H.RAINBOW_ENERGY, H.WATER, H.FIRE, H.LIGHTNING, H.PSYCHIC
@@ -198,6 +199,21 @@ class NotRaisedTest(unittest.TestCase):
         for code in (RB2, FV1):
             self.assertNotIn(code, catalog)
         self.assertIn(RB5, catalog)
+
+
+class DocumentTest(unittest.TestCase):
+    def test_version_and_document(self):
+        text = DOC.read_text(encoding="utf-8")
+        data = json.loads(DOC.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual((data["engine_version"], data["rule"]["kind"]), ("0.255.0", "play_implementation_interpretation"))
+        self.assertEqual(sorted(data["rule"]["stop_codes_no_longer_raised"]), sorted([RB2, FV1]))
+        self.assertEqual(data["rule"]["stop_codes_kept"], [RB5])
+        for phrase in ("OFF_FIELD_RAINBOW_RULE", "RESOLVED_BY_PLAY_INTERPRETATION", "not_raised", RB2, FV1, RB5, "実装解釈", "2026-12-16", "d6efa12", "70b8887", "75af822"):
+            self.assertIn(phrase, text)
+        self.assertEqual(data["commits"], {"engine": "70b8887", "version": "75af822"})
+        self.assertEqual(data["audit_context"]["rejections"], {FV1: 49, RB2: 38})
+        self.assertFalse(data["audit_context"]["rerun_in_this_version"])
+        self.assertNotIn("\r", text)
 
 
 if __name__ == "__main__":
