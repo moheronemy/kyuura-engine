@@ -552,9 +552,10 @@ CANDIDATES = [
         "statement": "説明の「X エネルギーカード」（カードを指す語）には、基本 X エネルギーカードだけが当たる。特殊エネルギーカードは、場で X のエネルギーを出していても当たらない。"
                      "「X エネルギー」（出しているエネルギーを指す語）は、今のとおり出しているエネルギーで数える",
         "applies_when": "説明が「X エネルギーカード」を数える・選ぶ・トラッシュする場面で、特殊エネルギーカードが X を出していて、数えるかで結果が変わる（対象の一覧のコード）",
-        "targets": [_t(s) for s in ("UNRESOLVED_BUZZAP_ENERGY_CARD_TYPE", "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD", "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE",
+        # v0.255（docs/off-field-rainbow-v0.255.md）: RB2（UNRESOLVED_RAINBOW_ATTACH_AS_TYPE）・FV1（UNRESOLVED_FERVOR_RAINBOW_ENERGY）は既定の動作で止めなくなったので、対象から除いた
+        "targets": [_t(s) for s in ("UNRESOLVED_BUZZAP_ENERGY_CARD_TYPE", "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
                                     "UNRESOLVED_RAINBOW_ENERGY_TYPE", "UNRESOLVED_TRANSFORM_SPECIAL_ENERGY", "UNRESOLVED_MIRACLE_ENERGY_AS_TYPE",
-                                    "UNRESOLVED_RAINBOW_RECOVER_AS_TYPE", "UNRESOLVED_FERVOR_RAINBOW_ENERGY", "UNRESOLVED_COLOR_CHANGED_ENERGY_CARD")],
+                                    "UNRESOLVED_RAINBOW_RECOVER_AS_TYPE", "UNRESOLVED_COLOR_CHANGED_ENERGY_CARD")],
         "excludes": ["色を変える効果の続く間・順番（CE1・CE2・VS1。個別）", "きせきのかぜ（WD1・WD2・MEW1。個別）", "にげるのコストの払い方（PC-RETREAT-COST-PAYMENT）"],
         "exceptions": ["［エネエネ］で役割が変わったカード（BZ2）は、役割の記録の読み方と組（コードで確かめていない）"],
         "depends_on": [], "related": [], "conflicts_with": [],

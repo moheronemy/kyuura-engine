@@ -417,15 +417,29 @@ class FervorTest(unittest.TestCase):
         self.assertEqual(len(state.players[0].deck), 1)
         audited(self, state)
 
-    def test_short_deck_stops_as_hc6_and_rainbow_stops_as_fv1(self):
+    def test_short_deck_stops_as_hc6(self):
         short = board([FERVOR], deck=[FIRE, FIRE])
         assert_stops(self, short, PlayTrainer(0, uid_of(short, FERVOR)), HC6)
         empty = board([FERVOR], deck=[])
         assert_stops(self, empty, PlayTrainer(0, uid_of(empty, FERVOR)), HC6)
-        in_deck = board([FERVOR], deck=[WATER, WATER, WATER, RAINBOW])  # 上の 3 枚に入っていなくても、持ち主には分からない
-        assert_stops(self, in_deck, PlayTrainer(0, uid_of(in_deck, FERVOR)), FV1)
+
+    def test_milled_rainbow_is_not_a_fire_energy_card(self):
+        """v0.255: 山札の上からトラッシュしたレインボーエネルギーは「「炎」エネルギーカード」に当たらない（手札に加えない。v0.73〜v0.254 は、山札かサイドに
+        レインボーエネルギーがあれば FV1 で使う前に止めた）。山札の下・サイドにあっても使える。"""
+        state = board([FERVOR], deck=[FIRE, RAINBOW, WATER, FIRE])
+        top = list(state.players[0].deck[:3])
+        state = play(state, FERVOR)
+        self.assertEqual(kinds(state), ["play_trainer", "deck_top_to_discard", "milled_to_hand", "discard_trainer"])
+        fire = [uid for uid in top if state.cards[uid].card_id == FIRE]
+        self.assertEqual(list(since_play(state)[2]["cards"]), fire)
+        rainbow = next(uid for uid in top if state.cards[uid].card_id == RAINBOW)
+        self.assertIn(rainbow, state.players[0].discard)
+        self.assertNotIn(rainbow, state.players[0].hand)
+        audited(self, state)
+        below = board([FERVOR], deck=[WATER, WATER, WATER, RAINBOW])
+        self.assertEqual(kinds(play(below, FERVOR)), ["play_trainer", "deck_top_to_discard", "milled_to_hand", "discard_trainer"])
         in_prizes = board([FERVOR], deck=[WATER, WATER, WATER], prizes=[RAINBOW, FIRE])
-        assert_stops(self, in_prizes, PlayTrainer(0, uid_of(in_prizes, FERVOR)), FV1)
+        self.assertEqual(kinds(play(in_prizes, FERVOR)), ["play_trainer", "deck_top_to_discard", "milled_to_hand", "discard_trainer"])
 
 
 # ---------------------------------------------------------------- マスターボール

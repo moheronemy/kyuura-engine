@@ -8010,11 +8010,10 @@ class AttachEnergyFromHand(PowerEffect):
         if use.energy not in state.players[use.player].hand:
             raise IllegalActionError("CARD_NOT_IN_HAND", f"カード {use.energy!r} はプレイヤー {use.player} の手札にない")
         definition = state.card_def(use.energy)
-        # v0.58: 手札のレインボーエネルギーを「「水」エネルギーカード」として出せるかは決まらない（RB2。ほかの確認がすべて通ったあとに止める）
-        rainbow = rainbow_cards_in(state, (use.energy,))
-        if not rainbow and not definition.is_basic_energy:
+        # v0.255（docs/off-field-rainbow-v0.255.md）: 手札のレインボーエネルギーは「「水」エネルギーカード」に当たらない（基本エネルギーカードではないので受け付けない。v0.58〜v0.254 は RB2 で止めた）
+        if not definition.is_basic_energy:
             raise IllegalActionError("NOT_BASIC_ENERGY", f"カード {use.energy} は基本エネルギーカードではない")
-        if not rainbow and definition.provides is not self.energy_type:
+        if definition.provides is not self.energy_type:
             raise IllegalActionError(
                 "WRONG_ENERGY_TYPE", f"エネルギー {use.energy} は「{self.energy_type.ja}」エネルギーではない（「{self.energy_type.ja}」だけをつける）"
             )
@@ -8030,8 +8029,6 @@ class AttachEnergyFromHand(PowerEffect):
         if energy_attach_block(state, target) is not None:
             # v0.59: クリスタルビームを受けた（次の相手の番、エネルギーカードをつけることができない）。手札からつけるのはつけること（エネルギーを動かす前）
             raise IllegalActionError("ENERGY_ATTACH_PREVENTED", f"場のポケモン {use.target} には、この番はエネルギーカードをつけることができない（相手のワザの効果）")
-        if rainbow:
-            raise rainbow_attach_error(self.energy_type, rainbow)
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
         _, user = state.find_pokemon(use.pokemon_id)
@@ -9869,6 +9866,11 @@ RAINBOW_ATTACH_REASON = (
     "手札・山札・トラッシュのレインボーエネルギーを、「「{type}」エネルギーカード」をつける効果で、その色のエネルギーカードとして選べるかは、kyuura の記録で決まらないので"
     "扱わない（RB2。CR-ENERGY-TRANS-RAINBOW は場のカードのつけかえの裁定で、手札からつける場面（あまごい）は kyuura で確かめていない）"
 )
+# v0.255（docs/off-field-rainbow-v0.255.md）: RB2・FV1 で止めない。プレイ用の実装解釈。研究の問い（RB2・FV1）は未解決のまま
+OFF_FIELD_RAINBOW_RULE = (
+    "場の外（手札・山札・トラッシュ）のレインボーエネルギーは、色のない特殊エネルギーカードとして扱い、説明の「「X」エネルギーカード」に当たらない（選べない・数えない・"
+    "手札に加えない）。レインボーエネルギーの「どの色の基本エネルギーカードとして使ってもよい」は場にあるあいだの文面と読む（v0.199 のエナジーコントロール・v0.249 の学習装置と"
+    "同じ向きの、カード文面とカード分類に基づくプレイ用の実装解釈。当時の直接の裁定は未確認）")
 # RB3: 場のレインボーエネルギーを、説明の「基本エネルギーカード」（タイプの指定なし）として選べるか
 RAINBOW_BASIC_CODE = "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
 RAINBOW_BASIC_REASON = (
@@ -10846,17 +10848,6 @@ def rainbow_cards_in(state: GameState, uids: Iterable[int]) -> list[int]:
         if effect is not None and not getattr(effect, "miracle", False) and any(len(unit) > 1 for unit in effect.units()):
             found.append(uid)
     return found
-
-
-def rainbow_attach_error(energy_type: EnergyType, cards: Iterable[int]) -> UnsupportedError:
-    return UnsupportedError(RAINBOW_ATTACH_CODE, f"レインボーエネルギー {list(cards)}: {RAINBOW_ATTACH_REASON.format(type=energy_type.ja)}")
-
-
-def rainbow_possible_in_deck_error(energy_type: EnergyType) -> UnsupportedError:
-    """v0.147（docs/deck-content-prechecks-v0.147.md 3 章）: 山札からつける効果の使う前に、山札にあるかもしれないカード（``possible_deck_cards``）にレインボーエネルギーがあるときの RB2。
-    理由の文は決まった文（カードの uid・枚数・位置を書かない。サイドにあって山札にない場合も含む保守的な制限）。"""
-    return UnsupportedError(RAINBOW_ATTACH_CODE, f"山札にレインボーエネルギーがあるかもしれない（山札とサイドの見えないカードの配分を読まずに、ないと確かめられない。"
-                                                 f"情報漏れを防ぐための保守的な制限。v0.147）: {RAINBOW_ATTACH_REASON.format(type=energy_type.ja)}")
 
 
 def attach_from_hand_problem(state: GameState, player: int, card: int, target: PokemonInPlay) -> tuple[str, str] | None:
@@ -17408,12 +17399,6 @@ def deck_choice_may_only_stop(state: GameState, player: int, fits: Callable[[int
     return deck_lower_bound_where(state, player, lambda uid: fits(uid) and not stops(uid)) < 1 + reserve
 
 
-def deck_rainbow_possible(state: GameState, player: int) -> bool:
-    """v0.151（docs/deck-search-stop-oracles-v0.151.md 3 章）: 山札をさがす前に、山札にあるかもしれないカード（``searchable_deck_cards``。山札・うらのサイド・持ち主に見えない置いておく
-    カード）にレインボーエネルギー（RB2）があるか。持ち主の知っている集合と公開の枚数だけで決まり、実際の配分によらない（サイドにあって山札にない場合も真。保守的）。山札が 0 枚なら偽。"""
-    return bool(rainbow_cards_in(state, searchable_deck_cards(state, player)))
-
-
 def deck_count_may_fall_short(state: GameState, player: int, fits: Callable[[int], bool], count: int, *, added: int = 0) -> bool:
     """v0.151（docs/deck-search-stop-oracles-v0.151.md 3 章）: 山札をさがす前に、山札の ``fits`` のカードの枚数 c が 0 < c < ``count``（FC1。説明の枚数より少ない）になる配分が、
     持ち主の知識と矛盾しないか（真なら、山札を見る前に止める）。``added`` は、さがす前に山札に入ることが持ち主に分かっている ``fits`` のカードの枚数（てじなでもどすカード）。
@@ -19903,10 +19888,10 @@ def _blaine_pokemon(state: GameState, player: int, target: PokemonInPlay) -> boo
 
 def blaine_attach_applies(state: GameState, player: int, target: PokemonInPlay, cards: tuple[int, ...]) -> bool:
     """v0.59: 手札の ``cards`` を ``target`` につける操作が、カツラの効果の対象（はたらいているカツラの効果があり、``target`` が「カツラのポケモン」（今の姿の名前）で、
-    どのカードも「炎」の基本エネルギーカードかレインボーエネルギー（「炎」エネルギーカードとして使えるか RB2）か）か。"""
+    どのカードも「炎」の基本エネルギーカードか）か。v0.255（docs/off-field-rainbow-v0.255.md）: 手札のレインボーエネルギーは「炎」エネルギーカードに当たらない（v0.59〜v0.254 は RB2 で止めた）。"""
     if not blaine_effects(state, player) or not _blaine_pokemon(state, player, target):
         return False
-    return all(_fire_energy_card(state, uid) or rainbow_cards_in(state, (uid,)) for uid in cards)
+    return all(_fire_energy_card(state, uid) for uid in cards)
 
 
 def blaine_second_attach_error(state: GameState, target: PokemonInPlay) -> UnsupportedError:
@@ -19916,21 +19901,14 @@ def blaine_second_attach_error(state: GameState, target: PokemonInPlay) -> Unsup
 def double_attach_check(state: GameState, player: int, target: PokemonInPlay, cards: tuple[int, ...]) -> None:
     """v0.59: 1 回の通常の操作で 2 枚をつける（``AttachEnergy.energy2``）のは、カツラの効果がはたらいていて、つける先が「カツラのポケモン」で、2 枚とも「炎」エネルギー
     カードのときだけ（「「炎」エネルギーカードを手札から出して「カツラのポケモン」につける時」）。ほかは ``IllegalActionError``（カードを動かす前）。レインボーエネルギーは
-    ``double_attach_rainbow_check``（RB2）が、ほかの確認のあとに止める。"""
+    「炎」エネルギーカードに当たらない（v0.255（docs/off-field-rainbow-v0.255.md））。"""
     if not blaine_effects(state, player):
         raise IllegalActionError("DOUBLE_ATTACH_NOT_ALLOWED", "この番は、手札から 2 枚のエネルギーカードをいっしょにつけることはできない（カツラの効果がない）")
     if not _blaine_pokemon(state, player, target):
         raise IllegalActionError("DOUBLE_ATTACH_NOT_ALLOWED", f"ポケモン {target.pokemon_id} は「カツラのポケモン」ではない（2 枚をつけられるのは「カツラのポケモン」だけ）")
     for uid in cards:
-        if not _fire_energy_card(state, uid) and not rainbow_cards_in(state, (uid,)):
+        if not _fire_energy_card(state, uid):
             raise IllegalActionError("NOT_FIRE_ENERGY", f"カード {uid} は「炎」エネルギーカードではない（カツラの効果で 2 枚つけられるのは「炎」エネルギーカード）")
-
-
-def double_attach_rainbow_check(state: GameState, cards: tuple[int, ...]) -> None:
-    """v0.59: カツラの効果で 2 枚をつける操作のカードにレインボーエネルギーがあれば、それを「炎」エネルギーカードとして選べるかが決まらないので止める（v0.58 の RB2）。"""
-    rainbow = rainbow_cards_in(state, cards)
-    if rainbow:
-        raise rainbow_attach_error(EnergyType.FIRE, rainbow)
 
 
 # CB1: クリスタルビームの「エネルギーカードをつけることができない」が、場のエネルギーのつけかえ・エネエネでつけることにも当たるか
@@ -29618,9 +29596,9 @@ class DiscardDeckTopThenReturnTypeEnergy(TrainerEffect):
     - 山札の上から ``count`` 枚をトラッシュする（``zones.deck_top_to_discard``。ログ ``deck_top_to_discard`` は公開）。「カードを引く」ではない。山札を切らない
     - そのトラッシュしたカード（返された uid）のうち、その色の基本エネルギーカードだけを、同じ uid のまま手札に加える（``zones.return_discard_to_hand``。ログ ``milled_to_hand``。
       トラッシュから手札に動いたので公開）。前からトラッシュにあった同じ色のエネルギーカードは加えない。特殊エネルギーのうち、その色を出さないもの（無色2個エネルギーなど）は
-      加えない。印刷の文面にない「基本」の条件は書き足さない（レインボーエネルギーは FV1）
+      加えない。レインボーエネルギーも加えない（v0.255（docs/off-field-rainbow-v0.255.md）。場の外では色のない特殊エネルギーカード。v0.73〜v0.254 は FV1 で使う前に止めた）
     - 山札が ``count`` 枚より少ないとき（0 枚を含む）は HC6（v0.31 の「山札の上から決まった枚数をトラッシュする効果で、山札の枚数が足りない場合」と同じ問い。
-      ``UNRESOLVED_DISCARD_DECK_SHORT``）で、使う前に止める（山札を変えない）。持ち主に見えないカード（山札・サイド）にレインボーエネルギーがあれば FV1 で使う前に止める
+      ``UNRESOLVED_DISCARD_DECK_SHORT``）で、使う前に止める（山札を変えない）
     """
 
     text: str
@@ -29640,20 +29618,11 @@ class DiscardDeckTopThenReturnTypeEnergy(TrainerEffect):
         if len(p.deck) < self.count:
             raise UnsupportedError("UNRESOLVED_DISCARD_DECK_SHORT", f"山札の上から決まった枚数をトラッシュする効果で、山札の枚数が足りない場合の処理は、原典から決められない"
                                    f"（HC6。熱血!で山札が {len(p.deck)} 枚）")
-        if discard_to_hand_suppressor(state) is not None:
-            return  # v0.74: ポケモンタワーで手札に加える部分が消える（レインボーエネルギーを「炎」エネルギーカードとして加えるかを決める必要がない。FV1 で止めない。HC6 は別の問い）
-        # v0.149（docs/optional-deck-evolution-presence-v0.149.md 4 章）: 山札にあるかもしれないカード（``searchable_deck_cards``。うらのサイドと持ち主に見えない置いておくカードを含み、
-        # おもてのサイドを含まない）で確かめる。v0.148 までは山札とすべてのサイドだけで、山札と持ち主に見えない置いておくカードの配分で受理・拒否が変わった
-        hidden = rainbow_cards_in(state, searchable_deck_cards(state, use.player))
-        if hidden:
-            raise UnsupportedError(FERVOR_RAINBOW_CODE, FERVOR_RAINBOW_REASON)
 
     def returned(self, state: GameState, cards: Iterable[int]) -> tuple[int, ...]:
         found = []
         for uid in cards:
             definition = state.card_def(uid)
-            if rainbow_cards_in(state, (uid,)):
-                raise RuntimeError(f"熱血!でトラッシュしたカード {uid} がレインボーエネルギー（使う前の確認の漏れ。エンジンの不具合）")
             if definition.is_basic_energy and definition.provides is self.energy_type:
                 found.append(uid)
         return tuple(found)
@@ -35601,7 +35570,7 @@ class CoinAttachFromDeckOnEntry(EntryPower):
     - 「おもて」なら、山札の「炎」の基本エネルギーカードから選ぶ決定 ``ATTACH_FROM_DECK``（0〜``max_cards`` 枚。選べるものの数・最大の枚数を山札の中身で変えない。選べるカードが
       なくても決定を出して答えを待つ。選べるもののある決定で 0 枚を選ぶのは PW3）。山札から直接つける（手札からつける通常の操作・特殊能力でつけた枚数に数えない。つけたときの
       特殊エネルギーの効果は手札から出したときだけなので起こらない）。そのあと 1 回だけ山札を切る（ログ ``power_attach_from_deck``・``shuffle`` の ``power``）
-    - 山札のレインボーエネルギーを「「炎」エネルギーカード」として選べるかは RB2（使うを選ぶと止める。コインの前）
+    - 山札のレインボーエネルギーは「「炎」エネルギーカード」に当たらない（選べるものに入れない。v0.255（docs/off-field-rainbow-v0.255.md）。v0.85〜v0.254 は RB2 で使う前に止めた）
     """
 
     energy_type: EnergyType
@@ -35613,13 +35582,6 @@ class CoinAttachFromDeckOnEntry(EntryPower):
         if (self.energy_type, self.max_cards) != (EnergyType.FIRE, 4):
             problems.append(f"説明は「炎」エネルギーカードを最大4枚（登録は {self.energy_type.ja}・{self.max_cards} 枚）")
         return problems
-
-    def accept_problem(self, state: GameState, use: PowerUse) -> UnsupportedError | None:
-        # v0.147（docs/deck-content-prechecks-v0.147.md。PSP-DECK-CONTENT-PRECHECKS）: 山札にあるかもしれないカード（持ち主が知っている集合）にレインボーエネルギーがあれば止める
-        # （v0.146 までは実際の山札を読み、配分で受理・拒否が変わり、理由の文に uid を書いた）
-        if rainbow_cards_in(state, possible_deck_cards(state, use.player)):
-            return rainbow_possible_in_deck_error(self.energy_type)
-        return None
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
         if _power_coin(state, use) is not CoinSide.HEADS:
@@ -35681,11 +35643,9 @@ class CoinAttachFromDiscardToTypePokemon(PowerEffect):
             problems.append(f"説明は「炎」エネルギーカード（登録は {self.energy_type.ja}）")
         return problems
 
-    def _cards(self, state: GameState, player: int) -> tuple[list[int], list[int]]:
-        discard = state.players[player].discard
-        basic = [uid for uid in discard if state.card_def(uid).is_basic_energy and state.card_def(uid).provides is self.energy_type]
-        rainbow = rainbow_cards_in(state, discard)
-        return [uid for uid in discard if uid in basic or uid in rainbow], rainbow
+    def _cards(self, state: GameState, player: int) -> list[int]:
+        # v0.255（docs/off-field-rainbow-v0.255.md）: トラッシュのレインボーエネルギーは「炎」エネルギーカードに当たらない（選べるものに入れない。v0.85〜v0.254 は選ぶと RB2 で止めた）
+        return [uid for uid in state.players[player].discard if state.card_def(uid).is_basic_energy and state.card_def(uid).provides is self.energy_type]
 
     def _targets(self, state: GameState, player: int) -> tuple[list[int], list[int]]:
         options, unresolved = [], []
@@ -35703,14 +35663,12 @@ class CoinAttachFromDiscardToTypePokemon(PowerEffect):
         _require_user_not_asleep_paralyzed_confused(state, use)
         _require_no_choices(use)
         require_power_not_used(state, use)
-        cards, rainbow = self._cards(state, use.player)
+        cards = self._cards(state, use.player)
         targets, unresolved = self._targets(state, use.player)
         if not cards:
             raise _power_zero_cards(f"自分のトラッシュに「{self.energy_type.ja}」エネルギーカードがない")
         if not targets:
             raise _power_zero_cards(f"自分の場に、エネルギーカードをつけられる「{self.energy_type.ja}」ポケモンがいない")
-        if len(rainbow) == len(cards):
-            raise rainbow_attach_error(self.energy_type, rainbow)
         if len(unresolved) == len(targets):
             _, pokemon = state.find_pokemon(unresolved[0])
             raise shift_duration_error(pokemon, f"［ファイヤーリチャージ］のつける先の「{self.energy_type.ja}」ポケモン", state=state)
@@ -35719,16 +35677,12 @@ class CoinAttachFromDiscardToTypePokemon(PowerEffect):
     def resolve(self, state: GameState, use: PowerUse) -> None:
         if _power_coin(state, use) is not CoinSide.HEADS:
             return
-        cards, rainbow = self._cards(state, use.player)
-        push_power_decision(state, use, kind=ATTACH_FROM_DISCARD, player=use.player, options=cards, min_choices=1, max_choices=1, context=(("stage", "card"),),
-                            unresolved_choices=rainbow, unresolved_code=RAINBOW_ATTACH_CODE,
-                            unresolved_reason=RAINBOW_ATTACH_REASON.format(type=self.energy_type.ja))
+        cards = self._cards(state, use.player)
+        push_power_decision(state, use, kind=ATTACH_FROM_DISCARD, player=use.player, options=cards, min_choices=1, max_choices=1, context=(("stage", "card"),))
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if decision.context_value("stage") == "card":
             (card,) = choices
-            if card in rainbow_cards_in(state, (card,)):
-                raise rainbow_attach_error(self.energy_type, (card,))
             targets, unresolved = self._targets(state, use.player)
             push_power_decision(state, use, kind=SELECT_POKEMON, player=use.player, options=targets, min_choices=1, max_choices=1,
                                 context=(("stage", "target"), ("card", card)), unresolved_choices=unresolved, unresolved_code=SHIFT_DURATION_CODE,
@@ -35746,8 +35700,7 @@ class CoinAttachFromDiscardToTypePokemon(PowerEffect):
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         if decision.context_value("stage") == "card":
-            cards, rainbow = self._cards(state, use.player)
-            return _power_decision_form(decision, use, kind=ATTACH_FROM_DISCARD, choices=(1, 1), options=cards, unresolved=rainbow)
+            return _power_decision_form(decision, use, kind=ATTACH_FROM_DISCARD, choices=(1, 1), options=self._cards(state, use.player))
         if decision.context_value("stage") == "target":
             targets, unresolved = self._targets(state, use.player)
             return _power_decision_form(decision, use, kind=SELECT_POKEMON, choices=(1, 1), options=targets, unresolved=unresolved)
@@ -35768,8 +35721,8 @@ class DiscardTypeEnergyFromHand(PowerEffect):
 
     - 宣言して使う。回数は数えない（「何度でも」）。1 回の使用で 1 枚（NIP2X-001 の文面の「1枚選び」。PF1-009 の「出して」も 1 枚と読む。実装上の読み方）
     - トラッシュするカードは ``UsePokemonPower`` の ``energy`` で指定する（手札の「水」の基本エネルギーカード。``source``・``target`` は使わない）。指定のない・手札にない・
-      「水」の基本エネルギーカードでないなら受け付けない（状態を変えずに何度でも使うことにはならない）。手札のレインボーエネルギーを「「水」エネルギーカード」として
-      出せるかは RB2 と同じ問い（場にないレインボーエネルギーを色のエネルギーカードとして選ぶか）
+      「水」の基本エネルギーカードでないなら受け付けない（状態を変えずに何度でも使うことにはならない）。手札のレインボーエネルギーは「「水」エネルギーカード」に
+      当たらない（v0.255（docs/off-field-rainbow-v0.255.md）。v0.85〜v0.254 は RB2 で止めた）
     - 手札からのトラッシュ（``zones.discard_from_hand``。ログ ``discard_from_hand`` の ``power``）。場からトラッシュに置くのではないので、リサイクルエネルギー・エコロジムは当たらない
     """
 
@@ -35791,8 +35744,6 @@ class DiscardTypeEnergyFromHand(PowerEffect):
         if use.energy not in state.players[use.player].hand:
             raise IllegalActionError("CARD_NOT_IN_HAND", f"カード {use.energy!r} は手札にない")
         definition = state.card_def(use.energy)
-        if rainbow_cards_in(state, (use.energy,)):
-            raise rainbow_attach_error(self.energy_type, (use.energy,))
         if not definition.is_basic_energy or definition.provides is not self.energy_type:
             raise IllegalActionError("WRONG_ENERGY_TYPE", f"カード {use.energy} は「{self.energy_type.ja}」エネルギーカードではない")
 
@@ -36777,8 +36728,6 @@ class DiscardDeckTopAttachTypeEnergyThenEndTurn(EntryPower):
         # v0.149（docs/optional-deck-evolution-presence-v0.149.md 4 章）: 山札にあるかもしれないカード（``searchable_deck_cards``。持ち主に見えない置いておくカードを含み、おもての
         # サイドを含まない）。v0.148 までは山札とすべてのサイドだけで、山札と持ち主に見えない置いておくカードの配分で受理・拒否が変わり、理由の文に見えないカードの uid を書いた
         hidden = searchable_deck_cards(state, use.player)
-        if rainbow_cards_in(state, hidden):
-            return rainbow_possible_in_deck_error(self.energy_type)
         miracle = [uid for uid in hidden if _miracle_effect(state, uid)]
         if miracle:
             return UnsupportedError(MIRACLE_TYPE_CODE, f"［おたけび］でトラッシュするかもしれないミラクルエネルギー: {MIRACLE_TYPE_REASON.format(type=self.energy_type.ja)}")
@@ -40962,13 +40911,10 @@ class CoinAttachEnergyFromDeckToOwnPokemon(PowerEffect):
     def check(self, power: Power) -> list[str]:
         return _check_power_text(power, "コインで山札のエネルギーカードを自分の場のポケモンにつける特殊能力", (self.text,))
 
-    def cards(self, state: GameState, player: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
-        """(選べるカード, そのうちの選ぶと止めるレインボーエネルギー)。山札にあるあいだの印刷の定義で決める（uid の小さい順。山札の並びを決定に写さない）。"""
-        options = set(deck_cards_matching(state, player, self.energy))
-        rainbow: tuple[int, ...] = ()
-        if self.energy.energy_type is not None:
-            rainbow = tuple(sorted(rainbow_cards_in(state, state.players[player].deck)))
-        return tuple(sorted(options | set(rainbow))), rainbow
+    def cards(self, state: GameState, player: int) -> tuple[int, ...]:
+        """選べるカード。山札にあるあいだの印刷の定義で決める（uid の小さい順。山札の並びを決定に写さない）。v0.255（docs/off-field-rainbow-v0.255.md）: 山札のレインボーエネルギーは
+        色のエネルギーカードに当たらない（選べるものに入れない。v0.98〜v0.254 は選ぶと RB2 で止めた）。"""
+        return tuple(sorted(deck_cards_matching(state, player, self.energy)))
 
     def targets(self, state: GameState, player: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
         """(つけられる自分の場のポケモン, そのうちの選ぶと止めるうらのカード)（バトル場 → ベンチ）。"""
@@ -40989,17 +40935,12 @@ class CoinAttachEnergyFromDeckToOwnPokemon(PowerEffect):
         if self.letters:
             require_bench_letters(state, use, self.letters, self.bench_group)
         targets, hidden = self.targets(state, use.player)
-        # v0.147（docs/deck-content-prechecks-v0.147.md。PSP-DECK-CONTENT-PRECHECKS）: 山札に選べて止めないカード（``energy`` のカード）があることを配分を読まない下限で確かめる。
-        # 確かめられないとき、山札にあるかもしれないカードにレインボーエネルギー（選べるが選ぶと止める。RB2）があれば RB2、なければ PW3（どちらも持ち主が知っている集合で決まる）。
-        # v0.146 までは実際の山札の候補を読み、配分で受理・拒否・コードが変わり、RB2 の理由の文に uid を書いた
-        confirmed = deck_target_lower_bound(state, use.player, self.energy) >= 1
-        rainbow_possible = self.energy.energy_type is not None and bool(rainbow_cards_in(state, possible_deck_cards(state, use.player)))
-        if not confirmed and not rainbow_possible:
+        # v0.147（docs/deck-content-prechecks-v0.147.md。PSP-DECK-CONTENT-PRECHECKS）: 山札に選べるカード（``energy`` のカード）があることを配分を読まない下限で確かめる。
+        # 確かめられないときは PW3（持ち主が知っている集合で決まる）。v0.255（docs/off-field-rainbow-v0.255.md）: 山札にあるかもしれないレインボーエネルギーの RB2 はなくなった
+        if deck_target_lower_bound(state, use.player, self.energy) < 1:
             raise _power_deck_target_unconfirmed("選べるエネルギーカード（kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例の形）")
         if not targets:
             raise _power_zero_cards("自分の場に、エネルギーカードをつけられるポケモンがいない（kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例の形）")
-        if not confirmed:
-            raise rainbow_possible_in_deck_error(self.energy.energy_type)
         if len(hidden) == len(targets):
             from .errors import HiddenPropertyRead
 
@@ -41008,16 +40949,12 @@ class CoinAttachEnergyFromDeckToOwnPokemon(PowerEffect):
     def resolve(self, state: GameState, use: PowerUse) -> None:
         if _power_coin(state, use) is not CoinSide.HEADS:
             return
-        cards, rainbow = self.cards(state, use.player)
-        extra = {} if not rainbow else {"unresolved_choices": rainbow, "unresolved_code": RAINBOW_ATTACH_CODE,
-                                        "unresolved_reason": RAINBOW_ATTACH_REASON.format(type=self.energy.energy_type.ja)}
-        push_power_decision(state, use, kind=ATTACH_FROM_DECK, player=use.player, options=cards, context=(("stage", "card"),), **extra)
+        push_power_decision(state, use, kind=ATTACH_FROM_DECK, player=use.player, options=self.cards(state, use.player), context=(("stage", "card"),))
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if decision.context_value("stage") == "card":
             (card,) = choices
-            cards, rainbow = self.cards(state, use.player)
-            if card not in cards or card in rainbow:
+            if card not in self.cards(state, use.player):
                 raise RuntimeError(f"特殊能力 {use.key} で選んだカード {card} が、山札の選べるエネルギーカードではない（決定の確認の漏れ。エンジンの不具合）")
             targets, hidden = self.targets(state, use.player)
             extra = {} if not hidden else {"unresolved_choices": hidden, "unresolved_code": SECRET_PLAN_HIDDEN_CODE, "unresolved_reason": HIDDEN_GROUP_REASON}
@@ -41026,7 +40963,7 @@ class CoinAttachEnergyFromDeckToOwnPokemon(PowerEffect):
         card = decision.context_value("card")
         (target,) = choices
         targets, hidden = self.targets(state, use.player)
-        if card not in self.cards(state, use.player)[0] or target not in targets or target in hidden:
+        if card not in self.cards(state, use.player) or target not in targets or target in hidden:
             raise RuntimeError(f"特殊能力 {use.key} のつけるカード {card}・つける先 {target} が選べるものではない（決定の確認の漏れ。エンジンの不具合）")
         _, pokemon = state.find_pokemon(target)
         attach_from_deck(state, use.player, card, pokemon)
@@ -41036,13 +40973,13 @@ class CoinAttachEnergyFromDeckToOwnPokemon(PowerEffect):
         shuffle_deck(state, use.player, power=str(use.key))
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
-        cards, rainbow = self.cards(state, use.player)
+        cards = self.cards(state, use.player)
         if decision.context_value("stage") == "card":
-            return _power_decision_form(decision, use, kind=ATTACH_FROM_DECK, choices=(1, 1), options=cards, unresolved=rainbow)
+            return _power_decision_form(decision, use, kind=ATTACH_FROM_DECK, choices=(1, 1), options=cards)
         if decision.context_value("stage") == "target":
             targets, hidden = self.targets(state, use.player)
             problems = _power_decision_form(decision, use, kind=SELECT_POKEMON, choices=(1, 1), options=targets, unresolved=hidden)
-            if decision.context_value("card") not in cards or decision.context_value("card") in rainbow:
+            if decision.context_value("card") not in cards:
                 problems.append(f"特殊能力 {use.key} の決定の続きのつけるカード {decision.context_value('card')!r} が、山札の選べるエネルギーカードではない")
             return problems
         return [f"特殊能力 {use.key} の決定の段階 {decision.context_value('stage')!r} が正しくない"]
@@ -43288,9 +43225,8 @@ class DamageThenCoinsAttachTypedEnergyFromDeck(AttackEffect):
         problems = AttackEffect.decision_problems(self, state, use, decision)
         p = state.players[use.player]
         if decision.kind == ATTACH_FROM_DECK and decision.context_value("stage") == "card":
-            rainbow = set(rainbow_cards_in(state, p.deck))
-            expected = tuple(sorted(set(deck_energy_candidates(state, use.player, self.energy_type)) | rainbow))
-            usable = len(expected) - len(rainbow)
+            expected = tuple(sorted(deck_energy_candidates(state, use.player, self.energy_type)))
+            usable = len(expected)
             if decision.options != expected or decision.max_choices != heads or decision.min_choices != (heads if usable >= heads else 0) or (0 < usable < heads):
                 problems.append(f"「{label}」のカードの決定（{decision.options}・{decision.min_choices}〜{decision.max_choices}）が、山札の選べるカード {expected} から「おもて」の数 {heads} 枚ではない")
             return problems

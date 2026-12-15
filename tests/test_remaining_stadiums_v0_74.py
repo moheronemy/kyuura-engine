@@ -471,7 +471,9 @@ class PokemonTowerTest(unittest.TestCase):
         short = placed(POKEMON_TOWER, hand=[FERVOR], deck=[FIRE, FIRE])
         assert_rejects(self, short, PlayTrainer(0, card_of(short, FERVOR)), "UNRESOLVED_DISCARD_DECK_SHORT")
         plain = board([FERVOR], deck=[FIRE, RAINBOW_ENERGY, FIRE, GRASS])
-        assert_rejects(self, plain, PlayTrainer(0, card_of(plain, FERVOR)), "UNRESOLVED_FERVOR_RAINBOW_ENERGY")  # タワーのない場面の FV1 は変えない
+        added = use(plain, FERVOR)  # v0.255: タワーのない場面も FV1 で止めない（レインボーエネルギーは手札に加えない。「炎」の 2 枚だけ）
+        self.assertEqual(kinds_since(added, "play_trainer"), ["play_trainer", "deck_top_to_discard", "milled_to_hand", "discard_trainer"])
+        self.assertEqual(len(added.players[0].hand), len(plain.players[0].hand) - 1 + 2)
 
     def test_fossil_excavation_keeps_deck_branch(self):
         state = placed(POKEMON_TOWER, hand=[FOSSIL_EXCAVATION], deck=["PMCG3-046", GRASS], discard=["PMCG3-046"])

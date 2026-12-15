@@ -85,31 +85,31 @@ A の場面でも、続けるのに実装・秘密への非依存の確かめ・
 <!-- generated:plan-counts begin（scripts/build_play_policy_family_plan.py --write が書く。手で直さない） -->
 | 対象 | 件数 |
 |---|---:|
-| 場面（台帳の現在有効な項目。事例のあるコードは事例） | 391 |
-| うち停止コードの場面 | 368 |
-| 停止コード（重複を除く） | 356 |
-| 区分 A（研究上の未決場面） | 327 |
+| 場面（台帳の現在有効な項目。事例のあるコードは事例） | 389 |
+| うち停止コードの場面 | 366 |
+| 停止コード（重複を除く） | 354 |
+| 区分 A（研究上の未決場面） | 325 |
 | 区分 B（機能不足） | 33 |
 | 区分 C（技術的な制限） | 14 |
 | 区分 D（共通の不具合） | 6 |
 | 区分 E（そのほか） | 11 |
-| A のうち規約案の対象 | 172 |
+| A のうち規約案の対象 | 170 |
 | A のうち個別（共通化しない） | 155 |
 | 規約案 | 27 |
-| 規約案の対象の場面（重複を含む） | 172 |
-| 規約案の対象の場面（重複を除く） | 172 |
-| 関連する停止コード（重複を含む） | 166 |
-| 関連する停止コード（重複を除く） | 163 |
+| 規約案の対象の場面（重複を含む） | 170 |
+| 規約案の対象の場面（重複を除く） | 170 |
+| 関連する停止コード（重複を含む） | 164 |
+| 関連する停止コード（重複を除く） | 161 |
 | 規約だけで続けられる場面（full） | 3 |
 | 一部だけ扱える場面 | 5 |
 | 追加の実装・秘密の確かめ・不具合の修正が要る場面 | 38 |
-| 続けられるか未確認の場面（unverified） | 126 |
+| 続けられるか未確認の場面（unverified） | 124 |
 | 対戦全体を止める場面（静的な止め方と、経路の一覧の場面） | 29 |
 | うち静的な Halt・途中停止の定数で止める | 17 |
 | うち動的な経路（4 章の一覧）でだけ止める（ほかの場面では拒否） | 12 |
 | 対戦全体を止める場面のうち規約案の対象 | 15 |
 | この調査で見つけた不具合 | 1 |
-| 内部ガード（場面に数えない。D） | 620 |
+| 内部ガード（場面に数えない。D） | 619 |
 <!-- generated:plan-counts end -->
 
 A 以外の場面の内訳（理由ごと）:
@@ -242,7 +242,7 @@ A 以外の場面の内訳（理由ごと）:
 | `PC-UP-TO-ZERO` | 「最大N」「好きなだけ」で 0 を選べるか | count |  | 13 | 13 | needs_secret_review 1・unverified 12 | 0 を選べる | DEC-UP-TO-ZERO |
 | `PC-NON-ATTACK-DAMAGE-MODIFIERS` | ワザ以外のダメージに、ダメージを変える効果を当てはめるか | damage | ○ | 10 | 10 | unverified 10 | 当てはめない | DEC-DAMAGE-READINGS |
 | `PC-UNSTATED-WEAKNESS-RESISTANCE` | 「弱点・抵抗力に関係なく」と書かれていないワザ以外・控えへのダメージの弱点・抵抗力 | damage |  | 2 | 2 | unverified 2 | 計算しない | DEC-DAMAGE-READINGS |
-| `PC-SPECIAL-ENERGY-CARD-WORDING` | 特殊エネルギーカードは「X エネルギーカード」か | energy |  | 9 | 9 | unverified 9 | 基本 X エネルギーカードだけ | DEC-ENERGY-READINGS |
+| `PC-SPECIAL-ENERGY-CARD-WORDING` | 特殊エネルギーカードは「X エネルギーカード」か | energy |  | 7 | 7 | unverified 7 | 基本 X エネルギーカードだけ | DEC-ENERGY-READINGS |
 | `PC-RETREAT-COST-PAYMENT` | にげるのコストの払い方 | energy |  | 2 | 2 | unverified 2 | 最小の組で払い、余りは捨てる。0 を下回ったら 0 | DEC-ENERGY-READINGS |
 | `PC-NULLIFIED-ELEMENT-COIN` | 効果がはたらかない要素のコインを投げるか | coin |  | 5 | 5 | unverified 5 | 投げる | DEC-NULLIFIED-COINS |
 | `PC-ORDER-ATTACK-PRECHECK` | ワザのダメージの前の複数のコインの順番 | order |  | 7 | 7 | unverified 7 | 番のプレイヤーが選ぶ | DEC-ORDER-RULE |
@@ -540,7 +540,7 @@ A 以外の場面の内訳（理由ごと）:
 - **問い**: レインボーエネルギー・ミラクルエネルギーなど、X のエネルギーを出す特殊エネルギーカードを、説明の「X エネルギーカード」「基本エネルギーカード」に数えるか
 - **規約の文（案）**: 説明の「X エネルギーカード」（カードを指す語）には、基本 X エネルギーカードだけが当たる。特殊エネルギーカードは、場で X のエネルギーを出していても当たらない。「X エネルギー」（出しているエネルギーを指す語）は、今のとおり出しているエネルギーで数える
 - **適用条件**: 説明が「X エネルギーカード」を数える・選ぶ・トラッシュする場面で、特殊エネルギーカードが X を出していて、数えるかで結果が変わる（対象の一覧のコード）
-- **対象の場面（続けられ方）**: `UNRESOLVED_BUZZAP_ENERGY_CARD_TYPE`（unverified）、`UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD`（unverified）、`UNRESOLVED_RAINBOW_ATTACH_AS_TYPE`（unverified）、`UNRESOLVED_RAINBOW_ENERGY_TYPE`（unverified）、`UNRESOLVED_TRANSFORM_SPECIAL_ENERGY`（unverified）、`UNRESOLVED_MIRACLE_ENERGY_AS_TYPE`（unverified）、`UNRESOLVED_RAINBOW_RECOVER_AS_TYPE`（unverified）、`UNRESOLVED_FERVOR_RAINBOW_ENERGY`（unverified）、`UNRESOLVED_COLOR_CHANGED_ENERGY_CARD`（unverified）
+- **対象の場面（続けられ方）**: `UNRESOLVED_BUZZAP_ENERGY_CARD_TYPE`（unverified）、`UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD`（unverified）、`UNRESOLVED_RAINBOW_ENERGY_TYPE`（unverified）、`UNRESOLVED_TRANSFORM_SPECIAL_ENERGY`（unverified）、`UNRESOLVED_MIRACLE_ENERGY_AS_TYPE`（unverified）、`UNRESOLVED_RAINBOW_RECOVER_AS_TYPE`（unverified）、`UNRESOLVED_COLOR_CHANGED_ENERGY_CARD`（unverified）
 - **除外・対象外の隣の場面**: 色を変える効果の続く間・順番（CE1・CE2・VS1。個別）／きせきのかぜ（WD1・WD2・MEW1。個別）／にげるのコストの払い方（PC-RETREAT-COST-PAYMENT）
 - **例外**: ［エネエネ］で役割が変わったカード（BZ2）は、役割の記録の読み方と組（コードで確かめていない）
 - **依存・関係・競合**: 依存 なし／関係 なし／競合 なし
@@ -551,7 +551,7 @@ A 以外の場面の内訳（理由ごと）:
 - **回帰テスト**: レインボー・ミラクルがついた盤面で、数え方・選べる候補／基本エネルギーだけの盤面が今と同じ
 - **推奨（案）**: 基本 X エネルギーカードだけ（カードを指す語と出しているエネルギーを指す語を分ける読み方で、ほかのカードの記録と合わせやすい）
 - **代替案**: 場で X を出しているあいだは X エネルギーカードとして数える（場と場の外で数え方が変わる）
-- **根拠**: kyuura の UQ-SPECIAL-ENERGY-AS-TYPED-ENERGY（5 コード）。研究の記録: 裁定 BZ2・CE3・FV1・MEC1・RB1・RB2・RB3・RB5・TE2、kyuura の論点 UQ-SPECIAL-ENERGY-AS-TYPED-ENERGY
+- **根拠**: kyuura の UQ-SPECIAL-ENERGY-AS-TYPED-ENERGY（5 コード）。研究の記録: 裁定 BZ2・CE3・MEC1・RB1・RB3・RB5・TE2、kyuura の論点 UQ-SPECIAL-ENERGY-AS-TYPED-ENERGY
 - **未確認**: コードごとの止める条件（数え方の違いだけか）
 - **判断事項**: DEC-ENERGY-READINGS（状態 proposal）
 
@@ -952,8 +952,8 @@ PSP-COCOON-DV2-ORACLE（DV2）・PSP-DECK-CONTENT-PRECHECKS の残り（GV1・EV
 | S3 | `PC-UP-TO-ZERO` |  | 13 | 13 | 0 | 0・0 | — | 小（答えの範囲の部品） | 小 | 13 |
 | S3 | `PC-ORDER-OVERLAP` |  | 10 | 10 | 0 | 17・6 | — | 中 | 中 | 10 |
 | S3 | `PC-STATED-COUNT-SHORT` |  | 9 | 9 | 0＊ | 109・29＊ | — | 中（効果の型ごとのあるだけの処理） | 小（枚数は公開） | 9 |
-| S3 | `PC-SPECIAL-ENERGY-CARD-WORDING` |  | 9 | 9 | 0 | 111・39 | — | 中 | 小 | 9 |
 | S3 | `PC-USE-WITHOUT-EFFECT` |  | 7 | 7 | 0 | 0・0 | PC-CHOOSE-TARGET-WITHOUT-EFFECT | 小 | 小 | 7 |
+| S3 | `PC-SPECIAL-ENERGY-CARD-WORDING` |  | 7 | 7 | 0 | 71・20 | — | 中 | 小 | 7 |
 | S3 | `PC-ORDER-ATTACK-PRECHECK` |  | 7 | 7 | 0 | 77・18 | — | 中（順番の決定の部品） | 中（乱数の割り当て・決定の増加） | 7 |
 | S3 | `PC-ONCE-PER-TURN-IDENTITY` |  | 6 | 5 | 0＊ | 58・26＊ | — | 小 | 小 | 6 |
 | S3 | `PC-CHOOSE-TARGET-WITHOUT-EFFECT` |  | 5 | 5 | 0 | 0・0 | — | 小 | 小（候補を黙って減らさない記録） | 5 |

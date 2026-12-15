@@ -313,15 +313,15 @@ class YieldTest(unittest.TestCase):
             with self.subTest(label=label):
                 rejects(self, state, UsePokemonPower(0, pid(state, UY), 0), PW3)  # コインを投げない（乱数・ログを変えない）
 
-    def test_rainbow_in_the_deck_is_rb2_when_chosen(self):
+    def test_rainbow_in_the_deck_is_not_offered(self):
+        """v0.255: 山札のレインボーエネルギーは「「超」エネルギーカード」に当たらない（選べるものに入れない。v0.98〜v0.254 は選ぶと RB2、それだけなら使う前に RB2）。"""
         state = board(mon(UI), bench=(mon(UY),), deck=[PS, H.RAINBOW_ENERGY, W], prizes=0)  # v0.147: サイド 0 枚
         card = use(state, pid(state, UY), HD)
-        rainbow = next(u for u in card.decision.options if card.cards[u].card_id == H.RAINBOW_ENERGY)
-        self.assertEqual((card.decision.context_value("unresolved_choices"), card.decision.context_value("unresolved_code")), ((rainbow,), RB2))
-        rejects(self, card, ResolveDecision(0, card.decision.id, (rainbow,)), RB2)
-        self.assertEqual(answer(card, (next(u for u in card.decision.options if u != rainbow),)).decision.kind, SELECT_POKEMON)
+        self.assertEqual(card_ids(card, card.decision.options), [PS])
+        self.assertEqual((card.decision.context_value("unresolved_choices", ()), card.decision.context_value("unresolved_code")), ((), None))
+        self.assertEqual(answer(card, card.decision.options).decision.kind, SELECT_POKEMON)
         only = board(mon(UI), bench=(mon(UY),), deck=[H.RAINBOW_ENERGY, W])
-        rejects(self, only, UsePokemonPower(0, pid(only, UY), 0), RB2)  # コインの前
+        rejects(self, only, UsePokemonPower(0, pid(only, UY), 0), PW3)  # コインの前。レインボーエネルギーだけでは選べるカードがない
 
     def test_targets_are_own_unowns_that_can_take_energy(self):
         state = board(mon(UI), bench=(mon(UY), mon(UE)), opponent=mon(UD), deck=[PS], prizes=0)  # v0.147: サイド 0 枚

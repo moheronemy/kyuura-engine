@@ -173,8 +173,10 @@ LOWER_BOUND = (
 )
 POSSIBLE = (
     ("うか DV2", H.KOGAS_BEEDRILL, cocoon, (), declare, DV2),
-    ("ファイヤーブースト", H.RAINBOW_ENERGY, fire_boost, (evolve_into(H.TYPHLOSION_PF1),), use_answer, RB2),
 )
+# v0.255（docs/off-field-rainbow-v0.255.md）: 山札のレインボーエネルギーは「「炎」エネルギーカード」に当たらないので、ファイヤーブーストは止めない（v0.147〜v0.254 は POSSIBLE に
+# 入れて RB2 で止めた）。どの配分でも受理することを RainbowNotOfferedTest で確かめる
+FIRE_BOOST = ("ファイヤーブースト", H.RAINBOW_ENERGY, fire_boost, (evolve_into(H.TYPHLOSION_PF1),), use_answer, None)
 
 
 def before(case, state):
@@ -298,7 +300,7 @@ class AcceptedPathTest(unittest.TestCase):
 
 
 class PossiblePresenceTest(unittest.TestCase):
-    """山札にあると止めるカード（［うか］の DV2・ファイヤーブーストのレインボーエネルギー）は、山札にあるかもしれないカード（持ち主が知っている集合）で決める。"""
+    """山札にあると止めるカード（［うか］の DV2。v0.254 まではファイヤーブーストのレインボーエネルギーも）は、山札にあるかもしれないカード（持ち主が知っている集合）で決める。"""
 
     def test_card_only_in_the_prizes_still_stops(self):
         for case in POSSIBLE:
@@ -321,20 +323,39 @@ class PossiblePresenceTest(unittest.TestCase):
         self.assertEqual(sorted(E.possible_deck_cards(state, 0)), sorted([*state.players[0].deck, *state.players[0].prizes]))
 
 
-class MixedStopTest(unittest.TestCase):
-    """止めるカードと止めないカードがある経路: 止めないカードが山札にあることを下限で確かめられなければ止める。"""
+class RainbowNotOfferedTest(unittest.TestCase):
+    """v0.255（docs/off-field-rainbow-v0.255.md）: 山札のレインボーエネルギーは「「X」エネルギーカード」に当たらない（RB2 で止めない。選べるものに入れない）。レインボーエネルギーが
+    山札にあってもサイドにあっても、受理・拒否・コード・理由の文は同じ。"""
 
-    def test_yield_rainbow_only_possible_is_rb2_in_both_twins(self):
+    def test_fire_boost_is_accepted_wherever_the_rainbow_is(self):
+        name, card, build, steps, check, _code = FIRE_BOOST
+        for conventions in SETS:
+            with self.subTest(conventions=conventions):
+                state = build(1, conventions=conventions)
+                twin = swap_hidden(state, card)
+                self.assertEqual(twin_command_problems([state, twin], [*steps, check], owner_knowledge=True), [])
+                for s in (before(FIRE_BOOST, state), before(FIRE_BOOST, twin)):
+                    self.assertEqual(command_outcome(s, check(s))[0], ("accepted",))
+        state = before(FIRE_BOOST, build(1))
+        chosen = apply_command(with_coin_results(state, CoinSide.HEADS), check(state))
+        self.assertEqual({chosen.cards[o].card_id for o in chosen.decision.options}, {F})  # 山札のレインボーエネルギーは選べるものに入らない
+
+    def test_yield_with_only_a_rainbow_possible_is_pw3_in_both_twins(self):
         state = yield_(0, extra=(H.RAINBOW_ENERGY,))
         twin = swap_hidden(state, H.RAINBOW_ENERGY)
         self.assertEqual(twin_command_problems([state, twin], [declare], owner_knowledge=True), [])
-        self.assertEqual(command_outcome(state, declare(state))[0], ("UnsupportedError", RB2, E.rainbow_possible_in_deck_error(P_TYPE).message))
+        for s in (state, twin):
+            self.assertEqual(command_outcome(s, declare(s))[0][:2], ("UnsupportedError", PW3))  # 「超」エネルギーカードを確かめられない（レインボーエネルギーは数えない）
 
-    def test_yield_with_a_confirmed_psychic_energy_offers_the_rainbow_as_a_stop_choice(self):
+    def test_yield_with_a_confirmed_psychic_energy_does_not_offer_the_rainbow(self):
         state = with_coin_results(yield_(2, prizes=(W,), extra=(H.RAINBOW_ENERGY,)), CoinSide.HEADS)
         done = apply_command(state, declare(state))
-        rainbow = next(o for o in done.decision.options if done.cards[o].card_id == H.RAINBOW_ENERGY)
-        self.assertEqual(done.decision.context_value("unresolved_choices"), (rainbow,))  # 山札を見たあとの決定（本人が見る）は実際の山札で決める
+        self.assertEqual({done.cards[o].card_id for o in done.decision.options}, {P})
+        self.assertEqual(done.decision.context_value("unresolved_choices", ()), ())
+
+
+class MixedStopTest(unittest.TestCase):
+    """止めるカードと止めないカードがある経路: 止めないカードが山札にあることを下限で確かめられなければ止める。"""
 
     def test_increase_under_goop_gas_stops_with_the_fixed_reason(self):
         """まきちらせ!ベトベトガスのもとでベンチに出したアンノーンI（ガスのあとに出すと GG1 で出せないので、出したあとにガスを使う）。山札のアンノーンを持ち主が確かめられても、
@@ -385,9 +406,6 @@ class RemainingAttackLeakTest(unittest.TestCase):
         self.assertEqual([o[:2] for o in outcomes], [("UnsupportedError", DV2)] * 2)
         self.assertEqual(outcomes[0], outcomes[1])  # 理由の文も同じ（山札のカードの uid を書かない）
         self.assertEqual(twin_command_problems([s, twin], [UseAttack(0, 1)], owner_knowledge=True), [])
-
-
-P_TYPE = E.EnergyType.PSYCHIC
 
 
 class DocumentTest(unittest.TestCase):

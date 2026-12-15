@@ -446,7 +446,7 @@ class TwinTest(unittest.TestCase):
             with self.subTest(case.name):
                 s = V151.board(case, [V151.RAINBOW] + [P] * 5)
                 results = self.assertSameViews([s, V147.swap_hidden(s, V151.RAINBOW)], [UseAttack(0, 0)])
-                self.assertEqual(results[0].diagnosis.diagnostic_id, V150.RB2)
+                self.assertEqual(results[0].outcome, D.ACCEPTED)  # v0.255（docs/off-field-rainbow-v0.255.md）: RB2 で止めない（v0.152〜v0.254 はどちらも RB2 の診断）
                 s = V151.set_aside_board(case, [V151.RAINBOW] + [P] * 4)
                 self.assertSameViews([s, swap_set_aside(s, V151.RAINBOW)], [UseAttack(0, 0)])
         s = fc1_board()

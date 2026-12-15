@@ -1335,23 +1335,8 @@ def wild_growth_question(run: AttackRun, pokemon: PokemonInPlay | None) -> None:
     raise run.res.question(name, f"［おいしげる］（「草」エネルギーカードは「草」2 個ぶん）・ポケモン {pokemon.pokemon_id} のカード {uid}")
 
 
-def rainbow_attach_question(run: AttackRun, uids, energy_type: EnergyType) -> None:
-    """v0.58（RB2）: 山札・トラッシュ・手札から「「○」エネルギーカード」をつけるワザで、選べるかもしれないレインボーエネルギーがあれば止める。"""
-    cards = E.rainbow_cards_in(run.state, uids)
-    if cards:
-        raise run.res.question("rainbow_attach_type", f"レインボーエネルギー {cards}・「{energy_type.ja}」エネルギーカード")
-
-
 # v0.151: 山札を見る前の止める判定の理由の文に添える決まった文（カードの uid・枚数・位置を書かない）
 DECK_PRECHECK_NOTE = "山札を見る前に、山札とサイドなどの見えないカードの配分を読まずに確かめられない。情報漏れを防ぐための保守的な制限。v0.151"
-
-
-def rainbow_deck_attach_question(run: AttackRun, energy_type: EnergyType) -> None:
-    """v0.151（docs/deck-search-stop-oracles-v0.151.md 3 章）: 山札から「○」エネルギーカードをつけるワザの RB2 を、山札にあるかもしれないカード（``effects.deck_rainbow_possible``。
-    持ち主が知っている集合）で決める。山札を見る前（宣言の前の先読み）と、見たあと（答えの確かめ）で同じ結果になる。v0.150 までは実際の山札のレインボーエネルギーを読み
-    （``rainbow_attach_question``）、宣言の前の先読みで、山札とサイドの配分で宣言の受理・拒否と理由の文（uid）が変わった（PSP-DECK-SEARCH-STOP-ORACLES）。理由の文は決まった文。"""
-    if E.deck_rainbow_possible(run.state, run.player):
-        raise run.res.question("rainbow_attach_type", f"山札にレインボーエネルギーがあるかもしれない（{DECK_PRECHECK_NOTE}）・「{energy_type.ja}」エネルギーカード")
 
 
 @dataclass(frozen=True)
@@ -3596,13 +3581,9 @@ def _typed_basic_energy(state: GameState, uid: int, energy_type: EnergyType) -> 
 def milled_type_energy(run: AttackRun, milled: tuple[int, ...], energy_type: EnergyType) -> tuple[int, ...]:
     """v0.95: 自分の山札の上からトラッシュしたカード ``milled`` のうち、説明の「「``energy_type``」エネルギーカード」（その色の基本エネルギーカード。トラッシュした順）。
 
-    - 山札の上からトラッシュしたレインボーエネルギーが「「X」エネルギーカード」に当たるかは決まらない（v0.73 の熱血!の FV1 と同じ問い ``milled_rainbow_energy``）。トラッシュするまで
-      山札の上のカードは分からないので、山札・サイド（``hidden_deck_pool``）にレインボーエネルギーがあれば止める（先読みが宣言の前に見つける。トラッシュした 5 枚によらない）
-    - 特殊エネルギーのうち、その色を出さないもの（無色2個エネルギーなど）は当たらない。ミラクルエネルギーは場の外では色がない（v0.85 の読み方。``rainbow_cards_in`` と同じ）"""
-    rainbow = E.rainbow_cards_in(run.state, hidden_deck_pool(run, milled))
-    if rainbow:
-        # v0.149: 理由の文に見えないカードの uid を書かない（山札にあるかもしれないレインボーエネルギーがあることだけ）
-        raise run.res.question("milled_rainbow_energy", f"ワザ {run.key}・山札にあるかもしれないレインボーエネルギー・「{energy_type.ja}」エネルギーカード")
+    - v0.255（docs/off-field-rainbow-v0.255.md）: 山札の上からトラッシュしたレインボーエネルギーは「「X」エネルギーカード」に当たらない（場の外では色のない特殊エネルギーカード。
+      ``effects.OFF_FIELD_RAINBOW_RULE``。v0.95〜v0.254 は、山札・サイドにレインボーエネルギーがあれば FV1 で宣言の前に止めた）
+    - 特殊エネルギーのうち、その色を出さないもの（無色2個エネルギーなど）は当たらない。ミラクルエネルギーは場の外では色がない（v0.85 の読み方）"""
     return tuple(uid for uid in milled if _typed_basic_energy(run.state, uid, energy_type))
 
 
@@ -4269,7 +4250,6 @@ class AttachFromDiscard(Element):
             # v0.85: つける先の制限のある特殊エネルギー（ミラクルエネルギー）は、つける先（このカード）につけられるものだけ
             return [uid for uid in run.state.players[run.player].discard if run.state.card_def(uid).category == "energy"
                     and E.energy_attach_target_allowed(run.state, uid, run.attacker())]
-        rainbow_attach_question(run, run.state.players[run.player].discard, self.energy_type)  # v0.58: RB2
         if self.typed_cards:
             return [uid for uid in run.state.players[run.player].discard if E.off_field_typed_energy_card(run.state, uid, self.energy_type)
                     and E.energy_attach_target_allowed(run.state, uid, run.attacker())]
@@ -6774,7 +6754,6 @@ class AttachFromDeck(Element):
     decision_kind: ClassVar[str] = ATTACH_FROM_DECK
 
     def candidates(self, run: AttackRun) -> list[int]:
-        rainbow_deck_attach_question(run, self.energy_type)  # v0.58: RB2。v0.151: 山札を見る前は、山札にあるかもしれないカードで決める（配分を読まない）
         return E.deck_energy_candidates(run.state, run.player, self.energy_type)
 
     def has_target(self, run: AttackRun) -> bool:
@@ -6885,7 +6864,6 @@ class AttachFromDeckToBench(Element):
         return kind in (ATTACH_FROM_DECK, ATTACH_TO_BENCH)
 
     def candidates(self, run: AttackRun) -> list[int]:
-        rainbow_deck_attach_question(run, self.energy_type)  # v0.58: RB2。v0.151: 山札を見る前は、山札にあるかもしれないカードで決める（配分を読まない）
         return E.deck_energy_candidates(run.state, run.player, self.energy_type)
 
     def targets(self, run: AttackRun) -> list[PokemonInPlay]:
@@ -8294,7 +8272,6 @@ class AttachFromHand(Element):
     decision_kind: ClassVar[str] = ATTACH_FROM_HAND
 
     def _candidates(self, run: AttackRun) -> list[int]:
-        rainbow_attach_question(run, run.state.players[run.player].hand, self.energy_type)  # v0.58: RB2
         return E.hand_basic_energy(run.state, run.player, self.energy_type)
 
     def has_target(self, run: AttackRun) -> bool:
@@ -10169,7 +10146,6 @@ class AttachFromHandToChosen(Element):
         return kind in (SELECT_POKEMON, ATTACH_FROM_HAND)
 
     def _cards(self, run: AttackRun) -> list[int]:
-        rainbow_attach_question(run, run.state.players[run.player].hand, self.energy_type)  # v0.58: RB2
         return E.hand_basic_energy(run.state, run.player, self.energy_type)
 
     def _pokemon(self, run: AttackRun) -> list[int]:
@@ -10874,10 +10850,9 @@ class PlusHeadsPerOwnCounters:
 
 
 def discard_type_energy_cards(run: AttackRun, energy_type: EnergyType) -> list[int]:
-    """v0.85: ワザを使ったプレイヤーのトラッシュの「``energy_type``」の基本エネルギーカード（トラッシュの並び）。トラッシュのレインボーエネルギーを数えるかは決まらない（RB2 と
-    同じ問い）ので、あれば止める。"""
+    """v0.85: ワザを使ったプレイヤーのトラッシュの「``energy_type``」の基本エネルギーカード（トラッシュの並び）。トラッシュのレインボーエネルギーは数えない
+    （v0.255（docs/off-field-rainbow-v0.255.md）。v0.85〜v0.254 は RB2 と同じ問いで止めた）。"""
     discard = run.state.players[run.player].discard
-    rainbow_attach_question(run, discard, energy_type)
     return [uid for uid in discard if run.state.card_def(uid).is_basic_energy and run.state.card_def(uid).provides is energy_type]
 
 
@@ -10936,7 +10911,6 @@ class AttachFromDeckUpToNamedCount(Element):
                    if not run.state.is_face_down(p) and E.field_name_matches(run.state, p, (self.name,)))  # v0.124: 両方の名前
 
     def candidates(self, run: AttackRun) -> list[int]:
-        rainbow_deck_attach_question(run, self.energy_type)  # v0.58: RB2。v0.151: 山札を見る前は、山札にあるかもしれないカードで決める（配分を読まない）
         return E.deck_energy_candidates(run.state, run.player, self.energy_type)
 
     def run(self, run: AttackRun) -> bool:
@@ -14159,10 +14133,10 @@ class AttachFromDeckByHeads(Element):
     def decides(self, kind: str) -> bool:
         return kind in (ATTACH_FROM_DECK, SELECT_POKEMON)
 
-    def cards(self, run: AttackRun) -> tuple[tuple[int, ...], tuple[int, ...]]:
-        """(山札の選べるカード, そのうちの選ぶと止めるレインボーエネルギー)。山札にあるあいだの印刷の定義で決める（uid の小さい順）。"""
-        rainbow = tuple(sorted(E.rainbow_cards_in(run.state, run.state.players[run.player].deck)))
-        return tuple(sorted(set(E.deck_energy_candidates(run.state, run.player, self.energy_type)) | set(rainbow))), rainbow
+    def cards(self, run: AttackRun) -> tuple[int, ...]:
+        """山札の選べるカード。山札にあるあいだの印刷の定義で決める（uid の小さい順）。v0.255（docs/off-field-rainbow-v0.255.md）: 山札のレインボーエネルギーは選べるものに入れない
+        （v0.113〜v0.254 は選ぶと RB2 で止める選択肢として出した）。"""
+        return tuple(sorted(E.deck_energy_candidates(run.state, run.player, self.energy_type)))
 
     def targets(self, run: AttackRun) -> tuple[tuple[int, ...], tuple[tuple[int, str, str], ...]]:
         """(つけられる自分の場のポケモン（バトル場 → ベンチ）, そのうちの選ぶと止めるもの (番号, コード, 理由))。状態・乱数・問いの記録を変えない。"""
@@ -14200,35 +14174,29 @@ class AttachFromDeckByHeads(Element):
             return False
         if len(stops) == len(targets):
             raise UnsupportedError(stops[0][1], stops[0][2])  # 止めないつけ先がない（FD1・VS1 など。答えのない決定を出さない）
-        cards, rainbow = self.cards(run)
-        usable = len(cards) - len(rainbow)
-        # v0.151（docs/deck-search-stop-oracles-v0.151.md 3 章）: 山札を見る前（宣言の前の先読みが試すコインの面を含む）の RB2・FC1 は、実際の山札ではなく、山札にあるかもしれない
-        # カード（``effects.deck_rainbow_possible``）と配分を読まない下限（``deck_lower_bound_where``・``deck_count_may_fall_short``）で決める。v0.150 までは実際の山札の枚数・
-        # レインボーエネルギーを読み、配分で宣言の受理・拒否と理由の文（枚数・uid）が変わった（PSP-DECK-SEARCH-STOP-ORACLES）。下限が H 以上なら、山札のレインボーエネルギーは
-        # 今までどおり選ぶと止める選択肢として出す
+        cards = self.cards(run)
+        usable = len(cards)
+        # v0.151（docs/deck-search-stop-oracles-v0.151.md 3 章）: 山札を見る前（宣言の前の先読みが試すコインの面を含む）の FC1 は、実際の山札ではなく、配分を読まない下限
+        # （``deck_lower_bound_where``・``deck_count_may_fall_short``）で決める。v0.150 までは実際の山札の枚数を読み、配分で宣言の受理・拒否と理由の文が変わった
+        # （PSP-DECK-SEARCH-STOP-ORACLES）。v0.255（docs/off-field-rainbow-v0.255.md）: 山札にあるかもしれないレインボーエネルギーの RB2 はなくなった
         state = run.state
         def fits(uid: int) -> bool:  # ``deck_energy_candidates`` の 1 枚ずつの条件（カードの定義だけで決まる）
             return state.card_def(uid).is_basic_energy and state.card_def(uid).provides is self.energy_type
 
-        if E.deck_lower_bound_where(state, run.player, fits) < heads:
-            if E.deck_rainbow_possible(state, run.player):
-                raise run.res.question("rainbow_attach_type", f"山札にレインボーエネルギーがあるかもしれず、それを選ばないと「おもて」の数 {heads} 枚にならないかもしれない（"
-                                                              f"{DECK_PRECHECK_NOTE}）・「{self.energy_type.ja}」エネルギーカード")
-            if E.deck_count_may_fall_short(state, run.player, fits, heads):
-                raise run.res.question("stated_cards_short", f"山札の「{self.energy_type.ja}」エネルギーカードが「おもて」の数 {heads} 枚より少ないかもしれない（{DECK_PRECHECK_NOTE}）")
-        if 0 < usable < heads or (usable < heads and rainbow):
+        if E.deck_lower_bound_where(state, run.player, fits) < heads and E.deck_count_may_fall_short(state, run.player, fits, heads):
+            raise run.res.question("stated_cards_short", f"山札の「{self.energy_type.ja}」エネルギーカードが「おもて」の数 {heads} 枚より少ないかもしれない（{DECK_PRECHECK_NOTE}）")
+        if 0 < usable < heads:
             raise RuntimeError(f"ワザ {run.key} の山札を見る前の確かめを通ったのに、山札の選べるカードが「おもて」の数 {heads} 枚より少ない（エンジンの不具合）")
         low = heads if usable >= heads else 0
-        extra = (("stage", "card"), ("heads", heads)) + _unresolved_extra(rainbow, E.RAINBOW_ATTACH_CODE, E.RAINBOW_ATTACH_REASON.format(type=self.energy_type.ja))
-        run.suspend(kind=ATTACH_FROM_DECK, player=run.player, options=cards, min_choices=low, max_choices=heads, carry=True, extra=extra)
+        run.suspend(kind=ATTACH_FROM_DECK, player=run.player, options=cards, min_choices=low, max_choices=heads, carry=True, extra=(("stage", "card"), ("heads", heads)))
         return True
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         heads = run.carried["heads"]
         if decision.kind == ATTACH_FROM_DECK:
-            cards, rainbow = self.cards(run)
-            wanted = heads if len(cards) - len(rainbow) >= heads else 0
-            if len(set(choices)) != len(choices) or any(card not in cards or card in rainbow for card in choices) or len(choices) != wanted:
+            cards = self.cards(run)
+            wanted = heads if len(cards) >= heads else 0
+            if len(set(choices)) != len(choices) or any(card not in cards for card in choices) or len(choices) != wanted:
                 raise RuntimeError(f"つけるカード {choices} が、山札の「{self.energy_type.ja}」エネルギーカードの「おもて」の数 {heads} 枚ではない（エンジンの不具合）")
             if not choices:
                 self._none(run, "no_candidates")

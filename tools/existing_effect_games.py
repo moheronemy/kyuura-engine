@@ -226,7 +226,7 @@ from kyuura_engine.effects import color_effect_status, photosynthesis_on, traine
 from kyuura_engine.commands import PromoteActive, RemoveDisguise, TakePrize  # noqa: E402  v0.49
 from kyuura_engine.effects import PowerKey as E_PowerKey  # noqa: E402  v0.49
 from kyuura_engine.effects import (  # v0.95
-    ArrangeDeckTopExactlyEffect, DamageThenMillReturnTypeEnergy, MillSelfThenDamage, discard_to_hand_suppressor, rainbow_cards_in,
+    ArrangeDeckTopExactlyEffect, DamageThenMillReturnTypeEnergy, MillSelfThenDamage, discard_to_hand_suppressor,
 )
 from kyuura_engine.effects import (  # noqa: E402  v0.49
     any_color_energy, attack_cost_payable, available_attacks, current_form, find_attack_option, recall_records, shapeshift_choices,
@@ -2342,17 +2342,13 @@ def _v151_short_possible(state, player, fits, count, *, added=0) -> bool:
     return max(lower, 1) <= min(upper, count - 1)
 
 
-def _v151_rainbow_possible(state, player) -> bool:
-    """v0.151: 山札にレインボーエネルギーがあるかもしれない（山札にあるかもしれないカード ``searchable_deck_cards``。サイドにあって山札にない場合も。エンジンの RB2 の確かめと同じ条件）。"""
-    return any(state.cards[uid].card_id == RAINBOW_ENERGY for uid in E.searchable_deck_cards(state, player))
-
-
-def _v113_attract_short(state, command, *, rainbow=False) -> bool:
-    """v0.113: ゆうでん（相手のワザとして使うものも）を、山札の「雷」の基本エネルギーカードがコインの枚数（3）より少ない（``rainbow`` なら、山札にレインボーエネルギーもある。そうでなければ
-    1 枚以上ある）ときに宣言した（FC1・RB2。「おもて」の数によっては H 枚を選べない）。道具が山札を数える（エンジンの問い合わせを読まない）。
+def _v113_attract_short(state, command) -> bool:
+    """v0.113: ゆうでん（相手のワザとして使うものも）を、山札の「雷」の基本エネルギーカードがコインの枚数（3）より少ないかもしれない（1 枚以上ある）ときに宣言した（FC1。
+    「おもて」の数によっては H 枚を選べない）。道具が山札を数える（エンジンの問い合わせを読まない）。
 
     v0.151（docs/deck-search-stop-oracles-v0.151.md）: エンジンは山札を見る前の確かめを配分を読まずに行うので、道具も同じ条件で数える: 配分を読まない下限が 3 より少なく、
-    レインボーエネルギーが山札にあるかもしれなければ RB2、なければ 1 枚以上 3 枚より少ない配分がありうるとき FC1。"""
+    1 枚以上 3 枚より少ない配分がありうるとき FC1。v0.255（docs/off-field-rainbow-v0.255.md）: 山札のレインボーエネルギーは「雷」エネルギーカードに当たらないので、RB2 はない
+    （v0.254 までは、山札にレインボーエネルギーがあるかもしれなければ RB2 だった）。"""
     if "DamageThenCoinsAttachTypedEnergyFromDeck" not in _attack_and_copied_types(state, command):
         return False
     player = command.player
@@ -2360,23 +2356,8 @@ def _v113_attract_short(state, command, *, rainbow=False) -> bool:
     def lightning(uid):
         return _v113_basic(state, uid, EnergyType.LIGHTNING)
 
-    if E.deck_lower_bound_where(state, player, lightning) >= 3:
-        return False
-    if rainbow:
-        return _v151_rainbow_possible(state, player)
-    return not _v151_rainbow_possible(state, player) and _v151_short_possible(state, player, lightning, 3)
+    return E.deck_lower_bound_where(state, player, lightning) < 3 and _v151_short_possible(state, player, lightning, 3)
 
-
-def _v113_static_rainbow(state, command) -> bool:
-    """v0.113: メリープ（neo1-038）のせいでんき（既存の ``AttachFromDeckUpToNamedCount``）を、山札にレインボーエネルギーがあるときに宣言した（既存の RB2。v0.113 の L113 のデッキに
-    レインボーエネルギーを入れたので起こる。それまでのデッキでは起こらなかった）。v0.151: 山札にあるかもしれない（サイドにあって山札にない場合も。エンジンと同じ配分を読まない条件）。"""
-    return "AttachFromDeckUpToNamedCount" in _attack_and_copied_types(state, command) and _v151_rainbow_possible(state, command.player)
-
-
-def _v113_discard_rainbow(state, command) -> bool:
-    """v0.113: ダークフレイム（相手のワザとして使うものも）を、自分のトラッシュにレインボーエネルギーがあるときに宣言した（RB2）。"""
-    return "DiscardEnergyThenDamageThenAttachFromDiscard" in _attack_and_copied_types(state, command) and any(
-        state.cards[uid].card_id == RAINBOW_ENERGY for uid in state.players[command.player].discard)
 
 
 def _attack_effect_of(state, command):
@@ -2692,11 +2673,7 @@ V031_STOPS = {
         or _v095_mill_count(st, c) is not None and len(st.players[c.player].deck) < _v095_mill_count(st, c)
         # v0.115: やまくだき（相手の山札が、使うポケモンの「闘」の基本エネルギーカードの枚数より少ない）
         or _v115_mill_short(st, c)),
-    # v0.95（FV1。v0.73 の熱血!と同じ問い）: 山札の上からトラッシュしたカードの「「X」エネルギーカード」を数える・手札に加えるワザで、自分の山札・サイドにレインボーエネルギーがある
-    # （やまくずしは場のポケモンタワーで手札に加える部分が消えるなら当たらない）
-    "UNRESOLVED_FERVOR_RAINBOW_ENERGY": lambda st, c: _v095_mill_count(st, c) is not None and bool(rainbow_cards_in(
-        st, (*st.players[c.player].deck, *(uid for uid in st.players[c.player].prizes if uid is not None)))) and not (
-        isinstance(_attack_effect(st, c), DamageThenMillReturnTypeEnergy) and discard_to_hand_suppressor(st) is not None),
+    # v0.255（docs/off-field-rainbow-v0.255.md）: FV1（山札・サイドのレインボーエネルギー）では止まらない（v0.95〜v0.254 の UNRESOLVED_FERVOR_RAINBOW_ENERGY の行を除いた）
     # v0.95（LT1）: みらいよち（ネイティオ）で、自分の山札も相手の山札も 3 枚より少ない
     "UNRESOLVED_ATTACK_DECK_TOP_SHORT": lambda st, c: isinstance(_attack_effect(st, c), ArrangeDeckTopExactlyEffect) and all(
         len(p.deck) < _attack_effect(st, c).count for p in st.players),
@@ -2783,9 +2760,7 @@ V031_STOPS = {
                                                     or _v120_twister_short(st, c)
                                                     # v0.119: おにびあつめ（v0.75。W119 対 F75 で初めて起こった）。トラッシュの「炎」の基本エネルギーカードが 1 枚以上でコインの枚数より少ない
                                                     or _v119_recover_by_heads_short(st, c)),
-    # v0.113: ゆうでんの山札のレインボーエネルギー（「雷」エネルギーカードが「おもて」の数より少ないとき、それを選ばないと足りない）・ダークフレイムのトラッシュのレインボーエネルギー
-    # （RB2）。道具が山札・トラッシュのカードを別に数えて確かめる
-    "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE": lambda st, c: _v113_attract_short(st, c, rainbow=True) or _v113_discard_rainbow(st, c) or _v113_static_rainbow(st, c),
+    # v0.255（docs/off-field-rainbow-v0.255.md）: RB2（場の外のレインボーエネルギー）では止まらない（v0.113〜v0.254 の UNRESOLVED_RAINBOW_ATTACH_AS_TYPE の行を除いた）
     # v0.44: 場に出てから 1 度しか使えないワザ（ネギでたたく・りゅうのきおく・ひっさつばり）を、このポケモンがもう使った（場のポケモンの記録 ``attacks_used_once``）
     "ATTACK_ALREADY_USED": lambda st, c: (_attacker(st, c).card, c.attack_index) in _attacker(st, c).attacks_used_once,
     # v0.45: ワザを使うポケモンが手順 4 の効果を 2 つ以上受けている（AC13。スミをかけるの「それ以後」の効果が重なる）

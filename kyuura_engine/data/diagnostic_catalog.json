@@ -3326,23 +3326,6 @@
    "text": "この場面の扱いは、基準のルールと記録からは決まらないため、エンジンはこの操作を受け付けません。",
    "text_source": "category"
   },
-  "UNRESOLVED_FERVOR_RAINBOW_ENERGY": {
-   "category": "unresolved_ruling",
-   "raised_as": [
-    "unsupported"
-   ],
-   "origins": [
-    "stop_ledger"
-   ],
-   "basis": "台帳 research_stop_code・分類 C",
-   "scenes": [
-    "UNRESOLVED_FERVOR_RAINBOW_ENERGY"
-   ],
-   "case": "UNRESOLVED_FERVOR_RAINBOW_ENERGY",
-   "case_status": "identified",
-   "text": "この場面の扱いは、基準のルールと記録からは決まらないため、エンジンはこの操作を受け付けません。",
-   "text_source": "category"
-  },
   "UNRESOLVED_FLASH_DECK_SHORT": {
    "category": "unresolved_ruling",
    "raised_as": [
@@ -5519,23 +5502,6 @@
     "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
    ],
    "case": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
-   "case_status": "identified",
-   "text": "この場面の扱いは、基準のルールと記録からは決まらないため、エンジンはこの操作を受け付けません。",
-   "text_source": "category"
-  },
-  "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE": {
-   "category": "unresolved_ruling",
-   "raised_as": [
-    "unsupported"
-   ],
-   "origins": [
-    "stop_ledger"
-   ],
-   "basis": "台帳 research_stop_code・分類 C",
-   "scenes": [
-    "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE"
-   ],
-   "case": "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE",
    "case_status": "identified",
    "text": "この場面の扱いは、基準のルールと記録からは決まらないため、エンジンはこの操作を受け付けません。",
    "text_source": "category"

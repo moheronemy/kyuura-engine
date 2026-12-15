@@ -13,7 +13,7 @@ import pathlib
 import re
 import unittest
 
-from kyuura_engine import UnsupportedError, UseAttack, UsePokemonPower
+from kyuura_engine import IllegalActionError, UnsupportedError, UseAttack, UsePokemonPower
 from kyuura_engine import effects as E
 from kyuura_engine.cards import EnergyType
 from kyuura_engine.coins import CoinSide
@@ -87,11 +87,14 @@ class ControlTest(unittest.TestCase):
     def test_water_gun_with_rainbow_still_stops_rb1(self):
         stops(self, board({"card": MISTYS_STARMIE, "energy": [W, RE], "evolved_from": MISTYS_STARYU}), UseAttack(0, 0), RB1)
 
-    def test_rain_dance_with_rainbow_still_stops_rb2(self):
+    def test_rain_dance_does_not_take_a_rainbow_from_the_hand(self):
+        """v0.255: 手札のレインボーエネルギーは［あまごい］の「「水」エネルギーカード」に当たらない（受け付けない。0.200.0〜0.254.0 は RB2 で止めた）。"""
         state = board(blastoise((W, W, W)), hand=(RE,))
         b = state.players[0].active
         re_uid = next(u for u in state.players[0].hand if state.cards[u].card_id == RE)
-        stops(self, state, UsePokemonPower(0, b.pokemon_id, 0, energy=re_uid, target=b.pokemon_id), RB2)
+        with self.assertRaises(IllegalActionError) as caught:
+            apply_kernel(state, UsePokemonPower(0, b.pokemon_id, 0, energy=re_uid, target=b.pokemon_id))
+        self.assertEqual(caught.exception.code, "NOT_BASIC_ENERGY")
 
     def test_energy_control_keeps_the_v0_199_behaviour(self):
         for side in (CoinSide.HEADS, CoinSide.TAILS):

@@ -1936,6 +1936,10 @@ def family_of(code: str) -> str | None:
 RESOLVED_BY_PLAY_INTERPRETATION = {
     "UNRESOLVED_CONDUCTIVITY_MULTIPLE_SOURCES": ("v0.251 から投げない。はたらきうるわるいデンリュウが 2 匹以上でも［かんでん］は 1 匹分だけで、発生源は場の並びで最初のはたらきうる個体"
                                                  "（プレイ用の実装解釈。docs/conductivity-single-source-v0.251.md）。研究の問い（CV1）は未解決のまま"),
+    "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE": ("v0.255 から投げない。場の外（手札・山札・トラッシュ）のレインボーエネルギーは、説明の「「X」エネルギーカード」に当たらない色のない特殊"
+                                          "エネルギーカードとして扱い、選べるものに入れない（プレイ用の実装解釈。docs/off-field-rainbow-v0.255.md）。研究の問い（RB2）は未解決のまま"),
+    "UNRESOLVED_FERVOR_RAINBOW_ENERGY": ("v0.255 から投げない。山札の上からトラッシュしたレインボーエネルギーは、説明の「「X」エネルギーカード」に数えない・手札に加えない"
+                                         "（プレイ用の実装解釈。docs/off-field-rainbow-v0.255.md）。研究の問い（FV1）は未解決のまま"),
 }
 
 
