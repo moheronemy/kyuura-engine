@@ -223,7 +223,7 @@ U7-5 の対象の 7 種類のコマンド（`PlayTrainer`・`UsePokemonPower`・
 <!-- generated:rest-scan begin -->
 | 確かめ | 実装の数 | 持ち主の知識の関数を呼ぶ（A-own） | 状態の複製で試す（E） |
 |---|---|---|---|
-| `check_playable` | 77 | `BenchNameGroupFromDeckTrainer`<br>`CoinsSearchBasicEnergyPerHeads`<br>`DiscardDeckTopThenReturnTypeEnergy`<br>`LookTopTakePokemonThenShuffle`<br>`ReturnHandEnergyThenCoinSearchBasicEnergy`<br>`SearchDeckTrainer` | `BlainesHeightQuiz`<br>`BlainesQuiz`<br>`CoinHealAndCureOwnActive`<br>`CoinHealBothElseSleepBoth`<br>`CoinStatusOnOpponentActiveTrainer`<br>`ConditionOwnActiveTrainer`<br>`GuessOpponentPrizeKind`<br>`SetAsideGuessKindQuiz`<br>`SwapPleaseTrainer`<br>`SwitchOpponentWithBench`<br>`SwitchWithBench` |
+| `check_playable` | 77 | `BenchNameGroupFromDeckTrainer`<br>`CoinsSearchBasicEnergyPerHeads`<br>`LookTopTakePokemonThenShuffle`<br>`ReturnHandEnergyThenCoinSearchBasicEnergy`<br>`SearchDeckTrainer` | `BlainesHeightQuiz`<br>`BlainesQuiz`<br>`CoinHealAndCureOwnActive`<br>`CoinHealBothElseSleepBoth`<br>`CoinStatusOnOpponentActiveTrainer`<br>`ConditionOwnActiveTrainer`<br>`GuessOpponentPrizeKind`<br>`SetAsideGuessKindQuiz`<br>`SwapPleaseTrainer`<br>`SwitchOpponentWithBench`<br>`SwitchWithBench` |
 | `check_usable` | 70 | `CoinAttachEnergyFromDeckToOwnPokemon`<br>`CoinEvolveSelfFromDeck`<br>`SearchDeckWithBenchLettersToHand`<br>`SearchEvolutionCardToHand` | `ChooseFossilEvolvedThenCoinDevolveAll`<br>`CoinConditionOnEitherActive`<br>`ReturnActiveToHandWithBenchLetters`<br>`Shapeshift`<br>`StopOpponentBenchPowersThisTurn`<br>`SwitchOpponentChosenByOpponent`<br>`SwitchOpponentOnHeads` |
 | `check_activation` | 9 | `CoinBenchOwnerBasicFromDeckStadium` | なし |
 

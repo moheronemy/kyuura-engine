@@ -178,7 +178,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `arrange_deck_top` | `effects.py` FlashTrainer._offer | `player` | `cards` | `FLASH_COUNT` | started_search | significant |
 | `arrange_deck_top` | `effects.py` ShuffleThenArrangeDeckTop.resolve | `use.player` | `cards` | `self.look` | started_search | significant |
 | `arrange_deck_top` | `resolution/programs.py` ArrangeDeckTop._look | `run.player` | `cards` | `count` | started_search | significant |
-| `attach_from_deck` | `effects.py` CoinAttachEnergyFromDeckToOwnPokemon.resolve | `use.player` | `cards` | `1` | started_search | single |
+| `attach_from_deck` | `effects.py` CoinAttachEnergyFromDeckToOwnPokemon.resolve | `use.player` | `self.cards(state, use.player)` | `1` | started_search | single |
 | `attach_from_deck` | `effects.py` CoinAttachFromDeckOnEntry.resolve | `use.player` | `options` | `self.max_cards` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachBasicEnergyFromDeckToSelf.run | `run.player` | `options` | `count` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachFromDeck.run | `run.player` | `candidates` | `high` | started_search | unconfirmed |

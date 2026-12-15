@@ -86,7 +86,11 @@
 - **台帳と生成物:** 生成の確かめ 7 つ（`check_implementation_assumptions` の `--check`・`--sites`、`check_normalization_revalidation`、`build_convention_records`、`build_diagnostic_catalog`、`build_play_policy_family_plan`、`build_stop_policy_classification`）が通りました。`--sites` は新しい場所 295・なくなった場所 10 です（`d6efa12` は 291・10）。`check_research_links` は kyuura の記録と一致しています。
 - **実装上の仮定の記録:** `IA-UNOWN-BYVG-READINGS` の文と、指すテストの名前を新しい扱いに合わせました（`docs/implementation-assumptions.json`）。
 - **版:** `test_preset_decks_v0_20` の版の確かめが 0.255.0 で通りました。
-- **全体のテスト:** 文書のコミットのあとで行います。結果はこの章に追記します。
+- **全体のテスト:** 文書のコミット（`6518050`）で、429 モジュールを 30 個ずつ 15 回に分けて動かしました。9,922 件のうち、失敗が 3 件、スキップが 1 件でした。
+- **失敗の 3 件:** どれも、書いてある生成物が、作り直したものと違うという確かめです（`tests.test_legal_actions_api_design`・`tests.test_legal_actions_decision_audit`・`tests.test_legal_actions_u7_5_design`）。実装の動作の失敗ではありません。
+  - 合法手 API の仕様案と決定の監査の表（`docs/legal-actions-api-design.json`・`docs/legal-actions-decision-audit.md`）: ［YIELD］・［GIVE］の決定の選べるものの式の書き方が変わったので、作り直しました。情報源と答えの並びの判定は同じです。
+  - U7-5 の仕様の静的な走査（`scripts/build_legal_actions_u7_5_design.py` の `SCAN`）: 熱血!の使う前の確かめが山札とサイドの中身を読まなくなったので、持ち主の知識を使う確かめの一覧から `DiscardDeckTopThenReturnTypeEnergy` を除きました。今の確かめは山札の枚数だけを読みます。
+- **直したあと:** 失敗した 3 モジュールと、この版のテストのモジュールを動かし直して、71 件に失敗はありません。生成の確かめ（停止の方針の台帳・規約の記録・診断のコード表・族ごとの設計案・実装上の仮定・正規化の再確認・合法手 API の仕様案・U7-5 の仕様）も通りました。直したのは生成物とその元の表だけなので、全体は動かし直していません。
 
 ## 5. 次の作業
 
