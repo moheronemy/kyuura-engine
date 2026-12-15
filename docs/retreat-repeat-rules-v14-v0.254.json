@@ -1,0 +1,164 @@
+{
+ "format": "kyuura-vai-rules-v14/1",
+ "title": "rules-v14: defer repeated layout-only retreats in the same turn (0.254.0)",
+ "engine": {
+  "version": "0.254.0",
+  "accepted_limit": 1000,
+  "changed": false
+ },
+ "policy": {
+  "mode": "rules-v14",
+  "class": "policies.RetreatRepeatRulePolicy",
+  "rules_version": 14,
+  "base": "rules-v13",
+  "tool_version": 25,
+  "default": false
+ },
+ "targets": {
+  "audit": "all-decks-audit-v0.254",
+  "calls": [
+   628,
+   1188
+  ],
+  "pairs": [
+   [
+    "L117",
+    "F97"
+   ],
+   [
+    "L117",
+    "G84"
+   ]
+  ],
+  "seat_of_L117": 0,
+  "audit_mode": "rules-v12",
+  "audit_termination": "limit_accepted",
+  "audit_L117_retreat_accepted": {
+   "628": 794,
+   "1188": 827
+  }
+ },
+ "rule": {
+  "version": 1,
+  "kind": "retreat",
+  "trigger": "an own retreat accepted in the own (segment, turn) whose input was layout-only (below) and whose next own view, with each player's active and bench replaced by the multiset of their Pokemon, equals the view before it (nothing but the layout changed)",
+  "layout_only_input": "the discard stage (if any) has total_units max 0 (count may be above 0 when Energy is attached) and the input discards nothing; the outgoing active and the incoming bench Pokemon (actor's public view) have no special_conditions, persistent_effects, markers or trainers and no disguise; the observation has no trainer_effects, color_effects, poison_mists, replacement_poisons or trainer_locks; the stages have no role other than new_active / discard",
+  "effect": "after the trigger, for the rest of the turn the layout-only inputs of retreat candidates are removed from the input choice (other inputs of the same candidate stay selectable at the normal rank); when every buildable input that is not refused is layout-only, the candidate ranks 7 (after end_turn) for the episode; candidate kept; when it is chosen because only rank 7 remains, its inputs are not restricted (:retreat_repeat_no_alternative)",
+  "not_applicable": "view unavailable, inputs not enumerable, or another rules-v4..v8 restriction on the same inputs: the rules-v13 choice; an input that is not confirmed layout-only keeps the normal rank",
+  "first": "the first layout-only retreat of a turn is chosen as in rules-v13",
+  "reset": "turn change",
+  "base": "rules-v13",
+  "unchanged": "engine, legality, accepted limit per game, other candidates' ranks, rules-v2 repeat suppression"
+ },
+ "tests": {
+  "file": "tests/test_verification_ai_rules_v14.py",
+  "count": 16,
+  "tool_version_expectations_updated": 17
+ },
+ "pre_check_real_decks": {
+  "note": "not the target games: seed 1 chosen for this check (not an audit seed), decklists from tools/existing_effect_games.py DECKS; not registered as evidence",
+  "games": [
+   {
+    "pair": [
+     "L117",
+     "F97"
+    ],
+    "mode": "rules-v13",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "turns": 60,
+    "accepted": 711,
+    "L117_retreat_accepted": 550,
+    "L117_retreat_max_per_turn": 36,
+    "L117_attacks": 2
+   },
+   {
+    "pair": [
+     "L117",
+     "F97"
+    ],
+    "mode": "rules-v14",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "turns": 107,
+    "accepted": 331,
+    "L117_retreat_accepted": 68,
+    "L117_retreat_max_per_turn": 11,
+    "L117_attacks": 7,
+    "kept_reasons": {
+     "active_trainers": 34,
+     "incoming_trainers": 12
+    },
+    "deferred_all_attempts": 49
+   },
+   {
+    "pair": [
+     "L117",
+     "G84"
+    ],
+    "mode": "rules-v13",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "turns": 65,
+    "accepted": 562,
+    "L117_retreat_accepted": 381,
+    "L117_retreat_max_per_turn": 40,
+    "L117_attacks": 17
+   },
+   {
+    "pair": [
+     "L117",
+     "G84"
+    ],
+    "mode": "rules-v14",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "turns": 79,
+    "accepted": 239,
+    "L117_retreat_accepted": 34,
+    "L117_retreat_max_per_turn": 8,
+    "L117_attacks": 19,
+    "kept_reasons": {
+     "active_trainers": 16,
+     "incoming_trainers": 4
+    },
+    "deferred_all_attempts": 24
+   }
+  ],
+  "replay_run_matches_expectation": 4,
+  "correspondence_problems": 0,
+  "post_game_check": "not run (check_game and later steps live in the evidence store)"
+ },
+ "target_rerun": {
+  "status": "not_run",
+  "reason": "the audit seeds are only in the evidence store work record (vai-ad254-run out/seed_scan.json); the evidence store on the user's machine was not reachable from this session",
+  "to_record": [
+   "first diverging attempt vs the audit record",
+   "L117 retreat accepted",
+   "total accepted",
+   "termination",
+   "post-game check"
+  ],
+  "goal": "game_over for both and post-game checks passed; otherwise record the stop point"
+ },
+ "checks": {
+  "verification_ai_tests": {
+   "modules": "tests/test_verification_ai*.py",
+   "ran": 626,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 2
+  },
+  "generators": {
+   "build_stop_policy_classification --check": "ok",
+   "build_play_policy_family_plan --check": "ok",
+   "check_implementation_assumptions --check": "ok"
+  },
+  "public_outputs": "no audit seed and no game names containing seeds"
+ },
+ "not_covered": {
+  "W44_FC1": "stop kept (UNRESOLVED_STATED_CARDS_SHORT); stated-cards-short-call862-v0.254 doc and JSON give answers_tested 63 only, no per-count breakdown",
+  "L117_attacks": "energy attachment policy, separate issue",
+  "retreats_with_attached_trainers": "not confirmable as layout-only; normal rank in rules-v14"
+ }
+}
