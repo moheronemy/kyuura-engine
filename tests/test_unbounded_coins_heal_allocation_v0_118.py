@@ -52,6 +52,7 @@ from kyuura_engine.serialize import state_to_dict
 from kyuura_engine.state import MARKER_COLOR, RetreatCostIncrease
 from tests import helpers as H
 from tests import test_variable_coins_search_attachments_v0_113 as V113
+from tests.helpers import neutral_shield_hc3_board  # v0.216
 from tests.helpers import (
     apply_kernel,
     build_test_state,
@@ -389,8 +390,17 @@ class ConstrictTest(unittest.TestCase):
 
     def test_barrier_stops_the_coin_as_hc3(self):
         """相手が「ワザをうけない」状態（バリアー）なら、コインはマヒと「にげる」の効果だけを決めるので、投げるかが決められない（既存の HC3。状態を変えない）。"""
-        state = with_barrier(mon(OCTILLERY, (W, W)))
-        rejects(self, state, UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: バリアーの相手にもコインを 1 回投げ、バリアーがダメージとマヒ・「にげる」の効果を防ぐ（v0.118〜v0.212 は HC3）。拒否で状態を変えない確かめは、
+        # HC3 のまま残る成否のコイン（ビードルのとげでつつく）で続ける
+        for side in (HD, TL):
+            barred = with_coin_results(with_barrier(mon(OCTILLERY, (W, W))), side)
+            done = apply_kernel(barred, UseAttack(1, 1))
+            target = done.players[0].active
+            self.assertEqual((target.conditions.names(), target.persistent_effects), ((), ()))
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        rejects(self, *neutral_shield_hc3_board(1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
 
 class DarkMaxTest(unittest.TestCase):
@@ -692,14 +702,16 @@ class WonderAromaTest(unittest.TestCase):
         self.assertEqual(len(E.heal_allocations((2, 2), None)), 9)
 
     def test_opponent_barrier_blocks_only_that_heal(self):
-        """相手のポケモンへの回復は、このワザの効果（``reaches``）。相手の対戦ポケモンが「ワザをうけない」状態なら、相手が選んだ配分でもそのポケモンからはとりのぞかない（ほかは続ける）。"""
+        """相手のポケモンへの回復は、このワザの効果（``reaches``）。相手の対戦ポケモンが「ワザをうけない」状態なら、そのポケモンからはとりのぞかない（ほかは続ける）。
+        v0.225（docs/heal-barrier-candidates-v0.225.md）から、バリアーで守られたポケモンは配分のとりのぞく先に入れない（0.224.0 までは先に入り、配った数をバリアーが防いだ）。"""
         state = with_barrier(mon(IVYSAUR, (G,), damage=20))
         state.players[0].active.damage, state.players[0].bench[0].damage = 40, 20  # バリアーのミュウツーとコラッタ
         first = attack(state, 0, TL, HD)
-        self.assertEqual((first.decision.player, first.decision.context_value("heal")[1]), (0, (3, 2)))
+        self.assertEqual((first.decision.player, first.decision.context_value("heal")[:2]), (0, ((first.players[0].bench[0].pokemon_id,), (2,))))
+        self.assertEqual([e["pokemon_id"] for e in new_events(state, first, "effect_prevented")], [first.players[0].active.pokemon_id])
         table = first.decision.context_value("table")
-        done = answer(first, (table.index((2, 1)),))
-        self.assertEqual([p.damage for p in done.players[0].in_play()], [40, 10])
+        done = answer(first, (table.index((2,)),))
+        self.assertEqual([p.damage for p in done.players[0].in_play()], [40, 0])
         self.assertEqual([e["pokemon_id"] for e in new_events(first, done, "attack_heal")], [done.players[0].bench[0].pokemon_id])
         audited(self, done)
 

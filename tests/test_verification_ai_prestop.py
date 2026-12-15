@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import shutil
 import tempfile
@@ -63,6 +64,16 @@ def handles_masked(value):
 
 def rows(rec):
     return [json.loads(x) for x in rec.rows_bytes().decode("utf-8").splitlines()]
+
+
+STEP = 0.25
+
+
+def ticks(step=STEP):
+    """記録器の ``clock`` に渡す決まった時計（呼ぶたびに ``step`` 秒進む。tests/test_verification_ai_v0.py の ``float(next(ticks))`` と同じ形）。行の ``seconds`` は
+    ``round(経過, 6)`` で、その JSON の表記（0.0・1.2e-05・0.000123 など）で行のバイト数が変わるので、行のバイト数を比べるテストは実際の時計を使わない。"""
+    counter = itertools.count()
+    return lambda: next(counter) * step
 
 
 class TargetAndDedupTest(unittest.TestCase):
@@ -133,25 +144,30 @@ class LimitTest(unittest.TestCase):
                 self.assertEqual(P.reconcile(rec.summary(), rows=rec.rows_bytes()), [])
 
     def test_rows_1mib_counts_utf8_bytes_and_newlines_before_writing(self):
-        probe = P.PrestopRecorder()
+        # 行の seconds を決める（ticks。見本の行と比べる行の seconds がどちらも 0.25 で、同じバイト数になる）。直列化・書き込み・上限の判定は実際のものを通す
+        probe = P.PrestopRecorder(clock=ticks())
         probe.on_fetch(0, 0, 1, *fetch_of([cand("c0", reasons=["理由0"])]), Calls(ok_answer(pad="日本語")))
         one = len(probe.rows_bytes())  # 1 行の実際の UTF-8 のバイト数（改行をふくむ）
         self.assertEqual(probe.rows_bytes().count(b"\n"), 1)
-        limits = dict(P.DEFAULT_LIMITS, max_rows_bytes=one)
-        rec, calls = P.PrestopRecorder(limits), Calls(ok_answer(pad="日本語"))
+        self.assertEqual(rows(probe)[0]["seconds"], STEP)
+        limits = dict(P.DEFAULT_LIMITS, max_rows_bytes=one)  # 上限ちょうど
+        rec, calls = P.PrestopRecorder(limits, clock=ticks()), Calls(ok_answer(pad="日本語"))
         rec.on_fetch(0, 0, 1, *fetch_of([cand("c0", reasons=["理由0"]), cand("c1", reasons=["理由1"])]), calls)
         s = rec.summary()
         self.assertEqual((s["rows"], s["rows_bytes"], len(calls.n), s["skipped_bytes_cap"], s["capped"]), (1, one, 1, 1, [P.CAP_ROWS_BYTES]))
+        self.assertEqual(rec.rows_bytes(), probe.rows_bytes())  # 上限ちょうどの行は書く（見本と同じバイト列）
         self.assertEqual(P.reconcile(s, rows=rec.rows_bytes()), [])
 
     def test_row_too_big_after_request_is_not_written_and_stops_requests(self):
-        probe = P.PrestopRecorder()
+        probe = P.PrestopRecorder(clock=ticks())  # 上と同じく、行の seconds を決める
         probe.on_fetch(0, 0, 1, *fetch_of([cand("c0")]), Calls(ok_answer(pad="x" * 500)))
-        limit = len(probe.rows_bytes()) - 1  # 本文のない行は入るが、本文つきの行は 1 バイト入らない
-        rec, calls = P.PrestopRecorder(dict(P.DEFAULT_LIMITS, max_rows_bytes=limit)), Calls(ok_answer(pad="x" * 500))
+        self.assertEqual(rows(probe)[0]["seconds"], STEP)
+        limit = len(probe.rows_bytes()) - 1  # 本文のない行は入るが、本文つきの行は 1 バイト入らない（上限を 1 バイト超える）
+        rec, calls = P.PrestopRecorder(dict(P.DEFAULT_LIMITS, max_rows_bytes=limit), clock=ticks()), Calls(ok_answer(pad="x" * 500))
         rec.on_fetch(0, 0, 1, *fetch_of([cand("c0"), cand("c1", reasons=["y"])]), calls)
         s = rec.summary()
         self.assertEqual((len(calls.n), s["attempted"], s["unsaved_bytes_cap"], s["rows"], s["rows_bytes"], s["skipped_bytes_cap"]), (1, 1, 1, 0, 0, 1))
+        self.assertEqual((s["capped"], s["status"]), ([P.CAP_ROWS_BYTES], "capped"))
         self.assertEqual(rec.rows_bytes(), b"")  # 上限を超える行を書かない・別のファイルへ逃がさない
         self.assertEqual(P.reconcile(s, rows=rec.rows_bytes()), [])
 

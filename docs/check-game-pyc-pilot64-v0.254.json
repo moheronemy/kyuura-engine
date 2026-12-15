@@ -1,0 +1,2265 @@
+{
+ "format": "kyuura-check-game-pyc-pilot64/1",
+ "engine": {
+  "version": "0.254.0",
+  "tool_commit": "a3d3042ce01bfe96a5917f7dac282eb4a0f7f9f4",
+  "mode": "rules-v12"
+ },
+ "check_game_cache": {
+  "games": 6,
+  "runs": 36,
+  "reps_per_mode": 3,
+  "all_rc0": true,
+  "outputs_identical": true,
+  "gate_use_cache_all": true,
+  "cache_unchanged": true,
+  "caches_checked": 8,
+  "mismatch_example": {
+   "use_cache": false,
+   "failed": [
+    "commit_same",
+    "worktree_same"
+   ]
+  },
+  "median_source_s": 12.27,
+  "median_cache_s": 1.97,
+  "ratio": 0.1605,
+  "pass": true,
+  "items": [
+   {
+    "item": "n1",
+    "kind": "normal",
+    "note": "通常終局（rules-v12・0.254.0）",
+    "plan": "vai-batch-etc12-g1",
+    "json_identical": true,
+    "stdout_identical": true,
+    "median_source_s": 12.85,
+    "median_cache_s": 1.98
+   },
+   {
+    "item": "n2",
+    "kind": "normal",
+    "note": "通常終局（rules-v10・0.254.0）",
+    "plan": "vai-batch-by254-g1",
+    "json_identical": true,
+    "stdout_identical": true,
+    "median_source_s": 12.39,
+    "median_cache_s": 1.97
+   },
+   {
+    "item": "n3",
+    "kind": "normal",
+    "note": "通常終局（rules-v10・0.250.0 の道具の修正版）",
+    "plan": "vai-batch-sdq250-q1",
+    "json_identical": true,
+    "stdout_identical": true,
+    "median_source_s": 12.26,
+    "median_cache_s": 1.97
+   },
+   {
+    "item": "s1",
+    "kind": "sudden_death",
+    "note": "延長戦（サドンデス）あり（rules-v10・0.250.0）",
+    "plan": "vai-batch-ad250-p0041b",
+    "json_identical": true,
+    "stdout_identical": true,
+    "median_source_s": 12.16,
+    "median_cache_s": 1.99
+   },
+   {
+    "item": "s2",
+    "kind": "sudden_death",
+    "note": "延長戦（サドンデス）あり（rules-v10・0.250.0）",
+    "plan": "vai-batch-ad250-p0203a",
+    "json_identical": true,
+    "stdout_identical": true,
+    "median_source_s": 12.28,
+    "median_cache_s": 1.96
+   },
+   {
+    "item": "s3",
+    "kind": "sudden_death",
+    "note": "延長戦（サドンデス）あり（rules-v10・0.250.0）",
+    "plan": "vai-batch-ad250-p0338a",
+    "json_identical": true,
+    "stdout_identical": true,
+    "median_source_s": 12.09,
+    "median_cache_s": 1.93
+   }
+  ]
+ },
+ "pilot": {
+  "selection": {
+   "candidates": 268,
+   "observation_base_games": 2745,
+   "pairs_played_before": 566,
+   "low_threshold": 5,
+   "rank_rule": "low_items desc, inverse_sum desc, name",
+   "pairing": "rank i with rank i+32; on a past pair, the next unused bottom-half deck",
+   "swaps": 0,
+   "low_items_range": [
+    5,
+    23
+   ],
+   "decklist_cli_ok": 64,
+   "plans_check_ok": true,
+   "seed": "one unused value shared by all 64 games (not written here)"
+  },
+  "result": {
+   "games": 64,
+   "codes": {
+    "0": 64
+   },
+   "terminations": {
+    "game_over": 64
+   },
+   "sudden_death_games": 0,
+   "ok": true,
+   "check_pyc_cache": {
+    "True": 64,
+    "False": 0,
+    "None": 0
+   },
+   "stops": [],
+   "seat0_wins": 31,
+   "seat1_wins": 33,
+   "pairs_same_winner_both_seats": 19,
+   "turns_median": 54.0,
+   "turns_max": 101,
+   "accepted_median": 150.0,
+   "accepted_max": 505
+  },
+  "sections": [
+   {
+    "section": "s1",
+    "games": 16,
+    "codes": {
+     "0": 16
+    },
+    "terminations": {
+     "game_over": 16
+    },
+    "ok": true,
+    "time": {
+     "outer_sum": 224.77,
+     "run_wall_sum": 128.482,
+     "check_wall_sum": 82.963,
+     "check_game_sum": 32.121,
+     "pyc_gate_sum": 6.462,
+     "outer_median": 13.473,
+     "run_wall_median": 7.522,
+     "check_wall_median": 4.973,
+     "check_game_median": 2.004,
+     "pyc_gate_median": 0.402,
+     "plan_accounted_sum": 108.649
+    },
+    "plan_mib": 196.9,
+    "attempt_max_mib": 46.8
+   },
+   {
+    "section": "s2",
+    "games": 16,
+    "codes": {
+     "0": 16
+    },
+    "terminations": {
+     "game_over": 16
+    },
+    "ok": true,
+    "time": {
+     "outer_sum": 190.641,
+     "run_wall_sum": 100.235,
+     "check_wall_sum": 77.192,
+     "check_game_sum": 32.275,
+     "pyc_gate_sum": 6.543,
+     "outer_median": 11.661,
+     "run_wall_median": 6.005,
+     "check_wall_median": 4.837,
+     "check_game_median": 2.019,
+     "pyc_gate_median": 0.407,
+     "plan_accounted_sum": 85.186
+    },
+    "plan_mib": 129.8,
+    "attempt_max_mib": 17.1
+   },
+   {
+    "section": "s3",
+    "games": 16,
+    "codes": {
+     "0": 16
+    },
+    "terminations": {
+     "game_over": 16
+    },
+    "ok": true,
+    "time": {
+     "outer_sum": 223.599,
+     "run_wall_sum": 129.383,
+     "check_wall_sum": 81.019,
+     "check_game_sum": 31.991,
+     "pyc_gate_sum": 6.465,
+     "outer_median": 14.713,
+     "run_wall_median": 8.715,
+     "check_wall_median": 5.184,
+     "check_game_median": 1.994,
+     "pyc_gate_median": 0.406,
+     "plan_accounted_sum": 113.164
+    },
+    "plan_mib": 181.1,
+    "attempt_max_mib": 17.9
+   },
+   {
+    "section": "s4",
+    "games": 16,
+    "codes": {
+     "0": 16
+    },
+    "terminations": {
+     "game_over": 16
+    },
+    "ok": true,
+    "time": {
+     "outer_sum": 221.25,
+     "run_wall_sum": 126.343,
+     "check_wall_sum": 81.608,
+     "check_game_sum": 32.433,
+     "pyc_gate_sum": 6.523,
+     "outer_median": 13.264,
+     "run_wall_median": 7.413,
+     "check_wall_median": 5.026,
+     "check_game_median": 2.026,
+     "pyc_gate_median": 0.406,
+     "plan_accounted_sum": 110.358
+    },
+    "plan_mib": 174.6,
+    "attempt_max_mib": 22.1
+   }
+  ],
+  "resume_drill": {
+   "call": 64,
+   "files_compared": 20,
+   "identical": true,
+   "ok_after": true,
+   "note": "checks rerun with -ResumeChecks on a completed game without replaying it"
+  },
+  "low_item_coverage": {
+   "card": {
+    "low_items": 140,
+    "observed_in_pilot": 76,
+    "zero_before": 23,
+    "first_observed": 3
+   },
+   "attack": {
+    "low_items": 359,
+    "observed_in_pilot": 50,
+    "zero_before": 191,
+    "first_observed": 18
+   },
+   "power": {
+    "low_items": 74,
+    "observed_in_pilot": 5,
+    "zero_before": 66,
+    "first_observed": 2
+   },
+   "total": {
+    "low_items": 573,
+    "observed_in_pilot": 131,
+    "zero_before": 280,
+    "first_observed": 23
+   }
+  },
+  "global_observation": {
+   "games_complete": [
+    2745,
+    2809
+   ],
+   "distinct_cards_in_play": [
+    1236,
+    1239
+   ],
+   "attacks_declared_distinct": [
+    1434,
+    1452
+   ],
+   "powers_used_distinct": [
+    77,
+    79
+   ],
+   "trainers_played_distinct": [
+    217,
+    219
+   ]
+  },
+  "pairs": [
+   {
+    "pair": 1,
+    "decks": [
+     "W70",
+     "B70"
+    ],
+    "ranks": [
+     1,
+     33
+    ],
+    "low_items": [
+     23,
+     8
+    ],
+    "wins": {
+     "W70": 1,
+     "B70": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 2,
+    "decks": [
+     "C70",
+     "A47"
+    ],
+    "ranks": [
+     2,
+     34
+    ],
+    "low_items": [
+     22,
+     8
+    ],
+    "wins": {
+     "C70": 0,
+     "A47": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 3,
+    "decks": [
+     "W79",
+     "G98"
+    ],
+    "ranks": [
+     3,
+     35
+    ],
+    "low_items": [
+     20,
+     8
+    ],
+    "wins": {
+     "W79": 2,
+     "G98": 0
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 4,
+    "decks": [
+     "C77",
+     "L82"
+    ],
+    "ranks": [
+     4,
+     36
+    ],
+    "low_items": [
+     18,
+     8
+    ],
+    "wins": {
+     "C77": 1,
+     "L82": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 5,
+    "decks": [
+     "L70",
+     "G71"
+    ],
+    "ranks": [
+     5,
+     37
+    ],
+    "low_items": [
+     17,
+     7
+    ],
+    "wins": {
+     "L70": 0,
+     "G71": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 6,
+    "decks": [
+     "R86",
+     "W77"
+    ],
+    "ranks": [
+     6,
+     38
+    ],
+    "low_items": [
+     17,
+     7
+    ],
+    "wins": {
+     "R86": 1,
+     "W77": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 7,
+    "decks": [
+     "S83",
+     "V44"
+    ],
+    "ranks": [
+     7,
+     39
+    ],
+    "low_items": [
+     16,
+     7
+    ],
+    "wins": {
+     "S83": 0,
+     "V44": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 8,
+    "decks": [
+     "F122",
+     "R31"
+    ],
+    "ranks": [
+     8,
+     40
+    ],
+    "low_items": [
+     15,
+     7
+    ],
+    "wins": {
+     "F122": 1,
+     "R31": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 9,
+    "decks": [
+     "N80",
+     "W122"
+    ],
+    "ranks": [
+     9,
+     41
+    ],
+    "low_items": [
+     15,
+     7
+    ],
+    "wins": {
+     "N80": 2,
+     "W122": 0
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 10,
+    "decks": [
+     "S87",
+     "L39"
+    ],
+    "ranks": [
+     10,
+     42
+    ],
+    "low_items": [
+     14,
+     7
+    ],
+    "wins": {
+     "S87": 0,
+     "L39": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 11,
+    "decks": [
+     "C79",
+     "S89"
+    ],
+    "ranks": [
+     11,
+     43
+    ],
+    "low_items": [
+     14,
+     7
+    ],
+    "wins": {
+     "C79": 0,
+     "S89": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 12,
+    "decks": [
+     "E82",
+     "J97"
+    ],
+    "ranks": [
+     12,
+     44
+    ],
+    "low_items": [
+     14,
+     7
+    ],
+    "wins": {
+     "E82": 2,
+     "J97": 0
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 13,
+    "decks": [
+     "F120",
+     "G42"
+    ],
+    "ranks": [
+     13,
+     45
+    ],
+    "low_items": [
+     14,
+     7
+    ],
+    "wins": {
+     "F120": 0,
+     "G42": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 14,
+    "decks": [
+     "R71",
+     "L96"
+    ],
+    "ranks": [
+     14,
+     46
+    ],
+    "low_items": [
+     14,
+     7
+    ],
+    "wins": {
+     "R71": 0,
+     "L96": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 15,
+    "decks": [
+     "F47",
+     "F94"
+    ],
+    "ranks": [
+     15,
+     47
+    ],
+    "low_items": [
+     13,
+     7
+    ],
+    "wins": {
+     "F47": 0,
+     "F94": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 16,
+    "decks": [
+     "F72",
+     "O112"
+    ],
+    "ranks": [
+     16,
+     48
+    ],
+    "low_items": [
+     12,
+     6
+    ],
+    "wins": {
+     "F72": 1,
+     "O112": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 17,
+    "decks": [
+     "F79",
+     "W116"
+    ],
+    "ranks": [
+     17,
+     49
+    ],
+    "low_items": [
+     12,
+     6
+    ],
+    "wins": {
+     "F79": 1,
+     "W116": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 18,
+    "decks": [
+     "F75",
+     "C106"
+    ],
+    "ranks": [
+     18,
+     50
+    ],
+    "low_items": [
+     11,
+     6
+    ],
+    "wins": {
+     "F75": 0,
+     "C106": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 19,
+    "decks": [
+     "D86",
+     "A122"
+    ],
+    "ranks": [
+     19,
+     51
+    ],
+    "low_items": [
+     11,
+     6
+    ],
+    "wins": {
+     "D86": 1,
+     "A122": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 20,
+    "decks": [
+     "C72",
+     "G46"
+    ],
+    "ranks": [
+     20,
+     52
+    ],
+    "low_items": [
+     11,
+     6
+    ],
+    "wins": {
+     "C72": 2,
+     "G46": 0
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 21,
+    "decks": [
+     "G72",
+     "M60"
+    ],
+    "ranks": [
+     21,
+     53
+    ],
+    "low_items": [
+     11,
+     6
+    ],
+    "wins": {
+     "G72": 1,
+     "M60": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 22,
+    "decks": [
+     "K76",
+     "W119"
+    ],
+    "ranks": [
+     22,
+     54
+    ],
+    "low_items": [
+     11,
+     6
+    ],
+    "wins": {
+     "K76": 0,
+     "W119": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 23,
+    "decks": [
+     "M85",
+     "G104"
+    ],
+    "ranks": [
+     23,
+     55
+    ],
+    "low_items": [
+     10,
+     6
+    ],
+    "wins": {
+     "M85": 1,
+     "G104": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 24,
+    "decks": [
+     "W76",
+     "U122"
+    ],
+    "ranks": [
+     24,
+     56
+    ],
+    "low_items": [
+     10,
+     6
+    ],
+    "wins": {
+     "W76": 0,
+     "U122": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 25,
+    "decks": [
+     "G83",
+     "N117"
+    ],
+    "ranks": [
+     25,
+     57
+    ],
+    "low_items": [
+     9,
+     6
+    ],
+    "wins": {
+     "G83": 1,
+     "N117": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 26,
+    "decks": [
+     "M87",
+     "D119"
+    ],
+    "ranks": [
+     26,
+     58
+    ],
+    "low_items": [
+     9,
+     6
+    ],
+    "wins": {
+     "M87": 0,
+     "D119": 2
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 27,
+    "decks": [
+     "F97",
+     "H99"
+    ],
+    "ranks": [
+     27,
+     59
+    ],
+    "low_items": [
+     9,
+     6
+    ],
+    "wins": {
+     "F97": 1,
+     "H99": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 28,
+    "decks": [
+     "G84",
+     "S73"
+    ],
+    "ranks": [
+     28,
+     60
+    ],
+    "low_items": [
+     9,
+     6
+    ],
+    "wins": {
+     "G84": 2,
+     "S73": 0
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 29,
+    "decks": [
+     "T81",
+     "N40"
+    ],
+    "ranks": [
+     29,
+     61
+    ],
+    "low_items": [
+     9,
+     6
+    ],
+    "wins": {
+     "T81": 2,
+     "N40": 0
+    },
+    "same_winner_both_seats": true
+   },
+   {
+    "pair": 30,
+    "decks": [
+     "S80",
+     "E106"
+    ],
+    "ranks": [
+     30,
+     62
+    ],
+    "low_items": [
+     9,
+     5
+    ],
+    "wins": {
+     "S80": 1,
+     "E106": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 31,
+    "decks": [
+     "M69",
+     "D78"
+    ],
+    "ranks": [
+     31,
+     63
+    ],
+    "low_items": [
+     8,
+     5
+    ],
+    "wins": {
+     "M69": 1,
+     "D78": 1
+    },
+    "same_winner_both_seats": false
+   },
+   {
+    "pair": 32,
+    "decks": [
+     "S69",
+     "W84"
+    ],
+    "ranks": [
+     32,
+     64
+    ],
+    "low_items": [
+     8,
+     5
+    ],
+    "wins": {
+     "S69": 0,
+     "W84": 2
+    },
+    "same_winner_both_seats": true
+   }
+  ],
+  "games": [
+   {
+    "n": 1,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p01a",
+    "seat0": "B70",
+    "seat1": "W70",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "W70",
+    "turns": 45,
+    "accepted": 111,
+    "code": 0,
+    "check_game_s": 2.003,
+    "check_wall_s": 4.8,
+    "run_wall_s": 9.0,
+    "outer_s": 14.683,
+    "attempt_mib": 7.92,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 2,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p01b",
+    "seat0": "W70",
+    "seat1": "B70",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "B70",
+    "turns": 87,
+    "accepted": 160,
+    "code": 0,
+    "check_game_s": 2.048,
+    "check_wall_s": 5.15,
+    "run_wall_s": 7.26,
+    "outer_s": 13.258,
+    "attempt_mib": 12.52,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 3,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p02a",
+    "seat0": "A47",
+    "seat1": "C70",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "A47",
+    "turns": 86,
+    "accepted": 229,
+    "code": 0,
+    "check_game_s": 2.042,
+    "check_wall_s": 5.81,
+    "run_wall_s": 11.71,
+    "outer_s": 18.348,
+    "attempt_mib": 18.94,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 4,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p02b",
+    "seat0": "C70",
+    "seat1": "A47",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "A47",
+    "turns": 69,
+    "accepted": 167,
+    "code": 0,
+    "check_game_s": 1.979,
+    "check_wall_s": 5.23,
+    "run_wall_s": 8.73,
+    "outer_s": 14.804,
+    "attempt_mib": 13.21,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 5,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p03a",
+    "seat0": "G98",
+    "seat1": "W79",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "W79",
+    "turns": 17,
+    "accepted": 60,
+    "code": 0,
+    "check_game_s": 1.986,
+    "check_wall_s": 4.43,
+    "run_wall_s": 3.95,
+    "outer_s": 9.203,
+    "attempt_mib": 3.77,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 6,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p03b",
+    "seat0": "W79",
+    "seat1": "G98",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "W79",
+    "turns": 10,
+    "accepted": 37,
+    "code": 0,
+    "check_game_s": 1.971,
+    "check_wall_s": 4.34,
+    "run_wall_s": 3.29,
+    "outer_s": 8.462,
+    "attempt_mib": 2.09,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 7,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p04a",
+    "seat0": "C77",
+    "seat1": "L82",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "L82",
+    "turns": 71,
+    "accepted": 198,
+    "code": 0,
+    "check_game_s": 1.971,
+    "check_wall_s": 5.27,
+    "run_wall_s": 8.12,
+    "outer_s": 14.229,
+    "attempt_mib": 13.91,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 8,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p04b",
+    "seat0": "L82",
+    "seat1": "C77",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "C77",
+    "turns": 21,
+    "accepted": 65,
+    "code": 0,
+    "check_game_s": 2.052,
+    "check_wall_s": 4.51,
+    "run_wall_s": 3.76,
+    "outer_s": 9.104,
+    "attempt_mib": 3.86,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 9,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p05a",
+    "seat0": "G71",
+    "seat1": "L70",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "G71",
+    "turns": 90,
+    "accepted": 505,
+    "code": 0,
+    "check_game_s": 2.028,
+    "check_wall_s": 8.52,
+    "run_wall_s": 24.44,
+    "outer_s": 33.796,
+    "attempt_mib": 46.76,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 10,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p05b",
+    "seat0": "L70",
+    "seat1": "G71",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "G71",
+    "turns": 87,
+    "accepted": 278,
+    "code": 0,
+    "check_game_s": 2.045,
+    "check_wall_s": 6.04,
+    "run_wall_s": 11.6,
+    "outer_s": 18.473,
+    "attempt_mib": 22.27,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 11,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p06a",
+    "seat0": "R86",
+    "seat1": "W77",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "R86",
+    "turns": 86,
+    "accepted": 195,
+    "code": 0,
+    "check_game_s": 2.036,
+    "check_wall_s": 5.38,
+    "run_wall_s": 9.34,
+    "outer_s": 15.53,
+    "attempt_mib": 14.91,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 12,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p06b",
+    "seat0": "W77",
+    "seat1": "R86",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "W77",
+    "turns": 14,
+    "accepted": 41,
+    "code": 0,
+    "check_game_s": 1.994,
+    "check_wall_s": 4.37,
+    "run_wall_s": 3.44,
+    "outer_s": 8.625,
+    "attempt_mib": 2.49,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 13,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p07a",
+    "seat0": "S83",
+    "seat1": "V44",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "V44",
+    "turns": 53,
+    "accepted": 148,
+    "code": 0,
+    "check_game_s": 2.015,
+    "check_wall_s": 4.87,
+    "run_wall_s": 6.15,
+    "outer_s": 11.841,
+    "attempt_mib": 9.93,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 14,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p07b",
+    "seat0": "V44",
+    "seat1": "S83",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "V44",
+    "turns": 54,
+    "accepted": 139,
+    "code": 0,
+    "check_game_s": 2.005,
+    "check_wall_s": 4.84,
+    "run_wall_s": 6.76,
+    "outer_s": 12.426,
+    "attempt_mib": 9.55,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 15,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p08a",
+    "seat0": "F122",
+    "seat1": "R31",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "F122",
+    "turns": 86,
+    "accepted": 168,
+    "code": 0,
+    "check_game_s": 1.983,
+    "check_wall_s": 5.07,
+    "run_wall_s": 7.79,
+    "outer_s": 13.689,
+    "attempt_mib": 12.04,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 16,
+    "section": "s1",
+    "plan": "vai-batch-cgp254-p08b",
+    "seat0": "R31",
+    "seat1": "F122",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "R31",
+    "turns": 12,
+    "accepted": 36,
+    "code": 0,
+    "check_game_s": 1.963,
+    "check_wall_s": 4.31,
+    "run_wall_s": 3.17,
+    "outer_s": 8.299,
+    "attempt_mib": 1.87,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 17,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p09a",
+    "seat0": "N80",
+    "seat1": "W122",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "N80",
+    "turns": 12,
+    "accepted": 32,
+    "code": 0,
+    "check_game_s": 2.033,
+    "check_wall_s": 4.4,
+    "run_wall_s": 3.07,
+    "outer_s": 8.315,
+    "attempt_mib": 1.67,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 18,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p09b",
+    "seat0": "W122",
+    "seat1": "N80",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "N80",
+    "turns": 15,
+    "accepted": 54,
+    "code": 0,
+    "check_game_s": 1.962,
+    "check_wall_s": 4.36,
+    "run_wall_s": 3.49,
+    "outer_s": 8.676,
+    "attempt_mib": 2.87,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 19,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p10a",
+    "seat0": "L39",
+    "seat1": "S87",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "L39",
+    "turns": 84,
+    "accepted": 219,
+    "code": 0,
+    "check_game_s": 2.04,
+    "check_wall_s": 5.62,
+    "run_wall_s": 10.42,
+    "outer_s": 16.885,
+    "attempt_mib": 17.13,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 20,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p10b",
+    "seat0": "S87",
+    "seat1": "L39",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "L39",
+    "turns": 47,
+    "accepted": 125,
+    "code": 0,
+    "check_game_s": 2.057,
+    "check_wall_s": 4.93,
+    "run_wall_s": 6.64,
+    "outer_s": 12.387,
+    "attempt_mib": 8.99,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 21,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p11a",
+    "seat0": "C79",
+    "seat1": "S89",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "S89",
+    "turns": 57,
+    "accepted": 181,
+    "code": 0,
+    "check_game_s": 1.999,
+    "check_wall_s": 5.31,
+    "run_wall_s": 8.28,
+    "outer_s": 14.408,
+    "attempt_mib": 14.21,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 22,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p11b",
+    "seat0": "S89",
+    "seat1": "C79",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "S89",
+    "turns": 62,
+    "accepted": 159,
+    "code": 0,
+    "check_game_s": 1.983,
+    "check_wall_s": 5.04,
+    "run_wall_s": 8.42,
+    "outer_s": 14.251,
+    "attempt_mib": 12.75,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 23,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p12a",
+    "seat0": "E82",
+    "seat1": "J97",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "E82",
+    "turns": 62,
+    "accepted": 193,
+    "code": 0,
+    "check_game_s": 1.992,
+    "check_wall_s": 5.31,
+    "run_wall_s": 8.95,
+    "outer_s": 15.115,
+    "attempt_mib": 14.02,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 24,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p12b",
+    "seat0": "J97",
+    "seat1": "E82",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "E82",
+    "turns": 53,
+    "accepted": 171,
+    "code": 0,
+    "check_game_s": 2.001,
+    "check_wall_s": 5.16,
+    "run_wall_s": 9.99,
+    "outer_s": 15.971,
+    "attempt_mib": 12.22,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 25,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p13a",
+    "seat0": "F120",
+    "seat1": "G42",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "G42",
+    "turns": 61,
+    "accepted": 146,
+    "code": 0,
+    "check_game_s": 2.024,
+    "check_wall_s": 4.95,
+    "run_wall_s": 7.73,
+    "outer_s": 13.51,
+    "attempt_mib": 10.42,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 26,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p13b",
+    "seat0": "G42",
+    "seat1": "F120",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "G42",
+    "turns": 78,
+    "accepted": 187,
+    "code": 0,
+    "check_game_s": 1.966,
+    "check_wall_s": 5.18,
+    "run_wall_s": 10.33,
+    "outer_s": 16.334,
+    "attempt_mib": 13.53,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 27,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p14a",
+    "seat0": "L96",
+    "seat1": "R71",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "L96",
+    "turns": 12,
+    "accepted": 48,
+    "code": 0,
+    "check_game_s": 2.026,
+    "check_wall_s": 4.38,
+    "run_wall_s": 3.55,
+    "outer_s": 8.756,
+    "attempt_mib": 2.53,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 28,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p14b",
+    "seat0": "R71",
+    "seat1": "L96",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "L96",
+    "turns": 27,
+    "accepted": 88,
+    "code": 0,
+    "check_game_s": 2.014,
+    "check_wall_s": 4.54,
+    "run_wall_s": 4.43,
+    "outer_s": 9.784,
+    "attempt_mib": 5.04,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 29,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p15a",
+    "seat0": "F47",
+    "seat1": "F94",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "F94",
+    "turns": 9,
+    "accepted": 34,
+    "code": 0,
+    "check_game_s": 2.088,
+    "check_wall_s": 4.47,
+    "run_wall_s": 3.2,
+    "outer_s": 8.507,
+    "attempt_mib": 1.73,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 30,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p15b",
+    "seat0": "F94",
+    "seat1": "F47",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "F94",
+    "turns": 8,
+    "accepted": 30,
+    "code": 0,
+    "check_game_s": 2.027,
+    "check_wall_s": 4.36,
+    "run_wall_s": 3.12,
+    "outer_s": 8.299,
+    "attempt_mib": 1.64,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 31,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p16a",
+    "seat0": "F72",
+    "seat1": "O112",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "O112",
+    "turns": 41,
+    "accepted": 108,
+    "code": 0,
+    "check_game_s": 1.986,
+    "check_wall_s": 4.75,
+    "run_wall_s": 5.37,
+    "outer_s": 10.935,
+    "attempt_mib": 7.8,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 32,
+    "section": "s2",
+    "plan": "vai-batch-cgp254-p16b",
+    "seat0": "O112",
+    "seat1": "F72",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "F72",
+    "turns": 13,
+    "accepted": 44,
+    "code": 0,
+    "check_game_s": 2.077,
+    "check_wall_s": 4.44,
+    "run_wall_s": 3.25,
+    "outer_s": 8.508,
+    "attempt_mib": 2.4,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 33,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p17a",
+    "seat0": "F79",
+    "seat1": "W116",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "W116",
+    "turns": 33,
+    "accepted": 103,
+    "code": 0,
+    "check_game_s": 2.01,
+    "check_wall_s": 4.7,
+    "run_wall_s": 5.13,
+    "outer_s": 10.658,
+    "attempt_mib": 6.67,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 34,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p17b",
+    "seat0": "W116",
+    "seat1": "F79",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "F79",
+    "turns": 12,
+    "accepted": 37,
+    "code": 0,
+    "check_game_s": 1.99,
+    "check_wall_s": 4.4,
+    "run_wall_s": 3.24,
+    "outer_s": 8.481,
+    "attempt_mib": 2.1,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 35,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p18a",
+    "seat0": "C106",
+    "seat1": "F75",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "C106",
+    "turns": 38,
+    "accepted": 118,
+    "code": 0,
+    "check_game_s": 1.998,
+    "check_wall_s": 4.75,
+    "run_wall_s": 5.34,
+    "outer_s": 10.924,
+    "attempt_mib": 7.72,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 36,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p18b",
+    "seat0": "F75",
+    "seat1": "C106",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "C106",
+    "turns": 37,
+    "accepted": 107,
+    "code": 0,
+    "check_game_s": 2.061,
+    "check_wall_s": 4.76,
+    "run_wall_s": 5.28,
+    "outer_s": 10.905,
+    "attempt_mib": 7.13,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 37,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p19a",
+    "seat0": "A122",
+    "seat1": "D86",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "A122",
+    "turns": 12,
+    "accepted": 41,
+    "code": 0,
+    "check_game_s": 1.969,
+    "check_wall_s": 4.37,
+    "run_wall_s": 3.52,
+    "outer_s": 8.724,
+    "attempt_mib": 2.38,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 38,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p19b",
+    "seat0": "D86",
+    "seat1": "A122",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "D86",
+    "turns": 94,
+    "accepted": 215,
+    "code": 0,
+    "check_game_s": 2.076,
+    "check_wall_s": 5.64,
+    "run_wall_s": 12.72,
+    "outer_s": 19.214,
+    "attempt_mib": 16.63,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 39,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p20a",
+    "seat0": "C72",
+    "seat1": "G46",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "C72",
+    "turns": 86,
+    "accepted": 174,
+    "code": 0,
+    "check_game_s": 1.98,
+    "check_wall_s": 5.21,
+    "run_wall_s": 8.98,
+    "outer_s": 15.003,
+    "attempt_mib": 13.57,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 40,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p20b",
+    "seat0": "G46",
+    "seat1": "C72",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "C72",
+    "turns": 87,
+    "accepted": 186,
+    "code": 0,
+    "check_game_s": 2.033,
+    "check_wall_s": 5.42,
+    "run_wall_s": 9.16,
+    "outer_s": 15.392,
+    "attempt_mib": 15.18,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 41,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p21a",
+    "seat0": "G72",
+    "seat1": "M60",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "G72",
+    "turns": 84,
+    "accepted": 209,
+    "code": 0,
+    "check_game_s": 1.939,
+    "check_wall_s": 5.37,
+    "run_wall_s": 9.99,
+    "outer_s": 16.182,
+    "attempt_mib": 16.0,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 42,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p21b",
+    "seat0": "M60",
+    "seat1": "G72",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "M60",
+    "turns": 86,
+    "accepted": 224,
+    "code": 0,
+    "check_game_s": 1.963,
+    "check_wall_s": 5.64,
+    "run_wall_s": 11.23,
+    "outer_s": 17.696,
+    "attempt_mib": 17.92,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 43,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p22a",
+    "seat0": "K76",
+    "seat1": "W119",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "W119",
+    "turns": 85,
+    "accepted": 195,
+    "code": 0,
+    "check_game_s": 2.051,
+    "check_wall_s": 5.45,
+    "run_wall_s": 11.05,
+    "outer_s": 17.289,
+    "attempt_mib": 15.83,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 44,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p22b",
+    "seat0": "W119",
+    "seat1": "K76",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "W119",
+    "turns": 54,
+    "accepted": 146,
+    "code": 0,
+    "check_game_s": 2.066,
+    "check_wall_s": 5.07,
+    "run_wall_s": 8.07,
+    "outer_s": 13.936,
+    "attempt_mib": 11.58,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 45,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p23a",
+    "seat0": "G104",
+    "seat1": "M85",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "G104",
+    "turns": 94,
+    "accepted": 217,
+    "code": 0,
+    "check_game_s": 1.929,
+    "check_wall_s": 5.43,
+    "run_wall_s": 13.77,
+    "outer_s": 20.003,
+    "attempt_mib": 16.68,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 46,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p23b",
+    "seat0": "M85",
+    "seat1": "G104",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "M85",
+    "turns": 28,
+    "accepted": 78,
+    "code": 0,
+    "check_game_s": 1.942,
+    "check_wall_s": 4.45,
+    "run_wall_s": 4.39,
+    "outer_s": 9.66,
+    "attempt_mib": 4.03,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 47,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p24a",
+    "seat0": "U122",
+    "seat1": "W76",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "U122",
+    "turns": 94,
+    "accepted": 159,
+    "code": 0,
+    "check_game_s": 2.016,
+    "check_wall_s": 5.15,
+    "run_wall_s": 8.45,
+    "outer_s": 14.423,
+    "attempt_mib": 12.6,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 48,
+    "section": "s3",
+    "plan": "vai-batch-cgp254-p24b",
+    "seat0": "W76",
+    "seat1": "U122",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "U122",
+    "turns": 83,
+    "accepted": 187,
+    "code": 0,
+    "check_game_s": 1.968,
+    "check_wall_s": 5.21,
+    "run_wall_s": 9.08,
+    "outer_s": 15.109,
+    "attempt_mib": 14.26,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 49,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p25a",
+    "seat0": "G83",
+    "seat1": "N117",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "G83",
+    "turns": 1,
+    "accepted": 6,
+    "code": 0,
+    "check_game_s": 2.1,
+    "check_wall_s": 4.4,
+    "run_wall_s": 2.69,
+    "outer_s": 7.944,
+    "attempt_mib": 0.34,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 50,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p25b",
+    "seat0": "N117",
+    "seat1": "G83",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "N117",
+    "turns": 28,
+    "accepted": 101,
+    "code": 0,
+    "check_game_s": 1.99,
+    "check_wall_s": 4.62,
+    "run_wall_s": 5.74,
+    "outer_s": 11.191,
+    "attempt_mib": 6.61,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 51,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p26a",
+    "seat0": "D119",
+    "seat1": "M87",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "D119",
+    "turns": 84,
+    "accepted": 234,
+    "code": 0,
+    "check_game_s": 2.029,
+    "check_wall_s": 5.6,
+    "run_wall_s": 12.36,
+    "outer_s": 18.802,
+    "attempt_mib": 16.3,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 52,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p26b",
+    "seat0": "M87",
+    "seat1": "D119",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "D119",
+    "turns": 85,
+    "accepted": 217,
+    "code": 0,
+    "check_game_s": 1.976,
+    "check_wall_s": 5.36,
+    "run_wall_s": 10.02,
+    "outer_s": 16.211,
+    "attempt_mib": 14.5,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 53,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p27a",
+    "seat0": "F97",
+    "seat1": "H99",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "H99",
+    "turns": 101,
+    "accepted": 287,
+    "code": 0,
+    "check_game_s": 2.029,
+    "check_wall_s": 6.05,
+    "run_wall_s": 13.21,
+    "outer_s": 20.082,
+    "attempt_mib": 21.73,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 54,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p27b",
+    "seat0": "H99",
+    "seat1": "F97",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "F97",
+    "turns": 41,
+    "accepted": 137,
+    "code": 0,
+    "check_game_s": 2.047,
+    "check_wall_s": 4.75,
+    "run_wall_s": 5.48,
+    "outer_s": 11.049,
+    "attempt_mib": 7.64,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 55,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p28a",
+    "seat0": "G84",
+    "seat1": "S73",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "G84",
+    "turns": 84,
+    "accepted": 169,
+    "code": 0,
+    "check_game_s": 2.036,
+    "check_wall_s": 5.31,
+    "run_wall_s": 9.26,
+    "outer_s": 15.4,
+    "attempt_mib": 13.49,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 56,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p28b",
+    "seat0": "S73",
+    "seat1": "G84",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "G84",
+    "turns": 79,
+    "accepted": 170,
+    "code": 0,
+    "check_game_s": 2.166,
+    "check_wall_s": 5.45,
+    "run_wall_s": 9.11,
+    "outer_s": 15.387,
+    "attempt_mib": 13.84,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 57,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p29a",
+    "seat0": "N40",
+    "seat1": "T81",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "T81",
+    "turns": 91,
+    "accepted": 233,
+    "code": 0,
+    "check_game_s": 2.016,
+    "check_wall_s": 5.72,
+    "run_wall_s": 10.1,
+    "outer_s": 16.668,
+    "attempt_mib": 17.88,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 58,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p29b",
+    "seat0": "T81",
+    "seat1": "N40",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "T81",
+    "turns": 8,
+    "accepted": 34,
+    "code": 0,
+    "check_game_s": 2.058,
+    "check_wall_s": 4.39,
+    "run_wall_s": 3.02,
+    "outer_s": 8.239,
+    "attempt_mib": 1.81,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 59,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p30a",
+    "seat0": "E106",
+    "seat1": "S80",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "S80",
+    "turns": 31,
+    "accepted": 96,
+    "code": 0,
+    "check_game_s": 2.016,
+    "check_wall_s": 4.69,
+    "run_wall_s": 5.28,
+    "outer_s": 10.797,
+    "attempt_mib": 6.21,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 60,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p30b",
+    "seat0": "S80",
+    "seat1": "E106",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "E106",
+    "turns": 21,
+    "accepted": 75,
+    "code": 0,
+    "check_game_s": 2.058,
+    "check_wall_s": 4.62,
+    "run_wall_s": 4.29,
+    "outer_s": 9.74,
+    "attempt_mib": 4.33,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 61,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p31a",
+    "seat0": "D78",
+    "seat1": "M69",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "M69",
+    "turns": 51,
+    "accepted": 152,
+    "code": 0,
+    "check_game_s": 1.983,
+    "check_wall_s": 5.15,
+    "run_wall_s": 7.68,
+    "outer_s": 13.646,
+    "attempt_mib": 12.15,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 62,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p31b",
+    "seat0": "M69",
+    "seat1": "D78",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "D78",
+    "turns": 55,
+    "accepted": 157,
+    "code": 0,
+    "check_game_s": 1.923,
+    "check_wall_s": 4.91,
+    "run_wall_s": 7.14,
+    "outer_s": 12.881,
+    "attempt_mib": 10.82,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 63,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p32a",
+    "seat0": "S69",
+    "seat1": "W84",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "winner_deck": "W84",
+    "turns": 21,
+    "accepted": 67,
+    "code": 0,
+    "check_game_s": 2.022,
+    "check_wall_s": 4.5,
+    "run_wall_s": 4.32,
+    "outer_s": 9.65,
+    "attempt_mib": 4.02,
+    "stop": [],
+    "gate_go": true
+   },
+   {
+    "n": 64,
+    "section": "s4",
+    "plan": "vai-batch-cgp254-p32b",
+    "seat0": "W84",
+    "seat1": "S69",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "winner_deck": "W84",
+    "turns": 86,
+    "accepted": 272,
+    "code": 0,
+    "check_game_s": 1.984,
+    "check_wall_s": 6.09,
+    "run_wall_s": 16.62,
+    "outer_s": 23.563,
+    "attempt_mib": 22.06,
+    "stop": [],
+    "gate_go": true
+   }
+  ]
+ },
+ "time_compare": {
+  "audit": {
+   "calls_measured": 2133,
+   "outer_per_game": 21.75,
+   "run_wall_per_game": 6.15,
+   "check_wall_per_game": 14.77,
+   "plan_accounted_per_game": 5.26,
+   "mib_per_game": 7.63
+  },
+  "pilot": {
+   "games": 64,
+   "outer_per_game": 13.44,
+   "run_wall_per_game": 7.57,
+   "check_wall_per_game": 5.04,
+   "check_game_per_game": 2.01,
+   "pyc_gate_per_game": 0.41,
+   "other_per_game": 0.83,
+   "plan_accounted_per_game": 6.52,
+   "mib_per_game": 10.66,
+   "attempt_max_mib": 46.8,
+   "outer_p90": 18.47,
+   "mib_p90": 17.93
+  }
+ },
+ "budget_2144": {
+  "games": 2144,
+  "estimate_pilot": {
+   "basis": "pilot means",
+   "outer_s": 28815,
+   "plan_accounted_s": 13979,
+   "evidence_gib": 22.3
+  },
+  "estimate_audit_mix": {
+   "basis": "audit run time and size per game + pilot post-game checks",
+   "outer_s": 25771,
+   "plan_accounted_s": 11277,
+   "evidence_gib": 16.0
+  },
+  "check_wall_saving_s": 20861,
+  "recommended": {
+   "outer_s": 46800,
+   "plan_accounted_s": 21600,
+   "evidence_gib": 34,
+   "rule": "larger of the two estimates x 1.5, rounded up (hours / GiB)"
+  },
+  "audit_actual_outer_s": 46397
+ }
+}

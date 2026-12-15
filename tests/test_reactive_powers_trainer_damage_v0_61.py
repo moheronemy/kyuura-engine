@@ -277,12 +277,15 @@ class FinalBeamTest(unittest.TestCase):
         self.assertNotIn("knock_out_power_declared", kinds(after.log))
         self.assertTrue(any(e["kind"] == "knock_out" and e.get("timing") == "trainer" for e in after.log))
 
-    def test_weakness_to_water_stops_only_when_used(self):
-        """弱点・抵抗力が説明に書かれていない（Z9）。受けるポケモンの弱点が「水」（ヒトカゲ）なら、使うを選ぶと止める（使わないは選べる）。"""
+    def test_weakness_to_water_is_not_applied(self):
+        """弱点・抵抗力が説明に書かれていない。v0.242 から弱点・抵抗力を計算しない（docs/power-damage-weakness-resistance-v0.242.md）ので、受けるポケモンの弱点が「水」
+        （ヒトカゲ）でも止めず、「おもて」なら「水」の数 × 20（v0.61〜v0.241 は Z9 で、使うを選ぶと止めた）。使わないも選べる。"""
         state = table(mon(CHARMANDER, (FIRE, FIRE)), opponent_active=gyarados(damage=60))
         offered = attack(state, 0)  # ひっかく 10
-        self.assertEqual(offered.decision.context_value("unresolved_code"), "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE")
-        assert_stops(self, offered, ResolveDecision(1, offered.decision.id, (offered.decision.options[0],)), "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE")
+        self.assertIsNone(offered.decision.context_value("unresolved_code"))
+        used = answer(offered, (offered.decision.options[0],), H)
+        self.assertEqual([e["amount"] for e in since(used, offered) if e["kind"] == "knock_out_power_damage"], [60])
+        audited(self, used)
         declined = answer(offered, ())
         audited(self, declined)
 
@@ -291,13 +294,26 @@ class FinalBeamTest(unittest.TestCase):
         offered = attack(state, 0)
         self.assertEqual(offered.decision.context_value("unresolved_code"), "UNRESOLVED_RAINBOW_ENERGY_TYPE")
 
-    def test_double_knock_out_that_decides_the_game_stops(self):
-        """［ファイナルビーム］のダメージできぜつさせたポケモンもきぜつし、どちらかがサイドを取り終える（勝ち負けが決まる）なら、同時のきぜつかで勝ち負けが変わる（C18）。"""
+    def test_double_knock_out_that_decides_the_game_stops_only_when_both_sides_win(self):
+        """［ファイナルビーム］のダメージできぜつさせたポケモンもきぜつし、双方が勝ちの条件を満たすなら、同時のきぜつかで勝ち負けが変わる（C18）。v0.243
+        （docs/c18-one-side-win-v0.243.md）: 片方だけ（ここではワザを使った側だけが最後のサイド）なら止めず、両方がサイドを取ってからその側の勝ち（v0.61〜v0.242 は C18）。
+        v0.245（docs/both-win-v0.245.md）: 双方が満たす場合も止める印がなく、使えば双方が最後のサイドを取ってサドン・デス（v0.61〜v0.244 は C18）。"""
         state = table(mon(RATTATA, (F,)), opponent_active=gyarados(damage=50), prizes=1, opponent_prizes=3)
         offered = attack(state, 0)
-        self.assertEqual(offered.decision.context_value("unresolved_code"), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+        self.assertIsNone(offered.decision.context_value("unresolved_code"))
+        used = answer(offered, (offered.decision.options[0],))
+        while used.decision is not None and used.result is None:
+            used = answer(used, (used.decision.options[0],))
+        self.assertEqual((used.result.winner, [len(p.prizes) for p in used.players]), (0, [0, 2]))
+        state = table(mon(RATTATA, (F,)), opponent_active=gyarados(damage=50), prizes=1, opponent_prizes=1)
+        offered = attack(state, 0)
+        self.assertIsNone(offered.decision.context_value("unresolved_code"))
         declined = answer(offered, ())
         self.assertEqual(declined.decision.kind, "take_prize")
+        used = answer(offered, (offered.decision.options[0],))
+        while used.decision is not None and used.result is None:
+            used = answer(used, (used.decision.options[0],))
+        self.assertEqual((used.result.outcome, used.result.winner, [len(p.prizes) for p in used.players]), ("sudden_death", None, [0, 0]))
 
     def test_guts_and_final_beam_in_the_same_check(self):
         """こんじょうと［ファイナルビーム］が同じきぜつの判定で使える（G40 と同じ問い）。ベンチにもダメージを与えるワザで起こる。"""

@@ -1,0 +1,764 @@
+{
+ "format": 1,
+ "version": "0.234.0",
+ "commits": {
+  "base": "00635e59efffa405a0bf62f082b1b96dab7101cc",
+  "fix": "c9fc0d46ad1dc87c49f7a7743bac41223989db88",
+  "version": "1813bc0f36055676bde2262318a1c6b9a6290d32"
+ },
+ "texts": {
+  "light_pulse": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。",
+  "ES3-006#1": "コインを投げて「おもて」なら、相手についているエネルギーカードを1枚選び、トラッシュする。",
+  "ES3-026#1": "コインを投げて「おもて」なら、相手についているエネルギーカードから1枚を選び、トラッシュさせる。",
+  "PMCG5-029#0": "コインを投げて「おもて」なら、相手についているエネルギーカードを1枚選び、トラッシュする。",
+  "neo4-039#0": "コインを投げて「おもて」なら、相手についている「エネルギーカード」を1枚トラッシュする。",
+  "PMCG5-032#1": "コインを投げて「おもて」なら、相手と相手の控えポケモン全員から、それぞれエネルギーカードを1枚ずつ選び、トラッシュする。",
+  "neo3-023#1": "自分についている「炎」エネルギーカードを2枚トラッシュし、相手の控えポケモン全員にも、「弱点・抵抗力」に関係なく、それぞれ10ダメージ。その後、コインを投げて「おもて」なら、相手の場のポケモン全員についている「エネルギーカード」を、それぞれ1枚ずつトラッシュする。(自分についている「炎」エネルギーカードをトラッシュできないとき、このワザは失敗する。)"
+ },
+ "selection": {
+  "six": [
+   "ES3-006#1",
+   "ES3-026#1",
+   "PMCG5-029#0",
+   "neo4-039#0",
+   "PMCG5-032#1",
+   "neo3-023#1"
+  ],
+  "element_coin_registrations": [
+   {
+    "registration": "ES2-015#0",
+    "elements": "ChooseTarget+TargetDamage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": "target",
+    "before": [
+     "accepted",
+     "accepted"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "ES3-006#1",
+    "elements": "Damage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": null,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "ES3-026#1",
+    "elements": "Damage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": null,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "GD3-004#0",
+    "elements": "Damage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": null,
+    "before": [
+     "attacker_knocked_out",
+     "attacker_knocked_out"
+    ],
+    "after": [
+     "attacker_knocked_out",
+     "attacker_knocked_out"
+    ]
+   },
+   {
+    "registration": "NIP2X-003#1",
+    "elements": "Damage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": null,
+    "before": [
+     "attacker_knocked_out",
+     "attacker_knocked_out"
+    ],
+    "after": [
+     "attacker_knocked_out",
+     "attacker_knocked_out"
+    ]
+   },
+   {
+    "registration": "PMCG5-029#0",
+    "elements": "Damage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": null,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "PMCG5-032#1",
+    "elements": "DiscardOpponentEnergy",
+    "each_bench": true,
+    "chosen": null,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "PMCG5-039#0",
+    "elements": "Damage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": null,
+    "before": [
+     "attacker_knocked_out",
+     "attacker_knocked_out"
+    ],
+    "after": [
+     "attacker_knocked_out",
+     "attacker_knocked_out"
+    ]
+   },
+   {
+    "registration": "PMCG6-006#1",
+    "elements": "Damage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": null,
+    "before": [
+     "attacker_knocked_out",
+     "attacker_knocked_out"
+    ],
+    "after": [
+     "attacker_knocked_out",
+     "attacker_knocked_out"
+    ]
+   },
+   {
+    "registration": "QSG-024#0",
+    "elements": "ChooseTarget+TargetDamage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": "target",
+    "before": [
+     "accepted",
+     "accepted"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo3-023#1",
+    "elements": "DiscardOwnEnergy+Damage+BenchDamage+DiscardOpponentEnergy",
+    "each_bench": true,
+    "chosen": null,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo4-039#0",
+    "elements": "Damage+DiscardOpponentEnergy",
+    "each_bench": false,
+    "chosen": null,
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   }
+  ],
+  "element_coin_hc3_equal_six": true,
+  "same_shape_not_reached_by_scan": [
+   "GD3-004#0",
+   "NIP2X-003#1",
+   "PMCG5-039#0",
+   "PMCG6-006#1"
+  ],
+  "chosen_not_in_scope": [
+   "ES2-015#0",
+   "QSG-024#0"
+  ]
+ },
+ "cause": "the element coin check of DiscardOpponentEnergy let only the barrier through (v0.221 / v0.224) when every opponent Pokémon with energy cards was guarded, and stopped with HC3 for light pulse",
+ "reading": "implementation interpretation from the card text (as v0.228-v0.233; no direct ruling of the time confirmed): damage as usual, the printed coin is flipped, on heads light pulse prevents the guarded Pokémon's energy discard before the choice (effect_prevented energy_discard, no decision, energy kept); unguarded benched Pokémon are chosen and discarded as before",
+ "processing": {
+  "DiscardOpponentEnergy.light_pulse_effect_coin_path": "type(self) is DiscardOpponentEnergy, chosen None, local_coin set; each_bench: _last_own_coin (v0.224 shape); else _light_pulse_lock_coin_path",
+  "coin check": "allowed guards = barrier if barrier_coin_path, light_pulse if light_pulse_effect_coin_path; HC3 only if every live target is voided and some void is not allowed"
+ },
+ "registrations": [
+  {
+   "registration": "ES3-006#1",
+   "card": "ウツドン",
+   "stage": "stage1",
+   "name": "ようかい",
+   "effect": "DamageThenDiscardOpponentEnergy",
+   "damage": "20",
+   "text_ja": "コインを投げて「おもて」なら、相手についているエネルギーカードを1枚選び、トラッシュする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()"
+    },
+    {
+     "type": "DiscardOpponentEnergy",
+     "local_coin": "heads",
+     "each_bench": false,
+     "chosen": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "ES3-026#1",
+   "card": "ミュウツー",
+   "stage": "basic",
+   "name": "サイコブラスト",
+   "effect": "DamageThenDiscardOpponentEnergy",
+   "damage": "30",
+   "text_ja": "コインを投げて「おもて」なら、相手についているエネルギーカードから1枚を選び、トラッシュさせる。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()"
+    },
+    {
+     "type": "DiscardOpponentEnergy",
+     "local_coin": "heads",
+     "each_bench": false,
+     "chosen": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "PMCG5-029#0",
+   "card": "カスミのニョロゾ",
+   "stage": "stage1",
+   "name": "はかいのうず",
+   "effect": "DamageThenDiscardOpponentEnergy",
+   "damage": "20",
+   "text_ja": "コインを投げて「おもて」なら、相手についているエネルギーカードを1枚選び、トラッシュする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()"
+    },
+    {
+     "type": "DiscardOpponentEnergy",
+     "local_coin": "heads",
+     "each_bench": false,
+     "chosen": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo4-039#0",
+   "card": "わるいオーダイル",
+   "stage": "stage2",
+   "name": "はかいのいちげき",
+   "effect": "DamageThenDiscardOpponentEnergy",
+   "damage": "50",
+   "text_ja": "コインを投げて「おもて」なら、相手についている「エネルギーカード」を1枚トラッシュする。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()"
+    },
+    {
+     "type": "DiscardOpponentEnergy",
+     "local_coin": "heads",
+     "each_bench": false,
+     "chosen": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "PMCG5-032#1",
+   "card": "カスミのゴルダック",
+   "stage": "stage1",
+   "name": "スーパーデストロイ",
+   "effect": "CoinDiscardOpponentEnergyEach",
+   "damage": null,
+   "text_ja": "コインを投げて「おもて」なら、相手と相手の控えポケモン全員から、それぞれエネルギーカードを1枚ずつ選び、トラッシュする。",
+   "elements": [
+    {
+     "type": "DiscardOpponentEnergy",
+     "local_coin": "heads",
+     "each_bench": true,
+     "chosen": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo3-023#1",
+   "card": "ひかるギャラドス",
+   "stage": "basic",
+   "name": "やきつくす",
+   "effect": "DiscardEnergyThenSpreadThenCoinDiscardEach",
+   "damage": "50",
+   "text_ja": "自分についている「炎」エネルギーカードを2枚トラッシュし、相手の控えポケモン全員にも、「弱点・抵抗力」に関係なく、それぞれ10ダメージ。その後、コインを投げて「おもて」なら、相手の場のポケモン全員についている「エネルギーカード」を、それぞれ1枚ずつトラッシュする。(自分についている「炎」エネルギーカードをトラッシュできないとき、このワザは失敗する。)",
+   "elements": [
+    {
+     "type": "DiscardOwnEnergy",
+     "gate": null,
+     "local_coin": null,
+     "count": 2,
+     "energy_type": "fire",
+     "heads_of": null
+    },
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "base": "Printed()"
+    },
+    {
+     "type": "BenchDamage",
+     "gate": null,
+     "base": "Fixed(amount=10)"
+    },
+    {
+     "type": "DiscardOpponentEnergy",
+     "local_coin": "heads",
+     "each_bench": true,
+     "chosen": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  }
+ ],
+ "boards": {
+  "count": 86,
+  "changed_from_0_233_0": [
+   "ES3-006#1:guard:plain:h:attack8",
+   "ES3-006#1:guard:plain:t:attack8",
+   "ES3-026#1:guard:plain:h:attack8",
+   "ES3-026#1:guard:plain:t:attack8",
+   "PMCG5-029#0:guard:plain:h:attack8",
+   "PMCG5-029#0:guard:plain:t:attack8",
+   "PMCG5-032#1:guard:plain:h:attack8",
+   "PMCG5-032#1:guard:plain:t:attack8",
+   "neo3-023#1:guard:frail:h:attack8",
+   "neo3-023#1:guard:plain:h:attack8",
+   "neo3-023#1:guard:plain:t:attack8",
+   "neo4-039#0:guard:plain:h:attack8",
+   "neo4-039#0:guard:plain:t:attack8"
+  ],
+  "all_methods_equal_direct": true,
+  "neutral_shield_control": {
+   "derived": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "legacy": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "derived_full": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "unchanged": true
+  },
+  "same_shape": {
+   "count": 16,
+   "guarded_hc3_before_accepted_after": [
+    "GD3-004#0:guard:h",
+    "GD3-004#0:guard:t",
+    "NIP2X-003#1:guard:h",
+    "NIP2X-003#1:guard:t",
+    "PMCG5-039#0:guard:h",
+    "PMCG5-039#0:guard:t",
+    "PMCG6-006#1:guard:h",
+    "PMCG6-006#1:guard:t"
+   ]
+  }
+ },
+ "regression_probes": [
+  {
+   "script": "probe_lpe",
+   "output": "probe_after_version.json",
+   "code": 0,
+   "equal": null
+  },
+  {
+   "script": "probe_lpz",
+   "output": "probe_v0233_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpy",
+   "output": "probe_v0232_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpx",
+   "output": "probe_v0231_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpw",
+   "output": "probe_v0230_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpm",
+   "output": "probe_v0229_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lps",
+   "output": "probe_v0228_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_tdn",
+   "output": "probe_v0227_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_hlp",
+   "output": "probe_v0226_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_hbc",
+   "output": "probe_v0225_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_blh",
+   "output": "probe_v0224_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bnac",
+   "output": "probe_v0223_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bmk",
+   "output": "probe_v0222_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bode",
+   "output": "probe_v0221_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_beml",
+   "output": "probe_v0220_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_becs",
+   "output": "probe_v0219_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bce",
+   "output": "probe_v0218_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  }
+ ],
+ "scans": {
+  "light_pulse": {
+   "hc3": [
+    21,
+    15
+   ],
+   "accepted": [
+    1267,
+    1273
+   ],
+   "changed": [
+    {
+     "registration": "ES3-006#1",
+     "before": "ES3-006#1 ようかい DamageThenDiscardOpponentEnergy ['Damage', 'DiscardOpponentEnergy'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "ES3-006#1 ようかい DamageThenDiscardOpponentEnergy ['Damage', 'DiscardOpponentEnergy'] accepted tails: accepted"
+    },
+    {
+     "registration": "ES3-026#1",
+     "before": "ES3-026#1 サイコブラスト DamageThenDiscardOpponentEnergy ['Damage', 'DiscardOpponentEnergy'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "ES3-026#1 サイコブラスト DamageThenDiscardOpponentEnergy ['Damage', 'DiscardOpponentEnergy'] accepted tails: accepted"
+    },
+    {
+     "registration": "PMCG5-029#0",
+     "before": "PMCG5-029#0 はかいのうず DamageThenDiscardOpponentEnergy ['Damage', 'DiscardOpponentEnergy'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PMCG5-029#0 はかいのうず DamageThenDiscardOpponentEnergy ['Damage', 'DiscardOpponentEnergy'] accepted tails: accepted"
+    },
+    {
+     "registration": "PMCG5-032#1",
+     "before": "PMCG5-032#1 スーパーデストロイ CoinDiscardOpponentEnergyEach ['DiscardOpponentEnergy'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PMCG5-032#1 スーパーデストロイ CoinDiscardOpponentEnergyEach ['DiscardOpponentEnergy'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo3-023#1",
+     "before": "neo3-023#1 やきつくす DiscardEnergyThenSpreadThenCoinDiscardEach ['DiscardOwnEnergy', 'Damage', 'BenchDamage', 'DiscardOpponentEnergy'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo3-023#1 やきつくす DiscardEnergyThenSpreadThenCoinDiscardEach ['DiscardOwnEnergy', 'Damage', 'BenchDamage', 'DiscardOpponentEnergy'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo4-039#0",
+     "before": "neo4-039#0 はかいのいちげき DamageThenDiscardOpponentEnergy ['Damage', 'DiscardOpponentEnergy'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo4-039#0 はかいのいちげき DamageThenDiscardOpponentEnergy ['Damage', 'DiscardOpponentEnergy'] accepted tails: accepted"
+    }
+   ],
+   "other_codes_moved": 0
+  },
+  "barrier": {
+   "--all": {
+    "lines": 1758,
+    "equal_to_0_233_0": true
+   },
+   "--coin": {
+    "lines": 110,
+    "equal_to_0_233_0": true
+   },
+   "scan_all_stages": {
+    "lines": null,
+    "equal_to_0_233_0": true
+   },
+   "scan_basic": {
+    "lines": null,
+    "equal_to_0_233_0": true
+   }
+  }
+ },
+ "tests": {
+  "first_difference": {
+   "tests.test_barrier_last_hc3_v0_224": "OK",
+   "tests.test_barrier_opponent_energy_discard_coin_v0_221": "OK",
+   "tests.test_counter_keep_energy_protection_v0_101": "OK",
+   "tests.test_effects": "OK",
+   "tests.test_energy_discard_return_v0_82": "OK",
+   "tests.test_light_pulse_attack_attach_lock_coin_v0_232": "FAILED (failures=4)",
+   "tests.test_light_pulse_attack_check_marker_coin_v0_233": "FAILED (failures=4)",
+   "tests.test_light_pulse_move_lock_switch_coin_v0_231": "FAILED (failures=4)",
+   "tests.test_light_pulse_multi_status_coin_v0_229": "FAILED (failures=2)",
+   "tests.test_light_pulse_whole_coin_effects_v0_230": "FAILED (failures=2)"
+  },
+  "expectation_updates": [
+   {
+    "file": "tests/test_light_pulse_multi_status_coin_v0_229.py",
+    "old": "JELLYFISH = {\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}  # カスミのニョロゾ（［はかいのうず］。",
+    "new": "JELLYFISH = {\"card\": \"ES3-032\", \"energy\": [F, F], \"evolved_from\": \"ES1-024\"}  # ピジョン（［ツイスター］。v0.234 で［はかいのうず］（相手のエネルギーのトラッシュ。受理）から変えた。"
+   },
+   {
+    "file": "tests/test_light_pulse_whole_coin_effects_v0_230.py",
+    "old": "({\"card\": \"ES1-034\", \"energy\": [F, F, F, F]}, 0), ({\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}, 0)):  # v0.231",
+    "new": "({\"card\": \"ES1-034\", \"energy\": [F, F, F, F]}, 0), ({\"card\": \"ES3-032\", \"energy\": [F, F], \"evolved_from\": \"ES1-024\"}, 0)):  # v0.234 から［はかいのうず］も受理するので［ツイスター］に変えた。v0.231"
+   },
+   {
+    "file": "tests/test_light_pulse_move_lock_switch_coin_v0_231.py",
+    "old": "        # v0.233 からそれも受理するので、相手のエネルギーのトラッシュの［サイコブラスト］・［はかいのうず］に変えた\n        for attacker, attack in (({\"card\": \"ES3-026\", \"energy\": [P, P, F]}, 1),  # ［サイコブラスト］\n                                 ({\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}, 0),  # ［はかいのうず］\n",
+    "new": "        # v0.233 からそれも受理するので、相手のエネルギーのトラッシュの［サイコブラスト］・［はかいのうず］に変え、v0.234 からそれも受理するので、選ぶ特殊状態の\n        # ［デルタビーム］と、ついているカードを手札にもどす［ツイスター］に変えた\n        for attacker, attack in (({\"card\": \"neo3-051\", \"energy\": [F, F, F], \"evolved_from\": \"PRN-023\"}, 0),  # ［デルタビーム］\n                                 ({\"card\": \"ES3-032\", \"energy\": [F, F], \"evolved_from\": \"ES1-024\"}, 0),  # ［ツイスター］\n"
+   },
+   {
+    "file": "tests/test_light_pulse_attack_attach_lock_coin_v0_232.py",
+    "old": "（名前はそのまま）\n        for attacker, index in (({\"card\": \"ES3-026\", \"energy\": [P, P, F]}, 1),  # ［サイコブラスト］\n                                ({\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}, 0)):  # ［はかいのうず］\n",
+    "new": "（名前はそのまま）。\n        # v0.234 からそれも受理するので、選ぶ特殊状態の［デルタビーム］と、ついているカードを手札にもどす［ツイスター］に変えた\n        for attacker, index in (({\"card\": \"neo3-051\", \"energy\": [F, F, F], \"evolved_from\": \"PRN-023\"}, 0),  # ［デルタビーム］\n                                ({\"card\": \"ES3-032\", \"energy\": [F, F], \"evolved_from\": \"ES1-024\"}, 0)):  # ［ツイスター］\n"
+   },
+   {
+    "file": "tests/test_light_pulse_attack_check_marker_coin_v0_233.py",
+    "old": "        for attacker, index in (({\"card\": \"ES3-026\", \"energy\": [P, P, F]}, 1),  # ［サイコブラスト］（相手のエネルギーのトラッシュ）\n                                ({\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}, 0)):  # ［はかいのうず］\n",
+    "new": "        # v0.234 から相手のエネルギーのトラッシュ（［サイコブラスト］・［はかいのうず］）も受理するので、選ぶ特殊状態の［デルタビーム］と、ついているカードを手札にもどす\n        # ［ツイスター］に変えた\n        for attacker, index in (({\"card\": \"neo3-051\", \"energy\": [F, F, F], \"evolved_from\": \"PRN-023\"}, 0),  # ［デルタビーム］\n                                ({\"card\": \"ES3-032\", \"energy\": [F, F], \"evolved_from\": \"ES1-024\"}, 0)):  # ［ツイスター］\n"
+   }
+  ],
+  "new": "tests/test_light_pulse_opponent_energy_discard_coin_v0_234.py",
+  "related": {
+   "modules": 212,
+   "failed": 0
+  },
+  "generators_precheck": [
+   [
+    "build_convention_records_check",
+    0
+   ],
+   [
+    "build_diagnostic_catalog_check",
+    0
+   ],
+   [
+    "build_play_policy_family_plan_check",
+    0
+   ],
+   [
+    "build_stop_policy_classification_check",
+    1
+   ],
+   [
+    "check_implementation_assumptions_check",
+    0
+   ],
+   [
+    "check_implementation_assumptions_sites",
+    0
+   ]
+  ],
+  "generators": 6,
+  "ledger_tests": 6,
+  "version_tests": 8
+ },
+ "distribution": {
+  "version": "0.234.0",
+  "commit": "1813bc0f36055676bde2262318a1c6b9a6290d32",
+  "wheel": "kyuura_engine-0.234.0-py3-none-any.whl",
+  "wheel_sha256": "34386C9BB7FAD79FAFB0FDAA682D687C589B81A23628148F304E1651DF79B2F1",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@1813bc0f36055676bde2262318a1c6b9a6290d32",
+  "installed_version": "0.234.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ]
+ },
+ "remaining": {
+  "hc3": 15,
+  "ids": [
+   "ES1-034#0",
+   "ES3-032#0",
+   "GD6-003#0",
+   "PMCG5-009#1",
+   "PMCG6-012#0",
+   "PMCG6-047#0",
+   "PMCG6-054#1",
+   "PRN-044#1",
+   "QSG-046#0",
+   "neo2-009#0",
+   "neo2-024#0",
+   "neo3-036#0",
+   "neo3-051#0",
+   "neo4-013#1",
+   "neo4-078#0"
+  ],
+  "elements": {
+   "ES1-034#0": "Damage+Status+Status",
+   "ES3-032#0": "Damage+ReturnAttachedCardsToHand",
+   "GD6-003#0": "CountersToRemainingHp",
+   "PMCG5-009#1": "Damage+ChosenStatus",
+   "PMCG6-012#0": "Damage+Damage+Status",
+   "PMCG6-047#0": "CountersToRemainingHp",
+   "PMCG6-054#1": "Damage+Coin+ReturnOpponentToDeck",
+   "PRN-044#1": "DiscardOwnEnergy+Damage+Status",
+   "QSG-046#0": "Damage+Status+Status",
+   "neo2-009#0": "Damage+ChosenStatus",
+   "neo2-024#0": "FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench",
+   "neo3-036#0": "OpponentCountersByHeads",
+   "neo3-051#0": "Damage+ChosenStatus",
+   "neo4-013#1": "Damage+Coin+ChosenStatus",
+   "neo4-078#0": "FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch"
+  },
+  "by_reason": {
+   "two or more Status elements (one coin for several conditions, or a condition without the coin)": 2,
+   "no Status element (the coin decides another effect: Damage+ReturnAttachedCardsToHand)": 1,
+   "no Status element (the coin decides another effect: CountersToRemainingHp)": 2,
+   "no Status element (the coin decides another effect: Damage+ChosenStatus)": 3,
+   "other elements than plain damage to the opponent: Damage": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ReturnOpponentToDeck)": 1,
+   "other elements than plain damage to the opponent: DiscardOwnEnergy": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench)": 1,
+   "no Status element (the coin decides another effect: OpponentCountersByHeads)": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ChosenStatus)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch)": 1
+  }
+ }
+}

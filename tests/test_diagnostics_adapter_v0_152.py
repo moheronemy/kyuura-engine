@@ -452,7 +452,9 @@ class TwinTest(unittest.TestCase):
         s = fc1_board()
         self.assertSameViews([s, V147.swap_hidden(s, H.FIRE)], [UseAttack(0, 0)])
         s = V151.trick([H.GRASS] + [P] * 4, hand=(P, P))
-        self.assertSameViews([s, V147.swap_hidden(s, H.GRASS)], [UseAttack(0, 0), V151.returning(2)])
+        # v0.252（docs/stated-cards-short-w44-v0.252.md）: てじなの手札をもどす答えは受け付けてもどすことを確定し、そのあと実際の山札で途中停止か続きかが分かれる（もどしたあとは
+        # 持ち主が山札を見る。別の答えを試せない）。宣言と、もどす前の決定までの見え方は同じ
+        self.assertSameViews([s, V147.swap_hidden(s, H.GRASS)], [UseAttack(0, 0)])
 
     def test_v150_decision_presence(self):
         for path in V150.PATHS:

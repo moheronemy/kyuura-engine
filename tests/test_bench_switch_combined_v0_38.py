@@ -543,7 +543,15 @@ class ForceSwitchTest(unittest.TestCase):
     def test_barrier_and_transparency_stop_before_the_declaration(self):
         """コインは入れ替え（相手への効果）だけを決めるので、「ワザをうけない」相手には HC3、「とうめい」で受けないと決まりうる相手には T19b で、宣言の前に
         止める（どの先読みの方法でも。状態・乱数・ログは変わらない）。"""
-        assert_stops(self, with_barrier(mon(ARBOK)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: バリアーの相手にもコインを投げ、入れ替えになる面でもバリアーが入れ替えを防ぐ（決定を出さない。相手の対戦ポケモンはそのまま。v0.38〜v0.215 は HC3）
+        for side in (H, T):
+            with self.subTest(side=side):
+                barred = with_coin_results(with_barrier(mon(ARBOK)), side)
+                done = play(barred, UseAttack(1, 0))
+                since = len(barred.log)
+                self.assertEqual([k for k in kinds(done, since) if k in ("damage_prevented", "coin_flip", "effect_prevented", "forced_switch", "damage")],
+                                 ["damage_prevented", "coin_flip"] + (["effect_prevented"] if side is H else []))
+                self.assertEqual((done.decision, done.players[0].active.pokemon_id), (None, barred.players[0].active.pokemon_id))
         assert_stops(self, board(mon(ARBOK), mon(HAUNTER, (PSYCHIC,))), UseAttack(0, 0), "UNRESOLVED_EVADED_EFFECT_COIN")
 
 
@@ -667,7 +675,10 @@ class SameCoinTest(unittest.TestCase):
         self.assertEqual((coins(heads, since), [e["condition"] for e in events(heads, since, "special_condition")]), (["heads"], ["poison"]))
         tails = attack(state, 1, T)
         self.assertEqual((coins(tails, since), [e["condition"] for e in events(tails, since, "special_condition")]), (["tails"], ["paralysis"]))
-        assert_stops(self, with_barrier(mon(KOGAS_WEEDLE)), UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: 「ワザをうけない」相手にもコインを 1 回投げ、バリアーがダメージと効果を防ぐ（v0.38〜v0.206 は HC3）
+        barred = with_coin_results(with_barrier(mon(KOGAS_WEEDLE)), H)
+        after = apply_kernel(barred, UseAttack(1, 1))
+        self.assertNotIn("special_condition", [e["kind"] for e in after.log[len(barred.log):]])
         ko = board(mon(KOGAS_WEEDLE), mon(RATTATA, (), damage=20), opponent_bench=(PIKACHU,))
         self.assertEqual(coins(attack(ko, 1, answers=[first, first]), len(ko.log)), [])
 
@@ -685,10 +696,17 @@ class SameCoinTest(unittest.TestCase):
         self.assertIn("counterattack_skipped", log)
         self.assertEqual(events(after, len(dying.log), "special_condition")[0]["condition"], "poison")
 
-    def test_poison_tackle_barrier_stops(self):
-        """どくばりタックルのコインはどく（相手への効果）だけを決める。相手が「ワザをうけない」状態なら、自分へのダメージが残っても、コインを投げるかは決められない
-        （HC3）。"""
-        assert_stops(self, with_barrier(mon(GIOVANNIS_NIDORINA)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+    def test_poison_tackle_against_barrier(self):
+        """どくばりタックルのコインはどく（相手への効果）だけを決める。v0.38〜v0.207 は、相手が「ワザをうけない」状態なら HC3 で止めていた。v0.208（docs/barrier-self-damage-coin-v0.208.md） から、
+        宣言を受け付け、文面の順に処理する: バリアーが相手へのダメージとどくを防ぎ、相手へのダメージを条件にしない「自分にも20ダメージ」は与える。"""
+        for side in (H, T):
+            with self.subTest(side=side):
+                barred = with_coin_results(with_barrier(mon(GIOVANNIS_NIDORINA)), side)
+                after = apply_kernel(barred, UseAttack(1, 0))
+                ev = after.log[len(barred.log):]
+                self.assertEqual([e["amount"] for e in ev if e["kind"] == "damage"], [20])
+                self.assertNotIn("special_condition", [e["kind"] for e in ev])
+                self.assertEqual(after.players[1].active.damage, 20)
 
 
 class BarrierAttackTest(unittest.TestCase):

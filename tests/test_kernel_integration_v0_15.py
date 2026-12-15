@@ -126,7 +126,7 @@ class EntryTest(unittest.TestCase):
 
     def test_preflight_modes_give_the_same_result(self):
         """どの先読みの方法も同じ結果。解決の記録は先読みの方法を記録する。"""
-        state = board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80})  # C18 で止まる
+        state = board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}, attacker_bench=(), defender_bench=())  # C18 で止まる（v0.244 から、双方が勝つ盤面）
         accepted = board(PONYTA_, MACHAMP_)
         for sample, command in ((state, UseAttack(0, 1)), (accepted, UseAttack(0, 1)), (accepted, EndTurn(0))):
             results = [outcome(apply_command_with, sample, command, preflight=mode) for mode in resolution.PREFLIGHT_MODES]
@@ -494,11 +494,22 @@ class KernelGuardTest(unittest.TestCase):
         no_preflight.enter_context(mock.patch("kyuura_engine.resolution.preflight.derived", lambda *args, **kwargs: None))
         no_preflight.enter_context(mock.patch("kyuura_engine.resolution.v013_checks.check", lambda *args, **kwargs: None))
         with no_preflight:
-            for name, (make, command, code) in UnresolvedTest.CASES.items():
+            # v0.244: 止める C18 は双方が勝つ盤面、v0.245 からは学習装置がはたらく盤面（UnresolvedTest.C18_KEPT）で確かめる。v0.246: W24・S37 も同じ
+            # （UnresolvedTest.RETALIATION_KEPT）
+            kept = {f"{name}_kept": (make, command, "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT") for name, (make, command) in UnresolvedTest.RETALIATION_KEPT.items()}
+            for name, (make, command, code) in {**UnresolvedTest.CASES, "C18_kept": UnresolvedTest.C18_KEPT, **kept}.items():
                 state = with_coin_results(make(), *self.COINS.get(name, ()))
                 before, fingerprint = full(state), rng_fingerprint(state.rng)
                 for mode in resolution.PREFLIGHT_MODES:
                     with self.subTest(case=name, mode=mode):
+                        if code is None:  # v0.202: 止めない（みだれづきと「ダメージを受けない」相手。コインを投げてダメージを無効にする）
+                            new = apply_kernel(state, command, preflight=mode)
+                            if name in ("C18", "W24", "S37"):  # v0.244・v0.246: C18・W24・S37 は止めない（2 匹のきぜつ）
+                                self.assertEqual(len([e for e in new.log[len(state.log):] if e["kind"] == "knock_out"]), 2)
+                            else:
+                                self.assertIn("damage_prevented", [e["kind"] for e in new.log[len(state.log):]])
+                            self.assertEqual((full(state), rng_fingerprint(state.rng)), (before, fingerprint))
+                            continue
                         with self.assertRaises(UnsupportedError) as ctx:
                             apply_kernel(state, command, preflight=mode)
                         self.assertEqual(ctx.exception.code, code)

@@ -45,6 +45,7 @@ from kyuura_engine.resolution import kernel as KN
 from kyuura_engine.resolution.questions import QUESTIONS
 from kyuura_engine.rng import rng_fingerprint
 from tests import legacy_reference
+from tests.helpers import with_exp_all_focus_band  # v0.245
 from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17,
     BUTTERFREE,
@@ -450,16 +451,19 @@ class UnresolvedTest(Both):
     """既知の問いは、v0.13 の止める関数（legacy）と、仕組みの共通の検出（derived）のどちらでも、v0.13 と同じコードで宣言の前に止まる。"""
 
     CASES = {
-        "C18": (lambda: board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}), UseAttack(0, 1), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"),
-        "W24": (lambda: board({**PONYTA_, "damage": 30}, {"card": ROCKETS_MOLTRES, "damage": 30, "retaliation": TURN - 1}), UseAttack(0, 1),
-                "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"),
-        "S37": (lambda: board(PONYTA_, {**DARK_, "damage": 30, "retaliation_received": TURN - 1}), UseAttack(0, 1),
-                "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"),
+        # v0.244（docs/c18-no-win-v0.244.md）: この盤面（双方にベンチのコラッタ・サイド 6）は 2 匹のきぜつで双方とも勝ちの条件を満たさないので止めない（コードは None。
+        # v0.13 の経路の記録は変えず、tests/legacy_reference.py の RULE_CHANGED_CALLS で比べる）。C18 で止める盤面は C18_KEPT
+        "C18": (lambda: board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80}), UseAttack(0, 1), None),
+        # v0.246（docs/retaliation-both-ko-v0.246.md）: 返す効果（W24・S37）も、同じきぜつの判定のほかの効果がなければ止めない（コードは None。v0.13 の経路の記録は変えず、
+        # tests/legacy_reference.py の RULE_CHANGED_CALLS で比べる）。W24・S37 で止める盤面は RETALIATION_KEPT
+        "W24": (lambda: board({**PONYTA_, "damage": 30}, {"card": ROCKETS_MOLTRES, "damage": 30, "retaliation": TURN - 1}), UseAttack(0, 1), None),
+        "S37": (lambda: board(PONYTA_, {**DARK_, "damage": 30, "retaliation_received": TURN - 1}), UseAttack(0, 1), None),
         "G37": (lambda: board({"card": WEEDLE, "energy": [GRASS]}, {**GIOVANNI_, "damage": 90}), UseAttack(0, 0),
                 "UNRESOLVED_KO_PREVENTION_ATTACK_EFFECT"),
         "T19b": (lambda: board({"card": WEEDLE, "energy": [GRASS]}, HAUNTER_), UseAttack(0, 0), "UNRESOLVED_EVADED_EFFECT_COIN"),
-        "prevented_coin": (lambda: board({"card": DODUO, "energy": [FIRE]}, {**METAPOD_, "prevent_damage": TURN - 1}), UseAttack(0, 0),
-                           "UNRESOLVED_PREVENTED_COIN_DAMAGE"),
+        # v0.202（docs/coin-times-prevented-damage-v0.202.md）: みだれづき（「おもて」の数×）は「ダメージを受けない」相手にも止めない（コードは None。
+        # v0.13 の経路の記録は変えず、tests/legacy_reference.py の RULE_CHANGED_CALLS で比べる）。並びの順番（参照データの呼び出しの番号）は変えない
+        "prevented_coin": (lambda: board({"card": DODUO, "energy": [FIRE]}, {**METAPOD_, "prevent_damage": TURN - 1}), UseAttack(0, 0), None),
         "confusion_modifiers": (lambda: board({**PONYTA_, "confusion": True, "trainers": [(PLUSPOWER, TURN)]}, RATTATA), UseAttack(0, 1),
                                 "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS"),
     }
@@ -469,12 +473,36 @@ class UnresolvedTest(Both):
             for mode in PREFLIGHT_MODES:
                 with self.subTest(case=name, mode=mode):
                     _, _, error = self.both(make(), command, mode=mode)
+                    if code is None:  # v0.202・v0.244・v0.246: 止めない（受け付けた結果を、登録の新しい結果と比べた）
+                        self.assertIsNone(error)
+                        continue
                     self.assertIsNotNone(error)
                     self.assertEqual(error.code, code)
 
+    # v0.244: 双方が勝つ盤面（双方のベンチが空）。v0.245（docs/both-win-v0.245.md）: 勝ちの条件では止めないので、同じきぜつの判定で学習装置がはたらく盤面。
+    # 参照データの比べには使わない
+    C18_KEPT = (lambda: with_exp_all_focus_band(board({**PONYTA_, "damage": 30}, {**MACHAMP_, "damage": 80})), UseAttack(0, 1),
+                    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+
+    # v0.246: W24・S37 で止める盤面（同じきぜつの判定で学習装置がはたらく。参照データの比べには使わない）
+    RETALIATION_KEPT = {
+        "W24": (lambda: with_exp_all_focus_band(board({**PONYTA_, "damage": 30}, {"card": ROCKETS_MOLTRES, "damage": 30, "retaliation": TURN - 1})), UseAttack(0, 1)),
+        "S37": (lambda: with_exp_all_focus_band(board(PONYTA_, {**DARK_, "damage": 30, "retaliation_received": TURN - 1})), UseAttack(0, 1)),
+    }
+
+    def test_retaliation_kept_with_another_knock_out_effect(self):
+        """v0.246: 同じきぜつの判定でほかの効果（学習装置）がはたらく盤面は、どの先読みの方法でも W24・S37 のコードで宣言の前に止まる。"""
+        for name, (make, command) in self.RETALIATION_KEPT.items():
+            for mode in PREFLIGHT_MODES:
+                with self.subTest(case=name, mode=mode):
+                    state = make()
+                    with self.assertRaises(EngineError) as ctx:
+                        apply_command_traced(state, command, preflight=mode)
+                    self.assertEqual(ctx.exception.code, "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT")
+
     def test_derived_preflight_reports_the_question(self):
-        """先読みは、コインのすべての結果を試し、当たった問いを解決の記録に残す（勝者・順番を推測で決めない）。"""
-        make, command, code = self.CASES["C18"]
+        """先読みは、コインのすべての結果を試し、当たった問いを解決の記録に残す（勝者・順番を推測で決めない）。v0.244 は C18 で止める双方が勝つ盤面、v0.245 からは学習装置がはたらく盤面（C18_KEPT）で確かめる。"""
+        make, command, code = self.C18_KEPT
         with self.assertRaises(EngineError):
             apply_command_traced(make(), command)
         from kyuura_engine.resolution import preflight as P
@@ -504,7 +532,7 @@ class UnresolvedTest(Both):
         from kyuura_engine.resolution import preflight as P
         from kyuura_engine.resolution.flow import _attack_body
         from kyuura_engine.resolution.programs import compile_attack
-        state = board(attacker, {**MACHAMP_, "damage": 80})
+        state = with_exp_all_focus_band(board(attacker, {**MACHAMP_, "damage": 80}))  # v0.244: 双方が勝つ盤面。v0.245: 学習装置がはたらく盤面（C18 で止める）
 
         def body(res):
             pokemon = res.state.players[0].active

@@ -434,7 +434,13 @@ class CannotAttackTest(unittest.TestCase):
         状態（かたまる）の相手には、効果の要素は有効なのでコインを投げて効果を与える（p.321）。"""
         for card in (RHYHORN, SABRINAS_DROWZEE):
             with self.subTest(card=card):
-                assert_stops(self, with_barrier(mon(card)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+                # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: バリアーの相手にもコインを投げ、バリアーが禁止（ダメージ・効果）を防ぐ（決定を出さない。v0.31〜v0.216 は HC3）
+                for side in (H, T):
+                    barred = with_coin_results(with_barrier(mon(card)), side)
+                    done = apply_kernel(barred, UseAttack(1, 0))
+                    ks = [e["kind"] for e in done.log[len(barred.log):]]
+                    self.assertEqual((ks.count("coin_flip"), ks.count("effect_prevented"), "persistent_effect_added" in ks), (1, 1 if side is H else 0, False))
+                    self.assertIsNone(cannot_attack(done, done.players[0].active))
                 state = board(mon(card), mon(METAPOD, (GRASS,), prevent_damage=TURN - 1))
                 heads = attack_with(state, 0, 0, H)
                 self.assertIsNotNone(cannot_attack(heads, heads.players[1].active))
@@ -697,9 +703,14 @@ class StatusWithoutDamageTest(unittest.TestCase):
     def test_barrier_stops_and_prevented_damage_still_flips(self):
         """「ワザをうけない」状態の相手には HC3（コインが相手への効果だけを決める）。「ダメージを受けない」状態（かたまる）は効果を止めないので、コインを
         投げて特殊状態にする（p.321）。"""
+        # v0.206（docs/barrier-effect-only-coin-v0.206.md）: ダメージのない効果のコイン（どくえき・うなりごえ）は、バリアーの相手にもコインを 1 回投げ、効果を与えない
+        # （v0.37〜v0.205 は HC3）
         for card in (FOSSIL_EKANS, BROCKS_ONIX):
             with self.subTest(card=card):
-                assert_stops(self, with_barrier(mon(card)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+                barred = with_coin_results(with_barrier(mon(card)), H)
+                after = apply_kernel(barred, UseAttack(1, 0))
+                self.assertEqual(sum(1 for e in events(after, len(barred.log), "coin_flip") if e["source"] == "attack"), 1)
+                self.assertTrue(after.players[0].active.conditions.poison is None and not after.players[0].active.conditions.paralyzed)
                 state = board(mon(card), mon(METAPOD, (GRASS,), prevent_damage=TURN - 1))
                 heads = attack_with(state, 0, 0, H)
                 self.assertTrue(heads.players[1].active.conditions.poison is not None or heads.players[1].active.conditions.paralyzed)
@@ -924,7 +935,8 @@ class IntegrityTest(unittest.TestCase):
     def test_rejections_keep_the_state_in_every_mode(self):
         """拒否（JS1・HC3・HC4・ドわすれを受けたワザ）は、どの先読みの方法でも状態・乱数・ログを変えない。"""
         assert_stops(self, board(mon(DUGTRIO), bench=(RATTATA,)), UseAttack(0, 1), "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE")
-        assert_stops(self, with_barrier(mon(FOSSIL_EKANS)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのおも投げるようになった。HC3 のまま残るのはほねこんぼう（マーカー。この版のテストの直列化の形 10 では表せない）なので、拒否の例は、バリアーの相手への前からの別の停止のねころぶ（ダメージを与えた後の自分のねむり）
+        assert_stops(self, with_barrier(mon("ES1-034", ("PMCG1-096", "PMCG1-096"))), UseAttack(1, 0), "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE")
         assert_stops(self, board(mon(POLIWRATH, (WATER,) * 3)), UseAttack(0, 0), "UNRESOLVED_EXTRA_ENERGY_COLORLESS")
         waiting = attack_with(board(mon(POLIWHIRL)), 0, 0)
         locked = apply_kernel(waiting, ResolveDecision(0, waiting.decision.id, (0,)))

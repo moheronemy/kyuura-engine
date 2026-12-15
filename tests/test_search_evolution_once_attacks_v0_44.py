@@ -465,19 +465,24 @@ class HandToDeckTest(unittest.TestCase):
         self.assertEqual(len(hidden), 1)
 
     def test_zero_cards_is_gs1_and_short_energy_is_fc1(self):
-        """0 枚は GS1（v0.39 と同じ問い）、山札の基本エネルギーカードがもどす枚数より少ない（1 枚以上）なら FC1。どちらも決定は待ったまま、状態は変わらない。
-        足りる枚数・基本エネルギーカードが 0 枚（選び出すものがない）は止めない。"""
+        """0 枚は GS1（v0.39 と同じ問い。決定は待ったまま、状態は変わらない）。v0.252: 1 枚以上の答えは受け付けてもどし、もどしたあとの山札の基本エネルギーカードがもどした枚数より
+        少ない（1 枚以上）ときだけ、選び出す前に FC1 の途中停止（対戦の終端）。足りる枚数・基本エネルギーカードが 0 枚（選び出すものがない）は止めない。"""
         state = self.mime([POTION, SWITCH, PLUSPOWER], [GRASS, RATTATA])
         waiting = attack(state, 0)
         d = waiting.decision
-        for choices, code in (((), GS1), (tuple(d.options[:2]), FC1), (tuple(d.options), FC1)):
+        assert_rejected(self, waiting, ResolveDecision(0, d.id, ()), GS1, exception=UnsupportedError)
+        for choices in (tuple(d.options[:2]), tuple(d.options)):
             with self.subTest(choices=choices):
-                assert_rejected(self, waiting, ResolveDecision(0, d.id, choices), code, exception=UnsupportedError)
+                halted = audited(self, answer(waiting, choices))
+                self.assertEqual((halted.phase, halted.halt.code, halted.halt.interruption.required), (Phase.HALTED, FC1, len(choices)))
+                self.assertEqual(len(halted.players[0].hand), 3 - len(choices))  # もどしたことは確定している（選び出していない）
         audited(self, answer(answer(waiting, tuple(d.options[:1])), (card_of(waiting, 0, GRASS, "deck"),)))
-        # v0.151（docs/deck-search-stop-oracles-v0.151.md 5.4 節）: 基本エネルギーカードがどこにもない（うらのサイドもコラッタ）と分かるときだけ、2 枚をもどす答えを受理する。サイドが炎エネルギーなら山札を見る前に FC1
+        # 基本エネルギーカードが山札にない（もどしたカードにもない）なら、2 枚をもどしても段階 2 は選べるもののない決定（サイドに基本エネルギーカードがあるかによらない）
         none = self.mime([POTION, SWITCH], [RATTATA], prizes=[RATTATA] * 6)
-        waiting = attack(self.mime([POTION, SWITCH], [RATTATA]), 0)
-        assert_rejected(self, waiting, ResolveDecision(0, waiting.decision.id, tuple(waiting.decision.options)), FC1, exception=UnsupportedError)
+        for board in (self.mime([POTION, SWITCH], [RATTATA]), none):
+            waiting = attack(board, 0)
+            stage2 = answer(waiting, tuple(waiting.decision.options))
+            self.assertEqual((stage2.decision.kind, stage2.decision.min_choices, stage2.decision.max_choices), (SEARCH_DECK, 0, 0))
         waiting = attack(none, 0)
         # v0.150（docs/deck-search-decision-presence-v0.150.md 5.4 節）: もどしたあとの山札に基本エネルギーカードがなくても、段階 2 の選べるもののない決定（0〜0 枚）に答えてから
         stage2 = answer(waiting, tuple(waiting.decision.options))

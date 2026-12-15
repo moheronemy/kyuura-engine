@@ -1,0 +1,359 @@
+{
+ "format": "kyuura-engine-normal-games-audit/1",
+ "version": "0.239.0",
+ "commit": "d33afaec0e6e62a55acd60d20e7f9e248abe242c",
+ "branch": "claude/normal-games-audit-v0239",
+ "full_suite": {
+  "modules": 409,
+  "same_list_as_previous": true,
+  "passed_first_run": 409,
+  "tests": 9703,
+  "reruns": 0,
+  "interrupted": false,
+  "prestop_in_suite": {
+   "module": "tests.test_verification_ai_prestop",
+   "code": 0,
+   "tests": 22
+  },
+  "conditional_skips": {
+   "tests.test_cross_version_compatibility": {
+    "count": 1,
+    "reason": "large comparison only with KYUURA_COMPAT_BASE=4bd97bf"
+   }
+  },
+  "ignored_pyc_left_in_tree": {
+   "count": 45,
+   "written_by": "tests.test_cross_version_compatibility (by time)",
+   "note": "not seen by the per-module status check (ignored files); removed before the pyc cache preparation"
+  }
+ },
+ "deck_selection": {
+  "games_counted": 544,
+  "distinct_cards_played": 124,
+  "candidates_legal": 268,
+  "remaining_registrations_barrier_scan": 99,
+  "recent_pairs": [
+   [
+    "G118",
+    "E31"
+   ],
+   [
+    "G118",
+    "L85"
+   ],
+   [
+    "C116",
+    "R58"
+   ],
+   [
+    "hitmonchan-dewgong-v2",
+    "venusaur-parasect-v2"
+   ]
+  ],
+  "pairs": {
+   "c1": {
+    "decks": [
+     "C70",
+     "E31"
+    ],
+    "reason": "C70: 20 never-played cards and 4 attacks stopping against Barrier in the scan; E31: the only Barrier deck",
+    "c70_remaining": {
+     "ES2-031": [
+      "ES2-031#1"
+     ],
+     "ES3-033": [
+      "ES3-033#1"
+     ],
+     "QSG-044": [
+      "QSG-044#1"
+     ],
+     "SI-005": [
+      "SI-005#0"
+     ]
+    }
+   },
+   "c2": {
+    "decks": [
+     "R71",
+     "G71"
+    ],
+    "reason": "the two decks with the most never-played cards (24, 22)"
+   }
+  },
+  "decklists": {
+   "C70": {
+    "cards": 60,
+    "content_sha256": "ad5cbfe287d5a489cbaf2a7f0559c46f19d9d680e0940efa40d23fc5a7c78382",
+    "same_as_DECKS": true
+   },
+   "R71": {
+    "cards": 60,
+    "content_sha256": "176a69cda1866a5b307612f7dedb69c465e307a15a9bb75fb347a03d863931e4",
+    "same_as_DECKS": true
+   },
+   "G71": {
+    "cards": 60,
+    "content_sha256": "74465376e2eef01b7e0adcee647338942055cb57c018f374cb05a5e19842092c",
+    "same_as_DECKS": true
+   },
+   "E31": {
+    "cards": 60,
+    "content_sha256": "00ce447005c3b39a956b685a2a1a88bb175428e5ce44b28e16898175567f87bb",
+    "same_as_DECKS": true
+   }
+  }
+ },
+ "plans": {
+  "vai-batch-ng239-c1": {
+   "plan_sha256": "ec48a59b4acb814a904913b2dff777a828a8c025ed19701b6162552ddfcae2a9",
+   "ok": true,
+   "limits": {
+    "budget_seconds": 600.0,
+    "evidence_max_bytes": 536870912,
+    "evidence_reserve_bytes": 67108864,
+    "game_reserve_seconds": 150.0,
+    "max_attempts_per_game": 3,
+    "max_games": 3
+   }
+  },
+  "vai-batch-ng239-c2": {
+   "plan_sha256": "b642627cc6c6948bfb531cee26fdcaaa44d647be4276869f952f9e3e854851be",
+   "ok": true,
+   "limits": {
+    "budget_seconds": 600.0,
+    "evidence_max_bytes": 536870912,
+    "evidence_reserve_bytes": 67108864,
+    "game_reserve_seconds": 150.0,
+    "max_attempts_per_game": 3,
+    "max_games": 3
+   }
+  }
+ },
+ "games": [
+  {
+   "condition": "C70_vs_E31",
+   "game_in_plan": 1,
+   "turns": 86,
+   "accepted": 180,
+   "rejected": 0,
+   "winner": 1,
+   "termination": "game_over",
+   "judge_submits": {
+    "expected": 180
+   },
+   "replay": true,
+   "conditions": [
+    [
+     1,
+     "OPPONENT_DECK_EMPTY"
+    ]
+   ]
+  },
+  {
+   "condition": "R71_vs_G71",
+   "game_in_plan": 1,
+   "turns": 59,
+   "accepted": 161,
+   "rejected": 0,
+   "winner": 0,
+   "termination": "game_over",
+   "judge_submits": {
+    "expected": 161
+   },
+   "replay": true,
+   "conditions": [
+    [
+     0,
+     "ALL_PRIZES_TAKEN"
+    ]
+   ]
+  },
+  {
+   "condition": "C70_vs_E31",
+   "game_in_plan": 2,
+   "turns": 87,
+   "accepted": 204,
+   "rejected": 1,
+   "winner": 0,
+   "termination": "game_over",
+   "judge_submits": {
+    "expected": 204,
+    "undetermined": 1
+   },
+   "replay": true,
+   "conditions": [
+    [
+     0,
+     "OPPONENT_DECK_EMPTY"
+    ]
+   ]
+  },
+  {
+   "condition": "R71_vs_G71",
+   "game_in_plan": 2,
+   "turns": 1,
+   "accepted": 6,
+   "rejected": 0,
+   "winner": 0,
+   "termination": "game_over",
+   "judge_submits": {
+    "expected": 6
+   },
+   "replay": true,
+   "conditions": [
+    [
+     0,
+     "OPPONENT_CANNOT_FIELD_ACTIVE"
+    ]
+   ]
+  },
+  {
+   "condition": "C70_vs_E31",
+   "game_in_plan": 3,
+   "turns": 86,
+   "accepted": 211,
+   "rejected": 0,
+   "winner": 0,
+   "termination": "game_over",
+   "judge_submits": {
+    "expected": 211
+   },
+   "replay": true,
+   "conditions": [
+    [
+     0,
+     "OPPONENT_DECK_EMPTY"
+    ]
+   ]
+  },
+  {
+   "condition": "R71_vs_G71",
+   "game_in_plan": 3,
+   "turns": 12,
+   "accepted": 44,
+   "rejected": 0,
+   "winner": 1,
+   "termination": "game_over",
+   "judge_submits": {
+    "expected": 44
+   },
+   "replay": true,
+   "conditions": [
+    [
+     1,
+     "OPPONENT_CANNOT_FIELD_ACTIVE"
+    ]
+   ]
+  }
+ ],
+ "by_condition": {
+  "C70_vs_E31": {
+   "planned": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "not_started": 0,
+   "wins_seat0": 2,
+   "wins_seat1": 1,
+   "sudden_death": 0
+  },
+  "R71_vs_G71": {
+   "planned": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "not_started": 0,
+   "wins_seat0": 2,
+   "wins_seat1": 1,
+   "sudden_death": 0
+  }
+ },
+ "refusal": {
+  "condition": "C70_vs_E31",
+  "game_in_plan": 2,
+  "turn": 38,
+  "action": "use_attack みちづれ (PMCG1-044#1)",
+  "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+  "continuable": true,
+  "attacker": {
+   "card_id": "PMCG1-044",
+   "damage": 10,
+   "confused": true
+  },
+  "same_board_reselection": 0,
+  "rejected_again": 0,
+  "next_accepted": {
+   "turn": 38,
+   "attack": [
+    "さいみんガス"
+   ],
+   "events": [
+    "attack",
+    "coin_flip",
+    "confusion_check",
+    "confusion_damage",
+    "knock_out"
+   ]
+  },
+  "recurrence_after_board_change": 0
+ },
+ "guards": {
+  "barrier_or_light_pulse_used": 0,
+  "guard_turns": 0,
+  "declarations_at_guarded": 0
+ },
+ "destiny_bond": {
+  "accepted_declarations": 1,
+  "hc2_both_win_observed": 0
+ },
+ "coverage": {
+  "C70": {
+   "never_played_before": 20,
+   "now_seen": 14
+  },
+  "E31": {
+   "never_played_before": 0,
+   "now_seen": 0
+  },
+  "R71": {
+   "never_played_before": 24,
+   "now_seen": 2
+  },
+  "G71": {
+   "never_played_before": 22,
+   "now_seen": 6
+  }
+ },
+ "next_candidate": {
+  "code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+  "ruling": "HC1",
+  "kyuura_issue": "UQ-DISCARD-ENERGY-TIMING-CONFUSION",
+  "observed": "PMCG1-044#1 みちづれ (confused)",
+  "kind": "single continuable rejection",
+  "barrier_scan_registrations_with_code": 11,
+  "in_scan": false
+ },
+ "public_summary_check": {
+  "format": "kyuura-vai-ng239-public-check/1",
+  "dirs": {
+   "public/runs/vai-batch-ng239-c1": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   },
+   "public/runs/vai-batch-ng239-c2": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   }
+  },
+  "batch_names_without_seed": true,
+  "ok": true
+ }
+}

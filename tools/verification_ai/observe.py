@@ -66,6 +66,104 @@ def _position(state) -> list[int]:
     return [state.segment_index, len(state.log)]
 
 
+def log_range_ok(before, events, after) -> bool:
+    """1 つの更新の項目の新しいログ（``events``）が、送信の前のログの位置 ``before`` から後の位置 ``after`` までを、欠け・重なり・逆行なしに埋めるか。
+
+    位置は（区間の番号, 区間の中の位置）の組で比べる。項目ごとの出来事は、直前の次の位置（同じ区間の次の番号）か、次の区間の 0 番
+    （区間の切り替え。サドンデスの始まりなど。前の区間のログはその手前で尽きている）だけを許す。後の位置は、最後の出来事の次の位置か、
+    区間が変わって新しい区間のログがまだない（前の区間の残りだけの項目）場合の [次の区間, 0]。出来事のない項目は前と後の位置が同じ場合だけ。
+    区間を 2 つ以上飛ばす・区間の途中から始める・同じ位置を繰り返す・戻る・前後の位置と合わない場合は False。"""
+    pos = (before[0], before[1])
+    for ev in events:
+        here = (ev["segment"], ev["log_index"])
+        if here != pos and here != (pos[0] + 1, 0):
+            return False
+        pos = (here[0], here[1] + 1)
+    end = (after[0], after[1])
+    if not events:
+        return end == pos
+    return end == pos or end == (pos[0] + 1, 0)
+
+
+def verify_view_records(rows, records: dict[str, Any], expected_entries: dict[str, int]) -> dict[str, Any]:
+    """閉じた閲覧用記録（閲覧者の鍵ごとの ``kyuura_view_format`` 1 のデータ）と対応表の行を照らす（項目の番号・種類・観測の sha256・ログの位置の連続）。
+
+    局の終わりの ``ObservationRecorder`` と、保存した記録の照らし直し（``reverify_saved``）の両方が使う。``expected_entries`` は閲覧者の鍵ごとの期待の項目の数。"""
+    problems = []
+    per = {}
+    for v in VIEWERS:
+        key = viewer_key(v)
+        data = records[key]
+        report = validate_view_record(data)
+        entries = data["entries"]
+        per[key] = {"entries": len(entries), "expected_entries": expected_entries[key], "validate": report.status,
+                    "validate_problems": [f"{p.kind}:{p.code}:{p.path}" for p in report.problems], "end": (data.get("end") or {}).get("state")}
+        if len(entries) != expected_entries[key]:
+            problems.append({"kind": INCONSISTENT, "code": "view_entry_count", "viewer": key, "entries": len(entries), "expected": expected_entries[key]})
+        for row in rows:
+            item = (row.get("viewers") or {}).get(key) or {}
+            n = item.get("view_entry")
+            if n is None:
+                continue
+            if not 1 <= n <= len(entries):
+                problems.append({"kind": INCONSISTENT, "code": "view_entry_missing", "viewer": key, "seq": row["seq"], "n": n})
+                continue
+            e = entries[n - 1]
+            if e["kind"] != item.get("view_kind"):
+                problems.append({"kind": INCONSISTENT, "code": "view_entry_kind", "viewer": key, "seq": row["seq"], "kind_found": e["kind"]})
+                continue
+            if e["kind"] in (KIND_START, KIND_UPDATE):
+                sha = (item.get("after") or {}).get("observation_sha256", item.get("observation_sha256"))
+                if digest(e["observation"]) != sha:
+                    problems.append({"kind": INCONSISTENT, "code": "view_entry_observation", "viewer": key, "seq": row["seq"]})
+                events = e["events"]
+                item["new_log_events"] = len(events)
+                if e["kind"] == KIND_UPDATE and not log_range_ok(item["before"]["log"], events, item["after"]["log"]):
+                    problems.append({"kind": INCONSISTENT, "code": "view_entry_log_range", "viewer": key, "seq": row["seq"]})
+        if report.status != "structure_valid":
+            problems.append({"kind": INCONSISTENT, "code": "view_record_structure", "viewer": key, "status": report.status})
+    return {"viewers": per, "problems": problems}
+
+
+def summary_status(rows, verification_problems, failure) -> tuple[str, list[dict[str, Any]]]:
+    """行の問題と閲覧用記録の照合の問題から、記録の状態と問題の一覧を決める（``ObservationRecorder.summary`` と ``reverify_saved`` で同じ規則）。"""
+    checked = [r for r in rows if r["kind"] in ("submit", "check_invalid")]
+    problems = [dict(p, seq=r["seq"]) for r in checked for p in r.get("problems", [])] + list(verification_problems)
+    orphan = [r for r in rows if r["kind"] == "orphan_drain"]
+    if orphan:
+        problems.append({"kind": INCONSISTENT, "code": "orphan_drain", "count": len(orphan)})
+    closed = any(r["kind"] == "end" for r in rows)
+    if failure is not None:
+        status = RECORDER_FAILED
+    elif any(p["kind"] == INCONSISTENT for p in problems):
+        status = INCONSISTENT
+    elif any(p["kind"] == INCOMPLETE for p in problems) or not closed:
+        status = INCOMPLETE
+    else:
+        status = COMPLETE
+    return status, problems
+
+
+def reverify_saved(adir) -> dict[str, Any]:
+    """保存した局の試行（``adir``）の対応表と 3 つの閲覧用記録を、今の照合の規則で照らし直す（読み取りだけ。ファイルを書きかえない）。
+
+    期待の項目の数・記録の失敗は保存した要約（``observe/summary.json``）から読む。戻り値は、保存した状態と問題の数・照らし直した状態と問題の数・問題の一覧。"""
+    from pathlib import Path
+
+    adir = Path(adir)
+    saved = json.loads((adir / SUMMARY).read_text(encoding="utf-8"))
+    rows = [json.loads(x) for x in (adir / ROWS).read_text(encoding="utf-8").splitlines() if x.strip()]
+    records = {viewer_key(v): json.loads((adir / f"{DIR}/view-{viewer_key(v)}.json").read_text(encoding="utf-8")) for v in VIEWERS}
+    expected = {k: v["expected_entries"] for k, v in (saved.get("view_records") or {}).items()}
+    verification = verify_view_records(rows, records, expected)
+    status, problems = summary_status(rows, verification["problems"], saved.get("failure"))
+    codes: dict[str, int] = {}
+    for p in problems:
+        codes[f"{p['kind']}:{p['code']}"] = codes.get(f"{p['kind']}:{p['code']}", 0) + 1
+    return {"saved_status": saved.get("status"), "saved_problem_codes": saved.get("problem_codes"), "status": status,
+            "problem_codes": dict(sorted(codes.items())), "problems": problems[:200], "problems_total": len(problems)}
+
+
 class ObservationRecorder:
     """1 局ぶんの記録（局ごとに作り、局の終わりにファイルのバイト列を返す。全局をためない）。runner からだけ呼ばれる。"""
 
@@ -228,67 +326,17 @@ class ObservationRecorder:
         self._verification = self._verify_against_records()
 
     def _verify_against_records(self) -> dict[str, Any]:
-        """閉じた閲覧用記録と行を照らす（項目の番号・種類・観測の sha256・ログの位置の連続）。"""
-        problems = []
-        per = {}
-        for v in VIEWERS:
-            key = viewer_key(v)
-            data = self._records[key].data
-            report = validate_view_record(data)
-            entries = data["entries"]
-            per[key] = {"entries": len(entries), "expected_entries": self._entries[v], "validate": report.status,
-                        "validate_problems": [f"{p.kind}:{p.code}:{p.path}" for p in report.problems], "end": (data.get("end") or {}).get("state")}
-            if len(entries) != self._entries[v]:
-                problems.append({"kind": INCONSISTENT, "code": "view_entry_count", "viewer": key, "entries": len(entries), "expected": self._entries[v]})
-            for row in self.rows:
-                item = (row.get("viewers") or {}).get(key) or {}
-                n = item.get("view_entry")
-                if n is None:
-                    continue
-                if not 1 <= n <= len(entries):
-                    problems.append({"kind": INCONSISTENT, "code": "view_entry_missing", "viewer": key, "seq": row["seq"], "n": n})
-                    continue
-                e = entries[n - 1]
-                if e["kind"] != item.get("view_kind"):
-                    problems.append({"kind": INCONSISTENT, "code": "view_entry_kind", "viewer": key, "seq": row["seq"], "kind_found": e["kind"]})
-                    continue
-                if e["kind"] in (KIND_START, KIND_UPDATE):
-                    sha = (item.get("after") or {}).get("observation_sha256", item.get("observation_sha256"))
-                    if digest(e["observation"]) != sha:
-                        problems.append({"kind": INCONSISTENT, "code": "view_entry_observation", "viewer": key, "seq": row["seq"]})
-                    events = e["events"]
-                    item["new_log_events"] = len(events)
-                    if e["kind"] == KIND_UPDATE:
-                        before, after = item["before"]["log"], item["after"]["log"]
-                        if events:
-                            first, last = events[0], events[-1]
-                            end = [last["segment"], last["log_index"] + 1]
-                            if after[1] == 0 and after[0] != before[0]:  # 区間が変わり、新しい区間のログがまだない（前の区間の残りだけ）
-                                end = after if last["segment"] == before[0] else end
-                            if [first["segment"], first["log_index"]] != before or end != after:
-                                problems.append({"kind": INCONSISTENT, "code": "view_entry_log_range", "viewer": key, "seq": row["seq"]})
-                        elif before != after:
-                            problems.append({"kind": INCONSISTENT, "code": "view_entry_log_range", "viewer": key, "seq": row["seq"]})
-            if report.status != "structure_valid":
-                problems.append({"kind": INCONSISTENT, "code": "view_record_structure", "viewer": key, "status": report.status})
-        return {"viewers": per, "problems": problems}
+        """閉じた閲覧用記録と行を照らす（``verify_view_records``）。"""
+        return verify_view_records(self.rows, {viewer_key(v): self._records[viewer_key(v)].data for v in VIEWERS},
+                                   {viewer_key(v): self._entries[v] for v in VIEWERS})
 
     # ---------------------------------------------------------------- 出力
 
     def summary(self) -> dict[str, Any]:
         rows = [r for r in self.rows if r["kind"] in ("submit", "check_invalid")]
-        problems = [dict(p, seq=r["seq"]) for r in rows for p in r.get("problems", [])] + list(self._verification.get("problems", []))
-        orphan = [r for r in self.rows if r["kind"] == "orphan_drain"]
-        if orphan:
-            problems.append({"kind": INCONSISTENT, "code": "orphan_drain", "count": len(orphan)})
-        if self.failure is not None:
-            status = RECORDER_FAILED
-        elif any(p["kind"] == INCONSISTENT for p in problems):
-            status = INCONSISTENT
-        elif any(p["kind"] == INCOMPLETE for p in problems) or not self._closed_ok():
+        status, problems = summary_status(self.rows, self._verification.get("problems", []), self.failure)
+        if not self._records and status == COMPLETE:  # 閲覧用記録を閉じていない（_closed_ok の条件の残り）
             status = INCOMPLETE
-        else:
-            status = COMPLETE
         by_kind: dict[str, int] = {}
         for r in rows:
             k = f"{r['kind']}:{r.get('outcome')}"

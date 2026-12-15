@@ -253,7 +253,8 @@ class KernelInvariantGameTest(unittest.TestCase):
         self.assertGreater(recorder.counts["owned"], 3000)
         self.assertGreater(recorder.counts["activated"], 60)
         self.assertGreater(recorder.counts["decisions"], 600)
-        self.assertGreater(recorder.counts["unresolved"], 15)
+        # v0.246（docs/retaliation-both-ko-v0.246.md）: W24・S37 で止めた対戦の歩が受け付けになり、止めた数が 15 になったので、下限を 10 にした（止める経路を通ることの確かめ）
+        self.assertGreater(recorder.counts["unresolved"], 10)
 
     def test_invariants_in_stress_games(self):
         """ストレス実行のすべての組 × seed 0〜1（拒否されるコマンドを 5% 混ぜる）。"""

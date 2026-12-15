@@ -264,8 +264,8 @@ def collect_attach(state: GameState, actor: int, target_owner: int, target: Poke
                 sources.append((holder, slot))
     if sources:
         working = [(h, s) for h, s in sources if not _blocked_status(h) and not _stopped(state, h, s, declared=False)]
-        if len(working) > 1:
-            raise UnsupportedError(E.CONDUCTIVITY_SOURCES_CODE, f"わるいデンリュウ {[h.pokemon_id for h, _ in working]}: {E.CONDUCTIVITY_SOURCES_REASON}")
+        # v0.251: はたらきうるわるいデンリュウが 2 匹以上でも、はたらくのは 1 匹分だけ（10。重ねて 20・30 にしない）。どの 1 匹かは説明が決めないので、
+        # 場の並び（バトル場、次にベンチの順）で最初のはたらきうる個体を発生源にする（プレイ用の実装解釈。v0.86〜v0.250 は CV1 で止めた。E.CONDUCTIVITY_SOURCES_RULE）
         holder, slot = working[0] if working else sources[0]
         found.append((CONDUCTIVITY, 1 - actor, holder.pokemon_id, slot.card, slot.key.power_index, target_owner, target.pokemon_id, card, int(bool(working))))
     return tuple(found)

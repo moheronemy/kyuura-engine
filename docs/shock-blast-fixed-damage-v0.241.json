@@ -1,0 +1,1936 @@
+{
+ "format": "kyuura-engine-shock-blast-fixed-damage/1",
+ "version": "0.241.0",
+ "base": "ff91435",
+ "branch": "claude/shock-blast-fixed-damage-v0241",
+ "commits": {
+  "fix": "5863e57",
+  "version": "47b72e74327c2283a67fc53fe6e328a664052047"
+ },
+ "scope": {
+  "power": "GD3-009 マチスのマルマイン ［ショックボム］ (CoinDamageBothActivesOnAttackDamage)",
+  "reading": "the 20 to each active Pokémon is power damage; weakness and resistance are not calculated for it (play-engine implementation interpretation)",
+  "basis": [
+   "p.321: weakness and resistance are steps of the attack damage calculation",
+   "p.138 (v0.10 reading record, docs/counterattack-v0.10.md chapter 2): the ［ショックボム］ damage is power damage (not prevented by Defender)"
+  ],
+  "not_decided_by_the_records": "p.138 does not state the weakness / resistance handling; no direct ruling of the time was found",
+  "code": "effects.CoinDamageBothActivesOnAttackDamage.ignores_weakness_resistance = True; kernel.power_damage_both_actives_on_tails compares the Z9 readings only when the effect calculates weakness / resistance (no card-ID branch)",
+  "unchanged": [
+   "the original attack's damage (weakness / resistance kept)",
+   "trigger condition (damage from an attack, more than 0)",
+   "coin count and order",
+   "targets (both active Pokémon)",
+   "knock outs and prizes",
+   "C18 (UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT)",
+   "the other Z9 targets (［わるいねぞう］ CounterattackDamageWhileAsleep, ［ファイナルビーム］ BeamOnKnockOut)",
+   "card data"
+  ]
+ },
+ "probe": {
+  "boards": 21,
+  "ok": true,
+  "versions": [
+   "0.240.0",
+   "0.241.0"
+  ],
+  "preflight_modes": [
+   "derived",
+   "legacy",
+   "derived_full"
+  ],
+  "v0240_stopped_z9": [
+   "WK-H",
+   "WK-T",
+   "WK-BH",
+   "WK-BT",
+   "RS-H",
+   "RS-T",
+   "RS-T10",
+   "KO-WK-T",
+   "KO-WK-H",
+   "KO-RS-T",
+   "KO-RS-H"
+  ],
+  "v0241_stopped": {
+   "KO-RS-T": [
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+   ],
+   "KO-RS-H": [
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+   ],
+   "KO-NE-T10": [
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+   ],
+   "KO-NE-H10": [
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+   ]
+  },
+  "differs_from_calculated_reading": [
+   "WK-T",
+   "WK-BT",
+   "RS-T",
+   "RS-T10",
+   "KO-WK-T",
+   "KO-WK-H",
+   "KO-RS-T",
+   "KO-RS-H"
+  ],
+  "controls": {
+   "final_beam_use": {
+    "board_equal": true,
+    "direct_equal": true,
+    "api_equal": true,
+    "fingerprint_equal": true
+   },
+   "final_beam_decline": {
+    "board_equal": true,
+    "direct_equal": true,
+    "api_equal": true,
+    "fingerprint_equal": true
+   },
+   "restless_sleep": {
+    "board_equal": true,
+    "result_equal": true,
+    "fingerprint_equal": true
+   },
+   "flags_before": {
+    "CoinDamageBothActivesOnAttackDamage": false,
+    "CounterattackDamageWhileAsleep": false,
+    "BeamOnKnockOut": null,
+    "CounterattackDamage": true
+   },
+   "flags_after": {
+    "CoinDamageBothActivesOnAttackDamage": true,
+    "CounterattackDamageWhileAsleep": false,
+    "BeamOnKnockOut": null,
+    "CounterattackDamage": true
+   }
+  },
+  "rows": [
+   {
+    "id": "WK-H",
+    "note": "weak to 雷 (ヒトデマン), たいあたり, heads: no ［ショックボム］ damage",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": 10,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": 10,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "WK-T",
+    "note": "weak to 雷, たいあたり, tails: 20 on each (calc would give 40 and knock ヒトデマン HP 40 out, seat 1 taking a prize)",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": 30,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": "KO",
+     "s1": 30,
+     "sb0": [
+      40
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      5
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": true,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "WK-BH",
+    "note": "weak to 雷, バブルこうせん, heads: the ［ショックボム］ coin, then the attack's paralysis coin",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power heads",
+      "attack heads"
+     ],
+     "s0": 0,
+     "s1": 10,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": [
+      "paralysis"
+     ]
+    },
+    "calculated_reading": {
+     "coins": [
+      "power heads",
+      "attack heads"
+     ],
+     "s0": 0,
+     "s1": 10,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": [
+      "paralysis"
+     ]
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "WK-BT",
+    "note": "weak to 雷, バブルこうせん, tails",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power tails",
+      "attack tails"
+     ],
+     "s0": 20,
+     "s1": 30,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails",
+      "attack tails"
+     ],
+     "s0": "KO",
+     "s1": 30,
+     "sb0": [
+      40
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      5
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": true,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "RS-H",
+    "note": "resists 雷 (ディグダ), あなをほる, heads",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": 20,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": 20,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "RS-T",
+    "note": "resists 雷, あなをほる, tails: 20 on each (calc 0 on ディグダ)",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": 40,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 0,
+     "s1": 40,
+     "sb0": [
+      0
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": true,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "RS-T10",
+    "note": "resists 雷, ディグダ with 10, tails: the 20 knocks ディグダ (HP 30) out and seat 1 takes a prize (calc: 0, no knock out)",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": "KO",
+     "s1": 40,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      5
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 10,
+     "s1": 40,
+     "sb0": [
+      0
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": true,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "NE-H",
+    "note": "neither (コラッタ), かみつく, heads",
+    "v0240": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": 20,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": 20,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": 20,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "NE-T",
+    "note": "neither, かみつく, tails",
+    "v0240": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": 40,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": 40,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": 40,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "NE-BH",
+    "note": "neither (ニョロモ), あわ, heads",
+    "v0240": {
+     "coins": [
+      "power heads",
+      "attack heads"
+     ],
+     "s0": 0,
+     "s1": 10,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": [
+      "paralysis"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power heads",
+      "attack heads"
+     ],
+     "s0": 0,
+     "s1": 10,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": [
+      "paralysis"
+     ]
+    },
+    "calculated_reading": {
+     "coins": [
+      "power heads",
+      "attack heads"
+     ],
+     "s0": 0,
+     "s1": 10,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": [
+      "paralysis"
+     ]
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "NE-BT",
+    "note": "neither (ニョロモ), あわ, tails",
+    "v0240": {
+     "coins": [
+      "power tails",
+      "attack tails"
+     ],
+     "s0": 20,
+     "s1": 30,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241": {
+     "coins": [
+      "power tails",
+      "attack tails"
+     ],
+     "s0": 20,
+     "s1": 30,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails",
+      "attack tails"
+     ],
+     "s0": 20,
+     "s1": 30,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "OW-T",
+    "note": "イワーク しめつける: the attack's 10 doubles on マルマイン's 闘 weakness (20, unchanged); the ［ショックボム］ 20 on イワーク",
+    "v0240": {
+     "coins": [
+      "power tails",
+      "attack tails"
+     ],
+     "s0": 20,
+     "s1": 40,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241": {
+     "coins": [
+      "power tails",
+      "attack tails"
+     ],
+     "s0": 20,
+     "s1": 40,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails",
+      "attack tails"
+     ],
+     "s0": 20,
+     "s1": 40,
+     "sb0": [
+      20
+     ],
+     "sb1": [
+      20
+     ],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "Z0-W",
+    "note": "ヒトデマン たいあたり 10 on マルマイン with ディフェンダー: 0 damage, no trigger, no coin",
+    "v0240": {
+     "coins": [],
+     "s0": 0,
+     "s1": 0,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241": {
+     "coins": [],
+     "s0": 0,
+     "s1": 0,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [],
+     "s0": 0,
+     "s1": 0,
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      6,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "KO-NE-T",
+    "note": "コラッタ かみつく on マルマイン 60: knocked out by the attack, tails: コラッタ 20, マルマイン skipped, seat 0 takes a prize",
+    "v0240": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": "KO",
+     "sb0": [
+      20
+     ],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": "KO",
+     "sb0": [
+      20
+     ],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": "KO",
+     "sb0": [
+      20
+     ],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "KO-NE-H",
+    "note": "the same, heads",
+    "v0240": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": "KO",
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": "KO",
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": "KO",
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "KO-WK-T",
+    "note": "ヒトデマン たいあたり on マルマイン 60, tails: 20 on ヒトデマン (survives), seat 0 takes a prize (calc 40 would knock both out: C18)",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 20,
+     "s1": "KO",
+     "sb0": [
+      20
+     ],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": true,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "KO-WK-H",
+    "note": "the same, heads",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 0,
+     "s1": "KO",
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "calculated_reading": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": true,
+    "routes_and_api_equal": true,
+    "routes_compared": [
+     "api",
+     "derived",
+     "derived_full",
+     "legacy"
+    ]
+   },
+   {
+    "id": "KO-RS-T",
+    "note": "ディグダ (10) あなをほる on マルマイン 60, tails: the fixed 20 would knock both out: C18 kept (calc 0 on ディグダ)",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "calculated_reading": {
+     "coins": [
+      "power tails"
+     ],
+     "s0": 10,
+     "s1": "KO",
+     "sb0": [
+      0
+     ],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": true,
+    "routes_and_api_equal": true,
+    "routes_compared": null
+   },
+   {
+    "id": "KO-RS-H",
+    "note": "the same, heads: C18 is checked before the coin",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE"
+     ]
+    },
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "calculated_reading": {
+     "coins": [
+      "power heads"
+     ],
+     "s0": 10,
+     "s1": "KO",
+     "sb0": [],
+     "sb1": [],
+     "prizes": [
+      5,
+      6
+     ],
+     "s1_conditions": []
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": true,
+    "routes_and_api_equal": true,
+    "routes_compared": null
+   },
+   {
+    "id": "KO-NE-T10",
+    "note": "コラッタ (10) かみつく on マルマイン 60, tails: neither weakness nor resistance; the 20 knocks both out: C18 on both trees",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "calculated_reading": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": null
+   },
+   {
+    "id": "KO-NE-H10",
+    "note": "the same, heads",
+    "v0240": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0241": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "calculated_reading": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ]
+    },
+    "v0241_equals_plain_reading_on_0240": true,
+    "differs_from_calculated_reading": false,
+    "routes_and_api_equal": true,
+    "routes_compared": null
+   }
+  ]
+ },
+ "tests": {
+  "new_module": "tests/test_shock_blast_fixed_damage_v0_241.py",
+  "new_tests": 10,
+  "new_module_on_0240": {
+   "failures": 3,
+   "errors": 5,
+   "failed_items": 8,
+   "passed": [
+    "test_original_attack_keeps_weakness",
+    "test_zero_damage_does_not_trigger",
+    "test_final_beam_still_stops_with_z9"
+   ]
+  },
+  "changed_modules": [
+   "tests/test_movement_damage_reactions_v0_87.py (test_z9_only_when_the_reading_matters: tails gives [20, 20] to ヒトデマン)",
+   "tests/test_preset_decks_v0_20.py (version line)"
+  ],
+  "related_modules": 15,
+  "related_passed": 15,
+  "full_modules": 411,
+  "full_passed": 411,
+  "full_tests": 9724,
+  "full_git_status_unchanged": true,
+  "generators": {
+   "checks_gen_fix2": [
+    6,
+    6
+   ],
+   "checks_gen_version": [
+    6,
+    6
+   ],
+   "checks_version": [
+    2,
+    2
+   ]
+  },
+  "stop_policy_ledger": "regenerated with --write (line numbers; Z9 / C18 test mention lines and files; Z9 reachability evidence includes the new module)",
+  "fixed_games_and_references": "no expectation of a fixed game or a reference comparison changed (the full suite passed without updating them)"
+ },
+ "distribution": {
+  "version": "0.241.0",
+  "commit": "47b72e74327c2283a67fc53fe6e328a664052047",
+  "wheel": "kyuura_engine-0.241.0-py3-none-any.whl",
+  "wheel_sha256": "5B1AACDC7677345123B079027DB7B359AACA63610D51FDA9DFDF6F38D32BC358",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@47b72e74327c2283a67fc53fe6e328a664052047",
+  "installed_version": "0.241.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "rerun": {
+  "plan": "vai-batch-sbf241-c1",
+  "plan_sha256": "d3fa7978f01e96361df2bcff9dcca82456f5a1730247357b22efec5829d9f457",
+  "compared_with": "vai-batch-ng240-c3 games[2] (game 3 of the old plan, S87 vs W77; game names carry the seed and are left out)",
+  "plan_diff_paths": [
+   "/batch_id",
+   "/commits/engine",
+   "/commits/tool",
+   "/games/0/config/run_id",
+   "/games/0/decks/0/legality/engine/behavior_digest",
+   "/games/0/decks/0/legality/engine/version",
+   "/games/0/decks/1/legality/engine/behavior_digest",
+   "/games/0/decks/1/legality/engine/version",
+   "/games/0/game_id",
+   "/identity/engine/implementation/behavior_digest",
+   "/identity/engine/implementation/version",
+   "/identity/engine/version",
+   "/limits/max_games",
+   "/written"
+  ],
+  "plan_outside_allowed": [],
+  "plan_check_ok": true,
+  "dry_run": "exit 0, pyc cache checks true, capacity ok, plan dir unchanged",
+  "first_difference_operation": 149,
+  "accepted_before": 149,
+  "public_log_equal_before": true,
+  "public_log_events_before": 444,
+  "attempts_equal_before": 206,
+  "first_refusal_old": {
+   "actor": 1,
+   "turn": [
+    0,
+    64
+   ],
+   "operation_index": 149,
+   "accepted_before": 149,
+   "candidate": "use_attack",
+   "meaning": [
+    "たいあたり"
+   ],
+   "check_valid": true,
+   "submit": "rejected",
+   "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+   "attacker_before": {
+    "card_id": "neo3-013",
+    "name_ja": "ヒトデマン",
+    "damage": 20,
+    "special_conditions": [],
+    "energy": [
+     "PMCG1-099",
+     "PMCG1-099"
+    ]
+   },
+   "defender_before": {
+    "card_id": "GD3-009",
+    "name_ja": "マチスのマルマイン",
+    "damage": 0,
+    "special_conditions": []
+   },
+   "prizes_left_before": [
+    {
+     "count": 6,
+     "face_up": []
+    },
+    {
+     "count": 4,
+     "face_up": []
+    }
+   ]
+  },
+  "same_scene_new": {
+   "actor": 1,
+   "turn": [
+    0,
+    64
+   ],
+   "operation_index": 149,
+   "accepted_before": 149,
+   "candidate": "use_attack",
+   "meaning": [
+    "たいあたり"
+   ],
+   "check_valid": true,
+   "submit": "accepted",
+   "diagnostic_id": null,
+   "attacker_before": {
+    "card_id": "neo3-013",
+    "name_ja": "ヒトデマン",
+    "damage": 20,
+    "special_conditions": [],
+    "energy": [
+     "PMCG1-099",
+     "PMCG1-099"
+    ]
+   },
+   "defender_before": {
+    "card_id": "GD3-009",
+    "name_ja": "マチスのマルマイン",
+    "damage": 0,
+    "special_conditions": []
+   },
+   "prizes_left_before": [
+    {
+     "count": 6,
+     "face_up": []
+    },
+    {
+     "count": 4,
+     "face_up": []
+    }
+   ]
+  },
+  "accepted_attack_turn64": [
+   {
+    "entry": 150,
+    "kind": "attack",
+    "player": 1,
+    "pokemon": 83,
+    "attack": "たいあたり",
+    "attack_index": 0
+   },
+   {
+    "entry": 150,
+    "kind": "damage",
+    "player": 0,
+    "pokemon": 3,
+    "amount": 10,
+    "total_damage": 10,
+    "weakness": false,
+    "resistance": false
+   },
+   {
+    "entry": 150,
+    "kind": "coin_flip",
+    "player": 0,
+    "pokemon_id": 13,
+    "source": "power",
+    "result": "tails"
+   },
+   {
+    "entry": 150,
+    "kind": "shock_blast_check",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "result": "tails",
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 150,
+    "kind": "shock_blast_damage",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "amount": 20,
+    "total_damage": 40,
+    "knocked_out": true,
+    "target_player": 1,
+    "target_pokemon_id": 3,
+    "target_pokemon": 83,
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 150,
+    "kind": "shock_blast_damage",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "amount": 20,
+    "total_damage": 30,
+    "knocked_out": false,
+    "target_player": 0,
+    "target_pokemon_id": 13,
+    "target_pokemon": 3,
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 150,
+    "kind": "knock_out",
+    "player": 1,
+    "pokemon": 83
+   },
+   {
+    "entry": 151,
+    "kind": "take_prize",
+    "player": 0
+   },
+   {
+    "entry": 152,
+    "kind": "promote_active",
+    "player": 1,
+    "pokemon": 72
+   },
+   {
+    "entry": 152,
+    "kind": "turn_end",
+    "player": 1
+   },
+   {
+    "entry": 152,
+    "kind": "pokemon_check"
+   },
+   {
+    "entry": 152,
+    "kind": "turn_start",
+    "player": 0
+   },
+   {
+    "entry": 152,
+    "kind": "draw",
+    "player": 0
+   }
+  ],
+  "shock_blast_after_branch": [
+   {
+    "entry": 150,
+    "kind": "shock_blast_check",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "result": "tails",
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 150,
+    "kind": "shock_blast_damage",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "amount": 20,
+    "total_damage": 40,
+    "knocked_out": true,
+    "target_player": 1,
+    "target_pokemon_id": 3,
+    "target_pokemon": 83,
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 150,
+    "kind": "shock_blast_damage",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "amount": 20,
+    "total_damage": 30,
+    "knocked_out": false,
+    "target_player": 0,
+    "target_pokemon_id": 13,
+    "target_pokemon": 3,
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 150,
+    "kind": "knock_out",
+    "player": 1,
+    "pokemon": 83
+   },
+   {
+    "entry": 151,
+    "kind": "take_prize",
+    "player": 0
+   },
+   {
+    "entry": 156,
+    "kind": "shock_blast_check",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "result": "heads",
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 161,
+    "kind": "shock_blast_skipped",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "target_player": 0,
+    "target_pokemon_id": 13,
+    "target_pokemon": 3,
+    "power": "GD3-009@power0",
+    "reason": "knocked_out"
+   },
+   {
+    "entry": 161,
+    "kind": "shock_blast_check",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "result": "tails",
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 161,
+    "kind": "shock_blast_damage",
+    "player": 0,
+    "pokemon_id": 13,
+    "pokemon": 3,
+    "amount": 20,
+    "total_damage": 20,
+    "knocked_out": false,
+    "target_player": 1,
+    "target_pokemon_id": 2,
+    "target_pokemon": 72,
+    "power": "GD3-009@power0"
+   },
+   {
+    "entry": 161,
+    "kind": "knock_out",
+    "player": 0,
+    "pokemon": 3
+   },
+   {
+    "entry": 162,
+    "kind": "take_prize",
+    "player": 1
+   },
+   {
+    "entry": 174,
+    "kind": "knock_out",
+    "player": 0,
+    "pokemon": 15
+   },
+   {
+    "entry": 175,
+    "kind": "take_prize",
+    "player": 1
+   },
+   {
+    "entry": 188,
+    "kind": "knock_out",
+    "player": 0,
+    "pokemon": 19
+   },
+   {
+    "entry": 189,
+    "kind": "take_prize",
+    "player": 1
+   }
+  ],
+  "old_refusals_2_to_6": [
+   {
+    "old": {
+     "actor": 1,
+     "turn": [
+      0,
+      64
+     ],
+     "operation_index": 150,
+     "accepted_before": 149,
+     "candidate": "use_attack",
+     "meaning": [
+      "バブルこうせん"
+     ],
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+     "attacker_before": {
+      "card_id": "neo3-013",
+      "name_ja": "ヒトデマン",
+      "damage": 20,
+      "special_conditions": [],
+      "energy": [
+       "PMCG1-099",
+       "PMCG1-099"
+      ]
+     },
+     "defender_before": {
+      "card_id": "GD3-009",
+      "name_ja": "マチスのマルマイン",
+      "damage": 0,
+      "special_conditions": []
+     },
+     "prizes_left_before": [
+      {
+       "count": 6,
+       "face_up": []
+      },
+      {
+       "count": 4,
+       "face_up": []
+      }
+     ]
+    },
+    "reached": true,
+    "new_entries_with_same_observation": [
+     149
+    ],
+    "new_attempts_there": [
+     {
+      "actor": 1,
+      "turn": [
+       0,
+       64
+      ],
+      "operation_index": 149,
+      "accepted_before": 149,
+      "candidate": "use_attack",
+      "meaning": [
+       "たいあたり"
+      ],
+      "check_valid": true,
+      "submit": "accepted",
+      "diagnostic_id": null,
+      "attacker_before": {
+       "card_id": "neo3-013",
+       "name_ja": "ヒトデマン",
+       "damage": 20,
+       "special_conditions": [],
+       "energy": [
+        "PMCG1-099",
+        "PMCG1-099"
+       ]
+      },
+      "defender_before": {
+       "card_id": "GD3-009",
+       "name_ja": "マチスのマルマイン",
+       "damage": 0,
+       "special_conditions": []
+      },
+      "prizes_left_before": [
+       {
+        "count": 6,
+        "face_up": []
+       },
+       {
+        "count": 4,
+        "face_up": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "old": {
+     "actor": 1,
+     "turn": [
+      0,
+      64
+     ],
+     "operation_index": 152,
+     "accepted_before": 150,
+     "candidate": "use_attack",
+     "meaning": [
+      "ゆらゆらおよぐ"
+     ],
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+     "attacker_before": {
+      "card_id": "neo1-028",
+      "name_ja": "マンタイン",
+      "damage": 0,
+      "special_conditions": [],
+      "energy": [
+       "PMCG1-099",
+       "PMCG1-099",
+       "PMCG1-102",
+       "PMCG1-099",
+       "PMCG1-102"
+      ]
+     },
+     "defender_before": {
+      "card_id": "GD3-009",
+      "name_ja": "マチスのマルマイン",
+      "damage": 0,
+      "special_conditions": []
+     },
+     "prizes_left_before": [
+      {
+       "count": 6,
+       "face_up": []
+      },
+      {
+       "count": 4,
+       "face_up": []
+      }
+     ]
+    },
+    "reached": false,
+    "new_entries_with_same_observation": []
+   },
+   {
+    "old": {
+     "actor": 1,
+     "turn": [
+      0,
+      64
+     ],
+     "operation_index": 155,
+     "accepted_before": 152,
+     "candidate": "use_attack",
+     "meaning": [
+      "ゆらゆらおよぐ"
+     ],
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+     "attacker_before": {
+      "card_id": "neo1-028",
+      "name_ja": "マンタイン",
+      "damage": 0,
+      "special_conditions": [],
+      "energy": [
+       "PMCG1-099",
+       "PMCG1-099",
+       "PMCG1-102",
+       "PMCG1-099",
+       "PMCG1-102"
+      ]
+     },
+     "defender_before": {
+      "card_id": "GD3-009",
+      "name_ja": "マチスのマルマイン",
+      "damage": 0,
+      "special_conditions": []
+     },
+     "prizes_left_before": [
+      {
+       "count": 6,
+       "face_up": []
+      },
+      {
+       "count": 4,
+       "face_up": []
+      }
+     ]
+    },
+    "reached": false,
+    "new_entries_with_same_observation": []
+   },
+   {
+    "old": {
+     "actor": 1,
+     "turn": [
+      0,
+      64
+     ],
+     "operation_index": 157,
+     "accepted_before": 153,
+     "candidate": "use_attack",
+     "meaning": [
+      "ゆらゆらおよぐ"
+     ],
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+     "attacker_before": {
+      "card_id": "neo1-028",
+      "name_ja": "マンタイン",
+      "damage": 0,
+      "special_conditions": [],
+      "energy": [
+       "PMCG1-099",
+       "PMCG1-099",
+       "PMCG1-102",
+       "PMCG1-099",
+       "PMCG1-102"
+      ]
+     },
+     "defender_before": {
+      "card_id": "GD3-009",
+      "name_ja": "マチスのマルマイン",
+      "damage": 0,
+      "special_conditions": []
+     },
+     "prizes_left_before": [
+      {
+       "count": 6,
+       "face_up": []
+      },
+      {
+       "count": 4,
+       "face_up": []
+      }
+     ]
+    },
+    "reached": false,
+    "new_entries_with_same_observation": []
+   },
+   {
+    "old": {
+     "actor": 1,
+     "turn": [
+      0,
+      64
+     ],
+     "operation_index": 161,
+     "accepted_before": 156,
+     "candidate": "use_attack",
+     "meaning": [
+      "ゆらゆらおよぐ"
+     ],
+     "check_valid": true,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE",
+     "attacker_before": {
+      "card_id": "neo1-028",
+      "name_ja": "マンタイン",
+      "damage": 0,
+      "special_conditions": [],
+      "energy": [
+       "PMCG1-099",
+       "PMCG1-102",
+       "PMCG1-099",
+       "PMCG1-102"
+      ]
+     },
+     "defender_before": {
+      "card_id": "GD3-009",
+      "name_ja": "マチスのマルマイン",
+      "damage": 0,
+      "special_conditions": []
+     },
+     "prizes_left_before": [
+      {
+       "count": 6,
+       "face_up": []
+      },
+      {
+       "count": 4,
+       "face_up": []
+      }
+     ]
+    },
+    "reached": false,
+    "new_entries_with_same_observation": []
+   }
+  ],
+  "new_refusals": [],
+  "new_z9": [],
+  "games": {
+   "old": {
+    "batch": "vai-batch-ng240-c3",
+    "engine_version": "0.240.0",
+    "termination": "game_over",
+    "detail": {
+     "result": {
+      "outcome": "win",
+      "winner": 0
+     },
+     "segment": 0
+    },
+    "turns": 87,
+    "accepted": 199,
+    "rejected": 6,
+    "judge": {
+     "expected": 199,
+     "undetermined": 6
+    },
+    "operations": 205,
+    "public_events": 598,
+    "result": {}
+   },
+   "new": {
+    "batch": "vai-batch-sbf241-c1",
+    "engine_version": "0.241.0",
+    "termination": "game_over",
+    "detail": {
+     "result": {
+      "outcome": "win",
+      "winner": 0
+     },
+     "segment": 0
+    },
+    "turns": 87,
+    "accepted": 203,
+    "rejected": 0,
+    "judge": {
+     "expected": 203
+    },
+    "operations": 203,
+    "public_events": 640,
+    "result": {}
+   }
+  },
+  "end_events": {
+   "old": [
+    {
+     "entry": 199,
+     "kind": "game_end",
+     "outcome": "win",
+     "winner": 0,
+     "conditions": [
+      [
+       0,
+       "OPPONENT_DECK_EMPTY"
+      ]
+     ]
+    }
+   ],
+   "new": [
+    {
+     "entry": 203,
+     "kind": "game_end",
+     "outcome": "win",
+     "winner": 0,
+     "conditions": [
+      [
+       0,
+       "OPPONENT_DECK_EMPTY"
+      ]
+     ]
+    }
+   ]
+  },
+  "public_summary_check": {
+   "format": "kyuura-vai-sbf241-public-check/1",
+   "dirs": {
+    "public/runs/vai-batch-sbf241-c1": {
+     "files": [
+      "summary.json"
+     ],
+     "seed_keys": [],
+     "seed_numbers": [],
+     "seed_strings": [],
+     "clean": true
+    }
+   },
+   "batch_names_without_seed": true,
+   "ok": true
+  }
+ }
+}

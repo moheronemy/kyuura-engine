@@ -1,0 +1,231 @@
+{
+ "format": "kyuura-energy-trans-limit-analysis/1",
+ "engine_version": "0.254.0",
+ "engine_changed": false,
+ "policy_changed": false,
+ "rules_v12": "not_added",
+ "source": {
+  "audit": "docs/all-decks-audit-v0.250.md (c2c9dfb)",
+  "audit_call": 1638,
+  "plan": "vai-batch-ad250-p0410b",
+  "game_in_plan": 1,
+  "record_engine": "0.250.0",
+  "seat0": "venusaur-parasect",
+  "seat1": "C121",
+  "policy": "rules-v10 (both seats)",
+  "evidence": "kyuura-engine-verification-vai/verifier/runs/vai-etl254-run"
+ },
+ "game": {
+  "termination": "limit_accepted",
+  "accepted": 1000,
+  "turns": 50,
+  "rejected": 0,
+  "policy_suppressed": 120,
+  "winner": null
+ },
+ "energy_trans_totals": {
+  "attempts": 972,
+  "accepted": 852,
+  "same_view_same_move": 0,
+  "view_revisits": 11,
+  "copy_abstract_board_same_move": 25
+ },
+ "turns_with_energy_trans": [
+  {
+   "turn": 36,
+   "segment": 0,
+   "active": {
+    "card_id": "PMCG1-011",
+    "special_conditions": [
+     "paralysis"
+    ]
+   },
+   "energy_trans_holders": [
+    2,
+    1
+   ],
+   "grass_energy_on_field": 8,
+   "pokemon_in_play": 5,
+   "attempts": 2,
+   "accepted": 2,
+   "v2_not_sent": 0,
+   "v2_candidate_demoted": 0,
+   "v6_restricted_builds": 0,
+   "distinct_views_at_accept": 2,
+   "view_revisits": 0,
+   "same_view_same_move": 0,
+   "copy_abstract_board_revisits": 0,
+   "copy_abstract_board_same_move": 0,
+   "distinct_moves": 2,
+   "distinct_action_keys": 2,
+   "max_accepts_per_action_key": 1,
+   "max_accepts_per_move": 1,
+   "moves_with_more_than_one_key": 0,
+   "cost_evaluation": {
+    "unevaluable:sleep_or_paralysis": 2
+   },
+   "retreat_candidates_fetched": {
+    "retreat_candidates=0": 2
+   },
+   "offered_kinds_at_attempts": {
+    "[\"end_turn\",\"play_trainer\",\"use_power\"]": 2
+   },
+   "first_events_position": {},
+   "ended_by": "other_operation"
+  },
+  {
+   "turn": 42,
+   "segment": 0,
+   "active": {
+    "card_id": "PMCG2-010",
+    "special_conditions": [
+     "paralysis"
+    ]
+   },
+   "energy_trans_holders": [
+    1,
+    2
+   ],
+   "grass_energy_on_field": 10,
+   "pokemon_in_play": 5,
+   "attempts": 603,
+   "accepted": 493,
+   "v2_not_sent": 110,
+   "v2_candidate_demoted": 19,
+   "v6_restricted_builds": 6,
+   "distinct_views_at_accept": 487,
+   "view_revisits": 6,
+   "same_view_same_move": 0,
+   "copy_abstract_board_revisits": 184,
+   "copy_abstract_board_same_move": 24,
+   "distinct_moves": 197,
+   "distinct_action_keys": 323,
+   "max_accepts_per_action_key": 2,
+   "max_accepts_per_move": 4,
+   "moves_with_more_than_one_key": 126,
+   "cost_evaluation": {
+    "unevaluable:sleep_or_paralysis": 603
+   },
+   "retreat_candidates_fetched": {
+    "retreat_candidates=0": 603
+   },
+   "offered_kinds_at_attempts": {
+    "[\"end_turn\",\"play_trainer\",\"use_power\"]": 2,
+    "[\"end_turn\",\"use_power\"]": 601
+   },
+   "first_events_position": {
+    "move_repeated_other_view": 156,
+    "v6_restriction": 161,
+    "view_revisit": 161,
+    "copy_abstract_board_same_move": 175,
+    "v2_suppression": 263,
+    "end_turn": 617
+   },
+   "ended_by": "end_turn"
+  },
+  {
+   "turn": 48,
+   "segment": 0,
+   "active": {
+    "card_id": "PMCG2-010",
+    "special_conditions": [
+     "paralysis"
+    ]
+   },
+   "energy_trans_holders": [
+    1,
+    2
+   ],
+   "grass_energy_on_field": 11,
+   "pokemon_in_play": 6,
+   "attempts": 3,
+   "accepted": 3,
+   "v2_not_sent": 0,
+   "v2_candidate_demoted": 0,
+   "v6_restricted_builds": 0,
+   "distinct_views_at_accept": 3,
+   "view_revisits": 0,
+   "same_view_same_move": 0,
+   "copy_abstract_board_revisits": 0,
+   "copy_abstract_board_same_move": 0,
+   "distinct_moves": 3,
+   "distinct_action_keys": 3,
+   "max_accepts_per_action_key": 1,
+   "max_accepts_per_move": 1,
+   "moves_with_more_than_one_key": 0,
+   "cost_evaluation": {
+    "unevaluable:sleep_or_paralysis": 3
+   },
+   "retreat_candidates_fetched": {
+    "retreat_candidates=0": 3
+   },
+   "offered_kinds_at_attempts": {
+    "[\"end_turn\",\"play_trainer\",\"use_power\"]": 3
+   },
+   "first_events_position": {},
+   "ended_by": "other_operation"
+  },
+  {
+   "turn": 50,
+   "segment": 0,
+   "active": {
+    "card_id": "PMCG1-001",
+    "special_conditions": [
+     "paralysis"
+    ]
+   },
+   "energy_trans_holders": [
+    1,
+    2
+   ],
+   "grass_energy_on_field": 12,
+   "pokemon_in_play": 6,
+   "attempts": 364,
+   "accepted": 354,
+   "v2_not_sent": 10,
+   "v2_candidate_demoted": 0,
+   "v6_restricted_builds": 5,
+   "distinct_views_at_accept": 349,
+   "view_revisits": 5,
+   "same_view_same_move": 0,
+   "copy_abstract_board_revisits": 45,
+   "copy_abstract_board_same_move": 1,
+   "distinct_moves": 240,
+   "distinct_action_keys": 299,
+   "max_accepts_per_action_key": 2,
+   "max_accepts_per_move": 4,
+   "moves_with_more_than_one_key": 59,
+   "cost_evaluation": {
+    "unevaluable:sleep_or_paralysis": 364
+   },
+   "retreat_candidates_fetched": {
+    "retreat_candidates=0": 364
+   },
+   "offered_kinds_at_attempts": {
+    "[\"end_turn\",\"use_power\"]": 364
+   },
+   "first_events_position": {
+    "v6_restriction": 656,
+    "view_revisit": 656,
+    "move_repeated_other_view": 682,
+    "copy_abstract_board_same_move": 688,
+    "v2_suppression": 845
+   },
+   "ended_by": "accepted_limit"
+  }
+ ],
+ "hypothesis": {
+  "statement": "same actor, same turn, same exact own view: an already accepted Energy Trans move (source, energy card, target) chosen again",
+  "occurrences": 0,
+  "confirmed": false
+ },
+ "mechanism": [
+  "own active paralyzed at every Energy Trans attempt: rules-v8/v10 cost evaluation unevaluable:sleep_or_paralysis on all 972 attempts (no restriction toward an attack or retreat cost)",
+  "use_power rank 5 is ahead of end_turn rank 6, so an Energy Trans candidate is chosen while one ranks 5",
+  "two Venusaur holders and 8 to 10 distinct Grass Energy cards: each accepted move makes a new exact view, so rules-v6 (exact view returns) fired 11 times in 847 accepts",
+  "rules-v2 threshold counts per action key (holder candidate + move); hundreds of keys, each allowed twice; candidate demotion is per candidate identity, which changes with the board",
+  "in the two long turns only end_turn and use_power were offered; the turn ends only when every presented Energy Trans candidate is demoted; in the second long turn the accepted limit 1000 came first"
+ ],
+ "decision": "policy change held (the requested condition was not found in the record); engine 0.254.0 and the accepted limit 1000 unchanged; no rerun",
+ "missing_for_reproduction": []
+}

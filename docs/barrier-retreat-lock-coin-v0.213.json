@@ -1,0 +1,1560 @@
+{
+ "format": "kyuura-barrier-retreat-lock-coin/1",
+ "date": "2026-11-29",
+ "base": {
+  "commit": "a2fe80d2faacacd8ab6f49501a5b054e3124030a",
+  "branch": "claude/barrier-retreat-lock-coin",
+  "engine_version": "0.213.0",
+  "commits": {
+   "fix": "ec77dd7",
+   "version_0_213_0": "44e6cbbcfabaf665c07db8d7ff00b2de381aec52"
+  }
+ },
+ "targets": {
+  "neo4-011#1": {
+   "card": "わるいアリアドス",
+   "attack": "どくしばり",
+   "damage": 30,
+   "coins": "1 element coin (after damage and poison)",
+   "effects": {
+    "always": "poison on the opponent's active",
+    "heads": "PeriodLeaveLock on the opponent's active from now until the end of the opponent's next turn (knock-out excepted)"
+   }
+  },
+  "neo4-037#1": {
+   "card": "わるいオクタン",
+   "attack": "しめつづける",
+   "damage": 20,
+   "coins": "1 whole-attack coin (after damage)",
+   "effects": {
+    "heads": "paralysis",
+    "tails": "RetreatCostIncrease +1 on the opponent's active during the opponent's next turn"
+   }
+  },
+  "neo4-055#1": {
+   "card": "わるいゴースト",
+   "attack": "とりかこむ",
+   "damage": 20,
+   "coins": "1 whole-attack coin (after damage)",
+   "effects": {
+    "heads": "sleep",
+    "tails": "CannotRetreat on the opponent's active during the opponent's next turn"
+   }
+  }
+ },
+ "conditions": "no success coin; nothing on the user or the bench; the restrictions are conditioned only on the coin (registration opponent_effect_elements agree with the builders)",
+ "reading": "against Barrier: accept, flip as printed, Barrier prevents the damage, the status and the movement restriction, the turn passes; the opponent can then retreat; same card-text based processing as v0.204-v0.212; no direct ruling of the time found",
+ "scope": {
+  "changed": [
+   "OpponentPeriodLock.barrier_effect_coin_path (movement locks only: leave / retreat; element coin; no gate / source-position expiry / end trigger; others only unconditioned damage / status on the opponent's active) with effect_coin_questions(allow_barrier)",
+   "_whole_coin_barrier_element also allows OpponentRetreatCostIncrease and OpponentRetreatLock (no element coin)"
+  ],
+  "registrations": {
+   "DamageThenPoisonThenLeaveLockOnHeads": 1,
+   "DamageThenPeriodLock": 3,
+   "PeriodLockAttack": 1,
+   "DamageThenParalyzeOnHeadsElseRetreatCost": 1,
+   "DamageThenSleepOnHeadsElseRetreatLock": 1
+  },
+  "same_shape_outside_the_320_scan": [
+   "ES1-002#1 からまるいと",
+   "QSG-002#1 からまるいと",
+   "ES2-004#0 からみつく",
+   "neo1-011#0 クモのす"
+  ],
+  "excluded": [
+   "neo1-032#0 こおりつかせる (attack lock)",
+   "neo4-073#0 にらみつける (attack lock; ends when the source leaves)"
+  ],
+  "lock_scope_before": [
+   "ES1-002#1 キャタピー からまるいと DamageThenPeriodLock [('leave', 0, 1, False, ())] ['Damage', 'OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | コインを投げて「おもて」なら、相手の対戦ポケモンは、次の相手の番が終わるまでバトル場をはなれられない。",
+   "ES2-004#0 モンジャラ からみつく DamageThenPeriodLock [('leave', 0, 1, False, ())] ['Damage', 'OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | コインを投げて「おもて」なら、次の相手の番が終わるまで、相手はバトル場をはなれられない。(「きぜつ」した時をのぞく)",
+   "QSG-002#1 キャタピー からまるいと DamageThenPeriodLock [('leave', 0, 1, False, ())] ['Damage', 'OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | コインを投げて「おもて」なら、相手の対戦ポケモンは、次の相手の番が終わるまでバトル場をはなれられない。",
+   "neo1-011#0 アリアドス クモのす PeriodLockAttack [('retreat', 0, None, False, ())] ['OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | コインを投げて「おもて」なら、以後、このワザを受けた相手は、「にげる」ことができない。(相手がバトル場をはなれたとき、この効果は消える。)",
+   "neo1-032#0 イノムー こおりつかせる DamageThenPeriodLock [('attack', 0, None, False, ())] ['Damage', 'OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | コインを投げて「おもて」なら、以後、このワザを受けた相手は、「ワザ」を使うことができない。（相手がバトル場をはなれたとき、この効果は消える）",
+   "neo4-011#1 わるいアリアドス どくしばり DamageThenPoisonThenLeaveLockOnHeads [('leave', 0, 1, False, ())] ['Damage', 'Status', 'OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | 相手を「どく」状態にする。コインを投げて「おもて」なら、次の相手の番が終わるまで、このワザを受けた相手は、バトル場をはなれることができない(「きぜつ」した場合をのぞく)。",
+   "neo4-073#0 ヨーギラス にらみつける PeriodLockAttack [('attack', 1, 1, False, ('source_leaves_active',))] ['OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | コインを投げて「おもて」なら、次の相手の番、このワザを受けた相手はワザを使うことができない。(このカード、またはこのワザを受けた相手がバトル場をはなれたとき、この効果は消える。)"
+  ],
+  "lock_scope_after": [
+   "ES1-002#1 キャタピー からまるいと DamageThenPeriodLock [('leave', 0, 1, False, ())] ['Damage', 'OpponentPeriodLock'] accepted | コインを投げて「おもて」なら、相手の対戦ポケモンは、次の相手の番が終わるまでバトル場をはなれられない。",
+   "ES2-004#0 モンジャラ からみつく DamageThenPeriodLock [('leave', 0, 1, False, ())] ['Damage', 'OpponentPeriodLock'] accepted | コインを投げて「おもて」なら、次の相手の番が終わるまで、相手はバトル場をはなれられない。(「きぜつ」した時をのぞく)",
+   "QSG-002#1 キャタピー からまるいと DamageThenPeriodLock [('leave', 0, 1, False, ())] ['Damage', 'OpponentPeriodLock'] accepted | コインを投げて「おもて」なら、相手の対戦ポケモンは、次の相手の番が終わるまでバトル場をはなれられない。",
+   "neo1-011#0 アリアドス クモのす PeriodLockAttack [('retreat', 0, None, False, ())] ['OpponentPeriodLock'] accepted | コインを投げて「おもて」なら、以後、このワザを受けた相手は、「にげる」ことができない。(相手がバトル場をはなれたとき、この効果は消える。)",
+   "neo1-032#0 イノムー こおりつかせる DamageThenPeriodLock [('attack', 0, None, False, ())] ['Damage', 'OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | コインを投げて「おもて」なら、以後、このワザを受けた相手は、「ワザ」を使うことができない。（相手がバトル場をはなれたとき、この効果は消える）",
+   "neo4-011#1 わるいアリアドス どくしばり DamageThenPoisonThenLeaveLockOnHeads [('leave', 0, 1, False, ())] ['Damage', 'Status', 'OpponentPeriodLock'] accepted | 相手を「どく」状態にする。コインを投げて「おもて」なら、次の相手の番が終わるまで、このワザを受けた相手は、バトル場をはなれることができない(「きぜつ」した場合をのぞく)。",
+   "neo4-073#0 ヨーギラス にらみつける PeriodLockAttack [('attack', 1, 1, False, ('source_leaves_active',))] ['OpponentPeriodLock'] UNRESOLVED_PREVENTED_EFFECT_COIN | コインを投げて「おもて」なら、次の相手の番、このワザを受けた相手はワザを使うことができない。(このカード、またはこのワザを受けた相手がバトル場をはなれたとき、この効果は消える。)"
+  ]
+ },
+ "scan_basic_191": {
+  "before": {
+   "accepted": 185,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 4
+  },
+  "after": {
+   "accepted": 185,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 4
+  }
+ },
+ "scan_all_stages_320": {
+  "before": {
+   "accepted": 299,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 9
+  },
+  "after": {
+   "accepted": 302,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 6
+  },
+  "changed": {
+   "neo4-011#1": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "accepted"
+   ],
+   "neo4-037#1": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "accepted"
+   ],
+   "neo4-055#1": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "accepted"
+   ]
+  },
+  "remaining_hc3": [
+   "GD2-006#1 からではさむ",
+   "PMCG3-018#0 からではさむ",
+   "PMCG6-007#0 ベトベトハンド",
+   "neo2-002#0 とげでつつく",
+   "neo2-043#1 でんじほう",
+   "neo2-051#0 ヘッドプレス"
+  ]
+ },
+ "probe_before": {
+  "poison_bind:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_bind:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "special_condition",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "poison_damage",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    30
+   ],
+   "statuses": [
+    "poison"
+   ],
+   "poison": "Poison(damage=10, multiplier=1)",
+   "current_player_after": 1,
+   "opponent_effects": [
+    "PeriodLeaveLock"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "LEAVE_ACTIVE_PREVENTED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "not_reached",
+    "reason": "no retreat turn (decision or knock-out)",
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_bind:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_bind:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "special_condition",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "poison_damage",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    30
+   ],
+   "statuses": [
+    "poison"
+   ],
+   "poison": "Poison(damage=10, multiplier=1)",
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat",
+     "special_conditions_removed"
+    ]
+   },
+   "retreat_after_expiry": {
+    "outcome": "not_reached",
+    "reason": "no retreat turn (decision or knock-out)",
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "constrict:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "constrict:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    20
+   ],
+   "statuses": [
+    "paralysis"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "POKEMON_PARALYZED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "constrict:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "constrict:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    20
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [
+    "RetreatCostIncrease"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "WRONG_RETREAT_COST"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "surround:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "surround:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "pokemon_check",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "coin_flip",
+    "sleep_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "sleep"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "POKEMON_ASLEEP"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "surround:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "surround:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [
+    "CannotRetreat"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "RETREAT_PREVENTED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "string_shot:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "string_shot:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    10
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [
+    "PeriodLeaveLock"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "LEAVE_ACTIVE_PREVENTED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "string_shot:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "string_shot:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    10
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "spider_web:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "spider_web:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [
+    "PeriodRetreatLock"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "RETREAT_PREVENTED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "rejected",
+    "code": "RETREAT_PREVENTED",
+    "effects_after_opponent_turn_end": [
+     "PeriodRetreatLock"
+    ]
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "spider_web:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "spider_web:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "stop:attack_lock:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "stop:failure_coin:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "probe_after": {
+  "poison_bind:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "effect_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_bind:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "special_condition",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "poison_damage",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    30
+   ],
+   "statuses": [
+    "poison"
+   ],
+   "poison": "Poison(damage=10, multiplier=1)",
+   "current_player_after": 1,
+   "opponent_effects": [
+    "PeriodLeaveLock"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "LEAVE_ACTIVE_PREVENTED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "not_reached",
+    "reason": "no retreat turn (decision or knock-out)",
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_bind:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "effect_prevented",
+    "coin_flip",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "poison_bind:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "special_condition",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "poison_damage",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    30
+   ],
+   "statuses": [
+    "poison"
+   ],
+   "poison": "Poison(damage=10, multiplier=1)",
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat",
+     "special_conditions_removed"
+    ]
+   },
+   "retreat_after_expiry": {
+    "outcome": "not_reached",
+    "reason": "no retreat turn (decision or knock-out)",
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "constrict:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "constrict:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    20
+   ],
+   "statuses": [
+    "paralysis"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "POKEMON_PARALYZED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "constrict:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "constrict:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    20
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [
+    "RetreatCostIncrease"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "WRONG_RETREAT_COST"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "surround:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "surround:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "pokemon_check",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "coin_flip",
+    "sleep_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "sleep"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "POKEMON_ASLEEP"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "surround:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "surround:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [
+    "CannotRetreat"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "RETREAT_PREVENTED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "string_shot:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "string_shot:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    10
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [
+    "PeriodLeaveLock"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "LEAVE_ACTIVE_PREVENTED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "string_shot:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "string_shot:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    10
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "spider_web:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "spider_web:no_barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "persistent_effect_added",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [
+    "PeriodRetreatLock"
+   ],
+   "follow_retreat": {
+    "outcome": "rejected",
+    "code": "RETREAT_PREVENTED"
+   },
+   "retreat_after_expiry": {
+    "outcome": "rejected",
+    "code": "RETREAT_PREVENTED",
+    "effects_after_opponent_turn_end": [
+     "PeriodRetreatLock"
+    ]
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "spider_web:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "spider_web:no_barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "opponent_effects": [],
+   "follow_retreat": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ]
+   },
+   "retreat_after_expiry": {
+    "outcome": "accepted",
+    "kinds": [
+     "retreat"
+    ],
+    "effects_after_opponent_turn_end": []
+   },
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "stop:attack_lock:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "stop:failure_coin:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "opponent_effects": null,
+   "follow_retreat": null,
+   "retreat_after_expiry": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "tests": {
+  "related_modules": 169,
+  "related_failed_before_expectation_updates": [
+   "tests.test_barrier_remaining_hc3_v0_211",
+   "tests.test_unbounded_coins_heal_allocation_v0_118"
+  ],
+  "rerun_after_updates": {
+   "modules": 3,
+   "exit_0": 3
+  },
+  "expectation_updates": "v0.211's whole-coin registration count (+2); v0.118's しめつづける Barrier case -> acceptance, rollback check with とげでつつく (HC3)",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}

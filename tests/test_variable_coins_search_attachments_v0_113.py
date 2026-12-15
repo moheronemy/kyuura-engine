@@ -52,6 +52,7 @@ from kyuura_engine.resolution.questions import QUESTIONS
 from kyuura_engine.serialize import FORMAT_VERSIONS
 from kyuura_engine.state import MARKER_COLOR, CannotAttachEnergy
 from tests import helpers as H
+from tests.helpers import neutral_shield_hc3_board  # v0.216
 from tests.helpers import apply_kernel, build_test_state, with_coin_results
 from tests.log_audit import LATEST_FORMAT
 from tests.release_catalog import cards_after, cards_before
@@ -621,7 +622,15 @@ class GigavoltTest(unittest.TestCase):
         guarded = board(mon(AMPHAROS, (L, L, L, W)), opponent=mon(CHANSEY, prevent_damage=TURN - 1))
         tails = attack(guarded, 1, TL)
         self.assertEqual((flips(guarded, tails), tails.players[1].active.conditions.paralyzed), (["tails"], True))
-        rejects(self, barrier_turn(mon(AMPHAROS, (L, L, L, W))), UseAttack(0, 1), QUESTIONS["prevented_effect_coin"].code)
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: バリアーの相手にもコインを投げ、「うら」でもマヒにしない（v0.113〜v0.210 は HC3）。拒否の確かめは HC3 のまま残る成否のコイン（とげでつつく）
+        barred = barrier_turn(mon(AMPHAROS, (L, L, L, W)))
+        for side in (HD, TL):
+            done = attack(barred, 1, side)
+            self.assertEqual((flips(barred, done), done.players[1].active.conditions.names()), ([side.value], ()))
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        rejects(self, *neutral_shield_hc3_board(0), QUESTIONS["prevented_effect_coin"].code)
         knocked = board(mon(AMPHAROS, (L, L, L, W)), opponent=mon(H.RATTATA))
         tails = attack(knocked, 1, TL)
         self.assertEqual(kinds(knocked, tails, "special_condition"), [])

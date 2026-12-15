@@ -1,0 +1,4970 @@
+{
+ "format": "kyuura-engine-doc/light-pulse-status-coin-v0.228/1",
+ "version": "0.228.0",
+ "commits": {
+  "base": "1dcd08e31c63ce26ac08e77fcda414046a076a97",
+  "fix": "0ba89cb",
+  "version": "cf6461dabf34bc38559cff34b7b3c85e2f74746b"
+ },
+ "texts": {
+  "neo4-094#0 ひかりのはどう": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。",
+  "SI-011#1 さいあくかふん": "（30）コインを投げて「おもて」なら、相手を「マヒ」状態に、「うら」なら「こんらん」状態にする。"
+ },
+ "cause": {
+  "function": "programs.Status.run -> prevented_effect_coin(allow_barrier=Status.barrier_effect_coin_path)",
+  "detail": "first_void (BEFORE_EFFECT) returns catalog.LIGHT_PULSE (name light_pulse); only barrier could pass -> UNRESOLVED_PREVENTED_EFFECT_COIN before the coin",
+  "reproduction": "docs/normal-games-audit-v0.227.md: G118 vs L85, turns 38 and 40, two refusals"
+ },
+ "reading": {
+  "kind": "プレイ用のエンジンの実装解釈（カード文面に基づく。当時の直接裁定は未確認）",
+  "text": "ダメージは通常どおり与え、文面どおりコインを 1 回投げ、「おもて」「うら」どちらの特殊状態も［ひかりのはどう］が防ぐ。ダメージできぜつしたら、今までどおりコインを投げない（対象がない）"
+ },
+ "processing": {
+  "new": [
+   "programs.Status.light_pulse_effect_coin_path",
+   "programs.prevented_effect_coin(allow_light_pulse)"
+  ],
+  "path": "この要素のコインで相手の対戦ポケモンの特殊状態だけを決める要素（「うら」の特殊状態も可。ワザ全体のコイン・前の結果・入れ替え・ダメージのあとの条件なし）で、ほかの要素がない（特殊状態だけ）か、同じ相手への前の通常のダメージ（コイン・前の結果・名前・色・マーカー・特殊能力・タイプ・エネルギーカードの条件なし）だけ",
+  "reused": [
+   "first_void",
+   "reaches (effect_prevented)",
+   "Status.run の knocked_out の確かめ（コインの前）"
+  ],
+  "unchanged": [
+   "［バリアー］（barrier_effect_coin_path）",
+   "［ニュートラルシールド］などほかの無効（HC3）",
+   "［ふしぎなかおり］（HEAL_EXCLUDED_VOIDS）",
+   "残る 65 登録（HC3）"
+  ]
+ },
+ "registrations": {
+  "hc3_before": 216,
+  "candidates": 151,
+  "applied": 151,
+  "applied_ids": [
+   "ES1-003#0",
+   "ES1-006#1",
+   "ES1-016#0",
+   "ES1-017#0",
+   "ES1-017#1",
+   "ES1-030#0",
+   "ES1-031#0",
+   "ES2-001#1",
+   "ES2-002#1",
+   "ES2-006#1",
+   "ES2-007#1",
+   "ES2-010#0",
+   "ES2-012#0",
+   "ES2-013#1",
+   "ES2-019#0",
+   "ES2-019#1",
+   "ES2-024#0",
+   "ES2-026#1",
+   "ES3-001#0",
+   "ES3-004#1",
+   "ES3-023#0",
+   "ES3-024#1",
+   "ES3-028#0",
+   "GD1-010#0",
+   "GD1-011#0",
+   "GD2-002#0",
+   "GD2-014#1",
+   "GD3-002#1",
+   "GD5-006#1",
+   "IP1-002#1",
+   "IP1-026#0",
+   "IP1-039#0",
+   "IP1-039#1",
+   "IP1-040#1",
+   "IP2-003#0",
+   "IP2-039#1",
+   "NIP1X-001#0",
+   "NIP2-024#0",
+   "NIP2-026#1",
+   "PF1-002#0",
+   "PF1-003#0",
+   "PF2-004#1",
+   "PMCG1-003#1",
+   "PMCG1-006#0",
+   "PMCG1-007#0",
+   "PMCG1-009#1",
+   "PMCG1-012#1",
+   "PMCG1-015#0",
+   "PMCG1-026#1",
+   "PMCG1-030#1",
+   "PMCG1-034#1",
+   "PMCG1-039#0",
+   "PMCG1-041#0",
+   "PMCG1-045#1",
+   "PMCG1-049#0",
+   "PMCG2-002#0",
+   "PMCG2-008#0",
+   "PMCG2-011#0",
+   "PMCG2-018#0",
+   "PMCG2-041#0",
+   "PMCG2-041#1",
+   "PMCG2-047#0",
+   "PMCG3-003#0",
+   "PMCG3-006#0",
+   "PMCG3-007#0",
+   "PMCG3-008#1",
+   "PMCG3-016#0",
+   "PMCG3-017#0",
+   "PMCG3-022#1",
+   "PMCG3-023#0",
+   "PMCG3-028#0",
+   "PMCG3-029#0",
+   "PMCG4-001#1",
+   "PMCG4-011#1",
+   "PMCG4-025#0",
+   "PMCG4-048#1",
+   "PMCG5-048#0",
+   "PMCG5-050#1",
+   "PMCG6-011#0",
+   "PMCG6-012#1",
+   "PMCG6-014#1",
+   "PMCG6-016#1",
+   "PMCG6-055#1",
+   "PMCG6-063#0",
+   "PR1-001#1",
+   "PR1-003#1",
+   "PR1-005#0",
+   "PR1-012#0",
+   "PR1-017#1",
+   "PR1-019#1",
+   "PR1-032#0",
+   "PR1-053#0",
+   "PR1-080#1",
+   "PR1-086#0",
+   "PR1-088#0",
+   "PRN-013#0",
+   "PRN-013#1",
+   "PRN-028#1",
+   "PRN-036#1",
+   "QSG-003#0",
+   "QSG-004#1",
+   "QSG-014#0",
+   "QSG-015#0",
+   "QSG-015#1",
+   "QSG-017#1",
+   "QSG-018#1",
+   "QSG-019#0",
+   "QSG-022#1",
+   "QSG-029#1",
+   "QSG-031#0",
+   "QSG-031#1",
+   "QSG-037#0",
+   "QSG-042#0",
+   "QSG-043#0",
+   "QSG-057#0",
+   "SI-002#1",
+   "SI-003#1",
+   "SI-006#1",
+   "SI-011#1",
+   "SI-016#1",
+   "SI-018#1",
+   "neo1-007#1",
+   "neo1-008#0",
+   "neo1-012#1",
+   "neo1-029#0",
+   "neo1-037#0",
+   "neo1-040#0",
+   "neo1-045#0",
+   "neo1-047#1",
+   "neo1-048#1",
+   "neo1-052#0",
+   "neo1-061#1",
+   "neo1-062#1",
+   "neo1-069#1",
+   "neo2-003#0",
+   "neo2-010#0",
+   "neo2-012#0",
+   "neo3-003#1",
+   "neo3-005#0",
+   "neo3-015#0",
+   "neo3-019#0",
+   "neo3-025#0",
+   "neo3-026#0",
+   "neo3-034#0",
+   "neo3-040#0",
+   "neo3-052#0",
+   "neo4-029#0",
+   "neo4-033#0",
+   "neo4-040#0",
+   "neo4-090#1",
+   "neo4-091#0"
+  ],
+  "applied_by_effect": {
+   "ConfuseOnHeads": 20,
+   "PoisonOnHeads": 22,
+   "ParalyzeOnHeads": 69,
+   "StatusByCoinWithoutDamage": 4,
+   "ParalyzeOnHeadsWithoutDamage": 5,
+   "SleepOnHeadsWithoutDamage": 5,
+   "DamageThenStatusByCoin": 8,
+   "DamageThenSleepOnHeads": 5,
+   "ConfuseOnHeadsWithoutDamage": 6,
+   "DamageThenPoisonOrConfuse": 2,
+   "DamageThenPoisonOrParalyze": 1,
+   "SpecialPoisonOnHeadsWithoutDamage": 1,
+   "DamageThenSpecialPoisonOnHeads": 2,
+   "ToxicPoisonOnHeadsWithoutDamage": 1
+  },
+  "remaining": 65,
+  "remaining_by_reason": {
+   "no Status element (the coin decides another effect: Damage+OpponentPeriodLock)": 4,
+   "no Status element (the coin decides another effect: OpponentCannotAttack)": 7,
+   "two or more Status elements (one coin for several conditions, or a condition without the coin)": 10,
+   "no Status element (the coin decides another effect: Damage+OpponentRetreatLock)": 4,
+   "no Status element (the coin decides another effect: OpponentAttackLock)": 1,
+   "no Status element (the coin decides another effect: Damage+DiscardOpponentEnergy)": 4,
+   "no Status element (the coin decides another effect: Damage+ReturnAttachedCardsToHand)": 1,
+   "no Status element (the coin decides another effect: CountersToRemainingHp)": 2,
+   "no Status element (the coin decides another effect: Damage+ForceSwitch)": 1,
+   "no Status element (the coin decides another effect: ForceSwitch)": 3,
+   "no Status element (the coin decides another effect: Damage+ChosenStatus)": 3,
+   "no Status element (the coin decides another effect: Damage+OpponentAttackCheck)": 2,
+   "no Status element (the coin decides another effect: Damage+OpponentAttachLock)": 2,
+   "no Status element (the coin decides another effect: DiscardOpponentEnergy)": 1,
+   "Status without its own coin (gate / whole-attack coin or always)": 5,
+   "other elements than plain damage to the opponent: Damage": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ReturnOpponentToDeck)": 1,
+   "no Status element (the coin decides another effect: PlaceMarker)": 1,
+   "no Status element (the coin decides another effect: OpponentAttackLockWhileSourceActive)": 4,
+   "other elements than plain damage to the opponent: DiscardOwnEnergy": 1,
+   "no Status element (the coin decides another effect: OpponentPeriodLock)": 1,
+   "no Status element (the coin decides another effect: Damage+PlaceMarker)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench)": 1,
+   "no Status element (the coin decides another effect: DiscardOwnEnergy+Damage+BenchDamage+DiscardOpponentEnergy)": 1,
+   "no Status element (the coin decides another effect: OpponentCountersByHeads)": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ChosenStatus)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch)": 1
+  },
+  "remaining_ids": [
+   "ES1-002#1",
+   "ES1-006#0",
+   "ES1-025#1",
+   "ES1-034#0",
+   "ES2-004#0",
+   "ES2-024#1",
+   "ES3-004#0",
+   "ES3-006#1",
+   "ES3-026#1",
+   "ES3-032#0",
+   "GD1-004#0",
+   "GD6-003#0",
+   "PMCG2-015#0",
+   "PMCG2-016#1",
+   "PMCG2-030#0",
+   "PMCG2-037#0",
+   "PMCG3-004#0",
+   "PMCG4-048#0",
+   "PMCG5-009#1",
+   "PMCG5-024#0",
+   "PMCG5-029#0",
+   "PMCG5-030#0",
+   "PMCG5-032#1",
+   "PMCG6-002#0",
+   "PMCG6-007#0",
+   "PMCG6-012#0",
+   "PMCG6-018#0",
+   "PMCG6-022#1",
+   "PMCG6-045#0",
+   "PMCG6-047#0",
+   "PMCG6-052#1",
+   "PMCG6-054#1",
+   "PR1-019#0",
+   "PR1-035#0",
+   "PR1-048#0",
+   "PRN-008#0",
+   "PRN-011#0",
+   "PRN-025#0",
+   "PRN-040#0",
+   "PRN-044#1",
+   "QSG-002#1",
+   "QSG-004#0",
+   "QSG-037#1",
+   "QSG-039#1",
+   "QSG-046#0",
+   "neo1-011#0",
+   "neo1-020#1",
+   "neo1-024#0",
+   "neo1-032#0",
+   "neo1-061#0",
+   "neo2-009#0",
+   "neo2-024#0",
+   "neo3-019#1",
+   "neo3-021#0",
+   "neo3-023#1",
+   "neo3-036#0",
+   "neo3-051#0",
+   "neo4-011#1",
+   "neo4-013#1",
+   "neo4-037#1",
+   "neo4-039#0",
+   "neo4-055#1",
+   "neo4-071#0",
+   "neo4-078#0",
+   "neo4-098#0"
+  ],
+  "rows": [
+   {
+    "registration": "ES1-002#1",
+    "name": "からまるいと",
+    "effect": "DamageThenPeriodLock",
+    "elements": [
+     "Damage",
+     "OpponentPeriodLock"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手の対戦ポケモンは、次の相手の番が終わるまでバトル場をはなれられない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentPeriodLock)"
+   },
+   {
+    "registration": "ES1-003#0",
+    "name": "ふしぎなこな",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES1-006#0",
+    "name": "しっぽをふる",
+    "effect": "CannotAttackOnHeads",
+    "elements": [
+     "OpponentCannotAttack"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、次の相手の番にワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentCannotAttack)"
+   },
+   {
+    "registration": "ES1-006#1",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES1-016#0",
+    "name": "あわ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES1-017#0",
+    "name": "ぐるぐる",
+    "effect": "StatusByCoinWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態に、「うら」なら「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES1-017#1",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES1-025#1",
+    "name": "しっぽをふる",
+    "effect": "CannotAttackOnHeads",
+    "elements": [
+     "OpponentCannotAttack"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、次の相手の番にワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentCannotAttack)"
+   },
+   {
+    "registration": "ES1-030#0",
+    "name": "なめる",
+    "effect": "ParalyzeOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES1-031#0",
+    "name": "うたう",
+    "effect": "SleepOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES1-034#0",
+    "name": "ねころぶ",
+    "effect": "DamageThenSelfSleepThenSleepOpponentOnHeads",
+    "elements": [
+     "Damage",
+     "Status",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "ES2-001#1",
+    "name": "レインボーパウダー",
+    "effect": "DamageThenStatusByCoin",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態に、「うら」なら「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-002#1",
+    "name": "どくえき",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-004#0",
+    "name": "からみつく",
+    "effect": "DamageThenPeriodLock",
+    "elements": [
+     "Damage",
+     "OpponentPeriodLock"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、次の相手の番が終わるまで、相手はバトル場をはなれられない。(「きぜつ」した時をのぞく)",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentPeriodLock)"
+   },
+   {
+    "registration": "ES2-006#1",
+    "name": "れいとうビーム",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-007#1",
+    "name": "オーロラウェーブ",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-010#0",
+    "name": "うたう",
+    "effect": "SleepOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-012#0",
+    "name": "れいとうビーム",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-013#1",
+    "name": "ビリビリキック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-019#0",
+    "name": "れいとうパンチ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-019#1",
+    "name": "コールドブレス",
+    "effect": "DamageThenSleepOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-024#0",
+    "name": "しめつける",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES2-024#1",
+    "name": "いわふうじ",
+    "effect": "DamageThenRetreatLockOnHeads",
+    "elements": [
+     "Damage",
+     "OpponentRetreatLock"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、次の相手の番で「にげる」ことができない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentRetreatLock)"
+   },
+   {
+    "registration": "ES2-026#1",
+    "name": "まわしげり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES3-001#0",
+    "name": "まきつく",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES3-004#0",
+    "name": "かなしばり",
+    "effect": "LockOpponentAttackOnHeads",
+    "elements": [
+     "OpponentAttackLock"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手のワザを1つ選ぶ。次の相手の番、そのポケモンは、そのワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentAttackLock)"
+   },
+   {
+    "registration": "ES3-004#1",
+    "name": "サイケこうせん",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES3-006#1",
+    "name": "ようかい",
+    "effect": "DamageThenDiscardOpponentEnergy",
+    "elements": [
+     "Damage",
+     "DiscardOpponentEnergy"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手についているエネルギーカードを1枚選び、トラッシュする。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+DiscardOpponentEnergy)"
+   },
+   {
+    "registration": "ES3-023#0",
+    "name": "ぶきみなひかり",
+    "effect": "ConfuseOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES3-024#1",
+    "name": "ナイトメア",
+    "effect": "DamageThenStatusByCoin",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態に、「うら」なら「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES3-026#1",
+    "name": "サイコブラスト",
+    "effect": "DamageThenDiscardOpponentEnergy",
+    "elements": [
+     "Damage",
+     "DiscardOpponentEnergy"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手についているエネルギーカードから1枚を選び、トラッシュさせる。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+DiscardOpponentEnergy)"
+   },
+   {
+    "registration": "ES3-028#0",
+    "name": "じごくづき",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "ES3-032#0",
+    "name": "ツイスター",
+    "effect": "DamageThenCoinReturnAttachedCardsToHand",
+    "elements": [
+     "Damage",
+     "ReturnAttachedCardsToHand"
+    ],
+    "damage": "20",
+    "text_ja": "相手が「きぜつ」しなかったなら、コインを投げる。「おもて」なら、このワザを受けた相手についているすべてのエネルギーカードとトレーナーカードを、持ち主の手札にもどす。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+ReturnAttachedCardsToHand)"
+   },
+   {
+    "registration": "GD1-004#0",
+    "name": "ぜんしんばり",
+    "effect": "DamageThenPoisonAndParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」の両方の状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "GD1-010#0",
+    "name": "しめつける",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "GD1-011#0",
+    "name": "うなりごえ",
+    "effect": "ParalyzeOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "GD2-002#0",
+    "name": "めまわし",
+    "effect": "StatusByCoinWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態に、「うら」なら「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "GD2-014#1",
+    "name": "バブルこうせん",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "GD3-002#1",
+    "name": "でんきしっぽ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "GD5-006#1",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "GD6-003#0",
+    "name": "ライフダウン",
+    "effect": "PlaceCountersToRemainingHpOnHeads",
+    "elements": [
+     "CountersToRemainingHp"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、残りHPが「10」になるように、相手にダメージカウンターをのせる。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: CountersToRemainingHp)"
+   },
+   {
+    "registration": "IP1-002#1",
+    "name": "あやしいひかり",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "IP1-026#0",
+    "name": "でんきショック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "IP1-039#0",
+    "name": "どくガス",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "IP1-039#1",
+    "name": "こんらんガス",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "IP1-040#1",
+    "name": "でんきショック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "IP2-003#0",
+    "name": "あわ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "IP2-039#1",
+    "name": "スモッグ",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "NIP1X-001#0",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "40",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "NIP2-024#0",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "NIP2-026#1",
+    "name": "でんきショック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PF1-002#0",
+    "name": "どくのこな",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PF1-003#0",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "40",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PF2-004#1",
+    "name": "サイケこうせん",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-003#1",
+    "name": "しびれごな",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-006#0",
+    "name": "くさいガス",
+    "effect": "DamageThenPoisonOrConfuse",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態、「うら」なら「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-007#0",
+    "name": "しめつける",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-009#1",
+    "name": "どくのこな",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-012#1",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "40",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-015#0",
+    "name": "あやしいひかり",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-026#1",
+    "name": "スターフリーズ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-030#1",
+    "name": "れいとうビーム",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-034#1",
+    "name": "バブルこうせん",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "40",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-039#0",
+    "name": "でんじは",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-041#0",
+    "name": "でんきショック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-045#1",
+    "name": "あやしいひかり",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG1-049#0",
+    "name": "あやしいひかり",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG2-002#0",
+    "name": "しびれごな",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG2-008#0",
+    "name": "ちょうおんぱ",
+    "effect": "ConfuseOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG2-011#0",
+    "name": "どくのこな",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG2-015#0",
+    "name": "りんぷん",
+    "effect": "DamageThenPoisonAndConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「こんらん」状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "PMCG2-016#1",
+    "name": "ようかいえき",
+    "effect": "DamageThenRetreatLockOnHeads",
+    "elements": [
+     "Damage",
+     "OpponentRetreatLock"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、「ようかいえき」を受けた相手の対戦ポケモンは、次の相手の番に「にげる」ことができない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentRetreatLock)"
+   },
+   {
+    "registration": "PMCG2-018#0",
+    "name": "まんりきばさみ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG2-030#0",
+    "name": "にらみつける",
+    "effect": "CannotAttackOnHeads",
+    "elements": [
+     "OpponentCannotAttack"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら「にらみつける」を受けた相手の対戦ポケモンは、次の相手の番にワザをつかえない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentCannotAttack)"
+   },
+   {
+    "registration": "PMCG2-037#0",
+    "name": "しっぽをふる",
+    "effect": "CannotAttackOnHeads",
+    "elements": [
+     "OpponentCannotAttack"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら「しっぽをふる」を受けた相手の対戦ポケモンは、次の相手の番にワザをつかえない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentCannotAttack)"
+   },
+   {
+    "registration": "PMCG2-041#0",
+    "name": "まきつくベロ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG2-041#1",
+    "name": "ちょうおんぱ",
+    "effect": "ConfuseOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG2-047#0",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-003#0",
+    "name": "ベトベト",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-004#0",
+    "name": "いかくこうげき",
+    "effect": "DamageThenForceSwitchOnHeads",
+    "elements": [
+     "Damage",
+     "ForceSwitch"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手の対戦ポケモンを控えポケモンと入れ替える。入れ替わるポケモンは相手プレイヤーが選ぶ。相手に控えポケモンがいない時、この入れ替えは起こらない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+ForceSwitch)"
+   },
+   {
+    "registration": "PMCG3-006#0",
+    "name": "スモッグ",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-007#0",
+    "name": "ヘドロこうげき",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-008#1",
+    "name": "スモッグ",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-016#0",
+    "name": "ねんりき",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-017#0",
+    "name": "ちょうおんぱ",
+    "effect": "ConfuseOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-022#1",
+    "name": "あやしいひかり",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-023#0",
+    "name": "フリーズドライ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-028#0",
+    "name": "ねんりき",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG3-029#0",
+    "name": "したでなめる",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG4-001#1",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG4-011#1",
+    "name": "しびれガス",
+    "effect": "DamageThenPoisonOrParalyze",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態に、「うら」なら「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG4-025#0",
+    "name": "れいとうビーム",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG4-048#0",
+    "name": "ゆうわく",
+    "effect": "SwitchOpponentActiveOnHeads",
+    "elements": [
+     "ForceSwitch"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手の控えポケモンを1匹選び、相手の対戦ポケモンと入れ替える。(相手に控えがいない時、このワザは使えない)。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: ForceSwitch)"
+   },
+   {
+    "registration": "PMCG4-048#1",
+    "name": "どくのつめ",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG5-009#1",
+    "name": "ミラクルかふん",
+    "effect": "DamageThenChosenStatusOnHeads",
+    "elements": [
+     "Damage",
+     "ChosenStatus"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、「ねむり・マヒ・こんらん・どく」の中から1つを選び、相手をその状態にする。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+ChosenStatus)"
+   },
+   {
+    "registration": "PMCG5-024#0",
+    "name": "スミをかける",
+    "effect": "DamageThenLastingAttackCoinCheckOnHeads",
+    "elements": [
+     "Damage",
+     "OpponentAttackCheck"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、それ以後ワザを使うたびにコインを投げ、「うら」ならワザは失敗する。バトル場をはなれたポケモンからは、このワザの効果は消える。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentAttackCheck)"
+   },
+   {
+    "registration": "PMCG5-029#0",
+    "name": "はかいのうず",
+    "effect": "DamageThenDiscardOpponentEnergy",
+    "elements": [
+     "Damage",
+     "DiscardOpponentEnergy"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手についているエネルギーカードを1枚選び、トラッシュする。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+DiscardOpponentEnergy)"
+   },
+   {
+    "registration": "PMCG5-030#0",
+    "name": "クリスタルビーム",
+    "effect": "DamageThenAttachLockOnHeads",
+    "elements": [
+     "Damage",
+     "OpponentAttachLock"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、次の相手の番、このワザを受けた相手には、「エネルギーカード」をつけることができない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentAttachLock)"
+   },
+   {
+    "registration": "PMCG5-032#1",
+    "name": "スーパーデストロイ",
+    "effect": "CoinDiscardOpponentEnergyEach",
+    "elements": [
+     "DiscardOpponentEnergy"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手と相手の控えポケモン全員から、それぞれエネルギーカードを1枚ずつ選び、トラッシュする。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: DiscardOpponentEnergy)"
+   },
+   {
+    "registration": "PMCG5-048#0",
+    "name": "うなりごえ",
+    "effect": "ParalyzeOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG5-050#1",
+    "name": "とげボール",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG6-002#0",
+    "name": "とつぜんどく",
+    "effect": "DamageThenPoisonAndConfuseOnAllHeads",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを2枚投げ、すべて「おもて」なら、相手を「どく」と「こんらん」の両方の状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "PMCG6-007#0",
+    "name": "ベトベトハンド",
+    "effect": "CoinSwitchOpponentThenStatus",
+    "elements": [
+     "ForceSwitch",
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手の控えポケモンを1匹選び、相手と入れ替える。その後、新しい相手の対戦ポケモンを「どく」状態にする。",
+    "applied": false,
+    "reason_outside": "Status without its own coin (gate / whole-attack coin or always)"
+   },
+   {
+    "registration": "PMCG6-011#0",
+    "name": "どくどくえき",
+    "effect": "SpecialPoisonOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。このワザによって「どく」状態になったポケモンがポケモンチェックで受ける「どく」のダメージは、20ダメージ。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG6-012#0",
+    "name": "どくばりタックル",
+    "effect": "DamageAndSelfDamageThenPoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "自分にも20ダメージ。コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": false,
+    "reason_outside": "other elements than plain damage to the opponent: Damage"
+   },
+   {
+    "registration": "PMCG6-012#1",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG6-014#1",
+    "name": "ひどいおんぱ",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG6-016#1",
+    "name": "どくどくガス",
+    "effect": "DamageThenSpecialPoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。このワザによって「どく」状態になったポケモンがポケモンチェックで受ける「どく」のダメージは、20ダメージ。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG6-018#0",
+    "name": "しんけいどく",
+    "effect": "DamageThenPoisonAndParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」の両方の状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "PMCG6-022#1",
+    "name": "げんかくおんぱ",
+    "effect": "DamageThenConfuseOnAnyHeads",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを2枚投げ、1枚でも「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": false,
+    "reason_outside": "Status without its own coin (gate / whole-attack coin or always)"
+   },
+   {
+    "registration": "PMCG6-045#0",
+    "name": "あんじをかける",
+    "effect": "CannotAttackOnHeads",
+    "elements": [
+     "OpponentCannotAttack"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、次の相手の番、このワザを受けた相手は、ワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentCannotAttack)"
+   },
+   {
+    "registration": "PMCG6-047#0",
+    "name": "ライフダウン",
+    "effect": "PlaceCountersToRemainingHpOnHeads",
+    "elements": [
+     "CountersToRemainingHp"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、残りHPが「10」になるように、相手にダメージカウンターをのせる。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: CountersToRemainingHp)"
+   },
+   {
+    "registration": "PMCG6-052#1",
+    "name": "だきつく",
+    "effect": "DamageThenRetreatLockOnHeads",
+    "elements": [
+     "Damage",
+     "OpponentRetreatLock"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、次の相手の番に「にげる」ことができない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentRetreatLock)"
+   },
+   {
+    "registration": "PMCG6-054#1",
+    "name": "やみのこえ",
+    "effect": "DamageThenCoinsReturnOpponentToDeck",
+    "elements": [
+     "Damage",
+     "Coin",
+     "ReturnOpponentToDeck"
+    ],
+    "damage": "40",
+    "text_ja": "相手が「きぜつ」しなかったなら、コインを2枚投げる。すべて「おもて」なら、相手と、相手についているすべてのカードを持ち主の山札にもどし、その山札をよく切る。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+Coin+ReturnOpponentToDeck)"
+   },
+   {
+    "registration": "PMCG6-055#1",
+    "name": "さいみんはどう",
+    "effect": "DamageThenSleepOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PMCG6-063#0",
+    "name": "ねこノミ",
+    "effect": "ConfuseOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-001#1",
+    "name": "でんきショック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-003#1",
+    "name": "でんきショック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-005#0",
+    "name": "ねんりき",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-012#0",
+    "name": "ねんりき",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-017#1",
+    "name": "でんきショック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-019#0",
+    "name": "ゆうわく",
+    "effect": "SwitchOpponentActiveOnHeads",
+    "elements": [
+     "ForceSwitch"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手の控えポケモンを1匹選び、相手の対戦ポケモンと入れ替える。(相手に控えがいない時、このワザは使えない)。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: ForceSwitch)"
+   },
+   {
+    "registration": "PR1-019#1",
+    "name": "どくのつめ",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-032#0",
+    "name": "うなりごえ",
+    "effect": "ParalyzeOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-035#0",
+    "name": "あくまののろい",
+    "effect": "CoinMarkOpponent",
+    "elements": [
+     "PlaceMarker"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手の対戦ポケモンの上に「のろいマーカー」をのせる。「のろいマーカー」をのせているポケモンは、弱点のタイプのポケモンからワザのダメージを受ける時、弱点の計算を「×2」ではなく、「×4」でおこなう。(「のろいマーカー」が2つ以上のっていても、効果は同じ)",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: PlaceMarker)"
+   },
+   {
+    "registration": "PR1-048#0",
+    "name": "クリスタルビーム",
+    "effect": "DamageThenAttachLockOnHeads",
+    "elements": [
+     "Damage",
+     "OpponentAttachLock"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、次の相手の番、このワザを受けた相手には、「エネルギーカード」をつけることができない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentAttachLock)"
+   },
+   {
+    "registration": "PR1-053#0",
+    "name": "サイコホラー",
+    "effect": "DamageThenStatusByCoin",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態に、「うら」なら「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-080#1",
+    "name": "バブルこうせん",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "40",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-086#0",
+    "name": "くさいガス",
+    "effect": "DamageThenPoisonOrConfuse",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態、「うら」なら「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PR1-088#0",
+    "name": "フリーズドライ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PRN-008#0",
+    "name": "にらみつける",
+    "effect": "AttackLockWhileSourceActiveOnHeads",
+    "elements": [
+     "OpponentAttackLockWhileSourceActive"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、次の相手の番、このカードがバトル場にいるかぎり、このワザを受けた相手は、ワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentAttackLockWhileSourceActive)"
+   },
+   {
+    "registration": "PRN-011#0",
+    "name": "にらみつける",
+    "effect": "AttackLockWhileSourceActiveOnHeads",
+    "elements": [
+     "OpponentAttackLockWhileSourceActive"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、次の相手の番、このカードがバトル場にいるかぎり、このワザを受けた相手は、ワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentAttackLockWhileSourceActive)"
+   },
+   {
+    "registration": "PRN-013#0",
+    "name": "れいとうパンチ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PRN-013#1",
+    "name": "コールドブレス",
+    "effect": "DamageThenSleepOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PRN-025#0",
+    "name": "にらみつける",
+    "effect": "AttackLockWhileSourceActiveOnHeads",
+    "elements": [
+     "OpponentAttackLockWhileSourceActive"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、次の相手の番、このカードがバトル場にいるかぎり、このワザを受けた相手は、ワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentAttackLockWhileSourceActive)"
+   },
+   {
+    "registration": "PRN-028#1",
+    "name": "とびのる",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PRN-036#1",
+    "name": "あやしいひかり",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "PRN-040#0",
+    "name": "いやなかふん",
+    "effect": "DamageThenPoisonAndStatusByTwoCoins",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status",
+     "Status",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを2枚投げる。「おもて」が1枚なら相手を「どく」と「ねむり」状態に、すべて「おもて」なら相手を「どく」と「こんらん」状態に、すべて「うら」なら相手を「どく」と「マヒ」状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "PRN-044#1",
+    "name": "ふしぎなほのお",
+    "effect": "DiscardEnergyThenCoinConfuseElseSleep",
+    "elements": [
+     "DiscardOwnEnergy",
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "自分についている「炎」エネルギーカードを1枚トラッシュし、コインを投げる。「おもて」なら相手を「こんらん」状態に、「うら」なら相手を「ねむり」状態にする。(トラッシュできないとき、このワザは失敗する。)",
+    "applied": false,
+    "reason_outside": "other elements than plain damage to the opponent: DiscardOwnEnergy"
+   },
+   {
+    "registration": "QSG-002#1",
+    "name": "からまるいと",
+    "effect": "DamageThenPeriodLock",
+    "elements": [
+     "Damage",
+     "OpponentPeriodLock"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手の対戦ポケモンは、次の相手の番が終わるまでバトル場をはなれられない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentPeriodLock)"
+   },
+   {
+    "registration": "QSG-003#0",
+    "name": "ふしぎなこな",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-004#0",
+    "name": "しっぽをふる",
+    "effect": "CannotAttackOnHeads",
+    "elements": [
+     "OpponentCannotAttack"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、次の相手の番にワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentCannotAttack)"
+   },
+   {
+    "registration": "QSG-004#1",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-014#0",
+    "name": "あわ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-015#0",
+    "name": "ぐるぐる",
+    "effect": "StatusByCoinWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態に、「うら」なら「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-015#1",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-017#1",
+    "name": "れいとうビーム",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-018#1",
+    "name": "オーロラウェーブ",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-019#0",
+    "name": "うたう",
+    "effect": "SleepOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-022#1",
+    "name": "ビリビリキック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-029#1",
+    "name": "ナイトメア",
+    "effect": "DamageThenStatusByCoin",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態に、「うら」なら「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-031#0",
+    "name": "れいとうパンチ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-031#1",
+    "name": "コールドブレス",
+    "effect": "DamageThenSleepOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-037#0",
+    "name": "しめつける",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-037#1",
+    "name": "いわふうじ",
+    "effect": "DamageThenRetreatLockOnHeads",
+    "elements": [
+     "Damage",
+     "OpponentRetreatLock"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、次の相手の番で「にげる」ことができない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentRetreatLock)"
+   },
+   {
+    "registration": "QSG-039#1",
+    "name": "しっぽをふる",
+    "effect": "CannotAttackOnHeads",
+    "elements": [
+     "OpponentCannotAttack"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、次の相手の番にワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentCannotAttack)"
+   },
+   {
+    "registration": "QSG-042#0",
+    "name": "なめる",
+    "effect": "ParalyzeOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-043#0",
+    "name": "うたう",
+    "effect": "SleepOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "QSG-046#0",
+    "name": "ねころぶ",
+    "effect": "DamageThenSelfSleepThenSleepOpponentOnHeads",
+    "elements": [
+     "Damage",
+     "Status",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "QSG-057#0",
+    "name": "れいとうビーム",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "SI-002#1",
+    "name": "うたう",
+    "effect": "SleepOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "SI-003#1",
+    "name": "レインボーパウダー",
+    "effect": "DamageThenStatusByCoin",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げる「おもて」なら、相手を「マヒ」状態に、「うら」ならどく状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "SI-006#1",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "40",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "SI-011#1",
+    "name": "さいあくかふん",
+    "effect": "DamageThenStatusByCoin",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態に、「うら」なら「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "SI-016#1",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "SI-018#1",
+    "name": "れいとうビーム",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-007#1",
+    "name": "まきつく",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-008#0",
+    "name": "へんなこな",
+    "effect": "DamageThenStatusByCoin",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げ、「おもて」なら相手を「こんらん」状態に、「うら」なら「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-011#0",
+    "name": "クモのす",
+    "effect": "PeriodLockAttack",
+    "elements": [
+     "OpponentPeriodLock"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、以後、このワザを受けた相手は、「にげる」ことができない。(相手がバトル場をはなれたとき、この効果は消える。)",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentPeriodLock)"
+   },
+   {
+    "registration": "neo1-012#1",
+    "name": "しびれごな",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-020#1",
+    "name": "やきこがす",
+    "effect": "DamageThenCoinMarkOpponentIfAbsent",
+    "elements": [
+     "Damage",
+     "PlaceMarker"
+    ],
+    "damage": "30",
+    "text_ja": "相手に「くろこげマーカー」がのっていなければ、コインを投げ、「おもて」なら、相手に「くろこげマーカー」を1つのせる。おたがいのプレイヤーは、ポケモンチェックのたび、自分の場の「くろこげマーカー」をのせているポケモンそれぞれに対してコインを投げ、「うら」なら、そのポケモンに「弱点・抵抗力・特殊能力・その他の効果」に関係なく、20ダメージ。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+PlaceMarker)"
+   },
+   {
+    "registration": "neo1-024#0",
+    "name": "にらみつける",
+    "effect": "AttackLockWhileSourceActiveOnHeads",
+    "elements": [
+     "OpponentAttackLockWhileSourceActive"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、次の相手の番、このカードがバトル場にいるかぎり、このワザを受けた相手は、ワザを使えない。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentAttackLockWhileSourceActive)"
+   },
+   {
+    "registration": "neo1-029#0",
+    "name": "あわ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-032#0",
+    "name": "こおりつかせる",
+    "effect": "DamageThenPeriodLock",
+    "elements": [
+     "Damage",
+     "OpponentPeriodLock"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、以後、このワザを受けた相手は、「ワザ」を使うことができない。（相手がバトル場をはなれたとき、この効果は消える）",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentPeriodLock)"
+   },
+   {
+    "registration": "neo1-037#0",
+    "name": "ちょうおんぱ",
+    "effect": "ConfuseOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-040#0",
+    "name": "まぶしいひかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-045#0",
+    "name": "ねんりき",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-047#1",
+    "name": "サイケこうせん",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-048#1",
+    "name": "あやしいひかり",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-052#0",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-061#0",
+    "name": "ほえる",
+    "effect": "ForceSwitchOnHeadsWithoutDamage",
+    "elements": [
+     "ForceSwitch"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を控えポケモンと入れ替える。入れ替わるポケモンは、相手が選ぶ。(相手に控えがいないとき、入れ替えは起こらない)",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: ForceSwitch)"
+   },
+   {
+    "registration": "neo1-061#1",
+    "name": "したでなめる",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-062#1",
+    "name": "つのでまどわす",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo1-069#1",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo2-003#0",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo2-009#0",
+    "name": "ミラクルりんぷん",
+    "effect": "DamageThenChosenStatusOnHeads",
+    "elements": [
+     "Damage",
+     "ChosenStatus"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、「どく・ねむり・マヒ・こんらん」の中から1つを選び、相手をその状態にする。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+ChosenStatus)"
+   },
+   {
+    "registration": "neo2-010#0",
+    "name": "さんばいどく",
+    "effect": "DamageThenSpecialPoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。このワザによって「どく」状態になったポケモンがポケモンチェックで受ける「どく」のダメージは、30ダメージ。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo2-012#0",
+    "name": "スモッグ",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo2-024#0",
+    "name": "エナジーサイクル",
+    "effect": "CoinMoveOpponentEnergyCardToBenchOrFail",
+    "elements": [
+     "FailWithoutOpponentBench",
+     "Coin",
+     "MoveOpponentEnergyToBench"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手についている「エネルギーカード」を1枚選んで、はがす。その後、相手の控えポケモンを1匹選び、はがした「エネルギーカード」を、そのポケモンにつけ替える。(相手に控えがいないとき、このワザは失敗する。)",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench)"
+   },
+   {
+    "registration": "neo3-003#1",
+    "name": "ふしぎなこな",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo3-005#0",
+    "name": "ねむりバサミ",
+    "effect": "DamageThenSleepOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo3-015#0",
+    "name": "どくばり",
+    "effect": "PoisonOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo3-019#0",
+    "name": "からみつく",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo3-019#1",
+    "name": "オクタンほう",
+    "effect": "DamageThenLastingAttackCoinCheckOnHeads",
+    "elements": [
+     "Damage",
+     "OpponentAttackCheck"
+    ],
+    "damage": "40",
+    "text_ja": "コインを投げて「おもて」なら、以後、このワザを受けた相手はワザを使うときにコインを投げ、「うら」なら、そのワザは失敗する。(このワザを受けた相手がバトル場をはなれたとき、この効果は消える。)",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+OpponentAttackCheck)"
+   },
+   {
+    "registration": "neo3-021#0",
+    "name": "オーロラウェーブ",
+    "effect": "DamageThenParalyzeOrSleepByTwoCoins",
+    "elements": [
+     "ReparalysisGuard",
+     "Coin",
+     "Damage",
+     "Status",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを2枚投げ、すべて「おもて」なら相手を「マヒ」状態に、「おもて」が1枚なら相手を「ねむり」状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "neo3-023#1",
+    "name": "やきつくす",
+    "effect": "DiscardEnergyThenSpreadThenCoinDiscardEach",
+    "elements": [
+     "DiscardOwnEnergy",
+     "Damage",
+     "BenchDamage",
+     "DiscardOpponentEnergy"
+    ],
+    "damage": "50",
+    "text_ja": "自分についている「炎」エネルギーカードを2枚トラッシュし、相手の控えポケモン全員にも、「弱点・抵抗力」に関係なく、それぞれ10ダメージ。その後、コインを投げて「おもて」なら、相手の場のポケモン全員についている「エネルギーカード」を、それぞれ1枚ずつトラッシュする。(自分についている「炎」エネルギーカードをトラッシュできないとき、このワザは失敗する。)",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: DiscardOwnEnergy+Damage+BenchDamage+DiscardOpponentEnergy)"
+   },
+   {
+    "registration": "neo3-025#0",
+    "name": "でんきショック",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo3-026#0",
+    "name": "アクアフラッシュ",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo3-034#0",
+    "name": "あやしいひかり",
+    "effect": "ConfuseOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo3-036#0",
+    "name": "サイキックダメージ",
+    "effect": "CoinsCountersOnOpponent",
+    "elements": [
+     "OpponentCountersByHeads"
+    ],
+    "damage": null,
+    "text_ja": "コインを3枚投げ、「おもて」の数ぶんのダメージカウンターを、相手にのせる。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: OpponentCountersByHeads)"
+   },
+   {
+    "registration": "neo3-040#0",
+    "name": "どくどくエキス",
+    "effect": "ToxicPoisonOnHeadsWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」状態にする。このワザによって「どく」状態になったポケモンは、ポケモンチェックのときにのせる「どく」によるダメージカウンターの数が、2倍になる。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo3-051#0",
+    "name": "デルタビーム",
+    "effect": "DamageThenChosenStatusOnHeads",
+    "elements": [
+     "Damage",
+     "ChosenStatus"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、「ねむり・マヒ・こんらん」の中から1つを選び、相手をその状態にする。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+ChosenStatus)"
+   },
+   {
+    "registration": "neo3-052#0",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo4-011#1",
+    "name": "どくしばり",
+    "effect": "DamageThenPoisonThenLeaveLockOnHeads",
+    "elements": [
+     "Damage",
+     "Status",
+     "OpponentPeriodLock"
+    ],
+    "damage": "30",
+    "text_ja": "相手を「どく」状態にする。コインを投げて「おもて」なら、次の相手の番が終わるまで、このワザを受けた相手は、バトル場をはなれることができない(「きぜつ」した場合をのぞく)。",
+    "applied": false,
+    "reason_outside": "Status without its own coin (gate / whole-attack coin or always)"
+   },
+   {
+    "registration": "neo4-013#1",
+    "name": "ミラクルリーフ",
+    "effect": "CoinsPerDefenderEnergyChosenStatus",
+    "elements": [
+     "Damage",
+     "Coin",
+     "ChosenStatus"
+    ],
+    "damage": "10",
+    "text_ja": "相手についている「エネルギー」の数ぶんコインを投げる。1枚でも「おもて」なら、「どく・ねむり・こんらん」の中から1つを選び、相手をその状態にする。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+Coin+ChosenStatus)"
+   },
+   {
+    "registration": "neo4-029#0",
+    "name": "こおらせる",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo4-033#0",
+    "name": "こごえるいき",
+    "effect": "DamageThenStatusByCoin",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。「うら」なら、相手を「ねむり」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo4-037#1",
+    "name": "しめつづける",
+    "effect": "DamageThenParalyzeOnHeadsElseRetreatCost",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "OpponentRetreatCostIncrease"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。「うら」なら、次の相手の番、このワザを受けた相手は、「にげる」ときに必要な「エネルギー」が、1個ぶん多くなる。",
+    "applied": false,
+    "reason_outside": "Status without its own coin (gate / whole-attack coin or always)"
+   },
+   {
+    "registration": "neo4-039#0",
+    "name": "はかいのいちげき",
+    "effect": "DamageThenDiscardOpponentEnergy",
+    "elements": [
+     "Damage",
+     "DiscardOpponentEnergy"
+    ],
+    "damage": "50",
+    "text_ja": "コインを投げて「おもて」なら、相手についている「エネルギーカード」を1枚トラッシュする。",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: Damage+DiscardOpponentEnergy)"
+   },
+   {
+    "registration": "neo4-040#0",
+    "name": "あわ",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo4-055#1",
+    "name": "とりかこむ",
+    "effect": "DamageThenSleepOnHeadsElseRetreatLock",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "OpponentRetreatLock"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。「うら」なら、次の相手の番、このワザを受けた相手は「にげる」ことができない。",
+    "applied": false,
+    "reason_outside": "Status without its own coin (gate / whole-attack coin or always)"
+   },
+   {
+    "registration": "neo4-071#0",
+    "name": "しんけいどく",
+    "effect": "DamageThenPoisonAndParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ],
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   },
+   {
+    "registration": "neo4-078#0",
+    "name": "すくいなげ",
+    "effect": "CoinReturnOpponentToHandElseForceSwitch",
+    "elements": [
+     "FailWithoutOpponentBench",
+     "Coin",
+     "ReturnOpponentToHand",
+     "ForceSwitch"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手と相手についているすべてのカードを、相手プレイヤーの手札にもどす。「うら」なら、相手を相手の控えポケモンと入れ替える。入れ替えるポケモンは相手プレイヤーが選ぶ。(相手に控えがいないとき、このワザは失敗する。)",
+    "applied": false,
+    "reason_outside": "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch)"
+   },
+   {
+    "registration": "neo4-090#1",
+    "name": "のしかかり",
+    "effect": "ParalyzeOnHeads",
+    "elements": [
+     "Damage",
+     "Status"
+    ],
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo4-091#0",
+    "name": "わるいうた",
+    "effect": "StatusByCoinWithoutDamage",
+    "elements": [
+     "Status"
+    ],
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。「うら」なら、相手を「こんらん」状態にする。",
+    "applied": true,
+    "reason_outside": null
+   },
+   {
+    "registration": "neo4-098#0",
+    "name": "フラッシュアイ",
+    "effect": "ThreeCoinsStatusByHeads",
+    "elements": [
+     "Damage",
+     "ReparalysisGuard",
+     "Coin",
+     "Status",
+     "Status",
+     "Status"
+    ],
+    "damage": "30",
+    "text_ja": "コインを3枚投げる。「おもて」が1枚なら相手を「ねむり」状態に、「おもて」が2枚なら相手を「こんらん」状態に、すべて「おもて」なら相手を「マヒ」状態にする。",
+    "applied": false,
+    "reason_outside": "two or more Status elements (one coin for several conditions, or a condition without the coin)"
+   }
+  ]
+ },
+ "boards": [
+  {
+   "case": "SI-011#1:guard:heads",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "paralysis"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 50,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 50,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "SI-011#1:guard:tails",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [
+    "confusion"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 50,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 50,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "SI-011#1:guard_ko:heads",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [],
+   "effect_prevented": [],
+   "defender_after": null,
+   "player1_active_after": {
+    "card": "PMCG1-060",
+    "damage": 0,
+    "conditions": []
+   },
+   "prizes": [
+    5,
+    6
+   ],
+   "answers": [
+    [
+     0,
+     "take_prize"
+    ],
+    [
+     1,
+     "promote_active"
+    ]
+   ],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "SI-011#1:guard_ko:tails",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [],
+   "effect_prevented": [],
+   "defender_after": null,
+   "player1_active_after": {
+    "card": "PMCG1-060",
+    "damage": 0,
+    "conditions": []
+   },
+   "prizes": [
+    5,
+    6
+   ],
+   "answers": [
+    [
+     0,
+     "take_prize"
+    ],
+    [
+     1,
+     "promote_active"
+    ]
+   ],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "SI-011#1:none:heads",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 50,
+    "conditions": [
+     "paralysis"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 50,
+    "conditions": [
+     "paralysis"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "SI-011#1:none:tails",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 50,
+    "conditions": [
+     "confusion"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 50,
+    "conditions": [
+     "confusion"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "SI-011#1:barrier:heads",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "paralysis"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "SI-011#1:barrier:tails",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [
+    "confusion"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "SI-011#1:nshield:heads",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "rejected",
+   "changed_from_0_227_0": false,
+   "api_state_unchanged": true
+  },
+  {
+   "case": "SI-011#1:nshield:tails",
+   "role": "target (さいあくかふん: 30, heads マヒ / tails こんらん)",
+   "outcome": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "rejected",
+   "changed_from_0_227_0": false,
+   "api_state_unchanged": true
+  },
+  {
+   "case": "ES1-030#0:guard:heads",
+   "role": "adopted, status only (なめる: heads マヒ)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "paralysis"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-030#0:guard:tails",
+   "role": "adopted, status only (なめる: heads マヒ)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-030#0:none:heads",
+   "role": "adopted, status only (なめる: heads マヒ)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": [
+     "paralysis"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": [
+     "paralysis"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-030#0:none:tails",
+   "role": "adopted, status only (なめる: heads マヒ)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-030#0:barrier:heads",
+   "role": "adopted, status only (なめる: heads マヒ)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "paralysis"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-030#0:barrier:tails",
+   "role": "adopted, status only (なめる: heads マヒ)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "GD2-002#0:guard:heads",
+   "role": "adopted, status only with tails (heads マヒ / tails ねむり)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "paralysis"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "GD2-002#0:guard:tails",
+   "role": "adopted, status only with tails (heads マヒ / tails ねむり)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [
+    "sleep"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "GD2-002#0:none:heads",
+   "role": "adopted, status only with tails (heads マヒ / tails ねむり)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": [
+     "paralysis"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": [
+     "paralysis"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "GD2-002#0:none:tails",
+   "role": "adopted, status only with tails (heads マヒ / tails ねむり)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ],
+    [
+     1,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": [
+     "sleep"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": [
+     "sleep"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-016#0:guard:heads",
+   "role": "adopted, damage + heads マヒ",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "paralysis"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-016#0:guard:tails",
+   "role": "adopted, damage + heads マヒ",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-016#0:none:heads",
+   "role": "adopted, damage + heads マヒ",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": [
+     "paralysis"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": [
+     "paralysis"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-016#0:none:tails",
+   "role": "adopted, damage + heads マヒ",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-006#1:guard:heads",
+   "role": "adopted, damage + heads どく",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "poison"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-006#1:guard:tails",
+   "role": "adopted, damage + heads どく",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-006#1:none:heads",
+   "role": "adopted, damage + heads どく",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": [
+     "poison"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": [
+     "poison"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "ES1-006#1:none:tails",
+   "role": "adopted, damage + heads どく",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 30,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "PMCG6-016#1:guard:heads",
+   "role": "adopted, damage + heads special poison (20)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "poison"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "PMCG6-016#1:guard:tails",
+   "role": "adopted, damage + heads special poison (20)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "PMCG6-016#1:none:heads",
+   "role": "adopted, damage + heads special poison (20)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 60,
+    "conditions": [
+     "poison"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 60,
+    "conditions": [
+     "poison"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "PMCG6-016#1:none:tails",
+   "role": "adopted, damage + heads special poison (20)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "neo3-040#0:guard:heads",
+   "role": "adopted, status only, heads toxic poison (x2)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "poison"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "neo3-040#0:guard:tails",
+   "role": "adopted, status only, heads toxic poison (x2)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": true,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "neo3-040#0:none:heads",
+   "role": "adopted, status only, heads toxic poison (x2)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": [
+     "poison"
+    ]
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 40,
+    "conditions": [
+     "poison"
+    ]
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "neo3-040#0:none:tails",
+   "role": "adopted, status only, heads toxic poison (x2)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-094",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "PMCG6-012#0:guard:heads",
+   "role": "excluded (self damage 20; barrier path only)",
+   "outcome": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "rejected",
+   "changed_from_0_227_0": false,
+   "api_state_unchanged": true
+  },
+  {
+   "case": "PMCG6-012#0:guard:tails",
+   "role": "excluded (self damage 20; barrier path only)",
+   "outcome": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "rejected",
+   "changed_from_0_227_0": false,
+   "api_state_unchanged": true
+  },
+  {
+   "case": "PMCG6-012#0:barrier:heads",
+   "role": "excluded (self damage 20; barrier path only)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "poison"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "PMCG6-012#0:barrier:tails",
+   "role": "excluded (self damage 20; barrier path only)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "GD1-004#0:guard:heads",
+   "role": "excluded (one coin, two conditions; not in the 151)",
+   "outcome": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "rejected",
+   "changed_from_0_227_0": false,
+   "api_state_unchanged": true
+  },
+  {
+   "case": "GD1-004#0:guard:tails",
+   "role": "excluded (one coin, two conditions; not in the 151)",
+   "outcome": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "rejected",
+   "changed_from_0_227_0": false,
+   "api_state_unchanged": true
+  },
+  {
+   "case": "GD1-004#0:barrier:heads",
+   "role": "excluded (one coin, two conditions; not in the 151)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "heads"
+    ]
+   ],
+   "effect_prevented": [
+    "poison",
+    "paralysis"
+   ],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  },
+  {
+   "case": "GD1-004#0:barrier:tails",
+   "role": "excluded (one coin, two conditions; not in the 151)",
+   "outcome": "accepted",
+   "code": null,
+   "modes_api_equal_direct": true,
+   "api_check_valid": true,
+   "api_submit": "accepted",
+   "changed_from_0_227_0": false,
+   "coins": [
+    [
+     0,
+     "tails"
+    ]
+   ],
+   "effect_prevented": [],
+   "defender_after": {
+    "player": 1,
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "player1_active_after": {
+    "card": "neo4-093",
+    "damage": 20,
+    "conditions": []
+   },
+   "prizes": [
+    6,
+    6
+   ],
+   "answers": [],
+   "current_player": 1,
+   "turn": 8
+  }
+ ],
+ "regression_probes": [
+  {
+   "script": "probe_tdn",
+   "reference": "vai-tdn-run/out/probe_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_hlp",
+   "reference": "vai-tdn-run/out/probe_v0226_regression_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_hbc",
+   "reference": "vai-tdn-run/out/probe_v0225_regression_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_blh",
+   "reference": "vai-tdn-run/out/probe_v0224_regression_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_bnac",
+   "reference": "vai-tdn-run/out/probe_v0223_regression_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_bmk",
+   "reference": "vai-tdn-run/out/probe_v0222_regression_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_bode",
+   "reference": "vai-tdn-run/out/probe_v0221_regression_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_beml",
+   "reference": "vai-tdn-run/out/probe_v0220_regression_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_becs",
+   "reference": "vai-tdn-run/out/probe_v0219_regression_after_version.json",
+   "equal": true
+  },
+  {
+   "script": "probe_bce",
+   "reference": "vai-tdn-run/out/probe_v0218_regression_after_version.json",
+   "equal": true
+  }
+ ],
+ "scans": {
+  "light_pulse_1758": {
+   "hc3_heads_tails_before": [
+    216,
+    216
+   ],
+   "hc3_heads_tails_after": [
+    65,
+    65
+   ],
+   "changed": 151,
+   "changed_to": "accepted (heads and tails)",
+   "moved_to_other_code": 0,
+   "other_count_changes": {
+    "heads:UNRESOLVED_PREVENTED_EFFECT_COIN": [
+     216,
+     65
+    ],
+    "heads:accepted": [
+     1072,
+     1223
+    ],
+    "tails:UNRESOLVED_PREVENTED_EFFECT_COIN": [
+     216,
+     65
+    ],
+    "tails:accepted": [
+     1072,
+     1223
+    ]
+   }
+  },
+  "barrier": {
+   "--all_1758": {
+    "accepted": 1606,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 66,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 13,
+    "UNRESOLVED_STRANGE_GAS_PROTECTED_POKEMON": 1,
+    "setup_error": 24,
+    "MARKER_REQUIRED": 1,
+    "UNRESOLVED_DISCARD_ENERGY_TIMING": 11,
+    "INSUFFICIENT_ENERGY": 25,
+    "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+    "NO_DAMAGE_COUNTERS": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 3,
+    "NOT_ENOUGH_DAMAGE_COUNTERS": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "PREVIOUS_ATTACK_NOT_USED": 1,
+    "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+    "UNRESOLVED_LOCK_ON_PROTECTED_TARGET": 1,
+    "UNRESOLVED_COPIED_ATTACK": 1
+   },
+   "--coin_110": {
+    "accepted": 101,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "setup_error": 4,
+    "INSUFFICIENT_ENERGY": 2
+   },
+   "all_stages_320": "0.228.0 {'accepted': 308, 'UNRESOLVED_EFFECT_AFTER_NO_DAMAGE': 6, 'MARKER_REQUIRED': 1, 'setup_error': 5} 0",
+   "basic_191": "0.228.0 {'accepted': 189, 'UNRESOLVED_EFFECT_AFTER_NO_DAMAGE': 2} 0",
+   "equal_to_0_227_0": true
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_light_pulse_status_coin_v0_228.py (10)",
+  "related": 206,
+  "related_first_failures": [
+   "tests.test_light_powers_evolution_v0_84"
+  ],
+  "expectation_updates": [
+   {
+    "module": "tests.test_light_powers_evolution_v0_84",
+    "test": "ProtectionTest.test_light_pulse_blocks_effects_not_damage",
+    "first_difference": "line 416: rejects(azumarill, UseAttack(1, 0), UNRESOLVED_PREVENTED_EFFECT_COIN) -> AssertionError: UnsupportedError not raised (やさしいマリルリ neo4-040#0 ［あわ］ against ［ひかりのはどう］ is accepted on 0.228)",
+    "registration": "neo4-040#0",
+    "in_applied_151": true,
+    "old_expectation": "HC3 UNRESOLVED_PREVENTED_EFFECT_COIN before the coin",
+    "new_expectation": "accepted for heads and tails: damage +10, one coin, not paralyzed, effect_prevented (attack_effect_guard) on heads only; audited",
+    "rerun": "out/checks_related_rerun (0)"
+   }
+  ],
+  "rerun": [
+   "tests.test_light_powers_evolution_v0_84"
+  ],
+  "generators": [
+   "build_convention_records_check",
+   "build_diagnostic_catalog_check",
+   "build_play_policy_family_plan_check",
+   "build_stop_policy_classification_check",
+   "check_implementation_assumptions_check",
+   "check_implementation_assumptions_sites"
+  ],
+  "ledger_tests": [
+   "tests.test_play_policy_family_plan",
+   "tests.test_implementation_assumptions",
+   "tests.test_diagnostics_adapter_v0_152",
+   "tests.test_stop_policy_generator_tr3_v0_186",
+   "tests.test_stop_policy_classification",
+   "tests.test_prize_order_followup"
+  ],
+  "version_tests": [
+   "tests.test_distribution",
+   "tests.test_light_pulse_status_coin_v0_228",
+   "tests.test_preset_decks_v0_20",
+   "tests.test_light_powers_evolution_v0_84"
+  ],
+  "stop_policy_regenerated": "line positions and the HC3 entry's assert-like test lines 9 -> 11 only",
+  "fixed_games_and_v0_13_reference": "passed in the first run (no expectation change)"
+ },
+ "distribution": {
+  "wheel": "kyuura_engine-0.228.0-py3-none-any.whl (B9399EC0...)",
+  "check_distribution": "required=62 problems=0",
+  "venv_install": "git+...@cf6461d: 0.228.0, 62 package files, kyuura-engine + pip"
+ },
+ "game": {
+  "plan": "vai-batch-lps-b1",
+  "plan_sha256": "427ade98e47822cc0b8866520b4d743e5eec93239f362fca961c5d8bf5a3c655",
+  "compared_with": "vai-batch-ng227-c2 の 2 局目（同じ seed・席順・デッキ・条件）",
+  "seats": "G118 (0) vs L85 (1)",
+  "decks": {
+   "0": {
+    "name": null,
+    "sha256": "744f24eb615cc58657f9d73e66a1eb5113ad08e2291623b5c53358d16e18f40e",
+    "content_sha256": "07d2eaeaa93751998bca670d83fd5a79ed84f8159ff5d4366721fe77cc4b6c06"
+   },
+   "1": {
+    "name": null,
+    "sha256": "3c11daa4fc25e0a36aeeb9d76c997d164e93d3a150b1b881597579d7ed6a504d",
+    "content_sha256": "10696faf0bff74da07cd498072158c8bba349363b8df788f6a8b62d760f877a1"
+   }
+  },
+  "conventions": {
+   "digest": "sha256:27dfe27ac1fcc1d25639cecd4bb7d2f95d96f60ddb07e6f32262c7ad01085b01",
+   "key": "CS-KYUURA-PLAY-TR8@1"
+  },
+  "mode": "rules-v10",
+  "profile": "deep",
+  "limits": {
+   "budget_seconds": 600.0,
+   "evidence_max_bytes": 536870912,
+   "evidence_reserve_bytes": 67108864,
+   "game_reserve_seconds": 150.0,
+   "max_attempts_per_game": 3,
+   "max_games": 1
+  },
+  "engine": {
+   "version": "0.228.0",
+   "commit": "cf6461dabf34bc38559cff34b7b3c85e2f74746b"
+  },
+  "dry_run": "exit 0, use_cache true",
+  "games": {
+   "old": {
+    "batch": "vai-batch-ng227-c2",
+    "engine_version": "0.227.0",
+    "termination": "game_over",
+    "winner": 1,
+    "turns": 51,
+    "accepted": 179,
+    "rejected": 2,
+    "judge": {
+     "expected": 179,
+     "undetermined": 2
+    }
+   },
+   "new": {
+    "batch": "vai-batch-lps-b1",
+    "engine_version": "0.228.0",
+    "termination": "game_over",
+    "winner": 1,
+    "turns": 55,
+    "accepted": 178,
+    "rejected": 0,
+    "judge": {
+     "expected": 178
+    }
+   }
+  },
+  "first_difference": {
+   "operation_index": 127,
+   "accepted_before": 127,
+   "public_log_equal_before": true,
+   "attempts_equal_before": 129
+  },
+  "first_refused_scene": {
+   "old": {
+    "n": 130,
+    "turn": [
+     0,
+     38
+    ],
+    "submit": "rejected",
+    "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "defender": {
+     "card_id": "neo4-094",
+     "name_ja": "やさしいカイリュー",
+     "persistent": [
+      "attack_effect_guard"
+     ],
+     "damage": 30
+    },
+    "next_accepted_same_actor": {
+     "n": 131,
+     "kind": "use_attack",
+     "meaning": [
+      "ごくらくかふん"
+     ]
+    }
+   },
+   "new": {
+    "n": 130,
+    "turn": [
+     0,
+     38
+    ],
+    "submit": "accepted",
+    "defender": {
+     "card_id": "neo4-094",
+     "name_ja": "やさしいカイリュー",
+     "persistent": [
+      "attack_effect_guard"
+     ],
+     "damage": 30
+    },
+    "coin_players": [
+     [
+      0,
+      "tails"
+     ]
+    ],
+    "damage": [
+     30
+    ],
+    "effect_prevented": [
+     [
+      10,
+      "confusion"
+     ]
+    ],
+    "special_condition_events": [],
+    "defender_after": {
+     "card_id": "neo4-094",
+     "hp": 100,
+     "damage": 60,
+     "special_conditions": [],
+     "trainers": []
+    },
+    "next_accepted": {
+     "actor": 1,
+     "command": "attach_energy"
+    }
+   },
+   "same_board": true
+  },
+  "second_refused_scene": {
+   "old": {
+    "n": 135,
+    "turn": [
+     0,
+     40
+    ],
+    "submit": "rejected",
+    "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "defender": {
+     "card_id": "neo4-094",
+     "name_ja": "やさしいカイリュー",
+     "persistent": [
+      "attack_effect_guard"
+     ],
+     "damage": 30
+    },
+    "next_accepted_same_actor": {
+     "n": 136,
+     "kind": "use_attack",
+     "meaning": [
+      "ごくらくかふん"
+     ]
+    }
+   },
+   "new_same_turn_declaration": {
+    "n": 134,
+    "turn": [
+     0,
+     40
+    ],
+    "submit": "accepted",
+    "defender": {
+     "card_id": "neo4-094",
+     "name_ja": "やさしいカイリュー",
+     "persistent": [
+      "attack_effect_guard"
+     ],
+     "damage": 60
+    },
+    "coin_players": [
+     [
+      0,
+      "heads"
+     ]
+    ],
+    "damage": [
+     30
+    ],
+    "effect_prevented": [
+     [
+      10,
+      "paralysis"
+     ]
+    ],
+    "defender_after": {
+     "card_id": "neo4-094",
+     "hp": 100,
+     "damage": 90,
+     "special_conditions": [],
+     "trainers": []
+    },
+    "next_accepted": {
+     "actor": 1,
+     "command": "attach_energy"
+    }
+   },
+   "old_board_reached": false
+  },
+  "check": {
+   "termination": "game_over",
+   "replay": "succeeded",
+   "anomalies": 0,
+   "gate_go": true,
+   "policy_stop": false
+  },
+  "public_summary": {
+   "batch_id": "vai-batch-lps-b1",
+   "seed_keys_or_values": 0
+  }
+ },
+ "remaining": "［ひかりのはどう］の相手への HC3 は 65 登録（コインがほかの効果を決める・1 枚のコインで 2 つの特殊状態・ワザ全体のコインの特殊状態・自分へのダメージ・自分のエネルギーのトラッシュなど）。今回の適用範囲の外で、変えていない"
+}

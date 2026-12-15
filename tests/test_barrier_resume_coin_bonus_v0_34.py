@@ -43,6 +43,8 @@ from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.state import PERSISTENT_EFFECT_TYPES, Poison, ReducedDamageToSource
 from scripts import check_card_sources as cs
 from scripts.extract_kyuura_cards import PREVIOUS_KYUURA_COMMIT as ADOPTED_COMMIT  # v0.69: 採用したときのデータのコミット（採用の記録は書き換えない）
+from tests.helpers import neutral_shield_hc3_board  # v0.216
+from tests.helpers import with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく）
 from tests.helpers import (
     kyuura_records_since_v0_69,
     BLAINES_KANGASKHAN,
@@ -351,9 +353,19 @@ class BarrierCoinTest(unittest.TestCase):
     def test_sticky_and_iron_grip_stop_against_barrier(self):
         """ねばりつく・じごくがため（1 枚のコインで追加ダメージとマヒ）: バリアーではダメージもマヒも無効なので、からではさむ（v0.33）と同じく止める。
         v0.33 まではコインを投げていた（v0.34 で変えた既存の動作。docs 2 章）。"""
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: バリアーの相手にもコインを 1 回投げ、バリアーが追加ダメージを含むダメージとマヒを防ぐ（v0.34〜v0.210 は HC3）。
+        # 拒否で状態・乱数・ログを変えない確かめは、HC3 のまま残る成否のコイン（ビードルのとげでつつく）で続ける
         for attacker, index in ((mon(GRIMER, (GRASS, GRASS)), 1), (mon(GIOVANNIS_MACHOKE, (FIGHTING, FIGHTING, FIGHTING)), 1)):
-            with self.subTest(card=attacker["card"]):
-                assert_stops(self, with_barrier(attacker), UseAttack(1, index), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+            for side in (H, T):
+                with self.subTest(card=attacker["card"], side=side):
+                    barred = with_coin_results(with_barrier(attacker), side)
+                    after = play(barred, UseAttack(1, index))
+                    self.assertEqual([e["kind"] for e in after.log[len(barred.log):] if e["kind"] in ("damage", "special_condition")], [])
+                    self.assertEqual(after.players[0].active.conditions.names(), ())
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        assert_stops(self, *neutral_shield_hc3_board(1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
     def test_sticky_still_flips_against_prevented_damage(self):
         """「ダメージを受けない」状態（かたまる）の相手には、ダメージだけが無効でマヒは有効なので、ねばりつくはコインを投げ、「おもて」ならマヒ（kyuura の
@@ -385,17 +397,41 @@ class BarrierCoinTest(unittest.TestCase):
 
     def test_damage_only_coin_attacks_keep_v0_4b_code(self):
         """コインがダメージの要素だけを決めるワザ（失敗するワザ・ミサイルばり・たまなげMAX・でんこうせっか）は、バリアー・かたまるの相手に v0.4b の
-        ``UNRESOLVED_PREVENTED_COIN_DAMAGE``（v0.33 と同じ）。"""
+        ``UNRESOLVED_PREVENTED_COIN_DAMAGE``（v0.33 と同じ）。v0.201 から、でんこうせっかは、かたまる（ダメージだけを無効にする）の相手にはコインを投げる。
+        v0.202 から、ミサイルばり（「おもて」の数×）も同じ（docs/coin-times-prevented-damage-v0.202.md）。v0.205 から、ダメージだけで終わるこの 2 つは、バリアーの相手にも
+        コインを投げてバリアーがダメージを無効にする（docs/barrier-coin-damage-v0.205.md）。失敗するワザ・たまなげMAX は止めたまま。"""
         cases = [(mon(BLAINES_KANGASKHAN, (FIGHTING,)), 0), (mon(JOLTEON, (LIGHTNING, LIGHTNING, LIGHTNING)), 1), (mon(EXEGGUTOR, (GRASS, GRASS)), 1),
                  (mon(FLAREON, (FIRE, FIRE)), 0)]
         for attacker, index in cases:
             with self.subTest(card=attacker["card"]):
-                assert_stops(self, with_barrier(attacker), UseAttack(1, index), "UNRESOLVED_PREVENTED_COIN_DAMAGE")
+                if attacker["card"] not in (FLAREON, JOLTEON):
+                    assert_stops(self, with_barrier(attacker), UseAttack(1, index), "UNRESOLVED_PREVENTED_COIN_DAMAGE")
+                else:
+                    barred = with_coin_results(with_barrier(attacker), H, H, H, H)
+                    after = play(barred, UseAttack(1, index))
+                    self.assertIn("damage_prevented", [e["kind"] for e in after.log[len(barred.log):]])
+                if attacker["card"] in (FLAREON, JOLTEON):
+                    # v0.201: でんこうせっか（「おもて」なら追加。HeadsBonus）は、ダメージだけを無効にするかたまるの相手にはコインを投げて無効を当てる
+                    # （tests/test_quick_attack_prevented_coin_v0_201.py）。v0.202: ミサイルばり（「おもて」の数×。HeadsTimes）も同じ
+                    # （tests/test_coin_times_prevented_damage_v0_202.py）。バリアー（ワザを受けない）には上のとおり止める
+                    state = with_coin_results(board(attacker, mon(METAPOD, prevent_damage=TURN - 1)), H, H, H, H)
+                    new = play(state, UseAttack(0, index))
+                    got = [e["kind"] for e in new.log[len(state.log):]]
+                    flips = got[1:].index("damage_prevented")
+                    self.assertGreaterEqual(flips, 1)
+                    self.assertEqual(got[:flips + 2], ["attack", *["coin_flip"] * flips, "damage_prevented"])
+                    continue
                 assert_stops(self, board(attacker, mon(METAPOD, prevent_damage=TURN - 1)), UseAttack(0, index), "UNRESOLVED_PREVENTED_COIN_DAMAGE")
 
     def test_effect_coin_against_barrier_is_hc3(self):
-        """くさいガス（1 枚のコインでどくかこんらん）: どちらも相手への効果なので、バリアーの相手には HC3。かたまるの相手には効果が有効なので投げる。"""
-        assert_stops(self, with_barrier(mon(KOFFING, (GRASS, GRASS))), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        """くさいガス（1 枚のコインでどくかこんらん）: どちらも相手への効果なので、v0.34〜v0.206 はバリアーの相手には HC3。v0.207（docs/barrier-either-status-coin-v0.207.md） から、バリアーの相手にも
+        コインを 1 回投げ、バリアーがダメージと効果を防ぐ（HC3 のままの例は、自分へのダメージのあるどくばりタックル）。かたまるの相手には効果が有効なので投げる。"""
+        barred = with_coin_results(with_barrier(mon(KOFFING, (GRASS, GRASS))), H)
+        after = play(barred, UseAttack(1, 0))
+        self.assertNotIn("special_condition", [e["kind"] for e in after.log[len(barred.log):]])
+        # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
+        # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのおも投げるようになった。HC3 のまま残るのはほねこんぼう（マーカー。この版のテストの直列化の形 10 では表せない）なので、拒否の例は、バリアーの相手への前からの別の停止のねころぶ（ダメージを与えた後の自分のねむり）
+        assert_stops(self, with_barrier(mon("ES1-034", ("PMCG1-096", "PMCG1-096"))), UseAttack(1, 0), "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE")
         state = with_coin_results(board(mon(KOFFING, (GRASS, GRASS)), mon(METAPOD, prevent_damage=TURN - 1)), T)
         new = play(state, UseAttack(0, 0))
         self.assertTrue(new.players[1].active.conditions.confused)
@@ -560,8 +596,9 @@ class CarryAcrossDecisionTest(unittest.TestCase):
 
     def test_double_knockout_across_the_decision_is_c18(self):
         """カイリキーがワザ（40）で、ワザを使ったポケモンがはんげき（10）できぜつする場合は、決定をまたいでも宣言の前に C18 で止める（先読みが決定のすべての
-        答えを試す）。"""
-        state = counter_board(mon(GIOVANNIS_PINSIR, (GRASS, GRASS, GRASS), damage=60), machamp_damage=60)
+        答えを試す）。v0.244 は、2 匹のきぜつで双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）で確かめた。v0.245（docs/both-win-v0.245.md）から勝ちの条件では止めない
+        ので、同じきぜつの判定で学習装置がはたらく盤面（``with_exp_all_focus_band``）で確かめる。"""
+        state = with_exp_all_focus_band(counter_board(mon(GIOVANNIS_PINSIR, (GRASS, GRASS, GRASS), damage=60), machamp_damage=60))
         assert_stops(self, state, UseAttack(0, 1), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
     def test_preflight_modes_agree(self):
@@ -595,7 +632,8 @@ class CoinBonusOrSelfDamageTest(unittest.TestCase):
         state = with_coin_results(counter_board(mon(ELECTABUZZ, (LIGHTNING, LIGHTNING))), T)
         new = play(state, UseAttack(0, 1))
         self.assertEqual(new.players[0].active.damage, 20)
-        assert_stops(self, counter_board(mon(ELECTABUZZ, (LIGHTNING, LIGHTNING), damage=50), machamp_damage=70), UseAttack(0, 1),
+        # v0.244: 止めるのは双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）。v0.245: 勝ちの条件では止めないので、学習装置がはたらく盤面
+        assert_stops(self, with_exp_all_focus_band(counter_board(mon(ELECTABUZZ, (LIGHTNING, LIGHTNING), damage=50), machamp_damage=70)), UseAttack(0, 1),
                      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
 
@@ -761,15 +799,17 @@ class SpecialPoisonTest(unittest.TestCase):
                 self.assertIn(name, new.players[1].active.conditions.names())
 
     def test_knock_out_in_pokemon_check_and_double_knockout(self):
-        """ポケモンチェックの 20 できぜつする。両方の対戦ポケモンがどくできぜつする場合は、どくの量が違っても v0.3a の
-        ``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT`` で止める。"""
+        """ポケモンチェックの 20 できぜつする。両方の対戦ポケモンがどくできぜつする場合は、v0.3a〜v0.252 は、どくの量が違っても
+        ``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT`` で止めた。v0.253 から、2 の「どく」だけなら両方にそれぞれの量を与えてきぜつさせ、番を終えたプレイヤーが
+        先にサイドを取るプレイヤーを選ぶ（docs/pokemon-check-double-knockout-v0.253.md）。"""
         state = board(self.nidoking(), mon(HITMONCHAN, damage=40))
         new = play(state, UseAttack(0, 1))
         self.assertTrue([e for e in events(new, len(state.log), "knock_out")])
         both = board(self.nidoking(damage=80, poison=10), mon(HITMONCHAN, damage=40))
-        halted = play(both, UseAttack(0, 1))
-        self.assertEqual(halted.phase.value, "halted")
-        self.assertEqual(events(halted, len(both.log), "halted")[0]["code"], "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT")
+        done = play(both, UseAttack(0, 1))
+        self.assertEqual([(e["player"], e["amount"]) for e in events(done, len(both.log), "poison_damage")], [(0, 10), (1, 20)])
+        self.assertEqual([e["player"] for e in events(done, len(both.log), "knock_out")], [0, 1])
+        self.assertEqual((done.decision.kind, done.decision.player), ("prize_first", 0))
 
     def test_evolution_and_bench_clear_special_poison(self):
         state = board(mon(NIDORAN_M, (GRASS,), poison=20, played_turn=1), hand=[NIDORINO])

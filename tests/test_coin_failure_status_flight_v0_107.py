@@ -43,6 +43,7 @@ from kyuura_engine.serialize import FORMAT_VERSIONS
 from kyuura_engine.state import AttackBarrier, DamageReduction, ZeroDamageBelow
 from tests import helpers as H
 from tests.helpers import apply_kernel, with_coin_results
+from tests.helpers import with_exp_all_destiny_bond  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.log_audit import LATEST_FORMAT, log_problems
 from tests.release_catalog import cards_after, cards_before
 from tests.test_counter_keep_energy_protection_v0_101 import attack
@@ -401,9 +402,15 @@ class FailureStatusTest(unittest.TestCase):
     def test_whole_attack_prevention_keeps_hc3(self):
         """「ワザをうけない」状態（バリアー）の相手には、コインが決める要素がどれも無効なので、投げるかが決まらない（HC3。コインの前・宣言の前に止める。状態・乱数・ログは変えない）。
         1 進化のリングマのヘッドプレスは、ミュウの［ニュートラルシールド］でも同じ（実際の使い手の今の姿の段階）。"""
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: バリアーの相手にもコインを投げ、「うら」ならワザは失敗し、「おもて」ならバリアーがダメージと特殊状態を防ぐ（v0.107〜v0.213 は HC3）。
+        # ミュウの［ニュートラルシールド］（バリアーでない無効）は HC3 のままで、拒否で状態を変えない確かめを続ける
         for card, index, energy, _ in self.CASES:
-            with self.subTest(card=card):
-                rejects(self, with_barrier(board(mon(card, energy), opponent=mon(CHANSEY))), UseAttack(0, index), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+            for side in (HD, TL):
+                with self.subTest(card=card, side=side):
+                    state = with_barrier(board(mon(card, energy), opponent=mon(CHANSEY)))
+                    after = attack(state, index, side)
+                    self.assertEqual(("attack_failed" in kinds(state, after, "attack_failed"), amounts(state, after, 1), conditions(state, after)),
+                                     (side is TL, [], []))
         rejects(self, board(mon(URSARING, (W, W)), opponent=mon(MEW, (PS,))), UseAttack(0, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
         for card, index, energy, condition in ((WEEDLE, 0, (G,), E.POISON), (SHELLDER, 1, (W, W), E.PARALYSIS)):  # たねのビードル・カスミのシェルダーはミュウも受ける
             state = board(mon(card, energy), opponent=mon(MEW, (PS,)))
@@ -729,7 +736,9 @@ class MigraineTest(unittest.TestCase):
 
     def test_double_knock_out_keeps_c18(self):
         """相手がこのワザで HP 以上になり、自分が［はんげき］だけで HP 以上になりうるなら、既存の C18 で宣言の前に止める（そろってのきぜつ）。"""
-        rejects(self, board(mon(PSYDUCK, (PS, W), damage=40), opponent=mon(MACHAMP, (F,), damage=80)), UseAttack(0, 1), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+        # v0.244: 止めるのは双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）。v0.245: 勝ちの条件では止めないので、学習装置がはたらく盤面
+        rejects(self, with_exp_all_destiny_bond(board(mon(PSYDUCK, (PS, W), damage=40), opponent=mon(MACHAMP, (F,), damage=80))), UseAttack(0, 1),
+                "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
 
     def test_flee_then_coin_once(self):
         """相手の［にげこむ］で入れ替わったら、相手へのこんらんは対象がない（かわりに出たポケモンに移さない）が、自分へのこんらんが残るので投げる。答えのあとに 1 度だけ。"""
@@ -781,7 +790,9 @@ class RainbowPowderTest(unittest.TestCase):
     def test_existing_boundaries(self):
         """コインは相手への効果だけを決めるので、「ワザをうけない」相手・2 進化のバタフリーのワザをミュウが受けないときは HC3、「とうめい」で受けないと決まりうる相手は T19b（どれも
         宣言の前に止める）。「ダメージを受けない」相手には投げる。"""
-        rejects(self, with_barrier(board(mon(BUTTERFREE, (G, G, W)), opponent=mon(CHANSEY))), UseAttack(0, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: バリアーの相手にはコインを 1 回投げ、効果を与えない（v0.107〜v0.206 は HC3）。ミュウ（ニュートラルシールド）は HC3 のまま
+        barred = with_barrier(board(mon(BUTTERFREE, (G, G, W)), opponent=mon(CHANSEY)))
+        self.assertEqual(conditions(barred, attack(barred, 1, TL)), [])
         rejects(self, board(mon(BUTTERFREE, (G, G, W)), opponent=mon(MEW, (PS,))), UseAttack(0, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
         rejects(self, board(mon(BUTTERFREE, (G, G, W)), opponent=mon(HAUNTER, (PS,))), UseAttack(0, 1), "UNRESOLVED_EVADED_EFFECT_COIN")
         state = board(mon(BUTTERFREE, (G, G, W)), opponent=mon(CHANSEY, prevent_damage=TURN - 1))
@@ -803,7 +814,8 @@ class RainbowPowderTest(unittest.TestCase):
 
 class ReusedTypeTest(unittest.TestCase):
     def test_double_lariat(self):
-        """コイン 2 枚の「おもて」0・1・2 枚で 0・40・80（0 枚は失敗ではない）。「ダメージを受けない」相手には v0.4b。"""
+        """コイン 2 枚の「おもて」0・1・2 枚で 0・40・80（0 枚は失敗ではない）。「ダメージを受けない」相手には、v0.202 から通常どおりコインを 2 枚投げて
+        ダメージを無効にする（v0.4b〜v0.201 は止めた。docs/coin-times-prevented-damage-v0.202.md）。"""
         for flips, base in (((TL, TL), 0), ((HD, TL), 40), ((HD, HD), 80)):
             state = board(mon(URSARING, (W, W, W, W)), opponent=mon(CHANSEY))
             after = attack(state, 1, *flips)
@@ -811,7 +823,13 @@ class ReusedTypeTest(unittest.TestCase):
                 self.assertEqual(len(coins_of(state, after)), 2)
                 self.assertEqual(amounts(state, after, 1)[0][0], base)
                 self.assertEqual(kinds(state, after, "attack_failed"), [])
-        rejects(self, board(mon(URSARING, (W, W, W, W)), opponent=mon(CHANSEY, prevent_damage=TURN - 1)), UseAttack(0, 1), "UNRESOLVED_PREVENTED_COIN_DAMAGE")
+        prevented = board(mon(URSARING, (W, W, W, W)), opponent=mon(CHANSEY, prevent_damage=TURN - 1))
+        for flips in ((TL, TL), (HD, TL), (HD, HD)):
+            after = attack(prevented, 1, *flips)
+            with self.subTest(prevented=flips):
+                self.assertEqual(len(coins_of(prevented, after)), 2)
+                self.assertEqual(kinds(prevented, after, "damage_prevented", "damage"), ["damage_prevented"])
+                self.assertEqual(after.players[1].active.damage, 0)
 
     def test_plain_damage_and_coin_attacks(self):
         """みずかけ・たいあたり（説明文なし）は目安のダメージだけ。でんきショックは「おもて」でマヒ。でんげきは「うら」で自分にも 10。"""

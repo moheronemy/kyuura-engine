@@ -1,0 +1,300 @@
+{
+ "format": "kyuura-pokemon-check-berry-order/1",
+ "engine_version": "0.254.0",
+ "base_commit": "eb238a6",
+ "branch": "claude/pokemon-check-berry-order-v0254",
+ "conditions": {
+  "mode": "rules-v10",
+  "conventions": "CS-KYUURA-PLAY-TR8@1",
+  "same_as_audit": [
+   "デッキ",
+   "席",
+   "seed",
+   "方式",
+   "規約集合",
+   "観測",
+   "上限"
+  ]
+ },
+ "stop": {
+  "audit_call": 1764,
+  "pair": "W118 対 D81",
+  "engine_version_replayed": "0.250.0",
+  "code": "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER",
+  "turn": 63,
+  "turn_ended_by": 0,
+  "command": "use_attack",
+  "step_one": {
+   "darkness_energy": 1,
+   "char_markers": 0,
+   "berries": 2,
+   "berries_triggered_before_darkness": 0
+  },
+  "berry_holders": [
+   {
+    "pokemon_id": 9,
+    "owner": 1,
+    "where": "bench",
+    "card": "PMCG1-059",
+    "name": "ポッポ",
+    "max_hp": 40,
+    "damage_before_check": 10,
+    "darkness_energy": 1,
+    "tools": [
+     "neo1-073:きのみ"
+    ]
+   },
+   {
+    "pokemon_id": 11,
+    "owner": 1,
+    "where": "bench",
+    "card": "PMCG4-046",
+    "name": "わるいラッタ",
+    "max_hp": 50,
+    "damage_before_check": 0,
+    "darkness_energy": 0,
+    "tools": [
+     "neo1-073:きのみ"
+    ]
+   }
+  ],
+  "readings": [
+   {
+    "berries_before_darkness": [],
+    "stop": null,
+    "result": [
+     {
+      "pokemon_id": 9,
+      "damage": 0,
+      "berry_left": false
+     }
+    ],
+    "darkness": [
+     {
+      "pokemon_id": 9,
+      "amount": 10
+     }
+    ],
+    "hp_reached_mid_check": [],
+    "special_conditions": [
+     "SpecialConditions(poison=None, exclusive=None)"
+    ],
+    "hp_or_more_after_two": [],
+    "poison": []
+   },
+   {
+    "berries_before_darkness": [
+     9
+    ],
+    "stop": null,
+    "result": [
+     {
+      "pokemon_id": 9,
+      "damage": 20,
+      "berry_left": true
+     }
+    ],
+    "darkness": [
+     {
+      "pokemon_id": 9,
+      "amount": 10
+     }
+    ],
+    "hp_reached_mid_check": [],
+    "special_conditions": [
+     "SpecialConditions(poison=None, exclusive=None)"
+    ],
+    "hp_or_more_after_two": [],
+    "poison": []
+   },
+   {
+    "berries_before_darkness": [
+     11
+    ],
+    "stop": null,
+    "result": [
+     {
+      "pokemon_id": 9,
+      "damage": 0,
+      "berry_left": false
+     }
+    ],
+    "darkness": [
+     {
+      "pokemon_id": 9,
+      "amount": 10
+     }
+    ],
+    "hp_reached_mid_check": [],
+    "special_conditions": [
+     "SpecialConditions(poison=None, exclusive=None)"
+    ],
+    "hp_or_more_after_two": [],
+    "poison": []
+   },
+   {
+    "berries_before_darkness": [
+     9,
+     11
+    ],
+    "stop": null,
+    "result": [
+     {
+      "pokemon_id": 9,
+      "damage": 20,
+      "berry_left": true
+     }
+    ],
+    "darkness": [
+     {
+      "pokemon_id": 9,
+      "amount": 10
+     }
+    ],
+    "hp_reached_mid_check": [],
+    "special_conditions": [
+     "SpecialConditions(poison=None, exclusive=None)"
+    ],
+    "hp_or_more_after_two": [],
+    "poison": []
+   }
+  ],
+  "distinct_results": 2,
+  "differs_in": [
+   "きのみが使われるか",
+   "残るダメージ"
+  ],
+  "same_in": [
+   "悪エネルギーの効果（対象・量）",
+   "特殊状態",
+   "きぜつ（2 のあとに HP 以上のポケモンなし）",
+   "途中で HP 以上になるポケモンなし",
+   "止める理由なし"
+  ]
+ },
+ "audit": {
+  "attempts": 188,
+  "rejected": 0,
+  "end": {
+   "termination": "halted_known",
+   "turns": 63
+  }
+ },
+ "rerun": {
+  "reached_same_pokemon_check": true,
+  "common_prefix_attempts": 188,
+  "same_pokemon_check": {
+   "turn": 63,
+   "darkness_energy_damage": [
+    {
+     "player": 1,
+     "pokemon_id": 9,
+     "amount": 10,
+     "total_damage": 20
+    }
+   ],
+   "tool_heal": [
+    {
+     "player": 1,
+     "pokemon_id": 9,
+     "counters": 2,
+     "total_damage": 0
+    }
+   ],
+   "discard_attached_trainer": [
+    {
+     "player": 1,
+     "pokemon_id": 9,
+     "reason": "used"
+    }
+   ],
+   "poison_damage": [],
+   "knock_out": [],
+   "kinds": [
+    "darkness_energy_damage",
+    "tool_heal",
+    "discard_attached_trainer"
+   ],
+   "halted": []
+  },
+  "continued_to_next_turn": true,
+  "attempts_after": [
+   {
+    "actor": 1,
+    "kind": "play_trainer",
+    "decision_kind": null,
+    "outcome": "accepted"
+   },
+   {
+    "actor": 1,
+    "kind": "retreat",
+    "decision_kind": null,
+    "outcome": null
+   },
+   {
+    "actor": 1,
+    "kind": "end_turn",
+    "decision_kind": null,
+    "outcome": "accepted"
+   },
+   {
+    "actor": 0,
+    "kind": "use_attack",
+    "decision_kind": null,
+    "outcome": "accepted"
+   },
+   {
+    "actor": 0,
+    "kind": "take_prize",
+    "decision_kind": "take_prize",
+    "outcome": "accepted"
+   },
+   {
+    "actor": 1,
+    "kind": "promote_active",
+    "decision_kind": "promote_active",
+    "outcome": "accepted"
+   }
+  ],
+  "rejections_by_code": {},
+  "berry_order_rejections": 0,
+  "halted": 0,
+  "end": {
+   "termination": "game_over",
+   "outcome": "win",
+   "winner": 0,
+   "turns": 67,
+   "accepted": 186,
+   "rejected": 0
+  },
+  "win_conditions": [
+   [
+    0,
+    "ALL_PRIZES_TAKEN"
+   ]
+  ]
+ },
+ "total": {
+  "games": 1,
+  "reached_same_pokemon_check": 1,
+  "berry_used_there": 1,
+  "continued_to_next_turn": 1,
+  "rerun_halted": 0,
+  "rerun_ended_by_game_over": 1
+ },
+ "distribution": {
+  "source": "git archive bebf135",
+  "wheel": "kyuura_engine-0.254.0-py3-none-any.whl",
+  "wheel_sha256": "a0ad0709656940e275da648ee439093543051f708c4e14615555901c4d503dc5",
+  "check_distribution": {
+   "exit": 0,
+   "required": 62,
+   "problems": 0
+  },
+  "fresh_venv": {
+   "version": "0.254.0",
+   "py": 55,
+   "data_json": 7
+  }
+ }
+}

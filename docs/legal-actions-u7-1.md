@@ -91,6 +91,7 @@
 | `evolution_heal` | pokemon | confirmed | 選べるものの式が公開の値だけから決まる（場のポケモンの番号・公開の枚数の範囲・決まった語彙・(1,) などの決まった値） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人・選ぶ数・選べるものの数 |
 | `evolution_song_pokemon` | pokemon | confirmed | v0.162 の監査で、生成箇所ごとに選べるもの・選ぶと止める選択・選ぶ数の式の情報源をたどった（docs/legal-actions-decision-audit.md。公開の値・本人のカード・始まった検索・持ち主の知識の関数だけ） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人だけ |
 | `exp_all_energy` | card | confirmed | きぜつするバトル場のポケモン（場）についている基本エネルギーとレインボーエネルギー（resolution.kernel.exp_all_options）。決めるのは学習装置の持ち主（相手の番の決定）。選ぶと止めるカードは exp_all_unresolved（場の状態） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人・選ぶ数・選べるものの数 |
+| `exp_all_order` | pokemon | confirmed | 選べるものの式が公開の値だけから決まる（場のポケモンの番号・公開の枚数の範囲・決まった語彙・(1,) などの決まった値） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人・選ぶ数・選べるものの数 |
 | `forced_switch` | pokemon | confirmed | v0.162 の監査で、生成箇所ごとに選べるもの・選ぶと止める選択・選ぶ数の式の情報源をたどった（docs/legal-actions-decision-audit.md。公開の値・本人のカード・始まった検索・持ち主の知識の関数だけ） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人・選ぶ数・選べるものの数 |
 | `hand_to_active` | card | confirmed | 選べるものの式が本人の手札・トラッシュ・場のスタジアムだけ（どれも本人に見えるカード） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人だけ |
 | `hand_to_deck` | card | confirmed | 選べるものの式が本人の手札・トラッシュ・場のスタジアムだけ（どれも本人に見えるカード） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人・選ぶ数・選べるものの数 |

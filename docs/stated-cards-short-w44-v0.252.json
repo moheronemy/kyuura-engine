@@ -1,0 +1,220 @@
+{
+ "format": "kyuura-stated-cards-short-w44/1",
+ "engine_version": "0.252.0",
+ "base_commit": "cfec7b8",
+ "branch": "claude/stated-cards-short-w44-v0252",
+ "conditions": {
+  "mode": "rules-v10",
+  "conventions": "CS-KYUURA-PLAY-TR8@1",
+  "same_as_audit": [
+   "デッキ",
+   "席",
+   "seed",
+   "方式",
+   "規約集合",
+   "観測",
+   "上限"
+  ]
+ },
+ "total": {
+  "games": 2,
+  "reached_first_fc1_decision": 2,
+  "accepted_at_first_fc1_decision": 2,
+  "fc1_rejections": {
+   "audit": 42,
+   "rerun": 0
+  },
+  "rerun_halted_by_fc1": 0,
+  "rerun_ended_by_game_over": 2
+ },
+ "games": [
+  {
+   "audit_call": 89,
+   "pair": "C72 対 W44",
+   "seat_of_w44": 1,
+   "first_rejection": {
+    "engine_version_replayed": "0.250.0",
+    "attempt": 162,
+    "turn": 63,
+    "card": "PMCG6-046",
+    "attack": "てじな",
+    "decision_kind": "hand_to_deck",
+    "stage": "段階 1（手札をもどす）",
+    "answer_count_range": [
+     0,
+     3
+    ],
+    "hand": 14,
+    "hand_basic_energy": 4,
+    "deck": 13,
+    "deck_basic_energy": 3,
+    "prizes": 5,
+    "rejected_answer": {
+     "cards": 3,
+     "returned_basic_energy": 1,
+     "deck_basic_energy_after_return": 4,
+     "actually_enough": true,
+     "rejected_by_knowledge_check": true,
+     "replayed_code": "UNRESOLVED_STATED_CARDS_SHORT"
+    },
+    "answers_by_size": {
+     "1": {
+      "answers": 14,
+      "accepted_on_0_250": 14,
+      "actually_enough": 14
+     },
+     "2": {
+      "answers": 91,
+      "accepted_on_0_250": 6,
+      "actually_enough": 91
+     },
+     "3": {
+      "answers": 364,
+      "accepted_on_0_250": 4,
+      "actually_enough": 364
+     }
+    }
+   },
+   "audit": {
+    "fc1_rejections": 15,
+    "attacks_accepted": {
+     "てじな": 3
+    },
+    "end": {
+     "termination": "no_progress",
+     "reason": "rejections_per_position",
+     "turns": 63
+    }
+   },
+   "rerun": {
+    "reached_first_fc1_decision": true,
+    "common_prefix_attempts": 162,
+    "first_fc1_answer_outcome": "accepted",
+    "fc1_rejections": 0,
+    "rejections_by_code": {
+     "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE": 1
+    },
+    "attacks_accepted": {
+     "てじな": 6
+    },
+    "hand_to_deck_answers": {
+     "accepted": 6,
+     "rejected": 1
+    },
+    "hand_to_deck_accepted_counts": {
+     "1": 2,
+     "2": 1,
+     "3": 3
+    },
+    "halted": 0,
+    "end": {
+     "termination": "game_over",
+     "winner": 1,
+     "turns": 95,
+     "accepted": 216,
+     "rejected": 1
+    }
+   }
+  },
+  {
+   "audit_call": 1173,
+   "pair": "C95 対 W44",
+   "seat_of_w44": 1,
+   "first_rejection": {
+    "engine_version_replayed": "0.250.0",
+    "attempt": 208,
+    "turn": 71,
+    "card": "PMCG6-046",
+    "attack": "てじな",
+    "decision_kind": "hand_to_deck",
+    "stage": "段階 1（手札をもどす）",
+    "answer_count_range": [
+     0,
+     3
+    ],
+    "hand": 8,
+    "hand_basic_energy": 0,
+    "deck": 10,
+    "deck_basic_energy": 4,
+    "prizes": 5,
+    "rejected_answer": {
+     "cards": 2,
+     "returned_basic_energy": 0,
+     "deck_basic_energy_after_return": 4,
+     "actually_enough": true,
+     "rejected_by_knowledge_check": true,
+     "replayed_code": "UNRESOLVED_STATED_CARDS_SHORT"
+    },
+    "answers_by_size": {
+     "1": {
+      "answers": 8,
+      "accepted_on_0_250": 8,
+      "actually_enough": 8
+     },
+     "2": {
+      "answers": 28,
+      "accepted_on_0_250": 0,
+      "actually_enough": 28
+     },
+     "3": {
+      "answers": 56,
+      "accepted_on_0_250": 0,
+      "actually_enough": 56
+     }
+    }
+   },
+   "audit": {
+    "fc1_rejections": 27,
+    "attacks_accepted": {
+     "てじな": 2
+    },
+    "end": {
+     "termination": "no_progress",
+     "reason": "rejections_per_position",
+     "turns": 73
+    }
+   },
+   "rerun": {
+    "reached_first_fc1_decision": true,
+    "common_prefix_attempts": 208,
+    "first_fc1_answer_outcome": "accepted",
+    "fc1_rejections": 0,
+    "rejections_by_code": {},
+    "attacks_accepted": {
+     "てじな": 3
+    },
+    "hand_to_deck_answers": {
+     "accepted": 3
+    },
+    "hand_to_deck_accepted_counts": {
+     "1": 1,
+     "2": 1,
+     "3": 1
+    },
+    "halted": 0,
+    "end": {
+     "termination": "game_over",
+     "winner": 1,
+     "turns": 87,
+     "accepted": 228,
+     "rejected": 0
+    }
+   }
+  }
+ ],
+ "distribution": {
+  "source": "git archive b8643d8",
+  "wheel": "kyuura_engine-0.252.0-py3-none-any.whl",
+  "wheel_sha256": "96da44f2cc922ae9495e816427d8c7b7e30bb47d6f433c09c6ca4cf1041bb6d9",
+  "check_distribution": {
+   "exit": 0,
+   "required": 62,
+   "problems": 0
+  },
+  "fresh_venv": {
+   "version": "0.252.0",
+   "py": 55,
+   "data_json": 7
+  }
+ }
+}

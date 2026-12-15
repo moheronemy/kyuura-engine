@@ -1,0 +1,1103 @@
+{
+ "format": "kyuura-attach-discard-zero-hc7/1",
+ "date": "2026-12-01",
+ "base": {
+  "commit": "ffea8c7db6812d5bfa832797b41c0cb891a81e36",
+  "engine_version": "0.226.0"
+ },
+ "branch": "claude/attach-discard-zero-hc7",
+ "evidence": "kyuura-engine-verification-vai/verifier/runs/vai-adz-run/",
+ "product_change": false,
+ "version_change": false,
+ "rerun": false,
+ "old_game": {
+  "batch": "vai-batch-hbn-b1",
+  "game": "g001-rules-v10-s9115",
+  "engine": "0.225.0 (7d07ed2)",
+  "replay": "succeeded",
+  "use_attack": {
+   "attack_index": 0,
+   "card": 63,
+   "player": 1,
+   "type": "use_attack"
+  },
+  "rejected": [
+   [],
+   "rejected",
+   "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO"
+  ],
+  "accepted_after": [
+   [
+    95
+   ],
+   "accepted"
+  ],
+  "board_before": {
+   "0": {
+    "active": [
+     3,
+     "PMCG1-001",
+     0
+    ],
+    "energy": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "discard": [
+     [
+      17,
+      "PR1-025"
+     ],
+     [
+      40,
+      "PMCG1-097"
+     ],
+     [
+      25,
+      "PMCG1-097"
+     ]
+    ],
+    "hand": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ]
+   },
+   "1": {
+    "active": [
+     63,
+     "PMCG5-041",
+     50
+    ],
+    "energy": [
+     "PMCG1-101",
+     "PMCG1-101",
+     "PMCG1-100"
+    ],
+    "discard": [
+     [
+      106,
+      "PMCG1-100"
+     ],
+     [
+      88,
+      "PMCG1-079"
+     ],
+     [
+      86,
+      "PMCG1-081"
+     ],
+     [
+      95,
+      "PMCG1-100"
+     ],
+     [
+      92,
+      "PMCG1-100"
+     ]
+    ],
+    "hand": [
+     "PMCG1-100",
+     "PMCG1-072",
+     "PMCG6-041",
+     "PMCG1-074",
+     "PMCG6-041"
+    ]
+   }
+  },
+  "decision": {
+   "kind": "attach_from_discard",
+   "player": 1,
+   "options": [
+    [
+     106,
+     "PMCG1-100"
+    ],
+    [
+     95,
+     "PMCG1-100"
+    ],
+    [
+     92,
+     "PMCG1-100"
+    ]
+   ],
+   "min": 0,
+   "max": 2
+  },
+  "probe_answer_95_equals_record": true
+ },
+ "registration": {
+  "key": "PMCG5-041#0",
+  "name": "マチスのエレブー たいでん",
+  "element": "AttachFromDiscard(LIGHTNING, 2)",
+  "text": "自分のトラッシュに「雷」エネルギーカードがあれば、最大2枚を取り出して、自分につける。"
+ },
+ "zero_meaning": "the player chose 0 cards while cards were available (3 basic 雷 in the discard; the target is the attacker itself). Not 'no card' (no decision is offered) and not 'no target'",
+ "conditions": {
+  "declaration": "none from the text: 「あれば」 is a resolution condition; with no basic 雷 in the discard the attack is accepted and does nothing (boards nomatch / empty)",
+  "resolution": "with 1 or more basic 雷 the decision offers 0..min(2, n) cards; 1 or 2 cards attach and the turn ends; 0 stops (HC7)"
+ },
+ "readings": {
+  "A": "「最大2枚」 includes 0: attach nothing, the turn ends",
+  "B": "「最大2枚」 means 1 or 2 when a card is there: 0 is not a legal answer",
+  "result_differs": true,
+  "basis": "the text has no 「てよい」 (compare ひなたぼっこ / じゅうでん 「つけてよい」: 0 allowed) and no exact count (compare GD3-002 「1枚取り出して」: 1 required); HC7 (docs/held-cards-v0.31.md) and kyuura UQ-UP-TO-ZERO-CHOICE (unresolved, official material insufficient); later rulings and the English text are not used (CLAUDE.md)"
+ },
+ "same_stop_code": {
+  "registrations": [
+   {
+    "key": "ES3-014#0",
+    "name": "キングラー しおまねき",
+    "element": "AttachFromDeck",
+    "text": "コインを投げて「おもて」なら、自分の山札から「水」エネルギーカードを最大3枚選び出し、このカードにつける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "GD3-010#0",
+    "name": "マチスのエレブー たいでん",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュに「雷」エネルギーカードがあれば、最大2枚を取り出して、自分につける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "PMCG5-041#0",
+    "name": "マチスのエレブー たいでん",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュに「雷」エネルギーカードがあれば、最大2枚を取り出して、自分につける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "PR1-007#0",
+    "name": "ミュウツー エネルギーきゅうしゅう",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュからエネルギーカードを最大2枚選び、このカードにつける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "PR1-008#0",
+    "name": "ミュウツー エネルギーきゅうしゅう",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュからエネルギーカードを最大2枚選び、このカードにつける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "PR1-040#0",
+    "name": "マチスのエレブー たいでん",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュに「雷」エネルギーカードがあれば、最大2枚を取り出して、自分につける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "PMCG6-017#0",
+    "name": "エリカのフシギバナ せいちょう",
+    "element": "AttachFromHand",
+    "text": "コインを投げて「おもて」なら、自分の手札にある「草」エネルギーカードを最大2枚、このカードにつける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "PRN-032#0",
+    "name": "ヒマナッツ せいちょう",
+    "element": "AttachFromHand",
+    "text": "コインを投げて「おもて」なら、自分の手札にある「草」エネルギーカードを最大2枚、自分につける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "neo1-006#0",
+    "name": "ヒマナッツ せいちょう",
+    "element": "AttachFromHand",
+    "text": "コインを投げて「おもて」なら、自分の手札にある「草」エネルギーカードを最大2枚、自分につける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "neo4-004#0",
+    "name": "やさしいキマワリ ひざしをかえす",
+    "element": "AttachFromHandToChosen",
+    "text": "自分の場の「草」ポケモンを1匹選ぶ。その後、自分の手札にある「草」エネルギーカードを2枚まで選び、選んだポケモンにつける。",
+    "zero_answer": "HC7 stop"
+   },
+   {
+    "key": "GD5-006#0",
+    "name": "カツラのガーディ もえあがる",
+    "element": "AttachFromDeck",
+    "text": "自分の山札から「炎」エネルギーカード1枚を選び出し、自分につける。その後、その山札をよく切る。",
+    "zero_answer": "1 required (exact)"
+   },
+   {
+    "key": "PMCG4-032#0",
+    "name": "ヤドン ひなたぼっこ",
+    "element": "AttachFromDeck",
+    "text": "自分の山札から「超」エネルギーカードを1枚選び出し、このカードにつけてよい。その後、その山札をよく切る。",
+    "zero_answer": "0 allowed (てよい)"
+   },
+   {
+    "key": "PR1-020#0",
+    "name": "ピカチュウ じゅうでん",
+    "element": "AttachFromDeck",
+    "text": "自分の山札から「雷」エネルギーカードを1枚選び出し、このカードにつけてよい。その後、その山札をよく切る。",
+    "zero_answer": "0 allowed (てよい)"
+   },
+   {
+    "key": "QSG-021#0",
+    "name": "ピカチュウ じゅうでん",
+    "element": "AttachFromDeck",
+    "text": "自分の山札から「雷」エネルギーカードを1枚選び出し、このカードにつけてよい。その後、その山札をよく切る。",
+    "zero_answer": "0 allowed (てよい)"
+   },
+   {
+    "key": "neo3-011#0",
+    "name": "ホウオウ もえあがる",
+    "element": "AttachFromDeck",
+    "text": "自分の山札から「炎」エネルギーカードを1枚選び出し、自分につける。その後、その山札をよく切る。",
+    "zero_answer": "1 required (exact)"
+   },
+   {
+    "key": "GD3-002#0",
+    "name": "マチスのピカチュウ たいでん",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュに「雷」エネルギーカードがあれば、1枚取り出して、自分につける。",
+    "zero_answer": "1 required (exact)"
+   },
+   {
+    "key": "PMCG6-042#0",
+    "name": "R団のサンダー プラズマ",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュに「雷」エネルギーカードがあれば、1枚取り出して、自分につける。",
+    "zero_answer": "1 required (exact)"
+   },
+   {
+    "key": "neo2-012#1",
+    "name": "デルビル ほのおをまとう",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュに「炎」エネルギーカードがあれば、1枚を選び出し、自分につける。",
+    "zero_answer": "1 required (exact)"
+   },
+   {
+    "key": "neo3-044#0",
+    "name": "ヘルガー ダークフレイム",
+    "element": "AttachFromDiscard",
+    "text": "自分についている「炎」エネルギーカードを1枚トラッシュする。その後、自分のトラッシュに「悪」エネルギーカードがあれば、1枚を選び出し、自分につける。(トラッシュできないとき、このワザは失敗する。)",
+    "zero_answer": "1 required (exact)"
+   },
+   {
+    "key": "neo3-045#0",
+    "name": "レアコイル プラズマ",
+    "element": "AttachFromDiscard",
+    "text": "自分のトラッシュに「雷」エネルギーカードがあれば、1枚を選び出し、自分につける。",
+    "zero_answer": "1 required (exact)"
+   }
+  ],
+  "hc7_stop": 10
+ },
+ "policy_ledger": {
+  "stop_policy_classification": "active, class C, P2, family PF-UP-TO-ZERO, decision_required",
+  "play_policy_family_plan": "candidate PC-UP-TO-ZERO, coverage unverified"
+ },
+ "api_note": "the answer_decision inputs show count 0..2, decline true and processability may_stop_later; check of the empty answer is valid and only submit stops (the TR8@1 policy chose 0, then 1 card)",
+ "boards": {
+  "record": {
+   "decision": {
+    "kind": "attach_from_discard",
+    "player": 1,
+    "options": [
+     [
+      106,
+      "PMCG1-100"
+     ],
+     [
+      95,
+      "PMCG1-100"
+     ],
+     [
+      92,
+      "PMCG1-100"
+     ]
+    ],
+    "min": 0,
+    "max": 2
+   },
+   "rows": [
+    {
+     "answer": [],
+     "attack": "accepted",
+     "answer_outcome": "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+     "attached": null,
+     "events": null,
+     "turn_after": [
+      null,
+      null
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "rejected",
+      "answer_code": "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+      "unchanged_on_refusal": true
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": true
+    },
+    {
+     "answer": [
+      106
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       106
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      12
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      95
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       95
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      12
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      92
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       92
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      12
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      106,
+      95
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       106,
+       95
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      12
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      106,
+      92
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       106,
+       92
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      12
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      95,
+      92
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       95,
+       92
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      12
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    }
+   ]
+  },
+  "old_like": {
+   "decision": {
+    "kind": "attach_from_discard",
+    "player": 1,
+    "options": [
+     [
+      32,
+      "PMCG1-100"
+     ],
+     [
+      35,
+      "PMCG1-100"
+     ],
+     [
+      36,
+      "PMCG1-100"
+     ]
+    ],
+    "min": 0,
+    "max": 2
+   },
+   "rows": [
+    {
+     "answer": [],
+     "attack": "accepted",
+     "answer_outcome": "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+     "attached": null,
+     "events": null,
+     "turn_after": [
+      null,
+      null
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "rejected",
+      "answer_code": "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+      "unchanged_on_refusal": true
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": true
+    },
+    {
+     "answer": [
+      32
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       32
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      35
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       35
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      36
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       36
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      32,
+      35
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       32,
+       35
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      32,
+      36
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       32,
+       36
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    },
+    {
+     "answer": [
+      35,
+      36
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       35,
+       36
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 2
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    }
+   ]
+  },
+  "one": {
+   "decision": {
+    "kind": "attach_from_discard",
+    "player": 1,
+    "options": [
+     [
+      32,
+      "PMCG1-100"
+     ]
+    ],
+    "min": 0,
+    "max": 1
+   },
+   "rows": [
+    {
+     "answer": [],
+     "attack": "accepted",
+     "answer_outcome": "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+     "attached": null,
+     "events": null,
+     "turn_after": [
+      null,
+      null
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 1
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "rejected",
+      "answer_code": "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+      "unchanged_on_refusal": true
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": true
+    },
+    {
+     "answer": [
+      32
+     ],
+     "attack": "accepted",
+     "answer_outcome": "accepted",
+     "attached": [
+      [
+       32
+      ]
+     ],
+     "events": [
+      "attack",
+      "attach_energy_from_discard",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted",
+      "stage": {
+       "count": {
+        "min": 0,
+        "max": 1
+       },
+       "decline": true,
+       "processability": [
+        "may_stop_later"
+       ]
+      },
+      "answer_check": true,
+      "answer_submit": "accepted",
+      "answer_code": null
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    }
+   ]
+  },
+  "nomatch": {
+   "decision": null,
+   "rows": [
+    {
+     "answer": null,
+     "attack": "accepted",
+     "answer_outcome": null,
+     "attached": [],
+     "events": [
+      "attack",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted"
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    }
+   ]
+  },
+  "empty": {
+   "decision": null,
+   "rows": [
+    {
+     "answer": null,
+     "attack": "accepted",
+     "answer_outcome": null,
+     "attached": [],
+     "events": [
+      "attack",
+      "turn_end",
+      "pokemon_check",
+      "turn_start",
+      "draw"
+     ],
+     "turn_after": [
+      0,
+      11
+     ],
+     "modes_equal_direct": true,
+     "api": {
+      "attack_check": true,
+      "attack_submit": "accepted"
+     },
+     "api_equal_direct": true,
+     "refused_state_unchanged": null
+    }
+   ]
+  }
+ },
+ "engines_equal": "0.225.0 (7d07ed2) and 0.226.0 (ffea8c7): constructed boards identical; no attach code differs between the two",
+ "remaining": "HC7 / UQ-UP-TO-ZERO-CHOICE: a ruling or an approved play convention (PC-UP-TO-ZERO) is needed before 0 can be accepted or refused as illegal"
+}

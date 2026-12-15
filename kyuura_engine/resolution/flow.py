@@ -23,7 +23,7 @@ from .. import judge
 from .. import procedures as PR
 from ..checks import PLAYERS, attack_request, require_turn
 from ..commands import EndTurn, PromoteActive, ResolveDecision, TakePrize, UseAttack
-from ..decisions import BENCH_GUARD, DAMAGE_OPTION, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, KNOCK_OUT_POWER, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
+from ..decisions import BENCH_GUARD, DAMAGE_OPTION, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
 from ..coins import CoinSide, flip_coins
 from .. import effects as E
 from ..effects import (AttackKey, AttackUse, PowerKey, usable_ninja_tricks, attach_converted_energy, attack_rebellion_powers, counts_as_knockout, dormant_scram, max_hp,
@@ -44,7 +44,7 @@ from .events import FrameKind, Suspended, Trace, Window, WindowOpened
 from ..persistent import RETURN_IN_PLAY_TO_DECK, attack_coin_checks, destiny_bond, leave_lock, remove_on_damage, remove_persistent_effects
 from .kernel import effect_ko_entries, restore_effect_ko
 from .kernel import (DryRunComplete, Resolution, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
-                     focus_band_offers, hp_of, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
+                     focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
                      knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, time_travel_due, track_ko)
 from .programs import (
     resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ninja_trick, decision_index, declare, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
@@ -200,6 +200,13 @@ def _use_attack(ctx: Context, state, cmd: UseAttack) -> None:
     if ctx.preflight == "derived":
         P.after_real_run(state, base, body, ctx.catalog, ctx.trace, on_limit)  # 実際の処理を含む。v0.189: ほかの結果は base の複製で試す
         return
+    if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and v013_checks.counterattack_settled(state, use, effect):
+        # v0.243〜v0.245: v0.13 の C18 の確かめに当たる盤面（``v013_checks.counterattack_settled``。勝ちの条件によらない。v0.243・v0.244 は双方が満たす盤面を除いた）は、
+        # v0.13 の止める関数が知らない読みなので、すべての結果を試す（上限を超えたら、v0.13 の止める関数で確かめず拒否する）
+        unknown = (*unknown, "v0.13 の C18 の確かめに当たる盤面")
+    if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and v013_checks.retaliation_settled(state, use, effect):
+        # v0.246: v0.13 の W24・S37 の確かめに当たる盤面（``v013_checks.retaliation_settled``）も同じ（C18 と同じ読み。すべての結果を試す）
+        unknown = (*unknown, "v0.13 の W24・S37 の確かめに当たる盤面")
     if ctx.preflight == "legacy" and type(effect) in v013_checks.VERIFIED and coin_stadium is None and not unknown:  # v0.67: 知らない選択・役割があればすべての結果を試す
         # v0.57: クチバシティジムのコインを投げるワザは、v0.13 の止める関数が知らない（コインの +10・自分への 10）ので、すべての結果を試す方法で確かめる
         v013_checks.check(state, use, effect, attacker, ctx.trace, mode="legacy")
@@ -586,7 +593,9 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     res.trace.record(WindowOpened(Window.KO_CHECK, None))
     _time_travel(res)  # v0.117: ［ときわたり］（きぜつのかわりにコインで山札にもどる。ほかのきぜつの判定の効果とかかわるなら TW2）
     _survive_knockouts(res)  # v0.110: こらえる・こうてつか（同時のきぜつ・みちづれ・こんじょうなどの候補は、「きぜつ」しなかった結果で求める）
-    check_simultaneous(res)
+    # v0.243〜v0.248: C18・W24・S37 は勝ちの条件によらず止めない（ほかのきぜつの判定の効果があれば止める。学習装置 1 件だけは v0.247 から、同じ持ち主の同じ対戦ポケモンの学習装置
+    # だけなら何件でも v0.248 から止めない）
+    check_simultaneous(res, after_attack=True)
     bonded = _destiny_bond(res)  # v0.31: 「みちづれ」
     offers = ko_prevention_offers(res)
     beams = knock_out_power_offers(res)  # v0.61: ［ファイナルビーム］
@@ -594,7 +603,10 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     exps = exp_all_offers(res)  # v0.81: 学習装置
     if bonded and (offers or beams or bands):
         raise res.question("destiny_bond_with_ko_prevention", f"{[o[1].pokemon_id for o in offers + beams + bands]}")
-    if len(offers) + len(beams) + len(bands) + len(exps) > 1:
+    # v0.248（docs/multi-exp-all-v0.248.md）: 同じ持ち主の同じ対戦ポケモンのきぜつの学習装置は、何件でも 1 つの候補として数える（持ち主が順番を選んで 1 つずつ処理する。
+    # ``_offer_exp_all``）
+    exp_count = 1 if is_exp_all_group(exps) else len(exps)
+    if len(offers) + len(beams) + len(bands) + exp_count > 1:
         # v0.61: こんじょうと［ファイナルビーム］・2 匹の［ファイナルビーム］など、きぜつするときに使える特殊能力の候補が 2 つ以上（G40 と同じ問い）。v0.81: きあいのハチマキ・
         # 学習装置（きぜつの判定の窓ではたらくどうぐ）も同じ窓の候補として数える（どれを先に処理するかで結果・コインの割り当てが変わる。ポケモンの番号・学習装置をつけたポケモン）
         raise res.question("multiple_ko_prevention", f"{[o[1].pokemon_id for o in offers + beams + bands]}・学習装置 {[e[2].pokemon_id for e in exps]}")
@@ -631,15 +643,51 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     if bands:
         _focus_band(res, *bands[0])  # v0.81: きあいのハチマキ（決定を出さない。コインはここ）
     if exps:
-        # v0.81: 学習装置（つけ替えるかを持ち主に聞く。選ぶと止めるカードは ``unresolved_choices``。つけ替えない（0 個）はいつも答えになる）
-        owner, active, holder, attached = exps[0]
-        unresolved, code, reason = exp_all_unresolved(state, active, holder)
-        extra = (() if not unresolved else (("unresolved_choices", unresolved), ("unresolved_code", code), ("unresolved_reason", reason))) + effect_ko
-        codec.exp_all_decision(state, codec.KoCheckContinuation(use, None), player=owner, options=exp_all_options(state, active), tool=attached.card,
-                               holder=holder.pokemon_id, source=active.pokemon_id, extra=extra)
-        res.trace.record(Suspended(codec.KNOCK_OUT, state.decision.kind, owner))
+        # v0.81: 学習装置（つけ替えるかを持ち主に聞く。選ぶと止めるカードは ``unresolved_choices``。つけ替えない（0 個）はいつも答えになる）。v0.248: 2 つ以上なら、先に順番
+        owner, active = exps[0][0], exps[0][1]
+        _offer_exp_all(res, use, owner, active, tuple(e[2].pokemon_id for e in exps), effect_ko)
         return
     _knock_out_after_attack(res)
+
+
+def _offer_exp_all(res: Resolution, use, owner: int, active, holders: tuple[int, ...], effect_ko: tuple, chosen: int | None = None) -> None:
+    """v0.81・v0.248（docs/multi-exp-all-v0.248.md）: まだ処理していない学習装置（をつけたポケモン ``holders``。場の並び）の次の決定を出す。``chosen`` がなく 2 つ以上なら、次に処理する
+    学習装置を持ち主が選ぶ決定（``EXP_ALL_ORDER``。順番を持ち主が選ぶのはプレイ用エンジンの実装解釈）。そうでなければ、``chosen``（なければ 1 つだけの学習装置）でつけ替えるかの決定
+    （``EXP_ALL_ENERGY``。v0.81 と同じ形で、残りがあれば ``exp_all_remaining``）。``effect_ko`` は決定の続きの情報で運ぶワザの効果のきぜつ。"""
+    state = res.state
+    cont = codec.KoCheckContinuation(use, None)
+    if chosen is None and len(holders) > 1:
+        codec.exp_all_order_decision(state, cont, player=owner, holders=holders, source=active.pokemon_id, extra=effect_ko)
+    else:
+        holder_id = holders[0] if chosen is None else chosen
+        holder = state.find_pokemon(holder_id)[1]
+        attached = E.tool_effect_of(state, holder, E.ExpAll)[0]
+        remaining = tuple(pid for pid in holders if pid != holder_id)
+        unresolved, code, reason = exp_all_unresolved(state, active, holder)
+        extra = (() if not unresolved else (("unresolved_choices", unresolved), ("unresolved_code", code), ("unresolved_reason", reason)))
+        extra += (() if not remaining else (("exp_all_remaining", remaining),)) + effect_ko
+        codec.exp_all_decision(state, cont, player=owner, options=exp_all_options(state, active), tool=attached.card, holder=holder_id, source=active.pokemon_id,
+                               extra=extra)
+    res.trace.record(Suspended(codec.KNOCK_OUT, state.decision.kind, owner))
+
+
+def _resume_exp_all_next(res: Resolution, decision, cont: codec.KoCheckContinuation, choices) -> bool:
+    """v0.248: 学習装置の順番・つけ替えの答えのあと、まだ処理していない学習装置があり、対戦ポケモンにつけ替えられるエネルギーカードが残っていれば、次の決定を出して真（同じ学習装置を
+    二度処理しない。つけ替えたカードは対戦ポケモンについていないので、次の選べるものに入らない）。なければ偽（呼ぶ側がきぜつの処理に進む）。"""
+    state = res.state
+    owner = decision.player
+    source = state.find_pokemon(decision.context_value("source"))
+    if source is None:
+        raise RuntimeError("学習装置の決定の対戦ポケモンが場にいない（決定を待つ間に場は動かないので、エンジンの不具合）")
+    effect_ko = (("effect_ko", effect_ko_entries(res)),) if res.effect_ko else ()
+    if decision.kind == EXP_ALL_ORDER:
+        _offer_exp_all(res, cont.attack, owner, source[1], tuple(decision.options), effect_ko, chosen=choices[0])
+        return True
+    remaining = tuple(decision.context_value("exp_all_remaining", ()))
+    if not remaining or not exp_all_options(state, source[1]):
+        return False
+    _offer_exp_all(res, cont.attack, owner, source[1], remaining, effect_ko)
+    return True
 
 
 def _survive_knockouts(res: Resolution) -> None:
@@ -733,16 +781,9 @@ def _focus_band(res: Resolution, owner: int, pokemon, attached, effect) -> None:
     """v0.81（docs/pokemon-tools-stadiums-v0.81.md 5 章）: きあいのハチマキ。持ち主がコインを 1 枚投げ（``source="trainer"``）、「おもて」ならのっているダメージを今有効な最大HP
     − ``remaining_hp`` にして（「きぜつ」せず、残りHPは「10」。ログ ``focus_band`` の ``survived``）、このカードをトラッシュする（``reason`` ``used``）。「うら」ならそのまま
     （きぜつの処理でほかのついているカードといっしょにトラッシュする）。そのあと［ずらかる］を確かめる（残りHPが「10」になった）。"""
-    state = res.state
-    flips = flip_coins(state, owner, 1, source="trainer", effect=state.cards[attached.card].card_id, card=attached.card, pokemon_id=pokemon.pokemon_id)
-    survived = flips.results[0] is CoinSide.HEADS
-    if survived:
-        pokemon.damage = max(0, max_hp(state, pokemon) - effect.remaining_hp)
-    state.add_event("focus_band", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, card=attached.card, result=flips.results[0].value,
-                    survived=survived, total_damage=pokemon.damage)
-    if survived:
-        E.discard_attached_tool(state, pokemon, attached, E.TOOL_USED)
-        settle_scram(res)
+    from .kernel import apply_focus_band
+
+    apply_focus_band(res, owner, pokemon, attached, effect)  # v0.203: 処理は kernel に移した（ワザの処理の中の ``focus_band_now`` と同じ）
 
 
 def _resume_exp_all(res: Resolution, decision, choices) -> None:
@@ -772,8 +813,15 @@ def _destiny_bond(res: Resolution) -> bool:
     HP 以上なら、相手の対戦ポケモン（番のプレイヤーのバトル場のポケモン）も「きぜつ」する（``res.forced``。ログ ``destiny_bond``）。
 
     同時のきぜつか（p.324）は決められない（C18 と同じ形）。どちらの読み方でも、サイドを取る順番（番のプレイヤーから）・バトル場に出す順番（番でない
-    プレイヤーから）は同じで、結果が変わるのは勝ち負けが決まる場合（サイドを取り終える・場にポケモンがいなくなる）だけなので、そのときだけ止める（HC2）。
-    相手の対戦ポケモンがすでに HP 以上なら、何もしない。"""
+    プレイヤーから）は同じで、結果が変わるのは勝ち負けが決まる場合（サイドを取り終える・場にポケモンがいなくなる）だけ。
+    v0.239（docs/destiny-bond-one-side-win-v0.239.md）: 双方のきぜつとサイドを反映して勝ちの条件（自分がサイドを取り終える・相手の場にポケモンがいなくなる）を
+    満たすのが片方のプレイヤーだけなら、止めずに双方のきぜつを同時のきぜつとして処理する（読み S。プレイ用エンジンの実装解釈で、当時の公式裁定ではない。
+    双方にサイドが残る場合と同じ処理で、両方のプレイヤーが取るならサイドを取る順番を番のプレイヤーが選び、負ける側もサイドを取ってから勝ち負けを決める）。
+    v0.239〜v0.244 は、双方が勝ちの条件を満たす場合（条件が同じでも違っても）だけ止めた（HC2）。v0.245（docs/both-win-v0.245.md）: 双方が満たす場合も止めず、同じ読み S で
+    双方のきぜつを同時のきぜつとして処理し、サイドを取ったあとで勝ち負けを ``judge.decide``（p.311 の表。満たした条件の多いほうの勝ち、同じならサドン・デス）で決める
+    （元のワザによるきぜつと「みちづれ」によるきぜつを同時に扱うのはプレイ用エンジンの実装解釈）。「みちづれ」のはたらく条件・期間（次の相手の番に相手のワザのダメージで
+    「きぜつ」したとき）は変えない。ほかのきぜつの判定の効果と重なる場合（``destiny_bond_with_ko_prevention``）は今までどおり止める。相手の対戦ポケモンがすでに HP 以上なら、
+    何もしない。"""
     state = res.state
     current = state.current_player
     target = state.players[current].active
@@ -781,16 +829,6 @@ def _destiny_bond(res: Resolution) -> bool:
     if not triggered or target is None or any(pokemon is target for _, pokemon in knocked(res)):
         return False
     res.forced.add(target.pokemon_id)
-    gone = knocked(res)
-    # v0.47: カウントされないきぜつ（なにかの化石・ピッピ人形）では、相手はサイドを取らない
-    taken = {player: sum(1 for owner, pokemon in gone if owner != player and counts_as_knockout(state, pokemon)) for player in PLAYERS}
-    ends = [
-        (taken[player] and taken[player] >= len(state.players[player].prizes))
-        or not [p for p in state.players[player].in_play() if all(p is not k for _, k in gone)]
-        for player in PLAYERS
-    ]
-    if any(ends):
-        raise res.question("destiny_bond_knockout", f"ポケモン {[p.pokemon_id for _, p in triggered]} → {target.pokemon_id}")
     for owner, pokemon in triggered:
         state.add_event("destiny_bond", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, target_player=current,
                         target_pokemon=target.card, target_pokemon_id=target.pokemon_id)
@@ -964,9 +1002,10 @@ def _promotions_after_judge(res: Resolution, then) -> None:
     state = res.state
     order = (1 - state.current_player, state.current_player)
     queue = tuple(p for p in order if state.players[p].active is None)
-    if then in (NEXT_TURN, CONTINUE_TURN) and len(queue) > 1:
-        # v0.42: 特殊能力の処理のあと（1 回の使用できぜつする・場をはなれるのは 1 匹）も、両方のバトル場が空くことはない
-        raise RuntimeError(f"{'ポケモンチェック' if then == NEXT_TURN else '特殊能力の処理'}のあとで両方のプレイヤーがバトル場に出そうとした（エンジンの不具合）")
+    if then == CONTINUE_TURN and len(queue) > 1:
+        # v0.42: 特殊能力の処理のあと（1 回の使用できぜつする・場をはなれるのは 1 匹）は、両方のバトル場が空くことはない
+        raise RuntimeError("特殊能力の処理のあとで両方のプレイヤーがバトル場に出そうとした（エンジンの不具合）")
+    # v0.253: ポケモンチェックの「どく」で両方のバトル場が空いたら、次の番のプレイヤーから出す（``order``。docs/pokemon-check-double-knockout-v0.253.md）
     _next_promotion_or_end(res, queue, then)
 
 
@@ -1301,7 +1340,18 @@ def _end_turn(res: Resolution) -> None:
 def _pokemon_check(res: Resolution) -> None:
     """ポケモンチェック（p.323）。どくのきぜつのあとは、ワザのあとと同じきぜつの処理の窓（ふしちょうの写し）を通る。"""
     state = res.state
-    knocked = PR.pokemon_check_poison(state)  # 始まり・1 の悪エネルギー（v0.78）・2 の「どく」・両方のきぜつで止める処理（v0.13 の経路と同じ手続き）
+
+    def knockout_check(after, knocked_after) -> str | None:
+        # v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつするとき、きぜつの処理の窓（ふしちょう）の問い（P19・P32）に当たるかを、ダメージの前に複製の上で確かめる
+        # （記録を残さない。当たれば ``procedures`` がダメージの前に止める）
+        try:
+            capture_post_knockout(Resolution(after, catalog=res.catalog), knocked_after, record=False)
+        except OpenQuestion as question:
+            error = to_error(question.key, question.detail, question.error)
+            return f"{error.code}: {error.message}"
+        return None
+
+    knocked = PR.pokemon_check_poison(state, knockout_check)  # 始まり・1 の悪エネルギー（v0.78）・2 の「どく」・両方のきぜつで止める処理（v0.13 の経路と同じ手続き）
     if knocked is None:
         return
     try:
@@ -1443,8 +1493,13 @@ def _resume_ko_check(res: Resolution, decision, cont: codec.KoCheckContinuation,
     """きぜつの判定の任意の効果（こんじょう）の答えのあと: 宣言と効果の中身（v0.13 の実装の ``prevent``）→ きぜつの処理。"""
     state = res.state
     restore_effect_ko(res, decision.context_value("effect_ko", ()))  # v0.100: ワザの効果で「きぜつ」させたポケモン（決定の前の解決から運んだ）
+    if decision.kind == EXP_ALL_ORDER:
+        _resume_exp_all_next(res, decision, cont, choices)  # v0.248: 次に処理する学習装置を選んだ
+        return
     if decision.kind == EXP_ALL_ENERGY:
         _resume_exp_all(res, decision, choices)  # v0.81: 学習装置
+        if _resume_exp_all_next(res, decision, cont, choices):  # v0.248: 残りの学習装置
+            return
         _knock_out_after_attack(res)
         return
     owner = decision.player

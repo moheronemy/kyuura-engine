@@ -1,0 +1,525 @@
+{
+ "format": "kyuura-conductivity-single-source/1",
+ "date": "2026-12-12",
+ "document": "docs/conductivity-single-source-v0.251.md",
+ "branch": "claude/conductivity-single-source-v0251",
+ "base_commit": "81b17b6",
+ "commits": {
+  "engine": "2fb5a3b",
+  "version": "d97d6fc"
+ },
+ "engine_version": "0.251.0",
+ "card": {
+  "id": "neo4-046",
+  "name_ja": "わるいデンリュウ",
+  "power": "かんでん"
+ },
+ "rule": {
+  "constant": "effects.CONDUCTIVITY_SOURCES_RULE",
+  "stop_code_no_longer_raised": "UNRESOLVED_CONDUCTIVITY_MULTIPLE_SOURCES",
+  "kind": "play_implementation_interpretation",
+  "amount": 10,
+  "source_order": [
+   "active",
+   "bench in order"
+  ],
+  "excluded": [
+   "asleep",
+   "paralyzed",
+   "confused",
+   "power stopped"
+  ]
+ },
+ "audit_context": {
+  "games_stopped": 2,
+  "cv1_rejections": 107,
+  "termination": "no_progress"
+ },
+ "evidence": "kyuura-engine-verification-vai/verifier/runs/vai-cv251-run/",
+ "run_conditions": {
+  "mode": "rules-v10",
+  "conventions": "CS-KYUURA-PLAY-TR8@1",
+  "same_as_audit": [
+   "decks",
+   "seats",
+   "seed",
+   "mode",
+   "conventions",
+   "observation",
+   "prestop_inputs",
+   "limits"
+  ]
+ },
+ "games": [
+  {
+   "plan": "vai-batch-cv251-p1",
+   "audit_call": 289,
+   "audit_plan": "vai-batch-ad250-p0073a",
+   "seats": [
+    "F94",
+    "R86"
+   ],
+   "plan_same_as_audit": true,
+   "engine_version_differences": 4,
+   "run_code": [
+    0
+   ],
+   "audit": {
+    "cv1_rejections": 45,
+    "first_cv1_attempt": 150,
+    "attempts": 214,
+    "first_cv1_card": [
+     "PMCG1-102",
+     "ES3-009"
+    ],
+    "end": {
+     "termination": "no_progress",
+     "reason": "rejections_per_position",
+     "winner": null,
+     "turns": 48,
+     "accepted": 142,
+     "rejected": 45
+    }
+   },
+   "rerun": {
+    "attempts": 300,
+    "common_prefix_attempts": 150,
+    "reached_first_cv1_scene": true,
+    "first_cv1_scene_outcome": "accepted",
+    "cv1_rejections": 0,
+    "rejections_by_code": {
+     "UNRESOLVED_EXTRA_ENERGY_COLORLESS": 1
+    },
+    "conductivity_events": 21,
+    "conductivity_with_two_or_more_in_play": 14,
+    "conductivity_amounts": {
+     "10": 21
+    },
+    "source_is_first_without_conditions": true,
+    "knockouts_by_energy": 1,
+    "end": {
+     "termination": "game_over",
+     "reason": null,
+     "winner": 1,
+     "turns": 87,
+     "accepted": 241,
+     "rejected": 1
+    }
+   },
+   "conductivity_events": [
+    {
+     "turn": 24,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 28,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 30,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 32,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 36,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 40,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 44,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 48,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": true,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 50,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 52,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 54,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 56,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 58,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 60,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 62,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 66,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 70,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 74,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 76,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 80,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 82,
+     "source_player": 1,
+     "source_pokemon_id": 10,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    }
+   ]
+  },
+  {
+   "plan": "vai-batch-cv251-p2",
+   "audit_call": 833,
+   "audit_plan": "vai-batch-ad250-p0209a",
+   "seats": [
+    "G102",
+    "R86"
+   ],
+   "plan_same_as_audit": true,
+   "engine_version_differences": 4,
+   "run_code": [
+    0
+   ],
+   "audit": {
+    "cv1_rejections": 62,
+    "first_cv1_attempt": 152,
+    "attempts": 240,
+    "first_cv1_card": [
+     "PMCG1-097",
+     "PMCG2-005"
+    ],
+    "end": {
+     "termination": "no_progress",
+     "reason": "rejections_per_position",
+     "winner": null,
+     "turns": 58,
+     "accepted": 142,
+     "rejected": 74
+    }
+   },
+   "rerun": {
+    "attempts": 163,
+    "common_prefix_attempts": 152,
+    "reached_first_cv1_scene": true,
+    "first_cv1_scene_outcome": "accepted",
+    "cv1_rejections": 0,
+    "rejections_by_code": {
+     "UNRESOLVED_PREVENTED_EFFECT_COIN": 12
+    },
+    "conductivity_events": 13,
+    "conductivity_with_two_or_more_in_play": 3,
+    "conductivity_amounts": {
+     "10": 13
+    },
+    "source_is_first_without_conditions": true,
+    "knockouts_by_energy": 2,
+    "end": {
+     "termination": "game_over",
+     "reason": null,
+     "winner": 1,
+     "turns": 48,
+     "accepted": 132,
+     "rejected": 12
+    }
+   },
+   "conductivity_events": [
+    {
+     "turn": 24,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 26,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 28,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 30,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 32,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 34,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 36,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 38,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": true,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 40,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 42,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 1,
+     "dark_ampharos_without_conditions": 1,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 44,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 46,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": false,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    },
+    {
+     "turn": 48,
+     "source_player": 1,
+     "source_pokemon_id": 7,
+     "amount": 10,
+     "knocked_out": true,
+     "dark_ampharos_in_play": 2,
+     "dark_ampharos_without_conditions": 2,
+     "source_is_first_without_conditions": true
+    }
+   ]
+  }
+ ],
+ "total": {
+  "games": 2,
+  "reached_first_cv1_scene": 2,
+  "accepted_at_first_cv1_scene": 2,
+  "cv1_rejections": {
+   "audit": 107,
+   "rerun": 0
+  },
+  "rerun_ended_by_game_over": 2
+ },
+ "notes": [
+  "source_is_first_without_conditions uses the public observation of the entry that contains the event; power suppression is not public and is not counted there",
+  "the two games are the audit games stopped by CV1; they are not an estimate for other games"
+ ]
+}

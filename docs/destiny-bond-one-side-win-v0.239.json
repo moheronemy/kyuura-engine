@@ -1,0 +1,674 @@
+{
+ "format": "kyuura-engine-destiny-bond-one-side-win/1",
+ "version": "0.239.0",
+ "base": "ef52e14f9df6c3ce1b4768e7445a6159c7db452a",
+ "branch": "claude/destiny-bond-one-side-win-v0239",
+ "commits": {
+  "fix": "7242c34c40a964dbd7e58bc953bbdf72e536e006",
+  "version": "30a79bee8b30832a91f997b23b3b4f07bf1a74e6"
+ },
+ "interpretation": {
+  "reading": "S of docs/destiny-bond-hc2-v0.238.md (simultaneous knockouts, p.324)",
+  "applies_when": "after both knockouts and both prizes, exactly one player meets a win condition (all prizes taken / opponent has no Pokemon in play)",
+  "kind": "play-engine implementation interpretation chosen in this task; not an official ruling of the time; UQ-DESTINY-BOND-KO left unresolved",
+  "processing": "the existing simultaneous-knockout path: prize order chosen by the turn player (USER-PRIZE-ORDER-ALWAYS-CHOSEN) when both take prizes; the losing side also takes its prize; then the p.311 table",
+  "kept_hc2": "both players meet a win condition (same or different conditions)",
+  "unchanged": [
+   "destiny bond trigger and active turn",
+   "no player meets a win condition",
+   "destiny_bond_with_ko_prevention",
+   "other retaliation effects (UQ-RETALIATION-DOUBLE-KO, UQ-COUNTERATTACK-DOUBLE-KO)"
+  ],
+  "ledgers_unchanged": [
+   "docs/implementation-assumptions.json",
+   "USER_SPECIFIED_RULES"
+  ]
+ },
+ "cases": {
+  "saved_game": {
+   "label_ja": "旧局の番80（保存記録。0.239.0 では操作 0〜214 を記録と照らして再実行）",
+   "expected": null,
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "accepted",
+   "result_after": {
+    "winner": 1,
+    "conditions": [
+     "ALL_PRIZES_TAKEN"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "old_turn80_built": {
+   "label_ja": "旧局の番80 の構築盤面（ラフレシア側 3・ゴース側 1、双方にベンチ 5）",
+   "expected": "win_gastly_side",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "accepted",
+   "result_after": {
+    "winner": 0,
+    "conditions": [
+     "ALL_PRIZES_TAKEN"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "both_remain": {
+   "label_ja": "双方にサイドとベンチが残る",
+   "expected": "both_remain",
+   "before": "accepted",
+   "after": "accepted",
+   "result_after": null,
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize",
+     "promote_active",
+     "promote_active"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "gastly_side_last (old game shape)": {
+   "label_ja": "ゴース側だけが最後のサイド（旧局の形）",
+   "expected": "win_gastly_side",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "accepted",
+   "result_after": {
+    "winner": 0,
+    "conditions": [
+     "ALL_PRIZES_TAKEN"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "attacker_last (winner swapped)": {
+   "label_ja": "攻撃側だけが最後のサイド（勝つ側の入れ替え）",
+   "expected": "win_attacker",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "accepted",
+   "result_after": {
+    "winner": 1,
+    "conditions": [
+     "ALL_PRIZES_TAKEN"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "gastly_side_no_bench": {
+   "label_ja": "ゴース側だけベンチがいない",
+   "expected": "win_attacker",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "accepted",
+   "result_after": {
+    "winner": 1,
+    "conditions": [
+     "OPPONENT_CANNOT_FIELD_ACTIVE"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "attacker_no_bench": {
+   "label_ja": "攻撃側だけベンチがいない",
+   "expected": "win_gastly_side",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "accepted",
+   "result_after": {
+    "winner": 0,
+    "conditions": [
+     "OPPONENT_CANNOT_FIELD_ACTIVE"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "gastly_side_last_and_attacker_no_bench (one side, 2 conditions)": {
+   "label_ja": "ゴース側が最後のサイド・攻撃側にベンチなし（片方が 2 つの条件）",
+   "expected": "win_gastly_side",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "accepted",
+   "result_after": {
+    "winner": 0,
+    "conditions": [
+     "ALL_PRIZES_TAKEN",
+     "OPPONENT_CANNOT_FIELD_ACTIVE"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "attacker_last_and_gastly_side_no_bench (one side, 2 conditions)": {
+   "label_ja": "攻撃側が最後のサイド・ゴース側にベンチなし（片方が 2 つの条件）",
+   "expected": "win_attacker",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "accepted",
+   "result_after": {
+    "winner": 1,
+    "conditions": [
+     "ALL_PRIZES_TAKEN",
+     "OPPONENT_CANNOT_FIELD_ACTIVE"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "prize_first",
+     "take_prize",
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "both_last (same condition)": {
+   "label_ja": "双方が最後のサイド（同じ条件）",
+   "expected": "stop",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "result_after": null,
+   "answered_kinds": [],
+   "equal_to_reading_s": [],
+   "unchanged_on_reject": [
+    true
+   ],
+   "rows": 3
+  },
+  "both_no_bench (same condition)": {
+   "label_ja": "双方にベンチがいない（同じ条件）",
+   "expected": "stop",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "result_after": null,
+   "answered_kinds": [],
+   "equal_to_reading_s": [],
+   "unchanged_on_reject": [
+    true
+   ],
+   "rows": 3
+  },
+  "attacker_last_and_attacker_no_bench (different conditions)": {
+   "label_ja": "攻撃側が最後のサイド・攻撃側にベンチなし（違う条件）",
+   "expected": "stop",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "result_after": null,
+   "answered_kinds": [],
+   "equal_to_reading_s": [],
+   "unchanged_on_reject": [
+    true
+   ],
+   "rows": 3
+  },
+  "gastly_side_last_and_gastly_side_no_bench (different conditions)": {
+   "label_ja": "ゴース側が最後のサイド・ゴース側にベンチなし（違う条件）",
+   "expected": "stop",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "result_after": null,
+   "answered_kinds": [],
+   "equal_to_reading_s": [],
+   "unchanged_on_reject": [
+    true
+   ],
+   "rows": 3
+  },
+  "both_last_and_attacker_no_bench (2 vs 1 conditions)": {
+   "label_ja": "双方が最後のサイド・攻撃側にベンチなし（2 対 1 の条件）",
+   "expected": "stop",
+   "before": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "after": "rejected(UNRESOLVED_DESTINY_BOND_KNOCKOUT)",
+   "result_after": null,
+   "answered_kinds": [],
+   "equal_to_reading_s": [],
+   "unchanged_on_reject": [
+    true
+   ],
+   "rows": 3
+  },
+  "control_non_lethal (both_last prizes)": {
+   "label_ja": "対照: 非致死のダメージ（双方の残りサイド 1）",
+   "expected": "no_bond",
+   "before": "accepted",
+   "after": "accepted",
+   "result_after": null,
+   "answered_kinds": [
+    []
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "control_no_bond (both_last prizes)": {
+   "label_ja": "対照: ［みちづれ］を使っていない（双方の残りサイド 1）",
+   "expected": "no_bond",
+   "before": "accepted",
+   "after": "accepted",
+   "result_after": {
+    "winner": 1,
+    "conditions": [
+     "ALL_PRIZES_TAKEN"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  },
+  "control_bond_expired (both_last prizes)": {
+   "label_ja": "対照: 効果が切れたあと（双方の残りサイド 1）",
+   "expected": "no_bond",
+   "before": "accepted",
+   "after": "accepted",
+   "result_after": {
+    "winner": 1,
+    "conditions": [
+     "ALL_PRIZES_TAKEN"
+    ]
+   },
+   "answered_kinds": [
+    [
+     "take_prize"
+    ]
+   ],
+   "equal_to_reading_s": [
+    true
+   ],
+   "unchanged_on_reject": [],
+   "rows": 4
+  }
+ },
+ "probe_counts": {
+  "rows": 63,
+  "accepted_after": 48,
+  "changed_to_accepted": 32,
+  "hc2_after": 10
+ },
+ "saved_game_source_on_0239": {
+  "replay": "unsupported",
+  "replay_problems": [
+   "implementation_differs",
+   "engine_version_differs"
+  ],
+  "rows_rerun": 215,
+  "rows_matched": true,
+  "verified_seq": 215,
+  "verified_accepted": 215,
+  "start_verified": true
+ },
+ "tests": {
+  "new_module": "tests/test_destiny_bond_one_side_win_v0_239.py",
+  "new_tests": 9,
+  "first_difference": "test_held_cards_v0_31_stops.test_hc2_destiny_bond_ending_the_game: 2 one-side boards x 3 preflight modes accepted; expectations changed, 2 both-side boards added",
+  "full_modules": 409,
+  "full_passed": 408,
+  "full_failed": [
+   "tests.test_verification_ai_prestop"
+  ],
+  "prestop_reruns": {
+   "lt185_1": 1,
+   "lt185_2": 1,
+   "lt185_3": 1,
+   "lt186r_1": 1,
+   "lt186r_2": 1,
+   "lt186r_3": 0
+  },
+  "prestop_note": "row bytes depend on the digits of the recorded elapsed seconds; same 2 tests fail on 0.238.0",
+  "interrupted": "the background run was stopped by the host for low memory after 403 modules; the remaining 6 were run from where it stopped",
+  "generators": {
+   "checks_gen_fix1": [
+    [
+     "build_convention_records_check",
+     0
+    ],
+    [
+     "build_diagnostic_catalog_check",
+     0
+    ],
+    [
+     "build_play_policy_family_plan_check",
+     0
+    ],
+    [
+     "build_stop_policy_classification_check",
+     1
+    ],
+    [
+     "check_implementation_assumptions_check",
+     0
+    ],
+    [
+     "check_implementation_assumptions_sites",
+     0
+    ]
+   ],
+   "checks_gen_fix2": [
+    [
+     "build_convention_records_check",
+     0
+    ],
+    [
+     "build_diagnostic_catalog_check",
+     0
+    ],
+    [
+     "build_play_policy_family_plan_check",
+     0
+    ],
+    [
+     "build_stop_policy_classification_check",
+     0
+    ],
+    [
+     "check_implementation_assumptions_check",
+     0
+    ],
+    [
+     "check_implementation_assumptions_sites",
+     0
+    ]
+   ],
+   "checks_gen_version": [
+    [
+     "build_convention_records_check",
+     0
+    ],
+    [
+     "build_diagnostic_catalog_check",
+     0
+    ],
+    [
+     "build_play_policy_family_plan_check",
+     0
+    ],
+    [
+     "build_stop_policy_classification_check",
+     0
+    ],
+    [
+     "check_implementation_assumptions_check",
+     0
+    ],
+    [
+     "check_implementation_assumptions_sites",
+     0
+    ]
+   ]
+  },
+  "version": [
+   [
+    "tests.test_preset_decks_v0_20",
+    0
+   ],
+   [
+    "tests.test_distribution",
+    0
+   ]
+  ]
+ },
+ "distribution": {
+  "version": "0.239.0",
+  "commit": "30a79bee8b30832a91f997b23b3b4f07bf1a74e6",
+  "wheel": "kyuura_engine-0.239.0-py3-none-any.whl",
+  "wheel_sha256": "40B6E0BDB4F253CF4D41E2390C674E1D3E1D353599C9E5BFFC265A287AAE81A5",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@30a79bee8b30832a91f997b23b3b4f07bf1a74e6",
+  "installed_version": "0.239.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "a first version query was run from the main checkout as the working directory and imported its kyuura_engine (0.199.0) through python -c's sys.path; rerun with -I from a neutral directory: the installed module is the venv's, 0.239.0"
+ },
+ "rerun": {
+  "plan": "vai-batch-db239-c1",
+  "plan_sha256": "3bea649f415456e1741f5511ca87f40e5c27160fa6787fbe711ccfd1b803be6d",
+  "compared_with": "vai-batch-ng238-c1 games[2] (game 3 of the old plan; game names carry the seed and are left out)",
+  "plan_diff_paths": [
+   "/batch_id",
+   "/commits/engine",
+   "/commits/tool",
+   "/games/0/config/run_id",
+   "/games/0/decks/0/legality/engine/behavior_digest",
+   "/games/0/decks/0/legality/engine/version",
+   "/games/0/decks/1/legality/engine/behavior_digest",
+   "/games/0/decks/1/legality/engine/version",
+   "/games/0/game_id",
+   "/identity/engine/implementation/behavior_digest",
+   "/identity/engine/implementation/version",
+   "/identity/engine/version",
+   "/limits/max_games",
+   "/written"
+  ],
+  "first_difference_operation": 215,
+  "accepted_before": 215,
+  "public_log_equal_before": true,
+  "public_log_events_before": 649,
+  "turn80": {
+   "old": {
+    "submit": "rejected",
+    "code": "UNRESOLVED_DESTINY_BOND_KNOCKOUT",
+    "next_accepted": [
+     "ごくらくかふん"
+    ]
+   },
+   "new": {
+    "submit": "accepted",
+    "prizes_left_before": [
+     3,
+     1
+    ],
+    "bench_before": [
+     5,
+     5
+    ],
+    "events_after": [
+     [
+      "destiny_bond",
+      1
+     ],
+     [
+      "knock_out",
+      1
+     ],
+     [
+      "knock_out",
+      0
+     ],
+     [
+      "take_prize",
+      1
+     ],
+     [
+      "take_prize",
+      0
+     ],
+     [
+      "game_end",
+      null
+     ]
+    ],
+    "answers": [
+     [
+      0,
+      [
+       1
+      ]
+     ],
+     [
+      1,
+      [
+       0
+      ]
+     ],
+     [
+      0,
+      [
+       1
+      ]
+     ]
+    ],
+    "end": {
+     "winner": 1,
+     "conditions": [
+      [
+       1,
+       "ALL_PRIZES_TAKEN"
+      ]
+     ]
+    }
+   }
+  },
+  "games": {
+   "old": {
+    "batch": "vai-batch-ng238-c1",
+    "engine_version": "0.238.0",
+    "termination": "game_over",
+    "detail": {
+     "result": {
+      "outcome": "win",
+      "winner": 1
+     },
+     "segment": 0
+    },
+    "turns": 85,
+    "accepted": 231,
+    "rejected": 1,
+    "judge": {
+     "expected": 231,
+     "undetermined": 1
+    },
+    "operations": 232,
+    "public_events": 702
+   },
+   "new": {
+    "batch": "vai-batch-db239-c1",
+    "engine_version": "0.239.0",
+    "termination": "game_over",
+    "detail": {
+     "result": {
+      "outcome": "win",
+      "winner": 1
+     },
+     "segment": 0
+    },
+    "turns": 80,
+    "accepted": 219,
+    "rejected": 0,
+    "judge": {
+     "expected": 219
+    },
+    "operations": 219,
+    "public_events": 658
+   }
+  },
+  "public_summary_check": {
+   "format": "kyuura-vai-db239-public-check/1",
+   "dirs": {
+    "public/runs/vai-batch-db239-c1": {
+     "files": [
+      "summary.json"
+     ],
+     "seed_keys": [],
+     "seed_numbers": [],
+     "seed_strings": [],
+     "clean": true
+    }
+   },
+   "batch_names_without_seed": true,
+   "ok": true
+  }
+ }
+}

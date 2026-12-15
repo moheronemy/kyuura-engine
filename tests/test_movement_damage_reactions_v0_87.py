@@ -427,9 +427,11 @@ class ShockBlastTest(unittest.TestCase):
         self.assertEqual(len(new_events(state, attack(state, 1, (TL,)), "shock_blast_damage")), 2)
 
     def test_z9_only_when_the_reading_matters(self):
-        # 闘に弱い相手（弱点 雷）: ヒトデマン（弱点 雷）がダメージを与えれば Z9。弱点・抵抗力が雷でないラッタなら進む
+        # v0.241: ［ショックボム］は弱点・抵抗力を計算しない（docs/shock-blast-fixed-damage-v0.241.md）。ヒトデマン（弱点 雷）がダメージを与えても Z9 にならず、
+        # 「うら」ならヒトデマンも 20（v0.87〜v0.240 は Z9）。弱点・抵抗力が雷でないラッタも進む
         state = board(mon(H.STARYU, (W,)), opponent=electrode())
-        rejects(self, state, UseAttack(0, 0), Z9)
+        tails = attack(state, 0, (TL,))
+        self.assertEqual([e["amount"] for e in new_events(state, tails, "shock_blast_damage")], [20, 20])
         other = board(mon(H.RATTATA, (DCE,)), opponent=electrode())
         self.assertEqual(attack(other, 0, (TL,)).phase.value != "halted", True)
 

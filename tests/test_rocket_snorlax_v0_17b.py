@@ -21,6 +21,7 @@ import pickle
 import unittest
 from collections import Counter
 from types import MappingProxyType
+from unittest import mock
 
 from kyuura_engine import (
     EndTurn, EnergyType, IllegalActionError, Phase, ResolveDecision, UnsupportedError, UseAttack, UsePokemonPower, apply_command,
@@ -34,6 +35,7 @@ from kyuura_engine.resolution import catalog as C
 from kyuura_engine.resolution import PREFLIGHT_MODES, contract, programs
 from kyuura_engine.rng import copy_rng, rng_fingerprint
 from kyuura_engine.state import PreventDamage
+from tests.helpers import play_first_options, with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.helpers import (
     CARD_DATA_COMMIT,
     with_card_data_commit_before_v0_69,
@@ -263,8 +265,14 @@ class RestlessSleepTest(unittest.TestCase):
 
     def test_double_knock_out_stops_before_the_attack(self):
         """カビゴンがワザのダメージで、ワザを使ったポケモンが 20 で、そろってきぜつしうるなら C18 と同じ問い（Z13。新しいコードにしない）で宣言の
-        前に止める。理由の文は「わるいねぞう」と p.245。隣の止まらない場合: カビゴンがねむりでない・ワザを使ったポケモンが 20 で HP 未満。"""
-        state = board(machop(damage=30), snorlax(sleep=True, damage=60))
+        前に止める。理由の文は「わるいねぞう」と p.245。隣の止まらない場合: カビゴンがねむりでない・ワザを使ったポケモンが 20 で HP 未満。v0.243・v0.244
+        （docs/c18-no-win-v0.244.md）は双方のベンチをなくした盤面（双方が勝ちの条件を満たす）で確かめた。v0.245（docs/both-win-v0.245.md）から勝ちの条件では止めないので、
+        同じきぜつの判定で学習装置がはたらく盤面（``with_exp_all_focus_band``）で確かめる。双方のベンチをなくした盤面は、双方のきぜつを同時のきぜつとして処理してサドン・デスになる。"""
+        bare = board(machop(damage=30), snorlax(sleep=True, damage=60), mine_bench=(), theirs_bench=())
+        ended = play_first_options(bare, UseAttack(0, 0))
+        self.assertEqual((ended.result.outcome, sorted(ended.result.conditions)),
+                         ("sudden_death", [(0, "OPPONENT_CANNOT_FIELD_ACTIVE"), (1, "OPPONENT_CANNOT_FIELD_ACTIVE")]))
+        state = with_exp_all_focus_band(board(machop(damage=30), snorlax(sleep=True, damage=60)))
         before = snapshot(state)
         with self.assertRaises(UnsupportedError) as ctx:
             apply_command(state, UseAttack(0, 0))
@@ -286,17 +294,24 @@ class RestlessSleepTest(unittest.TestCase):
         """Z9: 説明に「弱点・抵抗力」に関係なく、がない特殊能力のダメージで、受けるポケモンの弱点・抵抗力が与えるポケモンのタイプ（無色）なら、
         計算するかで結果が変わるので止める。今の対応カード（kyuura の記録の 780 枚）に無色の弱点・抵抗力はないので、カードの定義を書きかえた
         テスト専用のカードの組で確かめる（v0.17〜v0.60 はコードのない問いで RuntimeError。v0.61 で［ファイナルビーム］（説明に弱点・抵抗力がなく、
-        受けるポケモンの弱点「水」で起こる）のために停止コード UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE を付けた。docs/reactive-powers-trainer-damage-v0.61.md）。"""
+        受けるポケモンの弱点「水」で起こる）のために停止コード UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE を付けた。docs/reactive-powers-trainer-damage-v0.61.md）。
+
+        v0.242（docs/power-damage-weakness-resistance-v0.242.md）: ［わるいねぞう］も弱点・抵抗力を計算しない（``ignores_weakness_resistance`` は真）ので、今の登録では止めずに 20。
+        解決の基盤の比べ（弱点・抵抗力を計算する効果のときだけ。変異 S10 の証人）は、効果の型の値を偽にして確かめる。"""
         pool = load_card_pool()
         definitions = dict(pool.definitions)
         definitions[MACHOP] = dataclasses.replace(definitions[MACHOP], weakness=EnergyType.COLORLESS)
         test_pool = CardPool(MappingProxyType(definitions), pool.playable_ids, pool.source, pool.effects)
         state = board(machop(), snorlax(sleep=True), pool=test_pool)
         before = snapshot(state)
-        with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(state, UseAttack(0, 0))
+        with mock.patch.object(E.CounterattackDamageWhileAsleep, "ignores_weakness_resistance", False):
+            with self.assertRaises(UnsupportedError) as ctx:
+                apply_command(state, UseAttack(0, 0))
         self.assertEqual(ctx.exception.code, "UNRESOLVED_POWER_DAMAGE_WEAKNESS_RESISTANCE")
         self.assertEqual(snapshot(state), before)
+        new = apply_command(state, UseAttack(0, 0))
+        self.assertEqual([(e["amount"], e["attacker_pokemon_id"]) for e in events(new, len(state.log), "counterattack")], [(20, state.players[0].active.pokemon_id)])
+        self.assertEqual(check_invariants(new), [])
         # はんげき（説明に「弱点・抵抗力」に関係なく、がある）は止めない
         state = board(machop(), machamp(), pool=test_pool)
         self.assertEqual(check_invariants(apply_command(state, UseAttack(0, 0))), [])
@@ -358,7 +373,7 @@ class TumbleTest(unittest.TestCase):
         self.assertEqual(events(new, len(state.log), "special_condition"), [])
         self.assertIn("knock_out", kinds(new, len(state.log)))
         with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(board(snorlax(damage=80), machamp(damage=80), turn=TURN + 4), UseAttack(0, 0))
+            apply_command(with_exp_all_focus_band(board(snorlax(damage=80), machamp(damage=80), turn=TURN + 4)), UseAttack(0, 0))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
         self.assertEqual(ctx.exception.code, DOUBLE_KO)
 
     def test_retaliation_comes_before_self_sleep(self):
@@ -372,9 +387,14 @@ class TumbleTest(unittest.TestCase):
         new = apply_command(with_coin_results(board(snorlax(), wartortle), T), UseAttack(0, 0))
         self.assertEqual(new.players[0].active.damage, 20)
         self.assertTrue(new.players[0].active.conditions.asleep)
+        # v0.246（docs/retaliation-both-ko-v0.246.md）: そろってきぜつしうる盤面で W24 で止めるのは、同じきぜつの判定でほかの効果（学習装置）がはたらくときだけ。
+        # ほかの効果がなければ止めず、2 匹のきぜつを同じきぜつの処理で扱う
+        both = board(snorlax(damage=80), {"card": ROCKETS_MOLTRES, "retaliation": TURN - 1, "damage": 40})
         with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(board(snorlax(damage=80), {"card": ROCKETS_MOLTRES, "retaliation": TURN - 1, "damage": 40}), UseAttack(0, 0))
+            apply_command(with_exp_all_focus_band(both), UseAttack(0, 0))
         self.assertEqual(ctx.exception.code, "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT")
+        new = apply_command(both, UseAttack(0, 0))
+        self.assertEqual([(e["player"], e.get("simultaneous")) for e in new.log[len(both.log):] if e["kind"] == "knock_out"], [(1, True), (0, True)])
 
     def test_no_damage_stops_before_the_attack(self):
         """ディフェンダーで 0・「ダメージを受けない」状態（かたまる）・「とうめい」で受けない、のどれかになりうると、自分をねむりにするかが決まらない
@@ -436,9 +456,12 @@ SNORLAX_DECK = expand_decklist({
 })
 SEEDS = tuple(range(80))
 HALTED = {27: "UNRESOLVED_MULLIGAN_COMPENSATION"}  # 対戦準備の既存の未解決の裁定（v0.1 から。R団のカビゴンとは関係しない）
+SUDDEN_DEATH_SEEDS = {52}  # v0.245: 双方が勝ちの条件を満たす C18 で拒否していた宣言を受理して、サドン・デスで終わる対戦（docs/both-win-v0.245.md）
 # たおれこむで自分をねむりにし、相手の番に［わるいねぞう］がはたらいた（20 でワザを使ったポケモンがきぜつ）対戦（v0.17b）
 GOLDEN_SEED = 4
-GOLDEN = (151, 46, Phase.GAME_OVER, "d2a4cb4068cb0710de4098897f0293b1e253d6252823e0552ffe6cee8c0990d6")
+# v0.246（docs/retaliation-both-ko-v0.246.md）: この局の番 25 で W24 で拒否していたワザ（「ほのおのかべ」の R団のファイヤーへ）が受理され、同時のきぜつのあとの続きが変わった
+# （v0.245 までは (151, 46, Phase.GAME_OVER, "d2a4cb4068cb0710de4098897f0293b1e253d6252823e0552ffe6cee8c0990d6")。最初の差は文書の 4 章）
+GOLDEN = (197, 60, Phase.GAME_OVER, "6153e19073bbfee6028ec706ea6a16d93a57e6e7babfe0f87339c4ddb986c977")
 
 
 def decks(seed):
@@ -500,14 +523,17 @@ class NaturalGamesTest(unittest.TestCase):
 
     def test_counts(self):
         """自然な対戦の中で、たおれこむで自分をねむりにし、相手の番に［わるいねぞう］がはたらき（きぜつしても）、たおれこむが Z23 で止まり、ねむりの
-        カビゴンはワザを宣言できない（1 回も起こらない試験を成功と数えない）。"""
+        カビゴンはワザを宣言できない（1 回も起こらない試験を成功と数えない）。v0.245（docs/both-win-v0.245.md）: 双方が勝ちの条件を満たす C18 で拒否していた宣言を
+        受理するようになり、1 局がサドン・デスで終わる（``SUDDEN_DEATH_SEEDS``）。"""
         counted = self.total()
         for key in (f"attack_{TUMBLE}", "tumble_self_sleep", "restless_sleep", "restless_sleep_knock_out", f"stopped_attack_{NO_DAMAGE}",
                     "rejected_attack_POKEMON_ASLEEP", "sleep_check"):
             self.assertGreater(counted[key], 0, (key, dict(counted)))
         halted = {seed: state.halt.code for seed, (state, _, _) in self.games.items() if state.phase is Phase.HALTED}
         self.assertEqual(halted, HALTED)
-        self.assertEqual(counted["phase_game_over"], len(SEEDS) - len(HALTED))
+        sudden = {seed for seed, (state, _, _) in self.games.items() if state.phase is Phase.SUDDEN_DEATH}
+        self.assertEqual(sudden, SUDDEN_DEATH_SEEDS)
+        self.assertEqual(counted["phase_game_over"], len(SEEDS) - len(HALTED) - len(SUDDEN_DEATH_SEEDS))
 
     def test_invariants_logs_and_serialization(self):
         """どの対戦も、不変条件・ログの監査（［わるいねぞう］の時点・量・ねむりの条件を、ログから組み立てた特殊状態で確かめる）・書き出しの監査に通る。"""

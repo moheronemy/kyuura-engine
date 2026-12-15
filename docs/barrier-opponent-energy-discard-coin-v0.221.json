@@ -1,0 +1,8093 @@
+{
+ "format": "kyuura-barrier-opponent-energy-discard-coin/1",
+ "date": "2026-11-30",
+ "base": {
+  "commit": "d97d4578d460b58b3d4dd6bbe13df6bbcdba5bfc",
+  "branch": "claude/barrier-element-coin-move-lock",
+  "engine_version": "0.220.0",
+  "commits": {
+   "fix": "22d4ba7",
+   "version_0_221_0": "2d69b3d61b4955717a15a5dd36379c35977e2b1f"
+  }
+ },
+ "reading": "damage, then (the opponent's active has an energy card and is not knocked out by the damage) one coin of the element; on heads the attacking player chooses one attached energy card (basic or special; counted as cards, not units) and it is discarded. No energy card / knocked out: no coin. Against AttackBarrier (Barrier / まもりのはどう) flip as printed; Barrier prevents the damage and, on heads, the discard before the choice, so the choice is not issued and the energy stays. Without protection unchanged. Card-text based implementation reading, same as v0.204-v0.220; no direct ruling of the time found",
+ "fixed": [
+  "ES3-006 ようかい",
+  "ES3-026 サイコブラスト",
+  "GD3-004 はかいでんぱ",
+  "PMCG5-039 はかいでんぱ",
+  "NIP2X-003 はかいビーム",
+  "PMCG6-006 はかいビーム",
+  "PMCG5-029 はかいのうず",
+  "neo4-039 はかいのいちげき"
+ ],
+ "scope": {
+  "changed": [
+   "DiscardOpponentEnergy.barrier_coin_path: not each_bench, chosen None and the v0.217 _barrier_lock_coin_path; the void check before the element coin does not stop when every void is Barrier and the path holds"
+  ],
+  "not_changed": [
+   "CoinDiscardOpponentEnergyEach (スーパーデストロイ; each_bench, no damage)",
+   "やきつくす (other elements)",
+   "the chosen-target element (DiscardOpponentEnergy(chosen=...))",
+   "the target check before the coin (no energy card, KO, タケシの保護)"
+  ],
+  "whole_coin_or_return_110": {
+   "count": 110,
+   "before_heads": {
+    "INSUFFICIENT_ENERGY": 2,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "accepted": 101,
+    "setup_error": 4
+   },
+   "after_heads": {
+    "INSUFFICIENT_ENERGY": 2,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "accepted": 101,
+    "setup_error": 4
+   },
+   "changed": {},
+   "still_hc3": []
+  },
+  "all_registrations": {
+   "count": 1758,
+   "before_heads": {
+    "INSUFFICIENT_ENERGY": 25,
+    "MARKER_REQUIRED": 1,
+    "NOT_ENOUGH_DAMAGE_COUNTERS": 1,
+    "NO_DAMAGE_COUNTERS": 1,
+    "PREVIOUS_ATTACK_NOT_USED": 1,
+    "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+    "UNRESOLVED_COPIED_ATTACK": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_DISCARD_ENERGY_TIMING": 11,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 13,
+    "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+    "UNRESOLVED_LOCK_ON_PROTECTED_TARGET": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 66,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 19,
+    "UNRESOLVED_STATED_CARDS_SHORT": 3,
+    "UNRESOLVED_STRANGE_GAS_PROTECTED_POKEMON": 1,
+    "accepted": 1587,
+    "setup_error": 24
+   },
+   "after_heads": {
+    "INSUFFICIENT_ENERGY": 25,
+    "MARKER_REQUIRED": 1,
+    "NOT_ENOUGH_DAMAGE_COUNTERS": 1,
+    "NO_DAMAGE_COUNTERS": 1,
+    "PREVIOUS_ATTACK_NOT_USED": 1,
+    "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+    "UNRESOLVED_COPIED_ATTACK": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_DISCARD_ENERGY_TIMING": 11,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 13,
+    "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+    "UNRESOLVED_LOCK_ON_PROTECTED_TARGET": 1,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 66,
+    "UNRESOLVED_PREVENTED_EFFECT_COIN": 11,
+    "UNRESOLVED_STATED_CARDS_SHORT": 3,
+    "UNRESOLVED_STRANGE_GAS_PROTECTED_POKEMON": 1,
+    "accepted": 1595,
+    "setup_error": 24
+   },
+   "changed": {
+    "ES3-006#1 ようかい": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "ES3-026#1 サイコブラスト": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "GD3-004#0 はかいでんぱ": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "NIP2X-003#1 はかいビーム": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "PMCG5-029#0 はかいのうず": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "PMCG5-039#0 はかいでんぱ": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "PMCG6-006#1 はかいビーム": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ],
+    "neo4-039#0 はかいのいちげき": [
+     [
+      "UNRESOLVED_PREVENTED_EFFECT_COIN",
+      "UNRESOLVED_PREVENTED_EFFECT_COIN"
+     ],
+     [
+      "accepted",
+      "accepted"
+     ]
+    ]
+   },
+   "still_hc3": [
+    "ES3-032#0 ツイスター",
+    "GD6-003#0 ライフダウン",
+    "PMCG5-024#0 スミをかける",
+    "PMCG5-032#1 スーパーデストロイ",
+    "PMCG6-047#0 ライフダウン",
+    "PR1-035#0 あくまののろい",
+    "SI-008#0 ふしぎなかおり",
+    "neo1-020#1 やきこがす",
+    "neo3-019#1 オクタンほう",
+    "neo3-023#1 やきつくす",
+    "neo3-036#0 サイキックダメージ"
+   ]
+  }
+ },
+ "scan_all_stages_320": {
+  "before": {
+   "accepted": 308,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5
+  },
+  "after": {
+   "accepted": 308,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5
+  },
+  "changed": [],
+  "targets_in_scan": []
+ },
+ "scan_basic_191": {
+  "before": {
+   "accepted": 189,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2
+  },
+  "after": {
+   "accepted": 189,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2
+  }
+ },
+ "probe_regressions": {
+  "v0_220": {
+   "cases": 48,
+   "same_as_0_220_0": true
+  },
+  "v0_219": {
+   "cases": 32,
+   "same_as_0_219_0": true
+  },
+  "v0_218": {
+   "cases": 35,
+   "same_as_0_218_0": true
+  }
+ },
+ "probe": {
+  "cases": 88,
+  "changed_cases": [
+   "ES3-006#1:barrier:heads",
+   "ES3-006#1:barrier:tails",
+   "ES3-006#1:mamori:heads",
+   "ES3-006#1:mamori:tails",
+   "ES3-026#1:barrier:heads",
+   "ES3-026#1:barrier:tails",
+   "ES3-026#1:mamori:heads",
+   "ES3-026#1:mamori:tails",
+   "GD3-004#0:barrier:heads",
+   "GD3-004#0:barrier:tails",
+   "GD3-004#0:mamori:heads",
+   "GD3-004#0:mamori:tails",
+   "NIP2X-003#1:barrier:heads",
+   "NIP2X-003#1:barrier:tails",
+   "NIP2X-003#1:mamori:heads",
+   "NIP2X-003#1:mamori:tails",
+   "PMCG5-029#0:barrier:heads",
+   "PMCG5-029#0:barrier:tails",
+   "PMCG5-029#0:mamori:heads",
+   "PMCG5-029#0:mamori:tails",
+   "PMCG5-039#0:barrier:heads",
+   "PMCG5-039#0:barrier:tails",
+   "PMCG5-039#0:mamori:heads",
+   "PMCG5-039#0:mamori:tails",
+   "PMCG6-006#1:barrier:heads",
+   "PMCG6-006#1:barrier:tails",
+   "PMCG6-006#1:mamori:heads",
+   "PMCG6-006#1:mamori:tails",
+   "neo4-039#0:barrier:heads",
+   "neo4-039#0:barrier:tails",
+   "neo4-039#0:mamori:heads",
+   "neo4-039#0:mamori:tails"
+  ],
+  "all_modes_and_api_same_as_direct": true,
+  "neutral_shield_control": {
+   "derived": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "legacy": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "derived_full": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "unchanged": true
+  },
+  "before": {
+   "ES3-006#1:barrier:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-006#1:barrier:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-006#1:mamori:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-006#1:mamori:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-006#1:neutral:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-006#1:neutral:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-006#1:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:barrier:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-026#1:barrier:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-026#1:mamori:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-026#1:mamori:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-026#1:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     60
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     60
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 50,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 50,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 50,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 50,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:barrier:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "GD3-004#0:barrier:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "GD3-004#0:mamori:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "GD3-004#0:mamori:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "GD3-004#0:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-101",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-101",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-101"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 10,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-101",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 10,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      15
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:barrier:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "NIP2X-003#1:barrier:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "NIP2X-003#1:mamori:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "NIP2X-003#1:mamori:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "NIP2X-003#1:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-101",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-101",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-101"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 20,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-101",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      15
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:barrier:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-029#0:barrier:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-029#0:mamori:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-029#0:mamori:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-029#0:neutral:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-029#0:neutral:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-029#0:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:barrier:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-039#0:barrier:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-039#0:mamori:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-039#0:mamori:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-039#0:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-101",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-101",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-101"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 10,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-101",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 10,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      15
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:barrier:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG6-006#1:barrier:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG6-006#1:mamori:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG6-006#1:mamori:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG6-006#1:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-101",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-101",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-101"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 20,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-101",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:barrier:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo4-039#0:barrier:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo4-039#0:mamori:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo4-039#0:mamori:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo4-039#0:neutral:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo4-039#0:neutral:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo4-039#0:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 70,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 70,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      19
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 70,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 70,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   }
+  },
+  "after": {
+   "ES3-006#1:barrier:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:barrier:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:mamori:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:mamori:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:neutral:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-006#1:neutral:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "ES3-006#1:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-006#1:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:barrier:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:barrier:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:mamori:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:mamori:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     60
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     60
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 50,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 50,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 50,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 50,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "ES3-026#1:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     30
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:barrier:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:barrier:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:mamori:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:mamori:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-101",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-101",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-101"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 10,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-101",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 10,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      15
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "GD3-004#0:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:barrier:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:barrier:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:mamori:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:mamori:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-101",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-101",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-101"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 20,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-101",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      15
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "NIP2X-003#1:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:barrier:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:barrier:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:mamori:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:mamori:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18,
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:neutral:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-029#0:neutral:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "PMCG5-029#0:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-029#0:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:barrier:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:barrier:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:mamori:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:mamori:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17,
+      18
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-101",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-101",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-101"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 10,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-101",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 10,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      15
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      15,
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 30,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG5-039#0:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     10
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:barrier:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18,
+      19
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:barrier:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18,
+      19
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:mamori:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18,
+      19
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:mamori:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17,
+      18,
+      19
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:neutral:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-101",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-101",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-101"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 20,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-101",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:neutral:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PR1-005",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      16
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      16,
+      17
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 40,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "PMCG6-006#1:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     20
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:barrier:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      20,
+      21,
+      22
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:barrier:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-050",
+     "damage": 20,
+     "energy": [
+      "PMCG1-101",
+      "PMCG1-101",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      20,
+      21,
+      22
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:mamori:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "effect_prevented",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [
+     "energy_discard"
+    ],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      20,
+      21,
+      22
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:mamori:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage_prevented",
+     "coin_flip",
+     "persistent_effect_removed",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [],
+    "damage_prevented": 1,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "neo4-093",
+     "damage": 20,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      20,
+      21,
+      22
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:neutral:heads": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo4-039#0:neutral:tails": {
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "answered": [],
+    "coins": null,
+    "kinds": null,
+    "damage_events": null,
+    "damage_prevented": null,
+    "effect_prevented": null,
+    "discarded": null,
+    "knocked_out": null,
+    "attack_coins": null,
+    "defender": null,
+    "decision": null,
+    "current_player": null,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "rejected",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": true
+   },
+   "neo4-039#0:none:heads:pick=PMCG1-102": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-102",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-102"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 70,
+     "energy": [
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-102",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:none:heads:pick=PMCG1-096": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [
+     {
+      "player": 0,
+      "kind": "discard_opponent_energy",
+      "options": [
+       "PMCG1-102",
+       "PMCG1-096"
+      ],
+      "value": "PMCG1-096",
+      "coins_before_choice": 1
+     }
+    ],
+    "coins": [
+     "heads"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "discard_attached_energy",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [
+     "PMCG1-096"
+    ],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 70,
+     "energy": [
+      "PMCG1-102"
+     ],
+     "energy_uids_kept": [
+      19
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "value": "PMCG1-096",
+       "check_valid": true,
+       "submit": "accepted"
+      }
+     ]
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:none:tails": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [
+     "tails"
+    ],
+    "kinds": [
+     "attack",
+     "damage",
+     "coin_flip",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 1,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 70,
+     "energy": [
+      "PMCG1-102",
+      "PMCG1-096"
+     ],
+     "energy_uids_kept": [
+      19,
+      20
+     ]
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:noenergy:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "turn_end",
+     "pokemon_check",
+     "turn_start",
+     "draw"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 0,
+    "attack_coins": 0,
+    "defender": {
+     "card": "PMCG1-042",
+     "damage": 70,
+     "energy": [],
+     "energy_uids_kept": []
+    },
+    "decision": null,
+    "current_player": 1,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   },
+   "neo4-039#0:ko:heads": {
+    "outcome": "accepted",
+    "code": null,
+    "answered": [],
+    "coins": [],
+    "kinds": [
+     "attack",
+     "damage",
+     "knock_out"
+    ],
+    "damage_events": [
+     50
+    ],
+    "damage_prevented": 0,
+    "effect_prevented": [],
+    "discarded": [],
+    "knocked_out": 1,
+    "attack_coins": 0,
+    "defender": null,
+    "decision": "take_prize",
+    "current_player": 0,
+    "next_turn": null,
+    "modes_same_as_direct": true,
+    "api": {
+     "check_valid": true,
+     "submit": "accepted",
+     "answers": []
+    },
+    "api_same_as_direct": true,
+    "unchanged_on_reject": null
+   }
+  }
+ },
+ "tests": {
+  "related_modules": 194,
+  "related_failed_before_expectation_updates": [
+   "tests.test_cd4_opponent_energy_coins_v0_33"
+  ],
+  "rerun_after_updates": {
+   "modules": 3,
+   "exit_0": 3
+  },
+  "expectation_updates": [
+   "v0.33 OpponentEnergyDiscardTest.test_barrier (はかいでんぱ PMCG5-039, はかいビーム PMCG6-006): Barrier HC3 -> acceptance (1 coin, effect_prevented on heads, no choice, energy kept)"
+  ],
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}

@@ -27,12 +27,13 @@ from kyuura_engine.conditions import paralysis_problem
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.state import Phase
 
+from tests.helpers import with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）。v0.246 は W24 も
 from tests.helpers import (
     BEEDRILL, BUTTERFREE, CATERPIE, DEFENDER, DEWGONG, DODUO, FEW_BASICS, GRASS, GROWLITHE, H, KAKUNA, METAPOD, PARAS, PLUSPOWER,
     POTION, PONYTA, RATTATA, SEEL, SWITCH, T, VULPIX, WATER, WEEDLE, FIRE, build_test_state, find_seed, uids, with_coin_results,
     BLASTOISE, BULBASAUR, IVYSAUR, SQUIRTLE, VENUSAUR, WARTORTLE, GASTLY, HAUNTER, GRIMER, MUK, PSYCHIC,
     DIGLETT, FIGHTING, HITMONCHAN, LIGHTNING, MACHAMP, MACHOKE, MACHOP, PIKACHU,
-    GIOVANNIS_MACHAMP, GIOVANNIS_MACHOKE, GIOVANNIS_MACHOP, ROCKETS_MOLTRES, ROCKETS_SNORLAX,
+    EXEGGCUTE, EXEGGUTOR, GIOVANNIS_MACHAMP, GIOVANNIS_MACHOKE, GIOVANNIS_MACHOP, ROCKETS_MOLTRES, ROCKETS_SNORLAX,
 )
 from tests.test_evolution_v0_4a import test_pool
 
@@ -503,11 +504,12 @@ class PokemonCheckBoundaryTest(BoundaryTestCase):
 
     def test_double_poison_knock_out(self):
         state = self.board({"card": RATTATA, "damage": 20, "poison": 10}, {"card": RATTATA, "damage": 20, "poison": 10})
-        halted = apply_command(state, EndTurn(0))
-        self.assert_halted(halted, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT")
-        self.assertEqual([p.active.damage for p in halted.players], [20, 20])  # ダメージを与える前に止めた
-        self.assertNotIn("poison_damage", [e["kind"] for e in halted.log])
-        self.assertEqual(rng_fingerprint(halted.rng), rng_fingerprint(state.rng))
+        # v0.253（docs/pokemon-check-double-knockout-v0.253.md）: 2 の「どく」だけで両方がきぜつするなら止めずに、両方にダメージを与えてきぜつさせる（v0.3a〜v0.252 は止めた）
+        new = self.assert_proceeds(state, EndTurn(0))
+        self.assertEqual([e["player"] for e in new.log if e["kind"] == "poison_damage"], [0, 1])
+        self.assertEqual([e["player"] for e in new.log if e["kind"] == "knock_out"], [0, 1])
+        self.assertEqual((new.decision.kind, new.decision.player), ("prize_first", 0))
+        self.assertEqual(rng_fingerprint(new.rng), rng_fingerprint(state.rng))
         # 片方だけきぜつ・どちらもきぜつしない・片方だけどく は止めない
         for own, opponent in (
             ({"card": RATTATA, "damage": 10, "poison": 10}, {"card": RATTATA, "damage": 20, "poison": 10}),
@@ -517,12 +519,12 @@ class PokemonCheckBoundaryTest(BoundaryTestCase):
             self.assert_proceeds(self.board(own, opponent), EndTurn(0))
 
     def test_double_poison_knock_out_of_evolved_pokemon(self):
-        """進化したポケモン（重なり 3 枚）でも同じ（v0.4c の 2 進化。きぜつの処理の前に止めるので、重なりのトラッシュもない）。"""
+        """進化したポケモン（重なり 3 枚）でも同じ（v0.4c の 2 進化）。v0.253 から、重なりのカードもいっしょにトラッシュする（v0.3a〜v0.252 はきぜつの処理の前に止めた）。"""
         evolved = {"card": BEEDRILL, "evolved_from": [WEEDLE, KAKUNA], "damage": 70, "poison": 10}
         state = self.board(evolved, {"card": RATTATA, "damage": 20, "poison": 10})
-        halted = apply_command(state, EndTurn(0))
-        self.assert_halted(halted, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT")
-        self.assertEqual(len(halted.players[0].active.evolution_stack), 2)
+        new = self.assert_proceeds(state, EndTurn(0))
+        knocked = [e for e in new.log if e["kind"] == "knock_out"]
+        self.assertEqual([(e["player"], len(e.get("evolution_stack", ()))) for e in knocked], [(0, 2), (1, 0)])
 
     def test_both_asleep(self):
         state = self.board({"card": PARAS, "sleep": True}, {"card": PARAS, "sleep": True})
@@ -658,9 +660,17 @@ class PreventedCoinDamageBoundaryTest(BoundaryTestCase):
     def test_trigger_and_neighbours(self):
         doduo = {"card": DODUO, "energy": [FIRE]}
         beedrill = {"card": BEEDRILL, "evolved_from": [WEEDLE, KAKUNA], "energy": [GRASS] * 3}
-        for attacker in (doduo, beedrill, {**doduo, "confusion": True}):
+        # v0.202（docs/coin-times-prevented-damage-v0.202.md）: 「おもて」の数×のワザ（みだれづき・ダブルニードル）は止めない（下の「止めない」）。止める場合は、
+        # 自分のダメージカウンターの数×（いかりのスーパーパンチ）とエネルギーの数だけのコイン（たまなげMAX）
+        machop = {"card": GIOVANNIS_MACHOP, "energy": [FIGHTING] * 2, "damage": 30}
+        exeggutor = {"card": EXEGGUTOR, "evolved_from": EXEGGCUTE, "energy": [GRASS] * 2}
+        for attacker, index in ((machop, 1), (exeggutor, 1), ({**machop, "confusion": True}, 1)):
             with self.subTest(attacker=attacker["card"], confused=attacker.get("confusion", False)):
-                self.assert_rejected(self.board(attacker), UseAttack(0, 0), "UNRESOLVED_PREVENTED_COIN_DAMAGE")
+                self.assert_rejected(self.board(attacker), UseAttack(0, index), "UNRESOLVED_PREVENTED_COIN_DAMAGE")
+        for attacker in (doduo, beedrill):
+            with self.subTest(proceeds=attacker["card"]):
+                done = self.assert_proceeds(with_coin_results(self.board(attacker), H, T), UseAttack(0, 0))
+                self.assertIn("damage_prevented", [e["kind"] for e in done.log])
         # 止めない: ダメージを受けない状態でない相手・ダメージ以外の効果のあるワザ（どくばり）・ふきとばし
         self.assert_proceeds(with_coin_results(self.board(doduo, prevent=False), H, T), UseAttack(0, 0))
         poisoned = self.assert_proceeds(with_coin_results(self.board(beedrill), H), UseAttack(0, 1))
@@ -862,7 +872,8 @@ class CounterattackDoubleKnockoutBoundaryTest(BoundaryTestCase):
         )
         for attacker, index, machamp in triggers:
             with self.subTest(attacker=attacker["card"], confused=attacker.get("confusion", False)):
-                self.assert_rejected(self.board(attacker, machamp=machamp), UseAttack(0, index), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+                # v0.244: 止めるのは双方が勝ちの条件を満たす盤面（双方のサイドが 1 枚）。v0.245（docs/both-win-v0.245.md）: 学習装置がはたらく盤面
+                self.assert_rejected(with_exp_all_focus_band(self.board(attacker, machamp=machamp)), UseAttack(0, index), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         # 止めない 1: ねむりのカイリキー（「はんげき」ははたらかない）。カイリキーだけがきぜつする
         asleep = self.assert_proceeds(self.board(hitmonchan, machamp={"damage": 80, "sleep": True}), UseAttack(0, 1))
         self.assertNotIn("counterattack", [e["kind"] for e in asleep.log])
@@ -985,9 +996,15 @@ class RetaliationDoubleKnockoutBoundaryTest(BoundaryTestCase):
             (hitmonchan, 1, {"damage": 50, "sleep": True}, ()),  # ねむりの R団のファイヤーでも効果ははたらく（W7）
             (hitmonchan, 1, {"damage": 50}, [{"card": MUK, "evolved_from": GRIMER}]),  # かがくへんかガスでも（W18）
         )
+        # v0.246（docs/retaliation-both-ko-v0.246.md）: 止めるのは、同じきぜつの判定でほかの効果（ここでは学習装置）がはたらく盤面だけ。ほかの効果がなければ止めず、
+        # 2 匹のきぜつを同じきぜつの処理で扱う（読み S。プレイ用エンジンの実装解釈）
         for attacker, index, moltres, bench in triggers:
             with self.subTest(attacker=attacker["card"], moltres=moltres, gas=bool(bench), confused=attacker.get("confusion", False)):
-                self.assert_rejected(self.board(attacker, moltres=moltres, mine_bench=bench), UseAttack(0, index), code)
+                if attacker["card"] != MACHAMP:  # カイリキーの盤面の R団のファイヤーは「はんげき」（特殊能力のダメージ）できぜつするので、学習装置ははたらかない
+                    self.assert_rejected(with_exp_all_focus_band(self.board(attacker, moltres=moltres, mine_bench=bench)), UseAttack(0, index), code)
+                self.assert_proceeds(self.board(attacker, moltres=moltres, mine_bench=bench), UseAttack(0, index))
+        together = self.assert_proceeds(self.board(hitmonchan, moltres={"damage": 50}), UseAttack(0, 1))
+        self.assertEqual([(e["player"], e.get("simultaneous")) for e in together.log if e["kind"] == "knock_out"], [(1, True), (0, True)])
         # 止めない 1: 効果がない（R団のファイヤーだけがきぜつする）
         plain = self.assert_proceeds(self.board(hitmonchan, moltres={"damage": 50}, effect=False), UseAttack(0, 1))
         self.assertEqual([e["player"] for e in plain.log if e["kind"] == "knock_out"], [1])

@@ -409,8 +409,9 @@ class BoneCounterTest(unittest.TestCase):
         self.assertEqual((done.players[0].active.markers, [e for e in new_events(state, done, "coin_flip")]), ((), []))
         audited(self, done)
 
-    def test_attack_barrier_stops_before_the_paralysis_coin(self):
-        """相手が「ワザをうけない」状態なら、ダメージも無効で、コインはマヒだけを決めるので HC3（v0.31 と同じ。状態・乱数を変えない）。"""
+    def test_attack_barrier_flips_and_removes_the_counter(self):
+        """相手が「ワザをうけない」状態なら、ダメージも無効で、コインはマヒだけを決める（v0.90〜v0.209 は HC3）。v0.210（docs/barrier-bone-club-coin-v0.210.md） から、ほねカウンターを 1 つ取りのぞき、コインを
+        1 回投げ、マヒにしない。HC3 のまま残るバリアーでない無効（ミュウの［ニュートラルシールド］）の相手では、拒否が状態・乱数を変えない。"""
         from kyuura_engine.state import AttackBarrier
 
         state = board(marowak(markers=[COUNTER_BONE]), opponent=mon(H.CHANSEY))
@@ -420,7 +421,13 @@ class BoneCounterTest(unittest.TestCase):
         state.add_event("persistent_effect_added", player=1, pokemon=chansey.card, pokemon_id=chansey.pokemon_id, persistent_effect="attack_barrier",
                         source_card=chansey.card, source_player=1, active_turn=TURN, effect="test")
         state.turn_number = saved
-        rejects(self, state, UseAttack(0, 1), HC3)
+        for side in (HD, TL):
+            with self.subTest(side=side):
+                done = declare(state, 1, side)
+                self.assertEqual(len(new_events(state, done, "marker_removed")), 1)
+                self.assertEqual(len(new_events(state, done, "damage_prevented")), 1)
+                self.assertEqual((marker_count(done.players[0].active, COUNTER_BONE), done.players[1].active.conditions.names()), (0, ()))
+        rejects(self, board(marowak(markers=[COUNTER_BONE]), opponent=mon("PR1-005", (P,))), UseAttack(0, 1), HC3)
 
     def test_esp_redo_reflips_only_the_paralysis_coin(self):
         """ナツメのESPのやり直しは、コインを投げた要素（マヒ）だけをもう一度処理する（取りのぞき直さない）。ESP はナツメのポケモンにだけつき、このワザを持つナツメのポケモンは

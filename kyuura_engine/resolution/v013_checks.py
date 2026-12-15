@@ -65,4 +65,19 @@ def check(state: GameState, use: AttackUse, effect, attacker, trace: Trace, *, m
         raise problem
 
 
-__all__ = ["MODES", "VERIFIED", "check"]
+def counterattack_settled(state: GameState, use: AttackUse, effect) -> bool:
+    """v0.245（docs/both-win-v0.245.md）: v0.13 の止める関数の C18（``counterattack_double_knockout_problem``）に当たるか（勝ちの条件によらない）。解決の基盤は、この盤面を
+    C18 で止めずに同じきぜつの処理で扱う（読み S。ほかのきぜつの判定の効果があれば止める）が、v0.13 の止める関数はこの読みを知らないので、比べる方法 legacy でも
+    すべての結果を試す方法（derived_full）で確かめる（``flow`` の宣言の前の確認。C18 で止めるかは解決の基盤の ``check_simultaneous`` が決める）。状態を変えない。
+    v0.243・v0.244 の ``counterattack_settled_unless_both_win`` は、2 匹のきぜつで勝ちの条件を双方が満たす盤面を除いていた。"""
+    return counterattack_double_knockout_problem(state, use, effect) is not None
+
+
+def retaliation_settled(state: GameState, use: AttackUse, effect) -> bool:
+    """v0.246（docs/retaliation-both-ko-v0.246.md）: v0.13 の止める関数の W24・S37（``retaliation_double_knockout_problem``）に当たるか。``counterattack_settled`` と同じく、
+    解決の基盤はこの盤面を止めずに同じきぜつの処理で扱う（ほかのきぜつの判定の効果があれば止める）ので、比べる方法 legacy でもすべての結果を試す方法で確かめる。
+    状態を変えない。"""
+    return retaliation_double_knockout_problem(state, use, effect) is not None
+
+
+__all__ = ["MODES", "VERIFIED", "check", "counterattack_settled", "retaliation_settled"]

@@ -1,0 +1,683 @@
+{
+ "format": "kyuura-barrier-bone-club-coin/1",
+ "date": "2026-11-29",
+ "base": {
+  "commit": "5f7a63674214afcad2353bc766f447fba876f3ad",
+  "branch": "claude/barrier-bone-club-coin",
+  "engine_version": "0.210.0",
+  "commits": {
+   "fix": "845acb9",
+   "version_0_210_0": "62b537dcb1eb853f746b2ebeb9b321ba9504958b"
+  }
+ },
+ "target_card": {
+  "ES2-025": "ガラガラ ほねこんぼう（闘闘・50・「このワザは、このカードに「ほねカウンター」がのっている時だけ、使える。それを1つとりのぞいてコインを投げ、「おもて」なら相手を「マヒ」状態にする。」。DamageThenRemoveOwnMarkerParalyzeOnHeads = Damage(OPP printed), RemoveOwnMarkers(bone, 1, required), Status(paralysis, heads))"
+ },
+ "bone_counter": {
+  "usage_condition": "at least one bone counter on this Marowak (checked before the declaration; without one: MARKER_REQUIRED, not offered by the API)",
+  "change": "-1 in the effect, after the damage and before the coin; not conditioned on the coin or on anything done to the opponent",
+  "placed_by": "ほねさがし (attack 0): one counter if none"
+ },
+ "reading": "against Barrier: accept, Barrier prevents the 50 damage, remove one bone counter as printed, one coin, Barrier prevents the paralysis on heads, the turn passes; same card-text based processing as v0.204-v0.209; no direct ruling of the time found",
+ "scope": {
+  "changed": "Status.barrier_effect_coin_path also allows a RemoveOwnMarkers element (no condition fields; count > 0)",
+  "registrations": {
+   "DamageThenRemoveOwnMarkerParalyzeOnHeads": 1
+  },
+  "unchanged": [
+   "non-Barrier voids (Mew's Neutral Shield: HC3)",
+   "Rest (UNRESOLVED_EFFECT_AFTER_NO_DAMAGE)",
+   "success coins",
+   "other Barrier HC3 shapes (failure coins, special poison, several coins, switch, retreat effects; e.g. Shuckle's どくどくエキス)"
+  ]
+ },
+ "remaining_barrier_hc3_basic_attacks_checked": 11,
+ "probe_before": {
+  "bone_club:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "check_valid": true,
+    "submit": "rejected",
+    "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:no_barrier:undamaged_defender:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    50
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 50,
+    "paralyzed": true,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage",
+    "marker_removed",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "bone_after": 0,
+   "markers_removed": [
+    1
+   ],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:barrier:t": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "check_valid": true,
+    "submit": "rejected",
+    "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:no_barrier:undamaged_defender:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [
+    50
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 50,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage",
+    "marker_removed",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "bone_after": 0,
+   "markers_removed": [
+    1
+   ],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:barrier:by_bone_search:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "check_valid": true,
+    "submit": "rejected",
+    "diagnostic_id": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:barrier:no_bone": {
+   "direct": "rejected",
+   "code": "MARKER_REQUIRED",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "offered": false,
+    "attack_indexes": [
+     0
+    ]
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:no_barrier:no_bone": {
+   "direct": "rejected",
+   "code": "MARKER_REQUIRED",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "offered": false,
+    "attack_indexes": [
+     0
+    ]
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:mysterious_fire:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "bone_after": 0,
+   "markers_removed": [],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:rest:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "check_valid": true,
+    "submit": "rejected",
+    "diagnostic_id": "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE"
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "probe_after": {
+  "bone_club:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "marker_removed",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "bone_after": 0,
+   "markers_removed": [
+    1
+   ],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:no_barrier:undamaged_defender:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [
+    50
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 50,
+    "paralyzed": true,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage",
+    "marker_removed",
+    "coin_flip",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "bone_after": 0,
+   "markers_removed": [
+    1
+   ],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:barrier:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "marker_removed",
+    "coin_flip",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "bone_after": 0,
+   "markers_removed": [
+    1
+   ],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:no_barrier:undamaged_defender:t": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "damage_events": [
+    50
+   ],
+   "effect_prevented": 0,
+   "defender": {
+    "damage": 50,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage",
+    "marker_removed",
+    "coin_flip",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "bone_after": 0,
+   "markers_removed": [
+    1
+   ],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:barrier:by_bone_search:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "marker_removed",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [],
+   "bone_after": 0,
+   "markers_removed": [
+    1
+   ],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:barrier:no_bone": {
+   "direct": "rejected",
+   "code": "MARKER_REQUIRED",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "offered": false,
+    "attack_indexes": [
+     0
+    ]
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "bone_club:no_barrier:no_bone": {
+   "direct": "rejected",
+   "code": "MARKER_REQUIRED",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "offered": false,
+    "attack_indexes": [
+     0
+    ]
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:mysterious_fire:barrier:h": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "damage_events": [],
+   "effect_prevented": 1,
+   "defender": {
+    "damage": 20,
+    "paralyzed": false,
+    "asleep": false,
+    "confused": false,
+    "poisoned": false
+   },
+   "attacker_damage": 0,
+   "knock_outs": [],
+   "kinds": [
+    "attack",
+    "discard_energy",
+    "damage_prevented",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "answered": [
+    [
+     "discard_energy",
+     2
+    ]
+   ],
+   "bone_after": 0,
+   "markers_removed": [],
+   "api": {
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null
+   },
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:rest:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE",
+   "coins": null,
+   "damage_events": null,
+   "effect_prevented": null,
+   "defender": null,
+   "attacker_damage": null,
+   "knock_outs": null,
+   "kinds": null,
+   "answered": [],
+   "bone_after": null,
+   "markers_removed": null,
+   "api": {
+    "check_valid": true,
+    "submit": "rejected",
+    "diagnostic_id": "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE"
+   },
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "tests": {
+  "related_modules": 153,
+  "related_failed_before_expectation_updates": [
+   "tests.test_barrier_effect_coin_v0_204",
+   "tests.test_barrier_effect_only_coin_v0_206",
+   "tests.test_barrier_either_status_coin_v0_207",
+   "tests.test_barrier_own_energy_discard_coin_v0_209",
+   "tests.test_held_cards_v0_31_stops",
+   "tests.test_markers_counters_v0_90"
+  ],
+  "rerun_after_updates": {
+   "modules": 7,
+   "exit_0": 7
+  },
+  "rejection_examples": "Bone Club as the HC3 example became acceptance checks (v0.31, v0.90, v0.209); still-rejected controls: Shuckle's どくどくエキス vs Barrier (HC3; v0.204 / v0.206 / v0.207), Bone Club vs Neutral Shield (HC3; v0.90, v0.209), Poison Tackle vs Neutral Shield (HC3, format 10; v0.31 coverage)",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}

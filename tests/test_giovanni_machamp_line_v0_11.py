@@ -25,6 +25,7 @@ from kyuura_engine.effects import (
     SelfDamageInsteadOnTails,
 )
 
+from tests.helpers import with_exp_all_focus_band  # v0.245（C18 で止める盤面は、同じきぜつの判定で学習装置がはたらく。v0.244 は双方のサイドが 1 枚）
 from tests.helpers import (
     CATERPIE, DEFENDER, FIGHTING, GASTLY, GIOVANNIS_MACHAMP, GIOVANNIS_MACHOKE, GIOVANNIS_MACHOP, H, HAUNTER, HITMONCHAN, MACHAMP,
     MACHOKE, MACHOP, METAPOD, PLUSPOWER, PONYTA, RATTATA, T, build_test_state, coin_events, uids, with_coin_results,
@@ -197,7 +198,7 @@ class RiskyAttackTest(unittest.TestCase):
         new, events, _ = run(board(defended, machamp), UseAttack(0, 0), H)
         self.assertEqual((new.players[0].active.damage, new.decision.kind), (20, "take_prize"))
         with self.assertRaises(UnsupportedError) as raised:
-            apply_command(board(gmachoke(damage=70), machamp), UseAttack(0, 0))
+            apply_command(with_exp_all_focus_band(board(gmachoke(damage=70), machamp)), UseAttack(0, 0))  # v0.245: 学習装置がはたらく盤面（v0.244 は双方のサイドが 1 枚）
         self.assertEqual(raised.exception.code, "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         state = board(gmachoke())
         use = AttackUse(0, state.players[0].active.pokemon_id, AttackKey(GIOVANNIS_MACHOKE, 0))
@@ -232,11 +233,14 @@ class HurricanePunchTest(unittest.TestCase):
                 self.assertEqual(damages(events), [(1, amount, "opponent_active")])
                 self.assertEqual(draws, 4)  # 120 でサカキのカイリキーは HP 以上になり、こんじょうの決定を待つ（コインはまだ）
 
-    def test_prevented_defender_is_unresolved(self):
+    def test_prevented_defender_flips_and_prevents(self):
+        """v0.202: ハリケーンパンチ（「おもて」の数×）は、「ダメージを受けない」相手にも 4 枚を投げ、ダメージを無効にする（v0.11〜v0.201 は止めた。
+        docs/coin-times-prevented-damage-v0.202.md）。いかりのスーパーパンチ（上の ``test_prevented_defender_is_unresolved``）は止めたまま。"""
         state = board(gmachamp(), {"card": METAPOD, "evolved_from": CATERPIE, "prevent_damage": TURN - 1})
-        with self.assertRaises(UnsupportedError) as raised:
-            apply_command(state, UseAttack(0, 0))
-        self.assertEqual(raised.exception.code, "UNRESOLVED_PREVENTED_COIN_DAMAGE")
+        new, events, draws = run(state, UseAttack(0, 0), H, H, H, H)
+        kinds = [e["kind"] for e in events]
+        self.assertEqual(kinds[:6], ["attack", "coin_flip", "coin_flip", "coin_flip", "coin_flip", "damage_prevented"])
+        self.assertEqual(new.players[1].active.damage, 0)
 
 
 class EvolutionTest(unittest.TestCase):

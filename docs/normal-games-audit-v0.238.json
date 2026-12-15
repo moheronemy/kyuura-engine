@@ -1,0 +1,240 @@
+{
+ "format": "kyuura-normal-games-audit/1",
+ "version": "0.238.0",
+ "date": "2026-12-04",
+ "execution_commit": "bf30bfd62620a4f8a45f5f20f69a8490f29c0983",
+ "docs_base": "c948cef",
+ "branch": "claude/normal-games-audit-v0238",
+ "evidence": "kyuura-engine-verification-vai/verifier/runs/vai-ng238-run/",
+ "plans": {
+  "vai-batch-ng238-c1": {
+   "pair": "G118 対 E31",
+   "plan_sha256": "35d484b28073b448fce18d72517364a19c28733314c3bf9a8de18662b75e113d"
+  },
+  "vai-batch-ng238-c2": {
+   "pair": "G118 対 L85",
+   "plan_sha256": "56310d2d352b0dfdcd9a3c5288882f755e5b8b417ec2f0b6a98491387a5f619a"
+  },
+  "vai-batch-ng238-c3": {
+   "pair": "C116 対 R58",
+   "plan_sha256": "aeb50ff1bf4f265ef461db98fc548591eef58eaad68bba74925f90f631e451e6"
+  },
+  "vai-batch-ng238-c4": {
+   "pair": "hitmonchan-dewgong-v2 対 venusaur-parasect-v2",
+   "plan_sha256": "5de1d6b691064362f93577631aa0bf965fd11491d7aa5fd8888b66a825675a85"
+  }
+ },
+ "fixed": {
+  "conventions": "CS-KYUURA-PLAY-TR8@1",
+  "mode": "rules-v10",
+  "profile": "deep",
+  "per_plan": {
+   "games": 3,
+   "budget_seconds": 600,
+   "evidence_mib": 512
+  },
+  "program": {
+   "tool_seconds": 2400,
+   "outer_seconds": 7200,
+   "evidence_mib": 2048
+  }
+ },
+ "seeds": {
+  "selected": [
+   9121,
+   9122,
+   9123
+  ],
+  "scanned_files": 1012,
+  "max_used": 9120,
+  "rule": "9121 以上で連続 3 値がすべて未使用の最初の組（4 組で共通に使う）"
+ },
+ "used": {
+  "tool_seconds": 86.2,
+  "outer_seconds": 287.5,
+  "evidence_mib": 136
+ },
+ "completion": {
+  "G118 対 E31": {
+   "planned": 3,
+   "started": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "not_started": 0,
+   "game_over": 3,
+   "sent_refusals": 1,
+   "games_with_refusal": 1
+  },
+  "G118 対 L85": {
+   "planned": 3,
+   "started": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "not_started": 0,
+   "game_over": 3,
+   "sent_refusals": 0,
+   "games_with_refusal": 0
+  },
+  "C116 対 R58": {
+   "planned": 3,
+   "started": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "not_started": 0,
+   "game_over": 3,
+   "sent_refusals": 0,
+   "games_with_refusal": 0
+  },
+  "hitmonchan-dewgong-v2 対 venusaur-parasect-v2": {
+   "planned": 3,
+   "started": 3,
+   "finished": 3,
+   "ended_early": 0,
+   "not_started": 0,
+   "game_over": 3,
+   "sent_refusals": 0,
+   "games_with_refusal": 0
+  }
+ },
+ "total": {
+  "planned": 12,
+  "started": 12,
+  "finished": 12,
+  "ended_early": 0,
+  "not_started": 0,
+  "policy_stops": 0,
+  "sent_refusals": 1
+ },
+ "judge_undetermined": [
+  {
+   "attempt": 239,
+   "category": "evidence_missing_stop",
+   "kind": "use_attack",
+   "reasons": [
+    "stop_condition_not_evidenced:UNRESOLVED_DESTINY_BOND_KNOCKOUT"
+   ],
+   "source": "submit"
+  }
+ ],
+ "refusals": [
+  {
+   "pair": "G118 対 E31",
+   "game": "g003",
+   "turn": 80,
+   "registration": "SI-011#1",
+   "attack": "さいあくかふん",
+   "code": "UNRESOLVED_DESTINY_BOND_KNOCKOUT",
+   "ruling": "HC2",
+   "continuable": true,
+   "class": "first",
+   "defender": {
+    "card_id": "PMCG1-044",
+    "hp": 30,
+    "damage": 0,
+    "persistent": [
+     "destiny_bond"
+    ]
+   },
+   "prizes_left": {
+    "attacker": 3,
+    "defender": 1
+   },
+   "resend_suppressed": 0,
+   "same_turn_repeats": 0,
+   "recurrence_after_board_change": 0,
+   "next_accepted": "SI-011#0 ごくらくかふん",
+   "game_result": "seat 1 win (turn 85)"
+  }
+ ],
+ "guards": {
+  "light_pulse": {
+   "guard_turns": 10,
+   "guard_uses": 12,
+   "declarations": 10,
+   "accepted": 10,
+   "by_attack": {
+    "ひっかく": 1,
+    "はっぱカッター": 2,
+    "ふしぎなかおり": 5,
+    "ごくらくかふん": 2
+   },
+   "effect_prevented": 1,
+   "fixed_hc3_path_observed": 0,
+   "aroma_mixed_opponent_heads": {
+    "pair": "G118 対 L85",
+    "game": "g001",
+    "turn": 58,
+    "decision": "heal_allocation (defender, unguarded only)"
+   }
+  },
+  "barrier": {
+   "guard_turns": 4,
+   "declarations": [
+    {
+     "turn": 4,
+     "pair_game": "c1/g003",
+     "registration": "PR1-025#0",
+     "attack": "ひっかく",
+     "defender": "PMCG1-050",
+     "damage_prevented": true,
+     "effect_prevented": 0
+    },
+    {
+     "turn": 9,
+     "pair_game": "c2/g003",
+     "registration": "neo1-066#0",
+     "attack": "どくのトゲ",
+     "defender": "neo1-001",
+     "damage_prevented": true,
+     "effect_prevented": 1
+    },
+    {
+     "turn": 55,
+     "pair_game": "c3/g001",
+     "registration": "PMCG1-001#0",
+     "attack": "やどりぎのタネ",
+     "defender": "ES3-032",
+     "damage_prevented": true,
+     "effect_prevented": 0
+    }
+   ],
+   "coin_path_observed": 0
+  }
+ },
+ "scenes": {
+  "taiden": {
+   "declared": 2,
+   "target_scene": 2,
+   "turns": [
+    71,
+    73
+   ]
+  },
+  "aroma": {
+   "declared": 25,
+   "accepted": 25
+  },
+  "energy_trans": {
+   "C116_vs_R58": 117,
+   "reference": 3,
+   "skipped_special_on_active_rows": 77
+  },
+  "energy_control": {
+   "declarations": 46,
+   "with_rainbow": 7,
+   "rejected": 0
+  }
+ },
+ "next_fix_candidate": {
+  "code": "UNRESOLVED_DESTINY_BOND_KNOCKOUT",
+  "ruling": "HC2",
+  "kind": "research (classification C, P2, PF-KNOCKOUT-TIMING, UQ-DESTINY-BOND-KO)",
+  "sources": [
+   "PMCG1-044#1 みちづれ"
+  ],
+  "observed_with": "SI-011#1",
+  "first_check": "kyuura_engine/resolution/questions.py destiny_bond_knockout",
+  "matches_0_238_scan_codes": false
+ },
+ "comparison_note": "new seeds (9121-9123) versus 0.227.0's 9118-9120; not the same games"
+}

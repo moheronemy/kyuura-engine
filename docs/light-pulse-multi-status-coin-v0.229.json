@@ -1,0 +1,4785 @@
+{
+ "format": "light-pulse-multi-status-coin/1",
+ "version": "0.229.0",
+ "commits": {
+  "base": "2cbd279e90a4e6c9f299b731d1145e0432761013",
+  "fix": "7916ab4c6797ed2d6f0da28e2576df8493d81d33",
+  "version": "91e1281e27c2088532e1076470a84d94f62e2443"
+ },
+ "texts": {
+  "guard": {
+   "card": "neo4-094",
+   "name": "やさしいカイリュー",
+   "attack": "ひかりのはどう",
+   "text_ja": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。"
+  },
+  "registrations": {
+   "ES1-034#0": {
+    "name": "ねころぶ",
+    "damage": "30",
+    "text_ja": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。"
+   },
+   "GD1-004#0": {
+    "name": "ぜんしんばり",
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」の両方の状態にする。"
+   },
+   "PMCG2-015#0": {
+    "name": "りんぷん",
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「こんらん」状態にする。"
+   },
+   "PMCG6-002#0": {
+    "name": "とつぜんどく",
+    "damage": "10",
+    "text_ja": "コインを2枚投げ、すべて「おもて」なら、相手を「どく」と「こんらん」の両方の状態にする。"
+   },
+   "PMCG6-018#0": {
+    "name": "しんけいどく",
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」の両方の状態にする。"
+   },
+   "PRN-040#0": {
+    "name": "いやなかふん",
+    "damage": "30",
+    "text_ja": "コインを2枚投げる。「おもて」が1枚なら相手を「どく」と「ねむり」状態に、すべて「おもて」なら相手を「どく」と「こんらん」状態に、すべて「うら」なら相手を「どく」と「マヒ」状態にする。"
+   },
+   "QSG-046#0": {
+    "name": "ねころぶ",
+    "damage": "30",
+    "text_ja": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。"
+   },
+   "neo3-021#0": {
+    "name": "オーロラウェーブ",
+    "damage": "30",
+    "text_ja": "コインを2枚投げ、すべて「おもて」なら相手を「マヒ」状態に、「おもて」が1枚なら相手を「ねむり」状態にする。"
+   },
+   "neo4-071#0": {
+    "name": "しんけいどく",
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」状態にする。"
+   },
+   "neo4-098#0": {
+    "name": "フラッシュアイ",
+    "damage": "30",
+    "text_ja": "コインを3枚投げる。「おもて」が1枚なら相手を「ねむり」状態に、「おもて」が2枚なら相手を「こんらん」状態に、すべて「おもて」なら相手を「マヒ」状態にする。"
+   },
+   "PMCG6-007#0": {
+    "name": "ベトベトハンド",
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手の控えポケモンを1匹選び、相手と入れ替える。その後、新しい相手の対戦ポケモンを「どく」状態にする。"
+   },
+   "PMCG6-022#1": {
+    "name": "げんかくおんぱ",
+    "damage": "10",
+    "text_ja": "コインを2枚投げ、1枚でも「おもて」なら、相手を「こんらん」状態にする。"
+   },
+   "neo4-011#1": {
+    "name": "どくしばり",
+    "damage": "30",
+    "text_ja": "相手を「どく」状態にする。コインを投げて「おもて」なら、次の相手の番が終わるまで、このワザを受けた相手は、バトル場をはなれることができない(「きぜつ」した場合をのぞく)。"
+   },
+   "neo4-037#1": {
+    "name": "しめつづける",
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。「うら」なら、次の相手の番、このワザを受けた相手は、「にげる」ときに必要な「エネルギー」が、1個ぶん多くなる。"
+   },
+   "neo4-055#1": {
+    "name": "とりかこむ",
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。「うら」なら、次の相手の番、このワザを受けた相手は「にげる」ことができない。"
+   }
+  }
+ },
+ "cause": "ワザ全体のコイン（Coin.run）は、コインが決める要素がどれも無効なら void_coin_question で問う。［ひかりのはどう］（first_void の BEFORE_EFFECT が catalog.LIGHT_PULSE）は効果の要素を無効にするので、特殊状態だけを決めるコインは HC3（UNRESOLVED_PREVENTED_EFFECT_COIN）で、コインの前に止めていた。通すのはバリアー（allow_barrier）だけだった",
+ "reading": "v0.228 と同じ読み方（カード文面に基づくプレイ用のエンジンの実装解釈。当時の直接裁定は未確認）: ダメージは通常どおり与え（弱点・抵抗力も今までどおり）、コインは文面どおり投げ、発動した特殊状態は、コインによるものも、よらないものも、［ひかりのはどう］が防ぐ（effect_prevented）。ダメージで相手がきぜつしたときの順番（ダメージのあとのコインは投げない）と、守りのないときの特殊状態の順番は変えない",
+ "processing": {
+  "path": "programs.Coin.light_pulse_whole_coin_path",
+  "flag": "programs.void_coin_question(allow_light_pulse)",
+  "conditions": [
+   "枚数が決まっているワザ全体のコイン（count。エネルギー・場の数で決めない）",
+   "ほかの要素は、相手の対戦ポケモンへの通常のダメージ（目安の数字。コイン・前の結果・名前・色・マーカー・タイプなどの条件なし）、相手の対戦ポケモンへの特殊状態（条件なしか、このコインの面・「おもて」の数で決まる。この要素のコイン・入れ替え・ダメージのあと・前の結果の条件なし）、マヒの再付与の確かめだけ",
+   "相手への特殊状態の要素が 2 つ以上で、このコインで決まるものが 1 つ以上"
+  ],
+  "not_changed": [
+   "バリアー（allow_barrier）",
+   "［ニュートラルシールド］",
+   "［ふしぎなかおり］",
+   "v0.228 の Status.light_pulse_effect_coin_path"
+  ]
+ },
+ "registrations": {
+  "ten": [
+   "ES1-034#0",
+   "GD1-004#0",
+   "PMCG2-015#0",
+   "PMCG6-002#0",
+   "PMCG6-018#0",
+   "PRN-040#0",
+   "QSG-046#0",
+   "neo3-021#0",
+   "neo4-071#0",
+   "neo4-098#0"
+  ],
+  "applied": [
+   "GD1-004#0",
+   "PMCG2-015#0",
+   "PMCG6-002#0",
+   "PMCG6-018#0",
+   "PRN-040#0",
+   "neo3-021#0",
+   "neo4-071#0",
+   "neo4-098#0"
+  ],
+  "not_applied": [
+   "ES1-034#0",
+   "QSG-046#0"
+  ],
+  "rows": [
+   {
+    "registration": "ES1-034#0",
+    "name": "ねころぶ",
+    "effect": "DamageThenSelfSleepThenSleepOpponentOnHeads",
+    "damage": "30",
+    "text_ja": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "changed_to_accepted": false,
+    "shape": "coin-independent condition on the attacker itself (ワザを使ったポケモン自身の特殊状態) + this element's coin for the opponent's condition",
+    "coins": 1,
+    "coin_before_damage": false,
+    "applied": false,
+    "reason_outside": "the attacker's own ねむり (target SELF, after the damage) is not an effect on the opponent's active Pokémon: outside \"only normal damage and conditions to the same opponent's active Pokémon\"",
+    "elements": [
+     "Damage",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "GD1-004#0",
+    "name": "ぜんしんばり",
+    "effect": "DamageThenPoisonAndParalyzeOnHeads",
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」の両方の状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ],
+    "changed_to_accepted": true,
+    "shape": "whole-attack coin for several conditions on the opponent",
+    "coins": 1,
+    "coin_before_damage": false,
+    "applied": true,
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "PMCG2-015#0",
+    "name": "りんぷん",
+    "effect": "DamageThenPoisonAndConfuseOnHeads",
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「こんらん」状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ],
+    "changed_to_accepted": true,
+    "shape": "whole-attack coin for several conditions on the opponent",
+    "coins": 1,
+    "coin_before_damage": false,
+    "applied": true,
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "PMCG6-002#0",
+    "name": "とつぜんどく",
+    "effect": "DamageThenPoisonAndConfuseOnAllHeads",
+    "damage": "10",
+    "text_ja": "コインを2枚投げ、すべて「おもて」なら、相手を「どく」と「こんらん」の両方の状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ],
+    "changed_to_accepted": true,
+    "shape": "whole-attack coin for several conditions on the opponent",
+    "coins": 2,
+    "coin_before_damage": false,
+    "applied": true,
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "PMCG6-018#0",
+    "name": "しんけいどく",
+    "effect": "DamageThenPoisonAndParalyzeOnHeads",
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」の両方の状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ],
+    "changed_to_accepted": true,
+    "shape": "whole-attack coin for several conditions on the opponent",
+    "coins": 1,
+    "coin_before_damage": false,
+    "applied": true,
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "PRN-040#0",
+    "name": "いやなかふん",
+    "effect": "DamageThenPoisonAndStatusByTwoCoins",
+    "damage": "30",
+    "text_ja": "コインを2枚投げる。「おもて」が1枚なら相手を「どく」と「ねむり」状態に、すべて「おもて」なら相手を「どく」と「こんらん」状態に、すべて「うら」なら相手を「どく」と「マヒ」状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ],
+    "changed_to_accepted": true,
+    "shape": "whole-attack coin for several conditions + a coin-independent condition on the opponent",
+    "coins": 2,
+    "coin_before_damage": false,
+    "applied": true,
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "QSG-046#0",
+    "name": "ねころぶ",
+    "effect": "DamageThenSelfSleepThenSleepOpponentOnHeads",
+    "damage": "30",
+    "text_ja": "ダメージを与えた後、自分を「ねむり」状態にする。コインを投げて「おもて」なら、相手も「ねむり」状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "changed_to_accepted": false,
+    "shape": "coin-independent condition on the attacker itself (ワザを使ったポケモン自身の特殊状態) + this element's coin for the opponent's condition",
+    "coins": 1,
+    "coin_before_damage": false,
+    "applied": false,
+    "reason_outside": "the attacker's own ねむり (target SELF, after the damage) is not an effect on the opponent's active Pokémon: outside \"only normal damage and conditions to the same opponent's active Pokémon\"",
+    "elements": [
+     "Damage",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "neo3-021#0",
+    "name": "オーロラウェーブ",
+    "effect": "DamageThenParalyzeOrSleepByTwoCoins",
+    "damage": "30",
+    "text_ja": "コインを2枚投げ、すべて「おもて」なら相手を「マヒ」状態に、「おもて」が1枚なら相手を「ねむり」状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ],
+    "changed_to_accepted": true,
+    "shape": "whole-attack coin for several conditions on the opponent",
+    "coins": 2,
+    "coin_before_damage": true,
+    "applied": true,
+    "elements": [
+     "ReparalysisGuard",
+     "Coin",
+     "Damage",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "neo4-071#0",
+    "name": "しんけいどく",
+    "effect": "DamageThenPoisonAndParalyzeOnHeads",
+    "damage": "10",
+    "text_ja": "コインを投げて「おもて」なら、相手を「どく」と「マヒ」状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ],
+    "changed_to_accepted": true,
+    "shape": "whole-attack coin for several conditions on the opponent",
+    "coins": 1,
+    "coin_before_damage": false,
+    "applied": true,
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "neo4-098#0",
+    "name": "フラッシュアイ",
+    "effect": "ThreeCoinsStatusByHeads",
+    "damage": "30",
+    "text_ja": "コインを3枚投げる。「おもて」が1枚なら相手を「ねむり」状態に、「おもて」が2枚なら相手を「こんらん」状態に、すべて「おもて」なら相手を「マヒ」状態にする。",
+    "group": "ten",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ],
+    "changed_to_accepted": true,
+    "shape": "whole-attack coin for several conditions on the opponent",
+    "coins": 3,
+    "coin_before_damage": false,
+    "applied": true,
+    "elements": [
+     "Damage",
+     "ReparalysisGuard",
+     "Coin",
+     "Status",
+     "Status",
+     "Status"
+    ]
+   },
+   {
+    "registration": "PMCG6-007#0",
+    "name": "ベトベトハンド",
+    "effect": "CoinSwitchOpponentThenStatus",
+    "damage": null,
+    "text_ja": "コインを投げて「おもて」なら、相手の控えポケモンを1匹選び、相手と入れ替える。その後、新しい相手の対戦ポケモンを「どく」状態にする。",
+    "group": "five",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "changed_to_accepted": false,
+    "coin_decides_damage": false,
+    "coin_decides_attack_success": false,
+    "coin_decides": [
+     "ForceSwitch"
+    ],
+    "status_without_coin": [
+     "Status(poison)"
+    ],
+    "elements": [
+     "ForceSwitch",
+     "Status"
+    ]
+   },
+   {
+    "registration": "PMCG6-022#1",
+    "name": "げんかくおんぱ",
+    "effect": "DamageThenConfuseOnAnyHeads",
+    "damage": "10",
+    "text_ja": "コインを2枚投げ、1枚でも「おもて」なら、相手を「こんらん」状態にする。",
+    "group": "five",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "changed_to_accepted": false,
+    "coin_decides_damage": false,
+    "coin_decides_attack_success": false,
+    "coin_decides": [
+     "Status(confusion)"
+    ],
+    "status_without_coin": [],
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status"
+    ]
+   },
+   {
+    "registration": "neo4-011#1",
+    "name": "どくしばり",
+    "effect": "DamageThenPoisonThenLeaveLockOnHeads",
+    "damage": "30",
+    "text_ja": "相手を「どく」状態にする。コインを投げて「おもて」なら、次の相手の番が終わるまで、このワザを受けた相手は、バトル場をはなれることができない(「きぜつ」した場合をのぞく)。",
+    "group": "five",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "changed_to_accepted": false,
+    "coin_decides_damage": false,
+    "coin_decides_attack_success": false,
+    "coin_decides": [
+     "OpponentPeriodLock"
+    ],
+    "status_without_coin": [
+     "Status(poison)"
+    ],
+    "elements": [
+     "Damage",
+     "Status",
+     "OpponentPeriodLock"
+    ]
+   },
+   {
+    "registration": "neo4-037#1",
+    "name": "しめつづける",
+    "effect": "DamageThenParalyzeOnHeadsElseRetreatCost",
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。「うら」なら、次の相手の番、このワザを受けた相手は、「にげる」ときに必要な「エネルギー」が、1個ぶん多くなる。",
+    "group": "five",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "changed_to_accepted": false,
+    "coin_decides_damage": false,
+    "coin_decides_attack_success": false,
+    "coin_decides": [
+     "Status(paralysis)",
+     "OpponentRetreatCostIncrease"
+    ],
+    "status_without_coin": [],
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "OpponentRetreatCostIncrease"
+    ]
+   },
+   {
+    "registration": "neo4-055#1",
+    "name": "とりかこむ",
+    "effect": "DamageThenSleepOnHeadsElseRetreatLock",
+    "damage": "20",
+    "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。「うら」なら、次の相手の番、このワザを受けた相手は「にげる」ことができない。",
+    "group": "five",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "changed_to_accepted": false,
+    "coin_decides_damage": false,
+    "coin_decides_attack_success": false,
+    "coin_decides": [
+     "Status(sleep)",
+     "OpponentRetreatLock"
+    ],
+    "status_without_coin": [],
+    "elements": [
+     "Damage",
+     "Coin",
+     "Status",
+     "OpponentRetreatLock"
+    ]
+   }
+  ]
+ },
+ "boards": {
+  "cases": 112,
+  "changed_from_0_228_0": [
+   "GD1-004#0:guard:H",
+   "GD1-004#0:guard:T",
+   "PMCG2-015#0:guard:H",
+   "PMCG2-015#0:guard:T",
+   "PMCG6-002#0:guard:HH",
+   "PMCG6-002#0:guard:HT",
+   "PMCG6-002#0:guard:TH",
+   "PMCG6-002#0:guard:TT",
+   "PMCG6-018#0:guard:H",
+   "PMCG6-018#0:guard:T",
+   "PRN-040#0:guard:HH",
+   "PRN-040#0:guard:HT",
+   "PRN-040#0:guard:TH",
+   "PRN-040#0:guard:TT",
+   "neo3-021#0:guard:HH",
+   "neo3-021#0:guard:HT",
+   "neo3-021#0:guard:TT",
+   "neo3-021#0:guard_ko:HH",
+   "neo3-021#0:guard_ko:HT",
+   "neo3-021#0:guard_ko:TT",
+   "neo4-071#0:guard:H",
+   "neo4-071#0:guard:T",
+   "neo4-098#0:guard:HHH",
+   "neo4-098#0:guard:HHT",
+   "neo4-098#0:guard:HTT",
+   "neo4-098#0:guard:TTT"
+  ],
+  "all_modes_api_equal_direct": true,
+  "rows": [
+   {
+    "case": "GD1-004#0:guard:H",
+    "role": "applied, one coin, two conditions (ぜんしんばり: 10, heads どく and マヒ; fighting: 0 damage after the defender's resistance -20, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "GD1-004#0:guard:T",
+    "role": "applied, one coin, two conditions (ぜんしんばり: 10, heads どく and マヒ; fighting: 0 damage after the defender's resistance -20, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "GD1-004#0:none:H",
+    "role": "applied, one coin, two conditions (ぜんしんばり: 10, heads どく and マヒ; fighting: 0 damage after the defender's resistance -20, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": [
+      "poison",
+      "paralysis"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": [
+      "poison",
+      "paralysis"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "GD1-004#0:none:T",
+    "role": "applied, one coin, two conditions (ぜんしんばり: 10, heads どく and マヒ; fighting: 0 damage after the defender's resistance -20, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "GD1-004#0:barrier:H",
+    "role": "applied, one coin, two conditions (ぜんしんばり: 10, heads どく and マヒ; fighting: 0 damage after the defender's resistance -20, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "GD1-004#0:barrier:T",
+    "role": "applied, one coin, two conditions (ぜんしんばり: 10, heads どく and マヒ; fighting: 0 damage after the defender's resistance -20, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "GD1-004#0:nshield:H",
+    "role": "applied, one coin, two conditions (ぜんしんばり: 10, heads どく and マヒ; fighting: 0 damage after the defender's resistance -20, no knock-out board)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "GD1-004#0:nshield:T",
+    "role": "applied, one coin, two conditions (ぜんしんばり: 10, heads どく and マヒ; fighting: 0 damage after the defender's resistance -20, no knock-out board)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "PMCG2-015#0:guard:H",
+    "role": "applied, one coin, two conditions (りんぷん: 10, heads どく and こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG2-015#0:guard:T",
+    "role": "applied, one coin, two conditions (りんぷん: 10, heads どく and こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG2-015#0:guard_ko:H",
+    "role": "applied, one coin, two conditions (りんぷん: 10, heads どく and こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG2-015#0:guard_ko:T",
+    "role": "applied, one coin, two conditions (りんぷん: 10, heads どく and こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG2-015#0:none:H",
+    "role": "applied, one coin, two conditions (りんぷん: 10, heads どく and こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": [
+      "poison",
+      "confusion"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": [
+      "poison",
+      "confusion"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG2-015#0:none:T",
+    "role": "applied, one coin, two conditions (りんぷん: 10, heads どく and こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG2-015#0:barrier:H",
+    "role": "applied, one coin, two conditions (りんぷん: 10, heads どく and こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG2-015#0:barrier:T",
+    "role": "applied, one coin, two conditions (りんぷん: 10, heads どく and こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:guard:HH",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:guard:HT",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:guard:TH",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:guard:TT",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:guard_ko:HH",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:guard_ko:HT",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:guard_ko:TH",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:guard_ko:TT",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:none:HH",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": [
+      "poison",
+      "confusion"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": [
+      "poison",
+      "confusion"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:none:HT",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:none:TH",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:none:TT",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:barrier:HH",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:barrier:HT",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:barrier:TH",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-002#0:barrier:TT",
+    "role": "applied, two coins, two conditions on all heads (とつぜんどく: 10)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-018#0:guard:H",
+    "role": "applied, one coin, two conditions (しんけいどく: 20, heads どく and マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-018#0:guard:T",
+    "role": "applied, one coin, two conditions (しんけいどく: 20, heads どく and マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-018#0:guard_ko:H",
+    "role": "applied, one coin, two conditions (しんけいどく: 20, heads どく and マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-018#0:guard_ko:T",
+    "role": "applied, one coin, two conditions (しんけいどく: 20, heads どく and マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-018#0:none:H",
+    "role": "applied, one coin, two conditions (しんけいどく: 20, heads どく and マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "poison",
+      "paralysis"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "poison",
+      "paralysis"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-018#0:none:T",
+    "role": "applied, one coin, two conditions (しんけいどく: 20, heads どく and マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 40,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-018#0:barrier:H",
+    "role": "applied, one coin, two conditions (しんけいどく: 20, heads どく and マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-018#0:barrier:T",
+    "role": "applied, one coin, two conditions (しんけいどく: 20, heads どく and マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-071#0:guard:H",
+    "role": "applied, one coin, two conditions (しんけいどく: 10, heads どく and マヒ; fighting: 0 damage after resistance, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-071#0:guard:T",
+    "role": "applied, one coin, two conditions (しんけいどく: 10, heads どく and マヒ; fighting: 0 damage after resistance, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-071#0:none:H",
+    "role": "applied, one coin, two conditions (しんけいどく: 10, heads どく and マヒ; fighting: 0 damage after resistance, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": [
+      "poison",
+      "paralysis"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 30,
+     "conditions": [
+      "poison",
+      "paralysis"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-071#0:none:T",
+    "role": "applied, one coin, two conditions (しんけいどく: 10, heads どく and マヒ; fighting: 0 damage after resistance, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-071#0:barrier:H",
+    "role": "applied, one coin, two conditions (しんけいどく: 10, heads どく and マヒ; fighting: 0 damage after resistance, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-071#0:barrier:T",
+    "role": "applied, one coin, two conditions (しんけいどく: 10, heads どく and マヒ; fighting: 0 damage after resistance, no knock-out board)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:guard:HH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:guard:HT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "sleep"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:guard:TH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "sleep"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:guard:TT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:guard_ko:HH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:guard_ko:HT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:guard_ko:TH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:guard_ko:TT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:none:HH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 60,
+     "conditions": [
+      "poison",
+      "confusion"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 60,
+     "conditions": [
+      "poison",
+      "confusion"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:none:HT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end",
+     "coin_flip"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 60,
+     "conditions": [
+      "poison",
+      "sleep"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 60,
+     "conditions": [
+      "poison",
+      "sleep"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:none:TH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end",
+     "coin_flip"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 60,
+     "conditions": [
+      "poison",
+      "sleep"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 60,
+     "conditions": [
+      "poison",
+      "sleep"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:none:TT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "special_condition",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 60,
+     "conditions": [
+      "poison",
+      "paralysis"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 60,
+     "conditions": [
+      "poison",
+      "paralysis"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:barrier:HH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:barrier:HT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "sleep"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:barrier:TH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "sleep"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:barrier:TT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "poison",
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PRN-040#0:nshield:HH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "PRN-040#0:nshield:HT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "PRN-040#0:nshield:TH",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "PRN-040#0:nshield:TT",
+    "role": "applied, two coins; どく on every branch (coin-independent) plus ねむり / こんらん / マヒ by the number of heads (いやなかふん: 30)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "neo3-021#0:guard:HH",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:guard:HT",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "sleep"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:guard:TT",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:guard_ko:HH",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:guard_ko:HT",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:guard_ko:TT",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:none:HH",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "paralysis"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "paralysis"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:none:HT",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "special_condition",
+     "turn_end",
+     "coin_flip"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "sleep"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "sleep"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:none:TT",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:barrier:HH",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:barrier:HT",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "sleep"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo3-021#0:barrier:TT",
+    "role": "applied, two coins before the damage (オーロラウェーブ: 30, all heads マヒ, one heads ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:guard:HHH",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:guard:HHT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:guard:HTT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "heads",
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "sleep"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:guard:TTT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": true,
+    "coins": [
+     "tails",
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:guard_ko:HHH",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:guard_ko:HHT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:guard_ko:HTT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:guard_ko:TTT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [],
+    "order": [
+     "damage",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": null,
+    "player1_active_after": {
+     "card": "PMCG1-060",
+     "damage": 0,
+     "conditions": []
+    },
+    "prizes": [
+     5,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:none:HHH",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "paralysis"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "paralysis"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:none:HHT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "confusion"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "confusion"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:none:HTT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "tails",
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "special_condition",
+     "turn_end",
+     "coin_flip"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "sleep"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "sleep"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:none:TTT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:barrier:HHH",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:barrier:HHT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:barrier:HTT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "sleep"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-098#0:barrier:TTT",
+    "role": "applied, three coins (フラッシュアイ: 30, 1 heads ねむり, 2 heads こんらん, 3 heads マヒ)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "ES1-034#0:guard:H",
+    "role": "excluded (ねころぶ: 30, the attacker's own ねむり without a coin, heads opponent ねむり)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "ES1-034#0:guard:T",
+    "role": "excluded (ねころぶ: 30, the attacker's own ねむり without a coin, heads opponent ねむり)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "ES1-034#0:none:H",
+    "role": "excluded (ねころぶ: 30, the attacker's own ねむり without a coin, heads opponent ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "special_condition",
+     "coin_flip",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "sleep"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "sleep"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 0,
+    "turn": 7
+   },
+   {
+    "case": "ES1-034#0:none:T",
+    "role": "excluded (ねころぶ: 30, the attacker's own ねむり without a coin, heads opponent ねむり)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "special_condition",
+     "coin_flip",
+     "turn_end",
+     "coin_flip"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "ES1-034#0:barrier:H",
+    "role": "excluded (ねころぶ: 30, the attacker's own ねむり without a coin, heads opponent ねむり)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "ES1-034#0:barrier:T",
+    "role": "excluded (ねころぶ: 30, the attacker's own ねむり without a coin, heads opponent ねむり)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "QSG-046#0:guard:H",
+    "role": "excluded (ねころぶ, the same text)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "QSG-046#0:guard:T",
+    "role": "excluded (ねころぶ, the same text)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "PMCG6-022#1:guard:HH",
+    "role": "excluded, one of the 5 (げんかくおんぱ: 10, two coins, any heads こんらん; one condition)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "PMCG6-022#1:guard:TT",
+    "role": "excluded, one of the 5 (げんかくおんぱ: 10, two coins, any heads こんらん; one condition)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "PMCG6-022#1:barrier:HH",
+    "role": "excluded, one of the 5 (げんかくおんぱ: 10, two coins, any heads こんらん; one condition)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads",
+     "heads"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "PMCG6-022#1:barrier:TT",
+    "role": "excluded, one of the 5 (げんかくおんぱ: 10, two coins, any heads こんらん; one condition)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails",
+     "tails"
+    ],
+    "order": [
+     "coin_flip",
+     "coin_flip",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-093",
+     "damage": 20,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "neo4-037#1:guard:H",
+    "role": "excluded, one of the 5 (しめつづける: heads マヒ, tails retreat cost)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "neo4-037#1:guard:T",
+    "role": "excluded, one of the 5 (しめつづける: heads マヒ, tails retreat cost)",
+    "outcome": "rejected",
+    "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "rejected",
+    "changed_from_0_228_0": false,
+    "api_state_unchanged": true
+   },
+   {
+    "case": "SI-011#1:guard:H",
+    "role": "0.228.0 regression (さいあくかふん: 30, heads マヒ / tails こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "paralysis"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "SI-011#1:guard:T",
+    "role": "0.228.0 regression (さいあくかふん: 30, heads マヒ / tails こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "effect_prevented",
+     "turn_end"
+    ],
+    "effect_prevented": [
+     "confusion"
+    ],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": []
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "SI-011#1:none:H",
+    "role": "0.228.0 regression (さいあくかふん: 30, heads マヒ / tails こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "heads"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "paralysis"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "paralysis"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   },
+   {
+    "case": "SI-011#1:none:T",
+    "role": "0.228.0 regression (さいあくかふん: 30, heads マヒ / tails こんらん)",
+    "outcome": "accepted",
+    "code": null,
+    "modes_api_equal_direct": true,
+    "api_check_valid": true,
+    "api_submit": "accepted",
+    "changed_from_0_228_0": false,
+    "coins": [
+     "tails"
+    ],
+    "order": [
+     "damage",
+     "coin_flip",
+     "special_condition",
+     "turn_end"
+    ],
+    "effect_prevented": [],
+    "defender_after": {
+     "player": 1,
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "confusion"
+     ]
+    },
+    "player1_active_after": {
+     "card": "neo4-094",
+     "damage": 50,
+     "conditions": [
+      "confusion"
+     ]
+    },
+    "prizes": [
+     6,
+     6
+    ],
+    "current_player": 1,
+    "turn": 8
+   }
+  ]
+ },
+ "regression_probes": [
+  {
+   "script": "probe_lpm",
+   "reference": null,
+   "equal": null,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_lps",
+   "reference": "vai-lps-run/out/probe_after_version.json",
+   "equal": false,
+   "differing_cases": [
+    "GD1-004#0:guard:heads",
+    "GD1-004#0:guard:tails"
+   ]
+  },
+  {
+   "script": "probe_tdn",
+   "reference": "vai-lps-run/out/probe_v0227_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_hlp",
+   "reference": "vai-lps-run/out/probe_v0226_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_hbc",
+   "reference": "vai-lps-run/out/probe_v0225_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_blh",
+   "reference": "vai-lps-run/out/probe_v0224_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_bnac",
+   "reference": "vai-lps-run/out/probe_v0223_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_bmk",
+   "reference": "vai-lps-run/out/probe_v0222_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_bode",
+   "reference": "vai-lps-run/out/probe_v0221_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_beml",
+   "reference": "vai-lps-run/out/probe_v0220_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_becs",
+   "reference": "vai-lps-run/out/probe_v0219_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_bce",
+   "reference": "vai-lps-run/out/probe_v0218_regression_after_version.json",
+   "equal": true,
+   "differing_cases": null
+  }
+ ],
+ "scans": {
+  "light_pulse_1758": {
+   "hc3_heads_tails_before": [
+    65,
+    65
+   ],
+   "hc3_heads_tails_after": [
+    57,
+    57
+   ],
+   "changed": [
+    "GD1-004#0",
+    "PMCG2-015#0",
+    "PMCG6-002#0",
+    "PMCG6-018#0",
+    "PRN-040#0",
+    "neo3-021#0",
+    "neo4-071#0",
+    "neo4-098#0"
+   ],
+   "changed_to": "accepted (heads and tails)",
+   "moved_to_other_code": 0,
+   "other_count_changes": {
+    "heads:UNRESOLVED_PREVENTED_EFFECT_COIN": [
+     65,
+     57
+    ],
+    "heads:accepted": [
+     1223,
+     1231
+    ],
+    "tails:UNRESOLVED_PREVENTED_EFFECT_COIN": [
+     65,
+     57
+    ],
+    "tails:accepted": [
+     1223,
+     1231
+    ]
+   }
+  },
+  "barrier": {
+   "--all_1758": {
+    "accepted": 1606,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 66,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 13,
+    "UNRESOLVED_STRANGE_GAS_PROTECTED_POKEMON": 1,
+    "setup_error": 24,
+    "MARKER_REQUIRED": 1,
+    "UNRESOLVED_DISCARD_ENERGY_TIMING": 11,
+    "INSUFFICIENT_ENERGY": 25,
+    "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+    "NO_DAMAGE_COUNTERS": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 3,
+    "NOT_ENOUGH_DAMAGE_COUNTERS": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "PREVIOUS_ATTACK_NOT_USED": 1,
+    "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+    "UNRESOLVED_LOCK_ON_PROTECTED_TARGET": 1,
+    "UNRESOLVED_COPIED_ATTACK": 1
+   },
+   "--coin_110": {
+    "accepted": 101,
+    "UNRESOLVED_PREVENTED_COIN_DAMAGE": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 1,
+    "setup_error": 4,
+    "INSUFFICIENT_ENERGY": 2
+   },
+   "all_stages_320": "0.229.0 {'accepted': 308, 'UNRESOLVED_EFFECT_AFTER_NO_DAMAGE': 6, 'MARKER_REQUIRED': 1, 'setup_error': 5} 0",
+   "basic_191": "0.229.0 {'accepted': 189, 'UNRESOLVED_EFFECT_AFTER_NO_DAMAGE': 2} 0",
+   "equal_to_0_228_0": true
+  }
+ },
+ "five": [
+  {
+   "registration": "PMCG6-007#0",
+   "name": "ベトベトハンド",
+   "damage": null,
+   "text_ja": "コインを投げて「おもて」なら、相手の控えポケモンを1匹選び、相手と入れ替える。その後、新しい相手の対戦ポケモンを「どく」状態にする。",
+   "coin_decides_damage": false,
+   "coin_decides_attack_success": false,
+   "coin_decides": [
+    "ForceSwitch"
+   ],
+   "status_without_coin": [
+    "Status(poison)"
+   ]
+  },
+  {
+   "registration": "PMCG6-022#1",
+   "name": "げんかくおんぱ",
+   "damage": "10",
+   "text_ja": "コインを2枚投げ、1枚でも「おもて」なら、相手を「こんらん」状態にする。",
+   "coin_decides_damage": false,
+   "coin_decides_attack_success": false,
+   "coin_decides": [
+    "Status(confusion)"
+   ],
+   "status_without_coin": []
+  },
+  {
+   "registration": "neo4-011#1",
+   "name": "どくしばり",
+   "damage": "30",
+   "text_ja": "相手を「どく」状態にする。コインを投げて「おもて」なら、次の相手の番が終わるまで、このワザを受けた相手は、バトル場をはなれることができない(「きぜつ」した場合をのぞく)。",
+   "coin_decides_damage": false,
+   "coin_decides_attack_success": false,
+   "coin_decides": [
+    "OpponentPeriodLock"
+   ],
+   "status_without_coin": [
+    "Status(poison)"
+   ]
+  },
+  {
+   "registration": "neo4-037#1",
+   "name": "しめつづける",
+   "damage": "20",
+   "text_ja": "コインを投げて「おもて」なら、相手を「マヒ」状態にする。「うら」なら、次の相手の番、このワザを受けた相手は、「にげる」ときに必要な「エネルギー」が、1個ぶん多くなる。",
+   "coin_decides_damage": false,
+   "coin_decides_attack_success": false,
+   "coin_decides": [
+    "Status(paralysis)",
+    "OpponentRetreatCostIncrease"
+   ],
+   "status_without_coin": []
+  },
+  {
+   "registration": "neo4-055#1",
+   "name": "とりかこむ",
+   "damage": "20",
+   "text_ja": "コインを投げて「おもて」なら、相手を「ねむり」状態にする。「うら」なら、次の相手の番、このワザを受けた相手は「にげる」ことができない。",
+   "coin_decides_damage": false,
+   "coin_decides_attack_success": false,
+   "coin_decides": [
+    "Status(sleep)",
+    "OpponentRetreatLock"
+   ],
+   "status_without_coin": []
+  }
+ ],
+ "tests": {
+  "related": 207,
+  "first_failures": [],
+  "expectation_updates": {
+   "modules": [],
+   "first_differences": [],
+   "pre_run_updates": [
+    {
+     "module": "tests.test_light_pulse_status_coin_v0_228",
+     "test": "ExcludedTest.test_other_shapes_keep_hc3",
+     "first_difference": "card GD1-004 (タケシのサンドパン ［ぜんしんばり］ vs ひかりのはどう): EngineError not raised (line 146 of the 0.228.0 file; now accepted, one of the 8 applied). Seen first in the board probe (probe_v0228_regression: GD1-004#0:guard:heads / tails), then confirmed by running the unchanged 0.228.0 test file against the fix (raw/original_v0228_test/run_against_fix.txt: 1 failure of 10)",
+     "change": "the excluded example SANDSLASH (GD1-004 ぜんしんばり) replaced by SNORLAX (ES1-034 ねころぶ, still HC3); docstring notes v0.229",
+     "made": "before the related run (the related run 207 = 0 includes the updated file)"
+    }
+   ]
+  },
+  "rerun": 0,
+  "generators": 6,
+  "ledger_tests": 6,
+  "version_tests": 4
+ },
+ "distribution": {
+  "version": "0.229.0",
+  "commit": "91e1281e27c2088532e1076470a84d94f62e2443",
+  "wheel": "kyuura_engine-0.229.0-py3-none-any.whl",
+  "wheel_sha256": "59C841C4CE7B39C297AD2B748FEE6F5270A75AE21E8AADCE143BF94167B026BC",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@91e1281e27c2088532e1076470a84d94f62e2443",
+  "installed_version": "0.229.0",
+  "installed_package_files": 62,
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ]
+ },
+ "remaining": {
+  "hc3": 57,
+  "by_reason": {
+   "no Status element (the coin decides another effect: Damage+OpponentPeriodLock)": 4,
+   "no Status element (the coin decides another effect: OpponentCannotAttack)": 7,
+   "two or more Status elements (one coin for several conditions, or a condition without the coin)": 2,
+   "no Status element (the coin decides another effect: Damage+OpponentRetreatLock)": 4,
+   "no Status element (the coin decides another effect: OpponentAttackLock)": 1,
+   "no Status element (the coin decides another effect: Damage+DiscardOpponentEnergy)": 4,
+   "no Status element (the coin decides another effect: Damage+ReturnAttachedCardsToHand)": 1,
+   "no Status element (the coin decides another effect: CountersToRemainingHp)": 2,
+   "no Status element (the coin decides another effect: Damage+ForceSwitch)": 1,
+   "no Status element (the coin decides another effect: ForceSwitch)": 3,
+   "no Status element (the coin decides another effect: Damage+ChosenStatus)": 3,
+   "no Status element (the coin decides another effect: Damage+OpponentAttackCheck)": 2,
+   "no Status element (the coin decides another effect: Damage+OpponentAttachLock)": 2,
+   "no Status element (the coin decides another effect: DiscardOpponentEnergy)": 1,
+   "Status without its own coin (gate / whole-attack coin or always)": 5,
+   "other elements than plain damage to the opponent: Damage": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ReturnOpponentToDeck)": 1,
+   "no Status element (the coin decides another effect: PlaceMarker)": 1,
+   "no Status element (the coin decides another effect: OpponentAttackLockWhileSourceActive)": 4,
+   "other elements than plain damage to the opponent: DiscardOwnEnergy": 1,
+   "no Status element (the coin decides another effect: OpponentPeriodLock)": 1,
+   "no Status element (the coin decides another effect: Damage+PlaceMarker)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench)": 1,
+   "no Status element (the coin decides another effect: DiscardOwnEnergy+Damage+BenchDamage+DiscardOpponentEnergy)": 1,
+   "no Status element (the coin decides another effect: OpponentCountersByHeads)": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ChosenStatus)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch)": 1
+  },
+  "ids": [
+   "ES1-002#1",
+   "ES1-006#0",
+   "ES1-025#1",
+   "ES1-034#0",
+   "ES2-004#0",
+   "ES2-024#1",
+   "ES3-004#0",
+   "ES3-006#1",
+   "ES3-026#1",
+   "ES3-032#0",
+   "GD6-003#0",
+   "PMCG2-016#1",
+   "PMCG2-030#0",
+   "PMCG2-037#0",
+   "PMCG3-004#0",
+   "PMCG4-048#0",
+   "PMCG5-009#1",
+   "PMCG5-024#0",
+   "PMCG5-029#0",
+   "PMCG5-030#0",
+   "PMCG5-032#1",
+   "PMCG6-007#0",
+   "PMCG6-012#0",
+   "PMCG6-022#1",
+   "PMCG6-045#0",
+   "PMCG6-047#0",
+   "PMCG6-052#1",
+   "PMCG6-054#1",
+   "PR1-019#0",
+   "PR1-035#0",
+   "PR1-048#0",
+   "PRN-008#0",
+   "PRN-011#0",
+   "PRN-025#0",
+   "PRN-044#1",
+   "QSG-002#1",
+   "QSG-004#0",
+   "QSG-037#1",
+   "QSG-039#1",
+   "QSG-046#0",
+   "neo1-011#0",
+   "neo1-020#1",
+   "neo1-024#0",
+   "neo1-032#0",
+   "neo1-061#0",
+   "neo2-009#0",
+   "neo2-024#0",
+   "neo3-019#1",
+   "neo3-023#1",
+   "neo3-036#0",
+   "neo3-051#0",
+   "neo4-011#1",
+   "neo4-013#1",
+   "neo4-037#1",
+   "neo4-039#0",
+   "neo4-055#1",
+   "neo4-078#0"
+  ]
+ }
+}

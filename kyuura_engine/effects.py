@@ -144,6 +144,7 @@ from .evolution import (
 )
 from .persistent import (
     attack_barrier,
+    attack_effect_guard,
     damage_prevention,
     energy_attach_blocked,
     powers_use_prevented,
@@ -432,15 +433,16 @@ class CoinFlipDamage(AttackEffect):
     implementation_id = "coin_flip_damage"
 
     def problem(self, state: GameState, use: AttackUse) -> UnsupportedError | None:
-        """相手の対戦ポケモンが「ダメージを受けない」状態（v0.4b。「かたまる」など）なら、原典で決められない。
+        """v0.202 から止めない（v0.4b〜v0.201 は、相手の対戦ポケモンが「ダメージを受けない」状態なら ``UNRESOLVED_PREVENTED_COIN_DAMAGE``）。
 
         p.321 は「それを受けたポケモンが「ダメージを受けない」状態だったら、そのポケモンにダメージを与える「ワザの要素」は
-        無効」と書く。このワザの要素は「コインを2枚投げ、「おもて」の数×10のダメージ」の 1 つだけで、コインはダメージの
-        量を決めるためだけに投げる。無効になった要素のコインを投げるか（投げても結果は使わない）は書かれていない。
-        投げるかどうかで乱数の続き（この先のコインの結果）が変わるので、こんらんのコインも含め、コインを投げる前に止める
-        （docs/persistent-damage-v0.4b.md 5 章）。
+        無効」と書き、無効になった要素のコインを投げるかは書かれていない（docs/persistent-damage-v0.4b.md 5 章）。v0.202 は、v0.201 の
+        ［でんこうせっか］と同じく、通常どおりコインを投げ、その結果で決まるダメージに無効を当てる（カード文面と既存のルールに基づく実装解釈。
+        docs/coin-times-prevented-damage-v0.202.md）。ここで見る「ダメージを受けない」状態（``damage_prevention`` の ``PreventDamage``）は、どれも
+        ダメージだけを無効にする効果（解決の基盤の ``HARDEN``。効果の窓を持たない）なので、解決の基盤の ``HeadsTimes`` の判定と同じになる。
+        ワザを受けない効果（バリアー。``AttackBarrier``）は、ここでは見ず、解決の基盤が今までどおり止める。
         """
-        return prevented_coin_damage_problem(state, use)
+        return None
 
     def __post_init__(self) -> None:
         if not isinstance(self.coins, int) or isinstance(self.coins, bool) or self.coins < 1:
@@ -472,7 +474,7 @@ class CoinFlipDamage(AttackEffect):
 def prevented_coin_damage_problem(state: GameState, use: AttackUse) -> UnsupportedError | None:
     """ダメージの量だけをコインで決めるワザの要素（``CoinFlipDamage``・v0.11 の ``CoinHeadsDamagePerOwnCounter``）を、「ダメージを
     受けない」状態（v0.4b）の相手の対戦ポケモンに使う場合（``UNRESOLVED_PREVENTED_COIN_DAMAGE``。v0.4b の ``CoinFlipDamage.problem`` を
-    v0.11 で関数に分けた。メッセージ・止める条件は同じ）。"""
+    v0.11 で関数に分けた。メッセージ・止める条件は同じ）。v0.202 から ``CoinFlipDamage`` は使わない（``CoinFlipDamage.problem``）。"""
     target = state.players[1 - use.player].active
     prevention = None if target is None else damage_prevention(state, target)
     if prevention is None:
@@ -504,7 +506,8 @@ class CoinHeadsDamagePerOwnCounter(AttackEffect):
     - 数えるのは、このワザを使うポケモンのダメージカウンター（ダメージ ÷ 10。``Rules.damage_per_counter``）。このワザの要素の中で自分の
       ダメージは変わらない（自分へのダメージの要素はない）。
     - コインはダメージの量を決めるためだけに投げる（ほかの要素はない）ので、「ダメージを受けない」状態の相手には、``CoinFlipDamage`` と
-      同じく、コインを投げる前に ``UNRESOLVED_PREVENTED_COIN_DAMAGE`` で止める（``prevented_coin_damage_problem``）。
+      同じく、コインを投げる前に ``UNRESOLVED_PREVENTED_COIN_DAMAGE`` で止める（``prevented_coin_damage_problem``。v0.202 で ``CoinFlipDamage`` は止めなくなったが、
+      このワザは変えていない）。
     """
 
     damage_per_counter: int
@@ -550,7 +553,7 @@ class SelfDamageInsteadOnTails(AttackEffect):
       解説「きぜつしないためには「ディフェンダー」を2枚つけてようやくです」）。
     - 「うら」では相手はダメージを受けない（ダメージの要素がない）ので、相手の「とうめい」（v0.9）・「はんげき」（v0.10）は評価しない。
     - コインは相手へのダメージの量だけでなく自分へのダメージの要素も決める（その要素は「ダメージを受けない」状態の相手でも有効）ので、
-      ``CoinFlipDamage`` の ``UNRESOLVED_PREVENTED_COIN_DAMAGE`` には当たらない（``CoinBonusDamageAndParalyze`` と同じ考え方）。
+      ``CoinFlipDamage`` の ``UNRESOLVED_PREVENTED_COIN_DAMAGE``（v0.4b〜v0.201）には当たらない（``CoinBonusDamageAndParalyze`` と同じ考え方）。
     """
 
     self_damage: int
@@ -808,13 +811,16 @@ RETREAT_PURSUIT_ELEMENT = "retreat_pursuit"
 # v0.118（docs/unbounded-coins-heal-allocation-v0.118.md 6 章）: 相手に与える「次の相手の番、このワザを受けた相手は、「にげる」ときに必要な「エネルギー」が、1個ぶん多くなる」の効果
 # （しめつづける。``RetreatCostIncrease``）。「にげる」ことができない効果（``RETREAT_LOCK_ELEMENT``）とは別の種類
 RETREAT_COST_ELEMENT = "retreat_cost"
+# v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: ワザを使ったプレイヤーが選ぶ特殊状態（``ChosenStatus``。ひかるセレビィの「ミラクルリーフ」）を、選ぶ前に「ワザをうけない」状態
+# （バリアー）で受けないと評価したときの要素の種類（ログ ``effect_prevented`` の ``element``・受けなかった要素の記録）。選んでいないので、どの特殊状態とも書かない
+CHOSEN_CONDITION_ELEMENT = "chosen_condition"
 ATTACK_ELEMENTS = (DAMAGE_ELEMENT, FORCED_SWITCH_ELEMENT, POISON, SLEEP, PARALYSIS, CONFUSION, ENERGY_DISCARD_ELEMENT, ATTACK_LOCK_ELEMENT,
                    ENERGY_ATTACH_ELEMENT, REDUCED_DAMAGE_ELEMENT, ATTACK_CHECK_ELEMENT, RETREAT_LOCK_ELEMENT, RETURN_IN_PLAY_TO_DECK_ELEMENT,
                    HEAL_ELEMENT, COUNTERS_ELEMENT, EVOLVE_ELEMENT, RETURN_IN_PLAY_TO_HAND_ELEMENT, ENERGY_MOVE_ELEMENT, WEAKNESS_CHANGE_ELEMENT,
                    RESISTANCE_CHANGE_ELEMENT, MAX_HP_ELEMENT, DEVOLVE_ELEMENT, POWER_LOCK_ELEMENT, ATTACH_LOCK_ELEMENT, WAKE_ELEMENT, TRAINER_DISCARD_ELEMENT,
                    STATUS_GUARD_ELEMENT, BENCH_PROTECTION_ELEMENT, MARKER_ELEMENT, CURE_ELEMENT, DAMAGE_TAKEN_ELEMENT, LEAVE_LOCK_ELEMENT,
                    TRAINER_RETURN_ELEMENT, KNOCK_OUT_ELEMENT, DEALT_DAMAGE_ELEMENT, ENERGY_RETURN_ELEMENT, ATTACH_STATUS_ELEMENT, EVOLUTION_LOCK_ELEMENT,
-                   ATTACHED_RETURN_ELEMENT, RETREAT_PURSUIT_ELEMENT, RETREAT_COST_ELEMENT)
+                   ATTACHED_RETURN_ELEMENT, RETREAT_PURSUIT_ELEMENT, RETREAT_COST_ELEMENT, CHOSEN_CONDITION_ELEMENT)
 
 
 def evasion_power(state: GameState, pokemon: PokemonInPlay) -> tuple[PowerKey, AttackImmunityOnHeads] | None:
@@ -1384,7 +1390,7 @@ class CoinBonusDamageAndParalyze(AttackEffect):
     - ダメージの量がコインで決まるので、コインはダメージの計算の前に投げる（「おもて」なら 30、「うら」なら 10）。
     - マヒ状態にするのは「効果」で、ダメージではない。最終ダメージが 0 でも、相手が「ダメージを受けない」状態（v0.4b。ダメージの
       要素は無効、「ダメージ以外の効果は受ける」）でも、「おもて」ならマヒ状態にする。このワザのコインはマヒにするかも決めるので、
-      「ダメージを受けない」相手にもコインを投げる（``CoinFlipDamage`` の ``UNRESOLVED_PREVENTED_COIN_DAMAGE`` は、コインがダメージの
+      「ダメージを受けない」相手にもコインを投げる（``CoinFlipDamage`` の ``UNRESOLVED_PREVENTED_COIN_DAMAGE``（v0.4b〜v0.201）は、コインがダメージの
       量だけを決めるワザの問題で、このワザには当てはまらない）。
     - 相手の対戦ポケモンが、このワザのダメージできぜつしたら、処理の対象がいないのでマヒ状態にしない（p.309・p.323。
       ``ParalyzeOnHeads`` と同じ。コインは投げたあと）。
@@ -1908,11 +1914,15 @@ class ExtraEnergyDamage(AttackEffect):
       進化して「ハイドロポンプ」を使えば、同じ水エネルギー4個で50ダメージ」「水エネルギー5個までなら…「ハイドロポンプ」で活用できる」
       と合う。
     - ついているエネルギーは基本エネルギーだけ（1 枚 1 個）。乱数は使わない。
+    - v0.200（``rainbow_provides_type``）: 真なら、場で ``energy_type`` を供給するレインボーエネルギーを、説明の「「水」エネルギー」として 1 枚 1 個で数える
+      （RB1 で止めない）。カメックス（PMCG1-032）の［ハイドロポンプ］の登録だけが真（カード文面と既存のルールに基づく実装解釈。当時の直接裁定は未確認。
+      docs/hydro-pump-rainbow-rules-v10-v0.200.md）。ほかのワザの登録は偽のまま（RB1 で止める）。
     """
 
     energy_type: EnergyType
     per_energy: int
     max_extra: int
+    rainbow_provides_type: bool = False
     implementation_id = "extra_energy_damage"
 
     def __post_init__(self) -> None:
@@ -1940,6 +1950,8 @@ class ExtraEnergyDamage(AttackEffect):
         _, attacker = state.find_pokemon(use.pokemon_id)
         attack = attack_of(state, use.key)  # v0.49: ワザを印刷したカード（use.key）
         attached = typed_unit_count(state, attacker, self.energy_type)  # v0.88: 説明の「「水」エネルギー」はエネルギーの今の色で数える（解決の基盤の ``ExtraEnergy`` と同じ）
+        if self.rainbow_provides_type:
+            attached += rainbow_typed_unit_count(state, attacker, self.energy_type)  # v0.200: その色を供給するレインボーエネルギーも数える
         extra = min(max(0, attached - len(attack.cost)), self.max_extra)
         return attack.damage + extra * self.per_energy
 
@@ -2466,10 +2478,18 @@ class SleepOnHeadsWithoutDamage(AttackEffect):
 class DiscardEnergyThenSelfEffect(AttackEffect):
     """ワザを使うポケモンについている ``energy_type`` のエネルギーカードを 1 枚トラッシュし、自分に次の相手の番の持続する効果（``effect_kind``）を与える
     （v0.31。第1弾のゴースの「みちづれ」（``destiny_bond``）・ミュウツーの「バリアー」（``attack_barrier``））。トラッシュの時点は決められない（印刷の
-    文面がワザを使うための条件の形で、超エネルギー。HC1。こんらん状態で使うときは止める）。ダメージの目安はない。"""
+    文面がワザを使うための条件の形で、超エネルギー。HC1。こんらん状態で使うときは止める）。ダメージの目安はない。
+
+    - ``timing``（v0.240。docs/destiny-bond-confusion-effect-v0.240.md）: トラッシュの時点。既定は ``"unresolved"``（HC1。ミュウツーの「バリアー」）。ゴースの
+      「みちづれ」の登録だけ ``"effect"``（ワザの効果。こんらんのコインなど p.309 の手順 4 までのコインのあとに、ゴースのプレイヤーが「超」エネルギーカードを選んでトラッシュし、
+      持続する効果を与える。「うら」でワザが失敗すればトラッシュしない）。プレイ用のエンジンの実装解釈で、当時の公式の裁定ではない（kyuura の
+      UQ-DISCARD-ENERGY-TIMING-CONFUSION は未解決のまま。kyuura の既存の転記『オフィシャルブック2000』p.159 の説明は参照だけで、原本の画像とは照らしていない）。
+      トラッシュできない場合の扱い（``when_lacking`` の ``"condition"``）と、カードの文面は変えない。
+    """
 
     energy_type: EnergyType
     effect_kind: str
+    timing: str = "unresolved"
     implementation_id = "discard_energy_then_self_effect"
 
     def check(self, attack: Attack) -> list[str]:
@@ -2841,7 +2861,10 @@ def opponent_energy_decision_problems(state: GameState, use: AttackUse, decision
 
 @dataclass(frozen=True)
 class AttachDiscardEnergyToSelf(AttackEffect):
-    """自分のトラッシュに ``energy_type`` エネルギーカードがあれば、最大 ``max_cards`` 枚を取り出して、自分につける（v0.31。マチスのエレブーの「たいでん」）。"""
+    """自分のトラッシュに ``energy_type`` エネルギーカードがあれば、最大 ``max_cards`` 枚を取り出して、自分につける（v0.31。マチスのエレブーの「たいでん」）。
+
+    v0.227（docs/taiden-at-least-one-v0.227.md）: 選べるカードがあれば 1 枚から ``max_cards`` 枚まで（要素 ``AttachFromDiscard(at_least_one=True)``。「あれば」は解決のときの条件、
+    「最大2枚」は選べる枚数の上限と読む。プレイ用のエンジンの実装解釈。当時の公式の裁定は未確認）。なければ決定を出さない。決定の確かめも下限 1"""
 
     energy_type: EnergyType
     max_cards: int
@@ -2854,7 +2877,7 @@ class AttachDiscardEnergyToSelf(AttackEffect):
         candidates = [uid for uid in state.players[use.player].discard
                       if state.card_def(uid).is_basic_energy and state.card_def(uid).provides is self.energy_type]
         return _decision_form(decision, _label(state, use), kind=ATTACH_FROM_DISCARD, player=use.player,
-                              choices=(0, min(self.max_cards, len(candidates))), options=candidates)
+                              choices=(1, min(self.max_cards, len(candidates))), options=candidates)  # v0.227: 下限 1（要素の at_least_one と同じ）
 
 
 @dataclass(frozen=True)
@@ -5811,7 +5834,8 @@ class DamageThenChosenStatusOnHeads(AttackEffect):
     - 選んだ状態は、ほかの特殊状態の効果と同じ規定（p.322。ねむり・マヒ・こんらんは置きかわり、どくは重なる。同じ状態は二重にならない）。マヒの再付与で回復する番が
       変わる場合（v0.3b の ``UNRESOLVED_REPARALYSIS_RECOVERY_TURN``）は、マヒを選べるが選ぶと止める（``unresolved_choices``）
     - コインの前の確かめは、ほかの「おもて」で相手を特殊状態にする効果と同じ（このワザのダメージで HP 以上なら投げない。「とうめい」で受けないと決まっていれば T19b、
-      「ワザをうけない」状態なら HC3）
+      「ワザをうけない」状態なら HC3）。v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）から、バリアーの相手には止めずにコインを投げ、「おもて」ならバリアーが
+      特殊状態を無効にする（選ぶ前に受けるかを評価するので、選ぶ決定を出さない。ほかの「ワザをうけない」状態は HC3 のまま）
     """
 
     # v0.88: 選べる特殊状態（None なら説明の「ねむり・マヒ・こんらん・どく」の 4 つ。ポリゴン2（neo3-051）の「デルタビーム」は「ねむり・マヒ・こんらん」。選べるものの番号は
@@ -7556,7 +7580,8 @@ class CoinFlipDamageThenSelfConfuse(AttackEffect):
     v0.2d の ``CoinFlipDamage``（みだれづき）と同じダメージの要素（``HeadsTimes``）に、コインのない自分への特殊状態（``Status(CONFUSION, target=SELF)``。v0.41 の
     ``DamageThenConfuseBoth`` の自分への要素と同じ）を加えた形。「おもて」が 0 枚（ダメージ 0）でも、自分はこんらん状態になる（「その後」は順番。「ダメージを
     与えた後」の条件ではない）。ワザを使ったポケモンが相手の「はんげき」などで HP 以上なら、こんらんにしない（p.309）。コインはダメージの量だけを決めるので、
-    「ダメージを受けない」相手には v0.4b の ``UNRESOLVED_PREVENTED_COIN_DAMAGE``。"""
+    「ダメージを受けない」相手には、v0.42〜v0.201 は v0.4b の ``UNRESOLVED_PREVENTED_COIN_DAMAGE``。v0.202 から、通常どおりコインを投げてダメージを無効にし、
+    そのあと自分はこんらん状態になる（``HeadsTimes``。docs/coin-times-prevented-damage-v0.202.md）。"""
 
     coins: int
     damage_per_heads: int
@@ -8239,14 +8264,18 @@ class CounterattackDamageWhileAsleep(CounterattackDamage):
       ダメージを受けるときにねむりのときだけはたらく（Z2）。マヒ・こんらんはねむりと重ならない（p.322）。どくは関係しない（Z3）。
       解決の基盤は、効果の定義（``catalog.RESTLESS_SLEEP`` の ``requires``）で同じ条件を持つ。
     - 宣言しない（Z4。``declared`` は False のまま）。かがくへんかガスで消える（Z14）。
-    - 最新の説明に「弱点・抵抗力」に関係なく、がないので、20 に弱点・抵抗力を計算するかは原典で決まらない（Z9。UNRESOLVED）。R団のカビゴンは
-      無色で、kyuura の記録（780 枚）に無色の弱点・抵抗力を持つカードはないので、結果は変わらない。結果が変わる場合は解決の基盤が止める。
+    - 最新の説明に「弱点・抵抗力」に関係なく、がないので、20 に弱点・抵抗力を計算するかは原典で決まらない（Z9。研究上は UNRESOLVED のまま）。v0.241 までは、
+      計算するかで量が変わる場合（受けるポケモンの弱点・抵抗力がこのカードの今の色。v0.90 からドーブルの「ペイント」の色マーカーで R団のカビゴンが無色でなくなる）に
+      解決の基盤が止めた。
+    - v0.242（docs/power-damage-weakness-resistance-v0.242.md）: 弱点・抵抗力を計算せず、ダメージを与えたポケモンに 20（``ignores_weakness_resistance`` は真。プレイ用の
+      エンジンの実装解釈。p.321 の弱点・抵抗力の計算はワザのダメージの計算の手順で、p.245 の解説はこの 20 を特殊能力によるダメージとしている。p.245 は弱点・抵抗力の扱いまでは
+      書いておらず、当時の直接の裁定は確認していない）。特殊状態の条件・時点・C18 は変えない
     - v0.13 の部品（``counterattack_power``・``working_counterattack_power``・v0.13 の止める関数の C18）は ``isinstance`` で探すので、この力も
       「ダメージを受けたときにダメージを与えたポケモンにダメージを与える特殊能力」として同じに扱われる（``works_with`` で条件だけが違う）。
     """
 
     implementation_id = "counterattack_damage_while_asleep"
-    ignores_weakness_resistance: ClassVar[bool] = False
+    ignores_weakness_resistance: ClassVar[bool] = True  # v0.242（v0.241 までは偽で、量が変わる場合を Z9 で止めた）
 
     def works_with(self, exclusive: str | None) -> bool:
         return exclusive == SLEEP
@@ -10775,6 +10804,13 @@ def ambiguous_rainbow_cards(state: GameState, pokemon: PokemonInPlay, energy_typ
     return found
 
 
+def rainbow_typed_unit_count(state: GameState, pokemon: PokemonInPlay, energy_type: EnergyType) -> int:
+    """v0.200: ``pokemon`` についているレインボーエネルギー（``ambiguous_rainbow_cards``）が供給する、``energy_type`` を含む単位の数（1 枚 1 個。同じカードを
+    2 度数えない）。``typed_unit_count``（ちょうどその色だけの単位）と足して、場でその色を供給するエネルギーの数にする（［ハイドロポンプ］の追加のダメージだけ）。"""
+    return sum(1 for uid in ambiguous_rainbow_cards(state, pokemon, energy_type)
+               for unit in energy_units(state, pokemon, uid) if energy_type in unit and unit != frozenset({energy_type}))
+
+
 def rainbow_type_error(pokemon: PokemonInPlay, energy_type: EnergyType, cards: Iterable[int]) -> UnsupportedError:
     return UnsupportedError(RAINBOW_TYPE_CODE, f"ポケモン {pokemon.pokemon_id} のレインボーエネルギー {list(cards)}: {RAINBOW_TYPE_REASON.format(type=energy_type.ja)}")
 
@@ -11594,8 +11630,10 @@ class DamageThenLastingAttackCoinCheckOnHeads(AttackEffect):
     ワザは失敗する。バトル場をはなれたポケモンからは、このワザの効果は消える（v0.45。カスミのタッツー（PMCG5-024）の「スミをかける」。kyuura の印刷の文面）。
 
     - 効果を与えるコイン（このワザの中。要素 ``OpponentAttackCheck`` の ``local_coin``）と、効果を受けたポケモンがワザを使うときのコイン（p.309 の手順 4。v0.36 の
-      ``flow._attack_check_failed``）は別のコイン。効果を与えるコインは効果だけを決めるので、「とうめい」で受けないと決まった・「ワザをうけない」相手には T19b・HC3。
-      相手がこのワザで HP 以上なら投げない（p.309）
+      ``flow._attack_check_failed``）は別のコイン。効果を与えるコインは効果だけを決めるので、「とうめい」で受けないと決まった相手には T19b、効果の要素を無効にする状態
+      （［ニュートラルシールド］など）の相手には HC3。相手がこのワザで HP 以上なら投げない（p.309）
+    - v0.223（docs/barrier-next-attack-coin-v0.223.md）: バリアー（［バリアー］・［まもりのはどう］）の相手には、効果を与えるコインも通常どおり投げ（ダメージのあと）、「おもて」なら
+      バリアーが効果を防ぐ（ログ ``effect_prevented``。効果を与えないので、相手がワザを使うときのコインもない）。すでに受けている効果は残る（カード文面に基づく実装解釈）
     - 持続する効果は v0.36 の ``AttackCoinCheck`` に「それ以後」（``lasting``）を明示した値: はたらく番（次の相手の番）から期限なしにはたらき、バトル場をはなれる
       （ベンチにもどる・きぜつ・山札や手札にもどる）・進化すると消える（p.322・p.323）。「次の相手の番」の効果（えんまくなど）の期限は変えない
     - 受けたポケモンがもう 1 つの手順 4 の効果を受けた状態でワザを使うときは AC13（``UNRESOLVED_MULTIPLE_ATTACK_CHECKS``。コインの前に止める）
@@ -20301,12 +20339,16 @@ class BeamOnKnockOut(PowerEffect):
       ［エネエネ］で ``energy_type`` になったカード（BZ2）は数えるかが決まらないので、使うを選ぶと止める）
     - ダメージは特殊能力のダメージ（ワザによるダメージではない。p.321「8」）。プラスパワー・ディフェンダー・ワザのダメージを変える効果・「とうめい」・ダメージを受けたときの
       効果は当てはめない。受けるポケモンの受けるダメージを変える常にはたらく特殊能力は当てはめる（v0.46 の ``received_power_damage``）。弱点・抵抗力は説明に書かれて
-      いないので、受けるポケモンの弱点・抵抗力がこのカードのタイプなら Z9（使うを選ぶと止める）
+      いないので、v0.241 までは受けるポケモンの弱点・抵抗力がこのカードのタイプなら Z9（使うを選ぶと止める）
+    - v0.242（docs/power-damage-weakness-resistance-v0.242.md）: 弱点・抵抗力を計算しない（``ignores_weakness_resistance`` は真。プレイ用のエンジンの実装解釈。p.321 の
+      弱点・抵抗力の計算はワザのダメージの計算の手順で、このダメージは特殊能力のダメージ。［ファイナルビーム］の解説の記録はなく、当時の直接の裁定は確認していない）。
+      数え方（RB1・BZ2・CE1・CE2）・使う機会・コイン・C18・G40 は変えない
     """
 
     energy_type: EnergyType = EnergyType.WATER
     per: int = 20
     implementation_id = "beam_on_knock_out"
+    ignores_weakness_resistance: ClassVar[bool] = True  # v0.242（v0.241 までは計算するかで量が変わる場合を Z9 で止めた）
 
     def check(self, power: Power) -> list[str]:
         problems = []
@@ -20345,7 +20387,8 @@ class BeamOnKnockOut(PowerEffect):
         counted = typed_unit_count_problem(state, pokemon, self.energy_type, "（［ファイナルビーム］）")  # v0.88: CE1・CE2
         if counted is not None:
             return counted.code, counted.message
-        if self.energy_count(state, pokemon) * self.per > 0:
+        if self.energy_count(state, pokemon) * self.per > 0 and not self.ignores_weakness_resistance:
+            # v0.242: 弱点・抵抗力を計算しない効果（``ignores_weakness_resistance``）は比べない（Z9 にならない）
             # v0.102: 弱点・抵抗力を計算する読み方でも、受けるポケモンが影響を受けない特殊能力のはたらく色は比べない（``weakness_resistance_readings``）
             owner = state.find_pokemon(source.pokemon_id)[0]
             against = {color for reading in weakness_resistance_readings(state, owner, source) for color in reading[:2]} - {None}
@@ -23566,8 +23609,10 @@ DEFAULT_EFFECTS = EffectRegistry(
         ),
         # カメックス（v0.6。カメールから進化）p.90。ハイドロポンプ: ダメージの目安「40+」。必要なエネルギー（水 3）よりも多い「水」エネルギー
         # 1 個につき 10 を、2 個ぶんまで追加（p.88 の解説「水エネルギー5個までなら…「ハイドロポンプ」で活用できる」）
+        # v0.200: 場で「水」を供給するレインボーエネルギーを「水」エネルギーとして数える（カード文面と既存のルールに基づく実装解釈。当時の直接裁定は未確認。
+        # docs/hydro-pump-rainbow-rules-v10-v0.200.md）。同じ ExtraEnergyDamage のほかのワザ（みずでっぽうなど）は RB1 のまま
         AttackKey("PMCG1-032", 0): AttackEntry(
-            ExtraEnergyDamage(energy_type=EnergyType.WATER, per_energy=10, max_extra=2),
+            ExtraEnergyDamage(energy_type=EnergyType.WATER, per_energy=10, max_extra=2, rainbow_provides_type=True),
             "ハイドロポンプ",
             text_ja="「水」エネルギーを1つ追加すると、10ダメージ追加できる。(追加は2つまで)",
             play_text_ja="ワザに必要なエネルギーよりも多く「水」エネルギーがついているとき、多い「水」エネルギー1個につき、10ダメージを追加する。ダメージ追加は2個ぶんまで。",
@@ -24116,9 +24161,10 @@ DEFAULT_EFFECTS = EffectRegistry(
             play_text_ja="コインを投げて「おもて」なら、相手を「ねむり」状態にする。",
             source=_KYUURA_PRINTED_TEXT,
         ),
-        # ゴース。みちづれ（超無）: 超 1 枚トラッシュ・次の相手の番の「みちづれ」（DestinyBond。時点は HC1）
+        # ゴース。みちづれ（超無）: 超 1 枚トラッシュ・次の相手の番の「みちづれ」（DestinyBond）。v0.240: トラッシュの時点はワザの効果（こんらんのコインのあと。
+        # プレイ用のエンジンの実装解釈。docs/destiny-bond-confusion-effect-v0.240.md。それまでは HC1）
         AttackKey("PMCG1-044", 1): AttackEntry(
-            DiscardEnergyThenSelfEffect(EnergyType.PSYCHIC, "destiny_bond"),
+            DiscardEnergyThenSelfEffect(EnergyType.PSYCHIC, "destiny_bond", timing="effect"),
             "みちづれ",
             text_ja="「超」エネルギーカードを1枚はがしてすてる。次の相手の番で自分が「きぜつ」したときには、相手の対戦ポケモンも「きぜつ」する。",
             play_text_ja="「超」エネルギーカードを1枚はがしてすてる。次の相手の番で自分が「きぜつ」したときには、相手の対戦ポケモンも「きぜつ」する。",
@@ -24260,7 +24306,7 @@ DEFAULT_EFFECTS = EffectRegistry(
             play_text_ja="コインを投げて「おもて」なら、相手と相手の控えポケモン全員から、それぞれエネルギーカードを1枚ずつ選び、トラッシュする。",
             source=_KYUURA_PRINTED_TEXT,
         ),
-        # マチスのエレブー（リーダーズスタジアム）。たいでん（雷）: 0 枚は HC7
+        # マチスのエレブー（リーダーズスタジアム）。たいでん（雷）: v0.227 から 1〜2 枚（0 枚は選べない。v0.226 までは HC7）
         AttackKey("PMCG5-041", 0): AttackEntry(
             AttachDiscardEnergyToSelf(EnergyType.LIGHTNING, 2),
             "たいでん",
@@ -33182,10 +33228,14 @@ class ExpAll(PokemonToolEffect):
     選んだ場合、このカードをつけているポケモンにつけ替える。その後、このカードをトラッシュする（v0.81。学習装置（neo4-109）。kyuura の印刷の文面）。
 
     - 処理するのは、きぜつの判定の窓（こんじょう・［ファイナルビーム］と同じ「きぜつするとき」）。持ち主に決定 ``EXP_ALL_ENERGY`` で聞く（選べるものは対戦ポケモンの
-      基本エネルギーカード。0〜1 枚。レインボーエネルギーは RB3 で、選ぶと止める）
+      基本エネルギーカード。0〜1 枚。v0.248 まではレインボーエネルギーを選べるが選ぶと止める（RB3）カードとして入れていた。v0.249 から、カード分類が特殊エネルギーなので
+      入れない（``kernel.exp_all_options``））
     - このカードをつけているポケモンが、きぜつする対戦ポケモンと同じ・同じ判定できぜつするなら、つけ替えても結果が変わらないので聞かない（実装上の読み方）
     - つけ替えはエネルギーカードを動かすだけ（手札からつける操作ではない。CR-ENERGY-TRANS-NOT-ATTACHMENT と同じ読み方）。つけ替える先がクリスタルビームの効果を受けていれば
       CB1（選ぶと止める）。「その後、このカードをトラッシュする」は選んだ場合だけ（選ばなければついたまま）
+    - きぜつする対戦ポケモンが［でんせつのからだ］で「トレーナーカード」の効果を受けないなら、学習装置の効果（バトル場のポケモンからエネルギーカードを移す）を受けないので聞かない
+      （v0.250。学習装置が何枚でも決定を出さずにきぜつの処理に進む。``kernel.exp_all_offers``。v0.117〜v0.249 は聞いて、選ぶと LB1 で止めた）
+      v0.249 までに作った状態の写し（pickle）が待つこの決定・順番の決定は、その形のまま続けられる（見送るで進み、移すは状態を変えずに LB1 で断る。``engine._exp_all_legend_body_problems``）
     """
 
     implementation_id = "exp_all"
@@ -33879,7 +33929,9 @@ class CoinsPerDefenderEnergyChosenStatus(AttackEffect):
     - 要素は ``Damage(OPP)`` → ``Coin(per_opponent_energy=True)``（エネルギーの個数。カードの枚数ではない。無色2個エネルギーは 2 枚投げる。0 なら投げない）→
       ``ChosenStatus(gate=AtLeast(1), conditions=どく・ねむり・こんらん)``（v0.41 の決定 ``SELECT_SPECIAL_CONDITION``。選ぶのはワザを使ったプレイヤー。1 つだけ。コインごとに
       1 つずつ与えない）
-    - コインは「おもて」の数だけを使うので、先読みは「おもて」の数でまとめる（v0.35）。相手がダメージで HP 以上になったら、処理の対象がないのでコインを投げない"""
+    - コインは「おもて」の数だけを使うので、先読みは「おもて」の数でまとめる（v0.35）。相手がダメージで HP 以上になったら、処理の対象がないのでコインを投げない
+    - v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: バリアーの相手にも、守られている相手についているエネルギーの数ぶんコインを投げ、1 枚でも「おもて」ならバリアーが
+      特殊状態を無効にする（選ぶ前に受けるかを評価するので、特殊状態を選ぶ決定を出さない。ログ ``effect_prevented`` の ``element`` は ``CHOSEN_CONDITION_ELEMENT``）"""
 
     implementation_id = "coins_per_defender_energy_chosen_status"
     opponent_effect_elements = MIRACLE_LEAF_CONDITIONS
@@ -36629,6 +36681,11 @@ CONDUCTIVITY_SOURCES_REASON = (
     "わるいデンリュウの［かんでん］がほかの条件ではたらきうるわるいデンリュウが自分の場に 2 匹以上いるとき、説明の「自分の場のほかの「わるいデンリュウ」の「かんでん」が"
     "はたらいているとき…この力は、はたらかない」が、互いを止めて 1 つもはたらかない（0）のか、1 つだけはたらく（10。どれがはたらくか）のかは、印刷の文面・kyuura の記録から"
     "決められないので扱わない（CV1。重ねて 20・30 にはしない）")
+# v0.251: CV1 で止めない。プレイ用の実装解釈（docs/conductivity-single-source-v0.251.md）。研究の問い（CV1・UQ-SELF-EXCLUDING-POWER-COPIES の事例）は未解決のまま
+CONDUCTIVITY_SOURCES_RULE = (
+    "はたらきうるわるいデンリュウが自分の場に 2 匹以上いても、［かんでん］は 1 匹分だけはたらいて 10 ダメージ（説明の「ほかの…「かんでん」がはたらいているとき…はたらかない」は"
+    "重ねてはたらくことを防ぐ読み）。どの 1 匹がはたらくかは説明が決めないので、場の並び（バトル場、次にベンチの順）で最初のはたらきうる個体を発生源にする。"
+    "ねむり・マヒ・こんらん・力が消えている個体は数えない（プレイ用の実装解釈。当時の直接の裁定は未確認）")
 
 
 @dataclass(frozen=True)
@@ -36640,7 +36697,8 @@ class DamageOnOpponentHandEnergyAttach(TriggeredPower):
     - かならずはたらく（宣言しない）。手札から出してつけた（通常の操作・手札からつける特殊能力・ワザ）とき。つけたのは相手プレイヤー、受けるのはつけたポケモン（相手の場）
     - 特殊能力によるダメージ（ワザの計算・弱点・抵抗力・プラスパワーをしない。受けるダメージを変える常にはたらく特殊能力・鋼エネルギー（NIP1X-010）は ``received_power_damage``）。
       カウンター 1 個をのせる処理にしない。HP 以上になったら、つける操作の反応のあとにきぜつの処理（ログ ``knock_out`` の ``timing`` は ``"energy"``）
-    - 発生源: はたらきうる（場にいる・ねむり・マヒ・こんらんでない・力が消えていない）わるいデンリュウが 1 匹ならそれ。2 匹以上なら CV1（重ねない・番号の順で選ばない）
+    - 発生源: はたらきうる（場にいる・ねむり・マヒ・こんらんでない・力が消えていない）わるいデンリュウが 1 匹ならそれ。v0.86〜v0.250 は 2 匹以上なら CV1 で止めた。
+      v0.251 から、2 匹以上でも 1 匹分だけ（重ねない）で、場の並び（バトル場、次にベンチの順）で最初のはたらきうる個体（``CONDUCTIVITY_SOURCES_RULE``。プレイ用の実装解釈）
     """
 
     amount: int
@@ -36943,14 +37001,17 @@ class CoinDamageBothActivesOnAttackDamage(PowerEffect):
       前に処理する）。バトル場で（``active_only``）・ワザの分類のダメージ（自分のワザ・相手のワザ。説明は「相手の」と書かない）で、最終ダメージが 0 より大きいとき
     - コインは持ち主（かならずはたらくので使うかを聞かない）。「うら」なら、その時点のお互いの対戦ポケモン（このカードも含む）に特殊能力のダメージ。すでに HP 以上のポケモンには
       与えない。特殊能力のダメージなので「ダメージを受けたとき」の効果はどれもはたらかない（v0.10 のはんげきの記録 p.138・CR-RESTLESS-SLEEP-NO-CHAIN と同じ読み方。連鎖を数えない）
-    - 説明に「弱点・抵抗力」に関係なく、がないので、弱点・抵抗力を計算するかは決まらない（v0.17b の Z9 と同じ問い。``ignores_weakness_resistance`` は偽）。受けるポケモンごとに、
-      2 つの読み方で量が変わるなら、宣言の前に止める（先読みが見つける）
+    - v0.241（docs/shock-blast-fixed-damage-v0.241.md）: 弱点・抵抗力を計算せず、受けるポケモンそれぞれに 20（``ignores_weakness_resistance`` は真。``received_power_damage``
+      は当てはめる）。プレイ用のエンジンの実装解釈で、当時の直接の裁定は確認していない。根拠は、p.321 の弱点・抵抗力の計算がワザのダメージの計算の手順であることと、v0.10 の読取記録
+      p.138 の解説が［ショックボム］のダメージを特殊能力のダメージとしていること。p.138 の解説は弱点・抵抗力の扱いまでは書いていない。kyuura の
+      UQ-POWER-DAMAGE-WEAKNESS-RESISTANCE（研究上の問い）は決めていない。ほかの Z9 の対象（わるいねぞう・［ファイナルビーム］）は変えていない。v0.87〜v0.240 は、説明に
+      「弱点・抵抗力」に関係なく、がないことから、2 つの読み方で量が変わるとき宣言の前に Z9 で止めていた
     """
 
     amount: int
     implementation_id = "coin_damage_both_actives_on_attack_damage"
     declared: ClassVar[bool] = False
-    ignores_weakness_resistance: ClassVar[bool] = False
+    ignores_weakness_resistance: ClassVar[bool] = True
 
     def check(self, power: Power) -> list[str]:
         problems = _check_power_text(power, "バトル場でワザのダメージを受けたときにコインでお互いの対戦ポケモンにダメージを与える特殊能力", SHOCK_BLAST_TEXTS)
@@ -38644,7 +38705,8 @@ class CoinMarkOpponent(AttackEffect):
     - のろいマーカーは、のっていてものせる（「2つ以上のっていても、効果は同じ」。数で効果を変えない）。のろいマーカーののっているポケモンは、弱点のタイプのポケモンからワザのダメージを
       受ける時、弱点の計算を「×2」ではなく「×4」で行う（``effects.definition_views`` の ``weakness_multiplier``。最終ダメージを 2 倍にしない。弱点を計算しないダメージ・弱点のない
       ポケモンには何もしない）
-    - コインは相手への効果だけを決めるので、「とうめい」で受けないと決まっていれば T19b、「ワザをうけない」状態なら HC3 でコインの前に止める"""
+    - コインは相手への効果だけを決めるので、「とうめい」で受けないと決まっていれば T19b、「ワザをうけない」状態なら HC3 でコインの前に止める。v0.222
+      （docs/barrier-marker-coin-v0.222.md）から、バリアーの相手には止めずにコインを投げ、「おもて」ならバリアーがのろいマーカーを無効にする（``PlaceMarker.barrier_coin_path``）"""
 
     kind: str
     implementation_id = "coin_mark_opponent"
@@ -38665,7 +38727,9 @@ class CoinPaintOpponent(AttackEffect):
 
     - 変えるのはポケモンのタイプ（``effects.type_readings``）だけで、エネルギーの色・弱点・抵抗力・印刷のデータは変えない。色マーカーは取りのぞくまで続く（特殊能力の効果ではない）。
       特殊能力で色を変えた記録（［へんしょく］・［せんすい］）もあると、どちらの色かが決まらない（CM1）ので、読み方で結果が変わる処理だけを止める
-    - コインは相手への効果だけを決めるので、「ワザをうけない」状態なら HC3 でコインの前に止める（``Coin`` の ``void_coin_question``。色を選ぶ要素は数えない）"""
+    - コインは相手への効果だけを決めるので、「ワザをうけない」状態なら HC3 でコインの前に止める（``Coin`` の ``void_coin_question``。色を選ぶ要素は数えない）。
+      v0.218（docs/barrier-chosen-effect-coin-v0.218.md）から、バリアーの相手には止めずにコインを投げ、「おもて」ならバリアーが色マーカーを無効にする（色はマーカーの内容だけを
+      決めるので、選ぶ前に受けるかを評価し、色を選ぶ決定を出さない）"""
 
     implementation_id = "coin_paint_opponent"
     opponent_effect_elements = (MARKER_ELEMENT,)
@@ -38766,7 +38830,8 @@ class DamageThenCoinMarkOpponentIfAbsent(AttackEffect):
 
     - のっていればコインを投げない（「のっていなければ、コインを投げ」。数を増やさない）。相手がこのワザで HP 以上になったら効果を与えないので投げない（p.309）。コインは相手への
       効果だけを決めるので、「とうめい」で受けないと決まっていれば T19b、「ワザをうけない」状態なら HC3 でコインの前に止める（v0.90 の ``PlaceMarker`` と同じ順番）。ダメージを
-      受けない状態でも、効果の要素は有効（p.321。ダメージの防止と効果の防止を分ける）
+      受けない状態でも、効果の要素は有効（p.321。ダメージの防止と効果の防止を分ける）。v0.222（docs/barrier-marker-coin-v0.222.md）から、バリアーの相手にはダメージのあとに
+      止めずにコインを投げ、「おもて」ならバリアーがくろこげマーカーを無効にする（``PlaceMarker.barrier_coin_path``。のっていればコインを投げないのは今までどおり）
     - くろこげマーカーののっているポケモンの持ち主は、ポケモンチェックのたびの 1 の「指示されたこと」で、そのポケモンについてコインを投げ、「うら」なら「弱点・抵抗力・特殊能力・
       その他の効果」に関係なく 20 ダメージ（``procedures.pokemon_check_poison``。ワザによるダメージではない。後年の「やけど」・修正版の「ダメージカウンターを2個」には読みかえない）"""
 
@@ -43695,10 +43760,14 @@ class CoinDamageOpponentActiveThenEndTurn(PowerEffect):
     - 説明に「弱点・抵抗力」に関係なく、がないので、受けるポケモンの弱点・抵抗力がこのカードの今の色なら Z9（v0.17b からの問い。``POWER_DAMAGE_WR_CODE``）。もろばバサミ（DB1）・鋼エネルギー
       との順番（MT1）・ワザでないダメージに当てはめるかが決まらない力（DF2）とあわせて、受け付けるかがコインの結果で変わらないよう、コインの前（宣言の前）に止める。相手のバトル場が
       うらのカードなら、弱点・抵抗力が読めず結果が変わりうるので、同じく Z9 で止める（おもてにしない）
-    - v0.121: このカードが「なきごえ」を受けていて、相手のバトル場が効果を与えたポケモンなら、特殊能力のダメージを減らすかが決まらない（GN1。``received_power_damage``）。同じく宣言の前に止める"""
+    - v0.121: このカードが「なきごえ」を受けていて、相手のバトル場が効果を与えたポケモンなら、特殊能力のダメージを減らすかが決まらない（GN1。``received_power_damage``）。同じく宣言の前に止める
+    - v0.242（docs/power-damage-weakness-resistance-v0.242.md）: 弱点・抵抗力を計算しない（``ignores_weakness_resistance`` は真。プレイ用のエンジンの実装解釈。p.321 の
+      弱点・抵抗力の計算はワザのダメージの計算の手順で、このダメージは特殊能力のダメージ。［わんぱくパンチ］の解説の記録はなく、当時の直接の裁定は確認していない）ので、受けるポケモンの
+      弱点・抵抗力の色では止めない。相手のバトル場がうらのカードのときの停止（上の Z9）は別の論点として変えない。コイン・番の終わり・1 回の制限・DB1・GN1・MT1・DF2 は変えない"""
 
     amount: int = 20
     implementation_id = "coin_damage_opponent_active_then_end_turn"
+    ignores_weakness_resistance: ClassVar[bool] = True  # v0.242（v0.241 までは計算するかで量が変わる場合を Z9 で止めた）
     once_per_turn: ClassVar[bool] = True
     ends_turn: ClassVar[bool] = True
     may_knock_out: ClassVar[bool] = True
@@ -43716,7 +43785,9 @@ class CoinDamageOpponentActiveThenEndTurn(PowerEffect):
         _, user = state.find_pokemon(use.pokemon_id)
         if state.is_face_down(target):
             return UnsupportedError(POWER_DAMAGE_WR_CODE, f"［わんぱくパンチ］→ うらのカードのポケモン {target.pokemon_id}（弱点・抵抗力が読めない）: {POWER_DAMAGE_WR_REASON}")
-        against = {color for reading in weakness_resistance_readings(state, opponent, target) for color in reading[:2]} - {None}
+        # v0.242: 弱点・抵抗力を計算しない効果（``ignores_weakness_resistance``）は比べない（Z9 にならない。うらのカードの停止は上のまま）
+        against = set() if self.ignores_weakness_resistance else {color for reading in weakness_resistance_readings(state, opponent, target)
+                                                                  for color in reading[:2]} - {None}
         if any(color in against for color in type_readings(state, user)):
             return UnsupportedError(POWER_DAMAGE_WR_CODE, f"ポケモン {user.pokemon_id} の［わんぱくパンチ］→ ポケモン {target.pokemon_id}: {POWER_DAMAGE_WR_REASON}")
         try:
@@ -44381,7 +44452,7 @@ def opponent_field_energy_options(state: GameState, player: int) -> tuple[int, .
 
     v0.199（docs/energy-control-rainbow-v0.199.md）: 場についているレインボーエネルギーは、ワザの文面の「特殊エネルギー以外」に当たらない特殊エネルギーカードとして外す
     （カード文面とカード分類に基づく実装解釈。当時の直接裁定は未確認）。v0.198 までは選べるが選ぶと止める（RB3）カードとして入れていた。この判断はエナジーコントロールだけで、
-    ``rainbow_cards_attached``・``rainbow_basic_error`` を使うほかの処理（RB3 で止める処理）には当てはめない。"""
+    ``rainbow_cards_attached``・``rainbow_basic_error`` を使うほかの処理（RB3 で止める処理）には当てはめない（v0.249 から学習装置にも同じ読みを当てはめる。``kernel.exp_all_options``）。"""
     opponent = 1 - player
     options: list[int] = []
     for pokemon in state.players[opponent].in_play():
@@ -45686,6 +45757,10 @@ class EachPlayerCoinHealOwnField(AttackEffect):
       とりのぞく先は自分の場（バトル場 → ベンチ）のカウンターののったポケモン、1 匹からはのっている数まで、合計 ``counters`` つまで。とりのぞけるのに 0 個を選ぶのは HZ1（選べるが選ぶと止める）
     - とりのぞくのは回復（ダメージではない。GR-2000-P320-RECOVERY）。とりのぞく前にポケモンごとに「ワザをうけない」状態・「とうめい」を評価する（``reaches`` の ``heal``。相手の場のポケモンも
       このワザの効果を受ける。2 匹以上の「とうめい」は T27）
+    - v0.225（docs/heal-barrier-candidates-v0.225.md）: 相手プレイヤーの配分のとりのぞく先に、バリアー（［バリアー］・［まもりのはどう］。``AttackBarrier``）で「ワザをうけない」状態の
+      ポケモンを入れない（そのポケモンからは、とりのぞけない。``heal_barrier_excluded``。表・上限・選べる組は、残りのとりのぞく先から今までどおり作る）。決定の確かめも同じ関数を使う
+    - v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリュー（neo4-094）の［ひかりのはどう］（``AttackEffectGuard``。次の相手の番、ワザによる「ダメージ以外の効果」を
+      受けない）がはたらくポケモンも、同じように相手プレイヤーの配分のとりのぞく先に入れない（とりのぞくのはダメージではなく効果なので、防がれる。``heal_barrier_excluded``）
     - 先読み（宣言の前）は、配分ごとに 1 つ（はじめの組）だけを試し、ほかの組の続きは決定を出すときに試して、問いに当たる組を選ぶと止める（v0.94 の ``_mark_branch_questions``。順に扱う）"""
 
     counters: int = 3
@@ -45702,7 +45777,8 @@ class EachPlayerCoinHealOwnField(AttackEffect):
             return [f"「{_label(state, use)}」のとりのぞく場 {side!r} が正しくない"]
         owner = use.player if side == "own" else 1 - use.player
         per = state.rules.damage_per_counter
-        targets = tuple(p.pokemon_id for p in state.players[owner].in_play() if p.damage >= per)
+        # v0.225: とりのぞく先の選び方は ``programs.AllocateHeal.targets`` と同じ（バリアーで守られたポケモンは入れない。v0.226 から［ひかりのはどう］で守られたポケモンも）
+        targets = tuple(p.pokemon_id for p in state.players[owner].in_play() if p.damage >= per and not heal_barrier_excluded(state, owner, p))
         return heal_allocation_problems(state, decision, owner, targets, self.counters, None, _label(state, use))
 
 
@@ -45738,6 +45814,19 @@ class CoinHealChosenBenchAndSelf(AttackEffect):
                 len(targets) == 2 and targets[0] not in bench):
             return [f"「{_label(state, use)}」のとりのぞく先 {targets} が、選んだ控えと自分ではない"]
         return heal_allocation_problems(state, decision, use.player, targets, None, self.counters, _label(state, use))
+
+
+def heal_barrier_excluded(state: GameState, owner: int, pokemon: PokemonInPlay) -> bool:
+    """v0.225（docs/heal-barrier-candidates-v0.225.md）: ワザのとりのぞく数の配分（``HEAL_ALLOCATION``）のとりのぞく先から外すポケモンか。今の番のプレイヤーの相手（``owner``）の
+    ポケモンで、バリアー（``AttackBarrier``。［バリアー］・［まもりのはどう］。次の相手の番の「ワザ」をうけない）がはたらいているもの。そのポケモンへの回復はこのワザの効果なので、
+    バリアーが防ぎ、実際にはとりのぞけない。とりのぞく先を作る要素（``programs.AllocateHeal.targets``）と決定の確かめ（``EachPlayerCoinHealOwnField.decision_problems``）が、
+    この同じ関数を使う。ワザを使ったプレイヤー自身の場（今の番のプレイヤーのポケモン）には当てはめない。
+
+    v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリュー（neo4-094）の［ひかりのはどう］（``AttackEffectGuard``。「次の相手の番、このカードはワザによる「ダメージ以外の
+    効果」を受けない(ダメージは受ける)。」）がはたらいているポケモンも外す。ダメージカウンターをとりのぞくのは回復で、ワザのダメージではない「ダメージ以外の効果」なので、
+    ``catalog.LIGHT_PULSE`` が効果の要素の前（``BEFORE_EFFECT``）で防ぐ（はたらく番は次の相手の番だけ。相手のワザだけ）。ほかの「効果を受けない」（エフェクトガード・
+    ［ニュートラルシールド］など）には当てはめない（カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+    return owner != state.current_player and (attack_barrier(state, pokemon) is not None or attack_effect_guard(state, pokemon) is not None)
 
 
 def heal_allocation_problems(state: GameState, decision: PendingDecision, owner: int, targets: tuple[int, ...], total: int | None, each: int | None,

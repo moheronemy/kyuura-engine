@@ -168,17 +168,20 @@ class TransformTest(unittest.TestCase):
 
 class OtherStopAfterContinuationTest(unittest.TestCase):
     def test_double_knockout_stops_consistently_without_records(self):
-        """B4: 両方のバトル場のポケモンが使う前からどく（10）で、［ポイズンミスト］の 20 で両方きぜつする盤面。厳密側・S2a は PO2、PO は PO2 を越えて、ポケモンチェックの両方のきぜつ
-        （研究上の未決。S2a・PO の続行規約の対象ではない）でダメージの前に止まる。止まったので、規約の記録・どくのダメージは残らない（確かめの先読みでだけ規約を使った）。"""
+        """B4: 両方のバトル場のポケモンが使う前からどく（10）で、［ポイズンミスト］の 20 で両方きぜつする盤面。厳密側・S2a は PO2、PO は PO2 を越える。v0.146〜v0.252 は、
+        そのあとポケモンチェックの両方のきぜつ（研究上の未決）でダメージの前に止まり、規約の記録・どくのダメージは残らなかった。v0.253 から、2 の「どく」だけで両方がきぜつする
+        なら止めない（docs/pokemon-check-double-knockout-v0.253.md）ので、PO は規約を当てた記録とどくのダメージを書いて両方をきぜつさせ、番を終えたプレイヤーが先にサイドを
+        取るプレイヤーを選ぶ。"""
         base = mist(board(mon(H.HITMONCHAN, (F,), poison=10, damage=60), bench=(mon(WEEZING),), opponent=mon(H.HITMONCHAN, poison=10, damage=60)))
         results = {label: end_turn(state) for label, state in each_set(base).items()}
         for label in ("strict", "s2a"):
             self.assertEqual(results[label].halt.code, PO2)
         done = results["po"]
-        self.assertEqual((done.phase.value, done.halt.code), ("halted", DOUBLE_KO))
-        self.assertEqual(applied(done, len(base.log)), [])
-        self.assertEqual(poison_damages(done, len(base.log)), [])
-        self.assertEqual([p.damage for p in (done.players[0].active, done.players[1].active)], [60, 60])  # ダメージの前
+        self.assertIsNone(done.halt)
+        self.assertEqual(len(poison_damages(done, len(base.log))), 2)
+        self.assertTrue(applied(done, len(base.log)))
+        self.assertEqual([e["player"] for e in done.log[len(base.log):] if e["kind"] == "knock_out"], [0, 1])
+        self.assertEqual((done.decision.kind, done.decision.player), ("prize_first", 0))
         checked(self, done)
 
 

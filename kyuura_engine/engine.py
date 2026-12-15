@@ -83,6 +83,7 @@ from .decisions import (
     DECISION_PHASES,
     ENTRY_POWER,
     EXP_ALL_ENERGY,
+    EXP_ALL_ORDER,
     KNOCK_OUT_POWER,
     KO_PREVENTION,
     POST_KNOCKOUT_POWER,
@@ -4640,8 +4641,10 @@ def _ko_prevention_awaiting(state: GameState, player: int, pokemon: PokemonInPla
         return False
     if player == d.player and pokemon.pokemon_id in d.options:
         return True
-    if d.kind in (KNOCK_OUT_POWER, EXP_ALL_ENERGY):
-        return True  # v0.61: ［ファイナルビーム］（v0.81: 学習装置も）の決定を待つ間は、同じワザで HP 以上になったほかのポケモンも残る（答えのあとのきぜつの処理でまとめて処理する）
+    if d.kind in (KNOCK_OUT_POWER, EXP_ALL_ENERGY, EXP_ALL_ORDER):
+        # v0.61: ［ファイナルビーム］（v0.81: 学習装置も。v0.248: 学習装置の順番も）の決定を待つ間は、同じワザで HP 以上になったほかのポケモンも残る（答えのあとのきぜつの処理で
+        # まとめて処理する）
+        return True
     attack = d.context_value("attack")
     if not isinstance(attack, tuple) or len(attack) != 4 or (attack[0], attack[1]) != (player, pokemon.pokemon_id):
         return False
@@ -4707,13 +4710,71 @@ def _exp_all_decision_problems(state: GameState, d) -> list[str]:
     if holder is None or holder[0] != d.player or holder[1] is source[1]:
         return [f"学習装置の決定の学習装置をつけたポケモン {d.context_value('holder')!r} が、決めるプレイヤーの別の場のポケモンではない"]
     tool = tool_effect_of(state, holder[1], ExpAll)
-    problems = []
+    problems = _exp_all_legend_body_problems(state, d, source[1], holder[1])
     if tool is None or tool[0].card != d.context_value("tool"):
         problems.append(f"学習装置の決定の学習装置 {d.context_value('tool')!r} が、ポケモン {holder[1].pokemon_id} についていない")
     if tuple(d.options) != exp_all_options(state, source[1]):
         problems.append(f"学習装置の決定の選べるもの {d.options} が、対戦ポケモンのエネルギーカード {exp_all_options(state, source[1])} と合わない")
     if not any(event["kind"] == "attack" for event in _events_since_turn_start(state)):
         problems.append("学習装置の決定の前に、今の番のワザの宣言がない")
+    remaining = d.context_value("exp_all_remaining", ())  # v0.248: まだ処理していない学習装置（1 つ以上のときだけ書く）
+    if remaining != () and (not isinstance(remaining, tuple) or holder[1].pokemon_id in remaining
+                            or _exp_all_holder_problems(state, d.player, source[1], remaining)):
+        problems.append(f"学習装置の決定の残りの学習装置 {remaining!r} が、決めるプレイヤーの、この決定の学習装置と別の学習装置をつけたポケモンではない")
+    return problems
+
+
+def _exp_all_legend_body_problems(state: GameState, d, source, holder) -> list[str]:
+    """v0.250（docs/exp-all-legend-body-v0.250.md 3 章）: 学習装置の決定の対戦ポケモンが［でんせつのからだ］で「トレーナーカード」の効果を受けないとき。
+
+    新しい対戦ではこの決定を出さない（``kernel.exp_all_offers``）。この形の決定を待つ状態は、v0.249 までに作った状態の写し（pickle。前の版の写しを後の版で読む向きの互換。
+    ``serialize`` の互換性の約束）と、その順番の決定に答えた続きだけにある。その写しの正規の形（選べるものすべてを、選ぶと LB1 で止める選択にしている。
+    ``kernel.exp_all_unresolved``）なら問題にしない（見送るで続けられ、移すは状態を変えずに LB1 で断る）。止める印が欠ける・合わない形は問題にする（移す答えを通さない）。
+    順番の決定（``EXP_ALL_ORDER``）は v0.249 までと同じ形なので、ここでは確かめない。"""
+    from .effects import trainer_immunity
+    from .resolution.kernel import exp_all_unresolved
+
+    if trainer_immunity(state, source) is None:
+        return []
+    unresolved, code, _ = exp_all_unresolved(state, source, holder)
+    if tuple(d.context_value("unresolved_choices", ())) != tuple(unresolved) or d.context_value("unresolved_code") != code:
+        return [f"学習装置の決定の対戦ポケモン {source.pokemon_id} が［でんせつのからだ］で「トレーナーカード」の効果を受けないのに、選ぶと止める選択 "
+                f"{d.context_value('unresolved_choices', ())!r}・コード {d.context_value('unresolved_code')!r} が v0.249 までの形（{tuple(unresolved)!r}・{code}）と合わない"]
+    return []
+
+
+def _exp_all_holder_problems(state: GameState, player: int, source, holders) -> bool:
+    """v0.248: 学習装置をつけたポケモンの並び ``holders`` が、空でなく、重ならず、どれも ``player`` の、``source`` と別の場のポケモンで学習装置がついているか（合わなければ真）。"""
+    from .effects import ExpAll
+
+    if not holders or len(set(holders)) != len(holders):
+        return True
+    for pid in holders:
+        found = state.find_pokemon(pid) if isinstance(pid, int) else None
+        if found is None or found[0] != player or found[1] is source or tool_effect_of(state, found[1], ExpAll) is None:
+            return True
+    return False
+
+
+def _exp_all_order_decision_problems(state: GameState, d) -> list[str]:
+    """学習装置の順番の決定（v0.248。``EXP_ALL_ORDER``・再開先 ``"knock_out"``）の整合性: 選ぶ数（ちょうど 1）、決めるのは番でないプレイヤー、``"source"`` がそのプレイヤーの HP 以上の
+    対戦ポケモンで選べるエネルギーカードがある、選べるもの（2 つ以上）がそのプレイヤーの別の場のポケモンで学習装置がついている、今の番にワザの宣言がある。"""
+    from .resolution.kernel import exp_all_options
+
+    if d.resume != "knock_out" or (d.min_choices, d.max_choices) != (1, 1):
+        return [f"学習装置の順番の決定の再開先 {d.resume!r}・選ぶ数 {d.min_choices}〜{d.max_choices} が正しくない（knock_out・1 つ）"]
+    if d.player != 1 - state.current_player:
+        return [f"学習装置の順番の決定を決めるのがプレイヤー {d.player}（番でないプレイヤー {1 - state.current_player} のはず）"]
+    source = state.find_pokemon(d.context_value("source"))
+    if source is None or source[0] != d.player or state.players[d.player].active is not source[1] or source[1].damage < max_hp(state, source[1]):
+        return [f"学習装置の順番の決定の対戦ポケモン {d.context_value('source')!r} が、決めるプレイヤーの HP 以上のバトル場のポケモンではない"]
+    problems: list[str] = []
+    if len(d.options) < 2 or _exp_all_holder_problems(state, d.player, source[1], tuple(d.options)):
+        problems.append(f"学習装置の順番の決定の選べるもの {d.options} が、決めるプレイヤーの、学習装置をつけた別の場のポケモン 2 匹以上ではない")
+    if not exp_all_options(state, source[1]):
+        problems.append(f"学習装置の順番の決定の対戦ポケモン {source[1].pokemon_id} に、つけ替えられるエネルギーカードがない")
+    if not any(event["kind"] == "attack" for event in _events_since_turn_start(state)):
+        problems.append("学習装置の順番の決定の前に、今の番のワザの宣言がない")
     return problems
 
 
@@ -5803,11 +5864,16 @@ def _decision_problems(state: GameState) -> list[str]:
         kinds = {TAKE_PRIZE: TAKE_PRIZE, PROMOTE_ACTIVE: PROMOTE_ACTIVE, POST_KNOCKOUT_POWER: "post_knockout", PRIZE_FIRST: PRIZE_FIRST}
         if then not in (NEXT_TURN, CONTINUE_TURN) or kinds.get(d.kind) != d.resume:
             problems.append(f"決定 {d.kind} の続き {then!r} が正しくない")
-        if d.kind == PRIZE_FIRST and then == NEXT_TURN:
-            # v0.139・v0.140: ポケモンチェックはどちらの番でもない。両方のポケモンがきぜつする場合は、ダメージの前に止めている（UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
-            problems.append("ポケモンチェックのあとに、先にサイドを取るプレイヤーの決定がある")
+        both = then == NEXT_TURN and _pokemon_check_knocked_both(state)
+        if d.kind == PRIZE_FIRST and then == NEXT_TURN and not both:
+            # v0.139・v0.140: ポケモンチェックはどちらの番でもない。v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつした場合だけ、番を終えたプレイヤーが選ぶ
+            # （それ以外の両方のきぜつは、ダメージの前に止めている。UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
+            problems.append("ポケモンチェックのあとに、先にサイドを取るプレイヤーの決定がある（このポケモンチェックで両方のプレイヤーのポケモンがきぜつしていない）")
         if d.kind == PROMOTE_ACTIVE and remaining:
-            problems.append(f"{'ポケモンチェック' if then == NEXT_TURN else '特殊能力の処理'}のあとにバトル場に出すプレイヤーが複数いる {(d.player, *remaining)}")
+            if not both:
+                problems.append(f"{'ポケモンチェック' if then == NEXT_TURN else '特殊能力の処理'}のあとにバトル場に出すプレイヤーが複数いる {(d.player, *remaining)}")
+            elif (d.player, *remaining) != (1 - state.current_player, state.current_player):
+                problems.append(f"ポケモンチェックのあとにバトル場に出す順番 {(d.player, *remaining)} が、次の番のプレイヤーからではない（v0.253）")
         if then == CONTINUE_TURN:
             problems.extend(_power_aftermath_problems(state))
     if d.kind == PRIZE_FIRST:
@@ -5850,6 +5916,8 @@ def _decision_problems(state: GameState) -> list[str]:
         problems.extend(_knock_out_power_decision_problems(state, d))  # v0.61
     elif d.kind == EXP_ALL_ENERGY:
         problems.extend(_exp_all_decision_problems(state, d))  # v0.81
+    elif d.kind == EXP_ALL_ORDER:
+        problems.extend(_exp_all_order_decision_problems(state, d))  # v0.248
     elif d.kind == KO_PREVENTION or d.resume == "knock_out":
         problems.extend(_ko_prevention_decision_problems(state, d))  # v0.11
     if d.kind == POST_KNOCKOUT_POWER or d.resume == "post_knockout":
@@ -5881,7 +5949,7 @@ def _decision_problems(state: GameState) -> list[str]:
         # v0.65: 変わり身の術・［にげこむ］・［ベンチガード］の機会（NINJA_TRICK・REACTION_SWITCH・BENCH_GUARD。NT3・RX1・FL1・BG1・BG2・KD1 で使うと止める場合）も同じ
         # v0.66: ナツメのESPのやり直しの機会（ESP_REDO。ES1〜ES3 でやり直すと止める場合）も、やり直さない（0 個）がいつも答えになる
         # v0.67: マチスの秘策で出すカード（SECRET_PLAN_CARD。FD2 で出すと止める場合）も、出さない（0 個。「出してよい」）がいつも答えになる
-        # v0.81: 学習装置（EXP_ALL_ENERGY。RB3・CB1 で選ぶと止める場合）も、つけ替えない（0 個）がいつも答えになる
+        # v0.81: 学習装置（EXP_ALL_ENERGY。CB1 で選ぶと止める場合。v0.248 までは RB3、v0.249 までは LB1 も。v0.250 からの LB1 は v0.249 までの写しの続きだけ）も、つけ替えない（0 個）がいつも答えになる
         # v0.86: 反応の特殊能力の使う機会（REACTION_POWER。RB1・MEC1・DV2 で使うと止める場合）も、使わない（0 個）がいつも答えになる
         # v0.88: 「変えてよい」色の決定（SELECT_COLOR の選ぶ数 0〜1。テクスチャー2・テクスチャーマジックの抵抗力。抵抗力のないポケモンが相手のワザとして使うと色を選ぶと PG1）も、
         # 変えない（0 個）がいつも答えになる
@@ -6023,6 +6091,20 @@ def _knockout_bookkeeping(event) -> bool:
         or (kind == "energy_returned_to_hand" and event.get("cause") == "knock_out") \
         or (kind == "color_effect_removed" and event.get("reason") == "target_gone") \
         or kind == "poison_mist_interrupted"  # v0.119: きぜつで場をはなれた［ポイズンミスト］の発生源の中断を、コマンドの終わり（effects.poison_mist_upkeep）に書いた
+
+
+def _pokemon_check_knocked_both(state: GameState) -> bool:
+    """v0.253（docs/pokemon-check-double-knockout-v0.253.md）: いちばん新しいポケモンチェック（ログ ``pokemon_check``）のあとに、両方のプレイヤーのポケモンのポケモンチェックでの
+    きぜつ（ログ ``knock_out`` の ``timing`` が ``"pokemon_check"``）があるか。2 の「どく」だけで両方がきぜつしたときだけ真になる（ほかの両方のきぜつはダメージの前に止める）。"""
+    owners = set()
+    for event in reversed(state.log):
+        if event["kind"] == "pokemon_check":
+            break
+        if event["kind"] == "knock_out" and event.get("timing") == "pokemon_check":
+            owners.add(event.get("player"))
+    else:
+        return False
+    return owners == set(PLAYERS)
 
 
 def _prize_first_decision_problems(state: GameState, d, remaining) -> list[str]:

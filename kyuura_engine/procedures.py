@@ -169,12 +169,13 @@ def remove_expired_trainer_effects(state: GameState) -> None:
     state.trainer_effects = tuple(kept)
 
 
-def pokemon_check_poison(state: GameState) -> list[tuple[int, PokemonInPlay]] | None:
+def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[int, PokemonInPlay]] | None:
     """ポケモンチェック（p.323）の始まりと 1 の「指示されたこと」（v0.78 の悪エネルギー）と 2 の「どく」のダメージ（v0.13 の ``engine._pokemon_check`` の前半と同じ）。
 
     ログ ``pokemon_check`` →（v0.78）悪エネルギーの効果（ログ ``darkness_energy_damage``・``darkness_energy_counters``）→ どく状態のポケモンにダメージ（ログ ``poison_damage``）。
     HP 以上のダメージのポケモン（番を終えたプレイヤーの場から。バトル場 → ベンチ）を返す。両方のプレイヤーのポケモンがきぜつする場合は、ダメージを与える前に対戦を止め
-    （``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``）、None を返す。
+    （``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``）、None を返す。v0.253: ただし 1 の「指示されたこと」がなく 2 の「どく」だけできぜつするなら止めずに、両方のポケモンを
+    返す（``_pokemon_check_plan``。``knockout_check`` はそこへ渡す）。
 
     v0.78（docs/darkness-metal-energy-v0.78.md 5 章）: 1 と 2 のあいだのきぜつの判定の時点は決めない（どの時点でも結果が変わらない場合だけを処理する: 両方のプレイヤーの
     ポケモンがきぜつするなら 1・2 を合わせて止める）。［ずらかる］のポケモンの残りHPが、1・2 の途中で「10」になってそのあと変わるなら、はたらく時点で結果が変わるので、
@@ -201,7 +202,7 @@ def pokemon_check_poison(state: GameState) -> list[tuple[int, PokemonInPlay]] | 
             record_application(state, continuation_for(state, CHAR_COIN_ORDER_CODE), order=order)
         char_damages = _flip_char_coins(state, chars)
     ko_point: list[int] = []
-    plan = _pokemon_check_plan(state, order, char_damages, ko_point)
+    plan = _pokemon_check_plan(state, order, char_damages, ko_point, knockout_check)
     if isinstance(plan, Halt):
         if chars:
             raise RuntimeError(f"くろこげマーカーのコインのあとに止める理由 {plan.code} が見つかった（コインの前にすべての結果を確かめた。エンジンの不具合）")
@@ -233,7 +234,7 @@ def pokemon_check_poison(state: GameState) -> list[tuple[int, PokemonInPlay]] | 
         state.add_event("char_damage", player=owner, pokemon=pokemon.card, pokemon_id=pid, amount=amount, total_damage=pokemon.damage)
         remove_on_damage(state, owner, pokemon, amount)
     for owner, pokemon, attached, effect in berries:
-        if effect.triggers(state, pokemon):  # 悪エネルギーのあとの今の場で（読み方で結果が変わらないことは BY1 で確かめた）
+        if effect.triggers(state, pokemon):  # 悪エネルギーのあとの今の場で（読み方で結果が変わらないことは BY1 で確かめた。v0.254: 前後関係だけで変わるなら、この順番）
             effect.consume(state, owner, pokemon, attached)
     poisoned = [state.find_pokemon(pid) for pid in poisoned_ids]  # 1 のあと（きのみで回復したあと）にどく状態のポケモン
     for owner, pokemon in poisoned:
@@ -277,13 +278,18 @@ def _poison_change_log(pokemon: PokemonInPlay, found) -> dict:
 
 
 def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: tuple[tuple[int, int], ...] = (),
-                        ko_point: list[int] | None = None) -> Halt | list[int]:
+                        ko_point: list[int] | None = None, knockout_check=None) -> Halt | list[int]:
     """ポケモンチェックの 1・2 を、状態の複製の上で確かめる（v0.91 に ``pokemon_check_poison`` から分けた。中身は v0.82 までと同じ）。止める理由があれば ``Halt``、なければ 1 のあとに
     どく状態のポケモンの番号（2 でダメージを受ける）。``char_damages`` は、くろこげマーカーのコインの「うら」で 1 の中でダメージを受けるポケモンの (番号, 量)。状態を変えない。
 
     v0.143（PC-CHECK-KO-POINT）: 1 と 2 のあいだのきぜつの判定の時点で結果が変わる（PK1）とき、状態の規約集合にきぜつ判定の続行規約があれば止めずに、2 のあとに 1 回だけ判定する
     （今の処理の順のまま）。そのとき ``ko_point`` に 1 のあとに HP 以上のポケモンの番号を入れる（呼ぶ側が規約を当てた記録を書く）。違いの判定（``mid_check_knockout_divergence``）は
-    規約があっても呼ぶ（厳密側が止める場面だけを規約の適用として記録する）。"""
+    規約があっても呼ぶ（厳密側が止める場面だけを規約の適用として記録する）。
+
+    v0.253（docs/pokemon-check-double-knockout-v0.253.md）: 1 の「指示されたこと」（悪エネルギー・くろこげマーカー・きのみ）がなく、2 の「どく」だけで両方のプレイヤーの
+    ポケモンが HP 以上になるなら止めない。``knockout_check`` は、2 のあとの場（複製）と HP 以上のポケモンの (持ち主, ポケモン) の並びを受け取り、きぜつの処理の窓で答えの
+    決まらない問い（ふしちょうの P19・P32）に当たるなら理由の文を返す呼び出し（``resolution.flow`` が渡す）。当たるなら、ダメージの前に ``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``
+    で止める。"""
     # v0.81a（docs/berry-maxhp-fixes-v0.81a.md 2 章）: 1 の「指示されたこと」（悪エネルギーの効果・きのみ）を、決まらない順番の読み方ごとに状態の複製の上で処理し、
     # どの効果もそれを処理する時点の場で判断する（回復の前の場で求めた対象・止める理由を、回復のあとに使い回さない）。結果・止める理由が読み方で変わるなら BY1
     try:
@@ -335,10 +341,21 @@ def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: 
     knocked_owners = {owner for owner in order for pokemon in after_two.players[owner].in_play() if knocked_by_hp(after_two, pokemon)}  # v0.48: 今有効な最大HP
     if len(knocked_owners) > 1:
         if not canonical.penalties and not canonical.chars:
-            return POKEMON_CHECK_DOUBLE_KNOCKOUT
-        what = "（v0.78: 悪エネルギーの効果を含む）" if not canonical.chars else "（v0.91: くろこげマーカーのダメージを含む）"
-        return Halt(code=POKEMON_CHECK_DOUBLE_KNOCKOUT.code, message=what + POKEMON_CHECK_DOUBLE_KNOCKOUT.message,
-                    references=POKEMON_CHECK_DOUBLE_KNOCKOUT.references + ("docs/darkness-metal-energy-v0.78.md 5 章",))
+            if pokemon_check_berries(state, order):
+                return POKEMON_CHECK_DOUBLE_KNOCKOUT  # v0.253: 1 の「指示されたこと」（きのみ）がある盤面は今までどおり止める
+            # v0.253（docs/pokemon-check-double-knockout-v0.253.md）: 1 の「指示されたこと」がなく、2 の「どく」のダメージだけで両方のプレイヤーのポケモンがきぜつする。
+            # 実装解釈として、両方にどくのダメージを与えてから、いっしょにきぜつの処理に送る（サイドを取る順番は番を終えたプレイヤーが選び、バトル場に出すのは次の番の
+            # プレイヤーから。勝ち負けは既存の判定）。きぜつの処理の窓の問い（ふしちょう）に当たるなら、ダメージの前に今までどおり止める（``knockout_check``）
+            if knockout_check is not None:
+                knocked = [(owner, pokemon) for owner in order for pokemon in after_two.players[owner].in_play() if knocked_by_hp(after_two, pokemon)]
+                problem = knockout_check(after_two, knocked)
+                if problem is not None:
+                    return Halt(code=POKEMON_CHECK_DOUBLE_KNOCKOUT.code, message=f"{POKEMON_CHECK_DOUBLE_KNOCKOUT.message}（v0.253: きぜつの処理の窓で {problem}）",
+                                references=POKEMON_CHECK_DOUBLE_KNOCKOUT.references + ("docs/pokemon-check-double-knockout-v0.253.md",))
+        else:
+            what = "（v0.78: 悪エネルギーの効果を含む）" if not canonical.chars else "（v0.91: くろこげマーカーのダメージを含む）"
+            return Halt(code=POKEMON_CHECK_DOUBLE_KNOCKOUT.code, message=what + POKEMON_CHECK_DOUBLE_KNOCKOUT.message,
+                        references=POKEMON_CHECK_DOUBLE_KNOCKOUT.references + ("docs/darkness-metal-energy-v0.78.md 5 章",))
     leave_stop = _pokemon_check_leave_lock_stop(after_two, order)
     if leave_stop is not None:
         return leave_stop
@@ -794,11 +811,24 @@ def _step_one_readings(state: GameState, order: tuple[int, int], char_damages: t
 
 def _step_one_stop(readings: list[_StepOneReading]) -> Halt | None:
     """読み方の結果から止める理由（v0.81a）: 読み方で結果（のっているダメージ・特殊状態・残るきのみ・止める理由）が変わる、または途中で HP 以上になってから最後に HP より
-    小さくなるなら BY1。どの読み方も同じ理由で止まるなら、その理由（DE1・MH1 など）。"""
+    小さくなるなら BY1。どの読み方も同じ理由で止まるなら、その理由（DE1・MH1 など）。v0.254: 悪エネルギーのダメージで、きのみがはたらくかだけが変わるなら止めない
+    （悪エネルギーが先の読み方の結果。実際の処理の順番）。"""
     signatures = {reading.signature() for reading in readings}
     passed = [reading for reading in readings if reading.stop is None and reading.passed]
     if len(signatures) == 1 and not passed:
         return readings[0].stop
+    # v0.254（docs/pokemon-check-berry-order-v0.254.md）: 悪エネルギーのダメージで、きのみがはたらく条件を満たすかだけが変わるなら、プレイ用エンジンの実装解釈として、
+    # 普段の処理と同じく悪エネルギーの効果を先に処理し、その時点の場で、きのみがはたらく条件を判断する（カードの公式裁定ではない）。当てはめるのは、次のすべてを満たす場面だけ:
+    # - くろこげマーカーのダメージがない（``groups`` のない読み方）。悪エネルギーの効果がある（先に処理するきのみのある読み方がある）
+    # - どの読み方も止まらず、悪エネルギーの効果（対象・量）がどの読み方でも同じ（きのみの回復が悪エネルギーの効果を変える場面は BY1 のまま）
+    # - 悪エネルギーが先の読み方（きのみどうしの順番の比べ方はすべて）の結果が 1 つ（きのみどうしの順番で変わる場面は BY1 のまま）
+    # - どの読み方でも、途中で HP 以上になってから、きのみで HP より小さくなるポケモンがない（1 の途中のきぜつの判定の時点の問いは BY1 のまま）
+    darkness_first = [reading for reading in readings if reading.groups is None and not reading.first]
+    if darkness_first and len(darkness_first) < len(readings) and all(reading.groups is None for reading in readings) \
+            and all(reading.stop is None and not reading.passed for reading in readings) \
+            and len({tuple(sorted(reading.penalties)) for reading in readings}) == 1 \
+            and len({reading.signature() for reading in darkness_first}) == 1:
+        return None
     detail = "・".join(
         (f"きのみ {sorted(r.first) or 'なし'} を先" if r.groups is None else f"順番 {list(r.blocks)}・きのみ {[sorted(g) for g in r.groups]}")
         + (f"（順番 {[sorted(g) for plan in r.plans for g in plan]}）" if len(readings) > 1 else "") + ": " + (f"止まる（{r.stop.code}）" if r.stop is not None else

@@ -587,7 +587,12 @@ class PresentTest(unittest.TestCase):
         state = board(mon(DELIBIRD, (W, W)), opponent=mon(CHANSEY, damage=30))
         target = state.players[1].active
         target.persistent_effects = (AttackBarrier(target.card, 1, TURN - 1, TURN),)
-        rejects(self, state, UseAttack(0, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: バリアーの相手にもコインを投げ、バリアーが禁止（ダメージ・効果）を防ぐ（決定を出さない。v0.31〜v0.216 は HC3）。どの「おもて」の数でも、ダメージも回復も受けない
+        for flips in ((HD, HD, HD), (HD, HD, TL), (HD, TL, TL), (TL, TL, TL)):
+            with self.subTest(flips=flips):
+                done = apply_kernel(with_coin_results(state, *flips), UseAttack(0, 0))
+                self.assertEqual((done.players[1].active.damage, done.decision), (30, None))
+                self.assertEqual(len(new_events(state, done, "coin_flip")), 3)
 
     def test_transparency_is_judged_once_in_the_chosen_branch(self):
         """相手のゴースト（「とうめい」）: 選ばれた分岐の要素を受ける前に 1 回だけ判定する（分岐の要素ごとに投げ直さない）。"""

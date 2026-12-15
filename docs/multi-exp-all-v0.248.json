@@ -1,0 +1,8170 @@
+{
+ "format": "kyuura-engine-multi-exp-all/1",
+ "version": "0.248.0",
+ "base": "cae9048",
+ "branch": "claude/multi-exp-all-v0248",
+ "commits": {
+  "fix": "27fe23f",
+  "version": "52434c6"
+ },
+ "processing": {
+  "scope": "the knock-out of one active of the non-current player, where only 学習装置 of that player are the candidates of the same knock-out check (two or more): the single knock-out and the C18 / W24 / S37 simultaneous knock-outs share it",
+  "order": "the owner picks the 学習装置 to process next (new decision exp_all_order: options are the holders' pokemon ids, exactly one); each 学習装置 then moves one basic energy card or declines as in 0.247.0 (exp_all_energy; the unprocessed holders are carried in its context exp_all_remaining)",
+  "repeats": "a 学習装置 is processed once; a moved card is no longer on the knocked-out active and so not an option; when no energy card is left, no further decision is offered; with one holder left, its energy decision is offered without an order decision",
+  "after": "after all answers, the existing knock-out processing: prizes (prize order for the simultaneous knock-outs), then judge.decide or promotion",
+  "interpretation": "the owner choosing the order is an implementation interpretation of the play engine, not a ruling of the time; C18 / W24 / S37 stay open",
+  "code": "kernel._other_ko_window_effects(exp_all_group=True) / kernel.is_exp_all_group (the G40 multiple_ko_prevention count takes the group as one); flow._offer_exp_all / flow._resume_exp_all_next; codec.exp_all_order_decision; engine integrity checks of exp_all_order and exp_all_remaining; no card-ID branch"
+ },
+ "kept": {
+  "other_effects": "こんじょう, ［ファイナルビーム］, きあいのハチマキ, ［みちづれ］ in the same check: C18 / W24 / S37 (G40 on the single knock-out)",
+  "unanswered_choice": "the check before a decision (programs suspend; strict check_simultaneous)",
+  "fallback": "v0.13 contract implementations and the check after the preflight limit (unchanged)",
+  "exp_all_choices": "the 学習装置 candidate conditions and stopping options (レインボーエネルギー RB3 etc.) are unchanged"
+ },
+ "probe": {
+  "cases": 86,
+  "versions": [
+   "0.247.0",
+   "0.248.0"
+  ],
+  "routes": [
+   "derived",
+   "legacy",
+   "derived_full",
+   "restore",
+   "api"
+  ],
+  "routes_compared_v0248": [
+   [],
+   [
+    "api",
+    "derived",
+    "derived_full",
+    "legacy",
+    "restore"
+   ]
+  ],
+  "changed": 82,
+  "v0248_stops": {
+   "SG-BAND": [
+    "UNRESOLVED_KO_PREVENTION_ORDER",
+    [
+     "command"
+    ]
+   ],
+   "MC-BAND": [
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+    [
+     "command"
+    ]
+   ],
+   "FW-BAND": [
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    [
+     "command"
+    ]
+   ],
+   "SH-BAND": [
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    [
+     "command"
+    ]
+   ],
+   "MC-RAINBOW-SHARE1": [
+    "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD",
+    [
+     "exp_all_energy"
+    ]
+   ]
+  },
+  "ok": true,
+  "rows": [
+   {
+    "id": "SG-GO-ON-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-GO-ON-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-GO-ON-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-GO-ON-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-GO-ON-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      6
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-ATK-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      6
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-ATK-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      6
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-ATK-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      6
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-ATK-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      6
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-ATK-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      6
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-HOLD-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      1
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-HOLD-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      1
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-HOLD-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      1
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-HOLD-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      1
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-1S-HOLD-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      5,
+      1
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-BOTH-P-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      1
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-BOTH-P-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      1
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-BOTH-P-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      1
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-BOTH-P-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      1
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-BOTH-P-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "ワンリキー"
+     ],
+     "simultaneous_knock_outs": 0,
+     "prize_takers": [
+      0
+     ],
+     "prizes_left": [
+      0,
+      1
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-GO-ON-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-GO-ON-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-GO-ON-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-GO-ON-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-GO-ON-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-ATK-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-ATK-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-ATK-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-ATK-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-ATK-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-HOLD-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-HOLD-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-HOLD-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-HOLD-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-1S-HOLD-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-BOTH-P-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-BOTH-P-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-BOTH-P-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-BOTH-P-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "MC-BOTH-P-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-GO-ON-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "post_knockout_power",
+       1,
+       1,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-GO-ON-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "post_knockout_power",
+       1,
+       1,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-GO-ON-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "post_knockout_power",
+       1,
+       1,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-GO-ON-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "post_knockout_power",
+       1,
+       1,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-GO-ON-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "post_knockout_power",
+       1,
+       1,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-ATK-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-ATK-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-ATK-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-ATK-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-ATK-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-HOLD-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-HOLD-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-HOLD-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-HOLD-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-1S-HOLD-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "FW-BOTH-P-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true,
+    "sudden_death_start_v0248": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true
+    }
+   },
+   {
+    "id": "FW-BOTH-P-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true,
+    "sudden_death_start_v0248": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true
+    }
+   },
+   {
+    "id": "FW-BOTH-P-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true,
+    "sudden_death_start_v0248": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true
+    }
+   },
+   {
+    "id": "FW-BOTH-P-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true,
+    "sudden_death_start_v0248": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true
+    }
+   },
+   {
+    "id": "FW-BOTH-P-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "R団のファイヤー",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true,
+    "sudden_death_start_v0248": {
+     "segment_index": 1,
+     "initial_prize_count": 1,
+     "prizes": [
+      0,
+      0
+     ],
+     "first_log": "sudden_death_started",
+     "segments": 1,
+     "archived_result_equal": true
+    }
+   },
+   {
+    "id": "SH-GO-ON-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-GO-ON-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-GO-ON-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-GO-ON-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-GO-ON-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-ATK-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-ATK-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-ATK-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-ATK-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-ATK-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      5
+     ],
+     "result": [
+      "win",
+      0,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-HOLD-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-HOLD-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-HOLD-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-HOLD-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-1S-HOLD-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      0
+     ],
+     "result": [
+      "win",
+      1,
+      [
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-BOTH-P-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-BOTH-P-SHARE1-2ND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-BOTH-P-SEPARATE",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-BOTH-P-DECLINE-FIRST",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "tool_move_energy",
+       "闘エネルギー"
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [
+        "闘エネルギー"
+       ],
+       []
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SH-BOTH-P-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       2,
+       null
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       1,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "わるいカメール",
+      "ポニータ"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      0,
+      0
+     ],
+     "result": [
+      "sudden_death",
+      null,
+      [
+       [
+        0,
+        "ALL_PRIZES_TAKEN"
+       ],
+       [
+        1,
+        "ALL_PRIZES_TAKEN"
+       ]
+      ]
+     ],
+     "turn_after": 7,
+     "current_player_after": 0
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   },
+   {
+    "id": "SG-BAND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "stop": [
+      "UNRESOLVED_KO_PREVENTION_ORDER"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "changed": false,
+    "api_refusal_v0248": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_KO_PREVENTION_ORDER",
+     "processability": "may_stop_later",
+     "unchanged": true
+    }
+   },
+   {
+    "id": "MC-BAND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "changed": false,
+    "api_refusal_v0248": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    }
+   },
+   {
+    "id": "FW-BAND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "changed": false,
+    "api_refusal_v0248": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    }
+   },
+   {
+    "id": "SH-BAND",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "stop": [
+      "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "changed": false,
+    "api_refusal_v0248": {
+     "check_valid": true,
+     "refusal": null,
+     "submit": "rejected",
+     "diagnostic_id": "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+     "processability": "may_stop_later",
+     "unchanged": true
+    }
+   },
+   {
+    "id": "MC-RAINBOW-SHARE1",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "stop": [
+      "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+     ],
+     "at": [
+      "exp_all_energy"
+     ]
+    },
+    "changed": true,
+    "outcome_ok_v0248": true,
+    "api_refusal_v0248": {
+     "check_valid": false,
+     "refusal": "CANDIDATE_NOT_EXECUTABLE",
+     "submit": "refused",
+     "diagnostic_id": null,
+     "unchanged": true
+    }
+   },
+   {
+    "id": "MC-RAINBOW-DECLINE-ALL",
+    "v0247": {
+     "stop": [
+      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+     ],
+     "at": [
+      "command"
+     ]
+    },
+    "v0248": {
+     "decisions": [
+      [
+       "exp_all_order",
+       1,
+       2,
+       null
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      ],
+      [
+       "exp_all_energy",
+       1,
+       1,
+       "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
+      ],
+      [
+       "prize_first",
+       0,
+       2,
+       null
+      ],
+      [
+       "take_prize",
+       0,
+       6,
+       null
+      ],
+      [
+       "take_prize",
+       1,
+       6,
+       null
+      ],
+      [
+       "promote_active",
+       1,
+       2,
+       null
+      ],
+      [
+       "promote_active",
+       0,
+       1,
+       null
+      ]
+     ],
+     "exp_all": [
+      [
+       "exp_all_declined",
+       null
+      ],
+      [
+       "exp_all_declined",
+       null
+      ]
+     ],
+     "holders": [
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ],
+      [
+       [],
+       [
+        "学習装置"
+       ]
+      ]
+     ],
+     "knock_outs": [
+      "カイリキー",
+      "エビワラー"
+     ],
+     "simultaneous_knock_outs": 2,
+     "prize_takers": [
+      0,
+      1
+     ],
+     "prizes_left": [
+      5,
+      5
+     ],
+     "result": null,
+     "turn_after": 8,
+     "current_player_after": 1
+    },
+    "changed": true,
+    "outcome_ok_v0248": true
+   }
+  ]
+ },
+ "fixed_games": {
+  "before": "vai-ea247-run out/fixed_games_after.json (0.247.0)",
+  "after": "out/fixed_games_after.json (0.248.0)",
+  "equal": true,
+  "games": {
+   "tests.test_sabrinas_slowpoke_v0_18c": 80,
+   "tests.test_machamp_games_v0_10": 80,
+   "tests.test_moltres_games_v0_12": 100,
+   "tests.test_dark_wartortle_games_v0_13": 100,
+   "tests.test_rocket_snorlax_v0_17b": 80
+  }
+ },
+ "legacy_reference": {
+  "reference_data": "tests/fixtures/legacy_reference_v0_15.json (unchanged)",
+  "registration": "none (no difference)",
+  "captured": {
+   "modules": [
+    "tests.test_event_kernel_v0_14",
+    "tests.test_event_kernel_games_v0_14",
+    "tests.test_kernel_integration_v0_15",
+    "tests.test_preflight_v0_15c",
+    "tests.test_legacy_reference_v0_16",
+    "tests.test_prize_order_cleanup_v0_141",
+    "tests.test_wrong_phase_message_v0_16d",
+    "tests.test_coin_times_prevented_damage_v0_202"
+   ],
+   "tests_run": 128,
+   "test_errors": 0,
+   "calls": 1875,
+   "differences": 0,
+   "explained": 0
+  },
+  "unexplained": 0,
+  "first_attempt": {
+   "tests_run": 124,
+   "test_errors": 2,
+   "calls": 1875,
+   "differences": 0,
+   "note": "run from Git Bash: two setUpClass of the old-version tests failed at git archive (environment); rerun from PowerShell"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_multi_exp_all_v0_248.py",
+  "new_tests": 8,
+  "new_module_on_0247": {
+   "engine": "0.247.0 (lt207r)",
+   "tests_package": "0.248.0 (scripts/run_test_file_on_tree_overlay.py)",
+   "failures": 0,
+   "note": "the module imports EXP_ALL_ORDER (new decision kind of 0.248.0), which the 0.247.0 engine does not define; run_test_file_on_tree_overlay.py stopped at the import, so no test ran",
+   "errors": 1,
+   "failed_tests": [
+    "module import: cannot import name 'EXP_ALL_ORDER' from 'kyuura_engine.decisions' (<engine tree>\\kyuura_engine\\decisions.py)"
+   ]
+  },
+  "changed_tests": [
+   "tests/helpers.py: with_exp_all_focus_band, with_focus_band_on_active, with_exp_all_destiny_bond (new); with_two_exp_all note",
+   "the C18 / W24 / S37 stop tests on two-学習装置 boards moved to with_exp_all_focus_band (24 modules)",
+   "tests/test_coin_failure_status_flight_v0_107.py and tests/test_existing_elements_v0_17a.py: with_exp_all_destiny_bond (the attacks leave elements after the damage, so きあいのハチマキ stops first with FB1)",
+   "tests/test_counterattack_v0_10.py CoinIndependenceTest: the exp_all variant uses two 学習装置 and the boards that stopped with C18 are accepted with every coin result",
+   "tests/test_exp_all_both_ko_v0_247.py: the two-学習装置 kept-stop test -> 学習装置 with きあいのハチマキ"
+  ],
+  "first_related_run": {
+   "modules": 121,
+   "passed": 113,
+   "failed": [
+    "tests.test_coin_failure_status_flight_v0_107",
+    "tests.test_counterattack_v0_10",
+    "tests.test_existing_elements_v0_17a",
+    "tests.test_legal_actions_api_design",
+    "tests.test_legal_actions_decision_audit"
+   ],
+   "without_tests": [
+    "tests.helpers",
+    "tests.log_audit",
+    "tests.v017_games"
+   ]
+  },
+  "retry": {
+   "modules": 7,
+   "not_passed": []
+  },
+  "full_suite": {
+   "tree": "52434c6",
+   "modules": 418,
+   "passed": 418,
+   "tests": 9798,
+   "interrupted": "the first run was stopped by Claude Code for low system memory after 412 modules (all passed); the 6 not run were run into raw/tests_full_rest_on_52434c6",
+   "git_status_unchanged": true
+  },
+  "generators": {
+   "checks_gen_version": [
+    6,
+    6
+   ],
+   "checks_version": [
+    2,
+    2
+   ]
+  },
+  "generators_note": "on the working tree: build_legal_actions_api_design --write (exp_all_order in the decision sites and the public values; docs/legal-actions-api-design.json and the 2 generated documents); build_stop_policy_classification --check failed, --write (line shifts, one new internal guard flow.py _resume_exp_all_next, test counts); build_play_policy_family_plan --check then failed at the same stage and --write changed only the internal guard count 620 -> 621"
+ },
+ "distribution": {
+  "version": "0.248.0",
+  "commit": "52434c680b20b294566ef9c42a2c13d1713e3554",
+  "wheel": "kyuura_engine-0.248.0-py3-none-any.whl",
+  "wheel_sha256": "E1DE596B6F796B337D816B79745484B493E162F83B39FF5AB70F0700FBAA58A1",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install of a local clone of the repository with the branch fetched and checked out at the version commit (pip's git+file URL is not read by git on Windows; the commit was not pushed before this check)",
+  "installed_version": "0.248.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "game": "none (no new game; the fixed test games were replayed by their test drivers)"
+}

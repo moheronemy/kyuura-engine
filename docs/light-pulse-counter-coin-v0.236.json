@@ -1,0 +1,449 @@
+{
+ "format": 1,
+ "version": "0.236.0",
+ "commits": {
+  "base": "eb44e46bdd493630f2bb563612a273d7b734f353",
+  "fix": "aec9ce4a3ef1e1c7ad83b0ac24d4e7c7360ede14",
+  "version": "114afda146bfcd2c1e3a61f144ecaac6a01a5033"
+ },
+ "texts": {
+  "light_pulse": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。",
+  "GD6-003#0": "コインを投げて「おもて」なら、残りHPが「10」になるように、相手にダメージカウンターをのせる。",
+  "PMCG6-047#0": "コインを投げて「おもて」なら、残りHPが「10」になるように、相手にダメージカウンターをのせる。",
+  "neo3-036#0": "コインを3枚投げ、「おもて」の数ぶんのダメージカウンターを、相手にのせる。"
+ },
+ "selection": {
+  "three": [
+   "GD6-003#0",
+   "PMCG6-047#0",
+   "neo3-036#0"
+  ],
+  "registrations_with_fields": [
+   {
+    "registration": "GD6-003#0",
+    "elements": "CountersToRemainingHp",
+    "element": "CountersToRemainingHp",
+    "local_coin": "<CoinSide.HEADS: 'heads'>",
+    "gate": "None",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "PMCG6-047#0",
+    "elements": "CountersToRemainingHp",
+    "element": "CountersToRemainingHp",
+    "local_coin": "<CoinSide.HEADS: 'heads'>",
+    "gate": "None",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo3-036#0",
+    "elements": "OpponentCountersByHeads",
+    "element": "OpponentCountersByHeads",
+    "local_coin": "None",
+    "gate": "None",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   }
+  ]
+ },
+ "cause": "the coin checks of CountersToRemainingHp (prevented_effect_coin) and OpponentCountersByHeads (effect_coin_questions) let only the barrier through (v0.224), so light pulse stopped with HC3",
+ "reading": "implementation interpretation from the card text (as v0.228-v0.235; no direct ruling of the time confirmed): placing damage counters is not the attack's damage (GR-2000-P320-COUNTER-MOVE) but an effect other than damage, so the printed coins are flipped and on heads (サイキックダメージ: one or more) light pulse prevents the counters before they are placed (effect_prevented damage_counters)",
+ "processing": {
+  "CountersToRemainingHp.light_pulse_effect_coin_path": "type(self) is CountersToRemainingHp and _light_pulse_lock_coin_path (v0.232)",
+  "OpponentCountersByHeads.light_pulse_effect_coin_path": "type(self) is OpponentCountersByHeads and _light_pulse_own_coin_path (new)",
+  "_light_pulse_own_coin_path": "the part of _light_pulse_lock_coin_path without the local_coin check (v0.224 barrier split); _light_pulse_lock_coin_path = local_coin set and _light_pulse_own_coin_path"
+ },
+ "registrations": [
+  {
+   "registration": "GD6-003#0",
+   "card": "ナツメのユンゲラー",
+   "stage": "stage1",
+   "name": "ライフダウン",
+   "effect": "PlaceCountersToRemainingHpOnHeads",
+   "damage": null,
+   "text_ja": "コインを投げて「おもて」なら、残りHPが「10」になるように、相手にダメージカウンターをのせる。",
+   "elements": [
+    {
+     "type": "CountersToRemainingHp",
+     "remaining": 10,
+     "local_coin": "heads"
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "PMCG6-047#0",
+   "card": "ナツメのユンゲラー",
+   "stage": "stage1",
+   "name": "ライフダウン",
+   "effect": "PlaceCountersToRemainingHpOnHeads",
+   "damage": null,
+   "text_ja": "コインを投げて「おもて」なら、残りHPが「10」になるように、相手にダメージカウンターをのせる。",
+   "elements": [
+    {
+     "type": "CountersToRemainingHp",
+     "remaining": 10,
+     "local_coin": "heads"
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo3-036#0",
+   "card": "セレビィ",
+   "stage": "basic",
+   "name": "サイキックダメージ",
+   "effect": "CoinsCountersOnOpponent",
+   "damage": null,
+   "text_ja": "コインを3枚投げ、「おもて」の数ぶんのダメージカウンターを、相手にのせる。",
+   "elements": [
+    {
+     "type": "OpponentCountersByHeads",
+     "coins": 3
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  }
+ ],
+ "boards": {
+  "count": 37,
+  "changed_from_0_235_0": [
+   "GD6-003#0:guard:h:attack8",
+   "GD6-003#0:guard:t:attack8",
+   "GD6-003#0:guard_at10:h:attack8",
+   "GD6-003#0:guard_at10:t:attack8",
+   "PMCG6-047#0:guard:h:attack8",
+   "PMCG6-047#0:guard:t:attack8",
+   "PMCG6-047#0:guard_at10:h:attack8",
+   "PMCG6-047#0:guard_at10:t:attack8",
+   "neo3-036#0:guard:hhh:attack8",
+   "neo3-036#0:guard:htt:attack8",
+   "neo3-036#0:guard:ttt:attack8",
+   "neo3-036#0:guard_at10:hhh:attack8"
+  ],
+  "all_methods_equal_direct": true,
+  "neutral_shield_control": {
+   "derived": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "legacy": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "derived_full": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "unchanged": true
+  }
+ },
+ "regression_probes": [
+  {
+   "script": "probe_lpk",
+   "output": "probe_after_version.json",
+   "code": 0,
+   "equal": null
+  },
+  {
+   "script": "probe_lpc",
+   "output": "probe_v0235_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpe",
+   "output": "probe_v0234_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpe_shape",
+   "output": "probe_v0234_shape_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpz",
+   "output": "probe_v0233_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpy",
+   "output": "probe_v0232_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpx",
+   "output": "probe_v0231_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpw",
+   "output": "probe_v0230_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lpm",
+   "output": "probe_v0229_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_lps",
+   "output": "probe_v0228_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_tdn",
+   "output": "probe_v0227_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_hlp",
+   "output": "probe_v0226_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_hbc",
+   "output": "probe_v0225_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_blh",
+   "output": "probe_v0224_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bnac",
+   "output": "probe_v0223_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bmk",
+   "output": "probe_v0222_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bode",
+   "output": "probe_v0221_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_beml",
+   "output": "probe_v0220_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_becs",
+   "output": "probe_v0219_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  },
+  {
+   "script": "probe_bce",
+   "output": "probe_v0218_regression_after_version.json",
+   "code": 0,
+   "equal": true
+  }
+ ],
+ "scans": {
+  "light_pulse": {
+   "hc3": [
+    11,
+    8
+   ],
+   "accepted": [
+    1277,
+    1280
+   ],
+   "changed": [
+    {
+     "registration": "GD6-003#0",
+     "before": "GD6-003#0 ライフダウン PlaceCountersToRemainingHpOnHeads ['CountersToRemainingHp'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "GD6-003#0 ライフダウン PlaceCountersToRemainingHpOnHeads ['CountersToRemainingHp'] accepted tails: accepted"
+    },
+    {
+     "registration": "PMCG6-047#0",
+     "before": "PMCG6-047#0 ライフダウン PlaceCountersToRemainingHpOnHeads ['CountersToRemainingHp'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PMCG6-047#0 ライフダウン PlaceCountersToRemainingHpOnHeads ['CountersToRemainingHp'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo3-036#0",
+     "before": "neo3-036#0 サイキックダメージ CoinsCountersOnOpponent ['OpponentCountersByHeads'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo3-036#0 サイキックダメージ CoinsCountersOnOpponent ['OpponentCountersByHeads'] accepted tails: accepted"
+    }
+   ],
+   "other_codes_moved": 0
+  },
+  "barrier": {
+   "--all": {
+    "lines": 1758,
+    "equal_to_0_235_0": true
+   },
+   "--coin": {
+    "lines": 110,
+    "equal_to_0_235_0": true
+   },
+   "scan_all_stages": {
+    "lines": null,
+    "equal_to_0_235_0": true
+   },
+   "scan_basic": {
+    "lines": null,
+    "equal_to_0_235_0": true
+   }
+  }
+ },
+ "tests": {
+  "first_difference": {
+   "modules": 213,
+   "failed": 0
+  },
+  "expectation_updates": [],
+  "new": "tests/test_light_pulse_counter_coin_v0_236.py",
+  "related": {
+   "modules": 214,
+   "failed": 0
+  },
+  "generators_precheck": [
+   [
+    "build_convention_records_check",
+    0
+   ],
+   [
+    "build_diagnostic_catalog_check",
+    0
+   ],
+   [
+    "build_play_policy_family_plan_check",
+    0
+   ],
+   [
+    "build_stop_policy_classification_check",
+    1
+   ],
+   [
+    "check_implementation_assumptions_check",
+    0
+   ],
+   [
+    "check_implementation_assumptions_sites",
+    0
+   ]
+  ],
+  "ledger_change": {
+   "summary": "行の位置、HC3 のテストのファイル 50 → 51・言及の行 77 → 79",
+   "hc3_test_files": [
+    50,
+    51
+   ],
+   "mention_lines": [
+    77,
+    79
+   ],
+   "other": "programs.py line positions only"
+  },
+  "generators": 6,
+  "ledger_tests": 6,
+  "version_tests": 8
+ },
+ "distribution": {
+  "version": "0.236.0",
+  "commit": "114afda146bfcd2c1e3a61f144ecaac6a01a5033",
+  "wheel": "kyuura_engine-0.236.0-py3-none-any.whl",
+  "wheel_sha256": "0F70DF2BAD9DE5A935FF3BDAA9F4898221EDE01D0EBB54321C85BC90E2256255",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@114afda146bfcd2c1e3a61f144ecaac6a01a5033",
+  "installed_version": "0.236.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ]
+ },
+ "remaining": {
+  "hc3": 8,
+  "ids": [
+   "ES1-034#0",
+   "ES3-032#0",
+   "PMCG6-012#0",
+   "PMCG6-054#1",
+   "PRN-044#1",
+   "QSG-046#0",
+   "neo2-024#0",
+   "neo4-078#0"
+  ],
+  "elements": {
+   "ES1-034#0": "Damage+Status+Status",
+   "ES3-032#0": "Damage+ReturnAttachedCardsToHand",
+   "PMCG6-012#0": "Damage+Damage+Status",
+   "PMCG6-054#1": "Damage+Coin+ReturnOpponentToDeck",
+   "PRN-044#1": "DiscardOwnEnergy+Damage+Status",
+   "QSG-046#0": "Damage+Status+Status",
+   "neo2-024#0": "FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench",
+   "neo4-078#0": "FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch"
+  },
+  "by_reason": {
+   "two or more Status elements (one coin for several conditions, or a condition without the coin)": 2,
+   "no Status element (the coin decides another effect: Damage+ReturnAttachedCardsToHand)": 1,
+   "other elements than plain damage to the opponent: Damage": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ReturnOpponentToDeck)": 1,
+   "other elements than plain damage to the opponent: DiscardOwnEnergy": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch)": 1
+  }
+ }
+}

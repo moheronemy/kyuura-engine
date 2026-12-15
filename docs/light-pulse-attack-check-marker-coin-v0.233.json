@@ -1,0 +1,606 @@
+{
+ "format": 1,
+ "version": "0.233.0",
+ "commits": {
+  "base": "42287de1d946ca936ba08e3a5b246f38d64be8f9",
+  "fix": "8bbf8e41e8de78f9c10e8e390292ec1c2afbf229",
+  "version": "8f2c19a232d82056239bdd5f5e5acf2708ea7140"
+ },
+ "texts": {
+  "light_pulse": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。",
+  "PMCG5-024#0": "コインを投げて「おもて」なら、このワザを受けた相手は、それ以後ワザを使うたびにコインを投げ、「うら」ならワザは失敗する。バトル場をはなれたポケモンからは、このワザの効果は消える。",
+  "neo3-019#1": "コインを投げて「おもて」なら、以後、このワザを受けた相手はワザを使うときにコインを投げ、「うら」なら、そのワザは失敗する。(このワザを受けた相手がバトル場をはなれたとき、この効果は消える。)",
+  "PR1-035#0": "コインを投げて「おもて」なら、相手の対戦ポケモンの上に「のろいマーカー」をのせる。「のろいマーカー」をのせているポケモンは、弱点のタイプのポケモンからワザのダメージを受ける時、弱点の計算を「×2」ではなく、「×4」でおこなう。(「のろいマーカー」が2つ以上のっていても、効果は同じ)",
+  "neo1-020#1": "相手に「くろこげマーカー」がのっていなければ、コインを投げ、「おもて」なら、相手に「くろこげマーカー」を1つのせる。おたがいのプレイヤーは、ポケモンチェックのたび、自分の場の「くろこげマーカー」をのせているポケモンそれぞれに対してコインを投げ、「うら」なら、そのポケモンに「弱点・抵抗力・特殊能力・その他の効果」に関係なく、20ダメージ。"
+ },
+ "selection": {
+  "four": [
+   "PMCG5-024#0",
+   "neo3-019#1",
+   "PR1-035#0",
+   "neo1-020#1"
+  ],
+  "element_coin_registrations": [
+   {
+    "registration": "PMCG5-024#0",
+    "type": "OpponentAttackCheck",
+    "elements": "Damage+OpponentAttackCheck",
+    "lasting": "True",
+    "single_use": "False",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "PR1-035#0",
+    "type": "PlaceMarker",
+    "elements": "PlaceMarker",
+    "target": "'opponent_active'",
+    "chosen": "None",
+    "limit": "None",
+    "color": "None",
+    "gate": "None",
+    "if_absent": "False",
+    "kind": "'curse'",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo1-020#1",
+    "type": "PlaceMarker",
+    "elements": "Damage+PlaceMarker",
+    "target": "'opponent_active'",
+    "chosen": "None",
+    "limit": "None",
+    "color": "None",
+    "gate": "None",
+    "if_absent": "True",
+    "kind": "'char'",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo3-019#1",
+    "type": "OpponentAttackCheck",
+    "elements": "Damage+OpponentAttackCheck",
+    "lasting": "True",
+    "single_use": "False",
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   }
+  ],
+  "element_coin_ids_equal_four": true
+ },
+ "cause": "the element coin check (OpponentAttackCheck: prevented_effect_coin, PlaceMarker: effect_coin_questions) let only the barrier through (v0.223 / v0.222) and stopped with HC3 for light pulse",
+ "reading": "implementation interpretation from the card text (as v0.228-v0.232; no direct ruling of the time confirmed): damage as usual, the printed coin is flipped, on heads light pulse prevents the later-attack coin effect / the marker (effect_prevented attack_check / marker); existing effects and markers unchanged",
+ "processing": {
+  "OpponentAttackCheck.light_pulse_effect_coin_path": "type(self) is OpponentAttackCheck and _light_pulse_lock_coin_path(self, run)",
+  "PlaceMarker.light_pulse_effect_coin_path": "target == OPP, chosen / limit / color None, and _light_pulse_lock_coin_path(self, run)"
+ },
+ "registrations": [
+  {
+   "registration": "PMCG5-024#0",
+   "card": "カスミのタッツー",
+   "stage": "basic",
+   "name": "スミをかける",
+   "effect": "DamageThenLastingAttackCoinCheckOnHeads",
+   "damage": "20",
+   "text_ja": "コインを投げて「おもて」なら、このワザを受けた相手は、それ以後ワザを使うたびにコインを投げ、「うら」ならワザは失敗する。バトル場をはなれたポケモンからは、このワザの効果は消える。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "name": "damage",
+     "base": "Printed()"
+    },
+    {
+     "type": "OpponentAttackCheck",
+     "local_coin": "heads",
+     "lasting": true,
+     "single_use": false
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo3-019#1",
+   "card": "オクタン",
+   "stage": "stage1",
+   "name": "オクタンほう",
+   "effect": "DamageThenLastingAttackCoinCheckOnHeads",
+   "damage": "40",
+   "text_ja": "コインを投げて「おもて」なら、以後、このワザを受けた相手はワザを使うときにコインを投げ、「うら」なら、そのワザは失敗する。(このワザを受けた相手がバトル場をはなれたとき、この効果は消える。)",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "name": "damage",
+     "base": "Printed()"
+    },
+    {
+     "type": "OpponentAttackCheck",
+     "local_coin": "heads",
+     "lasting": true,
+     "single_use": false
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "PR1-035#0",
+   "card": "ルージュラ",
+   "stage": "basic",
+   "name": "あくまののろい",
+   "effect": "CoinMarkOpponent",
+   "damage": null,
+   "text_ja": "コインを投げて「おもて」なら、相手の対戦ポケモンの上に「のろいマーカー」をのせる。「のろいマーカー」をのせているポケモンは、弱点のタイプのポケモンからワザのダメージを受ける時、弱点の計算を「×2」ではなく、「×4」でおこなう。(「のろいマーカー」が2つ以上のっていても、効果は同じ)",
+   "elements": [
+    {
+     "type": "PlaceMarker",
+     "target": "opponent_active",
+     "gate": null,
+     "local_coin": "heads",
+     "kind": "curse",
+     "if_absent": false,
+     "limit": null,
+     "color": null,
+     "chosen": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo1-020#1",
+   "card": "マグマラシ",
+   "stage": "stage1",
+   "name": "やきこがす",
+   "effect": "DamageThenCoinMarkOpponentIfAbsent",
+   "damage": "30",
+   "text_ja": "相手に「くろこげマーカー」がのっていなければ、コインを投げ、「おもて」なら、相手に「くろこげマーカー」を1つのせる。おたがいのプレイヤーは、ポケモンチェックのたび、自分の場の「くろこげマーカー」をのせているポケモンそれぞれに対してコインを投げ、「うら」なら、そのポケモンに「弱点・抵抗力・特殊能力・その他の効果」に関係なく、20ダメージ。",
+   "elements": [
+    {
+     "type": "Damage",
+     "target": "opponent_active",
+     "gate": null,
+     "name": "damage",
+     "base": "Printed()"
+    },
+    {
+     "type": "PlaceMarker",
+     "target": "opponent_active",
+     "gate": null,
+     "local_coin": "heads",
+     "kind": "char",
+     "if_absent": true,
+     "limit": null,
+     "color": null,
+     "chosen": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  }
+ ],
+ "boards": {
+  "count": 59,
+  "changed_from_0_232_0": [
+   "PMCG5-024#0:guard+prior:hhhht:attack8,end9,attack10",
+   "PMCG5-024#0:guard+prior:hhht:attack8",
+   "PMCG5-024#0:guard+prior:hhth:attack8",
+   "PMCG5-024#0:guard:htt:attack8,end9,attack10",
+   "PMCG5-024#0:guard:ttt:attack8,end9,attack10",
+   "PR1-035#0:guard+curse:h:end8,punch9",
+   "PR1-035#0:guard+curse:t:end8,punch9",
+   "PR1-035#0:guard:h:end8,punch9",
+   "PR1-035#0:guard:t:end8,punch9",
+   "neo1-020#1:guard:httt:end8",
+   "neo1-020#1:guard:tttt:end8",
+   "neo3-019#1:guard+prior:hhhht:attack8,end9,attack10",
+   "neo3-019#1:guard+prior:hhht:attack8",
+   "neo3-019#1:guard+prior:hhth:attack8",
+   "neo3-019#1:guard:htt:attack8,end9,attack10",
+   "neo3-019#1:guard:ttt:attack8,end9,attack10"
+  ],
+  "all_methods_equal_direct": true,
+  "neutral_shield_control": {
+   "derived": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "legacy": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "derived_full": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "unchanged": true
+  }
+ },
+ "regression_probes": [
+  {
+   "script": "probe_lpz",
+   "output": "probe_after_version.json",
+   "code": 0,
+   "equal": null,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_lpy",
+   "output": "probe_v0232_regression_after_version.json",
+   "code": 0,
+   "equal": false,
+   "differing_cases": [
+    "PMCG5-024#0:guard:H",
+    "PMCG5-024#0:guard:T",
+    "neo3-019#1:guard:H",
+    "neo3-019#1:guard:T"
+   ]
+  },
+  {
+   "script": "probe_lpx",
+   "output": "probe_v0231_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_lpw",
+   "output": "probe_v0230_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_lpm",
+   "output": "probe_v0229_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_lps",
+   "output": "probe_v0228_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_tdn",
+   "output": "probe_v0227_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_hlp",
+   "output": "probe_v0226_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_hbc",
+   "output": "probe_v0225_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_blh",
+   "output": "probe_v0224_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_bnac",
+   "output": "probe_v0223_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_bmk",
+   "output": "probe_v0222_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_bode",
+   "output": "probe_v0221_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_beml",
+   "output": "probe_v0220_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_becs",
+   "output": "probe_v0219_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  },
+  {
+   "script": "probe_bce",
+   "output": "probe_v0218_regression_after_version.json",
+   "code": 0,
+   "equal": true,
+   "differing_cases": null
+  }
+ ],
+ "scans": {
+  "light_pulse": {
+   "hc3": [
+    25,
+    21
+   ],
+   "accepted": [
+    1263,
+    1267
+   ],
+   "changed": [
+    {
+     "registration": "PMCG5-024#0",
+     "before": "PMCG5-024#0 スミをかける DamageThenLastingAttackCoinCheckOnHeads ['Damage', 'OpponentAttackCheck'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PMCG5-024#0 スミをかける DamageThenLastingAttackCoinCheckOnHeads ['Damage', 'OpponentAttackCheck'] accepted tails: accepted"
+    },
+    {
+     "registration": "PR1-035#0",
+     "before": "PR1-035#0 あくまののろい CoinMarkOpponent ['PlaceMarker'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PR1-035#0 あくまののろい CoinMarkOpponent ['PlaceMarker'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo1-020#1",
+     "before": "neo1-020#1 やきこがす DamageThenCoinMarkOpponentIfAbsent ['Damage', 'PlaceMarker'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo1-020#1 やきこがす DamageThenCoinMarkOpponentIfAbsent ['Damage', 'PlaceMarker'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo3-019#1",
+     "before": "neo3-019#1 オクタンほう DamageThenLastingAttackCoinCheckOnHeads ['Damage', 'OpponentAttackCheck'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo3-019#1 オクタンほう DamageThenLastingAttackCoinCheckOnHeads ['Damage', 'OpponentAttackCheck'] accepted tails: accepted"
+    }
+   ],
+   "other_codes_moved": 0
+  },
+  "barrier": {
+   "--all": {
+    "lines": 1758,
+    "equal_to_0_232_0": true
+   },
+   "--coin": {
+    "lines": 110,
+    "equal_to_0_232_0": true
+   },
+   "scan_all_stages": {
+    "lines": null,
+    "equal_to_0_232_0": true
+   },
+   "scan_basic": {
+    "lines": null,
+    "equal_to_0_232_0": true
+   }
+  }
+ },
+ "tests": {
+  "first_difference": {
+   "tests.test_barrier_marker_coin_v0_222": "OK",
+   "tests.test_barrier_next_attack_coin_v0_223": "OK",
+   "tests.test_effects": "OK",
+   "tests.test_light_pulse_attack_attach_lock_coin_v0_232": "FAILED (failures=4)",
+   "tests.test_light_pulse_move_lock_switch_coin_v0_231": "FAILED (failures=4)",
+   "tests.test_light_pulse_multi_status_coin_v0_229": "FAILED (failures=2)",
+   "tests.test_light_pulse_whole_coin_effects_v0_230": "FAILED (failures=2)"
+  },
+  "expectation_updates": [
+   {
+    "file": "tests/test_light_pulse_multi_status_coin_v0_229.py",
+    "before": "v0.232 から［クリスタルビーム］も受理するので［スミをかける］に変えた。",
+    "after": "v0.232 から［クリスタルビーム］も受理するので［スミをかける］に変え、v0.233 から［スミをかける］も受理するので［はかいのうず］に変えた。",
+    "why": "v0.233 から［スミをかける］PMCG5-024#0・［オクタンほう］neo3-019#1 も［ひかりのはどう］の相手に受理する（未変更のファイルを修正の木で実行した最初の差分: raw/original_tests/*.run_against_fix.txt）。当てはめない形の例を、HC3 のまま残る相手のエネルギーのトラッシュの［サイコブラスト］ES3-026#1・［はかいのうず］PMCG5-029#0 に変えた"
+   },
+   {
+    "file": "tests/test_light_pulse_multi_status_coin_v0_229.py",
+    "before": "JELLYFISH = {\"card\": \"PMCG5-024\", \"energy\": [W, W]}  # カスミのタッツー（［スミをかける］。v0.230 で［げんかくおんぱ］・［しめつづける］から［からまるいと］に、v0.231 で［クリスタルビーム］に、v0.232 で［スミをかける］に変えた）",
+    "after": "JELLYFISH = {\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}  # カスミのニョロゾ（［はかいのうず］。v0.230 で［げんかくおんぱ］・［しめつづける］から［からまるいと］に、v0.231 で［クリスタルビーム］に、v0.232 で［スミをかける］に、v0.233 で［はかいのうず］に変えた。名前はそのまま）",
+    "why": "v0.233 から［スミをかける］PMCG5-024#0・［オクタンほう］neo3-019#1 も［ひかりのはどう］の相手に受理する（未変更のファイルを修正の木で実行した最初の差分: raw/original_tests/*.run_against_fix.txt）。当てはめない形の例を、HC3 のまま残る相手のエネルギーのトラッシュの［サイコブラスト］ES3-026#1・［はかいのうず］PMCG5-029#0 に変えた"
+   },
+   {
+    "file": "tests/test_light_pulse_whole_coin_effects_v0_230.py",
+    "before": "({\"card\": \"PMCG5-024\", \"energy\": [W, W]}, 0)):  # v0.231 から［からまるいと］（ES1-002）は受理するので［クリスタルビーム］に、v0.232 から［クリスタルビーム］も受理するので［スミをかける］に変えた",
+    "after": "({\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}, 0)):  # v0.231 から［からまるいと］（ES1-002）は受理するので［クリスタルビーム］に、v0.232 から［クリスタルビーム］も受理するので［スミをかける］に、v0.233 から［スミをかける］も受理するので［はかいのうず］に変えた",
+    "why": "v0.233 から［スミをかける］PMCG5-024#0・［オクタンほう］neo3-019#1 も［ひかりのはどう］の相手に受理する（未変更のファイルを修正の木で実行した最初の差分: raw/original_tests/*.run_against_fix.txt）。当てはめない形の例を、HC3 のまま残る相手のエネルギーのトラッシュの［サイコブラスト］ES3-026#1・［はかいのうず］PMCG5-029#0 に変えた"
+   },
+   {
+    "file": "tests/test_light_pulse_move_lock_switch_coin_v0_231.py",
+    "before": "        # v0.232 から［こおりつかせる］（ワザの禁止）・［クリスタルビーム］（エネルギーをつける禁止）は受理するので、それ以後ワザを使うときのコインの［スミをかける］・［オクタンほう］に変えた\n        for attacker, attack in (({\"card\": \"PMCG5-024\", \"energy\": [W, W]}, 0),  # ［スミをかける］\n                                 ({\"card\": \"neo3-019\", \"energy\": [W, W, W], \"evolved_from\": \"neo3-016\"}, 1),  # ［オクタンほう］",
+    "after": "        # v0.232 から［こおりつかせる］（ワザの禁止）・［クリスタルビーム］（エネルギーをつける禁止）は受理するので、それ以後ワザを使うときのコインの［スミをかける］・［オクタンほう］に変え、\n        # v0.233 からそれも受理するので、相手のエネルギーのトラッシュの［サイコブラスト］・［はかいのうず］に変えた\n        for attacker, attack in (({\"card\": \"ES3-026\", \"energy\": [P, P, F]}, 1),  # ［サイコブラスト］\n                                 ({\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}, 0),  # ［はかいのうず］",
+    "why": "v0.233 から［スミをかける］PMCG5-024#0・［オクタンほう］neo3-019#1 も［ひかりのはどう］の相手に受理する（未変更のファイルを修正の木で実行した最初の差分: raw/original_tests/*.run_against_fix.txt）。当てはめない形の例を、HC3 のまま残る相手のエネルギーのトラッシュの［サイコブラスト］ES3-026#1・［はかいのうず］PMCG5-029#0 に変えた"
+   },
+   {
+    "file": "tests/test_light_pulse_attack_attach_lock_coin_v0_232.py",
+    "before": "- ダメージで相手がきぜつするときは、今までどおりコインを投げない。それ以後ワザを使うときのコイン（［スミをかける］・［オクタンほう］）は HC3 のまま\n",
+    "after": "- ダメージで相手がきぜつするときは、今までどおりコインを投げない。それ以後ワザを使うときのコイン（［スミをかける］・［オクタンほう］）は HC3 のまま（v0.233 から受理する。当てはめない形の例は［サイコブラスト］・［はかいのうず］に変えた。tests/test_light_pulse_attack_check_marker_coin_v0_233.py）\n",
+    "why": "v0.233 から［スミをかける］PMCG5-024#0・［オクタンほう］neo3-019#1 も［ひかりのはどう］の相手に受理する（未変更のファイルを修正の木で実行した最初の差分: raw/original_tests/*.run_against_fix.txt）。当てはめない形の例を、HC3 のまま残る相手のエネルギーのトラッシュの［サイコブラスト］ES3-026#1・［はかいのうず］PMCG5-029#0 に変えた"
+   },
+   {
+    "file": "tests/test_light_pulse_attack_attach_lock_coin_v0_232.py",
+    "before": "        for attacker, index in (({\"card\": \"PMCG5-024\", \"energy\": [W, W]}, 0),  # ［スミをかける］（それ以後ワザを使うたびにコイン）\n                                ({\"card\": \"neo3-019\", \"energy\": [W, W, W], \"evolved_from\": \"neo3-016\"}, 1)):  # ［オクタンほう］",
+    "after": "        # v0.233 から［スミをかける］・［オクタンほう］（それ以後ワザを使うたびにコイン）も受理するので、相手のエネルギーのトラッシュの［サイコブラスト］・［はかいのうず］に変えた（名前はそのまま）\n        for attacker, index in (({\"card\": \"ES3-026\", \"energy\": [P, P, F]}, 1),  # ［サイコブラスト］\n                                ({\"card\": \"PMCG5-029\", \"energy\": [W, F], \"evolved_from\": \"PMCG5-022\"}, 0)):  # ［はかいのうず］",
+    "why": "v0.233 から［スミをかける］PMCG5-024#0・［オクタンほう］neo3-019#1 も［ひかりのはどう］の相手に受理する（未変更のファイルを修正の木で実行した最初の差分: raw/original_tests/*.run_against_fix.txt）。当てはめない形の例を、HC3 のまま残る相手のエネルギーのトラッシュの［サイコブラスト］ES3-026#1・［はかいのうず］PMCG5-029#0 に変えた"
+   }
+  ],
+  "new": "tests/test_light_pulse_attack_check_marker_coin_v0_233.py",
+  "related": {
+   "modules": 211,
+   "failed": 0
+  },
+  "generators_precheck": [
+   [
+    "build_convention_records_check",
+    0
+   ],
+   [
+    "build_diagnostic_catalog_check",
+    0
+   ],
+   [
+    "build_play_policy_family_plan_check",
+    0
+   ],
+   [
+    "build_stop_policy_classification_check",
+    1
+   ],
+   [
+    "check_implementation_assumptions_check",
+    0
+   ],
+   [
+    "check_implementation_assumptions_sites",
+    0
+   ]
+  ],
+  "generators": 6,
+  "ledger_tests": 6,
+  "version_tests": 7
+ },
+ "distribution": {
+  "version": "0.233.0",
+  "commit": "8f2c19a232d82056239bdd5f5e5acf2708ea7140",
+  "wheel": "kyuura_engine-0.233.0-py3-none-any.whl",
+  "wheel_sha256": "45B34E94E9C35B710F6EEB7AD13C6BEACED5C8B1E7959B8F6AE5359CDCE6F198",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@8f2c19a232d82056239bdd5f5e5acf2708ea7140",
+  "installed_version": "0.233.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ]
+ },
+ "remaining": {
+  "hc3": 21,
+  "ids": [
+   "ES1-034#0",
+   "ES3-006#1",
+   "ES3-026#1",
+   "ES3-032#0",
+   "GD6-003#0",
+   "PMCG5-009#1",
+   "PMCG5-029#0",
+   "PMCG5-032#1",
+   "PMCG6-012#0",
+   "PMCG6-047#0",
+   "PMCG6-054#1",
+   "PRN-044#1",
+   "QSG-046#0",
+   "neo2-009#0",
+   "neo2-024#0",
+   "neo3-023#1",
+   "neo3-036#0",
+   "neo3-051#0",
+   "neo4-013#1",
+   "neo4-039#0",
+   "neo4-078#0"
+  ],
+  "elements": {
+   "ES1-034#0": "Damage+Status+Status",
+   "ES3-006#1": "Damage+DiscardOpponentEnergy",
+   "ES3-026#1": "Damage+DiscardOpponentEnergy",
+   "ES3-032#0": "Damage+ReturnAttachedCardsToHand",
+   "GD6-003#0": "CountersToRemainingHp",
+   "PMCG5-009#1": "Damage+ChosenStatus",
+   "PMCG5-029#0": "Damage+DiscardOpponentEnergy",
+   "PMCG5-032#1": "DiscardOpponentEnergy",
+   "PMCG6-012#0": "Damage+Damage+Status",
+   "PMCG6-047#0": "CountersToRemainingHp",
+   "PMCG6-054#1": "Damage+Coin+ReturnOpponentToDeck",
+   "PRN-044#1": "DiscardOwnEnergy+Damage+Status",
+   "QSG-046#0": "Damage+Status+Status",
+   "neo2-009#0": "Damage+ChosenStatus",
+   "neo2-024#0": "FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench",
+   "neo3-023#1": "DiscardOwnEnergy+Damage+BenchDamage+DiscardOpponentEnergy",
+   "neo3-036#0": "OpponentCountersByHeads",
+   "neo3-051#0": "Damage+ChosenStatus",
+   "neo4-013#1": "Damage+Coin+ChosenStatus",
+   "neo4-039#0": "Damage+DiscardOpponentEnergy",
+   "neo4-078#0": "FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch"
+  },
+  "by_reason": {
+   "two or more Status elements (one coin for several conditions, or a condition without the coin)": 2,
+   "no Status element (the coin decides another effect: Damage+DiscardOpponentEnergy)": 4,
+   "no Status element (the coin decides another effect: Damage+ReturnAttachedCardsToHand)": 1,
+   "no Status element (the coin decides another effect: CountersToRemainingHp)": 2,
+   "no Status element (the coin decides another effect: Damage+ChosenStatus)": 3,
+   "no Status element (the coin decides another effect: DiscardOpponentEnergy)": 1,
+   "other elements than plain damage to the opponent: Damage": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ReturnOpponentToDeck)": 1,
+   "other elements than plain damage to the opponent: DiscardOwnEnergy": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench)": 1,
+   "no Status element (the coin decides another effect: DiscardOwnEnergy+Damage+BenchDamage+DiscardOpponentEnergy)": 1,
+   "no Status element (the coin decides another effect: OpponentCountersByHeads)": 1,
+   "no Status element (the coin decides another effect: Damage+Coin+ChosenStatus)": 1,
+   "no Status element (the coin decides another effect: FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch)": 1
+  }
+ }
+}

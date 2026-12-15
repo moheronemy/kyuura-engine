@@ -1,0 +1,907 @@
+{
+ "format": "kyuura-engine-destiny-bond-confusion-effect/1",
+ "version": "0.240.0",
+ "base": "8ee1ace",
+ "branch": "claude/destiny-bond-confusion-effect-v0240",
+ "commits": {
+  "fix": "9b5b97910895ea62bfac556d726a93f208438883",
+  "version": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba"
+ },
+ "scope": {
+  "registration": "PMCG1-044#1 (ゴース［みちづれ］) only: DiscardEnergyThenSelfEffect(EnergyType.PSYCHIC, 'destiny_bond', timing='effect')",
+  "element": "DiscardOwnEnergy(timing=TIMING_EFFECT, when_lacking=LACKING_CONDITION) then SelfPersistent('destiny_bond', requires='discard')",
+  "kind": "play-engine implementation interpretation chosen in this task; not an official ruling of the time; UQ-DISCARD-ENERGY-TIMING-CONFUSION stays open",
+  "reference": "kyuura data/Silver_Bible_structured.md (Official Book 2000 p.159 transcription), referred to only; guidebook images not checked; not used as LD-",
+  "unchanged": [
+   "declaration conditions (energy check)",
+   "behavior without confusion",
+   "Rainbow Energy handling (UNRESOLVED_RAINBOW_ENERGY_TYPE)",
+   "the other 9 HC1 registrations",
+   "card text (play_text_ja)",
+   "when_lacking (the transcription's 'cannot discard' clause is out of scope)"
+  ],
+  "ledgers_unchanged": [
+   "docs/implementation-assumptions.json",
+   "USER_SPECIFIED_RULES"
+  ]
+ },
+ "processing_order": [
+  "declaration and energy check (log attack)",
+  "p.309 step-4 coin / baby rule coin (if any)",
+  "confusion coin",
+  "heads: discard_energy decision by Gastly's player (even with one option), discard the chosen Psychic Energy card, destiny_bond",
+  "tails: 20 to itself, no discard decision; if knocked out, the knockout discards all attached cards (knock_out.discarded_energy)"
+ ],
+ "probe": {
+  "rows": 19,
+  "ok": true,
+  "engine_versions": {
+   "before": "0.239.0",
+   "reference": "0.239.0",
+   "after": "0.240.0"
+  },
+  "saved_game_source": {
+   "before": {
+    "replay": "succeeded"
+   },
+   "reference": {
+    "replay": "diverged",
+    "replay_problems": [],
+    "rows_rerun": 86,
+    "rows_matched": true,
+    "verified_seq": 86,
+    "verified_accepted": 86,
+    "start_verified": true
+   },
+   "after": {
+    "replay": "unsupported",
+    "replay_problems": [
+     "implementation_differs",
+     "engine_version_differs"
+    ],
+    "rows_rerun": 86,
+    "rows_matched": true,
+    "verified_seq": 86,
+    "verified_accepted": 86,
+    "start_verified": true
+   }
+  },
+  "input_digest_same": true,
+  "patch_restored": [
+   true,
+   true,
+   true
+  ],
+  "rows_detail": [
+   {
+    "case": "saved / recorded_rng / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "tails"
+    ],
+    "tails_knock_out": {
+     "discarded_by_knock_out": [
+      "PMCG1-100",
+      "PMCG1-101",
+      "PMCG1-100",
+      "PMCG1-101"
+     ]
+    }
+   },
+   {
+    "case": "saved / heads / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "heads"
+    ],
+    "heads": {
+     "options": [
+      "PMCG1-101",
+      "PMCG1-101"
+     ],
+     "chosen": [
+      "PMCG1-101"
+     ],
+     "energy_after": [
+      "PMCG1-100",
+      "PMCG1-100",
+      "PMCG1-101"
+     ]
+    }
+   },
+   {
+    "case": "saved / heads / pick1",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "heads"
+    ],
+    "heads": {
+     "options": [
+      "PMCG1-101",
+      "PMCG1-101"
+     ],
+     "chosen": [
+      "PMCG1-101"
+     ],
+     "energy_after": [
+      "PMCG1-100",
+      "PMCG1-101",
+      "PMCG1-100"
+     ]
+    }
+   },
+   {
+    "case": "saved / tails / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "tails"
+    ],
+    "tails_knock_out": {
+     "discarded_by_knock_out": [
+      "PMCG1-100",
+      "PMCG1-101",
+      "PMCG1-100",
+      "PMCG1-101"
+     ]
+    }
+   },
+   {
+    "case": "heads (confused, damage 10, L P L P) / heads / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "heads"
+    ],
+    "heads": {
+     "options": [
+      "PMCG1-101",
+      "PMCG1-101"
+     ],
+     "chosen": [
+      "PMCG1-101"
+     ],
+     "energy_after": [
+      "PMCG1-100",
+      "PMCG1-100",
+      "PMCG1-101"
+     ]
+    }
+   },
+   {
+    "case": "heads (confused, damage 10, L P L P) / heads / pick1",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "heads"
+    ],
+    "heads": {
+     "options": [
+      "PMCG1-101",
+      "PMCG1-101"
+     ],
+     "chosen": [
+      "PMCG1-101"
+     ],
+     "energy_after": [
+      "PMCG1-100",
+      "PMCG1-101",
+      "PMCG1-100"
+     ]
+    }
+   },
+   {
+    "case": "tails_survives (confused, damage 0, L P L P) / tails / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "tails"
+    ],
+    "tails_survived": {
+     "energy_after": [
+      "PMCG1-100",
+      "PMCG1-101",
+      "PMCG1-100",
+      "PMCG1-101"
+     ]
+    }
+   },
+   {
+    "case": "tails_self_knock_out (confused, damage 10, L P L P) / tails / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "tails"
+    ],
+    "tails_knock_out": {
+     "discarded_by_knock_out": [
+      "PMCG1-100",
+      "PMCG1-101",
+      "PMCG1-100",
+      "PMCG1-101"
+     ]
+    }
+   },
+   {
+    "case": "not_confused (damage 10, L P L P) / recorded / pick0",
+    "before": "accepted",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": true,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true
+   },
+   {
+    "case": "not_confused (damage 10, L P L P) / recorded / pick1",
+    "before": "accepted",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": true,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true
+   },
+   {
+    "case": "confused_one_psychic (damage 0, P L) / heads / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "heads"
+    ],
+    "heads": {
+     "options": [
+      "PMCG1-101"
+     ],
+     "chosen": [
+      "PMCG1-101"
+     ],
+     "energy_after": [
+      "PMCG1-100"
+     ]
+    }
+   },
+   {
+    "case": "confused_one_psychic (damage 0, P L) / tails / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "coins": [
+     "tails"
+    ],
+    "tails_survived": {
+     "energy_after": [
+      "PMCG1-101",
+      "PMCG1-100"
+     ]
+    }
+   },
+   {
+    "case": "not_confused_rainbow (damage 0, rainbow L) / recorded / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_RAINBOW_ENERGY_TYPE",
+    "after": "rejected",
+    "after_code": "UNRESOLVED_RAINBOW_ENERGY_TYPE",
+    "after_equals_reference": true,
+    "after_equals_before": true,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true
+   },
+   {
+    "case": "confused_rainbow (damage 0, rainbow L) / heads / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "rejected",
+    "after_code": "UNRESOLVED_RAINBOW_ENERGY_TYPE",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "rainbow": "HC1 -> the existing rainbow stop (same code as without confusion; state and API unchanged)"
+   },
+   {
+    "case": "confused_rainbow (damage 0, rainbow L) / tails / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "rejected",
+    "after_code": "UNRESOLVED_RAINBOW_ENERGY_TYPE",
+    "after_equals_reference": true,
+    "after_equals_before": false,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true,
+    "rainbow": "HC1 -> the existing rainbow stop (same code as without confusion; state and API unchanged)"
+   },
+   {
+    "case": "mewtwo_barrier_confused (P P) / heads / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "rejected",
+    "after_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after_equals_reference": true,
+    "after_equals_before": true,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true
+   },
+   {
+    "case": "mewtwo_barrier_confused (P P) / tails / pick0",
+    "before": "rejected",
+    "before_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after": "rejected",
+    "after_code": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "after_equals_reference": true,
+    "after_equals_before": true,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true
+   },
+   {
+    "case": "mewtwo_barrier_not_confused (P P) / recorded / pick0",
+    "before": "accepted",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": true,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true
+   },
+   {
+    "case": "mewtwo_barrier_not_confused (P P) / recorded / pick1",
+    "before": "accepted",
+    "after": "accepted",
+    "after_equals_reference": true,
+    "after_equals_before": true,
+    "modes_same_as_direct": true,
+    "api_same_as_direct": true
+   }
+  ],
+  "other_hc1_unchanged": {
+   "PMCG1-021#0": true,
+   "PMCG1-042#1": true,
+   "PMCG1-050#1": true,
+   "PMCG3-009#0": true,
+   "PMCG3-027#1": true,
+   "PMCG6-043#0": true,
+   "PR1-020#1": true,
+   "QSG-021#1": true,
+   "PR1-055#1": true
+  },
+  "regression_probe_db239_differing_paths": [
+   "/engine_version",
+   "/worktree"
+  ]
+ },
+ "hc1_targets_after": {
+  "count": 9,
+  "registrations": [
+   "PMCG1-021#0",
+   "PMCG1-042#1",
+   "PMCG1-050#1",
+   "PMCG3-009#0",
+   "PMCG3-027#1",
+   "PMCG6-043#0",
+   "PR1-020#1",
+   "PR1-055#1",
+   "QSG-021#1"
+  ]
+ },
+ "tests": {
+  "new_module": "tests/test_destiny_bond_confusion_effect_v0_240.py",
+  "new_tests": 11,
+  "new_module_on_0239": {
+   "failed_tests": 8,
+   "passed": 3
+  },
+  "changed_modules": [
+   "tests/test_held_cards_v0_31_stops.py",
+   "tests/test_prize_order_hc1_fix_v0_139.py"
+  ],
+  "related_modules": 18,
+  "related_passed": 18,
+  "full_modules": 410,
+  "full_passed": 410,
+  "full_git_status_unchanged": true,
+  "generators": {
+   "checks_gen_fix2": [
+    6,
+    6
+   ],
+   "checks_gen_version": [
+    6,
+    6
+   ],
+   "checks_version": [
+    2,
+    2
+   ]
+  },
+  "stop_policy_ledger": "regenerated with --write (HC1 test mention lines 8 -> 10, files 9 -> 10; line numbers)"
+ },
+ "distribution": {
+  "version": "0.240.0",
+  "commit": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+  "wheel": "kyuura_engine-0.240.0-py3-none-any.whl",
+  "wheel_sha256": "5DB39DA9D1D754E0EC45D6A7A46B936103B1990B87E9E56DBEBF26215E8FC83B",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation)",
+  "check": "scripts/check_distribution.py --wheel (out/check_distribution_output.txt)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+  "installed_version": "0.240.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ],
+  "note": "version queried with python -I from a neutral directory (the scratchpad); the module is the venv's"
+ },
+ "rerun": {
+  "plan": "vai-batch-dbe240-c1",
+  "plan_sha256": "2b1f665f49f0e1df68d3292c1fb4dc288e2a1d06c24ce92b6485e029485bfe80",
+  "compared_with": "vai-batch-ng239-c1 games[1] (game 2 of the old plan, C70 vs E31; game names carry the seed and are left out)",
+  "plan_diff_paths": [
+   "/batch_id",
+   "/commits/engine",
+   "/commits/tool",
+   "/games/0/config/run_id",
+   "/games/0/decks/0/legality/engine/behavior_digest",
+   "/games/0/decks/0/legality/engine/version",
+   "/games/0/decks/1/legality/engine/behavior_digest",
+   "/games/0/decks/1/legality/engine/version",
+   "/games/0/game_id",
+   "/identity/engine/implementation/behavior_digest",
+   "/identity/engine/implementation/version",
+   "/identity/engine/version",
+   "/limits/max_games",
+   "/written"
+  ],
+  "plan_outside_allowed": [],
+  "plan_check_ok": true,
+  "first_difference_operation": 86,
+  "accepted_before": 86,
+  "public_log_equal_before": true,
+  "public_log_events_before": 287,
+  "turn38": {
+   "old": {
+    "actor": 1,
+    "turn": [
+     0,
+     38
+    ],
+    "operation_index": 86,
+    "check_valid": true,
+    "submit": "rejected",
+    "diagnostic_id": "UNRESOLVED_DISCARD_ENERGY_TIMING",
+    "continuable": true,
+    "gastly_before": {
+     "card_id": "PMCG1-044",
+     "name_ja": "ゴース",
+     "damage": 10,
+     "special_conditions": [
+      "confusion"
+     ],
+     "persistent_effects": [],
+     "energy": [
+      "PMCG1-100",
+      "PMCG1-101",
+      "PMCG1-100",
+      "PMCG1-101"
+     ]
+    },
+    "prizes_left_before": [
+     {
+      "count": 5,
+      "face_up": []
+     },
+     {
+      "count": 6,
+      "face_up": []
+     }
+    ],
+    "next_accepted_same_actor": {
+     "n": 113,
+     "kind": "use_attack",
+     "meaning": [
+      "さいみんガス"
+     ]
+    }
+   },
+   "new": {
+    "actor": 1,
+    "turn": [
+     0,
+     38
+    ],
+    "operation_index": 86,
+    "check_valid": true,
+    "submit": "accepted",
+    "diagnostic_id": null,
+    "continuable": true,
+    "gastly_before": {
+     "card_id": "PMCG1-044",
+     "name_ja": "ゴース",
+     "damage": 10,
+     "special_conditions": [
+      "confusion"
+     ],
+     "persistent_effects": [],
+     "energy": [
+      "PMCG1-100",
+      "PMCG1-101",
+      "PMCG1-100",
+      "PMCG1-101"
+     ]
+    },
+    "prizes_left_before": [
+     {
+      "count": 5,
+      "face_up": []
+     },
+     {
+      "count": 6,
+      "face_up": []
+     }
+    ],
+    "accepted_index": 87,
+    "after_operations": [
+     {
+      "accepted_index": 88,
+      "actor": 0,
+      "turn": null,
+      "command": "resolve_decision",
+      "decision_kind": null,
+      "attack_index": null
+     },
+     {
+      "accepted_index": 89,
+      "actor": 1,
+      "turn": null,
+      "command": "resolve_decision",
+      "decision_kind": null,
+      "attack_index": null
+     },
+     {
+      "accepted_index": 90,
+      "actor": 0,
+      "turn": null,
+      "command": "use_attack",
+      "decision_kind": null,
+      "attack_index": 0
+     },
+     {
+      "accepted_index": 91,
+      "actor": 1,
+      "turn": null,
+      "command": "play_basic_to_bench",
+      "decision_kind": null,
+      "attack_index": null
+     },
+     {
+      "accepted_index": 92,
+      "actor": 1,
+      "turn": null,
+      "command": "play_trainer",
+      "decision_kind": null,
+      "attack_index": null
+     },
+     {
+      "accepted_index": 93,
+      "actor": 1,
+      "turn": null,
+      "command": "play_trainer",
+      "decision_kind": null,
+      "attack_index": null
+     }
+    ],
+    "events": [
+     {
+      "entry": 87,
+      "kind": "attack",
+      "player": 1,
+      "pokemon": 76,
+      "attack": "みちづれ"
+     },
+     {
+      "entry": 87,
+      "kind": "coin_flip",
+      "player": 1,
+      "pokemon_id": 5,
+      "source": "confusion",
+      "result": "tails"
+     },
+     {
+      "entry": 87,
+      "kind": "confusion_check",
+      "player": 1,
+      "pokemon_id": 5,
+      "pokemon": 76,
+      "result": "tails"
+     },
+     {
+      "entry": 87,
+      "kind": "confusion_damage",
+      "player": 1,
+      "pokemon_id": 5,
+      "pokemon": 76,
+      "amount": 20
+     },
+     {
+      "entry": 87,
+      "kind": "knock_out",
+      "player": 1,
+      "pokemon": 76,
+      "discarded_energy": [
+       96,
+       110,
+       95,
+       118
+      ]
+     },
+     {
+      "entry": 88,
+      "kind": "take_prize",
+      "player": 0
+     },
+     {
+      "entry": 89,
+      "kind": "promote_active",
+      "player": 1,
+      "pokemon": 71
+     },
+     {
+      "entry": 89,
+      "kind": "turn_end",
+      "player": 1
+     },
+     {
+      "entry": 89,
+      "kind": "pokemon_check"
+     },
+     {
+      "entry": 89,
+      "kind": "turn_start",
+      "player": 0
+     },
+     {
+      "entry": 89,
+      "kind": "draw",
+      "player": 0
+     },
+     {
+      "entry": 90,
+      "kind": "attack",
+      "player": 0,
+      "pokemon": 30,
+      "attack": "おおごえでなく"
+     },
+     {
+      "entry": 90,
+      "kind": "damage",
+      "player": 1,
+      "pokemon": 71,
+      "amount": 10
+     },
+     {
+      "entry": 90,
+      "kind": "coin_flip",
+      "player": 0,
+      "pokemon_id": 2,
+      "source": "attack",
+      "result": "tails"
+     },
+     {
+      "entry": 90,
+      "kind": "turn_end",
+      "player": 0
+     },
+     {
+      "entry": 90,
+      "kind": "pokemon_check"
+     },
+     {
+      "entry": 90,
+      "kind": "turn_start",
+      "player": 1
+     },
+     {
+      "entry": 90,
+      "kind": "draw",
+      "player": 1
+     },
+     {
+      "entry": 91,
+      "kind": "play_to_bench",
+      "player": 1
+     },
+     {
+      "entry": 92,
+      "kind": "play_trainer",
+      "player": 1
+     },
+     {
+      "entry": 92,
+      "kind": "draw",
+      "player": 1
+     },
+     {
+      "entry": 92,
+      "kind": "discard_trainer",
+      "player": 1
+     },
+     {
+      "entry": 93,
+      "kind": "play_trainer",
+      "player": 1
+     }
+    ]
+   }
+  },
+  "after_branch": {
+   "old_operations_from": 87,
+   "new_operations_from": 86,
+   "aligned": 118,
+   "command_differences": [
+    {
+     "old_op": 87,
+     "new_op": 86,
+     "old": {
+      "attack_index": 0,
+      "card": 76,
+      "player": 1,
+      "type": "use_attack"
+     },
+     "new": {
+      "attack_index": 1,
+      "card": 76,
+      "player": 1,
+      "type": "use_attack"
+     }
+    }
+   ],
+   "public_entry_difference_count": 1,
+   "public_entry_difference": "entry 87 only: the attack event (［さいみんガス］ #0 vs ［みちづれ］ #1) and the effect id of the coin and confusion damage",
+   "rng_check_equal": "every aligned operation (only the state check differs)",
+   "final_state_difference": "only log[287] attack / attack_index and log[288], log[290] effect",
+   "final_state_checks": {
+    "old": "7e372a48b90e1673681dd20084dea725411586441314217ddaaad027fec9d03c",
+    "new": "02cda998329d6dd0613a1a70986434e22f6c88d429b4cdf9922b3cd5a7caefc6"
+   }
+  },
+  "games": {
+   "old": {
+    "batch": "vai-batch-ng239-c1",
+    "engine_version": "0.239.0",
+    "termination": "game_over",
+    "detail": {
+     "result": {
+      "outcome": "win",
+      "winner": 0
+     },
+     "segment": 0
+    },
+    "turns": 87,
+    "accepted": 204,
+    "rejected": 1,
+    "judge": {
+     "expected": 204,
+     "undetermined": 1
+    },
+    "operations": 205,
+    "public_events": 685,
+    "result": {}
+   },
+   "new": {
+    "batch": "vai-batch-dbe240-c1",
+    "engine_version": "0.240.0",
+    "termination": "game_over",
+    "detail": {
+     "result": {
+      "outcome": "win",
+      "winner": 0
+     },
+     "segment": 0
+    },
+    "turns": 87,
+    "accepted": 204,
+    "rejected": 0,
+    "judge": {
+     "expected": 204
+    },
+    "operations": 204,
+    "public_events": 685,
+    "result": {}
+   }
+  },
+  "end_events": {
+   "old": [
+    {
+     "entry": 204,
+     "kind": "game_end",
+     "outcome": "win",
+     "winner": 0,
+     "conditions": [
+      [
+       0,
+       "OPPONENT_DECK_EMPTY"
+      ]
+     ]
+    }
+   ],
+   "new": [
+    {
+     "entry": 204,
+     "kind": "game_end",
+     "outcome": "win",
+     "winner": 0,
+     "conditions": [
+      [
+       0,
+       "OPPONENT_DECK_EMPTY"
+      ]
+     ]
+    }
+   ]
+  },
+  "post_game_steps": "the driver's analyses, gates, aggregate consistency and cache check did not run in the call (missing analysis directory; the redirect failure was caught without an error code); run afterwards with the same commands: all exit 0, gate go",
+  "public_summary_check": {
+   "format": "kyuura-vai-dbe240-public-check/1",
+   "dirs": {
+    "public/runs/vai-batch-dbe240-c1": {
+     "files": [
+      "summary.json"
+     ],
+     "seed_keys": [],
+     "seed_numbers": [],
+     "seed_strings": [],
+     "clean": true
+    }
+   },
+   "batch_names_without_seed": true,
+   "ok": true
+  }
+ }
+}

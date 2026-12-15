@@ -38,6 +38,8 @@ from kyuura_engine.resolution.questions import QUESTIONS
 from kyuura_engine.rng import rng_fingerprint
 from scripts import check_card_sources as cs
 from scripts.extract_kyuura_cards import PREVIOUS_KYUURA_COMMIT as ADOPTED_COMMIT  # v0.69: 採用したときのデータのコミット（採用の記録は書き換えない）
+from tests.helpers import neutral_shield_hc3_board  # v0.216
+from tests.helpers import with_exp_all_focus_band, with_last_prizes  # v0.244・v0.245（双方のサイドが 1 枚の盤面・学習装置がはたらく盤面）
 from tests.helpers import (
     V0_69_STOP_CODE_ISSUES,
     kyuura_records_since_v0_69,
@@ -681,10 +683,21 @@ class GigaSparkTest(unittest.TestCase):
 
     def test_each_choice_is_checked_separately_in_the_preflight(self):
         """選ぶ控えで結果が違えば、先読みは同じものとみなさない: 控えのカイリキー（HP 100・ダメージ 90）を選ぶと、カイリキーがきぜつし、「はんげき」の 10 で
-        ライチュウ（HP 90・ダメージ 80）もきぜつしうる（C18）ので、宣言の前に止める。カイリキーのいない控えなら止めない。"""
+        ライチュウ（HP 90・ダメージ 80）もきぜつしうる（C18）ので、宣言の前に止める。カイリキーのいない控えなら止めない。v0.244 は双方のサイドが 1 枚の盤面で確かめた。
+        v0.245（docs/both-win-v0.245.md）から勝ちの条件では止めない（きぜつするのは控えのカイリキーなので学習装置もはたらかない）: 宣言を受け付け、カイリキーを選ぶと双方の
+        きぜつを同時のきぜつとして処理してサドン・デス、コラッタを選ぶとどちらもきぜつしない（選択肢ごとに別の結果）。"""
         machamp = {"card": MACHAMP, "evolved_from": [MACHOP, MACHOKE], "damage": 90}
-        state = board(mon(FOSSIL_RAICHU, damage=80), opponent_bench=(RATTATA, machamp))
-        assert_stops(self, state, UseAttack(0, 0), "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+        state = with_last_prizes(board(mon(FOSSIL_RAICHU, damage=80), opponent_bench=(RATTATA, machamp)))
+        asked = attack(state, 0)
+        self.assertEqual(asked.decision.kind, SELECT_POKEMON)
+        for card_id, outcome in ((MACHAMP, "sudden_death"), (RATTATA, None)):
+            with self.subTest(chosen=card_id):
+                pid = next(p.pokemon_id for p in asked.players[1].bench if asked.cards[p.card].card_id == card_id)
+                new = apply_kernel(asked, ResolveDecision(0, asked.decision.id, (pid,)))
+                while new.decision is not None and new.result is None:
+                    new = apply_kernel(new, ResolveDecision(new.decision.player, new.decision.id, (new.decision.options[0],)))
+                self.assertEqual(None if new.result is None else new.result.outcome, outcome)
+                self.assertEqual(len([e for e in new.log[len(asked.log):] if e["kind"] == "knock_out" and e.get("simultaneous")]), 2 if outcome else 0)
         fine = board(mon(FOSSIL_RAICHU, damage=80), opponent_bench=(RATTATA, PIKACHU))
         self.assertEqual(attack(fine, 0).decision.kind, SELECT_POKEMON)
 
@@ -818,7 +831,7 @@ class CountDamageTest(unittest.TestCase):
         """先読み（C18）も同じ数で求める: 控え 3 匹のともだちのわ（40）は、相手のカイリキー（ダメージ 60）をきぜつさせ、「はんげき」でプクリン（ダメージ 70）も
         きぜつしうるので止める。控え 2 匹（30）ならカイリキーはきぜつしないので止めない。"""
         machamp = mon(MACHAMP, (F,), damage=60)
-        assert_stops(self, board(mon(WIGGLYTUFF, damage=70), machamp, bench=(RATTATA, PIKACHU, BULBASAUR)), UseAttack(0, 1),
+        assert_stops(self, with_exp_all_focus_band(board(mon(WIGGLYTUFF, damage=70), machamp, bench=(RATTATA, PIKACHU, BULBASAUR))), UseAttack(0, 1),  # v0.245: 学習装置がはたらく盤面
                      "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
         state = board(mon(WIGGLYTUFF, damage=70), machamp, bench=(RATTATA, PIKACHU))
         self.assertEqual(opponent_damage(attack(state, 1), len(state.log)), [30])
@@ -875,7 +888,14 @@ class ToxicGasTest(unittest.TestCase):
         assert_stops(self, board(mon(KOGAS_WEEZING), mon(HITMONCHAN, (F, F), poison=10)), UseAttack(0, 1), "UNRESOLVED_SPECIAL_POISON_OVERWRITE")
         from tests.test_barrier_resume_coin_bonus_v0_34 import with_barrier
 
-        assert_stops(self, with_barrier(mon(KOGAS_WEEZING)), UseAttack(1, 1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: 特別などくも、バリアーの相手にコインを 1 回投げ、どくにしない（v0.39〜v0.210 は HC3）。拒否の確かめは HC3 のまま残る成否のコイン（とげでつつく）
+        barred = with_coin_results(with_barrier(mon(KOGAS_WEEZING)), H)
+        after = play(barred, UseAttack(1, 1))
+        self.assertEqual((len(coins(after, len(barred.log))), after.players[0].active.conditions.poison), (1, None))
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        assert_stops(self, *neutral_shield_hc3_board(1), "UNRESOLVED_PREVENTED_EFFECT_COIN")
 
 
 class DangerousSporeTest(unittest.TestCase):

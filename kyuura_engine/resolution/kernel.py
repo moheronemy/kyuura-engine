@@ -180,6 +180,9 @@ class Resolution:
         # プレイヤー, ダメージを与えたポケモン)）。ダメージカウンターの移動・こんらん・特殊能力のダメージでは記録しない。きあいのハチマキ・学習装置の候補（きぜつの判定の窓）と、
         # きあいのハチマキの処理の時点の問い（FB1）に使う。決定をまたぐときは続きの情報で運ぶ（``AttackRun.suspend``）
         self.damage_ko: dict[int, tuple[int, int]] = {}
+        # v0.203（docs/focus-band-paralysis-coin-v0.203.md）: このワザの処理の中で、きぜつの判定の窓より前にきあいのハチマキのコインを投げたポケモンの番号（``focus_band_now``）。
+        # 「うら」でも、きぜつの判定の窓で投げ直さない（``focus_band_of`` が None を返す）
+        self.focus_band_settled: set[int] = set()
         # v0.103（docs/neutral-shield-attack-origin-v0.103.md 4.4 節）: ワザの要素を始めるときの、枠の発生元（ワザを使ったポケモン）の今の姿が進化ポケモンか（番号 → 真偽。
         # ``note_source_form``）。その要素の中で発生元が場をはなれた（エリカのハクリューの「つれさる」は自分を山札にもどしてから相手の対戦ポケモンを評価する）あとも、続く要素の
         # 無効にする効果の判定（``source_evolved``）に要る事実だけを運ぶ（はなれたカードの uid を新しい対象として扱わない）。状態に保存しない。決定をまたいでは運ばない（運ぶ
@@ -287,6 +290,8 @@ def note_damage_ko(res: Resolution, fs: FrameState, pokemon: PokemonInPlay, befo
 def focus_band_of(res: Resolution, pokemon: PokemonInPlay):
     """v0.81: ``pokemon`` が相手のワザの分類のダメージで HP 以上になり（``res.damage_ko``）、きあいのハチマキ（``effects.FocusBand``）がついているなら (ついているカード, 実装)。
     なければ None。"""
+    if pokemon.pokemon_id in res.focus_band_settled:
+        return None  # v0.203: このワザの処理の中で、すでにコインを投げた（``focus_band_now``）
     cause = res.damage_ko.get(pokemon.pokemon_id)
     located = res.state.find_pokemon(pokemon.pokemon_id)
     if cause is None or located is None or cause[0] == located[0]:
@@ -294,6 +299,37 @@ def focus_band_of(res: Resolution, pokemon: PokemonInPlay):
     if E.trainer_immunity(res.state, pokemon) is not None:
         return None  # v0.117: ［でんせつのからだ］のバトル場のポケモンは、ついているトレーナーカードの効果を受けない（コマンドの終わりにトラッシュするまでのあいだ）
     return E.tool_effect_of(res.state, pokemon, E.FocusBand)
+
+
+def apply_focus_band(res: Resolution, owner: int, pokemon: PokemonInPlay, attached, effect) -> bool:
+    """v0.81（docs/pokemon-tools-stadiums-v0.81.md 5 章）: きあいのハチマキ。持ち主がコインを 1 枚投げ（``source="trainer"``）、「おもて」ならのっているダメージを今有効な最大HP
+    − ``remaining_hp`` にして（「きぜつ」せず、残りHPは「10」。ログ ``focus_band`` の ``survived``）、このカードをトラッシュする（``reason`` ``used``）。「うら」ならそのまま
+    （きぜつの処理でほかのついているカードといっしょにトラッシュする）。そのあと［ずらかる］を確かめる（残りHPが「10」になった）。「おもて」なら True。
+    v0.203: きぜつの判定の窓（``flow._focus_band``）と、ワザの処理の中（``focus_band_now``）の両方から呼ぶ（v0.81 では flow の中にあった）。"""
+    state = res.state
+    flips = flip_coins(state, owner, 1, source="trainer", effect=state.cards[attached.card].card_id, card=attached.card, pokemon_id=pokemon.pokemon_id)
+    survived = flips.results[0] is CoinSide.HEADS
+    if survived:
+        pokemon.damage = max(0, E.max_hp(state, pokemon) - effect.remaining_hp)
+    state.add_event("focus_band", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, card=attached.card, result=flips.results[0].value,
+                    survived=survived, total_damage=pokemon.damage)
+    if survived:
+        E.discard_attached_tool(state, pokemon, attached, E.TOOL_USED)
+        settle_scram(res)
+    return survived
+
+
+def focus_band_now(res: Resolution, pokemon: PokemonInPlay) -> bool:
+    """v0.203（docs/focus-band-paralysis-coin-v0.203.md）: 相手のワザのダメージで残りHPがなくなったきあいのハチマキのポケモンに、同じワザのあとの処理がマヒにするかを決める
+    コインを投げるとき（``programs.Status.focus_band_before_paralysis_coin``）、その時点で（残りHPがなくなったとき。カード文面の「残りHPがなくなったとき、コインを投げる」に
+    沿った実装解釈）きあいのハチマキのコインを投げる。どちらの面でも、このワザのきぜつの判定の窓では投げ直さない（``res.focus_band_settled``）。投げたら True。"""
+    band = focus_band_of(res, pokemon)
+    located = res.state.find_pokemon(pokemon.pokemon_id)
+    if band is None or located is None:
+        return False
+    res.focus_band_settled.add(pokemon.pokemon_id)
+    apply_focus_band(res, located[0], pokemon, band[0], band[1])
+    return True
 
 
 def focus_band_timing(res: Resolution, pokemon: PokemonInPlay, what: str) -> None:
@@ -1915,6 +1951,7 @@ def power_damage_to_damage_source(res: Resolution, fs: FrameState, deferred: Def
     if attacker.damage >= hp:
         state.add_event("counterattack_skipped", **base, reason=COUNTERATTACK_TARGET_KNOCKED_OUT)
         return
+    # v0.242: ［わるいねぞう］も弱点・抵抗力を計算しない（``ignores_weakness_resistance`` は真。docs/power-damage-weakness-resistance-v0.242.md）ので、今の登録では下の比べに入らない
     if not instance.implementation.ignores_weakness_resistance:
         # v0.17b: 説明に「弱点・抵抗力」に関係なく、がない特殊能力のダメージ（わるいねぞう）に弱点・抵抗力を計算するかは原典で決まらない（Z9）。
         # 計算しない処理で結果が同じなのは、受けるポケモンの弱点・抵抗力が与えるポケモンのタイプでないときだけ（今の対応カードでは起こらない）
@@ -2222,7 +2259,8 @@ def power_damage_both_actives_on_tails(res: Resolution, fs: FrameState, deferred
 
     - すでに HP 以上のポケモンには与えない（処理の対象がない。ログ ``shock_blast_skipped``）。2 匹ともそうならコインを投げない
     - 特殊能力のダメージ（ワザのダメージの計算をしない。``effects.received_power_damage`` は当てはめる）。特殊能力の分類の枠なので、どの「ダメージを受けたとき」の効果もはたらかない
-    - コインの前に、受けるポケモンごとに Z9（弱点・抵抗力を計算するかで量が変わる）、「ダメージを受けない」状態（SB1）を確かめる（先読みが見つける）"""
+    - コインの前に、受けるポケモンごとに Z9（弱点・抵抗力を計算するかで量が変わる）、「ダメージを受けない」状態（SB1）を確かめる（先読みが見つける）
+    - v0.241: 効果が ``ignores_weakness_resistance`` なら Z9 を確かめない（［ショックボム］は弱点・抵抗力を計算せずそれぞれ 20。docs/shock-blast-fixed-damage-v0.241.md）"""
     state = res.state
     instance = deferred.instance
     holder_found = state.find_pokemon(instance.pokemon_id)
@@ -2250,7 +2288,9 @@ def power_damage_both_actives_on_tails(res: Resolution, fs: FrameState, deferred
         # （``received_power_damage``）を当てはめたあとの量が違うときだけ止める（このカード自身の側も同じに比べる。量が同じなら進む）
         plain = received_power_damage(state, side, target, holder, amount)[0]  # DB1・MT1 はここで（コインの前に）止まる
         # v0.102: 弱点・抵抗力を計算する読み方でも、影響を受けない特殊能力（［ニュートラルダメージ］など）がはたらくものは当てはめない（``weakness_resistance_readings``）
-        for weakness, resistance, value in E.weakness_resistance_readings(state, side, target):
+        # v0.241: 弱点・抵抗力を計算しない効果（``ignores_weakness_resistance``。［ショックボム］は v0.241 の実装解釈で真）は比べる読み方がない（Z9 にならない）
+        readings = () if instance.implementation.ignores_weakness_resistance else E.weakness_resistance_readings(state, side, target)
+        for weakness, resistance, value in readings:
             for color in type_readings(state, holder):
                 computed = amount
                 if weakness is not None and color == weakness:
@@ -2442,11 +2482,43 @@ def knocked(res: Resolution) -> list[tuple[int, PokemonInPlay]]:
     return knocked_out(res.state, res.forced)
 
 
-def check_simultaneous(res: Resolution) -> None:
+def win_conditions(state: GameState, gone) -> tuple[bool, bool]:
+    """v0.243（docs/c18-one-side-win-v0.243.md）: ポケモン ``gone``（(持ち主, ポケモン) の並び）が「きぜつ」してサイドを取ったとき、プレイヤーごとに勝ちの条件（自分がサイドを
+    取り終える・相手の場にポケモンがいなくなる。p.311）を満たすか。カウントされないきぜつ（なにかの化石・ピッピ人形。v0.47）では相手はサイドを取らない。v0.239 の「みちづれ」
+    （``flow._destiny_bond``）・C18 の枠の比べ（``check_simultaneous``）・［ファイナルビーム］の使う答えの確かめ（``knock_out_beam_problem``）・v0.13 の止める関数の経路の確かめ
+    が同じ条件を使った。v0.245（docs/both-win-v0.245.md）で双方が満たす場合も止めなくなり、エンジンの判定では使わない（勝ち負けは ``judge.decide``。テストが盤面の確かめに使う）。
+    状態を変えない。"""
+    taken = {player: sum(1 for owner, pokemon in gone if owner != player and E.counts_as_knockout(state, pokemon)) for player in (0, 1)}
+    return tuple(  # type: ignore[return-value]
+        bool(taken[player] and taken[player] >= len(state.players[player].prizes))
+        or not [p for p in state.players[1 - player].in_play() if all(p is not k for _, k in gone)]
+        for player in (0, 1)
+    )
+
+
+def check_simultaneous(res: Resolution, *, after_attack: bool = False) -> None:
     """HP 以上のポケモンの「HP 以上になった枠」が分かれていれば、同時のきぜつか（p.324）が決まらない場合として止める。
 
     同じ枠（1 つのワザ）の中のきぜつは同時（p.324。CONFIRMED）。分かれる枠に返す効果の枠（またはその中の枠）があれば W24・S37、
-    特殊能力のダメージの枠があれば C18。記録のないポケモン（前のコマンドで HP 以上になった。決定のあと）は比べない。"""
+    特殊能力のダメージの枠があれば C18。記録のないポケモン（前のコマンドで HP 以上になった。決定のあと）は比べない。
+
+    v0.243（docs/c18-one-side-win-v0.243.md）・v0.244（docs/c18-no-win-v0.244.md）・v0.245（docs/both-win-v0.245.md）: ``after_attack`` なら（ワザのあとのきぜつの判定の窓。
+    ``flow._finish_attack``）、C18 の場合は止めない（片方だけが勝ちの条件を満たす: v0.243、どちらも満たさない: v0.244、双方が満たす: v0.245。v0.239 の「みちづれ」と同じ読み S:
+    ワザと特殊能力によるきぜつを同じきぜつの処理で扱い、両方のプレイヤーが取るならサイドを取る順番を番のプレイヤーが選び、サイドを取ったあとで勝ち負けを ``judge.decide``
+    （p.311 の表。満たした条件の多いほうの勝ち、同じならサドン・デス）で決める。勝ち負けが決まらなければ、両方がバトル場に出して対戦を続ける。プレイ用エンジンの実装解釈で、
+    当時の公式の裁定ではない）。同じきぜつの判定ではたらくほかの効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・学習装置・「みちづれ」）がある場合は今までどおり止める。
+    決定の前の確かめ（``programs`` の ``suspend``。答えていない選択があり、あとの要素できぜつが増えうる）は ``after_attack`` を使わない。
+
+    v0.246（docs/retaliation-both-ko-v0.246.md）: 返す効果の枠（W24・S37。前の番のワザの効果で返すダメージ: ［ほのおのかべ］・［こうらがえし］・［クロスカウンター］・
+    「リフレクトシールド」・「どくをだす」）も、``after_attack`` で同じきぜつの判定のほかの効果がなければ止めない（C18 と同じ読み S。今のワザによるきぜつと、そのワザが
+    はたらかせた返すダメージによるきぜつを同じきぜつの処理で扱う。プレイ用エンジンの実装解釈）。
+
+    v0.247（docs/exp-all-both-ko-v0.247.md）: 同じきぜつの判定のほかの効果が学習装置の候補 1 件だけなら、C18・W24・S37 で止めない（学習装置はエネルギーを移すだけで、
+    きぜつするポケモンと勝ちの条件を変えない。``flow._finish_attack`` が今までどおり学習装置の決定を出し、答えのあとのきぜつの処理が 2 匹を同時のきぜつとして扱う。プレイ用
+    エンジンの実装解釈）。学習装置の候補が 2 件以上・きぜつしない効果や加える効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・「みちづれ」）がある場合は止める。
+
+    v0.248（docs/multi-exp-all-v0.248.md）: 学習装置の候補が 2 件以上でも、同じ持ち主の同じ対戦ポケモンのきぜつの候補だけなら止めない（``exp_all_group``。持ち主が順番を選んで
+    1 つずつ答え、すべて答えたあとのきぜつの処理が 2 匹を同時のきぜつとして扱う）。ほかの効果がある場合は止める。"""
     frames = {res.knocked_by[pokemon.pokemon_id] for _, pokemon in knocked(res) if pokemon.pokemon_id in res.knocked_by}
     if len(frames) < 2:
         return
@@ -2455,8 +2527,31 @@ def check_simultaneous(res: Resolution) -> None:
                              (FrameKind.POWER_DAMAGE, "counterattack_double_knockout", _counterattack_error)):
         found = [frame for frame in involved.values() if frame.kind is kind]
         if found:
+            if after_attack and not _other_ko_window_effects(res, exp_all_group=True):
+                return
             raise res.question(key, f"枠 {sorted(frames)}", error(res, res.frames[min(f.id for f in found)]))
     raise RuntimeError(f"原因の枠が分かれたきぜつ（枠 {sorted(frames)}）の問いが questions にない（エンジンの不具合）")
+
+
+def _other_ko_window_effects(res: Resolution, *, exp_all_group: bool = False) -> bool:
+    """v0.243: 同じきぜつの判定ではたらくほかの効果（こんじょう・［ファイナルビーム］・きあいのハチマキ・学習装置・「みちづれ」）の候補があるか（解決の記録を残さない。
+    ``knockout_survival_overlap`` と同じ求め方）。あれば片方だけの勝ちでも C18 で止める（きぜつするポケモン・勝ち負けがその効果で変わりうる）。
+    v0.247: 学習装置の候補 1 件だけは数えない（エネルギーを移すだけで、きぜつするポケモン・勝ちの条件を変えない）。v0.248: ``exp_all_group`` なら、同じ持ち主の同じ対戦ポケモンの
+    きぜつの学習装置の候補（``exp_all_group``）は何件でも数えない。"""
+    state = res.state
+    current = state.current_player
+    if any(owner != current and destiny_bond(state, pokemon) is not None for owner, pokemon in knocked(res)):
+        return True
+    if ko_prevention_offers(res, record=False) or knock_out_power_offers(res, record=False) or focus_band_offers(res, record=False):
+        return True
+    exps = exp_all_offers(res, record=False)
+    return bool(exps) and not (exp_all_group and is_exp_all_group(exps))
+
+
+def is_exp_all_group(exps) -> bool:
+    """v0.248: 学習装置の候補（``exp_all_offers``）が、同じ持ち主の同じ対戦ポケモンのきぜつのものだけか（候補は番でないプレイヤーのバトル場のポケモンのきぜつだけなので、今の
+    写しではいつも真。持ち主が順番を選んで 1 つずつ処理できる場合）。空なら偽。"""
+    return bool(exps) and len({(owner, pokemon.pokemon_id) for owner, pokemon, _, _ in exps}) == 1
 
 
 def _damage_target(res: Resolution, fs: FrameState) -> int:
@@ -2600,7 +2695,10 @@ def exp_all_offers(res: Resolution, *, record: bool = True) -> list[tuple[int, P
 
     - 相手の番に（持ち主が番でないプレイヤー）、持ち主の対戦ポケモン（バトル場）が、相手のワザの分類のダメージで HP 以上になった（``res.damage_ko``）
     - 学習装置をつけたポケモンは、その対戦ポケモンと別で、同じ判定できぜつしない（つけ替えても結果が変わらないので聞かない。実装上の読み方）
-    - 対戦ポケモンに、選べるエネルギーカード（基本エネルギーカード・レインボーエネルギー）がある（なければ選ぶものがないので聞かない）"""
+    - 対戦ポケモンに、選べるエネルギーカード（基本エネルギーカード。v0.249 からレインボーエネルギーは入らない）がある（なければ選ぶものがないので聞かない）
+    - v0.250（docs/exp-all-legend-body-v0.250.md）: 対戦ポケモンが［でんせつのからだ］（バトル場にいるかぎり「トレーナーカード」の効果を受けない。力がはたらいているとき。
+      ``effects.trainer_immunity``）なら、学習装置の効果（バトル場のポケモンからエネルギーカードを移す）を受けないので聞かない（学習装置が何枚でも、順番の決定も出さない。学習装置は
+      ついたまま、エネルギーカードはきぜつしたポケモンといっしょにトラッシュ。カード文面に基づく実装解釈で、当時の直接裁定は未確認）。v0.249 までは聞いて、選ぶと LB1 で止めた"""
     state = res.state
     gone = knocked(res)
     gone_ids = {pokemon.pokemon_id for _, pokemon in gone}
@@ -2609,7 +2707,7 @@ def exp_all_offers(res: Resolution, *, record: bool = True) -> list[tuple[int, P
         cause = res.damage_ko.get(pokemon.pokemon_id)
         if owner == state.current_player or state.players[owner].active is not pokemon or cause is None or cause[0] == owner:
             continue
-        if not exp_all_options(state, pokemon):
+        if not exp_all_options(state, pokemon) or E.trainer_immunity(state, pokemon) is not None:
             continue
         for holder in state.players[owner].in_play():
             if holder is pokemon or holder.pokemon_id in gone_ids:
@@ -2623,50 +2721,39 @@ def exp_all_offers(res: Resolution, *, record: bool = True) -> list[tuple[int, P
 
 
 def exp_all_options(state: GameState, pokemon: PokemonInPlay) -> tuple[int, ...]:
-    """v0.81: 学習装置でつけ替えるのを選べるカード（ついている順）: 基本エネルギーカードと、場のレインボーエネルギー（「基本エネルギーカード」に当たるかが決まらない。RB3）。"""
-    rainbow = set(E.rainbow_cards_attached(state, [pokemon]))
-    return tuple(uid for uid in pokemon.energy if state.card_def(uid).is_basic_energy or uid in rainbow)
+    """v0.81: 学習装置でつけ替えるのを選べるカード（ついている順）: 基本エネルギーカード。
+
+    v0.249（docs/exp-all-basic-only-v0.249.md）: 場についているレインボーエネルギーは、カードの文面の「基本エネルギーカード」に当たらない特殊エネルギーカードとして外す（場で
+    基本タイプのエネルギーを供給していても、カード分類は特殊エネルギー。v0.199 のエナジーコントロールと同じ読みで、カード文面とカード分類に基づく実装解釈。当時の直接裁定は未確認）。
+    v0.248 までは選べるが選ぶと止める（RB3）カードとして入れていた。ほかの処理の RB3 には当てはめない。"""
+    return tuple(uid for uid in pokemon.energy if state.card_def(uid).is_basic_energy)
 
 
 def exp_all_unresolved(state: GameState, active: PokemonInPlay, holder: PokemonInPlay) -> tuple[tuple[int, ...], str | None, str | None]:
-    """v0.81: 学習装置の決定のうち、選ぶと止めるカード・停止コード・理由（つけ替える先がクリスタルビームの効果を受けている（CB1）・レインボーエネルギー（RB3））。"""
+    """v0.81: 学習装置の決定のうち、選ぶと止めるカード・停止コード・理由（きぜつする対戦ポケモンが［でんせつのからだ］（LB1）・つけ替える先がクリスタルビームの効果を受けている
+    （CB1））。v0.249: レインボーエネルギーは選べるもの（``exp_all_options``）に入らないので、RB3 の判定はない。
+
+    v0.250（docs/exp-all-legend-body-v0.250.md）: 新しい対戦では、［でんせつのからだ］の対戦ポケモンは学習装置の候補にならない（``exp_all_offers``）ので、LB1 の判定に来ない。
+    来るのは、v0.249 までに作った状態の写し（pickle。前の版の写しを後の版で読む向きの互換）が待つ学習装置の順番の決定に答えたあとだけで、その写しの決定と同じ形（移すを選ぶと
+    LB1 で止める。見送るはいつも答えになる）で次の決定を出す。"""
     options = exp_all_options(state, active)
     if E.trainer_immunity(state, active) is not None:
-        # v0.117（LB1）: きぜつする対戦ポケモンが［でんせつのからだ］で「トレーナーカード」の効果を受けない。そのエネルギーカードを学習装置でつけ替えられるかは決まらない（つけ替えない答えは
-        # いつも選べる）
+        # v0.117（LB1）: v0.249 までの形の写しの続きだけ（上の説明）。つけ替えない答えはいつも選べる
         return options, E.LEGEND_BODY_TARGET_CODE, E.LEGEND_BODY_TARGET_REASON
     if E.energy_attach_block(state, holder) is not None:
         error = E.attach_block_scope_error(holder, "学習装置のつけ替え")
         return options, error.code, error.message
-    rainbow = tuple(uid for uid in options if uid in set(E.rainbow_cards_attached(state, [active])))
-    if rainbow:
-        error = E.rainbow_basic_error(rainbow)
-        return rainbow, error.code, error.message
     return (), None, None
 
 
 def knock_out_beam_problem(res: Resolution, owner: int, pokemon: PokemonInPlay, instance: C.EffectInstance, source_id: int) -> tuple[str, str] | None:
-    """［ファイナルビーム］を使うを選んだときに止める理由（v0.61）: 数え方・弱点・抵抗力（RB1・BZ2・Z9。``effects.BeamOnKnockOut.use_problem``）と、ダメージで「きぜつ」させた
-    ポケモンもきぜつし、どちらのきぜつが先かで勝ち負けが変わる場合（C18 と同じ問い。同時のきぜつかが決まらない。勝ち負けが決まらなければ、どちらの読み方でもサイドを取る順番・
-    バトル場に出す順番は同じなので、同じきぜつの処理で扱う）。"""
+    """［ファイナルビーム］を使うを選んだときに止める理由（v0.61）: 数え方・弱点・抵抗力（RB1・BZ2・Z9。``effects.BeamOnKnockOut.use_problem``）。
+    v0.61〜v0.244 は、ダメージで「きぜつ」させたポケモンもきぜつし勝ち負けが変わる場合も C18 で止めた（v0.243 からは双方が勝ちの条件を満たす場合だけ）。v0.245
+    （docs/both-win-v0.245.md）: 勝ちの条件によらず止めない（ワザのあとの判定 ``check_simultaneous`` と揃える。双方のきぜつを同じきぜつの処理で扱い、サイドを取ったあとで
+    勝ち負けを ``judge.decide`` で決める。v0.239 の「みちづれ」と同じ読み S。プレイ用エンジンの実装解釈）。"""
     state = res.state
-    source_owner, source = state.find_pokemon(source_id)
-    effect = instance.implementation
-    problem = effect.use_problem(state, pokemon, source)
-    if problem is not None:
-        return problem
-    amount, _ = received_power_damage(state, source_owner, source, pokemon, effect.energy_count(state, pokemon) * effect.per)
-    if amount <= 0 or source.damage + amount < hp_of(state, source):
-        return None
-    gone = knocked(res) + [(source_owner, source)]
-    taken = {player: sum(1 for o, p in gone if o != player and E.counts_as_knockout(state, p)) for player in (0, 1)}
-    ends = [(taken[player] and taken[player] >= len(state.players[player].prizes))
-            or not [p for p in state.players[player].in_play() if all(p is not k for _, k in gone)] for player in (0, 1)]
-    if any(ends):
-        return ("UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
-                (f"［ファイナルビーム］のダメージ {amount} でポケモン {source_id} もきぜつする: ワザによるきぜつと、それがはたらかせた特殊能力のダメージによるきぜつが"
-                 "「同時に「きぜつ」した」ことになるか（p.324）は決められず、どちらのきぜつを先に処理するかで勝ち負けが変わる（C18 と同じ問い）"))
-    return None
+    _, source = state.find_pokemon(source_id)
+    return instance.implementation.use_problem(state, pokemon, source)
 
 
 def capture_post_knockout(res: Resolution, knocked: list[tuple[int, PokemonInPlay]], *, record: bool = True) -> tuple[tuple[int, int, str, int], ...]:

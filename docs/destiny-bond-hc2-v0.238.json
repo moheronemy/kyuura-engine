@@ -1,0 +1,674 @@
+{
+ "format": "kyuura-destiny-bond-hc2/1",
+ "engine_version": "0.238.0",
+ "engine_commit": "bf30bfd62620a4f8a45f5f20f69a8490f29c0983",
+ "docs_base": "5eeadc6",
+ "code": "UNRESOLVED_DESTINY_BOND_KNOCKOUT",
+ "registration": "PMCG1-044#1",
+ "decision": "unchanged",
+ "conclusion": {
+  "determined": false,
+  "same_winner_boards": [
+   "gastly_side_last (old game shape)",
+   "attacker_last",
+   "gastly_side_no_bench",
+   "attacker_no_bench"
+  ],
+  "different_winner_boards": [
+   "both_last",
+   "both_no_bench"
+  ],
+  "choices_differ_in_all_stopped_boards": true,
+  "product_code_changed": false,
+  "version_changed": false,
+  "game_rerun": false
+ },
+ "saved_game": {
+  "source": "vai-batch-ng238-c1 g003 op 215 (turn 80)",
+  "replay_status": "succeeded",
+  "recorded_code": "UNRESOLVED_DESTINY_BOND_KNOCKOUT",
+  "recorded_continuable": true,
+  "board": {
+   "turn": 80,
+   "current_player": 0,
+   "players": [
+    {
+     "prizes_left": 3,
+     "active": {
+      "card": "SI-011",
+      "pokemon_id": 14,
+      "damage": 10,
+      "effects": []
+     },
+     "bench": [
+      {
+       "card": "PR1-025",
+       "pokemon_id": 6,
+       "damage": 0,
+       "effects": []
+      },
+      {
+       "card": "PR1-025",
+       "pokemon_id": 13,
+       "damage": 0,
+       "effects": []
+      },
+      {
+       "card": "neo1-001",
+       "pokemon_id": 16,
+       "damage": 0,
+       "effects": []
+      },
+      {
+       "card": "neo1-008",
+       "pokemon_id": 17,
+       "damage": 0,
+       "effects": []
+      },
+      {
+       "card": "PMCG1-001",
+       "pokemon_id": 20,
+       "damage": 0,
+       "effects": []
+      }
+     ],
+     "deck": 2,
+     "hand": 3
+    },
+    {
+     "prizes_left": 1,
+     "active": {
+      "card": "PMCG1-044",
+      "pokemon_id": 3,
+      "damage": 0,
+      "effects": [
+       {
+        "kind": "destiny_bond",
+        "created_turn": 79,
+        "active_turn": 80
+       }
+      ]
+     },
+     "bench": [
+      {
+       "card": "PMCG6-041",
+       "pokemon_id": 8,
+       "damage": 0,
+       "effects": []
+      },
+      {
+       "card": "PMCG1-042",
+       "pokemon_id": 11,
+       "damage": 60,
+       "effects": []
+      },
+      {
+       "card": "PMCG5-041",
+       "pokemon_id": 15,
+       "damage": 0,
+       "effects": []
+      },
+      {
+       "card": "PMCG1-050",
+       "pokemon_id": 18,
+       "damage": 0,
+       "effects": []
+      },
+      {
+       "card": "PMCG5-041",
+       "pokemon_id": 19,
+       "damage": 0,
+       "effects": []
+      }
+     ],
+     "deck": 5,
+     "hand": 9
+    }
+   ]
+  },
+  "bond": {
+   "created_turn": 79,
+   "active_turn": 80
+  },
+  "coin_patterns_checked": 2,
+  "reading_S": {
+   "conditions": [
+    [
+     1,
+     "ALL_PRIZES_TAKEN"
+    ]
+   ],
+   "outcome": "win",
+   "winner": 1
+  },
+  "reading_S_choices": [
+   "prize_first(0)",
+   "take_prize(0)",
+   "take_prize(1)"
+  ],
+  "reading_A": {
+   "after_gastly_ko": null,
+   "result": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "decided_at": "bond_ko",
+   "choices": [
+    "take_prize(a)",
+    "take_prize(g)"
+   ]
+  },
+  "reading_B": {
+   "result": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "choices": [
+    "take_prize(a)",
+    "take_prize(g)"
+   ]
+  },
+  "actual_end": {
+   "winner": 1,
+   "turn": 85,
+   "last_event": "deck_out"
+  }
+ },
+ "boards": [
+  {
+   "board": "both_remain",
+   "gastly_side": {
+    "prizes_left": 3,
+    "bench": 1
+   },
+   "attacker": {
+    "prizes_left": 3,
+    "bench": 1
+   },
+   "bond_active": true,
+   "engine": "accepted",
+   "coin_patterns": 2,
+   "result": null,
+   "knock_out_players": [
+    0,
+    1
+   ],
+   "destiny_bond_events": 1,
+   "prizes_left_after": [
+    2,
+    2
+   ],
+   "choices": [
+    "prize_first(1)",
+    "take_prize(0)",
+    "take_prize(1)",
+    "promote_active(0)",
+    "promote_active(1)"
+   ]
+  },
+  {
+   "board": "gastly_side_last (old game shape)",
+   "gastly_side": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "attacker": {
+    "prizes_left": 3,
+    "bench": 1
+   },
+   "bond_active": true,
+   "engine": "stop",
+   "coin_patterns": 2,
+   "S": {
+    "conditions": [
+     [
+      0,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ],
+    "outcome": "win",
+    "winner": 0
+   },
+   "S_choices": [
+    "prize_first(1)",
+    "take_prize(0)",
+    "take_prize(1)"
+   ],
+   "A": {
+    "outcome": "win",
+    "winner": 0,
+    "conditions": [
+     [
+      0,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "A_decided_at": "bond_ko",
+   "A_choices": [
+    "take_prize(a)",
+    "take_prize(g)"
+   ],
+   "B": {
+    "outcome": "win",
+    "winner": 0,
+    "conditions": [
+     [
+      0,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "same_winner": true
+  },
+  {
+   "board": "attacker_last",
+   "gastly_side": {
+    "prizes_left": 3,
+    "bench": 1
+   },
+   "attacker": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "bond_active": true,
+   "engine": "stop",
+   "coin_patterns": 2,
+   "S": {
+    "conditions": [
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ],
+    "outcome": "win",
+    "winner": 1
+   },
+   "S_choices": [
+    "prize_first(1)",
+    "take_prize(0)",
+    "take_prize(1)"
+   ],
+   "A": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "A_decided_at": "gastly_ko",
+   "A_choices": [
+    "take_prize(a)"
+   ],
+   "B": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "same_winner": true
+  },
+  {
+   "board": "both_last",
+   "gastly_side": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "attacker": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "bond_active": true,
+   "engine": "stop",
+   "coin_patterns": 2,
+   "S": {
+    "conditions": [
+     [
+      0,
+      "ALL_PRIZES_TAKEN"
+     ],
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ],
+    "outcome": "sudden_death",
+    "winner": null
+   },
+   "S_choices": [
+    "prize_first(1)",
+    "take_prize(0)",
+    "take_prize(1)"
+   ],
+   "A": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "A_decided_at": "gastly_ko",
+   "A_choices": [
+    "take_prize(a)"
+   ],
+   "B": {
+    "outcome": "sudden_death",
+    "winner": null,
+    "conditions": [
+     [
+      0,
+      "ALL_PRIZES_TAKEN"
+     ],
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "same_winner": false
+  },
+  {
+   "board": "gastly_side_no_bench",
+   "gastly_side": {
+    "prizes_left": 3,
+    "bench": 0
+   },
+   "attacker": {
+    "prizes_left": 3,
+    "bench": 1
+   },
+   "bond_active": true,
+   "engine": "stop",
+   "coin_patterns": 2,
+   "S": {
+    "conditions": [
+     [
+      1,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ],
+    "outcome": "win",
+    "winner": 1
+   },
+   "S_choices": [
+    "prize_first(1)",
+    "take_prize(0)",
+    "take_prize(1)"
+   ],
+   "A": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ]
+   },
+   "A_decided_at": "gastly_ko",
+   "A_choices": [
+    "take_prize(a)"
+   ],
+   "B": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ]
+   },
+   "same_winner": true
+  },
+  {
+   "board": "attacker_no_bench",
+   "gastly_side": {
+    "prizes_left": 3,
+    "bench": 1
+   },
+   "attacker": {
+    "prizes_left": 3,
+    "bench": 0
+   },
+   "bond_active": true,
+   "engine": "stop",
+   "coin_patterns": 2,
+   "S": {
+    "conditions": [
+     [
+      0,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ],
+    "outcome": "win",
+    "winner": 0
+   },
+   "S_choices": [
+    "prize_first(1)",
+    "take_prize(0)",
+    "take_prize(1)"
+   ],
+   "A": {
+    "outcome": "win",
+    "winner": 0,
+    "conditions": [
+     [
+      0,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ]
+   },
+   "A_decided_at": "bond_ko",
+   "A_choices": [
+    "take_prize(a)",
+    "take_prize(g)"
+   ],
+   "B": {
+    "outcome": "win",
+    "winner": 0,
+    "conditions": [
+     [
+      0,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ]
+   },
+   "same_winner": true
+  },
+  {
+   "board": "both_no_bench",
+   "gastly_side": {
+    "prizes_left": 3,
+    "bench": 0
+   },
+   "attacker": {
+    "prizes_left": 3,
+    "bench": 0
+   },
+   "bond_active": true,
+   "engine": "stop",
+   "coin_patterns": 2,
+   "S": {
+    "conditions": [
+     [
+      0,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ],
+     [
+      1,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ],
+    "outcome": "sudden_death",
+    "winner": null
+   },
+   "S_choices": [
+    "prize_first(1)",
+    "take_prize(0)",
+    "take_prize(1)"
+   ],
+   "A": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ]
+   },
+   "A_decided_at": "gastly_ko",
+   "A_choices": [
+    "take_prize(a)"
+   ],
+   "B": {
+    "outcome": "sudden_death",
+    "winner": null,
+    "conditions": [
+     [
+      0,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ],
+     [
+      1,
+      "OPPONENT_CANNOT_FIELD_ACTIVE"
+     ]
+    ]
+   },
+   "same_winner": false
+  },
+  {
+   "board": "control_non_lethal (both_last prizes)",
+   "gastly_side": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "attacker": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "bond_active": true,
+   "engine": "accepted",
+   "coin_patterns": 2,
+   "result": null,
+   "knock_out_players": [],
+   "destiny_bond_events": 0,
+   "prizes_left_after": [
+    1,
+    1
+   ],
+   "choices": []
+  },
+  {
+   "board": "control_no_bond (both_last prizes)",
+   "gastly_side": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "attacker": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "bond_active": false,
+   "engine": "accepted",
+   "coin_patterns": 2,
+   "result": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "knock_out_players": [
+    0
+   ],
+   "destiny_bond_events": 0,
+   "prizes_left_after": [
+    1,
+    0
+   ],
+   "choices": [
+    "take_prize(1)"
+   ]
+  },
+  {
+   "board": "control_bond_expired (both_last prizes)",
+   "gastly_side": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "attacker": {
+    "prizes_left": 1,
+    "bench": 1
+   },
+   "bond_active": false,
+   "engine": "accepted",
+   "coin_patterns": 2,
+   "result": {
+    "outcome": "win",
+    "winner": 1,
+    "conditions": [
+     [
+      1,
+      "ALL_PRIZES_TAKEN"
+     ]
+    ]
+   },
+   "knock_out_players": [
+    0
+   ],
+   "destiny_bond_events": 0,
+   "prizes_left_after": [
+    1,
+    0
+   ],
+   "choices": [
+    "take_prize(1)"
+   ]
+  }
+ ],
+ "sources": {
+  "card_text": "kyuura cards.json PMCG1-044 attack 1 (ja)",
+  "latest_description": "P43 p.159 (kyuura data/Silver_Bible_structured.md; images not reread)",
+  "rules": [
+   "GR-2000-P323-KNOCKOUT (p.323-324 16)",
+   "p.311 5 and the win table",
+   "GR-2000-P325-SAME-TIMING (p.325 23)"
+  ],
+  "kyuura_issues": [
+   "UQ-DESTINY-BOND-KO",
+   "UQ-RETALIATION-DOUBLE-KO",
+   "UQ-COUNTERATTACK-DOUBLE-KO"
+  ]
+ },
+ "evidence": {
+  "probe": "verifier/runs/vai-hc2-run/out/probe_hc2.json",
+  "probe_sha256": "e04fa1de0317a6bda013e4b943327765782328d997be41327cd284fca80fe720"
+ }
+}

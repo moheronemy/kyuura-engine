@@ -2075,9 +2075,9 @@
     "docs/type-energy-colors-v0.88.md"
    ],
    "reachability_counts": {
-    "constructed_board": 4,
+    "constructed_board": 5,
     "legal_sequence": 1,
-    "static_only": 4
+    "static_only": 3
    }
   },
   {
@@ -6710,32 +6710,6 @@
    "coverage": "unverified"
   },
   {
-   "id": "UNRESOLVED_CONDUCTIVITY_MULTIPLE_SOURCES",
-   "parent": null,
-   "code": "UNRESOLVED_CONDUCTIVITY_MULTIPLE_SOURCES",
-   "entry_kind": "research_stop_code",
-   "family": "PF-TEXT-READING",
-   "ledger_classification": "C",
-   "plan_class": "A",
-   "class_reason": "研究上の未決の裁定（固定研究基準の対応表の停止コード）",
-   "mechanisms": [
-    "command_rejection"
-   ],
-   "reachability": "constructed_board",
-   "whole_game": false,
-   "whole_game_basis": null,
-   "secret_dependency": null,
-   "ruling_ids": [
-    "CV1"
-   ],
-   "kyuura_issue": "UQ-SELF-EXCLUDING-POWER-COPIES",
-   "ruling_documents": [
-    "docs/entry-energy-evolution-reactions-v0.86.md"
-   ],
-   "candidate": null,
-   "individual_reason": "カード固有の説明の読み方（同じ言い回しの別のカードに広げない）"
-  },
-  {
    "id": "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS",
    "parent": null,
    "code": "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS",
@@ -9261,7 +9235,7 @@
    "mechanisms": [
     "command_rejection"
    ],
-   "reachability": "static_only",
+   "reachability": "constructed_board",
    "whole_game": false,
    "whole_game_basis": null,
    "secret_dependency": null,
@@ -9340,7 +9314,7 @@
    "mechanisms": [
     "command_rejection"
    ],
-   "reachability": "static_only",
+   "reachability": "constructed_board",
    "whole_game": false,
    "whole_game_basis": null,
    "secret_dependency": null,
@@ -11697,7 +11671,7 @@
    "mechanisms": [
     "command_rejection"
    ],
-   "reachability": "static_only",
+   "reachability": "constructed_board",
    "whole_game": false,
    "whole_game_basis": null,
    "secret_dependency": null,
@@ -13216,7 +13190,8 @@
    "plan_class": "A",
    "class_reason": "研究上の未決の裁定（固定研究基準の対応表の停止コード）",
    "mechanisms": [
-    "command_rejection"
+    "command_rejection",
+    "deferred_interruption"
    ],
    "reachability": "constructed_board",
    "whole_game": false,
@@ -13244,7 +13219,8 @@
    "plan_class": "A",
    "class_reason": "研究上の未決の裁定（固定研究基準の対応表の停止コード）",
    "mechanisms": [
-    "command_rejection"
+    "command_rejection",
+    "deferred_interruption"
    ],
    "reachability": "constructed_board",
    "whole_game": false,
@@ -15738,21 +15714,21 @@
    "mode_policy_status": "decision_required"
   }
  ],
- "internal_guard_sites": 619,
+ "internal_guard_sites": 620,
  "counts": {
-  "scenes": 392,
-  "stop_code_scenes": 369,
-  "stop_codes": 357,
+  "scenes": 391,
+  "stop_code_scenes": 368,
+  "stop_codes": 356,
   "by_plan_class": {
-   "A": 328,
+   "A": 327,
    "B": 33,
    "C": 14,
    "D": 6,
    "E": 11
   },
-  "a_scenes": 328,
+  "a_scenes": 327,
   "a_scenes_with_candidate": 172,
-  "a_scenes_individual": 156,
+  "a_scenes_individual": 155,
   "candidates": 27,
   "candidate_scenes_with_duplicates": 172,
   "candidate_scenes_unique": 172,
@@ -15804,7 +15780,7 @@
   "whole_game_dynamic_channel_scenes": 12,
   "whole_game_a_scenes_with_candidate": 15,
   "new_findings": 1,
-  "internal_guard_sites_not_listed_as_scenes": 619,
+  "internal_guard_sites_not_listed_as_scenes": 620,
   "note": "場面は台帳の項目（事例のあるコードは事例）。重複を含む数は規約案ごとの対象の合計、重複を除いた数は場面・コードの集合の大きさ。内部ガードは場面に数えない（D。個数だけ）"
  }
 }

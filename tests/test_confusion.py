@@ -244,14 +244,16 @@ class PersistenceTest(unittest.TestCase):
         self.assertEqual(check_invariants(new), [])
 
     def test_double_knockout_stop_is_unchanged(self):
-        """両方の対戦ポケモンがポケモンチェックのどくできぜつする場合は、こんらんがあっても v0.3a と同じく止める
-        （``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``。この停止の条件は変えていない）。"""
+        """両方の対戦ポケモンがポケモンチェックのどくできぜつする場合は、こんらんがあっても、こんらんのない場合と同じ扱い（v0.3a〜v0.252 は止めた
+        （``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``）。v0.253 から、2 の「どく」だけなら両方にダメージを与えてきぜつさせ、番を終えたプレイヤーが先にサイドを取る
+        プレイヤーを選ぶ。docs/pokemon-check-double-knockout-v0.253.md）。"""
         state = build_test_state([
             {"active": {"card": VULPIX, "energy": [FIRE], "confusion": True, "poison": 10, "damage": 40}, "bench": [PONYTA]},
             {"active": {"card": RATTATA, "poison": 10, "damage": 20}, "bench": [GROWLITHE]},
         ])
         new = apply_command(state, EndTurn(0))
-        self.assertEqual((new.phase, new.halt.code), (Phase.HALTED, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT"))
+        self.assertEqual([e["player"] for e in new.log[len(state.log):] if e["kind"] == "knock_out"], [0, 1])
+        self.assertEqual((new.phase, new.decision.kind, new.decision.player), (Phase.DECISION, "prize_first", 0))
 
     def test_sleep_coin_order_stop_is_unchanged(self):
         """ねむりのコインの順番の停止（``UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER``）は、両方がねむりのときだけ。

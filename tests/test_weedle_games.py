@@ -206,10 +206,23 @@ class GoldenPoisonGameTest(unittest.TestCase):
         self.assertEqual(digest, GOLDEN_DIGEST)
 
 
+def double_poison_knockouts(state):
+    """v0.253: 同じポケモンチェックで両方のプレイヤーのポケモンがきぜつした回数（ログ ``knock_out`` の ``timing`` が ``"pokemon_check"``）。"""
+    found, owners = 0, None
+    for e in state.log:
+        if e["kind"] == "pokemon_check":
+            found += owners == {0, 1}
+            owners = set()
+        elif e["kind"] == "knock_out" and e.get("timing") == "pokemon_check" and owners is not None:
+            owners.add(e["player"])
+    return found + (owners == {0, 1})
+
+
 class NaturalDoubleKnockOutTest(unittest.TestCase):
     """どくを直さない手順のビードルのミラー（WEEDLE_MIRROR）では、両方の対戦ポケモンがどく状態になり、同じポケモンチェックで
-    両方がきぜつする場面が自然に起こる（seed 0〜399 のうち 27・34・47・292・320・332）。原典で決められないので、ダメージを
-    与える前に止める（docs/pokemon-check-v0.3a.md 3 章）。"""
+    両方がきぜつする場面が自然に起こる（seed 0〜399 のうち 27・34・47・292・320・332）。v0.3a〜v0.252 は、ダメージを与える前に止めた
+    （``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``。docs/pokemon-check-v0.3a.md 3 章）。v0.253 から、2 の「どく」だけなら両方にダメージを与えてきぜつさせ、
+    サイド → 勝ち負け → 交代と続ける（docs/pokemon-check-double-knockout-v0.253.md）。"""
 
     def test_seed_27(self):
         state = new_game(WEEDLE_MIRROR, WEEDLE_MIRROR, 27)
@@ -217,16 +230,10 @@ class NaturalDoubleKnockOutTest(unittest.TestCase):
             if state.phase in TERMINAL:
                 break
             state = apply_command(state, trainer_policy_command(state, janken_winner=1))
-        self.assertEqual((state.phase, state.halt.code, state.result), (Phase.HALTED, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT", None))
-        self.assertEqual([e["kind"] for e in state.log[-3:]], ["turn_end", "pokemon_check", "halted"])
-        for p in state.players:  # 両方ともどく状態で、どくのダメージを足すと HP 以上（まだ与えていない）
-            self.assertIsNotNone(p.active.conditions.poison)
-            self.assertGreaterEqual(p.active.damage + p.active.conditions.poison.damage, state.card_def(p.active.card).hp)
-            self.assertLess(p.active.damage, state.card_def(p.active.card).hp)
-        self.assertEqual(check_invariants(state), [])
-        with self.assertRaises(EngineError) as ctx:
-            apply_command(state, EndTurn(1 - state.current_player))
-        self.assertEqual(ctx.exception.code, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT")
+            self.assertEqual(check_invariants(state), [])
+        self.assertIn(state.phase, (Phase.GAME_OVER, Phase.SUDDEN_DEATH))
+        self.assertIsNone(state.halt)
+        self.assertGreaterEqual(double_poison_knockouts(state), 1)
 
 
 class RandomCommandsWithWeedleTest(unittest.TestCase):

@@ -460,8 +460,10 @@ class OriginClassTest(unittest.TestCase):
         self.assertIn((Incoming(1, machamp, DamageClass.POWER, AttackKey(MEW, 0)), 0, mew), seen)
         seen.clear()
         state = board(mon(QWILFISH, (W, W)), opponent=mon(DARK_WARTORTLE, (W,), retaliation_received=TURN - 1))
-        with mock.patch.object(K, "first_void", spy), self.assertRaises(UnsupportedError):
-            attack(state, 1, HD, TL)  # 上限なしのコインでわるいカメールがきぜつしうるうえ、返すダメージでハリーセンもきぜつしうる（既存の W24。先読みの組を作ったあとで止まる）
+        with mock.patch.object(K, "first_void", spy):
+            # 上限なしのコインでわるいカメールがきぜつしうるうえ、返すダメージでハリーセンもきぜつしうる（v0.245 までは W24 で、先読みの組を作ったあとで止まった。
+            # v0.246（docs/retaliation-both-ko-v0.246.md）からは止めない。この確かめは止まるかによらない）
+            attack(state, 1, HD, TL)
         wartortle, qwilfish = pid(state, DARK_WARTORTLE, 1), pid(state, QWILFISH, 0)
         self.assertIn((Incoming(1, wartortle, DamageClass.ATTACK, AttackKey(DARK_WARTORTLE, 1)), 0, qwilfish), seen)
 

@@ -89,8 +89,10 @@ class FifteenReusedEffectsGamesTest(unittest.TestCase):
             observed.update(r["observed"])
             self.assertEqual(r["observed"].get("stopped_retreat_RETREAT_PREVENTED", 0), r["policy"].get("v036_retreat_probe", 0))
         self.assertTrue(set(found) <= KNOWN_REJECTIONS, set(found) - KNOWN_REJECTIONS)
+        # v0.206（docs/barrier-effect-only-coin-v0.206.md）: 「ワザをうけない」相手への、ダメージのない効果のコイン（さいみんガス・うたうなど）は止めなくなり、この 48 局の HC3 は
+        # 起こらなくなった（3 局は、同じ盤面でそのワザを選べるようになったところから別の対戦。ほかの 45 局は試みの列まで同じ）。HC3 は単体のテストで確かめる
         for key in ("stopped_attack_ATTACK_PREVENTED", "stopped_attack_ATTACK_LOCKED", "stopped_attack_UNRESOLVED_EXTRA_ENERGY_COLORLESS",
-                    "stopped_attack_UNRESOLVED_PREVENTED_EFFECT_COIN", "stopped_retreat_RETREAT_PREVENTED"):
+                    "stopped_retreat_RETREAT_PREVENTED"):
             with self.subTest(key=key):
                 self.assertGreater(observed[key], 0)
         self.assertEqual(observed["stopped_attack_UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE"], 0)

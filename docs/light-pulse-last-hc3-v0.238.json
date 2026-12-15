@@ -1,0 +1,659 @@
+{
+ "format": 1,
+ "version": "0.238.0",
+ "commits": {
+  "base": "0de4d3b5d6920197076ea0bcca92835a0957e82a",
+  "fix": "906e91dc0ce51f4598ac5235874041db36461e94",
+  "version": "bf30bfd62620a4f8a45f5f20f69a8490f29c0983"
+ },
+ "texts": {
+  "light_pulse": "次の相手の番、このカードはワザによる「ダメージ以外の効果」を受けない(ダメージは受ける)。",
+  "ES3-032#0": "相手が「きぜつ」しなかったなら、コインを投げる。「おもて」なら、このワザを受けた相手についているすべてのエネルギーカードとトレーナーカードを、持ち主の手札にもどす。",
+  "PMCG6-054#1": "相手が「きぜつ」しなかったなら、コインを2枚投げる。すべて「おもて」なら、相手と、相手についているすべてのカードを持ち主の山札にもどし、その山札をよく切る。",
+  "neo2-024#0": "コインを投げて「おもて」なら、相手についている「エネルギーカード」を1枚選んで、はがす。その後、相手の控えポケモンを1匹選び、はがした「エネルギーカード」を、そのポケモンにつけ替える。(相手に控えがいないとき、このワザは失敗する。)",
+  "neo4-078#0": "コインを投げて「おもて」なら、相手と相手についているすべてのカードを、相手プレイヤーの手札にもどす。「うら」なら、相手を相手の控えポケモンと入れ替える。入れ替えるポケモンは相手プレイヤーが選ぶ。(相手に控えがいないとき、このワザは失敗する。)"
+ },
+ "selection": {
+  "four": [
+   "ES3-032#0",
+   "PMCG6-054#1",
+   "neo2-024#0",
+   "neo4-078#0"
+  ],
+  "registrations_on_new_paths": [
+   {
+    "registration": "ES3-032#0",
+    "elements": "Damage+ReturnAttachedCardsToHand",
+    "paths": [
+     "ReturnAttachedCardsToHand.light_pulse_effect_coin_path"
+    ],
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "PMCG6-054#1",
+    "elements": "Damage+Coin+ReturnOpponentToDeck",
+    "paths": [
+     "Coin.light_pulse_whole_coin_path (move)"
+    ],
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo2-024#0",
+    "elements": "FailWithoutOpponentBench+Coin+MoveOpponentEnergyToBench",
+    "paths": [
+     "Coin.light_pulse_whole_coin_path (move)"
+    ],
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   },
+   {
+    "registration": "neo4-078#0",
+    "elements": "FailWithoutOpponentBench+Coin+ReturnOpponentToHand+ForceSwitch",
+    "paths": [
+     "Coin.light_pulse_whole_coin_path (move)"
+    ],
+    "before": [
+     "UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    ],
+    "after": [
+     "accepted",
+     "accepted"
+    ]
+   }
+  ],
+  "registrations_with_the_element_types": 45
+ },
+ "cause": "ツイスター: effect_coin_questions before its own coin; the other 3: void_coin_question before the whole-attack coin. The light pulse paths of v0.228-v0.237 did not include return / switch / energy move elements.",
+ "reading": "implementation interpretation from the card text (as v0.228-v0.237; no direct ruling of the time confirmed): the damage is dealt, the printed coins are flipped in the usual number and order, the effect on the guarded opponent's active Pokémon is prevented (effect_prevented), and no choice used only for the prevented effect is issued.",
+ "processing": {
+  "ReturnAttachedCardsToHand.light_pulse_effect_coin_path": "_light_pulse_own_coin_path (v0.236); the v0.224 barrier shape",
+  "Coin.light_pulse_whole_coin_path": "also accepts _light_pulse_whole_coin_move elements decided by this coin with only plain opponent damage before the coin",
+  "_light_pulse_whole_coin_move": "the barrier's _whole_coin_barrier_move conditions (v0.216 / v0.217) for the exact types FailWithoutOpponentBench, ForceSwitch, ReturnOpponentToHand, ReturnOpponentToDeck, MoveOpponentEnergyToBench",
+  "order": {
+   "ES3-032#0": "20 → 相手がきぜつせず、もどすカードがあれば、この要素のコイン 1 枚 →「おもて」なら手札にもどす（防ぐ）",
+   "PMCG6-054#1": "40 → 相手がきぜつしなければ、ワザ全体のコイン 2 枚 → すべて「おもて」なら山札にもどして切る（防ぐ。切らない）",
+   "neo2-024#0": "控えがいなければ失敗 → コイン 1 枚 →「おもて」なら、はがすカード → つける控えの順に選ぶ（防ぐ。どちらの決定も出さない）",
+   "neo4-078#0": "控えがいなければ失敗（コインの前）→ コイン 1 枚 →「おもて」なら手札にもどす・「うら」なら相手が選んで入れ替え（どちらも防ぐ。入れ替えの決定を出さない）"
+  },
+  "chooser_unguarded": {
+   "ES3-032#0": "選択なし",
+   "PMCG6-054#1": "選択なし（守りなしで山札にもどれば、相手がバトル場に出すポケモンを選ぶ）",
+   "neo2-024#0": "ワザを使ったプレイヤー（はがすカード 3 つ → つける控え 2 つ）",
+   "neo4-078#0": "「うら」の入れ替えは相手（守りなしで 2 つ）。「おもて」で手札にもどれば相手がバトル場に出すポケモンを選ぶ"
+  },
+  "protection_checked_on": {
+   "ES3-032#0": "相手の対戦ポケモン（`attached_return`）",
+   "PMCG6-054#1": "相手の対戦ポケモン（`return_in_play_to_deck`）",
+   "neo2-024#0": "移動元の相手の対戦ポケモン（`energy_move`。はがす前）。移動先の控えへの確かめ（`energy_attach`）は、はがしたあとの今までの処理で、守られていれば届かない",
+   "neo4-078#0": "相手の対戦ポケモン（「おもて」`return_in_play_to_hand`・「うら」`forced_switch`）"
+  }
+ },
+ "registrations": [
+  {
+   "registration": "ES3-032#0",
+   "card": "ピジョン",
+   "stage": "stage1",
+   "name": "ツイスター",
+   "effect": "DamageThenCoinReturnAttachedCardsToHand",
+   "damage": "20",
+   "text_ja": "相手が「きぜつ」しなかったなら、コインを投げる。「おもて」なら、このワザを受けた相手についているすべてのエネルギーカードとトレーナーカードを、持ち主の手札にもどす。",
+   "elements": [
+    {
+     "type": "Damage",
+     "name": "damage",
+     "target": "opponent_active",
+     "base": "Printed()",
+     "gate": null
+    },
+    {
+     "type": "ReturnAttachedCardsToHand"
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "PMCG6-054#1",
+   "card": "ナツメのゲンガー",
+   "stage": "stage2",
+   "name": "やみのこえ",
+   "effect": "DamageThenCoinsReturnOpponentToDeck",
+   "damage": "40",
+   "text_ja": "相手が「きぜつ」しなかったなら、コインを2枚投げる。すべて「おもて」なら、相手と、相手についているすべてのカードを持ち主の山札にもどし、その山札をよく切る。",
+   "elements": [
+    {
+     "type": "Damage",
+     "name": "damage",
+     "target": "opponent_active",
+     "base": "Printed()",
+     "gate": null
+    },
+    {
+     "type": "Coin",
+     "name": "coin",
+     "count": 2
+    },
+    {
+     "type": "ReturnOpponentToDeck",
+     "gate": "('coin', AtLeast(count=2))",
+     "required": false
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo2-024#0",
+   "card": "ネイティオ",
+   "stage": "stage1",
+   "name": "エナジーサイクル",
+   "effect": "CoinMoveOpponentEnergyCardToBenchOrFail",
+   "damage": null,
+   "text_ja": "コインを投げて「おもて」なら、相手についている「エネルギーカード」を1枚選んで、はがす。その後、相手の控えポケモンを1匹選び、はがした「エネルギーカード」を、そのポケモンにつけ替える。(相手に控えがいないとき、このワザは失敗する。)",
+   "elements": [
+    {
+     "type": "FailWithoutOpponentBench"
+    },
+    {
+     "type": "Coin",
+     "name": "coin",
+     "count": 1
+    },
+    {
+     "type": "MoveOpponentEnergyToBench",
+     "gate": "('coin', <CoinSide.HEADS: 'heads'>)",
+     "any_card": true
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  },
+  {
+   "registration": "neo4-078#0",
+   "card": "わるいドンファン",
+   "stage": "stage1",
+   "name": "すくいなげ",
+   "effect": "CoinReturnOpponentToHandElseForceSwitch",
+   "damage": null,
+   "text_ja": "コインを投げて「おもて」なら、相手と相手についているすべてのカードを、相手プレイヤーの手札にもどす。「うら」なら、相手を相手の控えポケモンと入れ替える。入れ替えるポケモンは相手プレイヤーが選ぶ。(相手に控えがいないとき、このワザは失敗する。)",
+   "elements": [
+    {
+     "type": "FailWithoutOpponentBench"
+    },
+    {
+     "type": "Coin",
+     "name": "coin",
+     "count": 1
+    },
+    {
+     "type": "ReturnOpponentToHand",
+     "gate": "('coin', <CoinSide.HEADS: 'heads'>)"
+    },
+    {
+     "type": "ForceSwitch",
+     "name": "switch",
+     "gate": "('coin', <CoinSide.TAILS: 'tails'>)",
+     "required": false,
+     "chooser": "opponent",
+     "local_coin": null,
+     "optional": false,
+     "after_damage": null
+    }
+   ],
+   "before": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "UNRESOLVED_PREVENTED_EFFECT_COIN"
+   ],
+   "after": [
+    "accepted",
+    "accepted"
+   ],
+   "changed_to_accepted": true
+  }
+ ],
+ "boards": {
+  "count": 40,
+  "changed_from_0_237_0": [
+   "ES3-032#0:guard:h:attack8",
+   "ES3-032#0:guard:t:attack8",
+   "PMCG6-054#1:guard:hh:attack8",
+   "PMCG6-054#1:guard:ht:attack8",
+   "PMCG6-054#1:guard:tt",
+   "neo2-024#0:guard:h:attack8",
+   "neo2-024#0:guard:t:attack8",
+   "neo4-078#0:guard:h:attack8",
+   "neo4-078#0:guard:t:attack8"
+  ],
+  "all_methods_equal_direct": true,
+  "api_answers": 15,
+  "neutral_shield_control": {
+   "derived": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "legacy": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "derived_full": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "unchanged": true
+  }
+ },
+ "regression_probes": {
+  "jobs": [
+   {
+    "script": "probe_lpu",
+    "output": "probe_v0237_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lpk",
+    "output": "probe_v0236_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lpc",
+    "output": "probe_v0235_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lpe",
+    "output": "probe_v0234_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lpe_shape",
+    "output": "probe_v0234_shape_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lpz",
+    "output": "probe_v0233_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lpy",
+    "output": "probe_v0232_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lpx",
+    "output": "probe_v0231_regression_after_fix.json",
+    "code": 0,
+    "equal": false
+   },
+   {
+    "script": "probe_lpw",
+    "output": "probe_v0230_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lpm",
+    "output": "probe_v0229_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_lps",
+    "output": "probe_v0228_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_tdn",
+    "output": "probe_v0227_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_hlp",
+    "output": "probe_v0226_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_hbc",
+    "output": "probe_v0225_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_blh",
+    "output": "probe_v0224_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_bnac",
+    "output": "probe_v0223_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_bmk",
+    "output": "probe_v0222_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_bode",
+    "output": "probe_v0221_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_beml",
+    "output": "probe_v0220_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_becs",
+    "output": "probe_v0219_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   },
+   {
+    "script": "probe_bce",
+    "output": "probe_v0218_regression_after_fix.json",
+    "code": 0,
+    "equal": true
+   }
+  ],
+  "differences": [
+   {
+    "case": "neo4-078#0:guard:H",
+    "before": {
+     "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    },
+    "after": {
+     "direct": "accepted",
+     "coins": [
+      [
+       0,
+       "heads"
+      ]
+     ],
+     "effect_prevented": [
+      [
+       true,
+       "return_in_play_to_hand"
+      ]
+     ],
+     "answers": [],
+     "modes": {
+      "derived": "accepted",
+      "legacy": "accepted",
+      "derived_full": "accepted"
+     }
+    }
+   },
+   {
+    "case": "neo4-078#0:guard:T",
+    "before": {
+     "direct": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    },
+    "after": {
+     "direct": "accepted",
+     "coins": [
+      [
+       0,
+       "tails"
+      ]
+     ],
+     "effect_prevented": [
+      [
+       true,
+       "forced_switch"
+      ]
+     ],
+     "answers": [],
+     "modes": {
+      "derived": "accepted",
+      "legacy": "accepted",
+      "derived_full": "accepted"
+     }
+    }
+   }
+  ],
+  "version_tree_equal_to_fix_tree": true
+ },
+ "scans": {
+  "light_pulse": {
+   "hc3": [
+    4,
+    0
+   ],
+   "accepted": [
+    1284,
+    1288
+   ],
+   "changed": [
+    {
+     "registration": "ES3-032#0",
+     "before": "ES3-032#0 ツイスター DamageThenCoinReturnAttachedCardsToHand ['Damage', 'ReturnAttachedCardsToHand'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "ES3-032#0 ツイスター DamageThenCoinReturnAttachedCardsToHand ['Damage', 'ReturnAttachedCardsToHand'] accepted tails: accepted"
+    },
+    {
+     "registration": "PMCG6-054#1",
+     "before": "PMCG6-054#1 やみのこえ DamageThenCoinsReturnOpponentToDeck ['Damage', 'Coin', 'ReturnOpponentToDeck'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "PMCG6-054#1 やみのこえ DamageThenCoinsReturnOpponentToDeck ['Damage', 'Coin', 'ReturnOpponentToDeck'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo2-024#0",
+     "before": "neo2-024#0 エナジーサイクル CoinMoveOpponentEnergyCardToBenchOrFail ['FailWithoutOpponentBench', 'Coin', 'MoveOpponentEnergyToBench'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo2-024#0 エナジーサイクル CoinMoveOpponentEnergyCardToBenchOrFail ['FailWithoutOpponentBench', 'Coin', 'MoveOpponentEnergyToBench'] accepted tails: accepted"
+    },
+    {
+     "registration": "neo4-078#0",
+     "before": "neo4-078#0 すくいなげ CoinReturnOpponentToHandElseForceSwitch ['FailWithoutOpponentBench', 'Coin', 'ReturnOpponentToHand', 'ForceSwitch'] UNRESOLVED_PREVENTED_EFFECT_COIN tails: UNRESOLVED_PREVENTED_EFFECT_COIN",
+     "after": "neo4-078#0 すくいなげ CoinReturnOpponentToHandElseForceSwitch ['FailWithoutOpponentBench', 'Coin', 'ReturnOpponentToHand', 'ForceSwitch'] accepted tails: accepted"
+    }
+   ],
+   "other_codes_moved": 0,
+   "not_accepted_after": {
+    "INSUFFICIENT_ENERGY": 22,
+    "MARKER_REQUIRED": 1,
+    "PREVIOUS_ATTACK_NOT_USED": 1,
+    "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": 1,
+    "UNRESOLVED_COUNTER_TRANSFER_PROTECTED": 3,
+    "UNRESOLVED_DARK_WAVE_PROTECTED_POKEMON": 1,
+    "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 1,
+    "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": 1,
+    "UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT": 1,
+    "UNRESOLVED_STATED_CARDS_SHORT": 2,
+    "attacker_knocked_out": 412,
+    "setup_error": 24
+   }
+  },
+  "barrier": {
+   "--all": {
+    "lines": 1758,
+    "equal_to_0_237_0": true
+   },
+   "--coin": {
+    "lines": 110,
+    "equal_to_0_237_0": true
+   },
+   "scan_all_stages": {
+    "lines": null,
+    "equal_to_0_237_0": true
+   },
+   "scan_basic": {
+    "lines": null,
+    "equal_to_0_237_0": true
+   }
+  }
+ },
+ "tests": {
+  "first_difference": {
+   "modules": 217,
+   "passed_first_run": 203,
+   "failed_first_run": 14,
+   "git_environment": {
+    "modules": [
+     "tests.test_arcanine_name_migration_v0_123",
+     "tests.test_baby_rules_evolution_v0_114",
+     "tests.test_flash_faceup_deck_v0_126",
+     "tests.test_prize_order_cleanup_v0_141",
+     "tests.test_super_transform_dark_pulse_v0_124",
+     "tests.test_wigglytuff_helping_hand_v0_125"
+    ],
+    "cause": "the runner was started from Git Bash, where git fails in the worktrees ('not a git repository', exit 128); every error in these modules is a git show call",
+    "rerun_from_powershell": "out/checks_related_first_git_powershell (12 modules calling git: 12 = 0) and out/checks_related_first_git_powershell2 (test_prize_order_cleanup_v0_141 = 0)"
+   },
+   "first_difference": {
+    "modules": [
+     "tests.test_light_pulse_status_coin_v0_228",
+     "tests.test_light_pulse_multi_status_coin_v0_229",
+     "tests.test_light_pulse_whole_coin_effects_v0_230",
+     "tests.test_light_pulse_move_lock_switch_coin_v0_231",
+     "tests.test_light_pulse_attack_attach_lock_coin_v0_232",
+     "tests.test_light_pulse_attack_check_marker_coin_v0_233",
+     "tests.test_light_pulse_opponent_energy_discard_coin_v0_234",
+     "tests.test_light_pulse_chosen_status_coin_v0_235"
+    ],
+    "subtests": 31,
+    "cause": "each module's ExcludedTest expects HC3 for PMCG6-054#1 やみのこえ / ES3-032#0 ツイスター (v0.231 also neo4-078#0 すくいなげ) against the guard; v0.238 accepts them (EngineError not raised). No other failure (fixed games, v0.13 reference, barrier tests passed)."
+   }
+  },
+  "expectation_updates": {
+   "modules": [
+    "tests.test_light_pulse_attack_attach_lock_coin_v0_232",
+    "tests.test_light_pulse_attack_check_marker_coin_v0_233",
+    "tests.test_light_pulse_chosen_status_coin_v0_235",
+    "tests.test_light_pulse_move_lock_switch_coin_v0_231",
+    "tests.test_light_pulse_multi_status_coin_v0_229",
+    "tests.test_light_pulse_opponent_energy_discard_coin_v0_234",
+    "tests.test_light_pulse_status_coin_v0_228",
+    "tests.test_light_pulse_whole_coin_effects_v0_230"
+   ],
+   "change": "the HC3 example now asserts acceptance, direct = 3 preflight modes, the guarded Pokémon stays"
+  },
+  "new": "tests/test_light_pulse_last_hc3_v0_238.py",
+  "changed_and_new": {
+   "modules": 9,
+   "failed": 0
+  },
+  "related_total": 218,
+  "generators_precheck": [
+   [
+    "build_convention_records_check",
+    0
+   ],
+   [
+    "build_diagnostic_catalog_check",
+    0
+   ],
+   [
+    "build_play_policy_family_plan_check",
+    0
+   ],
+   [
+    "build_stop_policy_classification_check",
+    1
+   ],
+   [
+    "check_implementation_assumptions_check",
+    0
+   ],
+   [
+    "check_implementation_assumptions_sites",
+    0
+   ]
+  ],
+  "ledger_change": {
+   "line_position_changes": 95,
+   "other": [
+    {
+     "path": ".entries[213].tests.assert_like_lines",
+     "before": 15,
+     "after": 12,
+     "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    },
+    {
+     "path": ".entries[213].tests.files_total",
+     "before": 52,
+     "after": 53,
+     "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    },
+    {
+     "path": ".entries[213].tests.mention_lines",
+     "before": 81,
+     "after": 83,
+     "code": "UNRESOLVED_PREVENTED_EFFECT_COIN"
+    }
+   ]
+  },
+  "generators": 6,
+  "generators_version_tree": 6,
+  "ledger_tests": 6,
+  "version_tests": 8
+ },
+ "distribution": {
+  "version": "0.238.0",
+  "commit": "bf30bfd62620a4f8a45f5f20f69a8490f29c0983",
+  "wheel": "kyuura_engine-0.238.0-py3-none-any.whl",
+  "wheel_sha256": "B954685BD8CA2F955CDC56D2F3087096371E4757CE7F6F8D0A16F6560C3E3F0A",
+  "built_from": "git archive of the version commit (C:/Windows/System32/tar.exe), pip wheel --no-deps (build isolation; a first attempt with --no-build-isolation failed: setuptools not installed; raw/dist_attempt1)",
+  "required": 62,
+  "problems": 0,
+  "install": "new venv, pip install git+https://github.com/moheronemy/kyuura-engine.git@bf30bfd62620a4f8a45f5f20f69a8490f29c0983",
+  "installed_version": "0.238.0",
+  "installed_package_files": 62,
+  "installed_package_files_note": "files of kyuura_engine/ in the installed record outside __pycache__",
+  "installed_distributions": [
+   "kyuura-engine",
+   "pip"
+  ]
+ },
+ "remaining": {
+  "hc3": 0,
+  "ids": []
+ }
+}

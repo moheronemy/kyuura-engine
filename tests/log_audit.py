@@ -7041,11 +7041,8 @@ def log_problems(state) -> list[str]:
             ):
                 problems.append(f"{e['turn']} 番のワザで、はたらいた「はんげき」（ポケモン {[d[0] for d in due]}）より先に {kind} がある（p.89）")
                 due.clear()
-            if kind == "knock_out" and attack_window["counter_ko"] is not None and ids.get(e["pokemon"]) != attack_window["counter_ko"]:
-                problems.append(
-                    f"{e['turn']} 番のワザで、「はんげき」できぜつしたポケモン {attack_window['counter_ko']} のほかにポケモン {ids.get(e['pokemon'])} が"
-                    "きぜつした（同時のきぜつか決められない。UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT で止めるはず）"
-                )
+            # v0.243〜v0.245（docs/c18-one-side-win-v0.243.md・c18-no-win-v0.244.md・both-win-v0.245.md）: 「はんげき」できぜつしたポケモンのほかにポケモンがきぜつしても、
+            # 勝ちの条件によらず C18 で止めず同じきぜつの処理で扱う（v0.244 までは、勝者 1 人でない終局（双方が勝ちの条件を満たす）を止めるはずの場合として見つけた）
             if kind == "drain_heal" and attack_window["counter_ko"] == e["pokemon_id"]:
                 problems.append(f"{e['turn']} 番に、「はんげき」できぜつしたポケモン {e['pokemon_id']} のダメージカウンターをとりのぞいた（C16）")
             if kind == "drain_heal_skipped" and (e["pokemon_id"] not in in_play or damage[e["pokemon_id"]] < max_hp_now(e["pokemon_id"])):

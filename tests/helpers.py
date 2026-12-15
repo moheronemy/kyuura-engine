@@ -2698,3 +2698,139 @@ def self_sleep_for_other_text():
     effect = DamageAndSelfSleep()
     object.__setattr__(effect, "check", _self_sleep_shape_only)
     return effect
+
+
+# v0.216（docs/barrier-forced-switch-coin-v0.216.md）: HC3 のまま残る拒否の例（状態・乱数・ログを変えない確かめ用）。バリアーの相手への入れ替えのコインも投げるようになったので、
+# バリアーでない無効にした: わるいペルシアン（PMCG4-048。ニャース PMCG4-047 から進化）の［ゆうわく］（コインが入れ替えだけを決める）を、ミュウ（PR1-005）の
+# ［ニュートラルシールド］（「相手の進化ポケモンからの「ワザ」を受けない」）に使う。止まるのはコインの前（宣言の前）なので、コインの結果は入れない
+NEUTRAL_SHIELD_MEW, DARK_PERSIAN_FASCINATE, ROCKET_MEOWTH = "PR1-005", "PMCG4-048", "PMCG4-047"
+
+
+def neutral_shield_hc3_board(attacker_player: int = 0, *, turn_number: int = 6):
+    """プレイヤー ``attacker_player`` の番に、わるいペルシアンの［ゆうわく］をミュウの［ニュートラルシールド］に使う盤面と、そのコマンド（HC3 ``UNRESOLVED_PREVENTED_EFFECT_COIN``）。"""
+    attacker = {"active": {"card": DARK_PERSIAN_FASCINATE, "energy": ["PMCG1-102"], "evolved_from": ROCKET_MEOWTH}, "bench": [RATTATA]}
+    defender = {"active": {"card": NEUTRAL_SHIELD_MEW, "energy": ["PMCG1-101"]}, "bench": [RATTATA]}
+    players = [attacker, defender] if attacker_player == 0 else [defender, attacker]
+    return build_test_state(players, current_player=attacker_player, turn_number=turn_number), UseAttack(attacker_player, 0)
+
+
+def with_last_prizes(state: GameState) -> GameState:
+    """テスト専用（v0.244。docs/c18-no-win-v0.244.md）: 双方のサイドを 1 枚にした状態（複製。ほかのサイドは山札の下へ。カードの数は変えない）。2 匹のきぜつで双方が
+    勝ちの条件を満たすので、v0.244 までは C18（ワザによるきぜつと特殊能力のダメージによるきぜつ）で止める盤面だった。v0.245（docs/both-win-v0.245.md）からは止めず、
+    双方のきぜつを同じきぜつの処理で扱い、双方が最後のサイドを取ってサドン・デスになる（``assert_both_win_sudden_death``）。"""
+    new = state.clone()
+    for player in new.players:
+        player.deck = list(player.deck) + list(player.prizes[:-1])
+        player.prizes = list(player.prizes[-1:])
+    return new
+
+
+def play_first_options(state: GameState, command, **options) -> GameState:
+    """テスト専用（v0.245）: ``command`` のあと、対戦が終わるか決定がなくなるまで、決定にどれも最初の選択肢（``min_choices`` 個。0 なら 1 個）で答えた状態。``options`` は
+    ``apply_command_with`` に渡す（``preflight`` など）。"""
+    from kyuura_engine import ResolveDecision
+    from kyuura_engine.engine import apply_command_with
+
+    new = apply_command_with(state, command, **options)
+    while new.decision is not None and new.result is None:
+        d = new.decision
+        new = apply_command_with(new, ResolveDecision(d.player, d.id, tuple(d.options[:max(1, d.min_choices)])), **options)
+    return new
+
+
+EXP_ALL_TOOL = "neo4-109"  # 学習装置
+
+
+def with_exp_all(state: GameState) -> GameState:
+    """テスト専用（v0.245。docs/both-win-v0.245.md）: 番でないプレイヤーのベンチの最初のポケモンに学習装置（neo4-109）をつけた状態（複製。カードを加える）。そのプレイヤーの
+    対戦ポケモンに基本エネルギーカードがなければ、基本の闘エネルギーを 1 枚つける（学習装置で選べるカード。ダメージ・はんげきの量は変わらない）。その対戦ポケモンが
+    ワザできぜつすると、同じきぜつの判定で学習装置がはたらくので、v0.245 からも C18 で止める盤面になる（勝ちの条件によらない。``with_last_prizes`` の盤面は v0.245 から
+    止めない）。先読みがその結果を見つけることを確かめるテストに使う。
+    v0.247（docs/exp-all-both-ko-v0.247.md）: 学習装置の候補が 1 件だけなら C18・W24・S37 で止めない（学習装置の決定のあと、同時のきぜつとして処理する）。止める盤面は
+    ``with_two_exp_all``。v0.248: 学習装置が 2 件でも止めない。止める盤面は ``with_exp_all_focus_band``。"""
+    new = state.clone()
+    owner = 1 - new.current_player
+    pool = load_card_pool()
+
+    def add(card_id):
+        uid = max(new.cards) + 1
+        new.cards = freeze_mapping({**new.cards, uid: CardInstance(uid, card_id, owner)})
+        new.definitions = freeze_mapping({**new.definitions, card_id: pool.get(card_id)})
+        return uid
+
+    active = new.players[owner].active
+    if not any(new.card_def(uid).is_basic_energy for uid in active.energy):
+        active.energy.append(add(FIGHTING))
+    new.players[owner].bench[0].trainers.append(AttachedTrainer(add(EXP_ALL_TOOL), owner, None))
+    return new
+
+
+def with_two_exp_all(state: GameState) -> GameState:
+    """テスト専用（v0.247。docs/exp-all-both-ko-v0.247.md）: ``with_exp_all`` の盤面で、番でないプレイヤーのベンチの 2 匹目にも学習装置をつけた状態（複製。ベンチが 1 匹なら
+    コラッタを 1 匹加える）。同じきぜつの判定で学習装置の候補が 2 件になるので、v0.247 からも C18・W24・S37 で止める盤面（学習装置が複数ある場合）。
+    v0.248（docs/multi-exp-all-v0.248.md）: 同じ持ち主の同じ対戦ポケモンの学習装置だけなら何件でも止めない（持ち主が順番を選んで 1 つずつ答える）。止める盤面は
+    ``with_exp_all_focus_band``。"""
+    new = with_exp_all(state)
+    owner = 1 - new.current_player
+    pool = load_card_pool()
+
+    def add(card_id):
+        uid = max(new.cards) + 1
+        new.cards = freeze_mapping({**new.cards, uid: CardInstance(uid, card_id, owner)})
+        new.definitions = freeze_mapping({**new.definitions, card_id: pool.get(card_id)})
+        return uid
+
+    bench = new.players[owner].bench
+    if len(bench) < 2:
+        bench.append(PokemonInPlay(add(RATTATA), pokemon_id=new.next_pokemon_id))
+        new.next_pokemon_id += 1
+    bench[1].trainers.append(AttachedTrainer(add(EXP_ALL_TOOL), owner, None))
+    return new
+
+
+FOCUS_BAND_TOOL = "neo1-088"  # きあいのハチマキ
+
+
+def with_exp_all_focus_band(state: GameState) -> GameState:
+    """テスト専用（v0.248。docs/multi-exp-all-v0.248.md）: ``with_exp_all`` の盤面で、番でないプレイヤーの対戦ポケモンにきあいのハチマキ（neo1-088）もつけた状態（複製。カードを
+    加える）。その対戦ポケモンがワザできぜつすると、同じきぜつの判定で学習装置と別の種類の効果（きあいのハチマキ）がはたらくので、v0.248 からも C18・W24・S37 で止める盤面。"""
+    return with_focus_band_on_active(with_exp_all(state))
+
+
+def with_exp_all_destiny_bond(state: GameState) -> GameState:
+    """テスト専用（v0.248。docs/multi-exp-all-v0.248.md）: ``with_exp_all`` の盤面で、番でないプレイヤーの対戦ポケモンに今の番の「みちづれ」（``DestinyBond``）の効果を加えた
+    状態（複製）。ワザのダメージのあとにほかの要素があるワザでは、きあいのハチマキが先に FB1 で止めるので、同じきぜつの判定ではたらく別の種類の効果にこれを使う（C18 で止める盤面）。"""
+    from kyuura_engine.persistent import DestinyBond
+
+    new = with_exp_all(state)
+    owner = 1 - new.current_player
+    active = new.players[owner].active
+    turn = new.turn_number
+    active.persistent_effects = (*active.persistent_effects,
+                                 DestinyBond(source_card=active.card, source_player=owner, created_turn=turn - 1, active_turn=turn))
+    return new
+
+
+def with_focus_band_on_active(state: GameState) -> GameState:
+    """テスト専用（v0.248）: 番でないプレイヤーの対戦ポケモンにきあいのハチマキ（neo1-088）をつけた状態（複製。カードを加える。どうぐがついていない対戦ポケモンに）。"""
+    new = state.clone()
+    owner = 1 - new.current_player
+    pool = load_card_pool()
+    uid = max(new.cards) + 1
+    new.cards = freeze_mapping({**new.cards, uid: CardInstance(uid, FOCUS_BAND_TOOL, owner)})
+    new.definitions = freeze_mapping({**new.definitions, FOCUS_BAND_TOOL: pool.get(FOCUS_BAND_TOOL)})
+    new.players[owner].active.trainers.append(AttachedTrainer(uid, owner, None))
+    return new
+
+
+def assert_both_win_sudden_death(test, state: GameState, command, *, knock_outs: int = 2):
+    """テスト専用（v0.245。docs/both-win-v0.245.md）: v0.244 までの C18 で止める盤面（``with_last_prizes``。双方が最後のサイドを取る）が止まらないことの確かめ。宣言と決定
+    （どれも最初の選択肢。サイドの順番・サイド・［ファイナルビーム］など）に答え、``knock_outs`` 匹が同時のきぜつ（ログ ``knock_out`` の ``simultaneous``）として処理され、
+    双方がサイドを取り終えて勝ち負けの表（p.311）でサドン・デスになることを確かめる。渡した状態は変えない。最後の状態を返す。"""
+    new = play_first_options(state, command)
+    knocked = [e for e in new.log[len(state.log):] if e["kind"] == "knock_out"]
+    test.assertEqual((len(knocked), all(e.get("simultaneous") for e in knocked)), (knock_outs, True))
+    test.assertIsNotNone(new.result)
+    test.assertEqual((new.result.outcome, new.result.winner), ("sudden_death", None))
+    test.assertEqual(sorted(new.result.conditions), [(0, "ALL_PRIZES_TAKEN"), (1, "ALL_PRIZES_TAKEN")])
+    return new

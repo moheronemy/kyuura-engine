@@ -308,15 +308,16 @@ class GoldenSleepParalysisGameTest(unittest.TestCase):
 
 class NaturalDoubleKnockOutWithStatusDecksTest(unittest.TestCase):
     """どくを直さない手順（no cure seed 127）では、両方の対戦ポケモンが同じポケモンチェックのどくできぜつする場面が自然に
-    起こる。v0.3a の未解決のまま、ダメージ・ねむりのコインの前に止める（UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）。"""
+    起こる。v0.3a〜v0.252 は、ダメージ・ねむりのコインの前に止めた（UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）。v0.253 から、2 の「どく」だけなら
+    両方にダメージを与えてきぜつさせ、対戦を続ける（docs/pokemon-check-double-knockout-v0.253.md）。"""
 
     def test_seed_127(self):
+        from tests.test_weedle_games import double_poison_knockouts
+
         state, _, _ = play_game(127, cure=False)
-        self.assertEqual((state.phase, state.halt.code, state.result), (Phase.HALTED, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT", None))
-        self.assertEqual([e["kind"] for e in state.log[-3:]], ["turn_end", "pokemon_check", "halted"])
-        for p in state.players:
-            self.assertIsNotNone(p.active.conditions.poison)
-            self.assertGreaterEqual(p.active.damage + p.active.conditions.poison.damage, state.card_def(p.active.card).hp)
+        self.assertIn(state.phase, (Phase.GAME_OVER, Phase.SUDDEN_DEATH))
+        self.assertIsNone(state.halt)
+        self.assertGreaterEqual(double_poison_knockouts(state), 1)
         self.assertEqual(check_invariants(state), [])
 
 

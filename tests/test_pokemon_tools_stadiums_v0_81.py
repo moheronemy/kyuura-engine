@@ -307,9 +307,16 @@ class BerryTest(unittest.TestCase):
 
     def test_darkness_energy_and_berry_order_stops_only_when_it_matters(self):
         dk = H.DARKNESS_ENERGY_NEO1
+        # v0.254（docs/pokemon-check-berry-order-v0.254.md）: 悪エネルギーのダメージで、きのみの条件を満たすかだけが変わる盤面は止めない（悪エネルギーが先。10 + 10 = 20 で
+        # きのみがはたらき 0 になる）。v0.253 までは BY1 で止めていた
         stops = check_board(mon(H.HITMONCHAN, (FT, dk), damage=10, trainers=[tool(BERRY)]))
         after = apply_kernel(stops, EndTurn(0))
-        self.assertEqual((after.phase, after.halt.code), (Phase.HALTED, NEW_CODES["BY1"]))
+        self.assertIs(after.phase, Phase.MAIN)
+        holder = next(p for p in after.players[0].in_play() if p.pokemon_id == pid(stops, 0))
+        self.assertEqual((holder.damage, E.attached_tools(after, holder)), (0, ()))
+        self.assertEqual([e["kind"] for e in after.log[len(stops.log):] if e["kind"] in ("darkness_energy_damage", "tool_heal")],
+                         ["darkness_energy_damage", "tool_heal"])
+        audited(self, after)
         same = check_board(mon(H.HITMONCHAN, (FT, dk), damage=30, trainers=[tool(BERRY)]))
         done = apply_kernel(same, EndTurn(0))
         holder = next(p for p in done.players[0].in_play() if p.pokemon_id == pid(same, 0))
@@ -441,8 +448,18 @@ class FocusBandTest(unittest.TestCase):
         self.assertEqual(len(new_events(state, after, "knock_out")), 1)
 
     def test_effect_after_damage_is_fb1(self):
-        state = self._board(attacker=mon(H.ELECTABUZZ, (L,)), defender=mon(H.ABRA, damage=20, trainers=[tool(FOCUS_BAND)]))
+        # v0.203（docs/focus-band-paralysis-coin-v0.203.md）: でんきショック（「おもて」ならマヒ）は、残りHPがなくなった時点でハチマキのコインを投げる（下の
+        # ``test_paralysis_coin_after_damage_flips_the_band_first``）。マヒ以外の効果（どくばりの「どく」）は今までどおり FB1
+        state = self._board(attacker=mon(H.WEEDLE, (G,)), defender=mon(H.ABRA, damage=20, trainers=[tool(FOCUS_BAND)]))
         rejects(self, state, UseAttack(0, 0), NEW_CODES["FB1"])
+
+    def test_paralysis_coin_after_damage_flips_the_band_first(self):
+        state = self._board(attacker=mon(H.ELECTABUZZ, (L,)), defender=mon(H.ABRA, damage=20, trainers=[tool(FOCUS_BAND)]))
+        after = attack(state, 0, HD, HD)
+        self.assertEqual([e["source"] for e in new_events(state, after, "coin_flip")], ["trainer", "attack"])
+        abra = after.players[1].active
+        self.assertEqual((abra.damage, abra.conditions.paralyzed), (20, True))  # 残りHP 10・マヒ
+        audited(self, after)
 
     def test_band_with_exp_all_is_g40(self):
         # 同じきぜつの判定の窓で、きあいのハチマキと学習装置がはたらく（どちらを先に処理するかで結果が変わる。既存の G40）

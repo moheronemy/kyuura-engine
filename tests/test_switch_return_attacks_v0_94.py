@@ -74,6 +74,21 @@ def kinds(before, after, *names):
     return [e["kind"] for e in new_events(before, after, *names)]
 
 
+def barrier_accepted(test, attacker, index=0, *, prevented):
+    """v0.216（docs/barrier-forced-switch-coin-v0.216.md）: バリアーの相手にもコインを 1 回投げ、面ごとの無効（``prevented``: 面 → effect_prevented の数）のあと、入れ替えの決定を出さず、
+    相手の対戦ポケモンはそのまま（ダメージなし）で番が進む（v0.94〜v0.215 は HC3）。"""
+    for side in (HD, TL):
+        with test.subTest(card=attacker["card"], side=side):
+            barred = with_coin_results(with_barrier(attacker), side)
+            done = apply_kernel(barred, UseAttack(1, index))
+            ks = [e["kind"] for e in done.log[len(barred.log):]]
+            test.assertEqual((ks.count("coin_flip"), ks.count("effect_prevented")), (1, prevented[side]))
+            for kind in ("forced_switch", "damage", "return_in_play_to_hand"):
+                test.assertNotIn(kind, ks)
+            test.assertEqual((done.decision, done.players[0].active.pokemon_id, done.players[0].active.damage),
+                             (None, barred.players[0].active.pokemon_id, barred.players[0].active.damage))
+
+
 def stopped(test, state, command, code, error=UnsupportedError):
     return rejects(test, state, command, code, error)
 
@@ -289,7 +304,8 @@ class RoarTest(unittest.TestCase):
     def test_locked_or_barrier_stops_before_the_coin_and_lick(self):
         state = board(m(SNUBBULL, (W,)), opponent=m(ONIX, (F,)), opponent_bench=(H.RATTATA,))
         stopped(self, locked(state, 1), UseAttack(0, 0), AL2)
-        stopped(self, with_barrier(m(SNUBBULL, (W,))), UseAttack(1, 0), HC3)
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: バリアーの相手にもコインを投げ、入れ替えになる面でもバリアーが入れ替えを防ぐ（決定を出さない。相手の対戦ポケモンはそのまま。v0.38〜v0.215 は HC3）
+        barrier_accepted(self, m(SNUBBULL, (W,)), prevented={HD: 1, TL: 0})
         lick = attack(board(m(SNUBBULL, (W, W)), opponent=m(ONIX, (F,))), 1, HD)
         self.assertEqual([e["condition"] for e in new_events(state, lick, "special_condition")], ["paralysis"])
 
@@ -468,7 +484,8 @@ class TrampleTest(unittest.TestCase):
         self.assertEqual([e["amount"] for e in new_events(locked_state, attack(locked_state, 0, HD), "damage")], [30])
 
     def test_barrier_is_hc3_and_damage_prevention_still_flips(self):
-        stopped(self, with_barrier(m(TAUROS, (W, W))), UseAttack(1, 0), HC3)
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: バリアーの相手にもコインを投げ、入れ替えになる面でもバリアーが入れ替えを防ぐ（決定を出さない。相手の対戦ポケモンはそのまま。v0.38〜v0.215 は HC3）
+        barrier_accepted(self, m(TAUROS, (W, W)), prevented={HD: 0, TL: 1})  # 「おもて」は追加のダメージ（バリアーが防ぐ）、「うら」は入れ替え
         shielded = board(m(TAUROS, (W, W)), opponent=m(ONIX, (F,), prevent_damage=TURN - 1), opponent_bench=(H.RATTATA,))
         tails = attack(shielded, 0, TL)
         self.assertEqual((tails.decision.kind, tails.decision.player), (FORCED_SWITCH, 1))
@@ -620,7 +637,8 @@ class TuskTossTest(unittest.TestCase):
 
     def test_locked_or_barrier_stops_before_the_coin(self):
         stopped(self, locked(self.state(), 1), UseAttack(0, 0), AL2)
-        stopped(self, with_barrier(m(DARK_DONPHAN, (F, F))), UseAttack(1, 0), HC3)
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: バリアーの相手にもコインを投げ、入れ替えになる面でもバリアーが入れ替えを防ぐ（決定を出さない。相手の対戦ポケモンはそのまま。v0.38〜v0.215 は HC3）
+        barrier_accepted(self, m(DARK_DONPHAN, (F, F)), prevented={HD: 1, TL: 1})  # 「おもて」は手札にもどす、「うら」は入れ替え。どちらもバリアーが防ぐ
 
     def test_recycle_energy_goes_to_hand_without_the_trash_trigger(self):
         """もどしたカードはトラッシュしていないので、トラッシュにかかわる効果（リサイクルエネルギー）ははたらかない。"""

@@ -1,0 +1,1568 @@
+{
+ "change": "v0.246（docs/retaliation-both-ko-v0.246.md）: 前の番のワザの効果で返すダメージ（W24・S37。［ほのおのかべ］・［こうらがえし］など）で、今のワザによるきぜつと返すダメージによるきぜつが起こるとき、ほかのきぜつの判定の効果がなければ、C18 と同じ読み S で 2 つのきぜつを同じきぜつの処理で扱う（v0.13 の経路は UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT で止めた）",
+ "condition": "コマンドが UseAttack で、ワザの登録の型が v0.13 の止める関数で確かめる型（v013_checks.VERIFIED）、v0.13 の W24・S37 の確かめに当たる（tests/legacy_reference.py の retaliation_double_knockout。v013_checks.retaliation_settled）",
+ "expected_difference": "old は参照データ（tests/fixtures/legacy_reference_v0_15.json）のその呼び出しの結果そのもの（UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT の拒否）。new は今の版の受け付け（形式 9 の全体の指紋）。3 つの先読みの方法で同じ",
+ "how": "verifier の capture_legacy_diffs_rt246.py で、参照データ（v0.202・v0.244 の登録を当てたあと）と違う呼び出しをすべて書き出し、条件に当たる 120 件だけを登録した（違う呼び出しは 120 件。条件に当たらない違いは 0 件）",
+ "calls": {
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#24": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#25": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#26": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#27": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#28": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#29": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#3": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#4": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#45": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#46": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#47": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#48": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#49": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#5": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#50": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#6": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#7": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_event_kernel_v0_14.UnresolvedTest.test_same_code_in_both_modes#8": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#1": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#170": {
+   "input": "0ed59ddc89d739dcb8a8004e03a64796",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "d530f859faeaed3d683ed9b0e213baf5"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#173": {
+   "input": "e64df58b6bcb2cec6563be3704ae332b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "519f70cc189272833d1b97634e727067"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#188": {
+   "input": "6e154f1cee65a96c321cdf811e59becc",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5ca2d0bf8f43b5968b877b94ee7285c2"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#191": {
+   "input": "eb6bbf6aa2e39cf65466d915e7f9edd6",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "1b7d2ab37f14ede0cd420bc1ca70fd5c"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#2": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#73": {
+   "input": "0ed59ddc89d739dcb8a8004e03a64796",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "d530f859faeaed3d683ed9b0e213baf5"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#76": {
+   "input": "e64df58b6bcb2cec6563be3704ae332b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "519f70cc189272833d1b97634e727067"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#91": {
+   "input": "6e154f1cee65a96c321cdf811e59becc",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5ca2d0bf8f43b5968b877b94ee7285c2"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#94": {
+   "input": "eb6bbf6aa2e39cf65466d915e7f9edd6",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "1b7d2ab37f14ede0cd420bc1ca70fd5c"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#98": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_kernel_integration_v0_15.MessageTest.test_stop_messages_are_the_same_on_both_routes#99": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1095": {
+   "input": "0ed59ddc89d739dcb8a8004e03a64796",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "d530f859faeaed3d683ed9b0e213baf5"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1096": {
+   "input": "0ed59ddc89d739dcb8a8004e03a64796",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "d530f859faeaed3d683ed9b0e213baf5"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1097": {
+   "input": "a156597b277edd187fafeefb1a51883d",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "aff4d18f1642d6a06b407cae865da5cd"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1098": {
+   "input": "97d26fdc474b23cffd3abfe58ebce896",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "4f16e33c8d9abd9d27d7c352239718fd"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1099": {
+   "input": "0ed59ddc89d739dcb8a8004e03a64796",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "d530f859faeaed3d683ed9b0e213baf5"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1100": {
+   "input": "a156597b277edd187fafeefb1a51883d",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "aff4d18f1642d6a06b407cae865da5cd"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1101": {
+   "input": "99e9ceda9d1f7584202d3176005f6948",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "9480e8d1c4469b681262d1144276e40c"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1102": {
+   "input": "97d26fdc474b23cffd3abfe58ebce896",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "4f16e33c8d9abd9d27d7c352239718fd"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1103": {
+   "input": "73036d81acb4bf779cba2b467f02eb36",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "754537362d5eac4b05a8e81fb18b6860"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1104": {
+   "input": "0ed59ddc89d739dcb8a8004e03a64796",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "d530f859faeaed3d683ed9b0e213baf5"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1105": {
+   "input": "34d329dc07a827fb88cb4342f307890c",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "96025d196b65a0c334f4fe5d3f05ae75"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1106": {
+   "input": "a156597b277edd187fafeefb1a51883d",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "aff4d18f1642d6a06b407cae865da5cd"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1107": {
+   "input": "a3fd5069313237c2f982a8183a84d04f",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "7adf2b680aa9a9bfc71086bd018ed931"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1108": {
+   "input": "8ac89d139c2777c064decbe56830615b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f20770c5dfaaf8a9a2b692bb59682cdc"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1109": {
+   "input": "99e9ceda9d1f7584202d3176005f6948",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "9480e8d1c4469b681262d1144276e40c"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1140": {
+   "input": "e64df58b6bcb2cec6563be3704ae332b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "519f70cc189272833d1b97634e727067"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1141": {
+   "input": "e64df58b6bcb2cec6563be3704ae332b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "519f70cc189272833d1b97634e727067"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1142": {
+   "input": "0f89ded4d0aebf3d9c0ad67c1cabd7a3",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "cc976698b78066c6f8acb848aacfe4db"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1143": {
+   "input": "dcc0fcaa13d1b1ba8fbe8bab2db67d59",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "81fd9eb61c36d32a83a2c247c4085f2f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1144": {
+   "input": "e64df58b6bcb2cec6563be3704ae332b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "519f70cc189272833d1b97634e727067"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1145": {
+   "input": "0f89ded4d0aebf3d9c0ad67c1cabd7a3",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "cc976698b78066c6f8acb848aacfe4db"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1146": {
+   "input": "6e246f7247dad66b78f02a719f90d992",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "08f7f195da3b5465f20da9d38f9f4057"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1147": {
+   "input": "dcc0fcaa13d1b1ba8fbe8bab2db67d59",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "81fd9eb61c36d32a83a2c247c4085f2f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1148": {
+   "input": "0a705feda85239ec7067acb67cc35a77",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "4677f0803bf874809c483b1c29cdc5d0"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1149": {
+   "input": "e64df58b6bcb2cec6563be3704ae332b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "519f70cc189272833d1b97634e727067"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1150": {
+   "input": "640398cc3910ca9cac0d5027dd2620bf",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "3519c8d66c2dbf41f1a6164834b0221e"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1151": {
+   "input": "0f89ded4d0aebf3d9c0ad67c1cabd7a3",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "cc976698b78066c6f8acb848aacfe4db"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1152": {
+   "input": "de0c0277d809bdf810a3ffd6d303b16d",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "e27d73dd9c573e33cde2ae7bb2eff9f4"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1153": {
+   "input": "f4c1022f80e902578e5c3910c4aa9b23",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "a2e169f6dd0b244bb36bcefc91a9d990"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1154": {
+   "input": "6e246f7247dad66b78f02a719f90d992",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "08f7f195da3b5465f20da9d38f9f4057"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1365": {
+   "input": "6e154f1cee65a96c321cdf811e59becc",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5ca2d0bf8f43b5968b877b94ee7285c2"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1366": {
+   "input": "6e154f1cee65a96c321cdf811e59becc",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5ca2d0bf8f43b5968b877b94ee7285c2"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1367": {
+   "input": "90c1121b30c7b164a922e300108a8337",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "b3fa3a98018cf5365b4cb36980aa1383"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1368": {
+   "input": "13da5f145b511fbff8f6c782c465b572",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "9c6e0b19c600a646685144300b82cdd0"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1369": {
+   "input": "6e154f1cee65a96c321cdf811e59becc",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5ca2d0bf8f43b5968b877b94ee7285c2"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1370": {
+   "input": "90c1121b30c7b164a922e300108a8337",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "b3fa3a98018cf5365b4cb36980aa1383"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1371": {
+   "input": "76cc4a00306188bb01d834280b513bbe",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f519c9b423141c5679f75e64067bfab1"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1372": {
+   "input": "13da5f145b511fbff8f6c782c465b572",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "9c6e0b19c600a646685144300b82cdd0"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1373": {
+   "input": "b4f14e91b93b3081563dee6e8b662501",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "9d02e725032780c6c20b19ec6c8e2f77"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1374": {
+   "input": "6e154f1cee65a96c321cdf811e59becc",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "5ca2d0bf8f43b5968b877b94ee7285c2"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1375": {
+   "input": "79ecae5ebe037a83bac5452fd5ad5cab",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "a895a6e61bf5aa1dfbd688a355cb0730"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1376": {
+   "input": "90c1121b30c7b164a922e300108a8337",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "b3fa3a98018cf5365b4cb36980aa1383"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1377": {
+   "input": "52926be71277b45e95f59a25b3603c3e",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "ddb1a244352f6b1774eff6fe3494927a"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1378": {
+   "input": "94f6bf69088b6c9d9bba029867932021",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "3b0d4f3e5e3432d5666cb4d080079f9b"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1379": {
+   "input": "76cc4a00306188bb01d834280b513bbe",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 20 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f519c9b423141c5679f75e64067bfab1"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1410": {
+   "input": "eb6bbf6aa2e39cf65466d915e7f9edd6",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "1b7d2ab37f14ede0cd420bc1ca70fd5c"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1411": {
+   "input": "eb6bbf6aa2e39cf65466d915e7f9edd6",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "1b7d2ab37f14ede0cd420bc1ca70fd5c"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1412": {
+   "input": "71c44e42892b8483438638890242c56a",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "bcf59bbe6bc2ce9be383c5b5192befa9"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1413": {
+   "input": "0d5fd0285a45cd1f5ab22ddf61ee7e50",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "686b3576ff3faaebb371f8828e972402"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1414": {
+   "input": "eb6bbf6aa2e39cf65466d915e7f9edd6",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "1b7d2ab37f14ede0cd420bc1ca70fd5c"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1415": {
+   "input": "71c44e42892b8483438638890242c56a",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "bcf59bbe6bc2ce9be383c5b5192befa9"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1416": {
+   "input": "5c37071e3fdfe2e1e948288dc85230cf",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "e95098d8c4e410e7513353a779986eef"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1417": {
+   "input": "0d5fd0285a45cd1f5ab22ddf61ee7e50",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "686b3576ff3faaebb371f8828e972402"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1418": {
+   "input": "f35043a6d502a212e91dd8f186a7a47b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "c69ac79e3424bb6611c91f45952b9f0b"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1419": {
+   "input": "eb6bbf6aa2e39cf65466d915e7f9edd6",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "1b7d2ab37f14ede0cd420bc1ca70fd5c"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1420": {
+   "input": "9c22d456e9356965dacc151b9b5b2026",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "b4282b18eef413c7791480096b8a58b2"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1421": {
+   "input": "71c44e42892b8483438638890242c56a",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "bcf59bbe6bc2ce9be383c5b5192befa9"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1422": {
+   "input": "68fd158ea1a6d411d30b4ca6a418f7e7",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "1f94840836d0d6af65b16674e36469d8"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1423": {
+   "input": "0225a65abe6cb8403d14fbfe0d091cc3",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "3c24d663246761741af55cc4f60d6dde"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#1424": {
+   "input": "5c37071e3fdfe2e1e948288dc85230cf",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "e95098d8c4e410e7513353a779986eef"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#15": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#16": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#17": {
+   "input": "329bb78db2706b737cb0e509a21c7b84",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0ed91139ecb5718bc21b3de4ed9be61d"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#18": {
+   "input": "487b36502260cc512ab63dcde1d15b56",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "e8bcd1d770c9cc6104a9f2b5c8b8cf7d"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#19": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#20": {
+   "input": "329bb78db2706b737cb0e509a21c7b84",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0ed91139ecb5718bc21b3de4ed9be61d"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#21": {
+   "input": "0c19fc8d357122aee9116db51233cf5d",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "42b35b780ff4b09cb586f3b87ab820c6"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#22": {
+   "input": "487b36502260cc512ab63dcde1d15b56",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "e8bcd1d770c9cc6104a9f2b5c8b8cf7d"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#23": {
+   "input": "aeb0e766a6aab67715f0128fc79360d1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "e25ae3e505401adfc5258018dd290909"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#24": {
+   "input": "adf577071c0816b72256f3ee386f1b58",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "f3e154db3a2406db3e1c909259568671"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#25": {
+   "input": "bed57113a9ca1fe1db136cd8b949b4e4",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "aea9b36f7b42e50afa009c7f04672d14"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#26": {
+   "input": "329bb78db2706b737cb0e509a21c7b84",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "0ed91139ecb5718bc21b3de4ed9be61d"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#27": {
+   "input": "90464146154c604ba5089722d91d2eac",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "1a965ee5e4fa37760ade7d3574cecfaa"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#28": {
+   "input": "f788b645c945b5c4abecf2cdce28fc97",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "fb4753e5e1215a9621d4e05b8f35db06"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#29": {
+   "input": "0c19fc8d357122aee9116db51233cf5d",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation」（ほのおのかべ）の 10 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "42b35b780ff4b09cb586f3b87ab820c6"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#30": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#31": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#32": {
+   "input": "e1da702da598533873c0f59436414632",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dea576e4dcb58b0370e1be37e1bc7383"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#33": {
+   "input": "48ba54f8040caf4dd5dbd7ba0cbdd4b1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "ef830b23f412d6c3aad7d956957c796f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#34": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#35": {
+   "input": "e1da702da598533873c0f59436414632",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dea576e4dcb58b0370e1be37e1bc7383"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#36": {
+   "input": "c7134bc7abb58006eae1cb93932aa7d8",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "77ad32ffc1a347f9916de70714e5f115"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#37": {
+   "input": "48ba54f8040caf4dd5dbd7ba0cbdd4b1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "ef830b23f412d6c3aad7d956957c796f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#38": {
+   "input": "c54af2490a533c095e9f502c13c2414b",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "9b6d21da5c76e938b40696ba313274a8"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#39": {
+   "input": "0c56a6f141d76181ab298537df771bd1",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "af044b78e3a9c77b3c3a051b313b020f"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#40": {
+   "input": "98d49ca692f87544fba5f00aa2f5ee4e",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "376e071f53aaf0e8d628b1fdd86dbac3"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#41": {
+   "input": "e1da702da598533873c0f59436414632",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "dea576e4dcb58b0370e1be37e1bc7383"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#42": {
+   "input": "786defb467042926f4ff7c9b355973f7",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "44b527cf76c51b145ff2f2498fb233a9"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#43": {
+   "input": "5e2800a8d6b234650a6c44510e25bc09",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "b86c2b5f131257946468a78b902d5cd4"
+   ]
+  },
+  "tests.test_preflight_v0_15c.EquivalenceTest.test_derived_matches_derived_full_and_the_v0_13_route#44": {
+   "input": "c7134bc7abb58006eae1cb93932aa7d8",
+   "old": [
+    "error",
+    "UnsupportedError",
+    "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT",
+    "このワザのダメージで相手の対戦ポケモン 3 がきぜつしうるうえ、その「retaliation_received_damage」（こうらがえし）の 60 ダメージでワザを使ったポケモン 1 がきぜつしうる。このワザによるきぜつと、前の番のワザの効果のダメージによるきぜつが「同時に「きぜつ」した」ことになるか（p.324）が『オフィシャルブック2000』（p.82・p.89・p.311・p.321・p.323〜p.325）から決められないので扱わない（サイド・バトル場に出す順番と勝ち負けが変わる）"
+   ],
+   "new": [
+    "ok",
+    "77ad32ffc1a347f9916de70714e5f115"
+   ]
+  }
+ }
+}

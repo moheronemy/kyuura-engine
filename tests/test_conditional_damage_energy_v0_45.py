@@ -20,6 +20,7 @@ AC13（``UNRESOLVED_MULTIPLE_ATTACK_CHECKS``。v0.36 は対応カードで起こ
 from __future__ import annotations
 
 import copy
+import json
 import pathlib
 import pickle
 import re
@@ -62,6 +63,8 @@ from kyuura_engine.state import (
     ZeroDamageBelow,
 )
 from scripts import check_card_sources as cs
+from tests.helpers import neutral_shield_hc3_board  # v0.216
+from tests.helpers import play_first_options, with_exp_all_focus_band  # v0.246
 from tests.helpers import (
     ATTACK_TYPES_SINCE_V0_17,
     BASE_GASTLY,
@@ -648,10 +651,17 @@ class LastingAttackCheckTest(unittest.TestCase):
         assert_stops(self, twice, UseAttack(1, 0), AC13)
 
     def test_effect_coin_questions(self):
-        """効果を与えるコインは相手への効果だけを決めるので、「ワザをうけない」相手に HC3（ダメージの要素も無効）、「とうめい」で受けないことがありうる相手に
-        T19b（v0.9。宣言の前に止める）。相手がこのワザで HP 以上なら投げない。"""
+        """効果を与えるコインは相手への効果だけを決めるので、「とうめい」で受けないことがありうる相手に T19b（v0.9。宣言の前に止める）。相手がこのワザで HP 以上なら
+        投げない。「ワザをうけない」状態（バリアー）の相手には、ダメージ（無効）のあとに通常どおりコインを投げ、「おもて」でもバリアーが効果を防ぐ（効果はつかない。
+        v0.223。docs/barrier-next-attack-coin-v0.223.md。v0.45〜v0.222 は HC3 ``UNRESOLVED_PREVENTED_EFFECT_COIN``）。"""
         barrier = with_barrier(mon(MISTYS_HORSEA_50, (W, W)))
-        assert_stops(self, barrier, UseAttack(1, 0), HC3)
+        for side in (H, T):
+            with self.subTest(side=side):
+                done = audited(self, attack(barrier, 0, side, player=1))
+                self.assertEqual([e.get("source") for e in events(done, len(barrier.log), "coin_flip")], ["attack"])
+                self.assertEqual(len(events(done, len(barrier.log), "damage_prevented")), 1)
+                self.assertEqual([e["element"] for e in events(done, len(barrier.log), "effect_prevented")], [E.ATTACK_CHECK_ELEMENT] if side is H else [])
+                self.assertEqual([e for e in done.players[0].active.persistent_effects if e.kind == "attack_coin_check"], [])
         assert_stops(self, with_haunter_defender(mon(MISTYS_HORSEA_50, (W, W))), UseAttack(0, 0), T19B)
         state = board(mon(MISTYS_HORSEA_50, (W, W)), mon(RATTATA, (F,), damage=20))
         done = audited(self, attack(state, 0))
@@ -699,7 +709,14 @@ class PoisonTest(unittest.TestCase):
 
     def test_sudden_poison_coin_questions(self):
         """コインは相手への効果だけを決めるので、「ワザをうけない」相手は HC3（v0.34）。相手がこのワザで HP 以上なら投げない。"""
-        assert_stops(self, with_barrier(mon(KOGAS_EKANS, (G,))), UseAttack(1, 0), HC3)
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: 「ワザをうけない」相手にも 2 枚投げ、バリアーがダメージとどく・こんらんを防ぐ（v0.45〜v0.210 は HC3）。拒否の確かめは HC3 のまま残る成否のコイン（とげでつつく）
+        barred = with_barrier(mon(KOGAS_EKANS, (G,)))
+        done = attack(barred, 0, H, H, player=1)
+        self.assertEqual((len(events(done, len(barred.log), "coin_flip")), done.players[0].active.conditions.names()), (2, ()))
+        # v0.214（docs/barrier-failure-coin-v0.214.md）: 成否のコインもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例はキョウのベトベターのベトベトハンド（PMCG6-007）
+        # v0.215（docs/barrier-switch-coin-v0.215.md）: ベトベトハンドもバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、コインが入れ替えだけを決めるブルーのほえる（neo1-061）
+        # v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ほえる（入れ替えだけのコイン）もバリアーの相手に投げるようになったので、HC3 のまま残る拒否の例は、バリアーでない無効（わるいペルシアンのゆうわくを、ミュウの［ニュートラルシールド］に。tests.helpers.neutral_shield_hc3_board）
+        assert_stops(self, *neutral_shield_hc3_board(1), HC3)
         state = board(mon(KOGAS_EKANS, (G,)), mon(RATTATA, (F,), damage=20))
         done = audited(self, attack(state, 0))
         self.assertEqual(events(done, len(state.log), "coin_flip"), [])
@@ -748,8 +765,13 @@ class PoisonTest(unittest.TestCase):
         tails = audited(self, attack(state, 0, T))
         self.assertEqual(tails.players[1].active.card, state.players[1].active.card)
         self.assertEqual(events(tails, len(state.log), "special_condition"), [])
-        # 入れ替えのコインは相手への効果だけを決める（入れ替える前の対戦ポケモンが「ワザをうけない」なら HC3）
-        assert_stops(self, with_barrier(mon(KOGAS_GRIMER, (G,))), UseAttack(1, 0), HC3)
+        # 入れ替えのコインは相手への効果だけを決める（v0.45〜v0.214 は、入れ替える前の対戦ポケモンが「ワザをうけない」なら HC3）。v0.215（docs/barrier-switch-coin-v0.215.md） から、コインを投げ、
+        # 「おもて」でもバリアーが入れ替えを防ぐので決定を出さず、新しく出たポケモンがいないのでどくにしない
+        for side in (H, T):
+            barred = with_barrier(mon(KOGAS_GRIMER, (G,)))
+            done = attack(barred, 0, side, player=1)
+            self.assertEqual((done.decision, len(events(done, len(barred.log), "coin_flip")), events(done, len(barred.log), "special_condition")), (None, 1, []))
+            self.assertEqual(done.players[0].active.card, barred.players[0].active.card)
         alone = board(mon(KOGAS_GRIMER, (G,)), mon(HITMONCHAN, (F, F)), opponent_bench=())
         done = audited(self, attack(alone, 0))
         self.assertEqual(events(done, len(alone.log), "coin_flip"), [])
@@ -1029,10 +1051,21 @@ class CrossCounterTest(unittest.TestCase):
         self.assertEqual(events(passed, len(done.log), "persistent_effect_removed")[0]["reason"], "expired")
 
     def test_double_knockout_is_w24(self):
-        """エビワラーがワザのダメージで、ワザを使ったポケモンが返すダメージで、そろってきぜつしうる場合は既存の W24（コインの「おもて」がありうる）。"""
+        """エビワラーがワザのダメージで、ワザを使ったポケモンが返すダメージで、そろってきぜつしうる場合は既存の W24（コインの「おもて」がありうる）。v0.246
+        （docs/retaliation-both-ko-v0.246.md）から、W24 で止めるのは同じきぜつの判定でほかの効果（ここでは学習装置）がはたらく盤面だけ。ほかの効果がなければ止めず、
+        コインの「おもて」なら 2 匹のきぜつを同じきぜつの処理で扱い（読み S）、「うら」ならエビワラーだけがきぜつする（どの先読みの方法でも同じ結果）。"""
         state = board(mon(ROCKETS_HITMONCHAN, (F, F, F), damage=40), mon(RATTATA, (F,)))
         done = attack(state, 0)
-        assert_stops(self, done, UseAttack(1, 0), W24)
+        assert_stops(self, with_exp_all_focus_band(done), UseAttack(1, 0), W24)
+        for coin, knocked in ((H, [(0, True), (1, True)]), (T, [(0, None)])):
+            finals = set()
+            for mode in PREFLIGHT_MODES:
+                with self.subTest(coin=coin, mode=mode):
+                    new = play_first_options(with_coin_results(done, coin), UseAttack(1, 0), preflight=mode)
+                    self.assertEqual([(e["player"], e.get("simultaneous")) for e in new.log[len(done.log):] if e["kind"] == "knock_out"], knocked)
+                    self.assertEqual(check_invariants(new), [])
+                    finals.add(json.dumps(full(new), sort_keys=True, default=repr))
+            self.assertEqual(len(finals), 1)
 
     def test_copying_is_engine_unsupported(self):
         """相手のワザとして使う（ゆびをふる）のは、エンジンの未対応（v0.31 の SelfRetaliation と同じ）。"""

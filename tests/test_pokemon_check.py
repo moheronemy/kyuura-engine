@@ -17,7 +17,8 @@
   ポケモンチェックの前）
 
 両方のプレイヤーのポケモンがどくできぜつする場合は、原典で決められない（同時か・出す順番・サイドの順番を決める
-人）ので、ダメージを与える前に止める（``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``）。テストは止まることと状態を確かめる。
+人）ので、v0.3a〜v0.252 はダメージを与える前に止めた（``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``）。v0.253 から、2 の「どく」だけなら実装解釈として
+両方にダメージを与えてから、いっしょにきぜつの処理に送る（docs/pokemon-check-double-knockout-v0.253.md）。
 """
 
 import copy
@@ -372,22 +373,20 @@ class DoubleKnockOutTest(unittest.TestCase):
                      current_player=current_player, turn_number=3 if current_player == 0 else 4)
 
     def test_halts_before_the_damage(self):
+        """v0.3a〜v0.252 は、ダメージを与える前に止めた（``UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT``）。v0.253 から、2 の「どく」だけなら両方に 10 を与えてから
+        いっしょにきぜつさせ、番を終えたプレイヤーが先にサイドを取るプレイヤーを選ぶ（docs/pokemon-check-double-knockout-v0.253.md。続き・勝ち負け・サドン・デスは
+        tests/test_pokemon_check_double_knockout_v0_253.py）。"""
         for name, kwargs in (("両方ベンチあり", {}), ("片方だけベンチあり", {"bench1": ()}), ("両方ベンチなし", {"bench0": (), "bench1": ()}),
                              ("両方が最後のサイド", {"prizes0": 1, "prizes1": 1}), ("最後のサイドと出せない", {"prizes0": 1, "bench0": ()}),
                              ("番がプレイヤー 1", {"current_player": 1})):
             with self.subTest(name):
                 state = self.both(**kwargs)
-                damages = [p.active.damage for p in state.players]
                 new, events = end_turn(state)
-                self.assertEqual(kinds(events)[-3:], ["turn_end", "pokemon_check", "halted"])
-                self.assertEqual((new.phase, new.halt.code, new.result), (Phase.HALTED, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT", None))
-                self.assertEqual([p.active.damage for p in new.players], damages)  # どくのダメージを与える前
-                self.assertEqual([len(p.prizes) for p in new.players], [kwargs.get("prizes0", 6), kwargs.get("prizes1", 6)])
-                self.assertNotIn(new.phase, (Phase.GAME_OVER, Phase.SUDDEN_DEATH))
+                order = [state.current_player, 1 - state.current_player]
+                self.assertEqual(kinds(events)[-5:], ["pokemon_check", "poison_damage", "poison_damage", "knock_out", "knock_out"])
+                self.assertEqual([e["player"] for e in events if e["kind"] == "knock_out"], order)
+                self.assertEqual((new.phase, new.decision.kind, new.decision.player, new.halt), (Phase.DECISION, "prize_first", state.current_player, None))
                 self.assertEqual(check_invariants(new), [])
-                with self.assertRaises(UnsupportedError) as ctx:
-                    apply_command(new, EndTurn(1 - state.current_player))
-                self.assertEqual(ctx.exception.code, "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT")
 
     def test_one_knocked_out_and_one_survives(self):
         """両方どく状態でも、きぜつするのが片方だけなら決まる。両方に 10 を与えてから、きぜつを処理する。"""

@@ -1,0 +1,3444 @@
+{
+ "format": "kyuura-vai-accept-cap-analysis/1",
+ "engine": "0.254.0",
+ "source": {
+  "audit": "all-decks-audit-v0.254",
+  "policy": "rules-v12",
+  "records": "saved trace.jsonl / actors/<seat>.jsonl / result.json (read only)"
+ },
+ "unit": "vai-cap117-run",
+ "accepted_limit": 1000,
+ "content_definition": "in-play Pokemon as a multiset of (card, damage, energy, evolution stack, special conditions, persistent effects, attached trainers) plus deck / discard / hand / prize counts, both players; active-bench arrangement excluded",
+ "judgment": {
+  "class": "repeated_accepted_operation_without_progress",
+  "operation": "retreat",
+  "condition": "own turn; retreat cost 0 (PF3-004/005/006, neo1-067); no energy discarded; only active-bench arrangement changes",
+  "why_policy_allows": "rules-v12 retreat rank 5 (above end_turn 6); repeat suppression keys on (new active bench index, pokemon) and allows 2 per key per turn; rotation of 2-6 Pokemon yields many distinct keys",
+  "secondary": "L117 rarely reaches a 3-same-type energy attack (uniform energy attachment across 3 types and up to 6 Pokemon), so turns pass without prizes",
+  "diagnostic_rerun": null,
+  "diagnostic_rerun_reason": "explained by repetition; the rerun with limit 2000 is only for the case not explained by repetition"
+ },
+ "next_candidate": {
+  "base": "rules-v13",
+  "rule": "after an own retreat is accepted that leaves the board content unchanged, rank retreat inputs that again leave the content unchanged at 7 (after end_turn) for the rest of the turn; retreats that discard energy or change content stay at rank 5; turn change resets",
+  "scope": "retreat only; no change to engine, retreat legality, or other candidates",
+  "expected_effect_on_records": {
+   "c628_retreats_beyond_first_per_turn": 754,
+   "c1188_retreats_beyond_first_per_turn": 787
+  },
+  "verification": "unit tests (2-Pokemon swap, 6-Pokemon rotation, retreat with discard kept, turn reset); rerun of these 2 games with the same engine, decks, seats and seed"
+ },
+ "games": [
+  {
+   "audit_call": 628,
+   "decks": {
+    "seat0": "L117",
+    "seat1": "F97"
+   },
+   "termination": "limit_accepted",
+   "counters": {
+    "accepted": 1000,
+    "attempts": 1419,
+    "turns": 82,
+    "rejected": 146,
+    "policy_suppressed": 126,
+    "unbuildable": 26,
+    "check_invalid": 0,
+    "refused": 0,
+    "failed": 0
+   },
+   "accepted_by_seat_kind": {
+    "0:answer_decision": 10,
+    "0:attach_energy": 26,
+    "0:end_turn": 39,
+    "0:place_starting": 1,
+    "0:play_basic": 7,
+    "0:play_trainer": 13,
+    "0:promote_active": 3,
+    "0:retreat": 794,
+    "0:take_prize": 1,
+    "0:use_attack": 2,
+    "1:answer_decision": 3,
+    "1:attach_energy": 35,
+    "1:end_turn": 24,
+    "1:evolve": 2,
+    "1:mulligan_draw": 1,
+    "1:place_starting": 1,
+    "1:play_basic": 7,
+    "1:play_trainer": 4,
+    "1:promote_active": 3,
+    "1:retreat": 5,
+    "1:take_prize": 1,
+    "1:use_attack": 17,
+    "host:report_janken": 1
+   },
+   "retreat": {
+    "all_seats": 799,
+    "l117": 794,
+    "l117_share_of_accepted": 0.794,
+    "l117_turns": 44,
+    "l117_turns_with_retreat": 40,
+    "l117_max_per_turn": 34,
+    "l117_content_changed": 3,
+    "l117_board_returned_in_turn": 191,
+    "l117_beyond_first_per_turn": 754,
+    "offered_with_accepted_retreat": {
+     "end_turn": 799,
+     "play_trainer": 799,
+     "retreat": 799
+    },
+    "retreat_cost_in_deck": {
+     "PF3-004": 0,
+     "PF3-005": 0,
+     "PF3-006": 0,
+     "neo1-067": 0
+    }
+   },
+   "non_retreat_accepted": 201,
+   "first_repetition": {
+    "turn": 2,
+    "seat": 0,
+    "n": 12,
+    "accepted_before": 10,
+    "retreats_this_turn_before": 1,
+    "offered_kinds": {
+     "end_turn": 1,
+     "play_trainer": 1,
+     "retreat": 1
+    },
+    "candidate_reason": "rule7:priority5:retreat",
+    "active_before": "PF3-006",
+    "new_active": "PF3-004"
+   },
+   "end": {
+    "turn": 82,
+    "start_of_last_row": {
+     "seat0": {
+      "prizes": 5,
+      "deck": 7,
+      "hand": 5,
+      "discard": 27,
+      "in_play": 6,
+      "active": "PF3-004",
+      "active_energy": [
+       "PMCG1-100",
+       "PMCG1-100",
+       "PMCG1-100"
+      ]
+     },
+     "seat1": {
+      "prizes": 5,
+      "deck": 17,
+      "hand": 5,
+      "discard": 13,
+      "in_play": 5,
+      "active": null,
+      "active_energy": []
+     }
+    }
+   },
+   "per_turn": [
+    {
+     "turn": 0,
+     "seat": 0,
+     "accepted": 1,
+     "cum_accepted": 1,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 0,
+      "seat1": 0
+     },
+     "deck": {
+      "seat0": 53,
+      "seat1": 53
+     }
+    },
+    {
+     "turn": 0,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 3,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 0,
+      "seat1": 0
+     },
+     "deck": {
+      "seat0": 53,
+      "seat1": 53
+     }
+    },
+    {
+     "turn": 0,
+     "seat": "host",
+     "accepted": 1,
+     "cum_accepted": 4,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {},
+     "deck": {}
+    },
+    {
+     "turn": 1,
+     "seat": 1,
+     "accepted": 4,
+     "cum_accepted": 8,
+     "retreat": 1,
+     "retreat_content_changed": 1,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 47,
+      "seat1": 45
+     }
+    },
+    {
+     "turn": 2,
+     "seat": 0,
+     "accepted": 6,
+     "cum_accepted": 14,
+     "retreat": 4,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 46,
+      "seat1": 45
+     }
+    },
+    {
+     "turn": 3,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 16,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 46,
+      "seat1": 44
+     }
+    },
+    {
+     "turn": 4,
+     "seat": 0,
+     "accepted": 8,
+     "cum_accepted": 24,
+     "retreat": 4,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 45,
+      "seat1": 44
+     }
+    },
+    {
+     "turn": 5,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 26,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 45,
+      "seat1": 43
+     }
+    },
+    {
+     "turn": 6,
+     "seat": 0,
+     "accepted": 8,
+     "cum_accepted": 34,
+     "retreat": 4,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 44,
+      "seat1": 43
+     }
+    },
+    {
+     "turn": 7,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 37,
+     "retreat": 1,
+     "retreat_content_changed": 1,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 44,
+      "seat1": 42
+     }
+    },
+    {
+     "turn": 8,
+     "seat": 0,
+     "accepted": 13,
+     "cum_accepted": 50,
+     "retreat": 10,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 43,
+      "seat1": 42
+     }
+    },
+    {
+     "turn": 9,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 53,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 43,
+      "seat1": 41
+     }
+    },
+    {
+     "turn": 10,
+     "seat": 0,
+     "accepted": 17,
+     "cum_accepted": 70,
+     "retreat": 15,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 42,
+      "seat1": 39
+     }
+    },
+    {
+     "turn": 11,
+     "seat": 1,
+     "accepted": 4,
+     "cum_accepted": 74,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 42,
+      "seat1": 38
+     }
+    },
+    {
+     "turn": 12,
+     "seat": 0,
+     "accepted": 18,
+     "cum_accepted": 92,
+     "retreat": 16,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 41,
+      "seat1": 38
+     }
+    },
+    {
+     "turn": 13,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 94,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 41,
+      "seat1": 37
+     }
+    },
+    {
+     "turn": 14,
+     "seat": 0,
+     "accepted": 20,
+     "cum_accepted": 114,
+     "retreat": 18,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 40,
+      "seat1": 37
+     }
+    },
+    {
+     "turn": 15,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 117,
+     "retreat": 1,
+     "retreat_content_changed": 1,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 40,
+      "seat1": 36
+     }
+    },
+    {
+     "turn": 16,
+     "seat": 0,
+     "accepted": 25,
+     "cum_accepted": 142,
+     "retreat": 23,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 39,
+      "seat1": 36
+     }
+    },
+    {
+     "turn": 17,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 145,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 39,
+      "seat1": 35
+     }
+    },
+    {
+     "turn": 18,
+     "seat": 0,
+     "accepted": 8,
+     "cum_accepted": 153,
+     "retreat": 6,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 38,
+      "seat1": 35
+     }
+    },
+    {
+     "turn": 19,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 155,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 38,
+      "seat1": 34
+     }
+    },
+    {
+     "turn": 20,
+     "seat": 0,
+     "accepted": 26,
+     "cum_accepted": 181,
+     "retreat": 24,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 37,
+      "seat1": 34
+     }
+    },
+    {
+     "turn": 21,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 183,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 37,
+      "seat1": 33
+     }
+    },
+    {
+     "turn": 22,
+     "seat": 0,
+     "accepted": 23,
+     "cum_accepted": 206,
+     "retreat": 21,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 36,
+      "seat1": 33
+     }
+    },
+    {
+     "turn": 23,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 208,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 36,
+      "seat1": 32
+     }
+    },
+    {
+     "turn": 24,
+     "seat": 0,
+     "accepted": 16,
+     "cum_accepted": 224,
+     "retreat": 14,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 35,
+      "seat1": 32
+     }
+    },
+    {
+     "turn": 25,
+     "seat": 1,
+     "accepted": 4,
+     "cum_accepted": 228,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 35,
+      "seat1": 31
+     }
+    },
+    {
+     "turn": 26,
+     "seat": 0,
+     "accepted": 19,
+     "cum_accepted": 247,
+     "retreat": 17,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 34,
+      "seat1": 29
+     }
+    },
+    {
+     "turn": 27,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 249,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 34,
+      "seat1": 28
+     }
+    },
+    {
+     "turn": 28,
+     "seat": 0,
+     "accepted": 31,
+     "cum_accepted": 280,
+     "retreat": 29,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 33,
+      "seat1": 28
+     }
+    },
+    {
+     "turn": 29,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 283,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 33,
+      "seat1": 27
+     }
+    },
+    {
+     "turn": 30,
+     "seat": 0,
+     "accepted": 27,
+     "cum_accepted": 310,
+     "retreat": 25,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 7,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 32,
+      "seat1": 27
+     }
+    },
+    {
+     "turn": 31,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 312,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 32,
+      "seat1": 26
+     }
+    },
+    {
+     "turn": 32,
+     "seat": 0,
+     "accepted": 30,
+     "cum_accepted": 342,
+     "retreat": 28,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 31,
+      "seat1": 26
+     }
+    },
+    {
+     "turn": 33,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 344,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 31,
+      "seat1": 25
+     }
+    },
+    {
+     "turn": 34,
+     "seat": 0,
+     "accepted": 13,
+     "cum_accepted": 357,
+     "retreat": 11,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 30,
+      "seat1": 25
+     }
+    },
+    {
+     "turn": 35,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 359,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 30,
+      "seat1": 24
+     }
+    },
+    {
+     "turn": 36,
+     "seat": 0,
+     "accepted": 21,
+     "cum_accepted": 380,
+     "retreat": 20,
+     "retreat_content_changed": 0,
+     "rejected": 6,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 29,
+      "seat1": 24
+     }
+    },
+    {
+     "turn": 37,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 382,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 29,
+      "seat1": 23
+     }
+    },
+    {
+     "turn": 38,
+     "seat": 0,
+     "accepted": 16,
+     "cum_accepted": 398,
+     "retreat": 14,
+     "retreat_content_changed": 0,
+     "rejected": 4,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 28,
+      "seat1": 23
+     }
+    },
+    {
+     "turn": 39,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 400,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 28,
+      "seat1": 22
+     }
+    },
+    {
+     "turn": 40,
+     "seat": 0,
+     "accepted": 30,
+     "cum_accepted": 430,
+     "retreat": 28,
+     "retreat_content_changed": 0,
+     "rejected": 6,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 27,
+      "seat1": 22
+     }
+    },
+    {
+     "turn": 41,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 432,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 27,
+      "seat1": 21
+     }
+    },
+    {
+     "turn": 42,
+     "seat": 0,
+     "accepted": 32,
+     "cum_accepted": 464,
+     "retreat": 29,
+     "retreat_content_changed": 0,
+     "rejected": 5,
+     "suppressed": 6,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 26,
+      "seat1": 21
+     }
+    },
+    {
+     "turn": 43,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 466,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 24,
+      "seat1": 20
+     }
+    },
+    {
+     "turn": 44,
+     "seat": 0,
+     "accepted": 24,
+     "cum_accepted": 490,
+     "retreat": 22,
+     "retreat_content_changed": 0,
+     "rejected": 5,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 23,
+      "seat1": 20
+     }
+    },
+    {
+     "turn": 45,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 492,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 23,
+      "seat1": 19
+     }
+    },
+    {
+     "turn": 46,
+     "seat": 0,
+     "accepted": 23,
+     "cum_accepted": 515,
+     "retreat": 22,
+     "retreat_content_changed": 0,
+     "rejected": 10,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 22,
+      "seat1": 19
+     }
+    },
+    {
+     "turn": 47,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 517,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 22,
+      "seat1": 18
+     }
+    },
+    {
+     "turn": 48,
+     "seat": 0,
+     "accepted": 25,
+     "cum_accepted": 542,
+     "retreat": 22,
+     "retreat_content_changed": 1,
+     "rejected": 10,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 21,
+      "seat1": 18
+     }
+    },
+    {
+     "turn": 49,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 545,
+     "retreat": 1,
+     "retreat_content_changed": 1,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 21,
+      "seat1": 17
+     }
+    },
+    {
+     "turn": 50,
+     "seat": 0,
+     "accepted": 34,
+     "cum_accepted": 579,
+     "retreat": 30,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 6,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 20,
+      "seat1": 17
+     }
+    },
+    {
+     "turn": 51,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 582,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 20,
+      "seat1": 16
+     }
+    },
+    {
+     "turn": 52,
+     "seat": 0,
+     "accepted": 35,
+     "cum_accepted": 617,
+     "retreat": 34,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 5,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 19,
+      "seat1": 16
+     }
+    },
+    {
+     "turn": 53,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 618,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 19,
+      "seat1": 15
+     }
+    },
+    {
+     "turn": 54,
+     "seat": 0,
+     "accepted": 15,
+     "cum_accepted": 633,
+     "retreat": 13,
+     "retreat_content_changed": 0,
+     "rejected": 8,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 18,
+      "seat1": 15
+     }
+    },
+    {
+     "turn": 55,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 634,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 18,
+      "seat1": 14
+     }
+    },
+    {
+     "turn": 56,
+     "seat": 0,
+     "accepted": 29,
+     "cum_accepted": 663,
+     "retreat": 28,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 7,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 17,
+      "seat1": 14
+     }
+    },
+    {
+     "turn": 57,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 665,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 17,
+      "seat1": 13
+     }
+    },
+    {
+     "turn": 58,
+     "seat": 0,
+     "accepted": 28,
+     "cum_accepted": 693,
+     "retreat": 27,
+     "retreat_content_changed": 0,
+     "rejected": 9,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 16,
+      "seat1": 13
+     }
+    },
+    {
+     "turn": 59,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 694,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 16,
+      "seat1": 12
+     }
+    },
+    {
+     "turn": 60,
+     "seat": 0,
+     "accepted": 31,
+     "cum_accepted": 725,
+     "retreat": 28,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 15,
+      "seat1": 12
+     }
+    },
+    {
+     "turn": 61,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 727,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 15,
+      "seat1": 11
+     }
+    },
+    {
+     "turn": 62,
+     "seat": 0,
+     "accepted": 20,
+     "cum_accepted": 747,
+     "retreat": 18,
+     "retreat_content_changed": 0,
+     "rejected": 10,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 14,
+      "seat1": 11
+     }
+    },
+    {
+     "turn": 63,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 749,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 14,
+      "seat1": 10
+     }
+    },
+    {
+     "turn": 63,
+     "seat": 0,
+     "accepted": 1,
+     "cum_accepted": 750,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 14,
+      "seat1": 10
+     }
+    },
+    {
+     "turn": 64,
+     "seat": 0,
+     "accepted": 27,
+     "cum_accepted": 777,
+     "retreat": 24,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 13,
+      "seat1": 10
+     }
+    },
+    {
+     "turn": 65,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 779,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 13,
+      "seat1": 9
+     }
+    },
+    {
+     "turn": 66,
+     "seat": 0,
+     "accepted": 15,
+     "cum_accepted": 794,
+     "retreat": 13,
+     "retreat_content_changed": 0,
+     "rejected": 8,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 12,
+      "seat1": 9
+     }
+    },
+    {
+     "turn": 67,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 797,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 12,
+      "seat1": 8
+     }
+    },
+    {
+     "turn": 67,
+     "seat": 0,
+     "accepted": 1,
+     "cum_accepted": 798,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 14,
+      "seat1": 14
+     }
+    },
+    {
+     "turn": 68,
+     "seat": 0,
+     "accepted": 27,
+     "cum_accepted": 825,
+     "retreat": 20,
+     "retreat_content_changed": 1,
+     "rejected": 4,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 13,
+      "seat1": 14
+     }
+    },
+    {
+     "turn": 69,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 828,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 13,
+      "seat1": 13
+     }
+    },
+    {
+     "turn": 70,
+     "seat": 0,
+     "accepted": 21,
+     "cum_accepted": 849,
+     "retreat": 19,
+     "retreat_content_changed": 0,
+     "rejected": 1,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 12,
+      "seat1": 13
+     }
+    },
+    {
+     "turn": 71,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 851,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 12,
+      "seat1": 12
+     }
+    },
+    {
+     "turn": 72,
+     "seat": 0,
+     "accepted": 30,
+     "cum_accepted": 881,
+     "retreat": 29,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 7,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 11,
+      "seat1": 12
+     }
+    },
+    {
+     "turn": 73,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 883,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 11,
+      "seat1": 11
+     }
+    },
+    {
+     "turn": 74,
+     "seat": 0,
+     "accepted": 21,
+     "cum_accepted": 904,
+     "retreat": 18,
+     "retreat_content_changed": 1,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 10,
+      "seat1": 11
+     }
+    },
+    {
+     "turn": 75,
+     "seat": 1,
+     "accepted": 6,
+     "cum_accepted": 910,
+     "retreat": 1,
+     "retreat_content_changed": 1,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 10,
+      "seat1": 10
+     }
+    },
+    {
+     "turn": 76,
+     "seat": 0,
+     "accepted": 35,
+     "cum_accepted": 945,
+     "retreat": 33,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 9,
+      "seat1": 10
+     }
+    },
+    {
+     "turn": 77,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 948,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 9,
+      "seat1": 9
+     }
+    },
+    {
+     "turn": 77,
+     "seat": 0,
+     "accepted": 1,
+     "cum_accepted": 949,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 12,
+      "seat1": 19
+     }
+    },
+    {
+     "turn": 78,
+     "seat": 0,
+     "accepted": 33,
+     "cum_accepted": 982,
+     "retreat": 30,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 11,
+      "seat1": 19
+     }
+    },
+    {
+     "turn": 79,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 985,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 11,
+      "seat1": 18
+     }
+    },
+    {
+     "turn": 80,
+     "seat": 0,
+     "accepted": 8,
+     "cum_accepted": 993,
+     "retreat": 4,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 10,
+      "seat1": 18
+     }
+    },
+    {
+     "turn": 81,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 995,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 8,
+      "seat1": 17
+     }
+    },
+    {
+     "turn": 82,
+     "seat": 0,
+     "accepted": 4,
+     "cum_accepted": 999,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 7,
+      "seat1": 17
+     }
+    },
+    {
+     "turn": 82,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 1000,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 5,
+      "seat1": 5
+     },
+     "deck": {
+      "seat0": 7,
+      "seat1": 17
+     }
+    }
+   ],
+   "extra": {
+    "l117_use_attack_offered_attempts": 3,
+    "l117_use_attack_accepted": 2,
+    "rejections": {
+     "play_trainer:UNRESOLVED_LEGEND_BODY_TRAINER_TARGET": 146
+    },
+    "last_l117_board_energy": {
+     "ライコウ": [
+      "雷",
+      "雷",
+      "雷"
+     ],
+     "エイパム#1": [],
+     "エイパム#2": [],
+     "スイクン": [],
+     "エンテイ#1": [
+      "雷"
+     ],
+     "エンテイ#2": [
+      "雷",
+      "炎",
+      "雷",
+      "水",
+      "水",
+      "水"
+     ]
+    },
+    "prizes_taken": {
+     "seat0": 1,
+     "seat1": 1
+    }
+   }
+  },
+  {
+   "audit_call": 1188,
+   "decks": {
+    "seat0": "L117",
+    "seat1": "G84"
+   },
+   "termination": "limit_accepted",
+   "counters": {
+    "accepted": 1000,
+    "attempts": 1561,
+    "turns": 80,
+    "rejected": 209,
+    "policy_suppressed": 142,
+    "unbuildable": 38,
+    "check_invalid": 0,
+    "refused": 0,
+    "failed": 0
+   },
+   "accepted_by_seat_kind": {
+    "0:answer_decision": 5,
+    "0:attach_energy": 26,
+    "0:end_turn": 39,
+    "0:place_starting": 1,
+    "0:play_basic": 4,
+    "0:play_trainer": 6,
+    "0:retreat": 827,
+    "1:answer_decision": 15,
+    "1:attach_energy": 15,
+    "1:end_turn": 36,
+    "1:evolve": 6,
+    "1:mulligan_draw": 1,
+    "1:place_starting": 1,
+    "1:play_basic": 8,
+    "1:play_trainer": 4,
+    "1:retreat": 1,
+    "1:use_attack": 4,
+    "host:report_janken": 1
+   },
+   "retreat": {
+    "all_seats": 828,
+    "l117": 827,
+    "l117_share_of_accepted": 0.827,
+    "l117_turns": 41,
+    "l117_turns_with_retreat": 40,
+    "l117_max_per_turn": 37,
+    "l117_content_changed": 1,
+    "l117_board_returned_in_turn": 218,
+    "l117_beyond_first_per_turn": 787,
+    "offered_with_accepted_retreat": {
+     "end_turn": 828,
+     "play_trainer": 828,
+     "retreat": 828
+    },
+    "retreat_cost_in_deck": {
+     "PF3-004": 0,
+     "PF3-005": 0,
+     "PF3-006": 0,
+     "neo1-067": 0
+    }
+   },
+   "non_retreat_accepted": 172,
+   "first_repetition": {
+    "turn": 2,
+    "seat": 0,
+    "n": 15,
+    "accepted_before": 13,
+    "retreats_this_turn_before": 1,
+    "offered_kinds": {
+     "end_turn": 1,
+     "play_trainer": 1,
+     "retreat": 1
+    },
+    "candidate_reason": "rule7:priority5:retreat",
+    "active_before": "PF3-006",
+    "new_active": "PF3-004"
+   },
+   "end": {
+    "turn": 80,
+    "start_of_last_row": {
+     "seat0": {
+      "prizes": 6,
+      "deck": 5,
+      "hand": 12,
+      "discard": 6,
+      "in_play": 6,
+      "active": "PF3-004",
+      "active_energy": [
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-098",
+       "PMCG1-099",
+       "PMCG1-099",
+       "PMCG1-099",
+       "PMCG1-099",
+       "PMCG1-100",
+       "PMCG1-100"
+      ]
+     },
+     "seat1": {
+      "prizes": 6,
+      "deck": 9,
+      "hand": 17,
+      "discard": 7,
+      "in_play": 5,
+      "active": "neo4-074",
+      "active_energy": [
+       "PMCG1-102"
+      ]
+     }
+    }
+   },
+   "per_turn": [
+    {
+     "turn": 0,
+     "seat": 0,
+     "accepted": 1,
+     "cum_accepted": 1,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 0,
+      "seat1": 0
+     },
+     "deck": {
+      "seat0": 53,
+      "seat1": 53
+     }
+    },
+    {
+     "turn": 0,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 3,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 0,
+      "seat1": 0
+     },
+     "deck": {
+      "seat0": 53,
+      "seat1": 53
+     }
+    },
+    {
+     "turn": 0,
+     "seat": "host",
+     "accepted": 1,
+     "cum_accepted": 4,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {},
+     "deck": {}
+    },
+    {
+     "turn": 1,
+     "seat": 1,
+     "accepted": 7,
+     "cum_accepted": 11,
+     "retreat": 1,
+     "retreat_content_changed": 1,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 47,
+      "seat1": 45
+     }
+    },
+    {
+     "turn": 2,
+     "seat": 0,
+     "accepted": 6,
+     "cum_accepted": 17,
+     "retreat": 4,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 46,
+      "seat1": 44
+     }
+    },
+    {
+     "turn": 3,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 20,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 46,
+      "seat1": 43
+     }
+    },
+    {
+     "turn": 4,
+     "seat": 0,
+     "accepted": 8,
+     "cum_accepted": 28,
+     "retreat": 4,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 45,
+      "seat1": 43
+     }
+    },
+    {
+     "turn": 5,
+     "seat": 1,
+     "accepted": 4,
+     "cum_accepted": 32,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 45,
+      "seat1": 42
+     }
+    },
+    {
+     "turn": 6,
+     "seat": 0,
+     "accepted": 8,
+     "cum_accepted": 40,
+     "retreat": 4,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 44,
+      "seat1": 43
+     }
+    },
+    {
+     "turn": 7,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 41,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 44,
+      "seat1": 42
+     }
+    },
+    {
+     "turn": 8,
+     "seat": 0,
+     "accepted": 13,
+     "cum_accepted": 54,
+     "retreat": 10,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 43,
+      "seat1": 42
+     }
+    },
+    {
+     "turn": 9,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 56,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 43,
+      "seat1": 41
+     }
+    },
+    {
+     "turn": 10,
+     "seat": 0,
+     "accepted": 17,
+     "cum_accepted": 73,
+     "retreat": 15,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 42,
+      "seat1": 41
+     }
+    },
+    {
+     "turn": 11,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 75,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 42,
+      "seat1": 40
+     }
+    },
+    {
+     "turn": 12,
+     "seat": 0,
+     "accepted": 18,
+     "cum_accepted": 93,
+     "retreat": 16,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 41,
+      "seat1": 40
+     }
+    },
+    {
+     "turn": 13,
+     "seat": 1,
+     "accepted": 6,
+     "cum_accepted": 99,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 41,
+      "seat1": 39
+     }
+    },
+    {
+     "turn": 14,
+     "seat": 0,
+     "accepted": 20,
+     "cum_accepted": 119,
+     "retreat": 18,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 40,
+      "seat1": 38
+     }
+    },
+    {
+     "turn": 15,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 121,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 40,
+      "seat1": 37
+     }
+    },
+    {
+     "turn": 16,
+     "seat": 0,
+     "accepted": 25,
+     "cum_accepted": 146,
+     "retreat": 23,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 39,
+      "seat1": 37
+     }
+    },
+    {
+     "turn": 17,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 148,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 39,
+      "seat1": 36
+     }
+    },
+    {
+     "turn": 18,
+     "seat": 0,
+     "accepted": 8,
+     "cum_accepted": 156,
+     "retreat": 6,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 38,
+      "seat1": 36
+     }
+    },
+    {
+     "turn": 19,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 158,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 38,
+      "seat1": 35
+     }
+    },
+    {
+     "turn": 20,
+     "seat": 0,
+     "accepted": 26,
+     "cum_accepted": 184,
+     "retreat": 24,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 37,
+      "seat1": 35
+     }
+    },
+    {
+     "turn": 21,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 186,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 37,
+      "seat1": 34
+     }
+    },
+    {
+     "turn": 22,
+     "seat": 0,
+     "accepted": 23,
+     "cum_accepted": 209,
+     "retreat": 21,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 36,
+      "seat1": 34
+     }
+    },
+    {
+     "turn": 23,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 210,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 36,
+      "seat1": 33
+     }
+    },
+    {
+     "turn": 24,
+     "seat": 0,
+     "accepted": 16,
+     "cum_accepted": 226,
+     "retreat": 14,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 35,
+      "seat1": 33
+     }
+    },
+    {
+     "turn": 25,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 228,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 35,
+      "seat1": 32
+     }
+    },
+    {
+     "turn": 26,
+     "seat": 0,
+     "accepted": 19,
+     "cum_accepted": 247,
+     "retreat": 17,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 34,
+      "seat1": 32
+     }
+    },
+    {
+     "turn": 27,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 249,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 34,
+      "seat1": 31
+     }
+    },
+    {
+     "turn": 28,
+     "seat": 0,
+     "accepted": 31,
+     "cum_accepted": 280,
+     "retreat": 29,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 33,
+      "seat1": 31
+     }
+    },
+    {
+     "turn": 29,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 282,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 33,
+      "seat1": 30
+     }
+    },
+    {
+     "turn": 30,
+     "seat": 0,
+     "accepted": 27,
+     "cum_accepted": 309,
+     "retreat": 25,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 7,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 32,
+      "seat1": 30
+     }
+    },
+    {
+     "turn": 31,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 311,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 32,
+      "seat1": 29
+     }
+    },
+    {
+     "turn": 32,
+     "seat": 0,
+     "accepted": 30,
+     "cum_accepted": 341,
+     "retreat": 28,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 31,
+      "seat1": 29
+     }
+    },
+    {
+     "turn": 33,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 343,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 31,
+      "seat1": 28
+     }
+    },
+    {
+     "turn": 34,
+     "seat": 0,
+     "accepted": 13,
+     "cum_accepted": 356,
+     "retreat": 11,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 30,
+      "seat1": 28
+     }
+    },
+    {
+     "turn": 35,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 357,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 30,
+      "seat1": 27
+     }
+    },
+    {
+     "turn": 36,
+     "seat": 0,
+     "accepted": 21,
+     "cum_accepted": 378,
+     "retreat": 20,
+     "retreat_content_changed": 0,
+     "rejected": 6,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 29,
+      "seat1": 27
+     }
+    },
+    {
+     "turn": 37,
+     "seat": 1,
+     "accepted": 8,
+     "cum_accepted": 386,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 1,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 29,
+      "seat1": 26
+     }
+    },
+    {
+     "turn": 37,
+     "seat": 0,
+     "accepted": 1,
+     "cum_accepted": 387,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 29,
+      "seat1": 25
+     }
+    },
+    {
+     "turn": 38,
+     "seat": 0,
+     "accepted": 35,
+     "cum_accepted": 422,
+     "retreat": 33,
+     "retreat_content_changed": 0,
+     "rejected": 6,
+     "suppressed": 7,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 28,
+      "seat1": 25
+     }
+    },
+    {
+     "turn": 39,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 424,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 28,
+      "seat1": 24
+     }
+    },
+    {
+     "turn": 40,
+     "seat": 0,
+     "accepted": 25,
+     "cum_accepted": 449,
+     "retreat": 23,
+     "retreat_content_changed": 0,
+     "rejected": 6,
+     "suppressed": 5,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 27,
+      "seat1": 24
+     }
+    },
+    {
+     "turn": 41,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 450,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 27,
+      "seat1": 23
+     }
+    },
+    {
+     "turn": 42,
+     "seat": 0,
+     "accepted": 40,
+     "cum_accepted": 490,
+     "retreat": 37,
+     "retreat_content_changed": 0,
+     "rejected": 6,
+     "suppressed": 6,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 26,
+      "seat1": 23
+     }
+    },
+    {
+     "turn": 43,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 492,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 24,
+      "seat1": 22
+     }
+    },
+    {
+     "turn": 44,
+     "seat": 0,
+     "accepted": 23,
+     "cum_accepted": 515,
+     "retreat": 21,
+     "retreat_content_changed": 0,
+     "rejected": 5,
+     "suppressed": 7,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 23,
+      "seat1": 22
+     }
+    },
+    {
+     "turn": 45,
+     "seat": 1,
+     "accepted": 4,
+     "cum_accepted": 519,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 23,
+      "seat1": 21
+     }
+    },
+    {
+     "turn": 46,
+     "seat": 0,
+     "accepted": 27,
+     "cum_accepted": 546,
+     "retreat": 26,
+     "retreat_content_changed": 0,
+     "rejected": 9,
+     "suppressed": 5,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 22,
+      "seat1": 21
+     }
+    },
+    {
+     "turn": 47,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 548,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 22,
+      "seat1": 20
+     }
+    },
+    {
+     "turn": 48,
+     "seat": 0,
+     "accepted": 15,
+     "cum_accepted": 563,
+     "retreat": 12,
+     "retreat_content_changed": 1,
+     "rejected": 8,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 21,
+      "seat1": 20
+     }
+    },
+    {
+     "turn": 49,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 564,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 21,
+      "seat1": 19
+     }
+    },
+    {
+     "turn": 50,
+     "seat": 0,
+     "accepted": 23,
+     "cum_accepted": 587,
+     "retreat": 21,
+     "retreat_content_changed": 0,
+     "rejected": 11,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 20,
+      "seat1": 19
+     }
+    },
+    {
+     "turn": 51,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 588,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 20,
+      "seat1": 18
+     }
+    },
+    {
+     "turn": 52,
+     "seat": 0,
+     "accepted": 24,
+     "cum_accepted": 612,
+     "retreat": 23,
+     "retreat_content_changed": 0,
+     "rejected": 11,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 19,
+      "seat1": 18
+     }
+    },
+    {
+     "turn": 53,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 613,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 19,
+      "seat1": 17
+     }
+    },
+    {
+     "turn": 54,
+     "seat": 0,
+     "accepted": 16,
+     "cum_accepted": 629,
+     "retreat": 14,
+     "retreat_content_changed": 0,
+     "rejected": 8,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 18,
+      "seat1": 17
+     }
+    },
+    {
+     "turn": 55,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 630,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 18,
+      "seat1": 16
+     }
+    },
+    {
+     "turn": 56,
+     "seat": 0,
+     "accepted": 29,
+     "cum_accepted": 659,
+     "retreat": 28,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 7,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 17,
+      "seat1": 16
+     }
+    },
+    {
+     "turn": 57,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 660,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 17,
+      "seat1": 15
+     }
+    },
+    {
+     "turn": 58,
+     "seat": 0,
+     "accepted": 28,
+     "cum_accepted": 688,
+     "retreat": 27,
+     "retreat_content_changed": 0,
+     "rejected": 9,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 16,
+      "seat1": 15
+     }
+    },
+    {
+     "turn": 59,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 689,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 16,
+      "seat1": 14
+     }
+    },
+    {
+     "turn": 60,
+     "seat": 0,
+     "accepted": 28,
+     "cum_accepted": 717,
+     "retreat": 27,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 15,
+      "seat1": 14
+     }
+    },
+    {
+     "turn": 61,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 718,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 15,
+      "seat1": 13
+     }
+    },
+    {
+     "turn": 62,
+     "seat": 0,
+     "accepted": 21,
+     "cum_accepted": 739,
+     "retreat": 19,
+     "retreat_content_changed": 0,
+     "rejected": 10,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 14,
+      "seat1": 13
+     }
+    },
+    {
+     "turn": 63,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 741,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 14,
+      "seat1": 12
+     }
+    },
+    {
+     "turn": 64,
+     "seat": 0,
+     "accepted": 28,
+     "cum_accepted": 769,
+     "retreat": 26,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 3,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 13,
+      "seat1": 12
+     }
+    },
+    {
+     "turn": 65,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 770,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 13,
+      "seat1": 11
+     }
+    },
+    {
+     "turn": 66,
+     "seat": 0,
+     "accepted": 15,
+     "cum_accepted": 785,
+     "retreat": 13,
+     "retreat_content_changed": 0,
+     "rejected": 8,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 12,
+      "seat1": 11
+     }
+    },
+    {
+     "turn": 67,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 786,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 12,
+      "seat1": 10
+     }
+    },
+    {
+     "turn": 68,
+     "seat": 0,
+     "accepted": 38,
+     "cum_accepted": 824,
+     "retreat": 37,
+     "retreat_content_changed": 0,
+     "rejected": 11,
+     "suppressed": 4,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 11,
+      "seat1": 10
+     }
+    },
+    {
+     "turn": 69,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 826,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 11,
+      "seat1": 9
+     }
+    },
+    {
+     "turn": 70,
+     "seat": 0,
+     "accepted": 32,
+     "cum_accepted": 858,
+     "retreat": 30,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 9,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 10,
+      "seat1": 9
+     }
+    },
+    {
+     "turn": 71,
+     "seat": 1,
+     "accepted": 1,
+     "cum_accepted": 859,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 10,
+      "seat1": 8
+     }
+    },
+    {
+     "turn": 72,
+     "seat": 0,
+     "accepted": 28,
+     "cum_accepted": 887,
+     "retreat": 26,
+     "retreat_content_changed": 0,
+     "rejected": 11,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 9,
+      "seat1": 8
+     }
+    },
+    {
+     "turn": 73,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 889,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 9,
+      "seat1": 7
+     }
+    },
+    {
+     "turn": 74,
+     "seat": 0,
+     "accepted": 38,
+     "cum_accepted": 927,
+     "retreat": 35,
+     "retreat_content_changed": 0,
+     "rejected": 12,
+     "suppressed": 5,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 8,
+      "seat1": 7
+     }
+    },
+    {
+     "turn": 75,
+     "seat": 1,
+     "accepted": 2,
+     "cum_accepted": 929,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 8,
+      "seat1": 6
+     }
+    },
+    {
+     "turn": 76,
+     "seat": 0,
+     "accepted": 25,
+     "cum_accepted": 954,
+     "retreat": 24,
+     "retreat_content_changed": 0,
+     "rejected": 7,
+     "suppressed": 5,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 7,
+      "seat1": 9
+     }
+    },
+    {
+     "turn": 77,
+     "seat": 1,
+     "accepted": 4,
+     "cum_accepted": 958,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 7,
+      "seat1": 8
+     }
+    },
+    {
+     "turn": 78,
+     "seat": 0,
+     "accepted": 22,
+     "cum_accepted": 980,
+     "retreat": 20,
+     "retreat_content_changed": 0,
+     "rejected": 10,
+     "suppressed": 2,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 6,
+      "seat1": 9
+     }
+    },
+    {
+     "turn": 79,
+     "seat": 1,
+     "accepted": 3,
+     "cum_accepted": 983,
+     "retreat": 0,
+     "retreat_content_changed": 0,
+     "rejected": 0,
+     "suppressed": 0,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 6,
+      "seat1": 8
+     }
+    },
+    {
+     "turn": 80,
+     "seat": 0,
+     "accepted": 17,
+     "cum_accepted": 1000,
+     "retreat": 16,
+     "retreat_content_changed": 0,
+     "rejected": 6,
+     "suppressed": 1,
+     "prizes": {
+      "seat0": 6,
+      "seat1": 6
+     },
+     "deck": {
+      "seat0": 5,
+      "seat1": 9
+     }
+    }
+   ],
+   "extra": {
+    "l117_use_attack_offered_attempts": 0,
+    "l117_use_attack_accepted": 0,
+    "rejections": {
+     "play_trainer:UNRESOLVED_LEGEND_BODY_TRAINER_TARGET": 208,
+     "answer_decision:UNRESOLVED_TRAINER_UP_TO_ZERO_CHOICE": 1
+    },
+    "last_l117_board_energy": {
+     "エンテイ#1": [
+      "雷",
+      "水",
+      "雷"
+     ],
+     "ライコウ#1": [
+      "水",
+      "雷",
+      "水",
+      "水",
+      "炎",
+      "雷",
+      "炎",
+      "水",
+      "炎"
+     ],
+     "スイクン": [
+      "炎",
+      "炎",
+      "炎",
+      "炎",
+      "雷",
+      "水"
+     ],
+     "エンテイ#2": [
+      "雷",
+      "炎",
+      "水",
+      "水"
+     ],
+     "ライコウ#2": [
+      "炎",
+      "雷"
+     ],
+     "エンテイ#3": [
+      "雷",
+      "雷"
+     ]
+    },
+    "prizes_taken": {
+     "seat0": 0,
+     "seat1": 0
+    }
+   }
+  }
+ ]
+}

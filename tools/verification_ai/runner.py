@@ -24,7 +24,7 @@ from kyuura_engine.observation import visible_log
 from . import actions as B
 from .judge import accepted_content_check, is_face_down_power, judge_normal, judge_recorded_accepted_content, judge_run_termination, submit_evidence
 from .metrics import Metrics, repetition_summary
-from .policies import DEFER_ALL, REFUSED_ALL, RULES3_VERSION, RULES4_VERSION, RULES5_VERSION, RULES6_VERSION, RULES7_VERSION, RULES8_VERSION, RULES9_VERSION, STAGE, TUPLE, BoundaryPolicy, EnergyTransProgressRulePolicy, RefusedInputRulePolicy, EnergyTransRulePolicy, LoopRulePolicy, MixedPolicy, RetreatDeferralRulePolicy, RulePolicy, SwapCapRulePolicy, TransitionRulePolicy, UniformPolicy, action_key, host_seed, mix_seed, player_seed, short_key, turn_of
+from .policies import DEFER_ALL, REFUSED_ALL, RULES3_VERSION, RULES4_VERSION, RULES5_VERSION, RULES6_VERSION, RULES7_VERSION, RULES8_VERSION, RULES9_VERSION, RULES10_VERSION, RULES11_VERSION, RULES12_VERSION, RULES13_VERSION, STAGE, TUPLE, BoundaryPolicy, EnergyTransProgressRulePolicy, RefusedInputRulePolicy, BasicMovesProgressRulePolicy, TurnRefusalMemoryRulePolicy, EnergyTransTurnCapRulePolicy, FailedInputRulePolicy, EnergyTransRulePolicy, LoopRulePolicy, MixedPolicy, RetreatDeferralRulePolicy, RulePolicy, SwapCapRulePolicy, TransitionRulePolicy, UniformPolicy, action_key, host_seed, mix_seed, player_seed, short_key, turn_of
 from .reach import ReachBudget, ReachPolicy
 from kyuura_engine.replay_record import checks
 
@@ -483,10 +483,18 @@ class Runner:
             entry = self._attempt(actor, candidate, reason, scope)
             if hasattr(policy, "scope_profile"):
                 entry["scope_profile"] = profile
+            if getattr(policy, "last_et_cap", None) is not None and policy.last_et_cap["accepted_this_turn"] >= policy.et_cap:  # rules-v12（TOOL_VERSION 23）
+                entry["et_cap"] = dict(policy.last_et_cap)
+            if getattr(policy, "last_exhausted", None):  # rules-v13（TOOL_VERSION 24）: 同じ局面で入力をすべて失敗した候補を選択から除いた
+                entry["failed_excluded"] = list(policy.last_exhausted)
             log = {"type": "attempt", "n": entry["n"], "position": self.position, "candidates": response,
                    "choice": {"candidate": candidate["id"], "reason": reason}}
             self.actor_logs[actor].append(log)
             handle = {**handle_base, "candidate": candidate["id"]}
+            if getattr(policy, "alternatives_exhausted", False):  # rules-v13: 選べる候補がすべて失敗済み（強制の場面で代わりがない）。送らずに止める
+                entry["build"] = "failed_alternatives_exhausted"
+                raise _Stop(NO_PROGRESS, {"actor": actor, "reason": "failed_alternatives_exhausted", "exhausted": list(policy.last_exhausted),
+                                          "draws": draws, "rejections": rejections, "attempt": entry["n"]})
             stages: list = []
             if candidate["input_stages"]:
                 answer = request(endpoint, "inputs", **handle)
@@ -530,8 +538,16 @@ class Runner:
                         continue
                 method = None
                 prebuilt = None
-                if hasattr(policy, "refused_signatures") and policy.refused_signatures(candidate):  # rules-v9（TOOL_VERSION 20）: 拒否済みの入力を除いて選ぶ
-                    prebuilt = self._refused_filter(candidate, stages, allowed, policy.refused_signatures(candidate), restriction, policy, own_view, entry)
+                refused = policy.refused_signatures(candidate) if hasattr(policy, "refused_signatures") else frozenset()
+                if hasattr(policy, "turn_memory_signatures") and policy.turn_memory_active(candidate):  # rules-v11（TOOL_VERSION 22）: 同じ番の拒否の記憶に当たる入力も除く
+                    if restriction is not None:
+                        entry["turn_memory"] = {"result": "not_applied:restriction"}
+                    else:
+                        tuples, why = self._input_tuples(candidate, stages, allowed)
+                        refused = refused | policy.turn_memory_signatures(candidate, tuples, why)
+                        entry["turn_memory"] = dict(policy.last_turn_memory)
+                if refused:  # rules-v9（TOOL_VERSION 20）: 拒否済みの入力を除いて選ぶ
+                    prebuilt = self._refused_filter(candidate, stages, allowed, refused, restriction, policy, own_view, entry)
                     if prebuilt == REFUSED_ALL:  # 作れる入力がすべて拒否済み: 組み立てずに、この候補をエピソードの残りで順位 8 にして選び直す（何も送らない）
                         policy.mark_refused_all(candidate)
                         entry["build"] = REFUSED_ALL
@@ -598,6 +614,9 @@ class Runner:
                     self._anomaly("face_down_power_check_invalid_for_generated_input", entry, {"refusal": checked["response"].get("refusal"), "choices": choices})
                 self.counters["check_invalid"] += 1
                 self._rec("check_invalid", entry, self.game.state)
+                if hasattr(policy, "input_failed"):  # rules-v13（TOOL_VERSION 24）: check の invalid を、同じ局面の失敗済みの入力として方策へ
+                    entry["failed_input"] = policy.input_failed(candidate, signature, "check_invalid", checked["response"].get("refusal"),
+                                                                self._input_signatures(candidate, stages, allowed))
                 tried.add(signature)
                 rejections += 1
                 self._after_refusal_like(entry, actor)
@@ -677,11 +696,27 @@ class Runner:
             if outcome == D.REJECTED and hasattr(policy, "input_refused"):  # rules-v9（TOOL_VERSION 20）: 公開の結果（未裁定・continuable）と、同じ応答で作れる入力の署名を方策へ
                 entry["refused_input"] = policy.input_refused(candidate, signature, sent.get("result"),
                                                               self._input_signatures(candidate, stages, allowed))
+            if outcome == D.REJECTED and hasattr(policy, "turn_input_refused"):  # rules-v11（TOOL_VERSION 22）: 同じ番の拒否の記憶（守る特殊能力のコードだけ）
+                entry["turn_memory_refusal"] = policy.turn_input_refused(candidate, meaning, sent.get("result"))
+            if hasattr(policy, "input_failed"):  # rules-v13（TOOL_VERSION 24）: submit の refused・続行可能な rejected を、同じ局面の失敗済みの入力として方策へ
+                stage, detail = ("submit_rejected", sent.get("result")) if outcome == D.REJECTED else ("submit_refused", sent.get("refusal"))
+                entry["failed_input"] = policy.input_failed(candidate, signature, stage, detail, self._input_signatures(candidate, stages, allowed))
+                if entry["failed_input"].get("result") == "stop:not_continuable":
+                    self._stop_not_continuable(actor, entry)
             tried.add(signature)
             rejections += 1
             self._after_refusal_like(entry, actor)
             if rejections >= self.limits.rejections_per_position:
                 raise _Stop(NO_PROGRESS, {"actor": actor, "reason": "rejections_per_position", "rejections": rejections})
+
+    def _stop_not_continuable(self, actor, entry) -> None:
+        """rules-v13: 続行できない拒否のあと、その時点で止める（ホストの状態が停止なら _loop_once と同じ分類。そうでなければ no_progress）。"""
+        view = request(self.endpoints[HOST], "view")
+        status = (view.get("status") or {}) if view.get("ok") else {}
+        if status.get("status") == D.HALTED:
+            halt = status.get("halt") or {}
+            raise _Stop(HALTED_KNOWN if halt.get("category") in KNOWN_HALT_CATEGORIES else HALTED_UNCLASSIFIED, {"halt": halt})
+        raise _Stop(NO_PROGRESS, {"actor": actor, "reason": "rejected_not_continuable", "attempt": entry["n"], "status": status.get("status")})
 
     def _record_header(self) -> dict[str, Any] | None:
         """規則 7 の L12 だけが読む、今の対戦の完全な記録の header（識別と依存）。記録を持たない対戦（テストの fixture など）では None。"""
@@ -858,6 +893,22 @@ def make_policies(config: Config, policy_factory=None) -> dict[Any, Any]:
         host = UniformPolicy(host_seed(config.host_seed), config.distribution)
     elif config.policy == "boundary":
         players = {p: BoundaryPolicy(player_seed(config.policy_seed, p)) for p in (0, 1)}
+        host = UniformPolicy(host_seed(config.host_seed), STAGE)
+    elif config.policy == "rules" and config.rules_version == RULES13_VERSION:  # rules-v13（試験。明示的に選んだときだけ。rules-v12 + 同じ局面で失敗した入力・候補を選び直さない）
+        cards = progress_card_table()
+        players = {p: FailedInputRulePolicy(player_seed(config.policy_seed, p), threshold=config.repeat_threshold, cards=cards) for p in (0, 1)}
+        host = UniformPolicy(host_seed(config.host_seed), STAGE)
+    elif config.policy == "rules" and config.rules_version == RULES12_VERSION:  # rules-v12（試験。明示的に選んだときだけ。rules-v11 + 局面を限った［エナジートランス］の番の上限）
+        cards = progress_card_table()
+        players = {p: EnergyTransTurnCapRulePolicy(player_seed(config.policy_seed, p), threshold=config.repeat_threshold, cards=cards) for p in (0, 1)}
+        host = UniformPolicy(host_seed(config.host_seed), STAGE)
+    elif config.policy == "rules" and config.rules_version == RULES11_VERSION:  # rules-v11（試験。明示的に選んだときだけ。rules-v10 + 同じ番の守る特殊能力の拒否の記憶）
+        cards = progress_card_table()
+        players = {p: TurnRefusalMemoryRulePolicy(player_seed(config.policy_seed, p), threshold=config.repeat_threshold, cards=cards) for p in (0, 1)}
+        host = UniformPolicy(host_seed(config.host_seed), STAGE)
+    elif config.policy == "rules" and config.rules_version == RULES10_VERSION:  # rules-v10（試験。明示的に選んだときだけ。rules-v9 + ［エナジートランス］の基本エネルギーカードの移動だけの費用評価）
+        cards = progress_card_table()
+        players = {p: BasicMovesProgressRulePolicy(player_seed(config.policy_seed, p), threshold=config.repeat_threshold, cards=cards) for p in (0, 1)}
         host = UniformPolicy(host_seed(config.host_seed), STAGE)
     elif config.policy == "rules" and config.rules_version == RULES9_VERSION:  # rules-v9（試験。明示的に選んだときだけ。rules-v8 + 同じ局面で未裁定として拒否された入力を避ける）
         cards = progress_card_table()

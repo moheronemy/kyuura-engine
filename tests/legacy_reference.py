@@ -12,6 +12,16 @@ test_preflight_v0_15c.py）は、同じ盤面・同じコマンドを旧経路�
 - 決定への答えの ``WRONG_PHASE`` の理由の文だけは、段階の名前の並びを名前の順に並べ直してから記録し、比べます（``error_outcome``）。
   v0.13 から、この並びは ``frozenset`` の並び（文字列のハッシュで決まり、プロセスごとに変わる）で、v0.16d で決まった並びにします。
   並べ直すのはこの文の段階の名前の並びだけで、ほかの理由の文・コード・例外の種類はそのまま比べます。
+- v0.202: 規約の変更で旧経路と違う結果を返すようになった呼び出し 1 つずつの登録（``RULE_CHANGED_CALLS``。tests/fixtures/legacy_reference_rule_changed_calls_v0_202.json）。
+  登録した呼び出しだけ、記録がその登録の旧の結果（そのまま）であること・盤面の指紋が同じこと・盤面が変更の条件に当たることを確かめてから、登録の新しい結果と
+  比べる（記録は変えない）。登録していない呼び出しの違いは、今までどおり失敗にする（停止コードの単位で比べを外さない）。
+- v0.244: 同じ形の登録を、C18 で双方とも勝ちの条件を満たさない盤面に加えた（tests/fixtures/legacy_reference_rule_changed_calls_v0_244.json。条件は
+  ``counterattack_double_knockout_without_both_win``）。
+- v0.245: 双方が勝ちの条件を満たす盤面の条件（``counterattack_double_knockout_both_win``。docs/both-win-v0.245.md）。参照の比べの 8 モジュールの 1,875 の呼び出しに
+  違いは出なかった（記録にこの条件に当たる C18 の拒否がない）ので、登録はない（条件は作業記録の確かめに使う）。
+- v0.246: 返す効果（W24・S37。docs/retaliation-both-ko-v0.246.md）の盤面の登録（tests/fixtures/legacy_reference_rule_changed_calls_v0_246.json。条件は
+  ``retaliation_double_knockout``）と、対戦の連なりの登録（``RETALIATION_CHANGED_CHAINS``。v0.245 の止め方にもどしたやり直しが記録と同じで、最初の違いの歩が
+  W24・S37 の拒否から受け付けに変わった歩であることを確かめる。``check_retaliation_changed_chain``）。
 - 作り方: 旧経路がある木で ``KYUURA_RECORD_LEGACY_REFERENCE=1 python3 -m unittest <モジュール>``（``RECORDED_MODULES``）。今の版から
   作り直さないでください（作り直すと、旧経路との比較ではなくなる。旧経路がない木では作れない）。
 """
@@ -32,6 +42,11 @@ from kyuura_engine.rng import rng_fingerprint
 from tests.helpers import with_card_data_commit_before_v0_69
 
 PATH = Path(__file__).resolve().parent / "fixtures" / "legacy_reference_v0_15.json"
+RULE_CHANGED_CALLS_PATH = Path(__file__).resolve().parent / "fixtures" / "legacy_reference_rule_changed_calls_v0_202.json"
+RULE_CHANGED_CALLS_PATHS = {"v0.202": RULE_CHANGED_CALLS_PATH,
+                            "v0.244": Path(__file__).resolve().parent / "fixtures" / "legacy_reference_rule_changed_calls_v0_244.json",
+                            "v0.246": Path(__file__).resolve().parent / "fixtures" / "legacy_reference_rule_changed_calls_v0_246.json"}
+RETALIATION_STOP = "UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT"
 RECORD_ENV = "KYUURA_RECORD_LEGACY_REFERENCE"
 RECORDED_MODULES = (
     "tests.test_event_kernel_v0_14",
@@ -195,6 +210,117 @@ def check_rule_changed_chain(chain: Chain, rule: RuleChangedChain, entry: dict, 
         raise AssertionError(f"対戦 {label} が、登録した違いはじめる歩 {n} で、従来の順のやり直しと違わない（登録を確かめる）")
 
 
+@dataclass(frozen=True)
+class RetaliationChangedChain:
+    """v0.246（docs/retaliation-both-ko-v0.246.md）の変更で、記録と全体では比べられなくなった対戦の登録。次をすべて確かめる（``check_retaliation_changed_chain``）。
+
+    - v0.245 の止め方（ワザのあとの判定で、返す効果の枠があれば W24・S37 で止める）にもどしたやり直し（``previous_rule_replay``）が、記録と同じ（変更で説明できない差がない）
+    - ``first_difference``: 記録と違いはじめる歩。そこより前の歩はやり直しと同じで、その歩はやり直しでは W24・S37 の拒否、今は受け付け
+    ``first_difference`` より後の歩は、受け付けたワザのあとの別の対戦で、記録と比べない（derived・legacy の lockstep・不変条件・対戦のテストの確認だけ）。"""
+
+    reason: str
+    game: tuple  # ("natural", 対戦のテストのモジュール, seed)。tools/event_kernel_compare.py の natural_games と同じ
+    first_difference: int
+
+
+RETALIATION_CHANGED_CHAINS: dict[str, RetaliationChangedChain] = {
+    "tests.test_event_kernel_games_v0_14.LockstepGamesTest.test_natural_policies_in_both_modes:natural:test_dark_wartortle_games_v0_13:0": RetaliationChangedChain(
+        reason="わるいカメールの［こうらがえし］がはたらく相手へのワザが、v0.13 では S37 で拒否され（方策はほかのワザか番の終わりに進んだ）、v0.246 では受け付けられて"
+               "同時のきぜつになるので、その歩から先は別の対戦になる",
+        game=("natural", "test_dark_wartortle_games_v0_13", 0),
+        first_difference=135,
+    ),
+    "tests.test_event_kernel_games_v0_14.LockstepGamesTest.test_natural_policies_in_both_modes:natural:test_dark_wartortle_games_v0_13:1": RetaliationChangedChain(
+        reason="同じ（わるいカメールの［こうらがえし］がはたらく相手へのワザが、v0.13 では S37 で拒否され、v0.246 では受け付けられる）",
+        game=("natural", "test_dark_wartortle_games_v0_13", 1),
+        first_difference=191,
+    ),
+}
+
+
+class PreviousRuleReplay:
+    """``RetaliationChangedChain`` の対戦を v0.245 の止め方で進めた、1 歩ごとの結果の連なり（``Chain`` と同じ指紋）。"""
+
+    def __init__(self, apply):
+        self.apply = apply
+        self.counts: Counter = Counter()
+        self.rows: list[tuple] = []
+        self._hash = hashlib.sha256()
+
+    def begin(self, game: str) -> None:
+        pass
+
+    def end(self) -> None:
+        pass
+
+    def value(self) -> dict:
+        return {"steps": len(self.rows), "digest": self._hash.hexdigest()[:32]}
+
+    def _add(self, row: tuple) -> None:
+        self.rows.append(row)
+        self._hash.update(json.dumps([row[0], list(row[1])], ensure_ascii=False).encode("utf-8"))
+
+    def __call__(self, state, command):
+        given = input_digest(state, command)
+        try:
+            new = self.apply(state, command)
+        except EngineError as error:
+            self._add((given, error_outcome(error)))
+            raise
+        self._add((given, ("ok", digest(new))))
+        return new
+
+
+def _v0245_check_simultaneous(original):
+    """テスト専用: ワザのあとの判定（``flow.check_simultaneous``）を、返す効果の枠があるときだけ v0.245 と同じ厳しい判定にする（C18 は今の判定のまま）。"""
+    from kyuura_engine.resolution.events import FrameKind
+    from kyuura_engine.resolution.kernel import knocked
+
+    def check(res, *, after_attack=False):
+        frames = {res.knocked_by[pokemon.pokemon_id] for _, pokemon in knocked(res) if pokemon.pokemon_id in res.knocked_by}
+        kinds = {frame.kind for frame_id in frames for frame in res.ancestors(frame_id)}
+        if len(frames) >= 2 and FrameKind.RETALIATION in kinds:
+            return original(res)
+        return original(res, after_attack=after_attack)
+
+    return check
+
+
+def previous_rule_replay(rule: RetaliationChangedChain, apply=None) -> PreviousRuleReplay:
+    """``rule`` の対戦の、v0.245 の止め方のやり直し（``tools`` を ``sys.path`` に置いたテストから呼ぶ）。"""
+    import event_kernel_compare as compare
+    from kyuura_engine import apply_command
+    from kyuura_engine.resolution import flow
+
+    kind, name, seed = rule.game
+    if kind != "natural":
+        raise AssertionError(f"やり直しの対戦の種類 {kind} は扱えない")
+    replay = PreviousRuleReplay(apply or apply_command)
+    original = flow.check_simultaneous
+    flow.check_simultaneous = _v0245_check_simultaneous(original)
+    try:
+        compare.natural_games(replay, name, (seed,))
+    finally:
+        flow.check_simultaneous = original
+    return replay
+
+
+def check_retaliation_changed_chain(chain: Chain, rule: RetaliationChangedChain, entry: dict, value: dict, replay: PreviousRuleReplay) -> None:
+    """``RetaliationChangedChain`` の確かめ（``Chain.finish`` から）。"""
+    label = chain.label
+    if entry == value:
+        raise AssertionError(f"対戦 {label} は記録と同じ（RETALIATION_CHANGED_CHAINS から外す）")
+    previous = replay.value()
+    if previous != entry:
+        raise AssertionError(f"対戦 {label} の v0.245 の止め方のやり直しが旧経路の記録と違う（記録 {entry}、やり直し {previous}）。変更で説明できない差")
+    n = next((i for i, (a, b) in enumerate(zip(chain.rows, replay.rows)) if a != b), min(len(chain.rows), len(replay.rows)))
+    if n != rule.first_difference:
+        raise AssertionError(f"対戦 {label} が、やり直しと歩 {n} で違いはじめる（登録は {rule.first_difference}）")
+    old, new = replay.rows[n][1], chain.rows[n][1]
+    if chain.rows[n][0] != replay.rows[n][0] or old[:3] != ("error", "UnsupportedError", RETALIATION_STOP) or new[0] != "ok":
+        raise AssertionError(f"対戦 {label} の歩 {n} が、W24・S37 の拒否から受け付けに変わった歩でない（やり直し {old[:3]}、今 {new[0]}）")
+
+
 def error_outcome(error: EngineError) -> tuple:
     """拒否の結果 ("error", 例外の種類, コード, 理由の文)。``WRONG_PHASE`` の理由の文の段階の名前の並びだけ、名前の順に並べ直す。"""
     message = error.message
@@ -263,6 +389,109 @@ class _Store:
 STORE = _Store()
 
 
+def coin_times_against_damage_only_prevention(state, command) -> bool:
+    """v0.202 の変更の条件: 「おもて」の数×のワザ（``CoinFlipDamage``・``CoinFlipDamageThenSelfConfuse``）を、今の番に「ダメージを受けない」状態
+    （``PreventDamage``。ダメージだけを無効にする）の相手の対戦ポケモンに使うコマンド（docs/coin-times-prevented-damage-v0.202.md）。"""
+    from kyuura_engine import UseAttack
+    from kyuura_engine import effects as E
+    from kyuura_engine.persistent import damage_prevention
+
+    if not isinstance(command, UseAttack):
+        return False
+    attacker, defender = state.players[command.player].active, state.players[1 - command.player].active
+    if attacker is None or defender is None:
+        return False
+    effect = E.DEFAULT_EFFECTS.attack_entry(state.cards[attacker.card].card_id, command.attack_index).effect
+    return type(effect) in (E.CoinFlipDamage, E.CoinFlipDamageThenSelfConfuse) and damage_prevention(state, defender) is not None
+
+
+def _counterattack_double_knockout_wins(state, command):
+    """v0.13 の止める関数で確かめる型（``v013_checks.VERIFIED``）のワザを使うコマンドで、v0.13 の C18 の確かめ（``v013_checks.counterattack_settled``）に当たるなら、2 匹の
+    きぜつ（相手の対戦ポケモンとワザを使ったポケモン）でプレイヤーごとに勝ちの条件を満たすか（``kernel.win_conditions``）。当たらなければ None。"""
+    from kyuura_engine import EngineError, UseAttack
+    from kyuura_engine.effects import AttackUse
+    from kyuura_engine.resolution import v013_checks
+    from kyuura_engine.resolution.flow import check_use_attack
+    from kyuura_engine.resolution.kernel import win_conditions
+
+    if not isinstance(command, UseAttack):
+        return None
+    try:
+        request = check_use_attack(state, command)[0]
+    except EngineError:
+        return None
+    use = AttackUse(command.player, request.attacker.pokemon_id, request.key)
+    if type(request.effect) not in v013_checks.VERIFIED or not v013_checks.counterattack_settled(state, use, request.effect):
+        return None
+    defender = state.players[1 - command.player].active
+    return win_conditions(state, [(1 - command.player, defender), (command.player, request.attacker)])
+
+
+def counterattack_double_knockout_without_both_win(state, command) -> bool:
+    """v0.244 の変更の条件: v0.13 の止める関数で確かめる型のワザを使うコマンドで、v0.13 の C18 の確かめに当たり、2 匹のきぜつで勝ちの条件を双方が満たすのでない盤面
+    （docs/c18-no-win-v0.244.md。v0.244 の ``v013_checks.counterattack_settled_unless_both_win`` と同じ答え。v0.245 でその関数を外したので、同じ式をここで求める）。
+    参照データの比べに出る違いは、どれもどちらも満たさない盤面。"""
+    wins = _counterattack_double_knockout_wins(state, command)
+    return wins is not None and not all(wins)
+
+
+def counterattack_double_knockout_both_win(state, command) -> bool:
+    """v0.245（docs/both-win-v0.245.md）: 同じ確かめに当たり、2 匹のきぜつで双方が勝ちの条件を満たす盤面。参照データの比べに違いは出なかったので登録の条件にはしていない
+    （``RULE_CHANGED_CONDITIONS`` にない）。"""
+    wins = _counterattack_double_knockout_wins(state, command)
+    return wins is not None and all(wins)
+
+
+def retaliation_double_knockout(state, command) -> bool:
+    """v0.246 の変更の条件（docs/retaliation-both-ko-v0.246.md）: v0.13 の止める関数で確かめる型（``v013_checks.VERIFIED``）のワザを使うコマンドで、v0.13 の W24・S37 の
+    確かめ（``v013_checks.retaliation_settled``）に当たる盤面（勝ちの条件によらない）。"""
+    from kyuura_engine import EngineError, UseAttack
+    from kyuura_engine.effects import AttackUse
+    from kyuura_engine.resolution import v013_checks
+    from kyuura_engine.resolution.flow import check_use_attack
+
+    if not isinstance(command, UseAttack):
+        return False
+    try:
+        request = check_use_attack(state, command)[0]
+    except EngineError:
+        return False
+    use = AttackUse(command.player, request.attacker.pokemon_id, request.key)
+    return type(request.effect) in v013_checks.VERIFIED and v013_checks.retaliation_settled(state, use, request.effect)
+
+
+RULE_CHANGED_CONDITIONS = {"v0.202": coin_times_against_damage_only_prevention, "v0.244": counterattack_double_knockout_without_both_win,
+                           "v0.246": retaliation_double_knockout}
+
+
+def rule_changed_calls() -> dict[str, dict]:
+    """v0.202・v0.244 の呼び出し 1 つずつの登録（鍵 → 盤面の指紋・旧の結果・新しい結果・変更の版）。同じ鍵を 2 つの版に登録しない。"""
+    calls: dict[str, dict] = {}
+    for change, path in RULE_CHANGED_CALLS_PATHS.items():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for key, value in data["calls"].items():
+            if key in calls:
+                raise AssertionError(f"呼び出し {key} を 2 つの版に登録した")
+            calls[key] = {**value, "change": change}
+    return calls
+
+
+RULE_CHANGED_CALLS: dict[str, dict] = rule_changed_calls()
+
+
+def check_rule_changed_call(key: str, rule: dict, entry: dict, given: str, state, command) -> tuple:
+    """登録した呼び出しの確かめ（どれかが違えば失敗）。返すのは登録の新しい結果。"""
+    if rule["input"] != given or entry["input"] != given:
+        raise AssertionError(f"登録した呼び出し {key} の盤面の指紋が、登録・記録と違う（比べる意味がない）")
+    if list(entry["outcome"]) != list(rule["old"]):
+        raise AssertionError(f"登録した呼び出し {key} の記録が、登録の旧の結果と違う（記録を変えた・登録が違う）")
+    if not RULE_CHANGED_CONDITIONS[rule["change"]](state, command):
+        raise AssertionError(f"登録した呼び出し {key} の盤面が、変更（{rule['change']}）の条件に当たらない")
+    if rule["new"][0] != "ok":
+        raise AssertionError(f"登録した呼び出し {key} の新しい結果が受け付けでない")
+    return tuple(rule["new"])
+
+
 def expected(testcase, state, command) -> tuple:
     """テストの呼び出し 1 つの、旧経路の結果（``outcome_of`` の形）。記録するときは旧経路で処理して記録する。"""
     key = STORE.key(testcase.id())
@@ -277,6 +506,9 @@ def expected(testcase, state, command) -> tuple:
         raise AssertionError(f"参照データに {key} がない（テストの呼び出しが記録したときと違う。{HOW}）")
     if entry["input"] != given:
         raise AssertionError(f"参照データの {key} の盤面が、記録したときと違う（比べる意味がない）")
+    rule = RULE_CHANGED_CALLS.get(key)
+    if rule is not None:
+        return check_rule_changed_call(key, rule, entry, given, state, command)  # v0.202・v0.244・v0.246（記録は変えない）
     return tuple(entry["outcome"])
 
 
@@ -314,6 +546,10 @@ class Chain:
         if self.label in RULE_CHANGED_CHAINS:
             rule = RULE_CHANGED_CHAINS[self.label]
             check_rule_changed_chain(self, rule, entry, value, previous_order_replay(rule))
+            return
+        if self.label in RETALIATION_CHANGED_CHAINS:
+            rule = RETALIATION_CHANGED_CHAINS[self.label]
+            check_retaliation_changed_chain(self, rule, entry, value, previous_rule_replay(rule))
             return
         if self.saw_prize_first:
             raise AssertionError(f"対戦 {self.label} が先にサイドを取るプレイヤーの決定を通るのに、RULE_CHANGED_CHAINS にない（比べる意味を確かめて加える）")

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import unittest
 
-from kyuura_engine import EngineError, ResolveDecision, UnsupportedError, UseAttack, UsePokemonPower
+from kyuura_engine import EndTurn, EngineError, IllegalActionError, ResolveDecision, UnsupportedError, UseAttack, UsePokemonPower
 from kyuura_engine.resolution import PREFLIGHT_MODES
 from tests.helpers import (
     BASE_GASTLY,
@@ -109,38 +109,119 @@ class StopTestCase(unittest.TestCase):
 class HeldCardStopTest(StopTestCase):
     def test_hc1_discard_timing_when_confused(self):
         """HC1: 「はがしてすてる」（トラッシュが条件か効果か決められない）ワザを、こんらん状態で使うときだけ止める（「うら」でトラッシュするかが変わる）。
-        こんらんでなければ、どちらの読み方でも結果は同じなので止めない。ほのおのあらし（RUL-ENERGY-DISCARD-ATTACKS の範囲。効果）は止めない。"""
-        for card, index, energy in ((BASE_GASTLY, 1, (PSYCHIC, PSYCHIC)), (MEWTWO, 1, (PSYCHIC, PSYCHIC)), (CHARIZARD, 0, (FIRE,) * 4),
+        こんらんでなければ、どちらの読み方でも結果は同じなので止めない。ほのおのあらし（RUL-ENERGY-DISCARD-ATTACKS の範囲。効果）は止めない。
+        v0.240（docs/destiny-bond-confusion-effect-v0.240.md）: ゴースの「みちづれ」はトラッシュの時点をワザの効果にした（プレイ用のエンジンの実装解釈）ので、
+        こんらん状態でも止めない（tests/test_destiny_bond_confusion_effect_v0_240.py）。"""
+        for card, index, energy in ((MEWTWO, 1, (PSYCHIC, PSYCHIC)), (CHARIZARD, 0, (FIRE,) * 4),
                                     ("PMCG1-042", 1, (LIGHTNING,) * 4), ("PMCG3-027", 1, (PSYCHIC, PSYCHIC)), (MOLTRES, 0, (FIRE,))):
             with self.subTest(card=card):
                 self.assert_stops(board(mon(card, energy, confusion=True)), UseAttack(0, index), "UNRESOLVED_DISCARD_ENERGY_TIMING")
                 self.assert_proceeds(board(mon(card, energy)), UseAttack(0, index))
         self.assert_proceeds(board(mon(BLAINES_ARCANINE, (FIRE,) * 4, confusion=True)), UseAttack(0, 1))
+        self.assert_proceeds(board(mon(BASE_GASTLY, (PSYCHIC, PSYCHIC), confusion=True)), UseAttack(0, 1))  # v0.240
+        self.assert_proceeds(board(mon(BASE_GASTLY, (PSYCHIC, PSYCHIC))), UseAttack(0, 1))
 
     def test_hc2_destiny_bond_ending_the_game(self):
         """HC2: みちづれで相手の対戦ポケモンも「きぜつ」するとき、勝ち負けが決まる（サイドを取りきる・場にポケモンがいなくなる）場合は、同時のきぜつか
-        決められないので、相手のワザの宣言の前に止める。決まらない場合は両方がサイドを取る（tests/test_held_cards_v0_31_mechanisms.py）。"""
+        決められないので、相手のワザの宣言の前に止める。決まらない場合は両方がサイドを取る（tests/test_held_cards_v0_31_mechanisms.py）。
+        v0.239（docs/destiny-bond-one-side-win-v0.239.md）: 勝ちの条件を満たすのが片方だけなら止めない（読み S の実装解釈。始めの 2 盤面は受理に変わった）。
+        止めるのは双方が満たす場合だけ（tests/test_destiny_bond_one_side_win_v0_239.py）。v0.245（docs/both-win-v0.245.md）: 双方が満たす場合も止めない（あとの 2 盤面も
+        受理に変わった。勝ち負けは tests/test_both_win_v0_245.py）。"""
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 1},
         ], turn_number=TURN)
         state = play(state, UseAttack(0, 1), [first()])
-        self.assert_stops(state, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,),))
+        self.assert_proceeds(state, UseAttack(1, 0), coins=((H,),))  # v0.239: 攻撃側だけが最後のサイドを取る
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "prizes": 6},
         ], turn_number=TURN)
         state = play(state, UseAttack(0, 1), [first()])
-        self.assert_stops(state, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,),))  # 相手の場にポケモンがいなくなる
+        self.assert_proceeds(state, UseAttack(1, 0), coins=((H,),))  # v0.239: 攻撃側の場にポケモンがいなくなる（ゴース側だけが勝ちの条件を満たす）
+        state = build_test_state([
+            {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA], "prizes": 1},
+            {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 1},
+        ], turn_number=TURN)
+        state = play(state, UseAttack(0, 1), [first()])
+        self.assert_proceeds(state, UseAttack(1, 0), coins=((H,),))  # v0.245: 双方が最後のサイドを取る（v0.244 までは HC2。サドン・デスになる）
+        state = build_test_state([
+            {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC))},
+            {"active": mon(MAGMAR, (FIRE, FIRE)), "prizes": 6},
+        ], turn_number=TURN)
+        state = play(state, UseAttack(0, 1), [first()])
+        self.assert_proceeds(state, UseAttack(1, 0), coins=((H,),))  # v0.245: 双方の場にポケモンがいなくなる（v0.244 までは HC2。サドン・デスになる）
         state = build_test_state([
             {"active": mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
             {"active": mon(MAGMAR, (FIRE, FIRE)), "bench": [RATTATA], "prizes": 2},
         ], turn_number=TURN)
         self.assert_proceeds(play(state, UseAttack(0, 1), [first()]), UseAttack(1, 0), coins=((H,),))
 
+    def test_hc2_destiny_bond_with_a_knock_out_power(self):
+        """v0.245（docs/both-win-v0.245.md）: 双方が勝ちの条件を満たしても HC2 で止めなくなったあとも、HC2 のコード（UNRESOLVED_DESTINY_BOND_KNOCKOUT）で止める場合:
+        「みちづれ」で「きぜつ」するわるいギャラドスが同じきぜつの判定で［ファイナルビーム］を使えるか（``destiny_bond_with_ko_prevention``。v0.61）。勝ちの条件によらない
+        （双方のサイドが 6 枚）。"""
+        from tests import test_reactive_powers_trainer_damage_v0_61 as T61
+
+        state = T61.table(mon(BASE_GASTLY, (PSYCHIC, PSYCHIC)), opponent_active=T61.gyarados(), current=0, turn=TURN)
+        bonded = T61.attack(state, 1)  # みちづれ（エネルギーをトラッシュする決定のあと番が終わる）
+        while bonded.decision is not None:
+            bonded = T61.answer(bonded, (bonded.decision.options[0],))
+        self.assertEqual(bonded.current_player, 1)
+        self.assert_stops(bonded, UseAttack(1, 0), "UNRESOLVED_DESTINY_BOND_KNOCKOUT", coins=((H,), (T,)))
+
     def test_hc3_effect_coin_against_barrier(self):
-        """HC3: 「ワザをうけない」状態（バリアー）のポケモンへの効果だけを決めるコイン（うたう・さいみんガス）を投げるかは決められない。バリアーが
-        なければ止めない。"""
+        """HC3: 「ワザをうけない」状態（バリアー）のポケモンへの効果だけを決めるコインを投げるかは決められない。バリアーがなければ止めない。v0.206 から、ダメージの
+        ない効果のコインだけのワザ（うたう・さいみんガス）はコインを投げて効果を与えない（下の ``test_effect_only_coin_against_barrier_flips``）。止めるままの例は、
+        「うら」の効果のあるくさいガスと、自分へのダメージのあるどくばりタックル（docs/barrier-effect-only-coin-v0.206.md）。"""
+        # v0.207（docs/barrier-either-status-coin-v0.207.md）: くさいガスも止めなくなったので、止めるままの例はどくばりタックル（自分へのダメージ）だけ
+        # v0.208（docs/barrier-self-damage-coin-v0.208.md）: どくばりタックル（条件のない自分へのダメージ）も投げるようになったので、止めるままの例はふしぎなほのお（自分のエネルギーをトラッシュ）
+        # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのお（条件のない自分のエネルギーのトラッシュ）も投げるようになったので、止めるままの例はほねこんぼう（自分のほねカウンターを取りのぞく）
+        # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ふしぎなほのおも投げるようになった。HC3 のまま残るのはほねこんぼう（マーカー。この版のテストの直列化の形 10 では表せない）なので、拒否の例は、バリアーの相手への前からの別の停止のねころぶ（ダメージを与えた後の自分のねむり）（コードは UNRESOLVED_EFFECT_AFTER_NO_DAMAGE）
+        for card, index, energy, below in (("ES1-034", 0, ("PMCG1-096", "PMCG1-096"), None),):
+            state = build_test_state([
+                {"active": mon(MEWTWO, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
+                {"active": mon(card, energy, **({"evolved_from": below} if below else {})), "bench": [RATTATA]},
+            ], turn_number=TURN)
+            barrier = play(state, UseAttack(0, 1), [first()])
+            with self.subTest(card=card):
+                self.assert_stops(barrier, UseAttack(1, index), "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE")
+                no_barrier = play(state, EndTurn(0))  # v0.206: 番を終える（バリアーはない。くさいガス・どくばりタックルのポケモンは超に弱く、サイコキネシスではきぜつする）
+                self.assert_proceeds(no_barrier, UseAttack(1, index))
+
+    def test_hc3_effect_coin_against_neutral_shield(self):
+        """v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうもバリアーの相手に投げるようになった（下の ``test_bone_club_against_barrier_flips``）。このファイルの
+        HC3 の例に、バリアーでない無効（ミュウ（PR1-005）の［ニュートラルシールド］。進化ポケモンのワザの効果を受けない）の相手へのどくばりタックル（直列化の
+        形 10 で表せる）。拒否で状態・乱数・ログを変えない。"""
+        state = build_test_state([
+            {"active": mon("PR1-005", (PSYCHIC,)), "bench": [RATTATA]},
+            {"active": mon("PMCG6-012", (GRASS, FIRE), evolved_from="PMCG6-003"), "bench": [RATTATA]},
+        ], turn_number=TURN)
+        self.assert_stops(play(state, EndTurn(0)), UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+
+    def test_bone_club_against_barrier_flips(self):
+        """v0.210（docs/barrier-bone-club-coin-v0.210.md）: ほねこんぼうは、バリアーの相手にもほねカウンターを 1 つ取りのぞき、コインを 1 回投げ、マヒにしない。マーカーはこのファイルの直列化の形 10 では表せないので、
+        どの先読みの方法でも同じ結果になることは、いちばん新しい形で確かめる。"""
+        from kyuura_engine import state_to_dict
+        from kyuura_engine.rng import rng_fingerprint
+        from kyuura_engine.serialize import FORMAT_VERSIONS
+
+        state = build_test_state([
+            {"active": mon(MEWTWO, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
+            {"active": mon("ES2-025", ("PMCG1-102", "PMCG1-102"), evolved_from="PR1-034", markers=["bone"]), "bench": [RATTATA]},
+        ], turn_number=TURN)
+        barrier = play(state, UseAttack(0, 1), [first()])
+        seeded = with_coin_results(barrier, *COINS[0])
+        results = []
+        for mode in PREFLIGHT_MODES:
+            done = apply_kernel(seeded, UseAttack(1, 1), preflight=mode)
+            marowak = done.players[1].active
+            self.assertEqual((sum(1 for m in marowak.markers if m.kind == "bone"), done.players[0].active.conditions.paralyzed), (0, False))
+            results.append((state_to_dict(done, format_version=max(FORMAT_VERSIONS)), rng_fingerprint(done.rng), len(done.log)))
+        self.assertTrue(all(r == results[0] for r in results))
+
+    def test_effect_only_coin_against_barrier_flips(self):
+        """v0.206: うたう・さいみんガス（ダメージのない「おもて」ならねむり）は、バリアーの相手にもコインを 1 回投げ、ねむりにしない。"""
         for card, index, energy in ((CLEFAIRY, 0, (FIRE,)), (BASE_GASTLY, 0, (PSYCHIC,))):
             state = build_test_state([
                 {"active": mon(MEWTWO, (PSYCHIC, PSYCHIC)), "bench": [RATTATA]},
@@ -148,9 +229,8 @@ class HeldCardStopTest(StopTestCase):
             ], turn_number=TURN)
             barrier = play(state, UseAttack(0, 1), [first()])
             with self.subTest(card=card):
-                self.assert_stops(barrier, UseAttack(1, index), "UNRESOLVED_PREVENTED_EFFECT_COIN")
-                no_barrier = play(state, UseAttack(0, 0))  # サイコキネシスで番を終える（バリアーはない）
-                self.assert_proceeds(no_barrier, UseAttack(1, index))
+                after = play(with_coin_results(barrier, H), UseAttack(1, index))
+                self.assertFalse(after.players[0].active.conditions.asleep)
 
     def test_hc4_extra_water_with_colorless(self):
         """HC4: 第4弾のコダックの「みずでっぽう」（水無）で、多い水エネルギーの数が読み方（無色を水で払うか）で変わるときだけ止める。"""
@@ -178,10 +258,20 @@ class HeldCardStopTest(StopTestCase):
         play(state, ResolveDecision(0, state.decision.id, (state.decision.options[0],)))
 
     def test_hc7_attach_from_discard_zero(self):
-        """HC7: たいでんで、トラッシュに雷があるときに 0 枚を選べるかは決められない（答えのときに止める）。雷がなければ決定を出さない（止めない）。"""
+        """HC7: たいでんで、トラッシュに雷があるときに 0 枚を選べるかは決められない（答えのときに止める）。雷がなければ決定を出さない（止めない）。
+        v0.227（docs/taiden-at-least-one-v0.227.md）: たいでんは雷があれば 1 枚以上（決定の下限 1）なので、空の答えは HC7 ではなく通常の不正な入力（状態・ログ・乱数を変えない）。
+        HC7 はほかの「最大N枚」（エネルギーきゅうしゅうなど。tests/test_taiden_at_least_one_v0_227.py）に残る。"""
         state = play(board(mon(LT_SURGES_ELECTABUZZ, (LIGHTNING,)), discard=(LIGHTNING,)), UseAttack(0, 0))
-        self.assert_answer_stops(state, (), "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO")
+        self.assertEqual((state.decision.min_choices, state.decision.max_choices), (1, 1))
+        before = snapshot(state)
+        with self.assertRaises(IllegalActionError) as ctx:
+            apply_kernel(state, ResolveDecision(state.decision.player, state.decision.id, ()))
+        self.assertEqual(ctx.exception.code, "INVALID_CHOICE_COUNT")
+        self.assertEqual(snapshot(state), before)
         self.assert_proceeds(board(mon(LT_SURGES_ELECTABUZZ, (LIGHTNING,)), discard=(FIRE,)), UseAttack(0, 0))
+        # HC7 が残る「最大N枚」（ミュウツー PR1-007 のエネルギーきゅうしゅう「自分のトラッシュからエネルギーカードを最大2枚選び、このカードにつける。」）
+        state = play(board(mon("PR1-007", (PSYCHIC,)), discard=(LIGHTNING,)), UseAttack(0, 0))
+        self.assert_answer_stops(state, (), "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO")
 
     def test_hc8_power_heal_without_damage(self):
         """HC8: しぜんになおるを、ダメージカウンターがのっていないときに使えるか（自分の番ごとに 1 回を使ったことになるか）は決められない。"""

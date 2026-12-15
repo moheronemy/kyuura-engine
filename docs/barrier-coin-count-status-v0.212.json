@@ -1,0 +1,1519 @@
+{
+ "format": "kyuura-barrier-coin-count-status/1",
+ "date": "2026-11-29",
+ "base": {
+  "commit": "73b35555b22024a13f4a7ab8087c0b3901ed01a1",
+  "branch": "claude/barrier-coin-count-status",
+  "engine_version": "0.212.0",
+  "commits": {
+   "fix": "45c2a54",
+   "version_0_212_0": "54c38b136db94ba99a9d64a4f18452881c359d6f"
+  }
+ },
+ "targets": {
+  "neo3-006#1": {
+   "card": "クロバット（2 進化・HP 90）",
+   "attack": "クロスアタック",
+   "cost": "草草無",
+   "text": "コインを4枚投げ、「おもて」の数×20のダメージ。「おもて」が2枚以上なら、相手を「こんらん」状態にする。",
+   "registration": "CoinsTimesDamageThenConfuseIfAtLeast(4, 20, 2) = Coin(4), Damage(OPP, HeadsOfCoin(coin, 20)), Status(confusion, gate AtLeast(2))"
+  },
+  "neo4-043#1": {
+   "card": "やさしいサンダース（1 進化・HP 70）",
+   "attack": "サンダーニードル",
+   "cost": "雷雷無",
+   "text": "コインを3枚投げて、「おもて」の数×20のダメージ。2枚以上「おもて」なら、相手を「マヒ」状態にする。",
+   "registration": "CoinsTimesDamageThenParalyzeIfAtLeast(3, 20, 2) = ReparalysisGuard, Coin(3), Damage(OPP, HeadsOfCoin(coin, 20)), Status(paralysis, gate AtLeast(2))"
+  }
+ },
+ "status_condition": "the number of heads of the same coins only (not conditioned on damage dealt); registration (opponent_effect_elements, exact text) and builder agree",
+ "reading": "against Barrier: accept, flip all coins, Barrier prevents the computed damage and the status when the heads condition holds, the turn passes; same card-text based processing as v0.204-v0.211; no direct ruling of the time found",
+ "scope": {
+  "changed": "_whole_coin_barrier_element (Coin.barrier_whole_coin_path) also allows damage HeadsOfCoin on the same coin",
+  "registrations": {
+   "CoinsTimesDamageThenConfuseIfAtLeast": 1,
+   "CoinsTimesDamageThenParalyzeIfAtLeast": 1
+  },
+  "other_heads_of_coin_users_unchanged": "self damage, self status, own energy discard, bench damage, opponent deck, per-Pokemon coin counts"
+ },
+ "scan_basic_191": {
+  "before": {
+   "accepted": 185,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 4
+  },
+  "after": {
+   "accepted": 185,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 2,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 4
+  }
+ },
+ "scan_all_stages_320": {
+  "before": {
+   "accepted": 297,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 11
+  },
+  "after": {
+   "accepted": 299,
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": 6,
+   "MARKER_REQUIRED": 1,
+   "setup_error": 5,
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": 9
+  },
+  "changed": {
+   "neo3-006#1": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "accepted"
+   ],
+   "neo4-043#1": [
+    "UNRESOLVED_PREVENTED_EFFECT_COIN",
+    "accepted"
+   ]
+  },
+  "remaining_hc3": [
+   "GD2-006#1 からではさむ",
+   "PMCG3-018#0 からではさむ",
+   "PMCG6-007#0 ベトベトハンド",
+   "neo2-002#0 とげでつつく",
+   "neo2-043#1 でんじほう",
+   "neo2-051#0 ヘッドプレス",
+   "neo4-011#1 どくしばり",
+   "neo4-037#1 しめつづける",
+   "neo4-055#1 とりかこむ"
+  ]
+ },
+ "probe_before": {
+  "cross_attack:barrier:tttt": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:tttt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    0
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:barrier:httt": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:httt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    20
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:barrier:hhtt": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:hhtt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "confusion"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:barrier:thth": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:thth": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "confusion"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:barrier:hhhh": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:hhhh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "knock_out"
+   ],
+   "damage_events": [
+    80
+   ],
+   "statuses": null,
+   "poison": null,
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:ttt": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:ttt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    0
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:htt": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:htt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    20
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:hht": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:hht": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "paralysis"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:thh": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:thh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "paralysis"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:hhh": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:hhh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "knock_out"
+   ],
+   "damage_events": [
+    60
+   ],
+   "statuses": null,
+   "poison": null,
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "stop:failure_coin:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:flash_eye:barrier:hht": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "probe_after": {
+  "cross_attack:barrier:tttt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:tttt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    0
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:barrier:httt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:httt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    20
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:barrier:hhtt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:hhtt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "confusion"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:barrier:thth": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:thth": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "confusion"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:barrier:hhhh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "cross_attack:no_barrier:hhhh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "knock_out"
+   ],
+   "damage_events": [
+    80
+   ],
+   "statuses": null,
+   "poison": null,
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:ttt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:ttt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    0
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:htt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:htt": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    20
+   ],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:hht": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:hht": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "paralysis"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:thh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:thh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "tails"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "special_condition",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [
+    40
+   ],
+   "statuses": [
+    "paralysis"
+   ],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:barrier:hhh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage_prevented",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "thunder_needle:no_barrier:hhh": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "damage",
+    "knock_out"
+   ],
+   "damage_events": [
+    60
+   ],
+   "statuses": null,
+   "poison": null,
+   "current_player_after": 0,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "stop:failure_coin:barrier:h": {
+   "direct": "rejected",
+   "code": "UNRESOLVED_PREVENTED_EFFECT_COIN",
+   "coins": null,
+   "kinds": null,
+   "damage_events": null,
+   "statuses": null,
+   "poison": null,
+   "current_player_after": null,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  },
+  "control:flash_eye:barrier:hht": {
+   "direct": "accepted",
+   "code": null,
+   "coins": [
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "heads"
+    ],
+    [
+     "attack",
+     "tails"
+    ]
+   ],
+   "kinds": [
+    "attack",
+    "damage_prevented",
+    "coin_flip",
+    "coin_flip",
+    "coin_flip",
+    "effect_prevented",
+    "persistent_effect_removed",
+    "turn_end",
+    "pokemon_check",
+    "turn_start",
+    "draw"
+   ],
+   "damage_events": [],
+   "statuses": [],
+   "poison": null,
+   "current_player_after": 1,
+   "modes_same_as_direct": true,
+   "api_same_as_direct": true
+  }
+ },
+ "tests": {
+  "related_modules": 167,
+  "related_failed_before_expectation_updates": [
+   "tests.test_barrier_remaining_hc3_v0_211"
+  ],
+  "rerun_after_updates": {
+   "modules": 2,
+   "exit_0": 2
+  },
+  "expectation_update": "v0.211's registration count for the whole-coin path gained the two HeadsOfCoin registrations",
+  "fixed_games_and_v0_13_reference": "unchanged",
+  "generators": {
+   "checks": 6,
+   "exit_0": 6
+  }
+ }
+}

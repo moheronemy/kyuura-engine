@@ -99,7 +99,7 @@ EXPECTED = {
     ("GD1-008", 0): (E.CoinFlipDamage, {"coins": 3, "damage_per_heads": 20}),
     ("GD2-009", 0): (E.FailOnTailsDamage, {"coins": 1}),
     ("GD2-013", 0): (E.DamageIgnoringDefenderEffects, {}),
-    ("GD2-014", 0): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2}),
+    ("GD2-014", 0): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2, "rainbow_provides_type": False}),
     ("GD2-014", 1): (E.ParalyzeOnHeads, {}),
     ("GD3-002", 0): (E.AttachEnergyFromDiscardToSelf, {"energy_type": EnergyType.LIGHTNING}),
     ("GD3-002", 1): (E.ParalyzeOnHeads, {}),
@@ -114,7 +114,7 @@ EXPECTED = {
     ("ES1-016", 0): (E.ParalyzeOnHeads, {}),
     ("ES1-017", 0): (E.StatusByCoinWithoutDamage, {"heads": 'confusion', "tails": 'sleep'}),
     ("ES1-017", 1): (E.ParalyzeOnHeads, {}),
-    ("ES1-018", 1): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2}),
+    ("ES1-018", 1): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2, "rainbow_provides_type": False}),
     ("ES1-024", 1): (E.CoinBonusDamage, {"bonus": 20}),
     ("ES1-030", 0): (E.ParalyzeOnHeadsWithoutDamage, {}),
     ("ES1-030", 1): (E.CoinBonusDamage, {"bonus": 10}),
@@ -130,13 +130,13 @@ EXPECTED = {
     ("ES2-031", 0): (E.CoinBonusDamage, {"bonus": 20}),
     ("ES2-031", 1): (E.FailOnTailsDamage, {"coins": 1}),
     ("ES3-015", 0): (E.SelfBarrierOnHeads, {}),
-    ("ES3-015", 1): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2}),
+    ("ES3-015", 1): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2, "rainbow_provides_type": False}),
     ("ES3-033", 1): (E.FailOnTailsDamage, {"coins": 2}),
     ("QSG-006", 0): (E.CoinBonusDamage, {"bonus": 10}),
     ("QSG-014", 0): (E.ParalyzeOnHeads, {}),
     ("QSG-015", 0): (E.StatusByCoinWithoutDamage, {"heads": 'confusion', "tails": 'sleep'}),
     ("QSG-015", 1): (E.ParalyzeOnHeads, {}),
-    ("QSG-016", 1): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2}),
+    ("QSG-016", 1): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2, "rainbow_provides_type": False}),
     ("QSG-019", 0): (E.SleepOnHeadsWithoutDamage, {}),
     ("QSG-031", 0): (E.ParalyzeOnHeads, {}),
     ("QSG-031", 1): (E.DamageThenSleepOnHeads, {}),
@@ -150,7 +150,7 @@ EXPECTED = {
     ("SI-006", 1): (E.ParalyzeOnHeads, {}),
     ("SI-007", 0): (E.ConfuseOnHeads, {}),
     ("SI-009", 0): (E.CoinBonusDamage, {"bonus": 30}),
-    ("SI-015", 0): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2}),
+    ("SI-015", 0): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2, "rainbow_provides_type": False}),
     ("IP1-016", 1): (E.CoinFlipDamage, {"coins": 3, "damage_per_heads": 10}),
     ("IP1-026", 0): (E.ParalyzeOnHeads, {}),
     ("IP1-030", 0): (E.CoinFlipDamage, {"coins": 2, "damage_per_heads": 10}),
@@ -172,7 +172,7 @@ EXPECTED = {
     ("NIP2-026", 1): (E.ParalyzeOnHeads, {}),
     ("NIP2X-004", 0): (E.ConfuseOnHeads, {}),
     ("PR1-045", 1): (E.CoinBonusDamage, {"bonus": 10}),
-    ("PR1-066", 0): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2}),
+    ("PR1-066", 0): (E.ExtraEnergyDamage, {"energy_type": EnergyType.WATER, "per_energy": 10, "max_extra": 2, "rainbow_provides_type": False}),
     ("PRN-006", 1): (E.HalveDamageNextTurn, {}),
     ("PRN-009", 1): (E.HalveDamageNextTurn, {}),
     ("PRN-013", 0): (E.ParalyzeOnHeads, {}),
@@ -184,7 +184,10 @@ DAMAGE_ONLY_ATTACKS = (("GD2-005", 0), ("GD3-013", 0), ("GD4-005", 1), ("ES1-004
 
 # 正式な対戦（--batch v0.70 の 2 seed・席の入れかえ。16 局）で使われた、仕組みの代表のワザ（どれも決まった seed で使われる）。たいでんは使われたが、トラッシュに「雷」
 # エネルギーカードがなく何もつけなかった。テールドロップは 4 回とも失敗した（つける場合・成功する場合は単体テストで確かめる。docs 6 章）
-USED_IN_GAMES = (("GD3-002", 0), ("ES1-017", 0), ("SI-001", 1), ("GD2-014", 0), ("ES1-018", 1), ("PR1-066", 0), ("ES3-033", 1), ("PR1-069", 0),
+# v0.204（docs/barrier-effect-coin-v0.204.md）: W70 対 L70 の seed 1 は、同じ盤面でバリアーの相手へのダメージのあとの特殊状態のコインのワザを選べるようになり（0.203.0 までは
+# 止まるので番を終えた）、そこから別の対戦になって、ニョロボン（ES1-018）の［ハイドロポンプ］が使われなくなった。このワザは登録の表（``EXPECTED``）と PURE_WATER の盤面で
+# 確かめている。ほかの 15 局は試みの列まで同じ
+USED_IN_GAMES = (("GD3-002", 0), ("ES1-017", 0), ("SI-001", 1), ("GD2-014", 0), ("PR1-066", 0), ("ES3-033", 1), ("PR1-069", 0),
                  ("GD1-004", 0), ("GD1-004", 1), ("GD6-006", 0), ("NIP1-024", 1), ("NIP2-026", 1), ("NIP2X-004", 0), ("PF2-004", 1))
 
 
@@ -482,10 +485,11 @@ class SwirlTest(unittest.TestCase):
         self.assertEqual([e["result"] for e in events(done, len(state.log), "coin_flip") if e["source"] != "pokemon_check"], ["tails"])
         self.assertEqual([e["condition"] for e in events(done, len(state.log), "special_condition")], [SLEEP])
 
-    def test_protection_stops_before_the_coin(self):
-        """相手が「ワザをうけない」状態なら、コインが決めるのは相手への効果だけなので HC3（v0.34 の void_coin_question）。状態・乱数・ログは変わらない。"""
-        state = with_barrier(mon(POLIWHIRL, (W, W)))
-        assert_stops(self, state, UseAttack(1, 0), "UNRESOLVED_PREVENTED_EFFECT_COIN")
+    def test_protection_flips_and_gives_no_effect(self):
+        """v0.207（docs/barrier-either-status-coin-v0.207.md）: 相手が「ワザをうけない」状態でも、コインを 1 回投げ、効果を与えない（v0.70〜v0.206 は、コインが決めるのは相手への効果だけなので HC3）。以下は元の説明: 状態・乱数・ログは変わらない。"""
+        barred = with_barrier(mon(POLIWHIRL, (W, W)))
+        after = attack(barred, 0, T, player=1)
+        self.assertNotIn("special_condition", [e["kind"] for e in after.log[len(barred.log):]])
 
     def test_every_preflight_mode_gives_the_same_result(self):
         for side in (H, T):

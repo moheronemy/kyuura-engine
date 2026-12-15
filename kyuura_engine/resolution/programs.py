@@ -1211,6 +1211,9 @@ class HeadsTimes:
     coins: int
     per: int
     by_heads: ClassVar[bool] = False
+    # v0.202: 受けるポケモンの効果がダメージだけを無効にするとき（からにこもる・かたまる）、コインを投げて結果のダメージに無効を当てる（``Damage.run``。
+    # v0.201 の ``HeadsBonus`` と同じ読み方。docs/coin-times-prevented-damage-v0.202.md）。ワザを受けない効果（バリアー）は今までどおり問う
+    flip_against_damage_only_void: ClassVar[bool] = True
 
     @property
     def local_coins(self) -> int:
@@ -1271,7 +1274,8 @@ class HeadsOwnCounters:
         return counters * self.per if flips.results[0] is HEADS else 0
 
 
-def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, cards: bool, wild: bool = True) -> None:
+def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, cards: bool, wild: bool = True,
+                              rainbow_provides_type: bool = False) -> None:
     """v0.49（TE1）: ワザの説明が ``pokemon`` についている ``energy_type`` のエネルギー（カード）を数える・トラッシュするとき、［へんしん］の「どの色のエネルギー
     としても使うことができる」が当てはまるかで、数える・選べるカードが変わるなら止める（``E.energy_type_readings`` が 2 つの読み方を返すとき）。［へんしん］が
     はたらいていない・ついているエネルギーがどれも ``energy_type`` なら何もしない。必要なエネルギーの支払い（``E.attack_cost_payable``）とは別の問い。
@@ -1284,8 +1288,9 @@ def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_typ
             # v0.124（SV5）: ［すごいへんしん］のメタモンの色のエネルギーを数える・選ぶ（UQ-SUPER-TRANSFORM-ENERGY-COLORS。支払いの 8 色とは別の問い）
             raise run.res.question("transform_energy_count", detail, UnsupportedError(E.SUPER_TRANSFORM_ENERGY_CODE, f"{detail}: {E.SUPER_TRANSFORM_ENERGY_REASON}"))
         raise run.res.question("transform_energy_count", detail)
-    # v0.58（RB1）: レインボーエネルギーが、説明の「「X」エネルギー(カード)」に当たるかが決まらない（数える・選べるカードが変わる）なら止める
-    rainbow = E.ambiguous_rainbow_cards(run.state, pokemon, energy_type)
+    # v0.58（RB1）: レインボーエネルギーが、説明の「「X」エネルギー(カード)」に当たるかが決まらない（数える・選べるカードが変わる）なら止める。
+    # v0.200: ``rainbow_provides_type`` の登録（［ハイドロポンプ］だけ）は、その色を供給するレインボーエネルギーを数えると決めてあるので問わない
+    rainbow = [] if rainbow_provides_type else E.ambiguous_rainbow_cards(run.state, pokemon, energy_type)
     if rainbow:
         raise run.res.question("rainbow_energy_type", f"ポケモン {pokemon.pokemon_id} のレインボーエネルギー {rainbow}・「{energy_type.ja}」エネルギー")
     # v0.59（BZ2）: ［エネエネ］でその色のエネルギーになったカードが、説明の「「X」エネルギー(カード)」に当たるかが決まらない
@@ -1354,13 +1359,16 @@ class ExtraEnergy:
     energy_type: EnergyType
     per: int
     max_extra: int
+    rainbow_provides_type: bool = False  # v0.200: その色を供給するレインボーエネルギーも数える（登録で決める。E.ExtraEnergyDamage と同じ）
     local_coins: ClassVar[int] = 0
 
     def value(self, run: AttackRun, flips: CoinFlips | None) -> int:
         attacker = run.attacker()
-        transform_energy_question(run, attacker, self.energy_type, cards=False)  # v0.49: TE1
+        transform_energy_question(run, attacker, self.energy_type, cards=False, rainbow_provides_type=self.rainbow_provides_type)  # v0.49: TE1
         # v0.88: 説明の「「水」エネルギー」はエネルギーの今の色で数える（エナジーコンバーターで変わった色も。基本エネルギーカードだけの場では v0.87 までのカードの枚数と同じ）
         attached = E.typed_unit_count(run.state, attacker, self.energy_type)
+        if self.rainbow_provides_type:
+            attached += E.rainbow_typed_unit_count(run.state, attacker, self.energy_type)
         return run.attack.damage + min(max(0, attached - len(run.attack.cost)), self.max_extra) * self.per
 
 
@@ -1537,6 +1545,94 @@ class Coin(Element):
                     or (type(names) is tuple and names and all(type(name) is str and name for name in names))):
                 raise ValueError(f"場のポケモンの数え方 {self.per_pokemon!r} は (範囲, 名前のタプル・名前の分類か None)")
 
+    def barrier_whole_coin_path(self, run: AttackRun) -> bool:
+        """v0.211（docs/barrier-remaining-hc3-v0.211.md）: バリアーの相手にも、このワザ全体のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        枚数が決まっていて（``count``。エネルギー・場の数で決まらない）、ワザのほかの要素がどれも、相手の対戦ポケモンへの、条件がないかこのコインの面で決まるダメージ
+        （目安の数字か、このコインの「おもて」で追加する ``PrintedPlusBonus``）と特殊状態の要素（入れ替え・ダメージ・前の結果の条件なし）・マヒの再付与の確かめで、特殊状態の
+        要素が少なくとも 1 つあるとき（［とつぜんどく］・［しんけいどく］・［ねばりつく］・［あやしいおどり］・［オーロラウェーブ］・［フラッシュアイ］。v0.212 から、「おもて」の数 ×
+        決まった量のダメージ（``HeadsOfCoin``）のあとに「おもて」の数で特殊状態を決める［クロスアタック］・［サンダーニードル］も）。コインは通常どおり
+        投げ、バリアーがダメージと効果を無効にする（v0.204〜v0.210 と同じ、カード文面に基づく処理）。ワザの成否のコイン（``FailOnTails``）・自分への処理は
+        この経路ではない。
+
+        v0.216（docs/barrier-forced-switch-coin-v0.216.md）から、このコインの面で決まる相手の対戦ポケモンの入れ替え（``ForceSwitch``。選ぶのは文面どおり）・手札にもどす
+        （``ReturnOpponentToHand``）と、相手に控えがいなければ失敗する確かめ（``FailWithoutOpponentBench``）も（［ふんだりけったり］・［クリスタルウェーブ］の「うら」の入れ替え、
+        ［すくいなげ］の「おもて」の手札にもどす・「うら」の入れ替え。``_whole_coin_barrier_move``）。どちらの面でも、バリアーがダメージ・入れ替え・もどす効果を無効にする
+        （入れ替えの決定を出さない）。
+
+        v0.218（docs/barrier-chosen-effect-coin-v0.218.md）から、枚数を相手（守られている相手の対戦ポケモン）についている「エネルギー」の数で決めるコイン（``per_opponent_energy``。
+        数えるのは今までどおり。数えることは効果ではない）と、このコインの面で決まる、相手の対戦ポケモンへの色マーカー（その色だけを決める ``ChooseColor``）・選ぶ特殊状態
+        （``ChosenStatus``）も（ドーブルの［ペイント］・ひかるセレビィの［ミラクルリーフ］）。選ぶ前に受けるかを評価するので、選ぶ決定を出さない。"""
+        if (run.redirect is not None or self.per_attached is not None or self.per_own_typed is not None
+                or self.per_pokemon is not None or (self.count < 1 and not self.per_opponent_energy)):
+            return False
+        others = [element for element in run.program if element is not self]
+        return (all(_whole_coin_barrier_element(element, self.name) or _whole_coin_barrier_move(element, self.name) for element in others)
+                and any(isinstance(element, (Status, ForceSwitch, ReturnOpponentToHand, ReturnOpponentToDeck, OpponentCannotAttack, OpponentRetreatLock,
+                                             OpponentPeriodLock, MoveOpponentEnergyToBench, HealCounters, PlaceMarker, ChosenStatus))
+                    for element in others))  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: 禁止・山札にもどす・つけ替え・回復も。v0.218: 色マーカー・選ぶ特殊状態も
+
+    def light_pulse_whole_coin_path(self, run: AttackRun) -> bool:
+        """v0.229（docs/light-pulse-multi-status-coin-v0.229.md）: ［ひかりのはどう］（``catalog.LIGHT_PULSE``。「次の相手の番、このカードはワザによる「ダメージ以外の効果」を
+        受けない(ダメージは受ける)」）の相手にも、このワザ全体のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない。カード ID で分けない）。
+
+        枚数が決まっていて（``count``）、ワザのほかの要素がどれも、相手の対戦ポケモンへの通常のダメージ（目安の数字。コイン・前の結果・名前・色・マーカー・タイプなどの条件なし。
+        コインで量が変わらない）か、相手の対戦ポケモンへの特殊状態の要素（条件がないかこのコインの面・「おもて」の数で決まる。この要素のコイン・入れ替え・ダメージのあと・前の結果の
+        条件なし）か、マヒの再付与の確かめで、このコインで決まる特殊状態の要素が少なくとも 1 つあり、相手への特殊状態の要素が 2 つ以上あるとき（1 回のコインで複数の特殊状態を
+        決める［ぜんしんばり］・［りんぷん］・［とつぜんどく］・［しんけいどく］・［オーロラウェーブ］・［フラッシュアイ］と、コインによらない「どく」もある［いやなかふん］）。
+        ダメージは今までどおり与え、コインは文面どおり投げ、特殊状態は（コインによるものも、よらないものも）［ひかりのはどう］が防ぐ（``Status.run`` の ``reaches``）。
+        v0.228 の ``Status.light_pulse_effect_coin_path`` と同じ読み方（カード文面に基づく実装解釈。当時の直接裁定は未確認）。コインでダメージの量・ワザの成否・ほかの効果も
+        決まるもの、自分への処理を含むもの（［ねころぶ］の自分の「ねむり」）はこの経路ではない（今までどおり HC3）。
+
+        v0.230（docs/light-pulse-whole-coin-effects-v0.230.md）から、相手への特殊状態の要素が 1 つのもの（［げんかくおんぱ］の 2 枚の「おもて」が 1 枚以上でこんらん）と、このコインの面で
+        決まる、相手の対戦ポケモンへの次の相手の番の「にげる」のエネルギーの増加（``OpponentRetreatCostIncrease``。［しめつづける］の「うら」）・「にげる」の禁止（この要素のコインのない
+        ``OpponentRetreatLock``。［とりかこむ］の「うら」）も。どちらの面の効果も［ひかりのはどう］が防ぐ（``reaches``）。特殊状態の要素が少なくとも 1 つあるときだけ（特殊状態の
+        ない移動の禁止・入れ替えなどはこの経路ではない）。
+
+        v0.235（docs/light-pulse-chosen-status-coin-v0.235.md）から、枚数を相手（守られている相手の対戦ポケモン）についている「エネルギー」の数で決めるコイン（``per_opponent_energy``。
+        数えるのは今までどおり。数えることは効果ではない。v0.218 のバリアーの ``barrier_whole_coin_path`` と同じ読み方）と、このコインの「おもて」の数で決まる、相手の対戦ポケモンへの
+        選ぶ特殊状態（この要素のコインのない ``ChosenStatus``。ひかるセレビィの［ミラクルリーフ］の「1枚でも「おもて」なら」）も。選ぶ前に受けるかを評価するので
+        （``voided_before_choice``）、選ぶ決定を出さず、特殊状態は［ひかりのはどう］が防ぐ。
+
+        v0.238（docs/light-pulse-last-hc3-v0.238.md）から、このコインの面（「おもて」の数も）で決まる、相手の対戦ポケモンを山札・手札にもどす効果・入れ替え・エネルギーカードのつけ替えと、相手に控えが
+        いなければ失敗する確かめ（``_light_pulse_whole_coin_move``。v0.216・v0.217 のバリアーの ``_whole_coin_barrier_move`` の条件のうち、この 5 つの型だけ）と、このコインより
+        前の、相手の対戦ポケモンへの通常のダメージ（``_light_pulse_plain_element``）だけのワザも（ナツメのゲンガーの［やみのこえ］・ネイティオの［エナジーサイクル］・わるいドンファンの
+        ［すくいなげ］）。ダメージは今までどおり与え、コインは文面どおり投げ、効果の面でも、もどす・入れ替える・はがす前に受けるかを評価するので（``reaches``）、［ひかりのはどう］が
+        防ぎ、入れ替え・はがすカード・つける控えを選ぶ決定を出さない（バリアーと同じ処理。カード文面に基づく実装解釈。当時の直接裁定は未確認）。失敗の確かめ・処理の対象がないときに
+        投げないこと・きぜつは変えない。"""
+        if (run.redirect is not None or self.per_attached is not None or self.per_own_typed is not None or self.per_pokemon is not None
+                or (self.count < 1 and not self.per_opponent_energy)):
+            return False
+        others = [element for element in run.program if element is not self]
+        if any(_light_pulse_whole_coin_move(element, self.name) for element in others):
+            # v0.238: もどす・入れ替え・つけ替えのワザ。ほかの要素は、このコインより前の相手の対戦ポケモンへの通常のダメージだけ
+            index = next(i for i, element in enumerate(run.program) if element is self)
+            return (not self.per_opponent_energy
+                    and any(getattr(element, "gate", None) is not None and _light_pulse_whole_coin_move(element, self.name) for element in others)
+                    and all(_light_pulse_whole_coin_move(element, self.name) or (i < index and isinstance(element, Damage) and _light_pulse_plain_element(element))
+                            for i, element in enumerate(run.program) if element is not self))
+
+        def allowed(element) -> bool:
+            if isinstance(element, ReparalysisGuard):
+                return True
+            if isinstance(element, Damage):
+                return (element.target == OPP and element.gate is None and element.local_gate is None and element.coin_name is None and element.requires is None
+                        and element.names is None and element.color_filter is None and element.marker is None and not element.has_power
+                        and element.exclude_type is None and not element.energy_cards and type(element.base) is Printed)
+            if isinstance(element, Status):
+                gate = element.gate
+                return (element.target == OPP and element.local_coin is None and element.after_switch is None and element.after_damage is None
+                        and element.if_result is None and (gate is None or gate[0] == self.name))
+            if isinstance(element, OpponentRetreatCostIncrease) or (type(element) is OpponentRetreatLock and element.local_coin is None):
+                return element.gate is not None and element.gate[0] == self.name  # v0.230: このコインの面で決まる「にげる」の効果
+            if type(element) is ChosenStatus:
+                return element.local_coin is None and element.gate is not None and element.gate[0] == self.name  # v0.235: このコインで決まる、選ぶ特殊状態
+            return False
+
+        statuses = [element for element in others if isinstance(element, (Status, ChosenStatus))]  # v0.235: 選ぶ特殊状態も
+        return (all(allowed(element) for element in others) and len(statuses) >= 1  # v0.230: 1 つ以上（v0.229 は 2 つ以上）
+                and any(getattr(element, "gate", None) is not None for element in others))
+
     def run(self, run: AttackRun) -> bool:
         count = self.count
         if self.per_attached is not None:
@@ -1570,7 +1666,8 @@ class Coin(Element):
                                                                      f"{list(E.discard_protection(run.state))}")
                 raise run.res.question("leave_locked_coin", f"ワザ {run.key} のコインが決める要素 {[type(element).__name__ for element in targeted]} は、どれも"
                                                             "はなれられないポケモンの移動だけ")
-            void_coin_question(run, movable)
+            void_coin_question(run, movable, allow_barrier=self.barrier_whole_coin_path(run),
+                               allow_light_pulse=self.light_pulse_whole_coin_path(run))  # v0.229（docs/light-pulse-multi-status-coin-v0.229.md）
         by_heads = (self.count > 1 or self.per_attached is not None or self.per_opponent_energy or self.per_own_typed is not None
                     or self.per_pokemon is not None)
         if by_heads and any(isinstance(getattr(element, "gate", None), tuple) and element.gate[0] == self.name and isinstance(element.gate[1], CoinSide)
@@ -1582,7 +1679,7 @@ class Coin(Element):
         return False
 
 
-def void_coin_question(run: AttackRun, decided: list[Element]) -> None:
+def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
     """コインの前に（v0.34）: コインの結果で処理が決まる要素 ``decided`` がどれも相手の対戦ポケモンへの要素で（``coin_receiver``）、どれもその
     ポケモンにとって無効なら、コインを投げても場は変わらないので、投げるかが決められない（kyuura の UQ-COIN-IN-NULLIFIED-ELEMENT と同じ形の問い）。
 
@@ -1617,6 +1714,15 @@ def void_coin_question(run: AttackRun, decided: list[Element]) -> None:
     damage_void = first_void(run.res, run.incoming(), owner, target) if "damage" in roles else None
     if ("effect" in roles and effect_void is None) or ("damage" in roles and damage_void is None):
         return
+    if (allow_barrier and "effect" in roles and effect_void.definition.name == "barrier"
+            and (damage_void is None or damage_void.definition.name == "barrier")):
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: ワザ全体のコインが、相手の対戦ポケモンへのダメージと特殊状態だけを決め（``Coin.barrier_whole_coin_path``）、
+        # 無効にするのがバリアーだけなら、問わずに投げる（バリアーがダメージと効果を無効にする）
+        return
+    if allow_light_pulse and "effect" in roles and "damage" not in roles and effect_void.definition.name == "light_pulse":
+        # v0.229（docs/light-pulse-multi-status-coin-v0.229.md）: ワザ全体のコインが、相手の対戦ポケモンへの複数の特殊状態だけを決め（``Coin.light_pulse_whole_coin_path``）、
+        # 無効にするのが［ひかりのはどう］なら、問わずに投げる（ダメージは受け、特殊状態は［ひかりのはどう］が防ぐ）
+        return
     if "effect" in roles:
         covers = Window.BEFORE_DAMAGE in effect_void.definition.windows  # バリアーはダメージの要素も無効にする（v0.79 までと同じ理由の文）
         kinds = effect_void.implementation.kind if covers or damage_void is None else f"{effect_void.implementation.kind}・{damage_void.implementation.kind}"
@@ -1643,13 +1749,27 @@ class FailOnTails(Element):
     waiver: bool = False
     phase: ClassVar[Phase] = Phase.NEUTRAL
 
+    def barrier_failure_coin_path(self, run: AttackRun) -> bool:
+        """v0.214（docs/barrier-failure-coin-v0.214.md）: バリアーの相手にも、このワザの失敗のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        ワザのほかの要素がどれも、相手の対戦ポケモンへの、条件がないかこのコインの面で決まるダメージ（目安の数字）と特殊状態（と、マヒの再付与の確かめ）だけで、ワザが失敗しても
+        処理する要素（``after_failure``）がなく、特殊状態の要素が少なくとも 1 つあるとき（［からではさむ］・［とげでつつく］・［でんじほう］・［ヘッドプレス］）。コインは通常どおり
+        投げ、失敗の面ならワザは失敗し（今までどおり）、成功の面ならバリアーがダメージと効果を無効にする（v0.204〜v0.213 と同じ、カード文面に基づく処理）。ダメージだけのワザ
+        （［ゴッドバード］など。``prevented_coin_damage``）と、自分・控え・エネルギーへの要素を含むワザは、この経路ではない。"""
+        if run.redirect is not None:
+            return False
+        others = [element for element in run.program if element is not self]
+        return (all(_whole_coin_barrier_element(element, self.name) and not element.after_failure for element in others)
+                and any(isinstance(element, Status) for element in others))
+
     def run(self, run: AttackRun) -> bool:
         index = next((i for i, element in enumerate(run.program) if element is self), None)
         if index is None:
             raise RuntimeError("ワザの失敗のコインの要素が、処理している要素の並びにない（エンジンの不具合）")
         # v0.80（docs/neo-trainer-components-v0.80.md 2 章）: ワザが失敗しても処理する要素（``after_failure``。メタルクラッシュの「(その場合も、…)」）は、このコインの結果で
         # 処理が決まらないので、コインが決める要素に数えない（v0.79 は数えていて、「ダメージを受けない」相手にも投げていた）
-        void_coin_question(run, [element for element in run.program[index + 1:] if not element.after_failure])
+        void_coin_question(run, [element for element in run.program[index + 1:] if not element.after_failure],
+                           allow_barrier=self.barrier_failure_coin_path(run))  # v0.214（docs/barrier-failure-coin-v0.214.md）
         flips = run.flip(self.count, by_heads=True)  # v0.35: すべて「おもて」か（「おもて」の数が枚数か）だけを使う
         run.fs.coins[self.name] = flips
         if any(side is TAILS for side in flips.results):
@@ -1661,6 +1781,115 @@ class FailOnTails(Element):
                 run.state.add_event("attack_failure_waived", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
                                     persistent_effect=waiver.kind, target_pokemon=waiver.target_pokemon)
         return False
+
+
+def _whole_coin_barrier_element(element, coin: str) -> bool:
+    """v0.211: ``Coin.barrier_whole_coin_path`` で、ワザに並んでよい要素か（相手の対戦ポケモンだけへの、このコインか条件なしのダメージ・特殊状態と、確かめの要素）。
+
+    v0.212（docs/barrier-coin-count-status-v0.212.md）から、ダメージの値に、このコインの「おもて」の数 × 決まった量（``HeadsOfCoin``。［クロスアタック］・［サンダーニードル］の
+    「「おもて」の数×20のダメージ」）も。"""
+    if isinstance(element, ReparalysisGuard):
+        return True
+    gate = getattr(element, "gate", None)
+    if gate is not None and gate[0] != coin:
+        return False
+    if isinstance(element, Damage):
+        return (element.target == OPP and element.local_gate is None and element.coin_name is None and element.requires is None and element.names is None
+                and element.color_filter is None and element.marker is None and not element.has_power and element.exclude_type is None and not element.energy_cards
+                and (type(element.base) is Printed or (type(element.base) in (PrintedPlusBonus, HeadsOfCoin) and element.base.coin == coin)))
+    if isinstance(element, Status):
+        return (element.target == OPP and element.local_coin is None and element.after_switch is None and element.after_damage is None
+                and element.if_result is None)
+    if isinstance(element, OpponentRetreatCostIncrease):
+        return True  # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: 相手の対戦ポケモンへの、次の相手の番の「にげる」エネルギーの増加（［しめつづける］の「うら」）
+    if isinstance(element, OpponentRetreatLock):
+        return element.local_coin is None  # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: 相手の対戦ポケモンへの、次の相手の番の「にげる」の禁止（［とりかこむ］の「うら」）
+    return False
+
+
+def _whole_coin_barrier_move(element, coin: str) -> bool:
+    """v0.216（docs/barrier-forced-switch-coin-v0.216.md）: ``Coin.barrier_whole_coin_path`` だけで、ワザに並んでよい移動の要素か（このコインの面で決まる、相手の対戦ポケモンの
+    入れ替え・手札にもどす効果と、相手に控えがいなければ失敗する確かめ）。``FailOnTails.barrier_failure_coin_path`` には使わない。"""
+    if isinstance(element, FailWithoutOpponentBench):
+        return True
+    gate = getattr(element, "gate", None)
+    # v0.217（docs/barrier-attack-lock-coin-v0.217.md）: 面のほかに、「おもて」の数（2 枚以上のコイン。``coin_is`` の数・``AtLeast``）で決まる要素も
+    if not (isinstance(gate, tuple) and gate[0] == coin and (isinstance(gate[1], (CoinSide, AtLeast)) or type(gate[1]) is int)):
+        return False
+    if isinstance(element, ForceSwitch):
+        return element.local_coin is None and element.after_damage is None and not element.optional and not element.required
+    if isinstance(element, Damage) and type(element.base) is Fixed:
+        # v0.217: 「おもて」の数で決まる決まった量のダメージ（デリバードの［プレゼント］の 60・40）。ほかの条件は目安の数字のダメージと同じ
+        return _whole_coin_barrier_element(dataclasses.replace(element, base=Printed()), coin)
+    if isinstance(element, (OpponentCannotAttack, OpponentPeriodLock)):
+        # v0.217: このコインの面で決まる、相手の対戦ポケモンへのワザ・移動の禁止（イトマルの［こわいかお］・クサイハナの［ねばるみつ］）
+        return element.local_coin is None and not getattr(element, "while_source_active", False) and not getattr(element, "ends_on", ())
+    if isinstance(element, HealCounters):
+        # v0.217: 相手の対戦ポケモンのダメージカウンターをとりのぞく（［プレゼント］。回復も「ワザをうけない」で受けない。v0.9 の T8）
+        return element.scope == E.HEAL_OPPONENT_ACTIVE and element.local_coin is None and element.heads_of is None
+    if isinstance(element, ChooseColor):
+        # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: このコインの面で、無色以外の色を選ぶ（ドーブルの［ペイント］）。選んだ色を読むのは相手の対戦ポケモンへの色マーカーだけ
+        # （ダメージの色の条件 ``color_filter`` は ``_whole_coin_barrier_element`` で除く。``ChooseColor.marker_only``）
+        return element.source == COLOR_ANY and element.requires is None
+    if isinstance(element, PlaceMarker):
+        # v0.218: このコインの面で、相手の対戦ポケモンにのせるマーカー（［ペイント］の色マーカー。数の上限・のっていなければ・この要素のコイン・選んだ個体のないもの）
+        return (element.target == OPP and element.chosen is None and element.local_coin is None and element.limit is None and not element.if_absent)
+    if isinstance(element, ChosenStatus):
+        return element.local_coin is None  # v0.218: このコインの「おもて」の数で決まる、選ぶ特殊状態（［ミラクルリーフ］の「1枚でも「おもて」なら」）
+    # v0.217: 山札にもどす（ナツメのゲンガーの［やみのこえ］）・エネルギーのつけ替え（ネイティオの［エナジーサイクル］。選ぶ前に受けるかを評価する）
+    return isinstance(element, (ReturnOpponentToHand, ReturnOpponentToDeck, MoveOpponentEnergyToBench))
+
+
+def _light_pulse_whole_coin_move(element, coin: str) -> bool:
+    """v0.238（docs/light-pulse-last-hc3-v0.238.md）: ``Coin.light_pulse_whole_coin_path`` で、ワザに並んでよい移動の要素か。v0.216・v0.217 のバリアーの ``_whole_coin_barrier_move`` の条件（このコインの面・
+    「おもて」の数で決まる。入れ替えは、この要素のコイン・ダメージのあとの条件・のぞむなら・使うための条件なし）を、相手に控えがいなければ失敗する確かめ・相手の対戦ポケモンを手札・
+    山札にもどす効果・入れ替え・エネルギーカードのつけ替えの型そのものだけに使う（ダメージ・禁止・回復・色マーカー・選ぶ特殊状態はこの経路ではない）。"""
+    return (type(element) in (FailWithoutOpponentBench, ForceSwitch, ReturnOpponentToHand, ReturnOpponentToDeck, MoveOpponentEnergyToBench)
+            and _whole_coin_barrier_move(element, coin))
+
+
+def voided_before_choice(run: AttackRun, owner: int, target: PokemonInPlay, element: str) -> bool:
+    """v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: 相手の対戦ポケモンに与える効果の内容だけを決める選択（色マーカーの色・選ぶ特殊状態）の前に、その効果を無効にする効果
+    （「ワザをうけない」状態。バリアー）がはたらいているかを確かめる。はたらいていれば、受けるかを評価して（``reaches``。ログ ``effect_prevented``）真を返し、選ぶ決定を出さない
+    （仮の色・特殊状態を作らない）。はたらいていなければ何もしない（評価もしない。「とうめい」のコインは今までどおり、選んだあとに効果を与える要素で投げる）。
+
+    ワザ全体のコインの前の確かめ（``void_coin_question``）が、無効にする効果のうちバリアーだけを止めずに通す（``Coin.barrier_whole_coin_path``）ので、ここに来る無効にする効果は
+    バリアーだけ（ほかの「ワザをうけない」状態は、コインの前に今までどおり HC3）。v0.235（docs/light-pulse-chosen-status-coin-v0.235.md）から、選ぶ特殊状態のコインの経路
+    （``ChosenStatus.light_pulse_effect_coin_path``・``Coin.light_pulse_whole_coin_path``）では［ひかりのはどう］も来る（同じく受けるかを評価し、選ぶ決定を出さない）。"""
+    from .kernel import first_void
+
+    if target is None or first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) is None:
+        return False
+    return not reaches(run.res, run.fs, owner, target, element)
+
+
+def _barrier_lock_coin_path(element, run: AttackRun) -> bool:
+    """v0.217（docs/barrier-attack-lock-coin-v0.217.md）: バリアーの相手にも、この要素のワザの禁止のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+    この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）のワザの禁止だけを決め（ワザ全体のコインの面ではない）、ワザのほかの要素がどれも、相手の対戦ポケモンへの条件のない
+    目安の数字のダメージと特殊状態だけのとき（イノムーの［こおりつかせる］・［にらみつける］・［しっぽをふる］・［あんじをかける］・［かなしばり］）。コインは通常どおり投げ、
+    バリアーがダメージと禁止を無効にする（v0.204〜v0.216 と同じ、カード文面に基づく処理。［かなしばり］は選ぶ前に受けるかを評価するので、選ぶ決定も出さない）。
+
+    v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）から、この要素のコインで選ぶ特殊状態（``ChosenStatus``。［ミラクルかふん］・［ミラクルりんぷん］・［デルタビーム］）にも
+    使う（条件は同じ。「おもて」なら、選ぶ前に受けるかを評価し（``voided_before_choice``）、選ぶ決定を出さない）。
+
+    v0.220（docs/barrier-element-coin-move-lock-v0.220.md）から、この要素のコインで決まる、次の相手の番の「にげる」の禁止（``OpponentRetreatLock``。イワークの［いわふうじ］・
+    ウツボットの［ようかいえき］・ナツメのルージュラの［だきつく］）と、エネルギーカードをつける禁止（``OpponentAttachLock``。カスミのメノクラゲの［クリスタルビーム］）にも使う
+    （条件は同じ。「おもて」なら、与える前に受けるかを評価し、バリアーが禁止を防ぐ）。v0.221 から相手のエネルギーのトラッシュ（``DiscardOpponentEnergy``）、v0.222
+    （docs/barrier-marker-coin-v0.222.md）から相手の対戦ポケモンにのせるマーカー（``PlaceMarker``。［あくまののろい］・［やきこがす］）、v0.223
+    （docs/barrier-next-attack-coin-v0.223.md）から相手がそれ以後ワザを使うときのコインの効果（``OpponentAttackCheck``。［スミをかける］・［オクタンほう］）、v0.224
+    （docs/barrier-last-hc3-v0.224.md）から残り HP が決まった値になるようにのせるダメージカウンター（``CountersToRemainingHp``。［ライフダウン］）にも使う。"""
+    return getattr(element, "local_coin", None) is not None and _barrier_own_coin_path(element, run)
+
+
+def _barrier_own_coin_path(element, run: AttackRun) -> bool:
+    """v0.224（docs/barrier-last-hc3-v0.224.md）: ``_barrier_lock_coin_path`` の、コインがこの要素のものであることを呼ぶ側が決めた形（``local_coin`` の値を持たず、要素がいつも
+    自分のコインを投げる［サイキックダメージ］の ``OpponentCountersByHeads``・［ツイスター］の ``ReturnAttachedCardsToHand``）。ワザ全体のコインの面（``gate``）でなく、ダメージの
+    向け先の変更がなく、ワザのほかの要素がどれも、相手の対戦ポケモンへの条件のない目安の数字のダメージと特殊状態だけのとき（条件は v0.217 と同じ）。"""
+    if (getattr(element, "gate", None) is not None or run.redirect is not None
+            or run.index >= len(run.program) or run.program[run.index] is not element):
+        return False
+    return all(_whole_coin_barrier_element(other, "") and getattr(other, "gate", None) is None for other in run.program if other is not element)
 
 
 @dataclass(frozen=True)
@@ -1762,7 +1991,18 @@ class Damage(Element):
             from .kernel import first_void
 
             void = first_void(run.res, run.incoming(), owner, receiver)
-            if void is not None:
+            # v0.201: 「コインを投げて「おもて」なら、N ダメージを追加する」（``HeadsBonus``）は、受けるポケモンの効果がダメージだけを無効にする（効果の窓を持たない。
+            # 「からにこもる」「かたまる」）なら、通常どおりコインを投げ、その結果で決まるダメージに無効を当てる（カード文面と既存のルールに基づく実装解釈。
+            # docs/quick-attack-prevented-coin-v0.201.md）。v0.202 から、「コインを N 枚投げ、「おもて」の数×M のダメージ」（``HeadsTimes``）も同じ（docs/coin-times-prevented-damage-v0.202.md）。
+            # ワザ全体を受けない効果（バリアー。効果の窓も持つ）と、ほかのコインのダメージ（たまなげMAX・つのでつつく・相手が投げるコインなど）は今までどおり問う
+            damage_only = void is not None and Window.BEFORE_EFFECT not in void.definition.windows
+            flips_through = getattr(self.base, "flip_against_damage_only_void", False) and not gate_only_damage
+            # v0.205（docs/barrier-coin-damage-v0.205.md）: ワザが相手の対戦ポケモンへのダメージだけで終わる（ほかの要素がない）なら、バリアー（catalog.BARRIER。ワザを受けない）の
+            # 相手でもコインを通常どおり投げ、結果のダメージにバリアーを当てる（v0.204 の［まきつく］と同じ、カード文面に基づく読み方）。自分への効果・ほかの対象・成否のコイン・
+            # バリアーでない無効は今までどおり問う
+            barrier_only_damage = (void is not None and void.definition.name == "barrier" and self.target == OPP and run.redirect is None
+                                   and all(isinstance(element, Damage) and element.target == OPP for element in run.program))
+            if void is not None and not (flips_through and (damage_only or barrier_only_damage)):
                 raise run.res.question("prevented_coin_damage", f"ポケモン {receiver.pokemon_id}",
                                        E.prevented_coin_damage_error(receiver.pokemon_id, void.implementation.kind))
         if self.local_gate is not None:
@@ -2157,6 +2397,103 @@ class Status(Element):
         entry = state.effects.attack_entry(key.card_id, key.attack_index)
         return entry is not None and type(entry.effect) in self.NULLIFIED_COIN_EFFECTS
 
+    def focus_band_before_paralysis_coin(self, run: AttackRun, target: PokemonInPlay | None) -> bool:
+        """v0.203（docs/focus-band-paralysis-coin-v0.203.md）: きあいのハチマキのコインを、残りHPがなくなった時点で投げる場面か（状態と要素の値だけで決める。状態を変えない）。
+
+        相手の対戦ポケモンへの「おもて」でマヒにするこの要素のコイン（ほかの条件・「うら」の効果・特殊などくのない形）が、このワザの最後の要素で、その対象がこのワザの
+        ダメージで残りHPがなくなり、きあいのハチマキがはたらく（``kernel.focus_band_of``）とき。適用範囲はこの場面だけで、あとのダメージ・ダメージカウンター・ほかの効果・
+        ［こらえる］（KS1）は今までどおり FB1・KS1 で止める。"""
+        if (self.condition != PARALYSIS or self.target != OPP or self.local_coin is not HEADS or self.otherwise is not None or self.gate is not None
+                or self.if_result is not None or self.after_switch is not None or self.after_damage is not None or self.poison_damage is not None
+                or self.poison_multiplier != 1):
+            return False
+        if target is None or run.redirect is not None or run.index != len(run.program) - 1 or run.program[run.index] is not self:
+            return False
+        if run.state.is_face_down(target) or not E.knocked_by_hp(run.state, target):
+            return False
+        from .kernel import focus_band_of
+
+        return focus_band_of(run.res, target) is not None
+
+    def barrier_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.204（docs/barrier-effect-coin-v0.204.md）: バリアーの相手にもこの要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない。カード ID で分けない）。
+
+        相手の対戦ポケモンへの、この要素のコインで特殊状態を決める要素（「うら」の効果・ワザ全体のコイン・前の結果・入れ替え・ダメージのあとの条件・特殊などくのない形）で、
+        同じワザの前の要素に相手へのダメージの要素があり（ダメージのあとの追加効果）、ほかの要素がどれも相手へのダメージの要素のとき。v0.206 から、ワザ全体がこの要素だけのとき
+        （ダメージのない効果のコイン）も。v0.207（docs/barrier-either-status-coin-v0.207.md）から、「うら」の効果（``otherwise``。［くさいガス］の「おもて」ならどく・「うら」なら
+        こんらん）のある要素も（どちらの枝もこの要素の対象（相手の対戦ポケモン）への効果）。v0.208 から、相手への処理を条件にしない、決まった量の自分へのダメージ（［どくばりタックル］）が並ぶワザも。v0.209 から、相手への処理を条件にしない、決まった枚数の自分のエネルギーのトラッシュ（［ふしぎなほのお］）が並ぶワザも。v0.210 から、自分のマーカーを決まった数取りのぞく要素（［ほねこんぼう］のほねカウンター）が並ぶワザも。コインでダメージの量・ワザの成否を決める
+        経路、自分への効果（自分へのダメージ・自分のマーカー・自分の特殊状態を含むワザ）、別の対象への処理はこの経路ではない。"""
+        # v0.211（docs/barrier-remaining-hc3-v0.211.md）: 特別などく（``poison_damage``・``poison_multiplier``。［どくどくエキス］の「どく」のダメージカウンターの数が 2 倍）も
+        # この経路（バリアーはどくそのものを無効にするので、どくの量の指定は場を変えない）
+        if (self.target != OPP or self.local_coin is None or self.gate is not None or self.if_result is not None
+                or self.after_switch is not None or self.after_damage is not None):
+            return False
+        if run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self:
+            return False
+        others = [element for element in run.program if element is not self]
+        if not others:
+            # v0.206（docs/barrier-effect-only-coin-v0.206.md）: ワザ全体がこの要素だけ（登録でダメージのない、コインで相手の対戦ポケモンへの特殊状態だけを決めるワザ。
+            # ［なめる］など）でも、バリアーの相手にコインを 1 回投げ、バリアーが効果を無効にする
+            return True
+        # v0.208（docs/barrier-self-damage-coin-v0.208.md）: 自分へのダメージの要素は、相手へのダメージ・効果を条件にしないもの（ワザ全体のコイン・この要素のコイン・前の結果・
+        # コインの名前のない、決まった量。［どくばりタックル］の「自分にも20ダメージ」）だけ、相手への処理と並んでいてよい（バリアーは相手へのダメージと効果を防ぎ、自分への
+        # ダメージは文面どおり、順番も今までどおり処理する）
+        # v0.209（docs/barrier-own-energy-discard-coin-v0.209.md）: ワザを使ったポケモン自身のエネルギーを決まった枚数トラッシュする要素も、相手への処理を条件にしない
+        # もの（ワザ全体のコイン・この要素のコイン・コインの数の枚数・好きなだけ・必要より多い分・山札の枚数のないもの。トラッシュの時点はワザの効果。トラッシュできないとき
+        # はワザが失敗する。［ふしぎなほのお］の「自分についている「炎」エネルギーカードを1枚トラッシュし」）だけ、並んでいてよい（トラッシュは文面どおり、順番も今までどおり）
+        # v0.210（docs/barrier-bone-club-coin-v0.210.md）: ワザを使ったポケモン自身のマーカーを決まった数取りのぞく要素（``RemoveOwnMarkers``。コインや前の結果の条件を
+        # 持たない。のっているかはワザを使うための条件として宣言の前に確かめる。［ほねこんぼう］の「それを1つとりのぞいて」）も、並んでいてよい（取りのぞきは文面どおり、
+        # 順番も今までどおり）
+        def allowed(element) -> bool:
+            if isinstance(element, RemoveOwnMarkers):
+                return element.count > 0
+            if isinstance(element, Damage) and element.target == OPP:
+                return True
+            return _fixed_own_side_element(element)  # v0.237: v0.208・v0.209 の条件を関数にした（同じ条件）
+
+        return (all(allowed(element) for element in others) and any(isinstance(element, Damage) and element.target == OPP for element in others)
+                and run.program.index(self) > 0)
+
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.228（docs/light-pulse-status-coin-v0.228.md）: ［ひかりのはどう］（``catalog.LIGHT_PULSE``。「次の相手の番、このカードはワザによる「ダメージ以外の効果」を
+        受けない(ダメージは受ける)」）の相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない。カード ID で分けない）。
+
+        相手の対戦ポケモンへの、この要素のコインで特殊状態だけを決める要素（「うら」の効果 ``otherwise`` は、どちらの枝も同じ相手への特殊状態なのでよい。ワザ全体の
+        コイン・前の結果・入れ替え・ダメージのあとの条件はない形）で、ワザのほかの要素がない（ダメージのない、特殊状態だけのワザ）か、ほかの要素がどれも同じ相手への
+        通常のダメージ（コインも前の結果も名前・色・マーカー・タイプなどの条件も持たない、相手の対戦ポケモンへのダメージの要素）で、この要素より前にあるとき。
+        ダメージは今までどおり与え、コインは文面どおり 1 回投げ、特殊状態は［ひかりのはどう］が防ぐ（下の ``reaches``）。コインでダメージの量・ワザの成否・別の対象への
+        効果も決まるもの、自分への処理・別の対象への処理を含むものはこの経路ではない（今までどおり HC3）。カード文面に基づく実装解釈。当時の直接裁定は未確認。
+
+        v0.237（docs/light-pulse-self-side-coin-v0.237.md）: ワザを使ったポケモン自身への、相手への効果を条件にしない処理（``_light_pulse_own_side_element``）がこの要素より前に
+        並ぶワザも（相手の対戦ポケモンへの通常のダメージが少なくとも 1 つあるとき）。［ひかりのはどう］が防ぐのは相手の対戦ポケモンへの「ダメージ以外の効果」だけなので、自分への
+        処理は文面どおり、順番も今までどおり処理する（v0.208・v0.209 のバリアーの経路と同じ条件の、決まった量の自分へのダメージ（［どくばりタックル］）・決まった枚数の自分の
+        エネルギーのトラッシュ（［ふしぎなほのお］。トラッシュできないときはワザが失敗する）と、相手へのダメージを与えた後の自分のねむり（［ねころぶ］。ダメージを与えなかった
+        ときは、今までどおり自分のねむりの要素が v0.17b の Z23 の問いで止める））。カード文面に基づく実装解釈。当時の直接裁定は未確認。"""
+        if (self.target != OPP or self.local_coin is None or self.gate is not None or self.if_result is not None
+                or self.after_switch is not None or self.after_damage is not None):
+            return False
+        if run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self:
+            return False
+        others = [element for element in run.program if element is not self]
+        if not others:
+            return True
+
+        def plain_opponent_damage(element) -> bool:
+            if not isinstance(element, Damage) or element.target != OPP:
+                return False
+            if (element.gate is not None or element.local_gate is not None or element.coin_name is not None or element.requires is not None
+                    or element.names is not None or element.color_filter is not None or element.marker is not None or element.has_power
+                    or element.exclude_type is not None or element.energy_cards):
+                return False
+            base = element.base
+            return getattr(base, "coin_count", None) is None and not getattr(base, "local_coins", 0)
+
+        own_side = [element for element in others if not plain_opponent_damage(element)]
+        if own_side and not (all(_light_pulse_own_side_element(element, others, plain_opponent_damage) for element in own_side)
+                             and any(plain_opponent_damage(element) for element in others)):
+            return False  # v0.237: 自分への処理は、相手へのダメージと並ぶ、上の形だけ
+        return all(run.program.index(element) < run.program.index(self) for element in others)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -2177,6 +2514,12 @@ class Status(Element):
             if result.dealt <= 0 and not (immune and self.local_coin is None):
                 raise run.res.question("effect_after_no_damage", f"ポケモン {result.pokemon_id}",
                                        E.effect_after_no_damage_error(str(run.key), result, self.condition))
+        if self.focus_band_before_paralysis_coin(run, target):
+            # v0.203（利用者の選んだ読み方 A）: 残りHPがなくなった時点で、きあいのハチマキのコインを投げる。「おもて」なら残りHP 10 のポケモンにこの要素を続け（コインを投げ、
+            # 「おもて」ならマヒ）、「うら」なら残りHPがないまま（下の knocked_out で対象がなく、この要素のコインは投げない。きぜつの判定の窓では投げ直さない）
+            from .kernel import focus_band_now
+
+            focus_band_now(run.res, target)
         if run.knocked_out(target):
             run.ko_prevention_conflict(target, owner)
             return False
@@ -2222,7 +2565,12 @@ class Status(Element):
                 if run.flip(1).results[0] is self.local_coin:
                     reaches(run.res, run.fs, owner, target, self.condition)  # 受けないと決まっている（偽。ログ attack_evaded）
                 return False
-            prevented_effect_coin(run, owner, target)  # v0.31: 「ワザをうけない」状態（バリアー）なら、効果だけを決めるコインを投げるか決まらない
+            # v0.31: 「ワザをうけない」状態（バリアー）なら、効果だけを決めるコインを投げるか決まらない。v0.204（docs/barrier-effect-coin-v0.204.md）: ダメージのあとに
+            # 相手への特殊状態を決めるこの要素のコイン（``barrier_effect_coin_path``）は、バリアーの相手でもコインを通常どおり 1 回投げ、バリアーが効果を無効にする（下の reaches）
+            # v0.228（docs/light-pulse-status-coin-v0.228.md）: ［ひかりのはどう］の相手への、特殊状態だけを決めるこの要素のコイン（``light_pulse_effect_coin_path``）も、
+            # コインを通常どおり 1 回投げ、［ひかりのはどう］が特殊状態を防ぐ（下の reaches）
+            prevented_effect_coin(run, owner, target, allow_barrier=self.barrier_effect_coin_path(run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))
             condition = self.condition
             if run.flip(1).results[0] is not self.local_coin:
                 if self.otherwise is None:
@@ -2239,17 +2587,56 @@ class Status(Element):
         return False
 
 
-def prevented_effect_coin(run: AttackRun, owner: int, target: PokemonInPlay) -> None:
+def _fixed_own_side_element(element) -> bool:
+    """v0.208・v0.209 の ``Status.barrier_effect_coin_path`` の、ワザを使ったポケモン自身への、相手への処理を条件にしない要素か（v0.237 で関数にした。条件は同じ）:
+    決まった量の自分へのダメージ（ワザ全体のコイン・この要素のコイン・前の結果・コインの名前のないもの。［どくばりタックル］の「自分にも20ダメージ」）か、決まった枚数の
+    自分のエネルギーのトラッシュ（ワザ全体のコイン・この要素のコイン・コインの数の枚数・好きなだけ・必要より多い分・山札の枚数のないもの。トラッシュの時点はワザの効果。
+    トラッシュできないときはワザが失敗する。［ふしぎなほのお］）。"""
+    if isinstance(element, DiscardOwnEnergy):
+        return (element.gate is None and element.local_coin is None and element.heads_of is None and element.tails_of is None and not element.any_number
+                and not element.excess_over_cost and not element.deck_limit and isinstance(element.count, int) and element.count > 0
+                and element.timing == TIMING_EFFECT and element.when_lacking == LACKING_FAIL)
+    return (isinstance(element, Damage) and element.target == SELF and element.gate is None and element.local_gate is None and element.requires is None
+            and element.coin_name is None and isinstance(element.base, Fixed))
+
+
+def _light_pulse_own_side_element(element, others, plain_opponent_damage) -> bool:
+    """v0.237（docs/light-pulse-self-side-coin-v0.237.md）: ［ひかりのはどう］の相手への、この要素のコインの経路（``Status.light_pulse_effect_coin_path``）で並んでよい、
+    ワザを使ったポケモン自身への処理か（その型そのもの。派生した型は含めない）: ``_fixed_own_side_element``（自分へのダメージ・自分のエネルギーのトラッシュ）か、同じワザの
+    相手の対戦ポケモンへの通常のダメージ（``plain_opponent_damage``）を与えた後の、コインや前の結果の条件のない自分の特殊状態（［ねころぶ］「ダメージを与えた後、自分を
+    「ねむり」状態にする」。``after_damage``）。"""
+    if type(element) in (Damage, DiscardOwnEnergy):
+        return _fixed_own_side_element(element)
+    if type(element) is not Status:
+        return False
+    return (element.target == SELF and element.after_damage is not None and element.gate is None and element.local_coin is None and element.otherwise is None
+            and element.if_result is None and element.after_switch is None and element.poison_damage is None and element.poison_multiplier == 1
+            and not element.reparalysis_check
+            and any(isinstance(other, Damage) and other.name == element.after_damage and plain_opponent_damage(other) for other in others))
+
+
+def prevented_effect_coin(run: AttackRun, owner: int, target: PokemonInPlay, *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
     """効果の要素のコインの前に、対象が効果の要素を無効にする状態（v0.31。バリアー）なら問い（HC3。コインはその効果だけを決めるので、投げるかが
-    決められない。v0.4b の ``prevented_coin_damage`` と同じ形）。"""
+    決められない。v0.4b の ``prevented_coin_damage`` と同じ形）。
+
+    ``allow_barrier``（v0.204。docs/barrier-effect-coin-v0.204.md）: 無効にする効果がバリアー（``catalog.BARRIER``。「次の相手の番の「ワザ」をうけない」）なら問わない
+    （コインは通常どおり投げ、バリアーが効果を無効にする。「ワザをうけない」を、ワザを受けるポケモンへの処理に当てた実装解釈）。ほかの効果の要素を無効にする効果
+    （［クリスタルボディ］・［ニュートラルシールド］など）は今までどおり問う。
+
+    ``allow_light_pulse``（v0.228。docs/light-pulse-status-coin-v0.228.md）: 無効にする効果が［ひかりのはどう］（``catalog.LIGHT_PULSE``。「ワザによる「ダメージ以外の
+    効果」を受けない」）なら問わない（呼ぶ側が決めた経路だけ。``Status.light_pulse_effect_coin_path``）。"""
     from .kernel import first_void
 
     void = first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT)
+    if void is not None and allow_barrier and void.definition.name == "barrier":
+        return
+    if void is not None and allow_light_pulse and void.definition.name == "light_pulse":
+        return
     if void is not None:
         raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{void.implementation.kind}）")
 
 
-def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay) -> None:
+def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay, *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
     """相手の対戦ポケモンへの効果だけを決めるこの要素のコインの前の問い（v0.76。v0.36 の ``OpponentAttackCheck`` の ``local_coin`` と同じ順番を関数にした）: 前の要素の
     「とうめい」で受けないと決まっていれば T19b（``evaded_effect_coin``）、効果の要素を無効にする状態（「ワザをうけない」。バリアー）なら HC3（``prevented_effect_coin``）。
     ダメージだけを防ぐ状態（「ダメージを受けない」）では効果は受けるので、止めずに投げる。"""
@@ -2257,7 +2644,44 @@ def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay) -> 
         final = run.fs.evaded.get(target.pokemon_id)
         raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-    prevented_effect_coin(run, owner, target)
+    prevented_effect_coin(run, owner, target, allow_barrier=allow_barrier,  # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: 呼ぶ側が決めた経路だけ、バリアーなら問わない
+                          allow_light_pulse=allow_light_pulse)  # v0.230: 呼ぶ側が決めた経路だけ、［ひかりのはどう］なら問わない
+
+
+def _light_pulse_plain_element(element) -> bool:
+    """v0.230（docs/light-pulse-whole-coin-effects-v0.230.md）: ［ひかりのはどう］の相手への、この要素のコインの経路で、ワザに並んでよい要素か: 相手の対戦ポケモンへの通常のダメージ
+    （目安の数字。コイン・前の結果・名前・色・マーカー・タイプなどの条件なし）か、コインによらない相手の対戦ポケモンへの特殊状態（ワザ全体のコイン・この要素のコイン・入れ替え・
+    ダメージのあと・前の結果の条件なし）。"""
+    if isinstance(element, Damage):
+        return (element.target == OPP and element.gate is None and element.local_gate is None and element.coin_name is None and element.requires is None
+                and element.names is None and element.color_filter is None and element.marker is None and not element.has_power
+                and element.exclude_type is None and not element.energy_cards and type(element.base) is Printed)
+    if isinstance(element, Status):
+        return (element.target == OPP and element.gate is None and element.local_coin is None and element.after_switch is None
+                and element.after_damage is None and element.if_result is None)
+    return False
+
+
+def _light_pulse_lock_coin_path(element, run: AttackRun) -> bool:
+    """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素のワザの禁止・エネルギーカードをつける禁止のコインを投げる経路か（状態と
+    要素の値だけで決める。状態を変えない。カード ID で分けない）。
+
+    この要素のコイン（``local_coin``。ワザ全体のコインの面（``gate``）ではない）で、相手の対戦ポケモン（このワザを受けた相手）への禁止だけを決め、ダメージの向け先の変更がなく、
+    ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない特殊状態（``_light_pulse_plain_element``）か、ほかの要素がないとき。ダメージは
+    今までどおり与え、コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が禁止を防ぐ（``reaches``。v0.231 の ``OpponentRetreatLock.light_pulse_effect_coin_path`` と同じ、
+    カード文面に基づく実装解釈）。呼ぶ側が要素の種類と値（選ぶ禁止の条件・最大HPの条件・発生源の場所の条件など）を決める。"""
+    return getattr(element, "local_coin", None) is not None and _light_pulse_own_coin_path(element, run)
+
+
+def _light_pulse_own_coin_path(element, run: AttackRun) -> bool:
+    """v0.236（docs/light-pulse-counter-coin-v0.236.md）: ``_light_pulse_lock_coin_path`` の、コインがこの要素のものであることを呼ぶ側が決めた形（``local_coin`` の値を持たず、
+    要素がいつも自分のコインを投げる［サイキックダメージ］の ``OpponentCountersByHeads``。v0.224 のバリアーの ``_barrier_own_coin_path`` と同じ切り分け）。ワザ全体のコインの面
+    （``gate``）でなく、ダメージの向け先の変更がなく、ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない特殊状態か、ほかの要素が
+    ないとき。"""
+    if (getattr(element, "gate", None) is not None or run.redirect is not None
+            or run.index >= len(run.program) or run.program[run.index] is not element):
+        return False
+    return all(_light_pulse_plain_element(other) and i < run.index for i, other in enumerate(run.program) if other is not element)
 
 
 def _leave_prevented(run: AttackRun, owner: int, pokemon: PokemonInPlay, cause: str, coin: CoinSide | None) -> bool:
@@ -2328,6 +2752,46 @@ class ForceSwitch(Element):
         target = run.opponent_active()
         return target is not None and leave_lock(run.state, 1 - run.player, target) is not None
 
+    def barrier_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.215（docs/barrier-switch-coin-v0.215.md）: バリアーの相手にも、この要素の入れ替えのコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        この要素のコインで相手の対戦ポケモンの入れ替えだけを決め（ワザ全体のコイン・ダメージのあとの条件・のぞむならの入れ替え・使うための条件なし）、ワザのほかの要素がどれも、
+        この入れ替えで新しく出た相手の対戦ポケモンへの特殊状態（``Status.after_switch`` がこの要素の名前）だけのとき（キョウのベトベターの［ベトベトハンド］: 「おもて」なら
+        控えと入れ替え、新しい対戦ポケモンをどく）。コインは通常どおり投げる。「おもて」でもバリアーが入れ替えを無効にするので、入れ替えの決定を出さず、新しく出たポケモンが
+        いないので、どくの要素は何もしない（今までの ``after_switch`` の扱い）。
+
+        v0.216（docs/barrier-forced-switch-coin-v0.216.md）から、ほかの要素がないワザ（［ほえる］・［ゆうわく］。相手に控えがいなければ使えない ``required`` も）と、入れ替えの
+        前の、相手の対戦ポケモンへの条件のない目安の数字のダメージ（［いかくこうげき］。バリアーがダメージを無効にする今までの処理のあとに、コインを投げる）も。"""
+        if (self.local_coin is None or self.gate is not None or self.after_damage is not None or self.optional or run.redirect is not None
+                or run.index >= len(run.program) or run.program[run.index] is not self):
+            return False
+        return all((isinstance(element, Status) and element.target == OPP and element.after_switch == self.name and element.local_coin is None
+                    and element.gate is None and element.after_damage is None and element.if_result is None)
+                   or (i < run.index and isinstance(element, Damage) and type(element.base) is Printed and element.gate is None
+                       and _whole_coin_barrier_element(element, self.name))
+                   for i, element in enumerate(run.program) if element is not self)
+
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.230（docs/light-pulse-whole-coin-effects-v0.230.md）: ［ひかりのはどう］の相手にも、この要素の入れ替えのコインを投げる経路か（状態と要素の値だけで決める。状態を変えない。
+        カード ID で分けない）。
+
+        この要素のコインで相手の対戦ポケモンの入れ替えだけを決め（ワザ全体のコイン・ダメージのあとの条件・のぞむならの入れ替え・使うための条件なし）、ワザのほかの要素が 1 つ以上あり、
+        どれもこの入れ替えで新しく出た相手の対戦ポケモンへの特殊状態（``Status.after_switch`` がこの要素の名前）だけのとき（キョウのベトベターの［ベトベトハンド］）。
+        コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が入れ替えを防ぐので、入れ替えの決定を出さず、新しく出たポケモンがいないので、どくの要素は何もしない（バリアーの
+        v0.215 と同じ ``after_switch`` の扱い）。カード文面に基づく実装解釈。
+
+        v0.231（docs/light-pulse-move-lock-switch-coin-v0.231.md）から、ほかの要素のない入れ替え（ブルーの［ほえる］。相手に控えがいなければ使えない ``required`` のわるいペルシアンの
+        ［ゆうわく］も）と、入れ替えの前の、相手の対戦ポケモンへの通常のダメージ（``_light_pulse_plain_element``。アーボックの［いかくこうげき］）も（バリアーの v0.216 と同じ形）。
+        ダメージは今までどおり与え、コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が入れ替えを防ぐので、入れ替えの決定を出さない。選ぶ側・きぜつしたとき・控えのない
+        ときの処理は変えない。"""
+        if (self.local_coin is None or self.gate is not None or self.after_damage is not None or self.optional or run.redirect is not None
+                or run.index >= len(run.program) or run.program[run.index] is not self):
+            return False
+        return all((isinstance(element, Status) and element.target == OPP and element.after_switch == self.name and element.local_coin is None
+                    and element.gate is None and element.after_damage is None and element.if_result is None)
+                   or (i < run.index and isinstance(element, Damage) and _light_pulse_plain_element(element))
+                   for i, element in enumerate(run.program) if element is not self)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -2355,7 +2819,8 @@ class ForceSwitch(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target)
+            prevented_effect_coin(run, opponent, target, allow_barrier=self.barrier_effect_coin_path(run),  # v0.215（docs/barrier-switch-coin-v0.215.md）
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.230
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.FORCED_SWITCH_ELEMENT):
@@ -2987,11 +3452,14 @@ class RecoverEnergy(Element):
 
 @dataclass(frozen=True)
 class HeadsBonus:
-    """「コインを投げて「おもて」なら、``bonus`` ダメージを追加」（でんこうせっか・ひをふく）。コインはダメージの要素の中（ダメージの量だけを決める。
-    受けるポケモンがダメージを受けない状態なら投げるかが決まらない。v0.4b と同じ問い）。"""
+    """「コインを投げて「おもて」なら、``bonus`` ダメージを追加」（でんこうせっか・ひをふく）。コインはダメージの要素の中（ダメージの量だけを決める）。
+    v0.4b〜v0.200 は、受けるポケモンがダメージを受けない状態なら投げるかが決まらないとして問うた。v0.201 から、ダメージだけを無効にする効果（からにこもる・かたまる）なら
+    コインを投げて結果のダメージに無効を当てる。ワザを受けない効果（バリアー）は今までどおり問う（``Damage.run``）。"""
 
     bonus: int
     local_coins: ClassVar[int] = 1
+    # v0.201: 受けるポケモンの効果がダメージだけを無効にするとき、コインを投げて結果のダメージに無効を当てる（``Damage.run``。問わない）
+    flip_against_damage_only_void: ClassVar[bool] = True
 
     def value(self, run: AttackRun, flips: CoinFlips | None) -> int:
         return run.attack.damage + (self.bonus if flips.results[0] is HEADS else 0)
@@ -3434,6 +3902,11 @@ class OpponentCannotAttack(Element):
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())  # v0.92: このワザで HP 以上なら処理の対象がない（ワザ全体のコインを投げない。p.309）
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の次の相手の番のワザの禁止のコインを投げる経路か（``_light_pulse_lock_coin_path``。
+        ニドラン♀・コラッタ・イーブイの［しっぽをふる］・サイホーンの［にらみつける］・ナツメのスリープの［あんじをかける］）。"""
+        return type(self) is OpponentCannotAttack and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -3445,7 +3918,8 @@ class OpponentCannotAttack(Element):
         if self.local_coin is not None:
             if run.fs.reception.get(target.pokemon_id) is False:
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}")
-            prevented_effect_coin(run, opponent, target)
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -3517,11 +3991,53 @@ class DiscardOpponentEnergy(Element):
                 finals = [run.fs.evaded.get(pokemon.pokemon_id) for pokemon in live]
                 raise run.res.question("evaded_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}",
                                        E.evaded_effect_coin_error(live[0].pokemon_id, finals[0]) if len(live) == 1 and finals[0] is not None else None)
-            if all(first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) is not None for pokemon in live):
+            voids = [first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) for pokemon in live]
+            # v0.234（docs/light-pulse-opponent-energy-discard-coin-v0.234.md）: 呼ぶ側の経路ごとに、問わない守り（バリアー・［ひかりのはどう］）。守りのない
+            # ポケモンが 1 匹でもいれば今までどおり問わない。守られたポケモンがどれも経路の守りなら、コインを通常どおり投げ、「おもて」でも ``_next`` の ``reaches`` で防ぐ
+            allowed = {name for name, on in (("barrier", self.barrier_coin_path(run)), ("light_pulse", self.light_pulse_effect_coin_path(run))) if on}
+            if all(void is not None for void in voids) and not all(void.definition.name in allowed for void in voids):
                 raise run.res.question("prevented_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}")
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         return self._next(run, [pokemon.pokemon_id for pokemon in targets])
+
+    def barrier_coin_path(self, run: AttackRun) -> bool:
+        """v0.221（docs/barrier-opponent-energy-discard-coin-v0.221.md）: バリアーの相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        相手の対戦ポケモンだけ（控え全員 ``each_bench``・選んだ個体 ``chosen`` でない）のエネルギーカード 1 枚のトラッシュを、この要素のコインで決め、ワザのほかの要素が
+        相手の対戦ポケモンへの条件のない目安の数字のダメージと特殊状態だけのとき（v0.217 の ``_barrier_lock_coin_path``。［はかいビーム］・［はかいでんぱ］・［ようかい］・
+        ［サイコブラスト］・［はかいのうず］・［はかいのいちげき］）。コインは通常どおり投げ、「おもて」ならトラッシュする前に受けるかを評価し（``_next`` の ``reaches``）、
+        バリアーが防ぐので、トラッシュするカードを選ぶ決定を出さない（エネルギーは残る）。ほかの「ワザをうけない」状態（［ニュートラルシールド］など）は今までどおり HC3。
+
+        v0.224（docs/barrier-last-hc3-v0.224.md）: 控え全員（``each_bench``）にも当てる。止めていたのは、エネルギーカードのついた相手のポケモンがどれもバリアーで守られているとき
+        （守られていない控えについていれば、今までどおり止めずに投げる）。コインは通常どおり投げ、「おもて」ならポケモンごとに受けるかを評価し、守られたポケモンは選ぶ決定を出さずに
+        防ぐ。この要素のコインで決め、ワザの最後の要素（あとの要素がこのコインを読まない）で、ワザ全体のコインの面とダメージの向け先の変更がないとき（［スーパーデストロイ］と、
+        自分の炎エネルギーのトラッシュ・相手へのダメージ・控えへのダメージのあとの［やきつくす］）。前の要素はコインの前に処理し、このコインに依らない。"""
+        if self.chosen is not None or self.local_coin is None:
+            return False
+        if self.each_bench:
+            return self._last_own_coin(run)
+        return _barrier_lock_coin_path(self, run)
+
+    def _last_own_coin(self, run: AttackRun) -> bool:
+        """v0.224: 控え全員（``each_bench``）への、この要素のコインの経路の形: ワザの最後の要素で、ダメージの向け先の変更とワザ全体のコインの面がない（前の要素はこのコインに依らない）。"""
+        return (run.redirect is None and run.index == len(run.program) - 1 and run.program[run.index] is self
+                and all(getattr(other, "gate", None) is None for other in run.program))
+
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.234（docs/light-pulse-opponent-energy-discard-coin-v0.234.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。
+        状態を変えない。カード ID で分けない）。
+
+        相手の対戦ポケモンだけ（選んだ個体 ``chosen`` でない）なら、v0.232 の ``_light_pulse_lock_coin_path``（この要素のコインで、ほかの要素がこの要素より前の相手の対戦ポケモンへの
+        通常のダメージだけ。［ようかい］・［サイコブラスト］・［はかいのうず］・［はかいのいちげき］）。控え全員（``each_bench``）なら、v0.224 のバリアーと同じ形（ワザの最後の要素。
+        ［スーパーデストロイ］・［やきつくす］）。止めていたのは、エネルギーカードのついた相手のポケモンがどれも守られているときだけ。コインは通常どおり投げ、「おもて」でも
+        ポケモンごとに受けるかを評価し（``_next`` の ``reaches``）、［ひかりのはどう］で守られたポケモンは、トラッシュするカードを選ぶ決定を出さずに防ぐ（エネルギーは残る）。
+        守られていないポケモンは今までどおり選んでトラッシュする。v0.228〜v0.233 と同じ、カード文面に基づく実装解釈。"""
+        if type(self) is not DiscardOpponentEnergy or self.chosen is not None or self.local_coin is None:
+            return False
+        if self.each_bench:
+            return self._last_own_coin(run)
+        return _light_pulse_lock_coin_path(self, run)
 
     @staticmethod
     def _voided(run: AttackRun, pokemon: PokemonInPlay) -> E.EnergyDiscardVoid | None:
@@ -3720,7 +4236,11 @@ def attach_prevented(run: AttackRun, pokemon: PokemonInPlay, element: str) -> bo
 @dataclass(frozen=True)
 class AttachFromDiscard(Element):
     """自分のトラッシュに ``energy_type`` の基本エネルギーカードがあれば、最大 ``max_cards`` 枚を取り出して、自分（ワザを使ったポケモン）につける
-    （v0.31。マチスのエレブーの「たいでん」）。なければ何もしない（「あれば」）。0 枚を選べるかは決められない（HC7。答えのときに止める）。"""
+    （v0.31。マチスのエレブーの「たいでん」）。なければ何もしない（「あれば」）。0 枚を選べるかは決められない（HC7。答えのときに止める）。
+
+    v0.227（docs/taiden-at-least-one-v0.227.md）: ``at_least_one`` が真なら、選べるカードがあるときは 1 枚から ``max_cards`` 枚まで（下限 1。空の答えは決定の枚数の
+    確かめで受け付けない通常の不正な入力で、HC7 に当てない）。「あれば」は解決のときの条件、「最大2枚」は選べる枚数の上限と読む（マチスのエレブーの「たいでん」の 3 登録。
+    プレイ用のエンジンの実装解釈。当時の公式の裁定は未確認）。選べるカードがなければ、今までどおり決定を出さずに進む。偽（既定）の「最大N枚」は HC7 のまま"""
 
     energy_type: EnergyType | None  # v0.75: None は「エネルギーカード」（種類・タイプを問わない。ミュウツーの「エネルギーきゅうしゅう」）
     max_cards: int
@@ -3731,6 +4251,7 @@ class AttachFromDiscard(Element):
     # 「自分のトラッシュに「悪」エネルギーカードがあれば」（「悪」の基本エネルギーカードはない）。偽（既定）なら、その色の基本エネルギーカードだけ（v0.31〜v0.112 と同じ）。レインボー
     # エネルギーはどちらも RB2、ミラクルエネルギー（場の外では色がない。v0.85）はどちらも選べない
     typed_cards: bool = False
+    at_least_one: bool = False  # v0.227: 選べるカードがあれば 1 枚以上（「たいでん」の「あれば、最大2枚を取り出して」）
     phase: ClassVar[Phase] = Phase.EFFECT
     decision_kind: ClassVar[str] = ATTACH_FROM_DISCARD
     discard_protected = _discard_protected
@@ -3738,6 +4259,8 @@ class AttachFromDiscard(Element):
     def __post_init__(self) -> None:
         if self.typed_cards and (self.energy_type is None or self.energy_type is EnergyType.COLORLESS):
             raise ValueError("場の外の種類・色で選ぶ（typed_cards）のは、「無色」以外の色のエネルギーカード")
+        if self.at_least_one and self.exact:
+            raise ValueError("at_least_one（1 枚から上限まで）と exact（ちょうど上限の枚数）は同時に使わない")
 
     def _candidates(self, run: AttackRun) -> list[int]:
         if self.energy_type is None:
@@ -3769,10 +4292,14 @@ class AttachFromDiscard(Element):
         if not candidates:
             return False
         count = min(self.max_cards, len(candidates))
-        run.suspend(kind=ATTACH_FROM_DISCARD, player=run.player, options=candidates, min_choices=count if self.exact else 0, max_choices=count)
+        low = count if self.exact else (1 if self.at_least_one else 0)  # v0.227: at_least_one は 1 枚から
+        run.suspend(kind=ATTACH_FROM_DISCARD, player=run.player, options=candidates, min_choices=low, max_choices=count)
         return True
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if not choices and self.at_least_one:
+            # v0.227: 決定の下限が 1 なので、空の答えは決定の確かめで受け付けない（ここには来ない）
+            raise RuntimeError("1 枚以上の決定に空の答えが届いた（エンジンの不具合）")
         if not choices:
             if self.energy_type is None:
                 raise UnsupportedError(
@@ -4866,6 +5393,12 @@ class OpponentAttackLock(Element):
         # 同じ扱いにした。docs/sand-attack-retreat-lock-v0.36.md 5 章）
         return UNSUPPORTED, "番をまたぐ効果を、効果を与えたポケモンのカードのワザの位置で記録するので、相手のワザとして使った効果を表せない"
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の、選んだワザの次の相手の番の禁止のコインを投げる経路か
+        （``_light_pulse_lock_coin_path``。「たねポケモン」の条件（``basic_only``）のない形。コンパンの［かなしばり］）。「おもて」なら、選ぶ前に受けるかを評価し（``reaches``）、
+        ［ひかりのはどう］が禁止を防ぐので、ワザを選ぶ決定も出さない。"""
+        return type(self) is OpponentAttackLock and not self.basic_only and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
         target = run.opponent_active()
@@ -4881,7 +5414,8 @@ class OpponentAttackLock(Element):
         if self.local_coin is not None:
             if not E.held_attack_keys(run.state, target)[0]:
                 return False  # v0.76: 選ぶワザがない（処理の対象がない。p.309）。コインを投げない
-            effect_coin_questions(run, opponent, target)
+            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -4970,13 +5504,26 @@ class OpponentAttackCheck(Element):
 
     v0.45: ``lasting``（カスミのタッツーの「スミをかける」の「それ以後ワザを使うたびに」。期限のない効果。``AttackCoinCheck.lasting``）と、効果を与えるかを決める
     この要素のコイン（``local_coin``。「コインを投げて「おもて」なら」。効果を受けたポケモンがワザを使うときのコインとは別）。相手がこのワザで HP 以上なら投げない
-    （p.309）。「とうめい」で受けないと決まった相手・「ワザをうけない」相手には、効果だけを決めるコインなので T19b・HC3（v0.31 の ``OpponentCannotAttack`` と同じ）。"""
+    （p.309）。「とうめい」で受けないと決まった相手・「ワザをうけない」相手には、効果だけを決めるコインなので T19b・HC3（v0.31 の ``OpponentCannotAttack`` と同じ）。
+
+    v0.223（docs/barrier-next-attack-coin-v0.223.md）: バリアー（「次の相手の番の「ワザ」をうけない」。［バリアー］・［まもりのはどう］）の相手には、この要素のコインも通常どおり投げ
+    （``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）、「おもて」なら、与える前に受けるかを評価し（``reaches``）、バリアーが効果を防ぐ（効果を与えないので、
+    相手がワザを使うときのコインもない）。［スミをかける］・［オクタンほう］。ほかの効果の要素を無効にする状態（［ニュートラルシールド］など）は今までどおり HC3。
+
+    v0.233（docs/light-pulse-attack-check-marker-coin-v0.233.md）: ［ひかりのはどう］（「ワザによる「ダメージ以外の効果」を受けない」）の相手にも、同じ経路（``light_pulse_effect_coin_path``）
+    でこの要素のコインを投げ、「おもて」なら［ひかりのはどう］が効果を防ぐ（効果を与えないので、相手がワザを使うときのこの効果のコインもない。すでに受けている効果は変えない）。"""
 
     single_use: bool = False
     lasting: bool = False
     local_coin: CoinSide | None = None
     phase: ClassVar[Phase] = Phase.EFFECT
     opponent_element: ClassVar[str] = E.ATTACK_CHECK_ELEMENT
+
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.233（docs/light-pulse-attack-check-marker-coin-v0.233.md）: ［ひかりのはどう］の相手にも、この要素の、相手がワザを使うときにコインを投げさせる効果のコインを投げる経路か
+        （``_light_pulse_lock_coin_path``。カスミのタッツーの［スミをかける］・オクタンの［オクタンほう］）。ダメージは今までどおり与え、コインは通常どおり投げ、「おもて」なら、与える前に
+        受けるかを評価し（``reaches``）、［ひかりのはどう］が効果を防ぐ（v0.232 のワザの禁止と同じ、カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+        return type(self) is OpponentAttackCheck and _light_pulse_lock_coin_path(self, run)
 
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
@@ -4989,7 +5536,10 @@ class OpponentAttackCheck(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target)
+            # v0.223（docs/barrier-next-attack-coin-v0.223.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``）。「おもて」なら、与える前に受けるかを評価し（``reaches``）、
+            # バリアーが効果を防ぐ
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.233
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_CHECK_ELEMENT):
@@ -5023,6 +5573,20 @@ class OpponentRetreatLock(Element):
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())  # v0.92: このワザで HP 以上なら処理の対象がない（ワザ全体のコインを投げない。p.309）
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.231（docs/light-pulse-move-lock-switch-coin-v0.231.md）: ［ひかりのはどう］の相手にも、この要素の「にげる」の禁止のコインを投げる経路か（状態と要素の値だけで決める。
+        状態を変えない。カード ID で分けない）。
+
+        この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）の次の相手の番の「にげる」の禁止だけを決め（ワザ全体のコインの面ではない。エネルギーカードをつける禁止
+        （``OpponentAttachLock``）はこの経路ではない）、ダメージの向け先の変更がなく、ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない
+        特殊状態（``_light_pulse_plain_element``）のとき（イワークの［いわふうじ］・ウツボットの［ようかいえき］・ナツメのルージュラの［だきつく］）。ダメージは今までどおり与え、
+        コインは通常どおり投げ、「おもて」でも［ひかりのはどう］が禁止を防ぐ（``reaches``。v0.230 の ``OpponentPeriodLock.light_pulse_effect_coin_path`` と同じ、カード文面に基づく
+        実装解釈）。"""
+        if (type(self) is not OpponentRetreatLock or self.local_coin is None or self.gate is not None or run.redirect is not None
+                or run.index >= len(run.program) or run.program[run.index] is not self):
+            return False
+        return all(_light_pulse_plain_element(element) and i < run.index for i, element in enumerate(run.program) if element is not self)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -5036,7 +5600,10 @@ class OpponentRetreatLock(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target)
+            # v0.220（docs/barrier-element-coin-move-lock-v0.220.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）。
+            # 「おもて」なら、与える前に受けるかを評価し（``reaches``）、バリアーが禁止を防ぐ
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.231
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.RETREAT_LOCK_ELEMENT):
@@ -5057,6 +5624,12 @@ class OpponentAttachLock(OpponentRetreatLock):
 
     opponent_element: ClassVar[str] = E.ATTACH_LOCK_ELEMENT
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の次の相手の番のエネルギーカードをつける禁止のコインを投げる経路か
+        （``_light_pulse_lock_coin_path``。カスミのメノクラゲの［クリスタルビーム］）。``_opponent_lock`` を使うほかの要素（特殊能力・進化の禁止）は、v0.231 の
+        ``OpponentRetreatLock.light_pulse_effect_coin_path``（その型だけ）を受け継ぐので、この経路ではない。"""
+        return type(self) is OpponentAttachLock and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         return _opponent_lock(self, run, CannotAttachEnergy, E.ATTACH_LOCK_ELEMENT)
 
@@ -5074,7 +5647,8 @@ def _opponent_lock(element, run: AttackRun, kind: type, element_kind: str) -> bo
             final = run.fs.evaded.get(target.pokemon_id)
             raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                    None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-        prevented_effect_coin(run, opponent, target)
+        prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(element, run),  # v0.220: ``OpponentRetreatLock.run`` と同じ
+                              allow_light_pulse=element.light_pulse_effect_coin_path(run))  # v0.232: クリスタルビームだけ（ほかの型は偽）
         if run.flip(1).results[0] is not element.local_coin:
             return False
     if not reaches(run.res, run.fs, opponent, target, element_kind):
@@ -5615,6 +6189,11 @@ class OpponentAttackLockWhileSourceActive(Element):
     phase: ClassVar[Phase] = Phase.EFFECT
     opponent_element: ClassVar[str] = E.ATTACK_LOCK_ELEMENT
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の、次の相手の番・このカードがバトル場にいるかぎりのワザの禁止の
+        コインを投げる経路か（``_light_pulse_lock_coin_path``。最大HPの条件（``max_hp``）のない形。ワニノコ・ハッサムの［にらみつける］）。"""
+        return type(self) is OpponentAttackLockWhileSourceActive and self.max_hp is None and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
         target = run.opponent_active()
@@ -5624,7 +6203,8 @@ class OpponentAttackLockWhileSourceActive(Element):
         if self.max_hp is not None and E.max_hp(run.state, target) > self.max_hp:  # v0.48: 今有効な最大HP（受けるとき）
             return False
         if self.local_coin is not None:
-            effect_coin_questions(run, opponent, target)
+            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -6114,6 +6694,13 @@ class ChosenStatus(Element):
     def coin_receiver(self) -> str | None:
         return "effect"
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.235（docs/light-pulse-chosen-status-coin-v0.235.md）: ［ひかりのはどう］の相手にも、この要素の、選ぶ特殊状態のコインを投げる経路か（``_light_pulse_lock_coin_path``。
+        この要素のコインで、ほかの要素がこの要素より前の相手の対戦ポケモンへの通常のダメージだけ。エリカのクサイハナの［ミラクルかふん］・バタフリーの［ミラクルりんぷん］・
+        ポリゴン2の［デルタビーム］）。ダメージは今までどおり与え、コインは通常どおり投げ、「おもて」なら、選ぶ前に受けるかを評価し（``voided_before_choice``。ログ
+        ``effect_prevented``）、選ぶ決定を出さない（仮の特殊状態を作らない。v0.219 のバリアーと同じ形。カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+        return type(self) is ChosenStatus and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -6126,9 +6713,14 @@ class ChosenStatus(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, owner, target)
+            # v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）: この要素のコインで特殊状態を選ぶだけのワザ（［ミラクルかふん］・［ミラクルりんぷん］・［デルタビーム］）は、
+            # バリアーの相手にも投げる（``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）。「おもて」なら、選ぶ前に受けるかを評価し、選ぶ決定を出さない
+            prevented_effect_coin(run, owner, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.235: ［ひかりのはどう］も（選ぶ前に防ぐ）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
+        if voided_before_choice(run, owner, target, E.CHOSEN_CONDITION_ELEMENT):
+            return False  # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: バリアーが特殊状態を無効にする（選ぶ決定を出さない）。v0.235: ［ひかりのはどう］も防ぐ
         extra: tuple = (("target", target.pokemon_id),)
         problem = paralysis_problem(run.state, owner, target) if PARALYSIS in (self.conditions or E.CHOSEN_CONDITIONS) else None
         if problem is not None:
@@ -6651,6 +7243,13 @@ class CountersToRemainingHp(Element):
     def coin_receiver(self) -> str | None:
         return "effect"
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.236（docs/light-pulse-counter-coin-v0.236.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（``_light_pulse_lock_coin_path``。ナツメのユンゲラーの
+        ［ライフダウン］）。コインは通常どおり投げ、「おもて」なら、のせる前に受けるかを評価し（``reaches`` の ``damage_counters``）、［ひかりのはどう］がダメージカウンターを防ぐ
+        （ダメージカウンターをのせる効果は「ダメージ以外の効果」。ワザのダメージではない。GR-2000-P320-COUNTER-MOVE。v0.224 のバリアーと同じ形。カード文面に基づく実装解釈。
+        当時の直接裁定は未確認）。すでに残り HP が 10 なら、今までどおりコインは投げ、のせない（評価もしない）。"""
+        return type(self) is CountersToRemainingHp and _light_pulse_lock_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         state = run.state
         opponent = 1 - run.player
@@ -6662,7 +7261,9 @@ class CountersToRemainingHp(Element):
                 final = run.fs.evaded.get(target.pokemon_id)
                 raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
                                        None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target)
+            # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``）。「おもて」なら、のせる前に受けるかを評価し、バリアーが防ぐ
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.236: ［ひかりのはどう］も（のせる前に防ぐ）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         per = state.rules.damage_per_counter
@@ -7348,8 +7949,11 @@ class ReturnHandThenRevealEnergy(Element):
     - 手札がなければ決定を出さず、もどすもの・選び出すものはなく、そのあと山札を切る（p.309。説明の「その後、その山札をよく切る」は別の文）
     - 手札があるとき 0 枚を選べるかは決められない（v0.39 の GS1 と同じ問い。答えのときに止め、決定は待ったまま。先読みは 0 枚を試さない）
     - もどしたカードを含む山札の基本エネルギーカードが、もどした枚数より少ないとき: 0 枚なら選び出す内容の対象がないので、そのあと山札を切る（p.309。ログ
-      ``reveal_from_deck_none`` の ``category`` は ``"basic_energy"``）。1 枚以上あるが足りなければ FC1（その答えのときに止める。決定は待ったまま。先読みは試さない）。
-      v0.150: 0 枚でも段階 2 の決定（選べるものが空の 0〜0 枚）を出して答えを待ち、答えのあとに ``reveal_from_deck_none``（決定の有無を山札の中身で変えない）
+      ``reveal_from_deck_none`` の ``category`` は ``"basic_energy"``）。v0.150: 0 枚でも段階 2 の決定（選べるものが空の 0〜0 枚）を出して答えを待ち、答えのあとに
+      ``reveal_from_deck_none``（決定の有無を山札の中身で変えない）
+    - v0.252: 段階 1 の答え（1 枚以上）は山札の中身によらずに受け付け、もどすことを確定する。もどしたあとの山札の基本エネルギーカードが 1 枚以上あって、もどした枚数より少なければ、
+      選び出す前に FC1 の途中停止（``interruption.check_quantity``。要素 ``REVEAL_BASIC_ENERGY_FROM_DECK``。対戦の終端で、別の答えを試せる状態にもどさない。処理できる数は
+      公開の記録に書かない）。足りていれば今までどおり段階 2。v0.151〜v0.251 は、持ち主の知識で足りないかもしれない答えを、実際の山札が足りていても段階 1 で拒否した
     - 段階 2 の不正な答え（枚数・選べないカード）は決定の確かめが拒否し、段階 1 でもどしたカードは取り消さない（決定は待ったまま）
     """
 
@@ -7369,17 +7973,12 @@ class ReturnHandThenRevealEnergy(Element):
 
     def _may_fall_short(self, run: AttackRun, choices: tuple[int, ...]) -> bool:
         """v0.151（docs/deck-search-stop-oracles-v0.151.md 3 章）: 段階 1 の答え ``choices``（山札を見る前）で、もどしたあとの山札の基本エネルギーカードがもどした枚数より少なく 1 枚以上
-        （FC1）になるかもしれないか。実際の山札ではなく、配分を読まない下限と山札にあるかもしれないカード（``effects.deck_count_may_fall_short``。もどすカードの基本エネルギーカードは
+        （FC1）になるかもしれないか。v0.252 からは宣言の前の先読み（``dry_choices``）だけが使う（先読みは途中停止になりうる答えを試さず、結果を実際の山札で変えない。答えは拒否しない）。実際の山札ではなく、配分を読まない下限と山札にあるかもしれないカード（``effects.deck_count_may_fall_short``。もどすカードの基本エネルギーカードは
         山札に入ることが分かっている）で決める。v0.150 までは実際の山札の枚数を読み（``_available``）、答えの拒否（決定は待ったまま）と理由の文の枚数から、答えを選び直して山札の
         枚数を探れた（PSP-DECK-SEARCH-STOP-ORACLES）。"""
         state = run.state
         returned = sum(1 for uid in choices if state.card_def(uid).is_basic_energy)
         return E.deck_count_may_fall_short(state, run.player, lambda uid: state.card_def(uid).is_basic_energy, len(choices), added=returned)
-
-    def _available(self, run: AttackRun, choices: tuple[int, ...]) -> int:
-        """段階 1 の答え ``choices`` でもどしたあとの、山札の基本エネルギーカードの枚数（もどしたカードを含む）。"""
-        state = run.state
-        return len(E.deck_basic_energy_cards(state, run.player)) + sum(1 for uid in choices if state.card_def(uid).is_basic_energy)
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         state = run.state
@@ -7390,14 +7989,20 @@ class ReturnHandThenRevealEnergy(Element):
                     f"手札があるときに 0 枚を選べるか（「最大{self.max_cards}枚のカードを選び」が 0 枚を含むか）は、記録から決められないので扱わない"
                     "（v0.39 の GS1 と同じ問い。ワザの説明の「最大N」が 0 を含むか）。1 枚以上を選ぶ",
                 )
+            from ..interruption import REVEAL_BASIC_ENERGY_FROM_DECK, check_quantity
+
             count = len(choices)
-            if self._may_fall_short(run, choices):
-                raise UnsupportedError(E.STATED_CARDS_SHORT_CODE, f"{E.STATED_CARDS_SHORT_REASON}（FC1。もどす {count} 枚。もどしたあとの山札の基本エネルギーカードが {count} 枚より"
-                                                                  f"少ないかもしれない。{DECK_PRECHECK_NOTE}）")
-            available = self._available(run, choices)
-            if 0 < available < count:
-                raise RuntimeError(f"てじなの山札を見る前の確かめを通ったのに、山札の基本エネルギーカード {available} 枚がもどす {count} 枚より少ない（エンジンの不具合）")
+            # v0.252（docs/stated-cards-short-w44-v0.252.md）: 手札をもどす段階は、山札の中身によらずに受け付けて確定する（v0.151〜v0.251 は、持ち主の知識で足りないかもしれない
+            # 答えを、実際の山札が足りていても FC1 で拒否した）。もどしたあとに山札の基本エネルギーカードを数え、1 枚以上あって足りなければ、選び出す前に FC1 の途中停止にする
+            # （別の答えを試せる状態にもどさない。処理できる数は公開の記録に書かない）。0 枚なら今までどおり選び出す内容の対象がない（p.309）
             _hand_to_deck(run, choices)
+            available = len(E.deck_basic_energy_cards(state, run.player))
+            if available:
+                check_quantity(state, required=count, available=available, code=E.STATED_CARDS_SHORT_CODE,
+                               message=f"てじなで、もどしたあとの山札の基本エネルギーカードが、もどした枚数より少ない: {E.STATED_CARDS_SHORT_REASON}",
+                               references=("kyuura UQ-STATED-COUNT-SHORT", "docs/stated-cards-short-w44-v0.252.md"), source=str(run.key), player=run.player,
+                               target_owner=run.player, target=run.fs.frame.source_pid, element=REVEAL_BASIC_ENERGY_FROM_DECK,
+                               pending=(REVEAL_BASIC_ENERGY_FROM_DECK, "shuffle_deck", "finish_attack"))
             # v0.150（docs/deck-search-decision-presence-v0.150.md 3 章）: もどしたあとの山札（1 枚以上ある）の基本エネルギーカードが 0 枚でも、選べるもののない決定（0〜0 枚）を出して
             # 答えを待つ（v0.84 の A3。山札の中身で決定の有無を変えない）。答えのあとログ ``reveal_from_deck_none``
             wanted = count if available else 0
@@ -10395,7 +11000,7 @@ BUILDERS: dict[type, Any] = {
     E.DamageAndForceSwitch: lambda e: (Damage(OPP, Printed()), ForceSwitch()),
     E.DamageAndDrain: lambda e: (Damage(OPP, Printed()), Drain("damage")),
     E.DamageAndRemoveCounters: lambda e: (Damage(OPP, Printed()), Drain("damage", e.counters)),
-    E.ExtraEnergyDamage: lambda e: (Damage(OPP, ExtraEnergy(e.energy_type, e.per_energy, e.max_extra)),),
+    E.ExtraEnergyDamage: lambda e: (Damage(OPP, ExtraEnergy(e.energy_type, e.per_energy, e.max_extra, e.rainbow_provides_type)),),
     E.DiscardEnergyAndRemoveAllCounters: lambda e: (
         DiscardOwnEnergy(e.energy_type, when_lacking=LACKING_NONE), HealAllCounters(requires="discard"),
     ),
@@ -10428,7 +11033,8 @@ BUILDERS: dict[type, Any] = {
     ),
     E.SleepOnHeadsWithoutDamage: lambda e: (Status(SLEEP, local_coin=HEADS),),
     E.DiscardEnergyThenSelfEffect: lambda e: (
-        DiscardOwnEnergy(e.energy_type, when_lacking=LACKING_CONDITION, timing=TIMING_UNRESOLVED), SelfPersistent(e.effect_kind, requires="discard"),
+        # v0.240: トラッシュの時点は登録の ``timing``（ゴースの「みちづれ」だけ TIMING_EFFECT。既定は TIMING_UNRESOLVED）
+        DiscardOwnEnergy(e.energy_type, when_lacking=LACKING_CONDITION, timing=e.timing), SelfPersistent(e.effect_kind, requires="discard"),
     ),
     E.DamagePlusDefenderEnergy: lambda e: (Damage(OPP, PlusDefenderEnergy(e.per)),),
     E.DamagePlusOwnCounters: lambda e: (Damage(OPP, PlusOwnCounters(e.per)),),
@@ -10463,7 +11069,7 @@ BUILDERS: dict[type, Any] = {
     E.DamageThenMoveEnergyToBench: lambda e: (Damage(OPP, Printed()), MoveOwnEnergyToBench()),
     E.DamageThenDiscardAllOnTails: lambda e: (Damage(OPP, Printed()), DiscardOwnEnergy(e.energy_type, count=None, local_coin=TAILS)),
     E.CoinDiscardOpponentEnergyEach: lambda e: (DiscardOpponentEnergy(each_bench=True, local_coin=HEADS),),
-    E.AttachDiscardEnergyToSelf: lambda e: (AttachFromDiscard(e.energy_type, e.max_cards),),
+    E.AttachDiscardEnergyToSelf: lambda e: (AttachFromDiscard(e.energy_type, e.max_cards, at_least_one=True),),  # v0.227: 「たいでん」は 1 枚から
     E.DiscardAllThenCoinDamage: lambda e: (DiscardOwnEnergy(e.energy_type, count=None), Damage(OPP, HeadsOfDiscarded("discard", e.per))),
     E.DamageThenDiscardEachEnergy: lambda e: (Damage(OPP, Printed()), DiscardOwnEnergy(None), DiscardOpponentEnergy()),
     E.CoinsDiscardThenSpreadDamage: lambda e: (
@@ -11118,6 +11724,14 @@ class ChooseColor(Element):
     def coin_dependent(self, name: str) -> bool:
         return False  # 選ぶだけ（v0.90。コインが決める処理は、あとの要素で数える）
 
+    def marker_only(self, run: AttackRun) -> bool:
+        """v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: 選んだ色を読む要素が、相手の対戦ポケモンにのせる色マーカー（``PlaceMarker(target=OPP)``。選んだ個体でない）だけか
+        （ドーブルの［ペイント］）。ダメージ・控えへのダメージの色の条件（``color_filter``。コアストリーム・レインボーウェーブ）・選んだ個体へのマーカー（ハイパーテクスチャー）は
+        含まない。"""
+        readers = [element for element in run.program if element is not self and (
+            getattr(element, "color", None) == self.name or (getattr(element, "color_filter", None) or (None, None))[1] == self.name)]
+        return bool(readers) and all(isinstance(element, PlaceMarker) and element.target == OPP and element.chosen is None for element in readers)
+
     def options(self, run: AttackRun) -> tuple[int, ...]:
         if self.source == COLOR_ANY:
             return E.NON_COLORLESS_CHOICES
@@ -11139,6 +11753,11 @@ class ChooseColor(Element):
             if removed.count == 0:
                 run.fs.results[self.name] = ChosenColor(None)  # v0.91: 取りのぞかなかった（選ばない。ログは残さない）
                 return False
+        if self.marker_only(run) and voided_before_choice(run, 1 - run.player, run.opponent_active(), E.MARKER_ELEMENT):
+            # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: 色はマーカーの内容だけを決め、バリアーがそのマーカーを無効にする。選ばない（``ChosenColor(None)``。仮の色を
+            # 作らない。あとの色マーカーの要素は、選んだ色がないので何もしない）
+            run.fs.results[self.name] = ChosenColor(None)
+            return False
         options = self.options(run)
         if not options:
             run.fs.results[self.name] = ChosenColor(None)
@@ -11741,8 +12360,9 @@ class PlaceMarker(Element):
     - ``if_absent``: 「…がのっていなければ、1つのせる」（ベトベトえき・ほねさがし）。のっていれば何もしない（コイン・「とうめい」の評価もしない。ログも残さない）
     - ``limit``: 説明が「…が ``limit`` つのっている時、このワザは使えない」と書く数（たべるの 2）。ワザを使うための条件は実装の ``usage_problem``。相手のワザとして使うときは
       ``copy_problem``（まねたポケモンの数を読む）。ここに来てその数なら、確かめの漏れ（エンジンの不具合）
-    - ``local_coin``: この要素のコイン（あくまののろい）。相手への効果だけを決めるので、前の要素の「とうめい」で受けないと決まっていれば T19b、「ワザをうけない」状態なら HC3 で
-      コインの前に止める（``effect_coin_questions``。v0.76 と同じ順番）。``gate``: ワザ全体のコインの面（ペイント）
+    - ``local_coin``: この要素のコイン（あくまののろい・やきこがす）。相手への効果だけを決めるので、前の要素の「とうめい」で受けないと決まっていれば T19b、「ワザをうけない」状態なら
+      HC3 でコインの前に止める（``effect_coin_questions``。v0.76 と同じ順番）。v0.222（docs/barrier-marker-coin-v0.222.md）から、バリアーの相手には ``barrier_coin_path`` の経路で
+      止めずにコインを投げ、「おもて」ならバリアーがマーカーを無効にする（下の ``reaches``）。``gate``: ワザ全体のコインの面（ペイント）
     - ``color``: 色を選んだ要素（``ChooseColor``）の結果の名前。色マーカーは、のっているものを取りのぞいて新たにのせる（``markers.replace_marker``）。選ばなかったら何もしない
     - 対象がこのワザで HP 以上になっていれば何もしない（p.309。こんじょうを使えるなら G37）。相手への効果・自分への効果のどちらも、のせる直前に「ワザをうけない」状態・「とうめい」を
       評価する（``reaches``。自分のワザでもはたらく。v0.9 の T8・v0.17b の ``Status`` と同じ）。うらのカード（マチスの秘策）は、そのときおもてにする
@@ -11781,6 +12401,21 @@ class PlaceMarker(Element):
             return None if not picked else run.state.find_pokemon(picked[0].pokemon_id)
         return (1 - run.player, run.opponent_active()) if self.target == OPP else (run.player, run.attacker())
 
+    def barrier_coin_path(self, run: AttackRun) -> bool:
+        """v0.222（docs/barrier-marker-coin-v0.222.md）: バリアーの相手にも、この要素のマーカーのコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）にのせるマーカーだけを決め（選んだ個体・数の上限・色のないもの）、v0.217 の ``_barrier_lock_coin_path`` を満たす
+        とき（ルージュラの［あくまののろい］・マグマラシの［やきこがす］）。コインは通常どおり投げ、「おもて」ならバリアーがマーカーを無効にする（ログ ``effect_prevented``。マーカーを
+        のせないので、のろいマーカーの弱点の計算・くろこげマーカーのポケモンチェックのコインも起こらない）。「のっていなければ」（``if_absent``）の確かめはコインの前のまま。"""
+        return self.target == OPP and self.chosen is None and self.limit is None and self.color is None and _barrier_lock_coin_path(self, run)
+
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.233（docs/light-pulse-attack-check-marker-coin-v0.233.md）: ［ひかりのはどう］の相手にも、この要素のマーカーのコインを投げる経路か（``barrier_coin_path`` と同じ形の
+        マーカー（相手の対戦ポケモンにのせる、選んだ個体・数の上限・色のないもの）で、``_light_pulse_lock_coin_path`` を満たすとき。ルージュラの［あくまののろい］・マグマラシの
+        ［やきこがす］）。コインは通常どおり投げ、「おもて」なら［ひかりのはどう］がマーカーを防ぐ（``reaches``。新しいマーカーを前提とする弱点の計算・ポケモンチェックのコインも
+        起こらない。すでにのっているマーカーは変えない）。「のっていなければ」の確かめとコインの前のきぜつの確かめはコインの前のまま。カード文面に基づく実装解釈（当時の直接裁定は未確認）。"""
+        return self.target == OPP and self.chosen is None and self.limit is None and self.color is None and _light_pulse_lock_coin_path(self, run)
+
     def has_target(self, run: AttackRun) -> bool:
         found = self.receiver(run)
         if found is None:
@@ -11813,7 +12448,8 @@ class PlaceMarker(Element):
             return False  # 「のっていなければ」。のっているので何もしない（数を増やさない）
         if self.local_coin is not None:
             if self.target == OPP:
-                effect_coin_questions(run, owner, target)
+                effect_coin_questions(run, owner, target, allow_barrier=self.barrier_coin_path(run),  # v0.222（docs/barrier-marker-coin-v0.222.md）
+                                      allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.233
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         color = None
@@ -12316,6 +12952,46 @@ class OpponentPeriodLock(Element):
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())  # v0.93: このワザで HP 以上なら処理の対象がない（p.309）
 
+    def barrier_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: バリアーの相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない）。
+
+        この要素のコインで、相手の対戦ポケモン（このワザを受けた相手）への移動の禁止（バトル場をはなれられない・「にげる」ことができない。ワザの禁止はこの経路ではない）だけを決め
+        （ワザ全体のコイン・発生源の場所で決まる期限・消える契機なし）、ワザのほかの要素がどれも、相手の対戦ポケモンへの条件のないダメージ（目安の数字）と特殊状態だけのとき
+        （わるいアリアドスの［どくしばり］: 30・どく・「おもて」ならバトル場をはなれられない。同じ形の［からまるいと］・［からみつく］・［クモのす］も）。
+        コインは通常どおり投げ、バリアーがダメージ・どく・禁止を無効にする（v0.204〜v0.212 と同じ、カード文面に基づく処理）。
+
+        v0.217（docs/barrier-attack-lock-coin-v0.217.md）: ワザの禁止（イノムーの［こおりつかせる］・ヨーギラスの［にらみつける］）は、ほかのワザの禁止の要素と同じ経路（``_barrier_lock_coin_path``。発生源の場所で
+        消える契機があってもよい。バリアーが防げば効果は残らない）。"""
+        if self.lock == E.LOCK_ATTACK:
+            return _barrier_lock_coin_path(self, run)
+        if (self.lock not in (E.LOCK_LEAVE, E.LOCK_RETREAT) or self.local_coin is None or self.gate is not None or self.while_source_active or self.ends_on
+                or run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self):
+            return False
+        others = [element for element in run.program if element is not self]
+        return all(_whole_coin_barrier_element(element, "") and getattr(element, "gate", None) is None for element in others)
+
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.230（docs/light-pulse-whole-coin-effects-v0.230.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（状態と要素の値だけで決める。状態を変えない。
+        カード ID で分けない）。
+
+        この要素のコインで、相手の対戦ポケモンへの移動の禁止（バトル場をはなれられない・「にげる」ことができない）だけを決め（ワザ全体のコイン・発生源の場所で決まる期限・消える契機
+        なし）、ワザのほかの要素がどれも、この要素より前の相手の対戦ポケモンへの通常のダメージとコインによらない特殊状態（``_light_pulse_plain_element``）で、特殊状態が少なくとも
+        1 つあるとき（わるいアリアドスの［どくしばり］: 30・どく・「おもて」ならバトル場をはなれられない）。ダメージは今までどおり与え、コインは通常どおり投げ、どくと禁止は
+        ［ひかりのはどう］が防ぐ。カード文面に基づく実装解釈。
+
+        v0.231（docs/light-pulse-move-lock-switch-coin-v0.231.md）から、特殊状態がなくてもよい（ほかの要素が、この要素より前の相手の対戦ポケモンへの通常のダメージだけか、ほかの
+        要素がない。キャタピーの［からまるいと］・モンジャラの［からみつく］・アリアドスの［クモのす］）。ダメージは今までどおり与え、コインは通常どおり投げ、禁止は［ひかりのはどう］が
+        防ぐ（v0.230 と同じ実装解釈。ワザの禁止（［こおりつかせる］）はこの経路ではない）。
+
+        v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）から、ワザの禁止（``E.LOCK_ATTACK``）も、発生源の場所で決まる期限・消える契機がなければこの経路（イノムーの
+        ［こおりつかせる］: 10・「おもて」なら以後ワザを使えない。相手がバトル場をはなれたとき消える）。条件は ``_light_pulse_lock_coin_path`` と同じ。"""
+        if self.lock == E.LOCK_ATTACK:
+            return not self.while_source_active and not self.ends_on and _light_pulse_lock_coin_path(self, run)
+        if (self.lock not in (E.LOCK_LEAVE, E.LOCK_RETREAT) or self.local_coin is None or self.gate is not None or self.while_source_active or self.ends_on
+                or run.redirect is not None or run.index >= len(run.program) or run.program[run.index] is not self):
+            return False
+        return all(_light_pulse_plain_element(element) and i < run.index for i, element in enumerate(run.program) if element is not self)
+
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
@@ -12325,7 +13001,8 @@ class OpponentPeriodLock(Element):
             run.ko_prevention_conflict(target)
             return False
         if self.local_coin is not None:
-            effect_coin_questions(run, opponent, target)
+            effect_coin_questions(run, opponent, target, allow_barrier=self.barrier_effect_coin_path(run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.230
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, self.opponent_element):
@@ -14684,6 +15361,12 @@ class ReturnAttachedCardsToHand(Element):
     phase: ClassVar[Phase] = Phase.EFFECT
     opponent_element: ClassVar[str] = E.ATTACHED_RETURN_ELEMENT
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.238（docs/light-pulse-last-hc3-v0.238.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（``_light_pulse_own_coin_path``。ピジョンの［ツイスター］: ほかの要素は、この要素より前の
+        相手の対戦ポケモンへの通常のダメージだけ）。ダメージは今までどおり与え、相手がきぜつせず、もどすカードがあればコインを投げ、「おもて」なら、もどす前に受けるかを評価し
+        （``reaches``）、［ひかりのはどう］が防ぐ（v0.224 のバリアーと同じ形。カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+        return type(self) is ReturnAttachedCardsToHand and _light_pulse_own_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         state = run.state
         opponent = 1 - run.player
@@ -14696,7 +15379,9 @@ class ReturnAttachedCardsToHand(Element):
         energy, trainers = E.returned_attached_cards(state, opponent, target, run.player)
         if not energy and not trainers:
             return False
-        effect_coin_questions(run, opponent, target)
+        # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_own_coin_path``）。「おもて」なら、もどす前に受けるかを評価し、バリアーが防ぐ
+        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run),
+                              allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.238: ［ひかりのはどう］も（もどす前に防ぐ）
         if run.flip(1).results[0] is not HEADS:
             return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACHED_RETURN_ELEMENT):
@@ -14808,13 +15493,21 @@ class OpponentCountersByHeads(Element):
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())
 
+    def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
+        """v0.236（docs/light-pulse-counter-coin-v0.236.md）: ［ひかりのはどう］の相手にも、この要素のコインを投げる経路か（``_light_pulse_own_coin_path``。セレビィの
+        ［サイキックダメージ］）。コインは文面どおり投げ、「おもて」が 1 枚以上なら、のせる前に受けるかを評価し（``reaches``）、［ひかりのはどう］がダメージカウンターを防ぐ
+        （v0.224 のバリアーと同じ形。カード文面に基づく実装解釈。当時の直接裁定は未確認）。"""
+        return type(self) is OpponentCountersByHeads and _light_pulse_own_coin_path(self, run)
+
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
         target = run.opponent_active()
         if run.knocked_out(target):
             run.ko_prevention_conflict(target)
             return False
-        effect_coin_questions(run, opponent, target)
+        # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_own_coin_path``）。「おもて」が 1 枚以上なら、のせる前に受けるかを評価し、バリアーが防ぐ
+        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run),
+                              allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.236: ［ひかりのはどう］も（のせる前に防ぐ）
         heads = run.flip(self.coins, by_heads=True).heads
         if not heads:
             return False
@@ -15057,7 +15750,11 @@ class CoinEachPlayer(Element):
     コイン（1 枚ずつ）。
 
     - そのプレイヤーのコインが決める要素（``gate`` の名前）のどれにも処理の対象がなければ、そのプレイヤーは投げない（p.309。v0.38 の ``Coin`` と同じ読み方。投げなかったコインの面はどちらでもない）
-    - 決める要素の処理の対象がどれも効果を受けない状態（「ワザをうけない」状態など）なら、投げるかが決められない（v0.34 の HC3 と同じ問い）"""
+    - 決める要素の処理の対象がどれも効果を受けない状態（「ワザをうけない」状態など）なら、投げるかが決められない（v0.34 の HC3 と同じ問い）
+    - v0.224（docs/barrier-last-hc3-v0.224.md）: 効果を受けない理由がどれもバリアー（「次の相手の番の「ワザ」をうけない」。［バリアー］・［まもりのはどう］）なら止めずに投げる
+      （「お互いのプレイヤーは、それぞれコインを投げる」。``AllocateHeal.barrier_for_all``）。「おもて」なら、とりのぞく先がどれも守られているので、配分の決定を出さずにバリアーが防ぐ
+    - v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリューの［ひかりのはどう］（``catalog.LIGHT_PULSE``。ワザによる「ダメージ以外の効果」を受けない）も同じに扱う
+      （``AllocateHeal.barrier_for_all``）。ほかの理由（［ニュートラルシールド］など）を含むなら、今までどおり HC3"""
 
     names: tuple[str, str] = ("coin", "coin_opponent")
     phase: ClassVar[Phase] = Phase.NEUTRAL
@@ -15070,7 +15767,8 @@ class CoinEachPlayer(Element):
             targeted = [element for element in decided if element.has_target(run)]
             if decided and not targeted:
                 continue
-            if targeted and all(getattr(element, "void_for_all", lambda run: False)(run) for element in targeted):
+            if targeted and all(getattr(element, "void_for_all", lambda run: False)(run) for element in targeted) and not all(
+                    getattr(element, "barrier_for_all", lambda run: False)(run) for element in targeted):
                 raise run.res.question("prevented_effect_coin", f"プレイヤー {player} のコインが決める要素 {[type(e).__name__ for e in targeted]} の対象が、どれも効果を受けない")
             flippers.append((player, name))
         if not flippers:
@@ -15082,6 +15780,8 @@ class CoinEachPlayer(Element):
 
 
 HEAL_SIDE_OWN, HEAL_SIDE_OPPONENT = "own", "opponent"
+# v0.226: 相手の配分のとりのぞく先から外し（``E.heal_barrier_excluded``）、先がどれもそれなら HC3 にせずにコインを投げる無効の効果（``catalog`` の名前。バリアー・［ひかりのはどう］）
+HEAL_EXCLUDED_VOIDS = ("barrier", "light_pulse")
 
 
 @dataclass(frozen=True)
@@ -15095,7 +15795,12 @@ class AllocateHeal(Element):
       選ぶと止める（HZ1。``effects.heal_zero_rows``）
     - 宣言の前の先読みは、表のはじめの組（0 でない）だけを試す。ほかの組の続き（コイン・決定・きぜつの判定まで）は、実際に決定を出すときに試し、問いに当たる組を選ぶと止める（v0.94 の
       ``_mark_branch_questions``。2 人の配分の直積を先読みの上限にのせず、1 つずつ順に扱う）
-    - とりのぞく前に、先ごとに「ワザをうけない」状態・「とうめい」を評価する（``reaches`` の ``heal``。受けなければ、その先からはとりのぞかない。ほかの先は続ける）。ログ ``attack_heal``"""
+    - とりのぞく前に、先ごとに「ワザをうけない」状態・「とうめい」を評価する（``reaches`` の ``heal``。受けなければ、その先からはとりのぞかない。ほかの先は続ける）。ログ ``attack_heal``
+    - v0.225（docs/heal-barrier-candidates-v0.225.md）: 相手の場のとりのぞく先（``side`` が相手）から、バリアー（［バリアー］・［まもりのはどう］）で「ワザをうけない」状態のポケモンを
+      外す（``E.heal_barrier_excluded``。決定の確かめと同じ関数）。表・上限・HZ1 の組は、残りの先から今までどおり作る。外したポケモンは、決定の前に受けるかを評価する（バリアーが防ぐ。
+      ログ ``effect_prevented``）。残りの先がなければ決定を出さない（v0.224 と同じ）。コインを投げるか・HC3 の判定は、外す前のカウンターののったポケモン全員で決める（``damaged``）
+    - v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリューの［ひかりのはどう］（``AttackEffectGuard``。``catalog.LIGHT_PULSE``）で効果を受けないポケモンも、バリアーと
+      同じに外す（``E.heal_barrier_excluded``）。先がどれもバリアー・［ひかりのはどう］で守られていれば、コインを投げ、決定を出さずに防ぐ（``barrier_for_all``）"""
 
     side: str = HEAL_SIDE_OWN
     total: int | None = None
@@ -15119,7 +15824,17 @@ class AllocateHeal(Element):
         return run.player if self.side == HEAL_SIDE_OWN else 1 - run.player
 
     def targets(self, run: AttackRun) -> list[tuple[PokemonInPlay, int]]:
-        """とりのぞく先と、その上限（カウンターののっているものだけ）。"""
+        """とりのぞく先と、その上限（カウンターののっているもののうち、v0.225 からバリアーで守られたもの（``E.heal_barrier_excluded``）を除く）。"""
+        owner = self.owner(run)
+        return [(target, cap) for target, cap in self.damaged(run) if not E.heal_barrier_excluded(run.state, owner, target)]
+
+    def barrier_excluded(self, run: AttackRun) -> list[PokemonInPlay]:
+        """v0.225: カウンターののっているもののうち、バリアーで守られていて、とりのぞく先から外したもの。"""
+        owner = self.owner(run)
+        return [target for target, _ in self.damaged(run) if E.heal_barrier_excluded(run.state, owner, target)]
+
+    def damaged(self, run: AttackRun) -> list[tuple[PokemonInPlay, int]]:
+        """とりのぞく先の候補と、その上限（カウンターののっているものだけ。v0.224 までの ``targets``）。"""
         if self.chosen is not None:
             pokemon = [*chosen_pokemon(run, self.chosen, run.player), run.attacker()]
         else:
@@ -15138,7 +15853,7 @@ class AllocateHeal(Element):
             # 選ぶ前（ワザ全体のコインの前）: 自分の控えを選べるか、自分にカウンターがある
             attacker = run.attacker()
             return bool(run.state.players[run.player].bench) or (not run.knocked_out(attacker) and attacker.damage >= run.state.rules.damage_per_counter)
-        return bool(self.targets(run))
+        return bool(self.damaged(run))  # v0.225: 守られたポケモンだけでもコインは投げる（v0.224 と同じ）
 
     def void_for_all(self, run: AttackRun) -> bool:
         if self.chosen is not None:
@@ -15146,15 +15861,36 @@ class AllocateHeal(Element):
         from .kernel import first_void
 
         owner = self.owner(run)
-        targets = self.targets(run)
+        targets = self.damaged(run)
         return bool(targets) and all(first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) is not None for target, _ in targets)
+
+    def barrier_for_all(self, run: AttackRun) -> bool:
+        """v0.224（docs/barrier-last-hc3-v0.224.md）: とりのぞく先がどれも、バリアー（``catalog.BARRIER``。［バリアー］・［まもりのはどう］）で効果を受けないか（状態を変えない）。
+        v0.226（docs/heal-light-pulse-guard-v0.226.md）: やさしいカイリューの［ひかりのはどう］（``catalog.LIGHT_PULSE``）で効果を受けないものも含める（``HEAL_EXCLUDED_VOIDS``）。"""
+        if self.chosen is not None:
+            return False
+        from .kernel import first_void
+
+        owner = self.owner(run)
+        targets = self.damaged(run)
+        voids = [first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) for target, _ in targets]
+        return bool(targets) and all(void is not None and void.definition.name in HEAL_EXCLUDED_VOIDS for void in voids)
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
-        targets = self.targets(run)
-        if not targets:
+        damaged = self.damaged(run)
+        if not damaged:
             return False
+        targets = self.targets(run)
+        if self.barrier_for_all(run) or not targets:
+            # v0.224: とりのぞく先がどれもバリアーで守られている。防がれる効果だけに使う配分の決定は出さず、先ごとに受けるかを評価する（バリアーが防ぐ。ログ ``effect_prevented``）
+            for target, _ in damaged:
+                reaches(run.res, run.fs, self.owner(run), target, E.HEAL_ELEMENT)
+            return False
+        for target in self.barrier_excluded(run):
+            # v0.225: バリアーで守られたポケモンは配分の先に入れず、決定の前に受けるかを評価する（バリアーが防ぐ。ログ ``effect_prevented``）
+            reaches(run.res, run.fs, self.owner(run), target, E.HEAL_ELEMENT)
         caps = tuple(cap for _, cap in targets)
         table = E.heal_allocations(caps, self.total)
         zeros = E.heal_zero_rows(table, caps, self.total)

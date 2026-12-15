@@ -1932,6 +1932,13 @@ def family_of(code: str) -> str | None:
     return RUNTIME_FAMILY.get(code)
 
 
+# v0.251: 研究の停止コードのうち、エンジンがプレイ用の実装解釈で止めなくなったもの（定数は研究の記録の参照のために残す。現行の停止として数えない）
+RESOLVED_BY_PLAY_INTERPRETATION = {
+    "UNRESOLVED_CONDUCTIVITY_MULTIPLE_SOURCES": ("v0.251 から投げない。はたらきうるわるいデンリュウが 2 匹以上でも［かんでん］は 1 匹分だけで、発生源は場の並びで最初のはたらきうる個体"
+                                                 "（プレイ用の実装解釈。docs/conductivity-single-source-v0.251.md）。研究の問い（CV1）は未解決のまま"),
+}
+
+
 def mechanisms(code: str, engine_sites: list[str], halt_codes: dict[str, list[str]]) -> list[dict]:
     found = []
     covered = set(halt_codes.get(code, {}).get("_span", []))
@@ -1943,6 +1950,8 @@ def mechanisms(code: str, engine_sites: list[str], halt_codes: dict[str, list[st
         return [{"mechanism": "deck_validation", "sites": engine_sites, "basis": "static: deck.py の問題の文"}]
     if code == "UNSUPPORTED_DECISION_AFTER_DAMAGE_TRIGGER":
         return [{"mechanism": "not_raised", "sites": engine_sites, "basis": "static: コメントだけ（v0.34 で解消）"}]
+    if code in RESOLVED_BY_PLAY_INTERPRETATION:
+        return [{"mechanism": "not_raised", "sites": engine_sites, "basis": "static: 定数の定義だけ（" + RESOLVED_BY_PLAY_INTERPRETATION[code] + "）"}]
     family = family_of(code)
     others = [s for s in engine_sites if s not in covered]
     if others or not found:
@@ -2134,7 +2143,11 @@ def build() -> dict:
         return entry
 
     for code in sorted(table):
-        entries.append(code_entry(code, "research_stop_code"))
+        entry = code_entry(code, "research_stop_code")
+        if code in RESOLVED_BY_PLAY_INTERPRETATION:  # v0.251: 研究の問いは残るが、エンジンはプレイ用の実装解釈で止めない
+            entry["status"] = "historical"  # UNSUPPORTED_DECISION_AFTER_DAMAGE_TRIGGER と同じ（停止コードは修正済みにしない）
+            entry["status_basis"] = RESOLVED_BY_PLAY_INTERPRETATION[code]
+        entries.append(entry)
     engine_codes = sorted(c for c, v in codes.items() if v["engine"].get("literal") or v["engine"].get("comment"))
     for code in engine_codes:
         if code in table or code == "UNSUPPORTED_COMMANDS":

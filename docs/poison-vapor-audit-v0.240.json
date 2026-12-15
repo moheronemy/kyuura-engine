@@ -1,0 +1,5103 @@
+{
+ "format": "kyuura-engine-poison-vapor-audit/1",
+ "version": "0.240.0",
+ "engine_commit": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+ "docs_base": "2e4e10402831c59172f3f84f7cb6cd3cd7f1b18a",
+ "branch": "claude/poison-vapor-audit-v0240",
+ "product_code_card_data_version_DECKS_unchanged": true,
+ "attack": {
+  "registration": {
+   "card": "PMCG4-008",
+   "name": "わるいアーボック",
+   "evolves_from": "アーボ",
+   "attack": "どくのきり",
+   "cost": [
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 10,
+   "printed_text": "相手を「どく」状態にする。相手の控えポケモン全員に(「弱点・抵抗力」に関係なく)それぞれ10ダメージ。",
+   "other_attack": "ショックアイ",
+   "entry_name": "どくのきり",
+   "registered_text_equals_printed": true,
+   "play_text_equals_printed": true,
+   "source": "kyuura data/cards.json",
+   "effect": "DamagePoisonAndBenchDamage",
+   "bench_damage": 10,
+   "check_problems": [],
+   "same_name_cards": [
+    "PMCG4-008"
+   ],
+   "cards_with_the_attack_name": [
+    "PMCG4-008"
+   ],
+   "ekans_cards": [
+    "PMCG3-001",
+    "PMCG4-001"
+   ]
+  },
+  "processing": "in this order: 10 to the opponent's active (weakness / resistance applied); 10 to each opponent bench Pokemon in bench order (no weakness / resistance, no target choice, seat 0's own bench not included); the active Poisoned (not if this attack knocked it out). The poison damage of the Pokemon check between turns is a later, separate log event (poison_damage)"
+ },
+ "decks": {
+  "PA60": {
+   "role": "dedicated, seat 0, saved in the run dir as this audit's verification input",
+   "cards": [
+    [
+     "PMCG4-008",
+     4
+    ],
+    [
+     "PMCG4-001",
+     4
+    ],
+    [
+     "GD2-022",
+     4
+    ],
+    [
+     "PMCG1-074",
+     4
+    ],
+    [
+     "PMCG1-090",
+     2
+    ],
+    [
+     "PMCG3-044",
+     4
+    ],
+    [
+     "PMCG1-073",
+     3
+    ],
+    [
+     "PMCG1-071",
+     2
+    ],
+    [
+     "PMCG1-097",
+     33
+    ]
+   ],
+   "content_sha256": "fc47ec3bbcfd5e079e6f34a0decba53d02606e4b90d23635cffc8df9c1f9292d",
+   "expanded_sha256": "b89eb07784a7af106de615cf762e10a8b06c960b9b977b24da285f9e28b7109f",
+   "deck_problems": [],
+   "card_count": 60,
+   "composition": "わるいアーボック PMCG4-008 x4, アーボ PMCG4-001 x4, モンスターボール x4, マサキ x4, パソコン通信 x2, エネルギー転送 x4, ポケモンいれかえ x3, きずぐすり x2, 草エネルギー x33",
+   "reason": "アーボ out early and evolved (both at the name's limit; モンスターボール / パソコン通信 to find them), 3 草 cards on the active わるいアーボック (33 草 cards; エネルギー転送 for the attachment of each turn), ポケモンいれかえ to bring it to the active spot; FR60's frame with the attacker line changed"
+  },
+  "K76": {
+   "role": "existing (vai-fb240-run/decklists/K76.json byte copy = DECKS['K76']), seat 1, as requested",
+   "cards": [
+    [
+     "ES2-021",
+     3
+    ],
+    [
+     "QSG-035",
+     1
+    ],
+    [
+     "GD3-011",
+     3
+    ],
+    [
+     "ES1-007",
+     2
+    ],
+    [
+     "QSG-005",
+     1
+    ],
+    [
+     "ES1-028",
+     2
+    ],
+    [
+     "QSG-041",
+     1
+    ],
+    [
+     "ES1-013",
+     2
+    ],
+    [
+     "QSG-007",
+     1
+    ],
+    [
+     "PF1-004",
+     3
+    ],
+    [
+     "IP2-026",
+     3
+    ],
+    [
+     "ES3-004",
+     3
+    ],
+    [
+     "PMCG1-074",
+     2
+    ],
+    [
+     "PMCG1-073",
+     2
+    ],
+    [
+     "PMCG1-071",
+     2
+    ],
+    [
+     "PMCG1-081",
+     2
+    ],
+    [
+     "PMCG1-079",
+     2
+    ],
+    [
+     "PMCG1-072",
+     2
+    ],
+    [
+     "PMCG1-102",
+     6
+    ],
+    [
+     "PMCG1-098",
+     9
+    ],
+    [
+     "PMCG1-097",
+     8
+    ]
+   ],
+   "content_sha256": "40257cb9cde3d2bc75b2d86ef46fe87be7dbc6555d7fb05b16ce3a1c92b05fde",
+   "expanded_sha256": "84ce6d9bcd5b92202cfe9311adc76c69fe5f93de2d3504e00021a699eb90ac45",
+   "same_as_DECKS": true,
+   "deck_problems": [],
+   "card_count": 60,
+   "source_sha256_equal": true,
+   "reason": "25 basic Pokemon (2-5 bench Pokemon at all 34 ［ほのおのわ］ of the previous audit); no 草-weak Pokemon"
+  },
+  "decklist_cli": "2 x exit 0 on 2d56b94 (60 cards, legality ok)"
+ },
+ "constructed_boards": {
+  "all_match": true,
+  "cases": [
+   {
+    "case": "B0",
+    "note": "opponent bench 0",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "10 to the active, poisoned, no decision, no bench damage",
+    "direct": {
+     "result": "accepted",
+     "first_decision": null,
+     "decisions": [],
+     "events": [
+      {
+       "kind": "attack",
+       "turn": 7,
+       "player": 0,
+       "pokemon": 1,
+       "attack": "どくのきり",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10
+      },
+      {
+       "kind": "special_condition",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "kind": "turn_end",
+       "turn": 7,
+       "player": 0
+      },
+      {
+       "kind": "pokemon_check",
+       "turn": 7
+      },
+      {
+       "kind": "poison_damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "amount": 10,
+       "total_damage": 20
+      },
+      {
+       "kind": "turn_start",
+       "turn": 8,
+       "player": 1
+      },
+      {
+       "kind": "draw",
+       "turn": 8,
+       "player": 1,
+       "cards": [
+        23
+       ]
+      }
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "owner": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      }
+     ],
+     "special_conditions": [
+      {
+       "kind": "special_condition",
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1",
+       "card": "ES2-021"
+      }
+     ],
+     "pokemon_check_poison_damage": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10
+      }
+     ],
+     "damage_events_after_turn_end": 0,
+     "knock_outs": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "own_bench_after": [
+      {
+       "pokemon_id": 2,
+       "card": "PMCG4-001",
+       "damage": 0,
+       "poisoned": false
+      }
+     ],
+     "opp_bench_after": [],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20,
+      "poisoned": true
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "turn": 8,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ],
+      [
+       "PMCG4-008",
+       1,
+       "どくのきり"
+      ]
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     },
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": []
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "B1",
+    "note": "opponent bench 1 (マチスのコラッタ)",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     }
+    ],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "10 to the active, 10 to the 1 bench Pokemon, no decision, poisoned",
+    "direct": {
+     "result": "accepted",
+     "first_decision": null,
+     "decisions": [],
+     "events": [
+      {
+       "kind": "attack",
+       "turn": 7,
+       "player": 0,
+       "pokemon": 1,
+       "attack": "どくのきり",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 23,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "special_condition",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "kind": "turn_end",
+       "turn": 7,
+       "player": 0
+      },
+      {
+       "kind": "pokemon_check",
+       "turn": 7
+      },
+      {
+       "kind": "poison_damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "amount": 10,
+       "total_damage": 20
+      },
+      {
+       "kind": "turn_start",
+       "turn": 8,
+       "player": 1
+      },
+      {
+       "kind": "draw",
+       "turn": 8,
+       "player": 1,
+       "cards": [
+        24
+       ]
+      }
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "owner": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      }
+     ],
+     "special_conditions": [
+      {
+       "kind": "special_condition",
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1",
+       "card": "ES2-021"
+      }
+     ],
+     "pokemon_check_poison_damage": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10
+      }
+     ],
+     "damage_events_after_turn_end": 0,
+     "knock_outs": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "own_bench_after": [
+      {
+       "pokemon_id": 2,
+       "card": "PMCG4-001",
+       "damage": 0,
+       "poisoned": false
+      }
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 10,
+       "poisoned": false
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20,
+      "poisoned": true
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "turn": 8,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ],
+      [
+       "PMCG4-008",
+       1,
+       "どくのきり"
+      ]
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     },
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": []
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "B3",
+    "note": "opponent bench 3 with 草-weak ディグダ PMCG1-052 (HP 30) and ニョロモ ES1-016",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "PMCG1-052",
+      "name": "ディグダ",
+      "damage": 0,
+      "hp": 30,
+      "weakness": "grass"
+     },
+     {
+      "pokemon_id": 6,
+      "card": "ES1-016",
+      "name": "ニョロモ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "grass"
+     }
+    ],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "10 to each of the 3 (no weakness on the bench: ディグダ / ニョロモ 10, not 20), no decision, own bench 0",
+    "direct": {
+     "result": "accepted",
+     "first_decision": null,
+     "decisions": [],
+     "events": [
+      {
+       "kind": "attack",
+       "turn": 7,
+       "player": 0,
+       "pokemon": 1,
+       "attack": "どくのきり",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 23,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 24,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 5,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 25,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 6,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "special_condition",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "kind": "turn_end",
+       "turn": 7,
+       "player": 0
+      },
+      {
+       "kind": "pokemon_check",
+       "turn": 7
+      },
+      {
+       "kind": "poison_damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "amount": 10,
+       "total_damage": 20
+      },
+      {
+       "kind": "turn_start",
+       "turn": 8,
+       "player": 1
+      },
+      {
+       "kind": "draw",
+       "turn": 8,
+       "player": 1,
+       "cards": [
+        26
+       ]
+      }
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "owner": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 5,
+       "card": "PMCG1-052",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 6,
+       "card": "ES1-016",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      }
+     ],
+     "special_conditions": [
+      {
+       "kind": "special_condition",
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1",
+       "card": "ES2-021"
+      }
+     ],
+     "pokemon_check_poison_damage": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10
+      }
+     ],
+     "damage_events_after_turn_end": 0,
+     "knock_outs": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "own_bench_after": [
+      {
+       "pokemon_id": 2,
+       "card": "PMCG4-001",
+       "damage": 0,
+       "poisoned": false
+      }
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 10,
+       "poisoned": false
+      },
+      {
+       "pokemon_id": 5,
+       "card": "PMCG1-052",
+       "damage": 10,
+       "poisoned": false
+      },
+      {
+       "pokemon_id": 6,
+       "card": "ES1-016",
+       "damage": 10,
+       "poisoned": false
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20,
+      "poisoned": true
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "turn": 8,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ],
+      [
+       "PMCG4-008",
+       1,
+       "どくのきり"
+      ]
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     },
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": []
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "B5",
+    "note": "opponent bench 5 (full)",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "lightning"
+     },
+     {
+      "pokemon_id": 6,
+      "card": "ES1-007",
+      "name": "ニドラン♂",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     },
+     {
+      "pokemon_id": 7,
+      "card": "ES3-004",
+      "name": "コンパン",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "fire"
+     },
+     {
+      "pokemon_id": 8,
+      "card": "IP2-026",
+      "name": "ガーディ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "water"
+     }
+    ],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "10 to each of the 5, no decision",
+    "direct": {
+     "result": "accepted",
+     "first_decision": null,
+     "decisions": [],
+     "events": [
+      {
+       "kind": "attack",
+       "turn": 7,
+       "player": 0,
+       "pokemon": 1,
+       "attack": "どくのきり",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 23,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 24,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 5,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 25,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 6,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 26,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 7,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 27,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 8,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "special_condition",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "kind": "turn_end",
+       "turn": 7,
+       "player": 0
+      },
+      {
+       "kind": "pokemon_check",
+       "turn": 7
+      },
+      {
+       "kind": "poison_damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "amount": 10,
+       "total_damage": 20
+      },
+      {
+       "kind": "turn_start",
+       "turn": 8,
+       "player": 1
+      },
+      {
+       "kind": "draw",
+       "turn": 8,
+       "player": 1,
+       "cards": [
+        28
+       ]
+      }
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "owner": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 6,
+       "card": "ES1-007",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 7,
+       "card": "ES3-004",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 8,
+       "card": "IP2-026",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      }
+     ],
+     "special_conditions": [
+      {
+       "kind": "special_condition",
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1",
+       "card": "ES2-021"
+      }
+     ],
+     "pokemon_check_poison_damage": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10
+      }
+     ],
+     "damage_events_after_turn_end": 0,
+     "knock_outs": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "own_bench_after": [
+      {
+       "pokemon_id": 2,
+       "card": "PMCG4-001",
+       "damage": 0,
+       "poisoned": false
+      }
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 10,
+       "poisoned": false
+      },
+      {
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "damage": 10,
+       "poisoned": false
+      },
+      {
+       "pokemon_id": 6,
+       "card": "ES1-007",
+       "damage": 10,
+       "poisoned": false
+      },
+      {
+       "pokemon_id": 7,
+       "card": "ES3-004",
+       "damage": 10,
+       "poisoned": false
+      },
+      {
+       "pokemon_id": 8,
+       "card": "IP2-026",
+       "damage": 10,
+       "poisoned": false
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20,
+      "poisoned": true
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "turn": 8,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ],
+      [
+       "PMCG4-008",
+       1,
+       "どくのきり"
+      ]
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     },
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": []
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "W1",
+    "note": "草-weak active ニョロモ ES1-016 (HP 50), 草-weak bench ディグダ / ニョロモ",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES1-016",
+     "name": "ニョロモ",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "grass"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "PMCG1-052",
+      "name": "ディグダ",
+      "damage": 0,
+      "hp": 30,
+      "weakness": "grass"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-016",
+      "name": "ニョロモ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "grass"
+     }
+    ],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "20 to the active (weakness applied), 10 to each bench Pokemon, poisoned",
+    "direct": {
+     "result": "accepted",
+     "first_decision": null,
+     "decisions": [],
+     "events": [
+      {
+       "kind": "attack",
+       "turn": 7,
+       "player": 0,
+       "pokemon": 1,
+       "attack": "どくのきり",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "amount": 20,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ],
+        [
+         "3 弱点",
+         20
+        ]
+       ],
+       "weakness": true,
+       "resistance": false,
+       "total_damage": 20
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 23,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 24,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 5,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "special_condition",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "kind": "turn_end",
+       "turn": 7,
+       "player": 0
+      },
+      {
+       "kind": "pokemon_check",
+       "turn": 7
+      },
+      {
+       "kind": "poison_damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "amount": 10,
+       "total_damage": 30
+      },
+      {
+       "kind": "turn_start",
+       "turn": 8,
+       "player": 1
+      },
+      {
+       "kind": "draw",
+       "turn": 8,
+       "player": 1,
+       "cards": [
+        25
+       ]
+      }
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "owner": 1,
+       "pokemon_id": 3,
+       "card": "ES1-016",
+       "amount": 20,
+       "weakness": true,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 4,
+       "card": "PMCG1-052",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 5,
+       "card": "ES1-016",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      }
+     ],
+     "special_conditions": [
+      {
+       "kind": "special_condition",
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1",
+       "card": "ES1-016"
+      }
+     ],
+     "pokemon_check_poison_damage": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES1-016",
+       "amount": 10
+      }
+     ],
+     "damage_events_after_turn_end": 0,
+     "knock_outs": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "own_bench_after": [
+      {
+       "pokemon_id": 2,
+       "card": "PMCG4-001",
+       "damage": 0,
+       "poisoned": false
+      }
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "PMCG1-052",
+       "damage": 10,
+       "poisoned": false
+      },
+      {
+       "pokemon_id": 5,
+       "card": "ES1-016",
+       "damage": 10,
+       "poisoned": false
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES1-016",
+      "damage": 30,
+      "poisoned": true
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "turn": 8,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ],
+      [
+       "PMCG4-008",
+       1,
+       "どくのきり"
+      ]
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     },
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": []
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "D1",
+    "note": "active with ディフェンダー (seat 1's, -20 to damage to it), bench 2",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "lightning"
+     }
+    ],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "0 to the active, 10 to each bench Pokemon (ディフェンダー is on the active only), poisoned",
+    "direct": {
+     "result": "accepted",
+     "first_decision": null,
+     "decisions": [],
+     "events": [
+      {
+       "kind": "attack",
+       "turn": 7,
+       "player": 0,
+       "pokemon": 1,
+       "attack": "どくのきり",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "amount": 0,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ],
+        [
+         "7 ディフェンダー",
+         -10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 0,
+       "modifiers": [
+        [
+         7,
+         23,
+         -20
+        ]
+       ]
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 24,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 25,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 5,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "special_condition",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "kind": "discard_attached_trainer",
+       "turn": 7,
+       "player": 1,
+       "card": 23,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "reason": "end_of_turn"
+      },
+      {
+       "kind": "turn_end",
+       "turn": 7,
+       "player": 0
+      },
+      {
+       "kind": "pokemon_check",
+       "turn": 7
+      },
+      {
+       "kind": "poison_damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "amount": 10,
+       "total_damage": 10
+      },
+      {
+       "kind": "turn_start",
+       "turn": 8,
+       "player": 1
+      },
+      {
+       "kind": "draw",
+       "turn": 8,
+       "player": 1,
+       "cards": [
+        26
+       ]
+      }
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "owner": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 0,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      }
+     ],
+     "special_conditions": [
+      {
+       "kind": "special_condition",
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1",
+       "card": "ES2-021"
+      }
+     ],
+     "pokemon_check_poison_damage": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10
+      }
+     ],
+     "damage_events_after_turn_end": 0,
+     "knock_outs": [],
+     "prizes_left": [
+      6,
+      6
+     ],
+     "own_bench_after": [
+      {
+       "pokemon_id": 2,
+       "card": "PMCG4-001",
+       "damage": 0,
+       "poisoned": false
+      }
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "damage": 10,
+       "poisoned": false
+      },
+      {
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "damage": 10,
+       "poisoned": false
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 10,
+      "poisoned": true
+     },
+     "opp_discard_pokemon": [],
+     "current_player": 1,
+     "turn": 8,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ],
+      [
+       "PMCG4-008",
+       1,
+       "どくのきり"
+      ]
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     },
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": []
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "K2",
+    "note": "2 bench knock-outs: コラッタ (HP 40) with 30, ドードー (HP 40) with 30, ニドラン♂ undamaged",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 30,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 30,
+      "hp": 40,
+      "weakness": "lightning"
+     },
+     {
+      "pokemon_id": 6,
+      "card": "ES1-007",
+      "name": "ニドラン♂",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "both knocked out by the 10s; seat 0 takes 2 prizes (6 -> 4); the active stays (poisoned); ニドラン♂ 10",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "take_prize",
+      "player": 0,
+      "options": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "take_prize",
+       "player": 0,
+       "options": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        0
+       ]
+      },
+      {
+       "kind": "take_prize",
+       "player": 0,
+       "options": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        0
+       ]
+      }
+     ],
+     "events": [
+      {
+       "kind": "attack",
+       "turn": 7,
+       "player": 0,
+       "pokemon": 1,
+       "attack": "どくのきり",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 23,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 40,
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 24,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 40,
+       "target": "opponent_bench",
+       "pokemon_id": 5,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 25,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 6,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "special_condition",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "kind": "knock_out",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 23,
+       "discarded_energy": [],
+       "simultaneous": true
+      },
+      {
+       "kind": "knock_out",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 24,
+       "discarded_energy": [],
+       "simultaneous": true
+      },
+      {
+       "kind": "take_prize",
+       "turn": 7,
+       "player": 0,
+       "card": 16,
+       "remaining": 5
+      },
+      {
+       "kind": "take_prize",
+       "turn": 7,
+       "player": 0,
+       "card": 17,
+       "remaining": 4
+      },
+      {
+       "kind": "turn_end",
+       "turn": 7,
+       "player": 0
+      },
+      {
+       "kind": "pokemon_check",
+       "turn": 7
+      },
+      {
+       "kind": "poison_damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "amount": 10,
+       "total_damage": 20
+      },
+      {
+       "kind": "turn_start",
+       "turn": 8,
+       "player": 1
+      },
+      {
+       "kind": "draw",
+       "turn": 8,
+       "player": 1,
+       "cards": [
+        26
+       ]
+      }
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "owner": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 6,
+       "card": "ES1-007",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      }
+     ],
+     "special_conditions": [
+      {
+       "kind": "special_condition",
+       "player": 1,
+       "pokemon": 22,
+       "pokemon_id": 3,
+       "condition": "poison",
+       "damage": 10,
+       "effect": "PMCG4-008#1",
+       "card": "ES2-021"
+      }
+     ],
+     "pokemon_check_poison_damage": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10
+      }
+     ],
+     "damage_events_after_turn_end": 0,
+     "knock_outs": [
+      {
+       "player": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011"
+      },
+      {
+       "player": 1,
+       "pokemon_id": 5,
+       "card": "ES1-028"
+      }
+     ],
+     "prizes_left": [
+      4,
+      6
+     ],
+     "own_bench_after": [
+      {
+       "pokemon_id": 2,
+       "card": "PMCG4-001",
+       "damage": 0,
+       "poisoned": false
+      }
+     ],
+     "opp_bench_after": [
+      {
+       "pokemon_id": 6,
+       "card": "ES1-007",
+       "damage": 10,
+       "poisoned": false
+      }
+     ],
+     "opp_active_after": {
+      "pokemon_id": 3,
+      "card": "ES2-021",
+      "damage": 20,
+      "poisoned": true
+     },
+     "opp_discard_pokemon": [
+      "GD3-011",
+      "ES1-028"
+     ],
+     "current_player": 1,
+     "turn": 8,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ],
+      [
+       "PMCG4-008",
+       1,
+       "どくのきり"
+      ]
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     },
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "take_prize",
+       "decision_kind": "take_prize",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 0,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 1,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 2,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o4",
+         "value": 3,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o5",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o6",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 0
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      },
+      {
+       "player": 0,
+       "candidate_kind": "take_prize",
+       "decision_kind": "take_prize",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 0,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 1,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 2,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o4",
+         "value": 3,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o5",
+         "value": 4,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 0
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ]
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "K3",
+    "note": "the active and 2 bench knocked out: ワンリキー (HP 50) with 40, コラッタ / ドードー with 30, ニドラン♂ undamaged",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 40,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 30,
+      "hp": 40,
+      "weakness": "fighting"
+     },
+     {
+      "pokemon_id": 5,
+      "card": "ES1-028",
+      "name": "ドードー",
+      "damage": 30,
+      "hp": 40,
+      "weakness": "lightning"
+     },
+     {
+      "pokemon_id": 6,
+      "card": "ES1-007",
+      "name": "ニドラン♂",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "3 knock-outs; seat 0 takes 3 prizes (6 -> 3); no poison (the active is knocked out); seat 1 promotes ニドラン♂ (10 on it)",
+    "direct": {
+     "result": "accepted",
+     "first_decision": {
+      "kind": "take_prize",
+      "player": 0,
+      "options": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "min": 1,
+      "max": 1
+     },
+     "decisions": [
+      {
+       "kind": "take_prize",
+       "player": 0,
+       "options": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        0
+       ]
+      },
+      {
+       "kind": "take_prize",
+       "player": 0,
+       "options": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        0
+       ]
+      },
+      {
+       "kind": "take_prize",
+       "player": 0,
+       "options": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        0
+       ]
+      },
+      {
+       "kind": "promote_active",
+       "player": 1,
+       "options": [
+        6
+       ],
+       "min": 1,
+       "max": 1,
+       "answer": [
+        6
+       ]
+      }
+     ],
+     "events": [
+      {
+       "kind": "attack",
+       "turn": 7,
+       "player": 0,
+       "pokemon": 1,
+       "attack": "どくのきり",
+       "attack_index": 1
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 50
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 23,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 40,
+       "target": "opponent_bench",
+       "pokemon_id": 4,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 24,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 40,
+       "target": "opponent_bench",
+       "pokemon_id": 5,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "damage",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 25,
+       "amount": 10,
+       "steps": [
+        [
+         "1 基本となる計算",
+         10
+        ]
+       ],
+       "weakness": false,
+       "resistance": false,
+       "total_damage": 10,
+       "target": "opponent_bench",
+       "pokemon_id": 6,
+       "effect": "PMCG4-008#1",
+       "ignore_weakness_resistance": true
+      },
+      {
+       "kind": "knock_out",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 22,
+       "discarded_energy": [],
+       "simultaneous": true
+      },
+      {
+       "kind": "knock_out",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 23,
+       "discarded_energy": [],
+       "simultaneous": true
+      },
+      {
+       "kind": "knock_out",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 24,
+       "discarded_energy": [],
+       "simultaneous": true
+      },
+      {
+       "kind": "take_prize",
+       "turn": 7,
+       "player": 0,
+       "card": 16,
+       "remaining": 5
+      },
+      {
+       "kind": "take_prize",
+       "turn": 7,
+       "player": 0,
+       "card": 17,
+       "remaining": 4
+      },
+      {
+       "kind": "take_prize",
+       "turn": 7,
+       "player": 0,
+       "card": 18,
+       "remaining": 3
+      },
+      {
+       "kind": "promote_active",
+       "turn": 7,
+       "player": 1,
+       "pokemon": 25
+      },
+      {
+       "kind": "turn_end",
+       "turn": 7,
+       "player": 0
+      },
+      {
+       "kind": "pokemon_check",
+       "turn": 7
+      },
+      {
+       "kind": "turn_start",
+       "turn": 8,
+       "player": 1
+      },
+      {
+       "kind": "draw",
+       "turn": 8,
+       "player": 1,
+       "cards": [
+        26
+       ]
+      }
+     ],
+     "damage": [
+      {
+       "target": "active",
+       "owner": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": null,
+       "effect": null
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 5,
+       "card": "ES1-028",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      },
+      {
+       "target": "opponent_bench",
+       "owner": 1,
+       "pokemon_id": 6,
+       "card": "ES1-007",
+       "amount": 10,
+       "weakness": false,
+       "ignore_weakness_resistance": true,
+       "effect": "PMCG4-008#1"
+      }
+     ],
+     "special_conditions": [],
+     "pokemon_check_poison_damage": [],
+     "damage_events_after_turn_end": 0,
+     "knock_outs": [
+      {
+       "player": 1,
+       "pokemon_id": 3,
+       "card": "ES2-021"
+      },
+      {
+       "player": 1,
+       "pokemon_id": 4,
+       "card": "GD3-011"
+      },
+      {
+       "player": 1,
+       "pokemon_id": 5,
+       "card": "ES1-028"
+      }
+     ],
+     "prizes_left": [
+      3,
+      6
+     ],
+     "own_bench_after": [
+      {
+       "pokemon_id": 2,
+       "card": "PMCG4-001",
+       "damage": 0,
+       "poisoned": false
+      }
+     ],
+     "opp_bench_after": [],
+     "opp_active_after": {
+      "pokemon_id": 6,
+      "card": "ES1-007",
+      "damage": 10,
+      "poisoned": false
+     },
+     "opp_discard_pokemon": [
+      "ES2-021",
+      "GD3-011",
+      "ES1-028"
+     ],
+     "current_player": 1,
+     "turn": 8,
+     "phase": "main",
+     "decision": null
+    },
+    "candidate_api": {
+     "attack_listed": true,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ],
+      [
+       "PMCG4-008",
+       1,
+       "どくのきり"
+      ]
+     ],
+     "check_of_unlisted_option": {
+      "valid": false,
+      "refusal": {
+       "code": "CANDIDATE_INPUT_INVALID",
+       "message": "入力が候補の制約に合わない（選ぶものの番号・数・重なり・値の範囲）"
+      }
+     },
+     "check_valid": true,
+     "submit_outcome": "accepted",
+     "answers": [
+      {
+       "player": 0,
+       "candidate_kind": "take_prize",
+       "decision_kind": "take_prize",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 0,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 1,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 2,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o4",
+         "value": 3,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o5",
+         "value": 4,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o6",
+         "value": 5,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 0
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      },
+      {
+       "player": 0,
+       "candidate_kind": "take_prize",
+       "decision_kind": "take_prize",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 0,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 1,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 2,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o4",
+         "value": 3,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o5",
+         "value": 4,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 0
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      },
+      {
+       "player": 0,
+       "candidate_kind": "take_prize",
+       "decision_kind": "take_prize",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 0,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o2",
+         "value": 1,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o3",
+         "value": 2,
+         "processability": "may_stop_later"
+        },
+        {
+         "id": "o4",
+         "value": 3,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 0
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      },
+      {
+       "player": 1,
+       "candidate_kind": "promote_active",
+       "decision_kind": "promote_active",
+       "count": {
+        "min": 1,
+        "max": 1
+       },
+       "options": [
+        {
+         "id": "o1",
+         "value": 6,
+         "processability": "may_stop_later"
+        }
+       ],
+       "chosen": {
+        "id": "o1",
+        "value": 6
+       },
+       "check_valid": true,
+       "submit_outcome": "accepted"
+      }
+     ]
+    },
+    "same_final_state_and_log": true,
+    "matches_expectation": true
+   },
+   {
+    "case": "E1",
+    "note": "2 草 cards only (cost 草草草)",
+    "attacker_energy": [
+     "PMCG1-097",
+     "PMCG1-097"
+    ],
+    "opp_active": {
+     "pokemon_id": 3,
+     "card": "ES2-021",
+     "name": "ワンリキー",
+     "damage": 0,
+     "hp": 50,
+     "weakness": "psychic"
+    },
+    "opp_bench": [
+     {
+      "pokemon_id": 4,
+      "card": "GD3-011",
+      "name": "マチスのコラッタ",
+      "damage": 0,
+      "hp": 40,
+      "weakness": "fighting"
+     }
+    ],
+    "own_bench": [
+     {
+      "pokemon_id": 2,
+      "card": "PMCG4-001",
+      "name": "アーボ",
+      "damage": 0,
+      "hp": 50,
+      "weakness": "psychic"
+     }
+    ],
+    "expect": "INSUFFICIENT_ENERGY, not listed (ショックアイ 草草 listed)",
+    "direct": {
+     "result": "refused",
+     "code": "INSUFFICIENT_ENERGY"
+    },
+    "candidate_api": {
+     "attack_listed": false,
+     "listed_attacks": [
+      [
+       "PMCG4-008",
+       0,
+       "ショックアイ"
+      ]
+     ]
+    },
+    "same_final_state_and_log": null,
+    "matches_expectation": true
+   }
+  ]
+ },
+ "games": {
+  "plan": "vai-batch-pm240-c1",
+  "plan_sha256": "927955d315f697900af1145a5ff877b3bdc7a15a79c21f7dbb948292e9c418d6",
+  "seats": {
+   "0": "PA60",
+   "1": "K76"
+  },
+  "settings": "CS-KYUURA-PLAY-TR8@1, rules-v10, deep, 3 games, 600 s / 512 MiB; program 2,400 s / 7,200 s / 2,048 MiB",
+  "seeds": {
+   "files_scanned": 1096,
+   "errors": [],
+   "note": "first 3 consecutive unused values; only in the plan and the run dir"
+  },
+  "plan_check_ok": true,
+  "dry_run": "exit 0 before the first game",
+  "rows": [
+   {
+    "call": 1,
+    "position": "g001",
+    "termination": "game_over",
+    "winner_seat": 1,
+    "win_conditions": [
+     "OPPONENT_CANNOT_FIELD_ACTIVE"
+    ],
+    "turns": 31,
+    "accepted": 102,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 102
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 2,
+    "position": "g002",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN",
+     "OPPONENT_CANNOT_FIELD_ACTIVE"
+    ],
+    "turns": 21,
+    "accepted": 67,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 67
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   },
+   {
+    "call": 3,
+    "position": "g003",
+    "termination": "game_over",
+    "winner_seat": 0,
+    "win_conditions": [
+     "ALL_PRIZES_TAKEN"
+    ],
+    "turns": 24,
+    "accepted": 78,
+    "rejected": 0,
+    "judge_submits": {
+     "expected": 78
+    },
+    "judge_termination": "expected",
+    "replay": true,
+    "gate_go": true
+   }
+  ],
+  "post_check": {
+   "ok": true,
+   "calls": 3
+  },
+  "refusals": 0
+ },
+ "replay_audit": {
+  "totals": {
+   "games_replayed": 3,
+   "ekans_instances": 4,
+   "arbok_instances": 4,
+   "own_turns_arbok_active": 24,
+   "own_turns_arbok_active_3grass": 23,
+   "own_turns_arbok_active_3grass_opp_bench": 21,
+   "grass_attached_to_ekans_or_arbok": 38,
+   "attacks": 36,
+   "attacks_by_arbok": 22,
+   "shock_eye": 12,
+   "poison_vapor": 10,
+   "poison_vapor_with_bench": 9,
+   "select_decisions": 0,
+   "all_bench_damaged_10": 9,
+   "bench_damage_events": 27,
+   "bench_knockouts": 3,
+   "multi_knockout_declarations": 0,
+   "poisoned": 9,
+   "pokemon_check_poison_damage": 8,
+   "inconsistent": 0
+  },
+  "summary": {
+   "declarations": 10,
+   "declarations_with_opponent_bench": 9,
+   "all_bench_damage_confirmed": 9,
+   "target_choice_appeared": 0,
+   "bench_pokemon_hit": 27,
+   "damage_to_own_pokemon": 0,
+   "multiple_knockouts_by_the_attack": 0,
+   "knockouts_by_the_attack": [
+    {
+     "position": "g002",
+     "turn": 13,
+     "knock_outs": [
+      {
+       "zone": "active",
+       "card": "QSG-035"
+      }
+     ],
+     "prizes_taken": 1,
+     "prizes_seat0": [
+      5,
+      4
+     ],
+     "after": "main"
+    },
+    {
+     "position": "g002",
+     "turn": 15,
+     "knock_outs": [
+      {
+       "zone": "bench",
+       "card": "ES1-028"
+      }
+     ],
+     "prizes_taken": 1,
+     "prizes_seat0": [
+      4,
+      3
+     ],
+     "after": "main"
+    },
+    {
+     "position": "g003",
+     "turn": 20,
+     "knock_outs": [
+      {
+       "zone": "bench",
+       "card": "IP2-026"
+      }
+     ],
+     "prizes_taken": 1,
+     "prizes_seat0": [
+      3,
+      2
+     ],
+     "after": "main"
+    },
+    {
+     "position": "g003",
+     "turn": 24,
+     "knock_outs": [
+      {
+       "zone": "bench",
+       "card": "ES1-007"
+      }
+     ],
+     "prizes_taken": 1,
+     "prizes_seat0": [
+      1,
+      0
+     ],
+     "after": "game_over"
+    }
+   ],
+   "poisoned_by_the_attack": 9,
+   "not_poisoned_because_active_knocked_out": 1,
+   "pokemon_check_poison_damage": [
+    {
+     "position": "g001",
+     "turn": 28,
+     "player": 1,
+     "pokemon_id": 7,
+     "card": "PF1-004",
+     "amount": 10
+    },
+    {
+     "position": "g002",
+     "turn": 11,
+     "player": 1,
+     "pokemon_id": 6,
+     "card": "QSG-035",
+     "amount": 10
+    },
+    {
+     "position": "g002",
+     "turn": 15,
+     "player": 1,
+     "pokemon_id": 5,
+     "card": "IP2-026",
+     "amount": 10
+    },
+    {
+     "position": "g002",
+     "turn": 17,
+     "player": 1,
+     "pokemon_id": 4,
+     "card": "ES1-013",
+     "amount": 10
+    },
+    {
+     "position": "g002",
+     "turn": 19,
+     "player": 1,
+     "pokemon_id": 7,
+     "card": "ES2-021",
+     "amount": 10
+    },
+    {
+     "position": "g003",
+     "turn": 6,
+     "player": 1,
+     "pokemon_id": 4,
+     "card": "ES2-021",
+     "amount": 10
+    },
+    {
+     "position": "g003",
+     "turn": 14,
+     "player": 1,
+     "pokemon_id": 5,
+     "card": "GD3-011",
+     "amount": 10
+    },
+    {
+     "position": "g003",
+     "turn": 20,
+     "player": 1,
+     "pokemon_id": 7,
+     "card": "ES1-028",
+     "amount": 10
+    }
+   ],
+   "pokemon_check_knockouts": [
+    {
+     "position": "g001",
+     "turn": 28,
+     "knock_outs": [
+      {
+       "player": 1,
+       "card": "PF1-004"
+      }
+     ],
+     "prizes_taken": 1
+    },
+    {
+     "position": "g002",
+     "turn": 15,
+     "knock_outs": [
+      {
+       "player": 1,
+       "card": "IP2-026"
+      }
+     ],
+     "prizes_taken": 1
+    },
+    {
+     "position": "g003",
+     "turn": 14,
+     "knock_outs": [
+      {
+       "player": 1,
+       "card": "GD3-011"
+      }
+     ],
+     "prizes_taken": 1
+    }
+   ],
+   "declaration_with_two_knockouts_across_attack_and_check": [
+    {
+     "position": "g002",
+     "turn": 15
+    }
+   ],
+   "no_pokemon_check_after": [
+    {
+     "position": "g003",
+     "turn": 24,
+     "reason": "the game ended at the attack (last prize)"
+    }
+   ],
+   "active_damage_amounts": {
+    "0": 3,
+    "10": 7
+   },
+   "active_damage_0_reason": "［なきごえ］ of the opponent's active in the previous turn (ヒトカゲ ES1-013 / ドードー ES1-028 / QSG-041; reduced_damage_to_source_next_turn, -10 to damage to that card; calculation steps 10 -> 0); the bench damage was 10 and the poison was applied in those turns",
+   "bench_sizes_at_declarations": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     2
+    ]
+   ],
+   "inconsistent": 0
+  },
+  "games": [
+   {
+    "position": "g001",
+    "replay_status": "succeeded",
+    "ekans_instances": 1,
+    "ekans_first_turn": 0,
+    "arbok_instances": 1,
+    "arbok_first_turn": 20,
+    "own_turns_arbok_active": 6,
+    "own_turns_arbok_active_3grass": 6,
+    "own_turns_arbok_active_3grass_opp_bench": 6,
+    "grass_attached_to_ekans_or_arbok": 15,
+    "attacks": 13,
+    "attacks_by_arbok": 4,
+    "shock_eye": 3,
+    "poison_vapor": 1,
+    "poison_vapor_with_bench": 1,
+    "bench_sizes": [
+     5
+    ],
+    "select_decisions": 0,
+    "all_bench_damaged_10": 1,
+    "bench_damage_events": 5,
+    "bench_knockouts": 0,
+    "multi_knockout_declarations": 0,
+    "poisoned": 1,
+    "pokemon_check_poison_damage": 1,
+    "inconsistent": 0,
+    "declarations": [
+     {
+      "turn": 28,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 7,
+       "card": "PF1-004",
+       "name": "ヒノアラシ",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "water",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 2,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 8,
+        "card": "PF1-004",
+        "name": "ヒノアラシ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 9,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [],
+      "decisions_in_window": [
+       {
+        "kind": "take_prize",
+        "player": 0,
+        "options": [
+         0,
+         1,
+         2
+        ],
+        "min": 1,
+        "max": 1
+       },
+       {
+        "kind": "promote_active",
+        "player": 1,
+        "options": [
+         3,
+         2,
+         8,
+         9,
+         10
+        ],
+        "min": 1,
+        "max": 1
+       }
+      ],
+      "answers_in_window": [
+       {
+        "type": "resolve_decision",
+        "player": 0,
+        "actor": 0,
+        "submitter": 0,
+        "choices": [
+         0
+        ]
+       },
+       {
+        "type": "resolve_decision",
+        "player": 1,
+        "actor": 1,
+        "submitter": 1,
+        "choices": [
+         10
+        ]
+       }
+      ],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "GD3-011",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 2,
+        "card": "GD3-011",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 8,
+        "card": "PF1-004",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 9,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "GD3-011",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 2,
+        "card": "GD3-011",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 8,
+        "card": "PF1-004",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 9,
+        "card": "ES1-028",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 10,
+        "card": "ES1-007",
+        "hp": 50,
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 7,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 3,
+      "prizes_taken_in_attack": 0,
+      "prizes_seat0_after_attack": 3,
+      "pokemon_check": {
+       "poison_damage": [
+        {
+         "player": 1,
+         "pokemon_id": 7,
+         "card": "PF1-004",
+         "amount": 10
+        }
+       ],
+       "knock_outs": [
+        {
+         "player": 1,
+         "card": "PF1-004"
+        }
+       ],
+       "prizes_taken": 1
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     }
+    ]
+   },
+   {
+    "position": "g002",
+    "replay_status": "succeeded",
+    "ekans_instances": 2,
+    "ekans_first_turn": 0,
+    "arbok_instances": 2,
+    "arbok_first_turn": 9,
+    "own_turns_arbok_active": 7,
+    "own_turns_arbok_active_3grass": 7,
+    "own_turns_arbok_active_3grass_opp_bench": 5,
+    "grass_attached_to_ekans_or_arbok": 11,
+    "attacks": 11,
+    "attacks_by_arbok": 7,
+    "shock_eye": 2,
+    "poison_vapor": 5,
+    "poison_vapor_with_bench": 4,
+    "bench_sizes": [
+     3,
+     3,
+     2,
+     1,
+     0
+    ],
+    "select_decisions": 0,
+    "all_bench_damaged_10": 4,
+    "bench_damage_events": 9,
+    "bench_knockouts": 1,
+    "multi_knockout_declarations": 0,
+    "poisoned": 4,
+    "pokemon_check_poison_damage": 4,
+    "inconsistent": 0,
+    "declarations": [
+     {
+      "turn": 11,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 6,
+       "card": "QSG-035",
+       "name": "ワンリキー",
+       "hp": 50,
+       "damage": 10,
+       "weakness": "psychic",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "name": "ヒトカゲ",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 5,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [],
+      "decisions_in_window": [],
+      "answers_in_window": [],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 5,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "hp": 40,
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "hp": 50,
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 5,
+        "card": "IP2-026",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 6,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 5,
+      "prizes_taken_in_attack": 0,
+      "prizes_seat0_after_attack": 5,
+      "pokemon_check": {
+       "poison_damage": [
+        {
+         "player": 1,
+         "pokemon_id": 6,
+         "card": "QSG-035",
+         "amount": 10
+        }
+       ],
+       "knock_outs": [],
+       "prizes_taken": 0
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     },
+     {
+      "turn": 13,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 6,
+       "card": "QSG-035",
+       "name": "ワンリキー",
+       "hp": 50,
+       "damage": 40,
+       "weakness": "psychic",
+       "trainers": [],
+       "poisoned": true
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "lightning",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "name": "ヒトカゲ",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 5,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [],
+      "decisions_in_window": [
+       {
+        "kind": "take_prize",
+        "player": 0,
+        "options": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "min": 1,
+        "max": 1
+       },
+       {
+        "kind": "promote_active",
+        "player": 1,
+        "options": [
+         2,
+         4,
+         5
+        ],
+        "min": 1,
+        "max": 1
+       }
+      ],
+      "answers_in_window": [
+       {
+        "type": "resolve_decision",
+        "player": 0,
+        "actor": 0,
+        "submitter": 0,
+        "choices": [
+         1
+        ]
+       },
+       {
+        "type": "resolve_decision",
+        "player": 1,
+        "actor": 1,
+        "submitter": 1,
+        "choices": [
+         5
+        ]
+       }
+      ],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 5,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "hp": 40,
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "hp": 50,
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 5,
+        "card": "IP2-026",
+        "hp": 40,
+        "before": 10,
+        "after": 20
+       }
+      ],
+      "special_conditions": [],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "QSG-035",
+        "pokemon_id": null,
+        "zone": "active"
+       }
+      ],
+      "prizes_seat0_before": 5,
+      "prizes_taken_in_attack": 1,
+      "prizes_seat0_after_attack": 4,
+      "pokemon_check": {
+       "poison_damage": [],
+       "knock_outs": [],
+       "prizes_taken": 0
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     },
+     {
+      "turn": 15,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "IP2-026",
+       "name": "ガーディ",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "water",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 2,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "lightning",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "name": "ヒトカゲ",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [],
+      "decisions_in_window": [
+       {
+        "kind": "take_prize",
+        "player": 0,
+        "options": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "min": 1,
+        "max": 1
+       },
+       {
+        "kind": "take_prize",
+        "player": 0,
+        "options": [
+         0,
+         1,
+         2
+        ],
+        "min": 1,
+        "max": 1
+       },
+       {
+        "kind": "promote_active",
+        "player": 1,
+        "options": [
+         4
+        ],
+        "min": 1,
+        "max": 1
+       }
+      ],
+      "answers_in_window": [
+       {
+        "type": "resolve_decision",
+        "player": 0,
+        "actor": 0,
+        "submitter": 0,
+        "choices": [
+         2
+        ]
+       },
+       {
+        "type": "resolve_decision",
+        "player": 0,
+        "actor": 0,
+        "submitter": 0,
+        "choices": [
+         2
+        ]
+       },
+       {
+        "type": "resolve_decision",
+        "player": 1,
+        "actor": 1,
+        "submitter": 1,
+        "choices": [
+         4
+        ]
+       }
+      ],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-028",
+        "hp": 40,
+        "before": 30,
+        "after": "knocked_out"
+       },
+       {
+        "pokemon_id": 4,
+        "card": "ES1-013",
+        "hp": 50,
+        "before": 20,
+        "after": 30
+       }
+      ],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 5,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES1-028",
+        "pokemon_id": 2,
+        "zone": "bench"
+       }
+      ],
+      "prizes_seat0_before": 4,
+      "prizes_taken_in_attack": 1,
+      "prizes_seat0_after_attack": 3,
+      "pokemon_check": {
+       "poison_damage": [
+        {
+         "player": 1,
+         "pokemon_id": 5,
+         "card": "IP2-026",
+         "amount": 10
+        }
+       ],
+       "knock_outs": [
+        {
+         "player": 1,
+         "card": "IP2-026"
+        }
+       ],
+       "prizes_taken": 1
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     },
+     {
+      "turn": 17,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 4,
+       "card": "ES1-013",
+       "name": "ヒトカゲ",
+       "hp": 50,
+       "damage": 30,
+       "weakness": "water",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 1,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "name": "ワンリキー",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [
+       {
+        "pokemon_id": 8,
+        "card": "PMCG4-001",
+        "name": "アーボ",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "decisions_in_window": [],
+      "answers_in_window": [],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 0,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 7,
+        "card": "ES2-021",
+        "hp": 50,
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 4,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 2,
+      "prizes_taken_in_attack": 0,
+      "prizes_seat0_after_attack": 2,
+      "pokemon_check": {
+       "poison_damage": [
+        {
+         "player": 1,
+         "pokemon_id": 4,
+         "card": "ES1-013",
+         "amount": 10
+        }
+       ],
+       "knock_outs": [],
+       "prizes_taken": 0
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     },
+     {
+      "turn": 19,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 7,
+       "card": "ES2-021",
+       "name": "ワンリキー",
+       "hp": 50,
+       "damage": 10,
+       "weakness": "psychic",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 0,
+      "opp_bench_before": [],
+      "own_bench_before": [
+       {
+        "pokemon_id": 8,
+        "card": "PMCG4-008",
+        "name": "わるいアーボック",
+        "hp": 60,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "decisions_in_window": [],
+      "answers_in_window": [],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [],
+      "damage_to_own": [],
+      "bench_damage_change": [],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 7,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 1,
+      "prizes_taken_in_attack": 0,
+      "prizes_seat0_after_attack": 1,
+      "pokemon_check": {
+       "poison_damage": [
+        {
+         "player": 1,
+         "pokemon_id": 7,
+         "card": "ES2-021",
+         "amount": 10
+        }
+       ],
+       "knock_outs": [],
+       "prizes_taken": 0
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": false,
+      "consistent": true
+     }
+    ]
+   },
+   {
+    "position": "g003",
+    "replay_status": "succeeded",
+    "ekans_instances": 1,
+    "ekans_first_turn": 0,
+    "arbok_instances": 1,
+    "arbok_first_turn": 4,
+    "own_turns_arbok_active": 11,
+    "own_turns_arbok_active_3grass": 10,
+    "own_turns_arbok_active_3grass_opp_bench": 10,
+    "grass_attached_to_ekans_or_arbok": 12,
+    "attacks": 12,
+    "attacks_by_arbok": 11,
+    "shock_eye": 7,
+    "poison_vapor": 4,
+    "poison_vapor_with_bench": 4,
+    "bench_sizes": [
+     4,
+     5,
+     3,
+     1
+    ],
+    "select_decisions": 0,
+    "all_bench_damaged_10": 4,
+    "bench_damage_events": 13,
+    "bench_knockouts": 2,
+    "multi_knockout_declarations": 0,
+    "poisoned": 4,
+    "pokemon_check_poison_damage": 3,
+    "inconsistent": 0,
+    "declarations": [
+     {
+      "turn": 6,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 4,
+       "card": "ES2-021",
+       "name": "ワンリキー",
+       "hp": 50,
+       "damage": 20,
+       "weakness": "psychic",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 4,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 0,
+        "weakness": "psychic",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 5,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 6,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "fighting",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [],
+      "decisions_in_window": [],
+      "answers_in_window": [],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 5,
+        "card": "GD3-011",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 6,
+        "card": "GD3-011",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "hp": 50,
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 5,
+        "card": "GD3-011",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       },
+       {
+        "pokemon_id": 6,
+        "card": "GD3-011",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 4,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 6,
+      "prizes_taken_in_attack": 0,
+      "prizes_seat0_after_attack": 6,
+      "pokemon_check": {
+       "poison_damage": [
+        {
+         "player": 1,
+         "pokemon_id": 4,
+         "card": "ES2-021",
+         "amount": 10
+        }
+       ],
+       "knock_outs": [],
+       "prizes_taken": 0
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     },
+     {
+      "turn": 14,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 5,
+       "card": "GD3-011",
+       "name": "マチスのコラッタ",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "fighting",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 5,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 20,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 10,
+        "weakness": "psychic",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 6,
+        "card": "GD3-011",
+        "name": "マチスのコラッタ",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "fighting",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES1-028",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 8,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 0,
+        "weakness": "lightning",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [],
+      "decisions_in_window": [
+       {
+        "kind": "take_prize",
+        "player": 0,
+        "options": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "min": 1,
+        "max": 1
+       },
+       {
+        "kind": "promote_active",
+        "player": 1,
+        "options": [
+         3,
+         2,
+         6,
+         7,
+         8
+        ],
+        "min": 1,
+        "max": 1
+       }
+      ],
+      "answers_in_window": [
+       {
+        "type": "resolve_decision",
+        "player": 0,
+        "actor": 0,
+        "submitter": 0,
+        "choices": [
+         4
+        ]
+       },
+       {
+        "type": "resolve_decision",
+        "player": 1,
+        "actor": 1,
+        "submitter": 1,
+        "choices": [
+         7
+        ]
+       }
+      ],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 10,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 6,
+        "card": "GD3-011",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES1-028",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 8,
+        "card": "QSG-041",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "hp": 40,
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "hp": 50,
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 6,
+        "card": "GD3-011",
+        "hp": 40,
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 7,
+        "card": "ES1-028",
+        "hp": 40,
+        "before": 10,
+        "after": 20
+       },
+       {
+        "pokemon_id": 8,
+        "card": "QSG-041",
+        "hp": 40,
+        "before": 0,
+        "after": 10
+       }
+      ],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 5,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [],
+      "prizes_seat0_before": 5,
+      "prizes_taken_in_attack": 0,
+      "prizes_seat0_after_attack": 5,
+      "pokemon_check": {
+       "poison_damage": [
+        {
+         "player": 1,
+         "pokemon_id": 5,
+         "card": "GD3-011",
+         "amount": 10
+        }
+       ],
+       "knock_outs": [
+        {
+         "player": 1,
+         "card": "GD3-011"
+        }
+       ],
+       "prizes_taken": 1
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     },
+     {
+      "turn": 20,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 7,
+       "card": "ES1-028",
+       "name": "ドードー",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "lightning",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 3,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "name": "ガーディ",
+        "hp": 40,
+        "damage": 30,
+        "weakness": "water",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 20,
+        "weakness": "psychic",
+        "trainers": [],
+        "poisoned": false
+       },
+       {
+        "pokemon_id": 8,
+        "card": "QSG-041",
+        "name": "ドードー",
+        "hp": 40,
+        "damage": 10,
+        "weakness": "lightning",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [],
+      "decisions_in_window": [
+       {
+        "kind": "take_prize",
+        "player": 0,
+        "options": [
+         0,
+         1,
+         2
+        ],
+        "min": 1,
+        "max": 1
+       }
+      ],
+      "answers_in_window": [
+       {
+        "type": "resolve_decision",
+        "player": 0,
+        "actor": 0,
+        "submitter": 0,
+        "choices": [
+         2
+        ]
+       }
+      ],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 0,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       },
+       {
+        "pokemon_id": 8,
+        "card": "QSG-041",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 3,
+        "card": "IP2-026",
+        "hp": 40,
+        "before": 30,
+        "after": "knocked_out"
+       },
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "hp": 50,
+        "before": 20,
+        "after": 30
+       },
+       {
+        "pokemon_id": 8,
+        "card": "QSG-041",
+        "hp": 40,
+        "before": 10,
+        "after": 20
+       }
+      ],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 7,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "IP2-026",
+        "pokemon_id": 3,
+        "zone": "bench"
+       }
+      ],
+      "prizes_seat0_before": 3,
+      "prizes_taken_in_attack": 1,
+      "prizes_seat0_after_attack": 2,
+      "pokemon_check": {
+       "poison_damage": [
+        {
+         "player": 1,
+         "pokemon_id": 7,
+         "card": "ES1-028",
+         "amount": 10
+        }
+       ],
+       "knock_outs": [],
+       "prizes_taken": 0
+      },
+      "phase_after": "main",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     },
+     {
+      "turn": 24,
+      "attack_event": "どくのきり",
+      "attack_index": 1,
+      "attacker_energy": [
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097",
+       "PMCG1-097"
+      ],
+      "opp_active_before": {
+       "pokemon_id": 8,
+       "card": "QSG-041",
+       "name": "ドードー",
+       "hp": 40,
+       "damage": 20,
+       "weakness": "lightning",
+       "trainers": [],
+       "poisoned": false
+      },
+      "opp_bench_count": 1,
+      "opp_bench_before": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "name": "ニドラン♂",
+        "hp": 50,
+        "damage": 40,
+        "weakness": "psychic",
+        "trainers": [],
+        "poisoned": false
+       }
+      ],
+      "own_bench_before": [],
+      "decisions_in_window": [
+       {
+        "kind": "take_prize",
+        "player": 0,
+        "options": [
+         0
+        ],
+        "min": 1,
+        "max": 1
+       }
+      ],
+      "answers_in_window": [
+       {
+        "type": "resolve_decision",
+        "player": 0,
+        "actor": 0,
+        "submitter": 0,
+        "choices": [
+         0
+        ]
+       }
+      ],
+      "target_choice": false,
+      "damage_to_active": [
+       {
+        "amount": 0,
+        "weakness": false,
+        "resistance": false
+       }
+      ],
+      "damage_to_bench": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "amount": 10,
+        "ignore_weakness_resistance": true,
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "damage_to_own": [],
+      "bench_damage_change": [
+       {
+        "pokemon_id": 2,
+        "card": "ES1-007",
+        "hp": 50,
+        "before": 40,
+        "after": "knocked_out"
+       }
+      ],
+      "special_conditions": [
+       {
+        "player": 1,
+        "pokemon_id": 8,
+        "condition": "poison",
+        "effect": "PMCG4-008#1"
+       }
+      ],
+      "knock_outs": [
+       {
+        "player": 1,
+        "card": "ES1-007",
+        "pokemon_id": 2,
+        "zone": "bench"
+       }
+      ],
+      "prizes_seat0_before": 1,
+      "prizes_taken_in_attack": 1,
+      "prizes_seat0_after_attack": 0,
+      "pokemon_check": {
+       "poison_damage": [],
+       "knock_outs": [],
+       "prizes_taken": 0
+      },
+      "phase_after": "game_over",
+      "all_bench_damaged_10": true,
+      "consistent": true
+     }
+    ]
+   }
+  ]
+ },
+ "replay_procedure": [
+  "1. Use the execution worktree at the record's engine commit (2d56b94) and replay the game's full_record.json with kyuura_engine.replay_run.replay(record, observer=list.append) (status succeeded). The observer gives the start result and then one result per operation of the record, in order: pair them with the record's operations to get each accepted state with its command.",
+  "2. A declaration is an accepted operation whose new log entries contain an 'attack' event of seat 0 by an active わるいアーボック with attack index 1. In the state before it, read the opponent's active and every bench Pokemon (pokemon_id, card, HP, damage, weakness, trainers) and seat 0's prizes.",
+  "3. Collect the new log entries of that operation and of the following accepted operations up to the next turn_start (or the end of the record); read the pending decisions on the way and the operations answering them (take_prize of seat 0, promote_active of seat 1; there is no select_pokemon).",
+  "4. Entries before seat 0's turn_end are the attack: damage to the active (amount, calculation steps), one damage entry per bench Pokemon (target opponent_bench, pokemon_id, amount 10, ignore_weakness_resistance true), special_condition poison on the active, knock_out and take_prize entries. Compare every bench Pokemon's damage before and after (+10, or knocked out).",
+  "5. Entries from turn_end to turn_start are the Pokemon check: poison_damage (10 to the poisoned active), knock-outs and prizes there. Count them apart from the attack. scripts/replay_pm240.py does exactly this for vai-batch-pm240-c1 (out/replay_audit.json)."
+ ],
+ "public_summary_check": {
+  "format": "kyuura-vai-pm240-public-check/1",
+  "dirs": {
+   "public/runs/vai-batch-pm240-c1": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   }
+  },
+  "batch_names_without_seed": true,
+  "ok": true
+ }
+}

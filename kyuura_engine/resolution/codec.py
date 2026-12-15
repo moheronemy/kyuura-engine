@@ -86,6 +86,15 @@ def exp_all_decision(state: GameState, cont: KoCheckContinuation, *, player: int
                          context=(("attack", cont.attack), ("tool", tool), ("holder", holder), ("source", source), *extra), min_choices=0, max_choices=1)
 
 
+def exp_all_order_decision(state: GameState, cont: KoCheckContinuation, *, player: int, holders: tuple[int, ...], source: int,
+                           extra: tuple = ()) -> PendingDecision:
+    """v0.248: 学習装置の候補が 2 つ以上のとき、次に処理する学習装置（をつけたポケモン）を持ち主が選ぶ決定（``EXP_ALL_ORDER``。ちょうど 1 つ。``extra`` は ``effect_ko``）。"""
+    from ..decisions import EXP_ALL_ORDER
+
+    return push_decision(state, kind=EXP_ALL_ORDER, player=player, options=holders, resume=KNOCK_OUT,
+                         context=(("attack", cont.attack), ("source", source), *extra), min_choices=1, max_choices=1)
+
+
 def prize_decision(state: GameState, player: int, cont: AftermathContinuation) -> PendingDecision:
     """サイドを取る決定（v0.13 の ``engine._next_prize_or_judge`` と同じ形）。"""
     post = () if not cont.post_knockout else (("post_knockout", tuple(cont.post_knockout)),)
@@ -151,6 +160,7 @@ __all__ = [
     "attack_decision",
     "decode",
     "exp_all_decision",
+    "exp_all_order_decision",
     "ko_check_decision",
     "phase_for",
     "post_knockout_decision",

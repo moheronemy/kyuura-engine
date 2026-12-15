@@ -1093,6 +1093,10 @@ class EnergyTransProgressRulePolicy(RetreatDeferralRulePolicy):
       組がある最上位の段（D4 で、払える費用を保つ組があればその組）だけを残す制限を返す。優先 3 で絞らないときは rules-v6 の結果をそのまま返す（rules-v7 と同じ）
     - 到達できるかは rules-v6 の除外の前の全組から判定し、選ぶのは除外のあとの組から。組を推測で外さない（評価できなければ絞らない）"""
 
+    # rules-v10（試験）: 真なら、基本エネルギーカードでないカードの移動を採点の外にして、基本エネルギーカードの移動だけを評価する（``ENERGY_TRANS_BASIC_MOVES``）。
+    # rules-v8・rules-v9 は偽（基本でないカードの移動が 1 つでもあれば、入力全体を評価しない）
+    progress_basic_moves_only = False
+
     def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
                  cards: dict[str, dict[str, Any]] | None = None):
         super().__init__(seed, STAGE, threshold=threshold, cap=cap)
@@ -1205,15 +1209,22 @@ class EnergyTransProgressRulePolicy(RetreatDeferralRulePolicy):
         aid = active["pokemon_id"]
         card_of = {o.get("card"): o.get("card_id") for o in (stages[1].get("options") or []) if isinstance(o, dict)}
         unit_of = {}
-        for _s, e, _t in moves:
+        special = set()  # rules-v10: 採点の外にした移動（基本エネルギーカードでないカード）
+        for move in moves:
+            _s, e, _t = move
             d = self._cards.get(card_of.get(e)) or {}
             if not d.get("basic_energy") or not d.get("provides"):
-                return out("unevaluable:moved_card_not_basic")
+                if not self.progress_basic_moves_only:
+                    return out("unevaluable:moved_card_not_basic")
+                special.add(move)
+                continue
             unit_of[e] = [[d["provides"]]]
+        if special and len(special) == len(moves):
+            return out("unevaluable:moved_card_not_basic")  # rules-v10: 基本エネルギーカードの移動がない
         goals = self._goals(active, items, skipped)
         if not goals:
             return out("unevaluable:no_evaluable_goal", moves=len(moves), excluded_v6=len(excluded & moves))
-        movable = {e: unit_of[e] for s, e, t in moves if t == aid and s != aid}  # 到達の判定は rules-v6 の除外の前の全組
+        movable = {e: unit_of[e] for s, e, t in moves if t == aid and s != aid and e in unit_of}  # 到達の判定は rules-v6 の除外の前の全組（rules-v10 は基本の移動だけ）
         try:
             met_now = [g.met([]) for g in goals]
             deficits = [0 if m else _deficit(g, [], list(movable.values())) for g, m in zip(goals, met_now)]
@@ -1221,7 +1232,9 @@ class EnergyTransProgressRulePolicy(RetreatDeferralRulePolicy):
             tiers, keeps = {}, {}
             for move in choosable:
                 s, e, t = move
-                if t == aid and s != aid:
+                if move in special:
+                    tiers[move], keeps[move] = 3, None  # rules-v10: 採点しない（優先 1・2 にならない）
+                elif t == aid and s != aid:
                     extra, rest = [unit_of[e]], [u for c, u in movable.items() if c != e]
                     if any(not m and g.met(extra) for g, m in zip(goals, met_now)):
                         tiers[move] = 1
@@ -1240,6 +1253,14 @@ class EnergyTransProgressRulePolicy(RetreatDeferralRulePolicy):
         sizes = [sum(1 for m in choosable if tiers[m] == k) for k in (1, 2, 3)]
         tier = next(k for k in (1, 2, 3) if sizes[k - 1])
         chosen = [m for m in choosable if tiers[m] == tier]
+        special_rec = {"special_moves": len(special), "special_choosable": sum(1 for m in choosable if m in special)} if special else {}
+        if special and tier == 3:
+            # rules-v10: 基本エネルギーカードの移動に有効な優先の組（優先 1・2）がない。特殊エネルギーを含めた従来の選び方に戻す（絞らない。D4 も当てない）
+            goals_rec = [{"kind": g.kind, "label": g.label, "source": g.source, "met": m, "deficit": d} for g, m, d in zip(goals, met_now, deficits)]
+            state = "reachable" if any(not m and d is not None for m, d in zip(met_now, deficits)) else "goal_met_only" if any(met_now) else "unreachable"
+            return {"result": "tier3", "state": state, "moves": len(moves), "excluded_v6": len(excluded & moves), "choosable": len(choosable),
+                    "tier_sizes": sizes, "chosen_set": len(choosable), "d4": None, "goals": goals_rec, "restricted": False, "fallback": "special_included",
+                    **special_rec, **({"skipped": dict(sorted(skipped.items()))} if skipped else {})}, None
         d4 = None
         if any(met_now):
             kept = [m for m in chosen if keeps[m]]
@@ -1250,7 +1271,7 @@ class EnergyTransProgressRulePolicy(RetreatDeferralRulePolicy):
         state = "reachable" if any(not m and d is not None for m, d in zip(met_now, deficits)) else "goal_met_only" if any(met_now) else "unreachable"
         record = {"result": f"tier{tier}", "state": state, "moves": len(moves), "excluded_v6": len(excluded & moves), "choosable": len(choosable),
                   "tier_sizes": sizes, "chosen_set": len(chosen), "d4": d4, "goals": goals_rec,
-                  "set": sorted([list(m) for m in chosen]), **({"skipped": dict(sorted(skipped.items()))} if skipped else {})}
+                  "set": sorted([list(m) for m in chosen]), **special_rec, **({"skipped": dict(sorted(skipped.items()))} if skipped else {})}
         if len(chosen) == len(choosable):
             record["restricted"] = False
             return record, None  # 絞らない: rules-v6 の結果のまま（rules-v7 と同じ選び方）
@@ -1361,6 +1382,431 @@ class RefusedInputRulePolicy(EnergyTransProgressRulePolicy):
 
     def loop_summary(self) -> dict[str, Any]:
         return {**super().loop_summary(), "refused_input_avoidance": self.refused_input_avoidance}
+
+
+# ---------------------------------------------------------------- rules-v10（試験の方策）: rules-v9 に、［エナジートランス］の費用評価を、基本エネルギーカードの移動だけでも
+# 行う規則を加える（docs/hydro-pump-rainbow-rules-v10-v0.200.md）。rules-v8・rules-v9 は、移動できるカードに基本エネルギーカードでないもの（レインボーエネルギーなど）が
+# 1 枚でもあると入力全体を unevaluable:moved_card_not_basic にしていた（0.199.0 の拡大本監査の異色の 18 回すべて）。候補の順位・既定の方式・拒否の記憶の範囲は変えない
+
+RULES10_VERSION = 10
+RULES10_DISTRIBUTION = "rules-v10-candidate+uniform-stage"
+ENERGY_TRANS_BASIC_MOVES = {
+    "version": 1,
+    "scored": "moves of basic Energy cards in the inputs after the existing rules-v6 restriction (same tiers 1 / 2, same D4, same stage-wise uniform draw)",
+    "reachability": "from the basic-card moves of every buildable move before the rules-v6 exclusion",
+    "not_scored": "moves of cards that are not basic Energy (Rainbow Energy and other special Energy): never tier 1 / 2",
+    "fallback": "when no basic-card move is tier 1 or 2, no restriction (the previous choice, special Energy moves included); when every move is "
+                "a non-basic card, unevaluable:moved_card_not_basic as before",
+    "unchanged": "costs whose units or colours are not determined stay unevaluable (special energy on the active for attack goals, undetermined units); "
+                 "basic-only inputs: the rules-v8 evaluation; candidate ranks, default modes, refused-input memory (rules-v9)"}
+
+
+class BasicMovesProgressRulePolicy(RefusedInputRulePolicy):
+    """rules-v10: rules-v9 に ``ENERGY_TRANS_BASIC_MOVES`` を加える（``progress_basic_moves_only`` を真にするだけ。ほかの規則・順位は rules-v9 のまま）。"""
+
+    progress_basic_moves_only = True
+
+    def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
+                 cards: dict[str, dict[str, Any]] | None = None):
+        super().__init__(seed, STAGE, threshold=threshold, cap=cap, cards=cards)
+        self.version = RULES10_VERSION
+        self.distribution = RULES10_DISTRIBUTION
+        self.energy_trans_basic_moves = ENERGY_TRANS_BASIC_MOVES
+
+    def loop_summary(self) -> dict[str, Any]:
+        return {**super().loop_summary(), "energy_trans_basic_moves": self.energy_trans_basic_moves}
+
+
+# ---------------------------------------------------------------- rules-v11（試験の方策）: rules-v10 に、同じ番のあいだ、守る特殊能力で未裁定として拒否された操作を、盤面が変わっても
+# 同じカード・同じ使い方・同じ保護対象に戻ったときは送り直さない規則を加える（docs/vai-lb1-turn-memory-v0.250.md）。0.250.0 の全デッキ監査で、［でんせつのからだ］のバトル場の
+# ポケモンへのトレーナー（ポケモンいれかえ・プラスパワー）が LB1 で拒否されたあと、にげるエネルギー 0 の「にげる」の受理で局面が変わるたびに rules-v9 の記憶が消え、
+# 同じ番に最大 28 回送り直された（docs/all-decks-audit-v0.250.md 6 章）。記憶は rules-v9 と同じ拒否（公開の結果が未裁定・continuable）のうち、公開の結果の
+# diagnostic_id が ``TURN_MEMORY_CODES`` の表にあるものだけ。保護対象は、本人の観測のバトル場のポケモンのうち、表の特殊能力の名前を ``powers`` に持つもの
+# （持ち主, pokemon_id）。エンジンの拒否・LB1 の裁定・候補の API・judge・停止方針は変えない
+
+RULES11_VERSION = 11
+RULES11_DISTRIBUTION = "rules-v11-candidate+uniform-stage"
+# 診断コード → 守る特殊能力の公開の名前（本人の観測の ``powers[].name_ja``）。方策の表で、エンジンの分岐ではない
+TURN_MEMORY_CODES = {"UNRESOLVED_LEGEND_BODY_TRAINER_TARGET": "でんせつのからだ"}
+TURN_REFUSAL_MEMORY = {
+    "version": 1,
+    "target": "submit outcome rejected whose public result category is unresolved_ruling, continuable is true and diagnostic_id is in the "
+              "code table (UNRESOLVED_LEGEND_BODY_TRAINER_TARGET -> power でんせつのからだ); other codes keep the rules-v9 memory only",
+    "key": "same actor, same turn; (code, usage, protected target). usage = candidate kind and candidate without ids + input meaning with the "
+           "hand card uid replaced by its card_id (same card, other copies included; other inputs and Pokemon targets stay distinct). "
+           "protected target = the active Pokemon (owner, pokemon_id) in the actor's public view whose powers list the code's power",
+    "suppression": "before a candidate with inputs is built, every buildable input whose usage matches an entry with the same protected target "
+                   "and the same public protection context is removed (rules-v9 filter); when all are removed the candidate goes to rank 8 "
+                   "for the episode; nothing is sent",
+    "reevaluation": "the entry does not apply when the protected target differs (another active, no protected active) or the public protection "
+                    "context differs (protector card, form, powers and special conditions; powers of the other Pokemon in play; trainer "
+                    "effects and locks; stadium)",
+    "unidentified": "no active with the code's power in the public view: not recorded (rules-v9 same-position memory only)",
+    "reset": "turn change (segment, turn of the actor's public view)",
+    "counts": "suppressions (turn_memory_suppressed_inputs, turn_memory_suppressed_builds, turn_memory_candidate_excluded) are counted "
+              "apart from real refusals (submit outcome rejected)",
+    "unchanged": "engine refusal, LB1 ruling, candidate API, judge classification, stop policy, rules-v10 ranks and draws otherwise"}
+
+
+def _usage_option(option: dict[str, Any]) -> dict[str, Any]:
+    out = _strip(option)
+    if "card_id" in out:
+        out.pop("card", None)  # 手札のカードの番号を除く（同じカードの別の写しも同じ使い方）。場のポケモンの pokemon_id は残す
+    return out
+
+
+def usage_key(candidate: dict[str, Any], meaning: list[dict[str, Any]]) -> str:
+    """rules-v11: 同じカード・同じ使い方の鍵（候補の種類と中身・入力の意味。カードの番号は card_id に置きかえる）。"""
+    items = [{"stage": m.get("stage"), **({"value": m["value"]} if "value" in m else {"option": _usage_option(m.get("option") or {})})} for m in meaning]
+    return _canon({"kind": candidate.get("kind"), "candidate": _strip(candidate), "input": items})
+
+
+def protected_target(view: dict[str, Any] | None, power_name: str) -> tuple | None:
+    """rules-v11: 本人の観測で、特殊能力 ``power_name`` を持つバトル場のポケモン（(持ち主, pokemon_id) の並び）。識別できなければ None。"""
+    players = ((view or {}).get("observation") or {}).get("players")
+    if not isinstance(players, list):
+        return None
+    found = []
+    for owner, side in enumerate(players):
+        active = side.get("active") if isinstance(side, dict) else None
+        if isinstance(active, dict) and any(isinstance(p, dict) and p.get("name_ja") == power_name for p in active.get("powers") or []):
+            if active.get("pokemon_id") is None:
+                return None
+            found.append((owner, active["pokemon_id"]))
+    return tuple(found) or None
+
+
+def protection_context(view: dict[str, Any] | None, protected: tuple) -> str:
+    """rules-v11: 守りがはたらくかに関わりうる公開の値（保護対象のカード・姿・特殊能力・特殊状態、ほかの場のポケモンの特殊能力、トレーナーの効果と禁止、スタジアム）。
+    場所の入れかわり（にげる）だけでは変わらない（ほかのポケモンの特殊能力は場所を問わない集まり）。"""
+    obs = (view or {}).get("observation") or {}
+    ids = set(protected)
+    mine, others = [], []
+    for owner, side in enumerate(obs.get("players") or []):
+        side = side if isinstance(side, dict) else {}
+        active = side.get("active")
+        for pokemon in [active] + list(side.get("bench") or []):
+            if not isinstance(pokemon, dict):
+                continue
+            powers = sorted(_canon(_strip(p)) for p in pokemon.get("powers") or [] if isinstance(p, dict))
+            if pokemon is active and (owner, pokemon.get("pokemon_id")) in ids:
+                mine.append([owner, pokemon.get("pokemon_id"), pokemon.get("card_id"), (pokemon.get("form") or {}).get("card_id"), powers,
+                             sorted(_canon(c) for c in pokemon.get("special_conditions") or [])])
+            else:
+                others.extend([owner, p] for p in powers)
+    return _canon({"protected": sorted(mine), "other_powers": sorted(others), "trainer_effects": sorted(_canon(e) for e in obs.get("trainer_effects") or []),
+                   "trainer_locks": sorted(_canon(e) for e in obs.get("trainer_locks") or []), "stadium": _canon(obs.get("stadium"))})
+
+
+class TurnRefusalMemoryRulePolicy(BasicMovesProgressRulePolicy):
+    """rules-v11: rules-v10 に ``TURN_REFUSAL_MEMORY`` を加える。
+
+    - ランナーの差し込み口（この方策だけが持つ）: ``turn_input_refused(candidate, meaning, result)``（拒否のあと。rules-v9 の ``input_refused`` のあと）、
+      ``turn_memory_active(candidate)``・``turn_memory_signatures(candidate, tuples, why)``（組み立ての前。返した署名を rules-v9 の拒否済みの署名に足して除く）
+    - 候補の順位・抽選は rules-v10 のまま（作れる入力がすべて除かれた候補は rules-v9 と同じ順位 8）"""
+
+    def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
+                 cards: dict[str, dict[str, Any]] | None = None):
+        super().__init__(seed, STAGE, threshold=threshold, cap=cap, cards=cards)
+        self.version = RULES11_VERSION
+        self.distribution = RULES11_DISTRIBUTION
+        self.turn_refusal_memory = TURN_REFUSAL_MEMORY
+        self._tm_turn = None
+        self._tm: dict[tuple, str] = {}  # (コード, 種類, 使い方, 保護対象) → 拒否のときの守りの公開の値
+        self._tm_view: dict[str, Any] | None = None
+        self._tm_hit_now = False
+        self.last_turn_memory: dict[str, Any] | None = None
+
+    def observe_view(self, view: dict[str, Any], position: int) -> None:
+        super().observe_view(view, position)
+        self._tm_view = view
+        turn = turn_of(view) if isinstance(view, dict) else None
+        if turn != self._tm_turn:
+            if self._tm:
+                self.loop_counts["turn_memory_cleared"] += len(self._tm)
+            self._tm_turn, self._tm = turn, {}
+
+    def turn_input_refused(self, candidate: dict[str, Any], meaning: list[dict[str, Any]], result: dict[str, Any] | None) -> dict[str, Any]:
+        result = result if isinstance(result, dict) else {}
+        code = result.get("diagnostic_id")
+        if result.get("category") != RULING_UNRESOLVED or result.get("continuable") is not True or code not in TURN_MEMORY_CODES:
+            self.loop_counts["turn_memory_not_recorded"] += 1
+            return {"result": "not_recorded", "code": code}
+        if not meaning:
+            self.loop_counts["turn_memory_not_recorded"] += 1
+            return {"result": "not_recorded:no_inputs", "code": code}
+        protected = protected_target(self._tm_view, TURN_MEMORY_CODES[code])
+        if protected is None:
+            self.loop_counts["turn_memory_unidentified"] += 1
+            return {"result": "unidentified", "code": code}
+        key = (code, candidate.get("kind"), usage_key(candidate, meaning), protected)
+        self._tm[key] = protection_context(self._tm_view, protected)
+        self.loop_counts["turn_memory_recorded"] += 1
+        return {"result": "recorded", "code": code, "protected": [list(p) for p in protected], "entries": len(self._tm)}
+
+    def turn_memory_active(self, candidate: dict[str, Any]) -> bool:
+        self._tm_hit_now = False
+        kind = candidate.get("kind")
+        return any(k == kind for _code, k, _usage, _p in self._tm)
+
+    def turn_memory_signatures(self, candidate: dict[str, Any], tuples, why: str | None) -> frozenset:
+        record: dict[str, Any] = {"entries": len(self._tm)}
+        self.last_turn_memory = record
+        self._tm_hit_now = False
+        if tuples is None:
+            record["result"] = f"not_applied:{why}"
+            self.loop_counts["turn_memory_not_applied"] += 1
+            return frozenset()
+        now: dict[str, tuple] = {}
+        for code, _k, _usage, _p in self._tm:
+            if code not in now:
+                prot = protected_target(self._tm_view, TURN_MEMORY_CODES[code])
+                now[code] = (prot, None if prot is None else protection_context(self._tm_view, prot))
+        hits, other_target, changed, hit_cards = set(), 0, 0, []
+        for _choices, meaning, signature in tuples:
+            usage = usage_key(candidate, meaning)
+            for (code, _k, u, prot), context in self._tm.items():
+                if u != usage:
+                    continue
+                current, current_context = now[code]
+                if current != prot:
+                    other_target += 1
+                elif current_context != context:
+                    changed += 1
+                else:
+                    hits.add(signature)
+                    hit_cards.extend(m["option"]["card_id"] for m in meaning  # 使うカード（場のポケモンの選べるものは除く）
+                                     if isinstance(m.get("option"), dict) and m["option"].get("card_id") and "pokemon_id" not in m["option"])
+                    break
+        record.update({"buildable": len(tuples), "suppressed": len(hits), "other_target": other_target, "context_changed": changed,
+                       "result": "suppressed" if hits else "no_match"})
+        if hits:
+            record["suppressed_cards"] = sorted(hit_cards)
+        if hits:
+            self._tm_hit_now = True
+            self.loop_counts["turn_memory_suppressed_builds"] += 1
+            self.loop_counts["turn_memory_suppressed_inputs"] += len(hits)
+        if changed:
+            self.loop_counts["turn_memory_context_changed"] += changed
+        if other_target:
+            self.loop_counts["turn_memory_other_target"] += other_target
+        return frozenset(hits)
+
+    def mark_refused_all(self, candidate: dict[str, Any]) -> None:
+        super().mark_refused_all(candidate)
+        if self._tm_hit_now:
+            self.loop_counts["turn_memory_candidate_excluded"] += 1
+
+    def loop_summary(self) -> dict[str, Any]:
+        return {**super().loop_summary(), "turn_refusal_memory": self.turn_refusal_memory}
+
+
+# ---------------------------------------------------------------- rules-v12（試験の方策）: rules-v11 に、目標のない［エナジートランス］の連続を、局面を限って番を終える規則を加える
+# （docs/energy-trans-limit-analysis-v0.254.md 4 章の 2 案目・docs/energy-trans-turn-cap-rules-v12-v0.254.md）。0.250.0 の全デッキ監査で、バトル場のポケモンがマヒで、
+# 候補が［エナジートランス］と番を終えることだけの番に、2 匹のフシギバナの［エナジートランス］が 493 回・354 回受理され、局の受理の上限 1,000 に達した。
+# 回数の初期値 6 は rules-v5 の［ダメージスワップ］の上限（SWAP_CAP）に合わせた。3 つの条件がそろわない局面の選択は rules-v11 のまま。候補を消さず、合法性を判定しない
+
+RULES12_VERSION = 12
+RULES12_DISTRIBUTION = "rules-v12-candidate+uniform-stage"
+ENERGY_TRANS_CAP = 6
+ENERGY_TRANS_TURN_CAP = {
+    "version": 1, "kind": LOOP_KIND, "powers": list(ENERGY_TRANS_NAMES), "cap": ENERGY_TRANS_CAP,
+    "count": "own accepted Energy Trans in the own (segment, turn), all holders summed; rejected, unbuildable, suppressed and restricted-out attempts "
+             "are not counted; other accepted operations do not reset",
+    "conditions": ["accepted this turn >= cap",
+                   "own active (actor's public view) is asleep or paralyzed (special_conditions sleep / paralysis)",
+                   "every candidate presented by the candidate API is an Energy Trans declaration or end_turn, and end_turn is among the choosable ones"],
+    "effect": "when all three hold, end_turn is chosen (no draw); otherwise the rules-v11 choice",
+    "not_applicable": "view unavailable or no active: rules-v11 choice",
+    "base": "rules-v11", "reset": "turn change",
+    "unchanged": "default mode, engine, accepted limit per game, rules-v11 choice in every other situation"}
+
+
+class EnergyTransTurnCapRulePolicy(TurnRefusalMemoryRulePolicy):
+    """rules-v12: rules-v11 に ``ENERGY_TRANS_TURN_CAP`` を加える。
+
+    - 数えるのは本人の［エナジートランス］の受理だけ（``accepted_input``。持ち主をまたいで合計）。番（本人の観測の（区間, 番））が変われば 0 に戻す
+    - 3 つの条件（回数が ``cap`` 以上・本人の観測のバトル場のポケモンがねむりかマヒ・候補の API が示した候補が［エナジートランス］と番を終えることだけ）が
+      そろったときだけ、番を終える候補を選ぶ（抽選しない）。ほかの局面は rules-v11 の選択"""
+
+    def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
+                 cards: dict[str, dict[str, Any]] | None = None, et_cap: int = ENERGY_TRANS_CAP):
+        super().__init__(seed, STAGE, threshold=threshold, cap=cap, cards=cards)
+        if type(et_cap) is not int or et_cap < 1:
+            raise ValueError("et_cap は 1 以上の整数")
+        self.version = RULES12_VERSION
+        self.distribution = RULES12_DISTRIBUTION
+        self.energy_trans_turn_cap = {**ENERGY_TRANS_TURN_CAP, "cap": et_cap}
+        self.et_cap = et_cap
+        self._et_count = 0
+        self._et_count_turn = None
+        self.last_et_cap: dict[str, Any] | None = None
+
+    def observe_view(self, view: dict[str, Any], position: int) -> None:
+        super().observe_view(view, position)
+        if self._turn != self._et_count_turn:
+            if self._et_count >= self.et_cap:
+                self.loop_counts["et_cap_turn_resets_at_cap"] += 1
+            self._et_count_turn, self._et_count = self._turn, 0
+
+    def accepted_input(self, candidate: dict[str, Any], meaning: list[dict[str, Any]], position: int) -> None:
+        super().accepted_input(candidate, meaning, position)
+        if et_target(candidate):
+            self._et_count += 1
+            self.loop_counts["et_cap_accepted_counted"] += 1
+            if self._et_count == self.et_cap:
+                self.loop_counts["et_cap_reached"] += 1
+
+    def begin_episode(self) -> dict[str, Any]:
+        info = super().begin_episode()
+        if self._et_count:
+            info["et_count"] = {"accepted_this_turn": self._et_count, "cap": self.et_cap}
+        return info
+
+    def _et_cap_applies(self, items, context) -> tuple[int | None, str]:
+        if self._et_count < self.et_cap:
+            return None, "below_cap"
+        me = _own_player(self._view)
+        active = (me or {}).get("active")
+        if not isinstance(active, dict):
+            return None, "no_active_view"
+        if not any(c in SLEEP_PARALYSIS for c in active.get("special_conditions") or []):
+            return None, "active_not_asleep_or_paralyzed"
+        presented = (((context or {}).get("candidates") or {}).get("candidates"))
+        if not isinstance(presented, list) or not presented:
+            return None, "candidates_unavailable"
+        if not all(isinstance(c, dict) and (c.get("kind") == "end_turn" or et_target(c)) for c in presented):
+            return None, "other_candidates"
+        ends = [i for i, c in enumerate(items) if isinstance(c, dict) and c.get("kind") == "end_turn"]
+        if not ends:
+            return None, "end_turn_not_choosable"
+        return ends[0], "applied"
+
+    def _rule_candidate(self, items, context) -> tuple[int, str]:
+        index, why = self._et_cap_applies(items, context)
+        self.last_et_cap = {"accepted_this_turn": self._et_count, "cap": self.et_cap, "result": why}
+        if self._et_count >= self.et_cap:
+            self.loop_counts[f"et_cap_check:{why}"] += 1
+        if index is not None:
+            return index, f"rule12:et_cap{self._et_count}:end_turn"
+        return super()._rule_candidate(items, context)
+
+    def loop_summary(self) -> dict[str, Any]:
+        return {**super().loop_summary(), "energy_trans_turn_cap": self.energy_trans_turn_cap}
+
+
+# ---------------------------------------------------------------- rules-v13（試験の方策）: rules-v12 に、同じ局面で続行可能な失敗をした（候補, 入力）を選び直さない規則を加える
+# （docs/failed-input-reselection-rules-v13-v0.254.md）。0.254.0 の全デッキ監査で、番を終える候補があるのに、check で弾かれた「にげる」（CANDIDATE_NOT_EXECUTABLE。2 局）と
+# submit で未対応として拒否された［オウムがえし］（UNSUPPORTED_MIRROR_MOVE_ATTACK。1 局）を、同じ局面で 64 回選び直して no_progress になった
+# （docs/all-decks-audit-v0.254.md）。rules-v9 の記憶は未裁定の拒否だけで、check の invalid・submit の refused・未対応の拒否を数えなかった。
+# 候補を消さず、合法性を判定しない。続行できない拒否・failed・状態の不整合は今までどおりその時点で止める
+
+RULES13_VERSION = 13
+RULES13_DISTRIBUTION = "rules-v13-candidate+uniform-stage"
+FAILED_STAGES = ("check_invalid", "submit_refused", "submit_rejected")
+FAILED_INPUT_RESELECTION = {
+    "version": 1,
+    "target": "continuable failures in the same position: check invalid (any refusal code), submit refused (any refusal code), submit rejected whose "
+              "public result has continuable true (any category). Build failures keep the existing unbuildable exclusion",
+    "key": "same actor, same episode (position); (candidate identity without ids, canonical input meaning signature) — the same signature as the "
+           "runner's tried set",
+    "inputs": "a candidate with failed signatures is built from the enumerated buildable inputs minus the failed ones (rules-v9 filter; other inputs "
+              "of the same candidate stay selectable)",
+    "candidate": "when every buildable input of a candidate has failed (a candidate without inputs: its one failure), the candidate is removed from "
+                 "the choice for the episode and the rules-v12 choice is made among the others (same priorities; end_turn when only it remains)",
+    "forced": "when every choosable candidate is exhausted (no end_turn or other alternative), the runner stops with no_progress, reason "
+              "failed_alternatives_exhausted, and records the exhausted candidates; nothing is sent",
+    "not_continuable": "submit rejected whose public result is not continuable: the runner stops at once (halted_known / halted_unclassified from the "
+                       "host status, otherwise no_progress reason rejected_not_continuable)",
+    "not_evaluable": "enumeration limit or a rules-v4..v8 input restriction: the existing build (failed signatures still not resent; draws limit applies)",
+    "reset": "new episode (acceptance moves to the next position, or a new decision)",
+    "base": "rules-v12",
+    "unchanged": "engine refusal, judge classification, failed / state_integrity stops, rules-v12 choice before the first failure of a position"}
+
+
+class FailedInputRulePolicy(EnergyTransTurnCapRulePolicy):
+    """rules-v13: rules-v12 に ``FAILED_INPUT_RESELECTION`` を加える。
+
+    - ランナーの差し込み口（この方策だけが持つ）: ``input_failed(candidate, signature, stage, result, signatures)``（check の invalid・submit の refused・
+      rejected のあと。``signatures`` はその応答で作れる入力の署名の一覧、作れなければ None）。``refused_signatures``（組み立ての前）は rules-v9 の拒否済みと
+      失敗済みの和。``alternatives_exhausted``（候補の選択のあと）が真なら、ランナーは送らずに止める
+    - 候補の選択: 作れる入力がすべて失敗済みの候補を除いて rules-v12 の選択をする（除いた残りがなければ、強制の場面として止める印を立てる）"""
+
+    def __init__(self, seed: str, distribution: str = STAGE, *, threshold: int = REPEAT_THRESHOLD, cap: int = SWAP_CAP,
+                 cards: dict[str, dict[str, Any]] | None = None, et_cap: int = ENERGY_TRANS_CAP):
+        super().__init__(seed, STAGE, threshold=threshold, cap=cap, cards=cards, et_cap=et_cap)
+        self.version = RULES13_VERSION
+        self.distribution = RULES13_DISTRIBUTION
+        self.failed_input_reselection = FAILED_INPUT_RESELECTION
+        self._failed: dict[str, set[str]] = {}
+        self._exhausted: dict[str, str] = {}  # 候補の中身 → 最後の失敗の段
+        self.alternatives_exhausted = False
+        self.last_exhausted: list[str] = []
+
+    def begin_episode(self) -> dict[str, Any]:
+        info = super().begin_episode()
+        if self._failed:
+            info["failed_inputs_cleared"] = sum(len(s) for s in self._failed.values())
+        self._failed, self._exhausted = {}, {}
+        self.alternatives_exhausted, self.last_exhausted = False, []
+        return info
+
+    def input_failed(self, candidate: dict[str, Any], signature: str, stage: str, result: dict[str, Any] | None,
+                     signatures: list[str] | None) -> dict[str, Any]:
+        if stage not in FAILED_STAGES:
+            raise ValueError(f"知らない失敗の段 {stage!r}")
+        result = result if isinstance(result, dict) else {}
+        record: dict[str, Any] = {"stage": stage}
+        if stage == "submit_rejected":
+            record.update({"category": result.get("category"), "diagnostic_id": result.get("diagnostic_id"), "continuable": result.get("continuable")})
+            if result.get("continuable") is not True:
+                self.loop_counts["failed_not_continuable"] += 1
+                record["result"] = "stop:not_continuable"
+                return record
+        else:
+            record["code"] = result.get("code")
+        cid = candidate_identity(candidate)
+        failed = self._failed.setdefault(cid, set())
+        failed.add(signature)
+        self.loop_counts[f"failed_recorded:{stage}"] += 1
+        record.update({"result": "recorded", "failed_for_candidate": len(failed)})
+        if signatures is None:
+            record["all_failed"] = None  # 作れる入力を列挙できない（上限など）: 候補は除かない
+        else:
+            remaining = [s for s in signatures if s not in failed]
+            record.update({"buildable": len(signatures), "remaining": len(remaining), "all_failed": not remaining})
+            if not remaining:
+                self._exhausted[cid] = stage
+                self.loop_counts["failed_all_inputs"] += 1
+        return record
+
+    def refused_signatures(self, candidate: dict[str, Any]) -> frozenset:
+        return super().refused_signatures(candidate) | frozenset(self._failed.get(candidate_identity(candidate), ()))
+
+    def mark_refused_all(self, candidate: dict[str, Any]) -> None:
+        cid = candidate_identity(candidate)
+        if cid in self._failed:  # 失敗済みの入力を除いた結果、作れる入力が残らなかった（rules-v9 の拒否済みとの和）
+            self._exhausted.setdefault(cid, "at_build")
+            self.loop_counts["failed_all_inputs_at_build"] += 1
+        super().mark_refused_all(candidate)
+
+    def _rule_candidate(self, items, context) -> tuple[int, str]:
+        self.alternatives_exhausted, self.last_exhausted = False, []
+        out = [i for i, c in enumerate(items) if isinstance(c, dict) and candidate_identity(c) in self._exhausted]
+        if not out:
+            return super()._rule_candidate(items, context)
+        keep = [i for i in range(len(items)) if i not in set(out)]
+        self.last_exhausted = [items[i].get("kind") for i in out]
+        if not keep:
+            self.alternatives_exhausted = True
+            self.loop_counts["failed_alternatives_exhausted"] += 1
+            return out[0], f"rule13:failed_alternatives_exhausted{len(out)}"
+        self.loop_counts["failed_choices_excluded"] += 1
+        index, reason = super()._rule_candidate([items[i] for i in keep], context)
+        return keep[index], f"{reason}:failed_excluded{len(out)}"
+
+    def loop_summary(self) -> dict[str, Any]:
+        return {**super().loop_summary(), "failed_input_reselection": self.failed_input_reselection}
 
 
 def mix_seed(policy_seed: int, player: int) -> str:

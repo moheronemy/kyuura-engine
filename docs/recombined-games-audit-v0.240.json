@@ -1,0 +1,1294 @@
+{
+ "format": "kyuura-engine-recombined-games-audit/1",
+ "version": "0.240.0",
+ "engine_commit": "2d56b94ff1920c6575fe7710885860c7f3d6c9ba",
+ "docs_base": "aae92eef808be6df1ed69eb3d53e4bb7820c6a20",
+ "branch": "claude/recombined-games-audit-v0240",
+ "product_code_card_data_deck_definitions_version_unchanged": true,
+ "baseline": "docs/normal-games-audit-v0.240.md / .json and vai-ng240-run's outputs (the coverage baseline includes the 0.240.0 audit's games)",
+ "decks": {
+  "written_verbatim": {
+   "D78": {
+    "cards": 60,
+    "content_sha256": "047a88aaeff8488b177f7b8925eb16de145fd70ee361c5449d0220751406a814",
+    "same_as_DECKS": true,
+    "deck_problems": []
+   },
+   "M78": {
+    "cards": 60,
+    "content_sha256": "2c1e07f867ae0ffc0f1c94dff6c30f33f20b2b5c1855336555a7cc6bba54f3d0",
+    "same_as_DECKS": true,
+    "deck_problems": []
+   }
+  },
+  "reused_saved": {
+   "S87": {
+    "file": "verifier/runs/vai-ng240-run/decklists/S87.json",
+    "content_sha256": "242ccb3b553b2513e06361078cefaeb831e638a87e3edbe3d737070e52ba079c",
+    "same_as_DECKS": true
+   },
+   "F79": {
+    "file": "verifier/runs/vai-ng240-run/decklists/F79.json",
+    "content_sha256": "320d6e7b7d6509b3786a5135f8db0cb35f36a8b1a6afd9d30e915fd4873c7995",
+    "same_as_DECKS": true
+   },
+   "C77": {
+    "file": "verifier/runs/vai-ng240-run/decklists/C77.json",
+    "content_sha256": "62f6e2affd0663518b07c6c1aad65584cb5cdc35f9803c56bde4b5b95c9ddf13",
+    "same_as_DECKS": true
+   },
+   "C72": {
+    "file": "verifier/runs/vai-ng240-run/decklists/C72.json",
+    "content_sha256": "c00126da41a3445cf49eb1ff174a837cc32dabe4bebf5b393dcc9b8bf37d856b",
+    "same_as_DECKS": true
+   }
+  },
+  "decklist_cli": "6 x exit 0 on 2d56b94 (60 cards, legality ok)"
+ },
+ "precheck": {
+  "special_energy": {
+   "D78": [
+    {
+     "card": "neo1-094 悪エネルギー",
+     "count": 2,
+     "energy_kind": "special",
+     "text": "このカードは「悪」エネルギー1個ぶんとしてあつかう。\nこのカードをつけているポケモンのワザが、対戦ポケモンにダメージを与えるとき、そのダメージは「+10」される。\n\nこのカードをつけているポケモンが「悪」または「わるい」ポケモンでないなら、ポケモンチェックのたび、このカードをつけているポケモンに、「弱点・抵抗力」に関係なく、10ダメージ。"
+    },
+    {
+     "card": "PRN-002 悪エネルギー",
+     "count": 1,
+     "energy_kind": "special",
+     "text": "このカードは「悪」エネルギー1個ぶんとしてあつかう。このカードをつけているポケモンのワザが、対戦ポケモンにダメージを与えるとき、そのダメージは「+10」される。\nこのカードをつけているポケモンが「悪」または「わるい」ポケモンでないなら、ポケモンチェックのたび、このカードをつけているポケモンに、「弱点・抵抗力」に関係なく、10ダメージ。"
+    },
+    {
+     "card": "NIP2X-010 悪エネルギー",
+     "count": 1,
+     "energy_kind": "special",
+     "text": "このカードは、「悪」エネルギー1個ぶんとしてあつかう。このカードをつけているポケモンのワザが、対戦ポケモンにダメージを与えるとき、そのダメージは「+10」される。\nこのカードをつけているポケモンが「悪」または「わるい」ポケモンでないなら、ポケモンチェックのたび、このカードをつけているポケモンに、ダメージカウンターを1個のせる。"
+    },
+    {
+     "card": "PMCG1-096 無色2個エネルギー",
+     "count": 4,
+     "energy_kind": "special",
+     "text": null
+    }
+   ],
+   "M78": [
+    {
+     "card": "neo1-095 鋼エネルギー",
+     "count": 2,
+     "energy_kind": "special",
+     "text": "このカードは「鋼」エネルギー1個ぶんとしてあつかう。\nこのカードをつけているポケモンがワザによるダメージを受けるとき、そのダメージは「-10」される。\n\nこのカードをつけているポケモンが「鋼」ポケモンでないなら、このカードをつけているポケモンがワザによって与えるダメージも、「-10」される。"
+    },
+    {
+     "card": "NIP1X-010 鋼エネルギー",
+     "count": 2,
+     "energy_kind": "special",
+     "text": "このカードは「鋼」エネルギー1個ぶんとしてあつかう。このカードをつけているポケモンがダメージを受けるとき、そのダメージは「-10」される。\nこのカードをつけているポケモンが「鋼」ポケモンでないなら、このカードをつけているポケモンがワザによるダメージを与えるとき、そのダメージは「-10」される。"
+    },
+    {
+     "card": "PMCG1-096 無色2個エネルギー",
+     "count": 4,
+     "energy_kind": "special",
+     "text": null
+    }
+   ]
+  },
+  "shock_blast": {
+   "holder": {
+    "card": "GD3-009 マチスのマルマイン",
+    "type": "lightning",
+    "weakness": "fighting",
+    "resistance": null,
+    "power": "ショックボム",
+    "holder_count_in_S87": 2
+   },
+   "F79_lightning_relevant": [],
+   "holder_lightning_relevant": false,
+   "F79_targets": [
+    {
+     "card": "neo1-001 ナゾノクサ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": null
+    },
+    {
+     "card": "neo1-002 チコリータ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": null
+    },
+    {
+     "card": "neo1-003 レディバ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": "fighting"
+    },
+    {
+     "card": "neo1-007 ツボツボ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": null
+    },
+    {
+     "card": "neo1-006 ヒマナッツ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": null
+    },
+    {
+     "card": "neo1-013 キマワリ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": null
+    },
+    {
+     "card": "neo2-004 ハネッコ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": "fighting"
+    },
+    {
+     "card": "neo1-012 ポポッコ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": "fighting"
+    },
+    {
+     "card": "neo1-016 ワタッコ",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": "fighting"
+    },
+    {
+     "card": "PMCG1-004 ビードル",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": null
+    },
+    {
+     "card": "PMCG1-009 コクーン",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": null
+    },
+    {
+     "card": "neo2-010 スピアー",
+     "type": "grass",
+     "weakness": "fire",
+     "resistance": "fighting"
+    },
+    {
+     "card": "neo2-012 デルビル",
+     "type": "fire",
+     "weakness": "water",
+     "resistance": null
+    },
+    {
+     "card": "neo4-014 ロコン",
+     "type": "fire",
+     "weakness": "water",
+     "resistance": null
+    },
+    {
+     "card": "neo3-008 マグマッグ",
+     "type": "fire",
+     "weakness": "water",
+     "resistance": null
+    },
+    {
+     "card": "neo3-011 ホウオウ",
+     "type": "fire",
+     "weakness": "water",
+     "resistance": "fighting"
+    },
+    {
+     "card": "GD5-001 カツラのヒトカゲ",
+     "type": "fire",
+     "weakness": "water",
+     "resistance": null
+    },
+    {
+     "card": "PF1-004 ヒノアラシ",
+     "type": "fire",
+     "weakness": "water",
+     "resistance": null
+    },
+    {
+     "card": "NIP1-013 マグマラシ",
+     "type": "fire",
+     "weakness": "water",
+     "resistance": null
+    }
+   ]
+  }
+ },
+ "seeds": {
+  "files_scanned": 1066,
+  "errors": 0,
+  "common_to_3_pairs": true,
+  "note": "first 3 consecutive unused values; only in the plans and the run dir"
+ },
+ "plans": {
+  "sha256": {
+   "vai-batch-rc240-c1": "1850ab794a284201c7928259eec9faa7ca3fa01fc8f643842c14eedfde73d6e1",
+   "vai-batch-rc240-c2": "e9f4c162984feb9d6b371e1af6074c37e6c7bcd73825a54e83e4567fa731c6aa",
+   "vai-batch-rc240-c3": "18858830c1f42757b962107640459f2591cd32e0a025cfc09ea50e1939772ddd"
+  },
+  "check_ok": true,
+  "reference": "vai-batch-ng240-c1",
+  "dry_run": "3 x exit 0 before the first game",
+  "settings": "CS-KYUURA-PLAY-TR8@1, rules-v10, deep, 3 games, 600 s / 512 MiB per plan; program 2,400 s / 7,200 s / 2,048 MiB",
+  "order": "seed ascending, c1 -> c2 -> c3 within a seed (9 calls)"
+ },
+ "games": [
+  {
+   "call": 1,
+   "condition": "D78_vs_M78",
+   "position": "g001",
+   "termination": "game_over",
+   "winner_seat": 0,
+   "win_conditions": [
+    "OPPONENT_CANNOT_FIELD_ACTIVE"
+   ],
+   "turns": 14,
+   "accepted": 38,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 38
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  },
+  {
+   "call": 2,
+   "condition": "S87_vs_F79",
+   "position": "g001",
+   "termination": "game_over",
+   "winner_seat": 0,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 84,
+   "accepted": 174,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 174
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  },
+  {
+   "call": 3,
+   "condition": "C77_vs_C72",
+   "position": "g001",
+   "termination": "game_over",
+   "winner_seat": 1,
+   "win_conditions": [
+    "ALL_PRIZES_TAKEN"
+   ],
+   "turns": 39,
+   "accepted": 104,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 104
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  },
+  {
+   "call": 4,
+   "condition": "D78_vs_M78",
+   "position": "g002",
+   "termination": "game_over",
+   "winner_seat": 1,
+   "win_conditions": [
+    "OPPONENT_CANNOT_FIELD_ACTIVE"
+   ],
+   "turns": 7,
+   "accepted": 25,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 25
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  },
+  {
+   "call": 5,
+   "condition": "S87_vs_F79",
+   "position": "g002",
+   "termination": "game_over",
+   "winner_seat": 0,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 91,
+   "accepted": 197,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 197
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  },
+  {
+   "call": 6,
+   "condition": "C77_vs_C72",
+   "position": "g002",
+   "termination": "game_over",
+   "winner_seat": 1,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 86,
+   "accepted": 199,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 199
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  },
+  {
+   "call": 7,
+   "condition": "D78_vs_M78",
+   "position": "g003",
+   "termination": "game_over",
+   "winner_seat": 1,
+   "win_conditions": [
+    "ALL_PRIZES_TAKEN"
+   ],
+   "turns": 46,
+   "accepted": 141,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 141
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  },
+  {
+   "call": 8,
+   "condition": "S87_vs_F79",
+   "position": "g003",
+   "termination": "game_over",
+   "winner_seat": 1,
+   "win_conditions": [
+    "OPPONENT_DECK_EMPTY"
+   ],
+   "turns": 90,
+   "accepted": 201,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 201
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  },
+  {
+   "call": 9,
+   "condition": "C77_vs_C72",
+   "position": "g003",
+   "termination": "game_over",
+   "winner_seat": 0,
+   "win_conditions": [
+    "ALL_PRIZES_TAKEN"
+   ],
+   "turns": 85,
+   "accepted": 200,
+   "rejected": 0,
+   "judge_submits": {
+    "expected": 200
+   },
+   "judge_termination": "expected",
+   "replay": true,
+   "gate_go": true
+  }
+ ],
+ "post_check": {
+  "ok": true,
+  "calls": 9
+ },
+ "refusals": {
+  "sent": 0
+ },
+ "special_energy": {
+  "cards": {
+   "neo1-094": {
+    "name": "悪エネルギー",
+    "type": "darkness",
+    "in_deck": {
+     "0": 2,
+     "1": 0
+    },
+    "baseline_attached": 10,
+    "attached": 4,
+    "attacks_with_it": 1,
+    "type_paid_only_by_special": 0,
+    "damage_modifiers": {
+     "5 悪エネルギー +10": 1
+    },
+    "darkness_energy_damage": 8,
+    "retreat_discarded": 1,
+    "discarded_by_effect": 0,
+    "knocked_out_attached": 1,
+    "stage": "attached_and_used"
+   },
+   "PRN-002": {
+    "name": "悪エネルギー",
+    "type": "darkness",
+    "in_deck": {
+     "0": 1,
+     "1": 0
+    },
+    "baseline_attached": 0,
+    "attached": 3,
+    "attacks_with_it": 2,
+    "type_paid_only_by_special": 0,
+    "damage_modifiers": {
+     "5 悪エネルギー +10": 2
+    },
+    "darkness_energy_damage": 9,
+    "retreat_discarded": 0,
+    "discarded_by_effect": 0,
+    "knocked_out_attached": 2,
+    "stage": "attached_and_used"
+   },
+   "NIP2X-010": {
+    "name": "悪エネルギー",
+    "type": "darkness",
+    "in_deck": {
+     "0": 1,
+     "1": 0
+    },
+    "baseline_attached": 0,
+    "attached": 0,
+    "attacks_with_it": 0,
+    "type_paid_only_by_special": 0,
+    "damage_modifiers": {},
+    "darkness_energy_damage": 0,
+    "retreat_discarded": 0,
+    "discarded_by_effect": 0,
+    "knocked_out_attached": 0,
+    "stage": "in_deck_not_attached"
+   },
+   "neo1-095": {
+    "name": "鋼エネルギー",
+    "type": "metal",
+    "in_deck": {
+     "0": 0,
+     "1": 2
+    },
+    "baseline_attached": 11,
+    "attached": 3,
+    "attacks_with_it": 8,
+    "type_paid_only_by_special": 0,
+    "damage_modifiers": {
+     "7 鋼エネルギー -10": 6,
+     "5 鋼エネルギー -10": 2
+    },
+    "darkness_energy_damage": 0,
+    "retreat_discarded": 0,
+    "discarded_by_effect": 0,
+    "knocked_out_attached": 1,
+    "stage": "attached_and_used"
+   },
+   "NIP1X-010": {
+    "name": "鋼エネルギー",
+    "type": "metal",
+    "in_deck": {
+     "0": 0,
+     "1": 2
+    },
+    "baseline_attached": 0,
+    "attached": 3,
+    "attacks_with_it": 19,
+    "type_paid_only_by_special": 3,
+    "damage_modifiers": {
+     "5 鋼エネルギー -10": 6,
+     "7 鋼エネルギー -10": 15
+    },
+    "darkness_energy_damage": 0,
+    "retreat_discarded": 0,
+    "discarded_by_effect": 0,
+    "knocked_out_attached": 1,
+    "stage": "attached_and_used"
+   }
+  },
+  "rows": {
+   "g001": [
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "neo1-095",
+     "turn": 3,
+     "player": 1,
+     "to": "PMCG2-017"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "neo1-094",
+     "turn": 8,
+     "player": 0,
+     "to": "PMCG1-058"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "NIP1X-010",
+     "turn": 9,
+     "player": 1,
+     "to": "PMCG2-017"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "neo1-094",
+     "turn": 10,
+     "player": 0,
+     "to": "neo1-056"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "PRN-002",
+     "turn": 12,
+     "player": 0,
+     "to": "neo2-039"
+    },
+    {
+     "event": "knocked_out_attached",
+     "card": "neo1-095",
+     "turn": 14,
+     "pokemon": "PMCG2-017"
+    },
+    {
+     "event": "knocked_out_attached",
+     "card": "NIP1X-010",
+     "turn": 14,
+     "pokemon": "PMCG2-017"
+    }
+   ],
+   "g002": [
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "PRN-002",
+     "turn": 3,
+     "player": 0,
+     "to": "PMCG1-058"
+    },
+    {
+     "event": "knocked_out_attached",
+     "card": "PRN-002",
+     "turn": 7,
+     "pokemon": "PMCG1-058"
+    }
+   ],
+   "g003": [
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "neo1-095",
+     "turn": 4,
+     "player": 1,
+     "to": "PMCG2-017"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "neo1-095",
+     "turn": 8,
+     "player": 1,
+     "to": "PMCG2-017"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "NIP1X-010",
+     "turn": 10,
+     "player": 1,
+     "to": "PMCG1-054"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "NIP1X-010",
+     "turn": 14,
+     "player": 1,
+     "to": "PMCG1-054"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "PRN-002",
+     "turn": 15,
+     "player": 0,
+     "to": "neo4-075"
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "neo1-094",
+     "turn": 17,
+     "player": 0,
+     "to": "neo4-075"
+    },
+    {
+     "event": "knocked_out_attached",
+     "card": "PRN-002",
+     "turn": 18,
+     "pokemon": "neo4-075"
+    },
+    {
+     "event": "knocked_out_attached",
+     "card": "neo1-094",
+     "turn": 18,
+     "pokemon": "neo4-075"
+    },
+    {
+     "event": "attack_with_it",
+     "card": "NIP1X-010",
+     "turn": 26,
+     "player": 1,
+     "attacker": "neo1-057",
+     "attack": "テールクラッシュ",
+     "cost": [
+      "metal",
+      "colorless",
+      "colorless"
+     ],
+     "attached": [
+      "PMCG1-102",
+      "NIP1X-010",
+      "PMCG1-102",
+      "NIP1X-010",
+      "PMCG1-102"
+     ],
+     "type_paid_only_by_special": true
+    },
+    {
+     "event": "attached",
+     "kind": "attach_energy",
+     "card": "neo1-094",
+     "turn": 33,
+     "player": 0,
+     "to": "neo4-075"
+    },
+    {
+     "event": "retreat_discarded",
+     "card": "neo1-094",
+     "turn": 33
+    },
+    {
+     "event": "attack_with_it",
+     "card": "NIP1X-010",
+     "turn": 36,
+     "player": 1,
+     "attacker": "neo1-057",
+     "attack": "テールクラッシュ",
+     "cost": [
+      "metal",
+      "colorless",
+      "colorless"
+     ],
+     "attached": [
+      "PMCG1-102",
+      "NIP1X-010",
+      "PMCG1-102",
+      "NIP1X-010",
+      "PMCG1-102"
+     ],
+     "type_paid_only_by_special": true
+    },
+    {
+     "event": "attack_with_it",
+     "card": "NIP1X-010",
+     "turn": 44,
+     "player": 1,
+     "attacker": "neo1-057",
+     "attack": "テールクラッシュ",
+     "cost": [
+      "metal",
+      "colorless",
+      "colorless"
+     ],
+     "attached": [
+      "PMCG1-102",
+      "NIP1X-010",
+      "PMCG1-102",
+      "NIP1X-010",
+      "PMCG1-102",
+      "PMCG1-097"
+     ],
+     "type_paid_only_by_special": true
+    }
+   ]
+  }
+ },
+ "shock_blast": {
+  "totals": {
+   "checks": 3,
+   "heads": 2,
+   "tails": 1,
+   "skipped": 0,
+   "power_damage_events": 2,
+   "lightning_relevant_targets": 0
+  },
+  "games": [
+   {
+    "position": "g001",
+    "holder_in_play_entries": 51,
+    "holder_active_entries": 13,
+    "rows": [
+     {
+      "entry": 155,
+      "turn": 77,
+      "trigger": {
+       "attacker_player": 1,
+       "attacker": "neo3-008",
+       "attack": "ほのお",
+       "damage_to_holder": [
+        {
+         "amount": 10,
+         "weakness": false,
+         "resistance": false,
+         "total_damage": 10
+        }
+       ]
+      },
+      "holder_player": 0,
+      "coin": "heads",
+      "check_result": "heads",
+      "skipped": [],
+      "power_damage": [],
+      "knock_outs": [],
+      "events_after": [
+       "coin_flip",
+       "shock_blast_check"
+      ]
+     },
+     {
+      "entry": 157,
+      "turn": 79,
+      "trigger": {
+       "attacker_player": 1,
+       "attacker": "neo3-008",
+       "attack": "マグマでかこむ",
+       "damage_to_holder": [
+        {
+         "amount": 20,
+         "weakness": false,
+         "resistance": false,
+         "total_damage": 30
+        }
+       ]
+      },
+      "holder_player": 0,
+      "coin": "heads",
+      "check_result": "heads",
+      "skipped": [],
+      "power_damage": [],
+      "knock_outs": [],
+      "events_after": [
+       "coin_flip",
+       "shock_blast_check",
+       "persistent_effect_added"
+      ]
+     },
+     {
+      "entry": 161,
+      "turn": 81,
+      "trigger": {
+       "attacker_player": 1,
+       "attacker": "neo3-008",
+       "attack": "ほのお",
+       "damage_to_holder": [
+        {
+         "amount": 10,
+         "weakness": false,
+         "resistance": false,
+         "total_damage": 40
+        }
+       ]
+      },
+      "holder_player": 0,
+      "coin": "tails",
+      "check_result": "tails",
+      "skipped": [],
+      "power_damage": [
+       {
+        "kind": "shock_blast_damage",
+        "target_player": 1,
+        "target": "neo3-008",
+        "amount": 20,
+        "weakness_applied": null,
+        "resistance_applied": null,
+        "total_damage": 50,
+        "knocked_out": true,
+        "trigger_effect": "neo3-008#0",
+        "printed": {
+         "type": "fire",
+         "weakness": "water",
+         "resistance": null,
+         "lightning_relevant": false
+        }
+       },
+       {
+        "kind": "shock_blast_damage",
+        "target_player": 0,
+        "target": "GD3-009",
+        "amount": 20,
+        "weakness_applied": null,
+        "resistance_applied": null,
+        "total_damage": 60,
+        "knocked_out": false,
+        "trigger_effect": "neo3-008#0",
+        "printed": {
+         "type": "lightning",
+         "weakness": "fighting",
+         "resistance": null,
+         "lightning_relevant": false
+        }
+       }
+      ],
+      "knock_outs": [
+       "neo3-008"
+      ],
+      "events_after": [
+       "coin_flip",
+       "shock_blast_check",
+       "shock_blast_damage",
+       "shock_blast_damage",
+       "knock_out"
+      ]
+     }
+    ]
+   },
+   {
+    "position": "g002",
+    "holder_in_play_entries": 56,
+    "holder_active_entries": 1,
+    "rows": []
+   },
+   {
+    "position": "g003",
+    "holder_in_play_entries": 0,
+    "holder_active_entries": 0,
+    "rows": []
+   }
+  ],
+  "control_for_z9": "the tails resolution in g001 (turn 81) damaged a fire Pokemon (weakness water) and the holder (weakness fighting) by 20 each; no weakness / resistance was involved, so this is the control case for a Z9 investigation"
+ },
+ "c77": {
+  "format": "kyuura-vai-rc240-c77/1",
+  "previously_not_in_play": [
+   "neo1-059 オタチ",
+   "neo1-064 オオタチ",
+   "neo1-062 オドシシ",
+   "neo1-039 エレブー",
+   "neo3-038 ウリムー",
+   "neo4-015 ガーディ",
+   "neo2-020 メリープ",
+   "neo4-075 サワムラー"
+  ],
+  "previously_not_in_play_now_in_play": [
+   "neo1-059 オタチ",
+   "neo1-064 オオタチ",
+   "neo1-062 オドシシ",
+   "neo1-039 エレブー",
+   "neo4-015 ガーディ",
+   "neo2-020 メリープ",
+   "neo4-075 サワムラー"
+  ],
+  "still_not_in_play": [
+   "neo3-038 ウリムー"
+  ],
+  "in_play_now": 28,
+  "deck_distinct": 33,
+  "in_play_prev": 25,
+  "evolution_cards": [
+   {
+    "card": "neo1-064 オオタチ",
+    "stage": "stage1",
+    "evolves_from": "オタチ",
+    "count": 2,
+    "from_in_deck": [
+     "neo1-059 オタチ"
+    ],
+    "from_in_play_now": true,
+    "in_play_now": true,
+    "evolved_into_now": 1
+   }
+  ],
+  "evolutions_now": {
+   "neo1-064": 1
+  },
+  "evolutions_prev": {},
+  "attacks_now": {
+   "neo4-069#0": 10,
+   "neo1-052#1": 7,
+   "neo1-060#0": 6,
+   "neo3-037#0": 6,
+   "neo4-015#0": 5,
+   "neo1-019#0": 4,
+   "neo1-051#0": 3,
+   "neo4-069#1": 2,
+   "neo1-052#0": 2
+  },
+  "attacks_not_used_in_prev": [
+   "neo1-051#0",
+   "neo1-052#0",
+   "neo1-060#0",
+   "neo3-037#0",
+   "neo4-015#0",
+   "neo4-069#0",
+   "neo4-069#1"
+  ],
+  "attacks_never_before": [
+   "neo1-051#0",
+   "neo1-052#0",
+   "neo1-060#0",
+   "neo3-037#0",
+   "neo4-015#0",
+   "neo4-069#0",
+   "neo4-069#1"
+  ],
+  "powers_now": {},
+  "powers_never_before": [],
+  "power_cards_in_deck": [],
+  "trainers_now": {
+   "PMCG1-079": 8,
+   "PMCG1-081": 6,
+   "PMCG1-073": 5,
+   "neo1-083": 5,
+   "PMCG1-071": 4,
+   "PMCG1-072": 4,
+   "PMCG1-074": 4
+  },
+  "special_conditions_on_C77": {
+   "paralysis": 22,
+   "sleep": 13
+  }
+ },
+ "pairs": {
+  "c1": {
+   "seat0": "D78",
+   "seat1": "M78",
+   "plan_sha256": "1850ab794a284201c7928259eec9faa7ca3fa01fc8f643842c14eedfde73d6e1",
+   "by_condition": {
+    "planned": 3,
+    "finished": 3,
+    "ended_early": 0,
+    "not_started": 0,
+    "wins_seat0": 1,
+    "wins_seat1": 2,
+    "sudden_death": 0
+   },
+   "event_kinds_new": [],
+   "decks": {
+    "D78": {
+     "in_play_distinct": 17,
+     "deck_distinct": 19,
+     "not_in_play": [
+      "PMCG1-071 きずぐすり",
+      "NIP2X-010 悪エネルギー"
+     ],
+     "new_vs_baseline_counts": {
+      "cards_in_play": 6,
+      "attacks": 3,
+      "powers": 0,
+      "trainers": 0,
+      "evolution_targets": 0,
+      "special_energy": 1,
+      "special_conditions": 0
+     },
+     "new_cards_in_play": [
+      "NIP2X-005 デルビル",
+      "PRN-002 悪エネルギー",
+      "neo1-056 ニューラ",
+      "neo2-039 デルビル",
+      "neo4-075 サワムラー",
+      "neo4-081 デルビル"
+     ],
+     "evolutions": {},
+     "special_energy_attached": {
+      "neo1-094": 4,
+      "PRN-002": 3,
+      "PMCG1-096": 2
+     },
+     "special_conditions_on_this_side": {},
+     "bench_damage_dealt_by_attack": {}
+    },
+    "M78": {
+     "in_play_distinct": 14,
+     "deck_distinct": 18,
+     "not_in_play": [
+      "neo1-058 エアームド",
+      "PMCG1-074 マサキ",
+      "PMCG1-071 きずぐすり",
+      "PMCG1-081 プラスパワー"
+     ],
+     "new_vs_baseline_counts": {
+      "cards_in_play": 6,
+      "attacks": 7,
+      "powers": 0,
+      "trainers": 0,
+      "evolution_targets": 2,
+      "special_energy": 1,
+      "special_conditions": 0
+     },
+     "new_cards_in_play": [
+      "NIP1X-005 エアームド",
+      "NIP1X-010 鋼エネルギー",
+      "PMCG1-054 イワーク",
+      "PMCG2-017 ストライク",
+      "neo1-057 ハガネール",
+      "neo2-045 ハッサム"
+     ],
+     "evolutions": {
+      "neo2-045": 2,
+      "neo1-057": 2
+     },
+     "special_energy_attached": {
+      "neo1-095": 3,
+      "NIP1X-010": 3,
+      "PMCG1-096": 4
+     },
+     "special_conditions_on_this_side": {},
+     "bench_damage_dealt_by_attack": {}
+    }
+   }
+  },
+  "c2": {
+   "seat0": "S87",
+   "seat1": "F79",
+   "plan_sha256": "e9f4c162984feb9d6b371e1af6074c37e6c7bcd73825a54e83e4567fa731c6aa",
+   "by_condition": {
+    "planned": 3,
+    "finished": 3,
+    "ended_early": 0,
+    "not_started": 0,
+    "wins_seat0": 2,
+    "wins_seat1": 1,
+    "sudden_death": 0
+   },
+   "event_kinds_new": [
+    "return_in_play_to_hand",
+    "shock_blast_damage"
+   ],
+   "decks": {
+    "S87": {
+     "in_play_distinct": 18,
+     "deck_distinct": 20,
+     "not_in_play": [
+      "QSG-057 フリーザー",
+      "PMCG1-094 ポケモン育て屋さん"
+     ],
+     "new_vs_baseline_counts": {
+      "cards_in_play": 0,
+      "attacks": 2,
+      "powers": 1,
+      "trainers": 0,
+      "evolution_targets": 0,
+      "special_energy": 0,
+      "special_conditions": 0
+     },
+     "new_cards_in_play": [],
+     "evolutions": {
+      "PR1-046": 2,
+      "GD3-009": 2,
+      "PMCG3-030": 2,
+      "PR1-053": 2,
+      "ES1-005": 2
+     },
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {
+      "confusion": 10
+     },
+     "bench_damage_dealt_by_attack": {
+      "QSG-023#0": 1
+     }
+    },
+    "F79": {
+     "in_play_distinct": 16,
+     "deck_distinct": 23,
+     "not_in_play": [
+      "neo1-007 ツボツボ",
+      "neo1-012 ポポッコ",
+      "neo1-016 ワタッコ",
+      "PMCG1-004 ビードル",
+      "PMCG1-009 コクーン",
+      "neo2-010 スピアー",
+      "neo3-011 ホウオウ"
+     ],
+     "new_vs_baseline_counts": {
+      "cards_in_play": 1,
+      "attacks": 2,
+      "powers": 1,
+      "trainers": 0,
+      "evolution_targets": 0,
+      "special_energy": 0,
+      "special_conditions": 0
+     },
+     "new_cards_in_play": [
+      "neo3-008 マグマッグ"
+     ],
+     "evolutions": {
+      "neo1-013": 3,
+      "NIP1-013": 2
+     },
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {
+      "poison": 19
+     },
+     "bench_damage_dealt_by_attack": {}
+    }
+   }
+  },
+  "c3": {
+   "seat0": "C77",
+   "seat1": "C72",
+   "plan_sha256": "18858830c1f42757b962107640459f2591cd32e0a025cfc09ea50e1939772ddd",
+   "by_condition": {
+    "planned": 3,
+    "finished": 3,
+    "ended_early": 0,
+    "not_started": 0,
+    "wins_seat0": 1,
+    "wins_seat1": 2,
+    "sudden_death": 0
+   },
+   "event_kinds_new": [
+    "discard_attached_energy",
+    "return_in_play_to_hand",
+    "reveal_from_deck_declined"
+   ],
+   "decks": {
+    "C77": {
+     "in_play_distinct": 28,
+     "deck_distinct": 33,
+     "not_in_play": [
+      "neo1-066 トゲピー",
+      "neo2-047 ノコッチ",
+      "neo3-038 ウリムー",
+      "neo4-042 メリープ",
+      "neo4-072 ゴマゾウ"
+     ],
+     "new_vs_baseline_counts": {
+      "cards_in_play": 7,
+      "attacks": 7,
+      "powers": 0,
+      "trainers": 0,
+      "evolution_targets": 1,
+      "special_energy": 0,
+      "special_conditions": 0
+     },
+     "new_cards_in_play": [
+      "neo1-039 エレブー",
+      "neo1-059 オタチ",
+      "neo1-062 オドシシ",
+      "neo1-064 オオタチ",
+      "neo2-020 メリープ",
+      "neo4-015 ガーディ",
+      "neo4-075 サワムラー"
+     ],
+     "evolutions": {
+      "neo1-064": 1
+     },
+     "special_energy_attached": {},
+     "special_conditions_on_this_side": {
+      "paralysis": 22,
+      "sleep": 13
+     },
+     "bench_damage_dealt_by_attack": {}
+    },
+    "C72": {
+     "in_play_distinct": 24,
+     "deck_distinct": 26,
+     "not_in_play": [
+      "ES1-031 ラッキー",
+      "ES2-030 オニスズメ"
+     ],
+     "new_vs_baseline_counts": {
+      "cards_in_play": 1,
+      "attacks": 9,
+      "powers": 0,
+      "trainers": 0,
+      "evolution_targets": 0,
+      "special_energy": 0,
+      "special_conditions": 0
+     },
+     "new_cards_in_play": [
+      "PF3-009 エアームド"
+     ],
+     "evolutions": {
+      "ES1-029": 3,
+      "ES3-013": 2
+     },
+     "special_energy_attached": {
+      "PMCG1-096": 5
+     },
+     "special_conditions_on_this_side": {
+      "sleep": 6
+     },
+     "bench_damage_dealt_by_attack": {}
+    }
+   }
+  }
+ },
+ "notes": [
+  "coverage attributes power events by the event's player: PR1-053@0 (S87's Gengar) is also listed under F79 because its return-to-hand event names F79 as the affected player; the power belongs to S87"
+ ],
+ "next_passive_power": {
+  "power": "GD4-013@0 / PR1-039@0 エリカのミニリュウ［ふしぎなバリアー］ (in S69; in play in the 0.240.0 audit, never triggered)",
+  "text": "このカードが「たねポケモン」から受ける20以上のダメージは、「10」になる。(ダメージ以外の効果は、そのまま)。ダメージを受ける時、すでにこのカードが「ねむり・マヒ・こんらん」状態だったなら、この力は使えない。",
+  "implementation": "CapDamageFromBasic",
+  "deck": "a dedicated deck whose only basics are Erika's Dratini (so it is the active Pokemon), against a deck of basic attackers dealing 20 or more",
+  "replay": "replay the full record with kyuura_engine.replay_run.replay (observer per accepted operation); at each attack where the defender is the Dratini and the attacker is a basic Pokemon, read the state just before (special conditions of the Dratini) and the damage event (amount, steps, modifiers): the trigger is base damage >= 20 from a basic with no sleep / paralysis / confusion; the effect is a final amount of 10 with the power's step; a control is the same attack from a Stage 1 / 2 Pokemon or with the Dratini confused"
+ },
+ "public_summary_check": {
+  "format": "kyuura-vai-rc240-public-check/1",
+  "dirs": {
+   "public/runs/vai-batch-rc240-c1": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   },
+   "public/runs/vai-batch-rc240-c2": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   },
+   "public/runs/vai-batch-rc240-c3": {
+    "files": [
+     "summary.json"
+    ],
+    "seed_keys": [],
+    "seed_numbers": [],
+    "seed_strings": [],
+    "clean": true
+   }
+  },
+  "batch_names_without_seed": true,
+  "ok": true
+ }
+}
