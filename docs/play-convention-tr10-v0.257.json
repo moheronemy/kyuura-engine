@@ -186,7 +186,24 @@
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr10_v0_257.py",
-  "new_tests": 36
+  "new_tests": 36,
+  "related": {
+   "modules": 73,
+   "tests": 1809,
+   "failures": 0
+  },
+  "full": {
+   "modules": 431,
+   "tests": 9984,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1,
+   "previous": {
+    "version": "0.256.0",
+    "modules": 430,
+    "tests": 9948
+   }
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない",
