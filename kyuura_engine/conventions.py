@@ -790,9 +790,52 @@ SETS = MappingProxyType({
                                                  "20 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.261（docs/play-convention-tr14-v0.261.md）: ワザの効果でバトル場のポケモンを山札・手札にもどし、同じワザで HP 以上になったポケモンがいる場面（RD9）の続行規約。
+# 利用者の決定（2026-12-16。決定用の一覧の D2: きぜつの処理を先に行い、対戦が続くなら次の番のプレイヤーから空いたバトル場に出す）で、公式の裁定・エラッタ・kyuura の研究上の解決
+# ではない（RD9 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR14@1 だけに入れる。処理は
+# ``resolution.programs.leave_knockout_lookup``・``leave_knockout_record``（もどす要素）と、ワザのあとの既存の処理（``resolution.flow``）
+
+TR14_SET_ID = "CS-KYUURA-PLAY-TR14"
+TR14_ADOPTION = ("利用者の決定（2026-12-16。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D2 の案 A: きぜつの処理（サイドを取る・勝ち負けの判定）を先に行う。対戦が続くなら、"
+                 "次の番のプレイヤーから、空いたバトル場にポケモンを出す。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の"
+                 "研究上の解決ではない")
+TR14_REFERENCES = ("docs/play-convention-tr14-v0.261.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+LEAVE_KNOCKOUT_ORDER_ID = "PC-LEAVE-KNOCKOUT-ORDER"
+
+_TR14_CONVENTIONS = (
+    Convention(LEAVE_KNOCKOUT_ORDER_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザの効果でバトル場のポケモンを山札・手札にもどし、同じワザで HP 以上になったポケモンがいるとき、きぜつの処理（サイド・勝ち負け）を先に行い、対戦が続くなら、"
+               "次の番のプレイヤーから空いたバトル場にポケモンを出す",
+               content={"adoption": TR14_ADOPTION,
+                        "applies_when": ("RD9 の停止コードで止める箇所のうち、ワザの効果が、ワザを使ったポケモンか相手の対戦ポケモン（バトル場のポケモン）を山札・手札にもどす要素。"
+                                         "ワザの途中でかわりの対戦ポケモンを出す要素のあるワザと、控えポケモンを山札にもどす要素は入らない"),
+                        "identification": "停止コード UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT と、ワザの要素の型。カード ID では分けない",
+                        "on_apply": {"log": "もどす直前に規約を当てた記録（ワザを使ったプレイヤー・ワザ・もどすポケモンの持ち主と場の番号・同じワザで HP 以上のポケモンの場の番号）",
+                                     "effect": "ワザの効果は説明のとおりに処理する（もどす。山札にもどすなら山札を切る）",
+                                     "knockout": "ワザのあとのきぜつの判定・きぜつの処理・サイド・勝ち負けの判定（p.311 の表）を、空いたバトル場に出す前に行う",
+                                     "promote": "対戦が続くなら、バトル場が空いたプレイヤーが、次の番のプレイヤーから順に、控えからバトル場に出す"},
+                        "record": ["player", "source", "target_owner", "pokemon_id", "pokemon_ids"],
+                        "unchanged": ["同じワザで HP 以上になったポケモンがいないときの処理", "もどすかを決めるコイン・受けるかの判定・「バトル場をはなれられない」効果",
+                                      "ダメージを与えなかったときの停止（Z23）", "きぜつの判定ではたらく効果どうしの停止", "ワザの途中でかわりの対戦ポケモンを出すワザ・控えポケモンを"
+                                      "山札にもどすワザの RD9 の停止", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT",), references=TR14_REFERENCES),
+)
+TR14_MEMBERS = tuple((c.id, c.version) for c in _TR14_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR14_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR14_SET_ID, 1): ConventionSet(TR14_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS,
+                                    description=("v0.261 の開発用の部分的な集合: CS-KYUURA-PLAY-TR13@1 の 32 規約と、ワザの効果でバトル場のポケモンをもどすときのきぜつの順番の続行規約 1 件。"
+                                                 "21 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -842,6 +885,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-POWER-ZERO-CARDS", 1): "sha256:4198fa5023e90275d623ed1b6c3a1491b1928735a7ee5a7da9e498bf6f54b173",
     # v0.260: ［でんせつのからだ］のポケモンを対象にするトレーナーの続行規約（利用者の採用。2026-12-16）
     ("PC-LEGEND-BODY-TRAINER-TARGET", 1): "sha256:9f5f2da62b814986d0fc7a6fdf3df7b5b8d24142d4aa7295156103329e428e64",
+    ("PC-LEAVE-KNOCKOUT-ORDER", 1): "sha256:aea17f60aba2f89205081bf5cc00a595afa818a537048e429de958f885edf6d9",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -858,6 +902,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR11", 1): "sha256:ed94ff9422b8277258bcdd2d722b05edbb8b22b29fbec17f33f33d368698990c",  # v0.258: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR12", 1): "sha256:b5ff6198a7fc46aeeb3f5cefefc6dd8dc444bbe8e0358f9b3fa62acbb3c42288",  # v0.259: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR13", 1): "sha256:b9fbf3008bc30e000d035035265daf678ab266f6f363669f2775da519c43982d",  # v0.260: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR14", 1): "sha256:401ae6ac980f0e4b4c12b8ce133ebbda2b6ff9f31518263f275e4c208657a333",  # v0.261: 開発用の部分的な集合
 })
 
 

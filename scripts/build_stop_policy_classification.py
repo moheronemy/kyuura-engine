@@ -344,6 +344,27 @@ CONTINUATION_AGREEMENTS += [
                  "動かないこと、つけて使うトレーナーをつけずにトラッシュすること、規約がはたらく型を対象 1 匹への 1 つの効果だけの型に限ったこと（同じ段に条件の支払い・"
                  "コインがある型は今までどおり止める）は、その決定を当てた実装の読み方。厳密側の停止（LB1）は active のまま")},
 ]
+# v0.261（docs/play-convention-tr14-v0.261.md）: ワザの効果でバトル場のポケモンをもどすときのきぜつの順番（RD9）の続行規約の採用（2026-12-16 の利用者の決定。決定用の一覧の D2 の
+# 案 A）。開発用の部分的な集合 CS-KYUURA-PLAY-TR14@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR14_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-16",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D2 の案 A: きぜつの処理（サイドを取る・勝ち負けの判定）を先に行う。"
+                                   "対戦が続くなら、次の番のプレイヤーから、空いたバトル場にポケモンを出す。入れ方は続行規約・1 項目 1 版。規約 PC-LEAVE-KNOCKOUT-ORDER@1・集合 "
+                                   "CS-KYUURA-PLAY-TR14@1（TR13@1 の 32 規約 + 1）・TR14 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR14-SET", "source": TR14_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR14@1（CS-KYUURA-PLAY-TR13@1 の 32 規約と TR14 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR14@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1・TR10@1・TR11@1・TR12@1・TR13@1 は同じ ID・版・中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR14-LEAVE-KNOCKOUT-ORDER", "source": TR14_AGREEMENT_SOURCE,
+     "statement": ("PC-LEAVE-KNOCKOUT-ORDER@1: ワザの効果でバトル場のポケモンを山札・手札にもどし、同じワザで HP 以上になったポケモンがいるとき、きぜつの処理（サイド・勝ち負け）を"
+                   "先に行い、対戦が続くなら、次の番のプレイヤーから空いたバトル場にポケモンを出す。"),
+     "reading": ("停止コード UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT（RD9）で止める箇所のうち、バトル場のポケモンをもどすワザの要素の 6 つの型（照会は "
+                 "resolution.programs.leave_knockout_lookup、記録は leave_knockout_record。そのあとはワザのあとの既存の処理 resolution.flow）。利用者が明示して決めたのは、"
+                 "ワザを使ったポケモンが自分を山札にもどす場面の順番。相手の対戦ポケモンをもどすワザ・行き先が手札のワザに同じ順番を当てたこと、もどす効果をワザの中で処理する"
+                 "ことは、その決定を当てた実装の読み方。ワザの途中でかわりの対戦ポケモンを出すワザ・控えポケモンを山札にもどすワザは今までどおり止める。厳密側の停止（RD9）は "
+                 "active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -391,8 +412,10 @@ DECISION_STATUS = {
                                         "PC-DISCARD-DECK-SHORT@1（あるだけ。P-SCS-1 の形）として採用。FC1・族のほかのコード・PC-STATED-COUNT-SHORT の案・厳密側は未決のまま。"
                                         "v0.257: FC1（事例 #public-counts・#deck-contents）を、続行側の集合 CS-KYUURA-PLAY-TR10@1 の規約 PC-STATED-CARDS-SHORT@1（あるだけ。0 のトレーナーは"
                                         "使えない）として採用。族のほかのコード（山札の上から見る・引く効果の不足など）・2 つの案・厳密側は未決のまま")},
-    "DEC-KNOCKOUT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-KO-POINT"],
-                              "note": "v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま"},
+    "DEC-KNOCKOUT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-KO-POINT", "AGR-PLAY-TR14-LEAVE-KNOCKOUT-ORDER"],
+                              "note": ("v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま。"
+                                       "v0.261: RD9（ワザの効果でバトル場のポケモンをもどすときのきぜつの順番）を、続行側の集合 CS-KYUURA-PLAY-TR14@1 の規約 PC-LEAVE-KNOCKOUT-ORDER@1"
+                                       "（きぜつの処理を先に行い、次の番のプレイヤーからバトル場に出す。6 つの型のワザの要素）として採用。ほかのきぜつの読み方・厳密側は未決のまま")},
     "DEC-DAMAGE-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-AMOUNT-ORDER"],
                             "note": "v0.145: PO1（どくの量を変える効果の順番）だけを続行側の規約 PC-POISON-AMOUNT-ORDER@1 として採用。ほかのダメージの読み方・KA1・厳密側は未決のまま"},
     "DEC-TEXT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-TARGETS", "AGR-PLAY-TR13-LEGEND-BODY-TRAINER-TARGET"],
@@ -1663,6 +1686,17 @@ UPDATES = [
                          "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
      "new_entries": ["continuation_agreements（AGR-PLAY-TR13-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12 の集合では今のまま止まる）。族・安全境界・規約（conventions）・"
+                   "方針の案は変えていない")},
+    {"version": "0.261.0", "work": "ワザの効果でバトル場のポケモンをもどすときのきぜつの順番（RD9）の続行規約 1 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR14@1）",
+     "document": "docs/play-convention-tr14-v0.261.md",
+     "base": {"commit": "b5c7fce", "branch_of_base": "main（0.260.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR14-* の 2 項目（2026-12-16。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-KNOCKOUT-READINGS に RD9 を加えた。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-KNOCKOUT-READINGS）",
+                         "UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR14-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13 の集合では今のまま止まる）。族・安全境界・規約（conventions）・"
                    "方針の案は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

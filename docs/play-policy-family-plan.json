@@ -12255,7 +12255,11 @@
     "docs/sand-attack-retreat-lock-v0.36.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）"
+   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）",
+   "adopted_convention": [
+    "PC-LEAVE-KNOCKOUT-ORDER",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_REVIVED_BASIC_DEVOLVED",

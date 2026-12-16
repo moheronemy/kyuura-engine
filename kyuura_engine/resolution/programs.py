@@ -5703,6 +5703,31 @@ class LockChosenPowers(Element):
         return False
 
 
+def leave_knockout_lookup(run: "AttackRun", gone, detail: str):
+    """v0.261（docs/play-convention-tr14-v0.261.md）: ワザの効果でバトル場のポケモンを山札・手札にもどすとき、同じワザで HP 以上になったポケモン ``gone`` がいる場面（RD9）の照会。
+
+    状態の規約集合に続行規約（PC-LEAVE-KNOCKOUT-ORDER）があれば、その照会の結果を返す（呼ぶ側は、もどす直前に ``leave_knockout_record`` で規約を当てた記録を書き、今までどおり
+    もどす。きぜつの処理・サイド・勝ち負け・バトル場に出す決定は、ワザのあとの既存の処理（``flow._finish_attack`` から。出すのは次の番のプレイヤーから）が行う）。なければ今までどおり
+    問い（``return_in_play_to_deck_with_knockout``）にする。ワザの途中でかわりのポケモンを出す要素（``PromoteFromBench``）のあるワザは、出す時点がワザの説明で決まる別の場面なので、
+    規約を当てずに止める。"""
+    from ..conventions import continuation_for
+
+    lookup = None
+    if not any(isinstance(element, PromoteFromBench) for element in run.program):
+        lookup = continuation_for(run.state, QUESTIONS["return_in_play_to_deck_with_knockout"].code)
+    if lookup is None:
+        raise run.res.question("return_in_play_to_deck_with_knockout", detail)
+    return lookup
+
+
+def leave_knockout_record(run: "AttackRun", lookup, gone, owner: int, pokemon: PokemonInPlay) -> None:
+    """v0.261: ``leave_knockout_lookup`` の規約を当てた記録（もどす直前。ワザを使ったプレイヤー・ワザ・もどすポケモンの持ち主と場の番号・同じワザで HP 以上のポケモンの場の番号）。"""
+    from ..conventions import record_application
+
+    record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=pokemon.pokemon_id,
+                       pokemon_ids=tuple(sorted(p.pokemon_id for _, p in gone)))
+
+
 @dataclass(frozen=True)
 class ReturnSelfToDeck(Element):
     """コインが ``local_coin`` なら、``after_damage`` のダメージの要素のあと、ワザを使ったポケモンと、ついているすべてのカードを山札にもどし、その山札を
@@ -5749,8 +5774,7 @@ class ReturnSelfToDeck(Element):
         from .kernel import knocked
 
         gone = knocked(run.res)
-        if gone:
-            raise run.res.question("return_in_play_to_deck_with_knockout", f"ポケモン {[p.pokemon_id for _, p in gone]}")
+        lookup = leave_knockout_lookup(run, gone, f"ポケモン {[p.pokemon_id for _, p in gone]}") if gone else None  # v0.261: 続行規約がなければ RD9 で止める
         if self.discard_attached:
             per = state.rules.damage_per_counter
             before = attacker.damage
@@ -5759,6 +5783,8 @@ class ReturnSelfToDeck(Element):
                             effect=str(run.key), counters=before // per, amount=before, damage_before=before, total_damage=attacker.damage)
             discard_attached_cards(state, run.player, attacker, effect=str(run.key))
         ninja_trick_leave_question(run, attacker)  # v0.65（NT2）
+        if lookup is not None:
+            leave_knockout_record(run, lookup, gone, run.player, attacker)
         return_in_play_to_deck(state, run.player, attacker, effect=str(run.key))
         remove_persistent_effects(state, run.player, attacker, RETURN_IN_PLAY_TO_DECK)
         if not self.shuffle:
@@ -6309,9 +6335,10 @@ class ReturnOpponentToDeck(Element):
         from .kernel import knocked
 
         gone = knocked(run.res)
-        if gone:
-            raise run.res.question("return_in_play_to_deck_with_knockout", f"ポケモン {[pokemon.pokemon_id for _, pokemon in gone]}")
+        lookup = leave_knockout_lookup(run, gone, f"ポケモン {[pokemon.pokemon_id for _, pokemon in gone]}") if gone else None  # v0.261
         ninja_trick_leave_question(run, target)  # v0.65（NT2）
+        if lookup is not None:
+            leave_knockout_record(run, lookup, gone, opponent, target)
         return_in_play_to_deck(state, opponent, target, effect=str(run.key))
         remove_persistent_effects(state, opponent, target, RETURN_IN_PLAY_TO_DECK)
         shuffle_in_attack(run, self, opponent)
@@ -6354,13 +6381,14 @@ class ReturnBothActivesToDeck(Element):
         from .kernel import knocked
 
         gone = knocked(run.res)
-        if gone:
-            raise run.res.question("return_in_play_to_deck_with_knockout", f"ポケモン {[pokemon.pokemon_id for _, pokemon in gone]}")
+        lookup = leave_knockout_lookup(run, gone, f"ポケモン {[pokemon.pokemon_id for _, pokemon in gone]}") if gone else None  # v0.261
         returned = []
         for owner, pokemon in sides:
             if not reaches(run.res, run.fs, owner, pokemon, E.RETURN_IN_PLAY_TO_DECK_ELEMENT):
                 continue
             ninja_trick_leave_question(run, pokemon)  # v0.65（NT2）
+            if lookup is not None:
+                leave_knockout_record(run, lookup, gone, owner, pokemon)
             return_in_play_to_deck(state, owner, pokemon, effect=str(run.key))
             remove_persistent_effects(state, owner, pokemon, RETURN_IN_PLAY_TO_DECK)
             returned.append(owner)
@@ -7680,9 +7708,10 @@ class ReturnAttackerToHand(Element):
         from .kernel import knocked
 
         gone = knocked(run.res)
-        if gone:
-            raise run.res.question("return_in_play_to_deck_with_knockout", f"手札にもどす。ポケモン {[p.pokemon_id for _, p in gone]}")
+        lookup = leave_knockout_lookup(run, gone, f"手札にもどす。ポケモン {[p.pokemon_id for _, p in gone]}") if gone else None  # v0.261
         ninja_trick_leave_question(run, attacker)  # v0.65（NT2）
+        if lookup is not None:
+            leave_knockout_record(run, lookup, gone, run.player, attacker)
         return_in_play_to_hand(state, run.player, attacker, effect=str(run.key))
         remove_persistent_effects(state, run.player, attacker, RETURN_IN_PLAY_TO_HAND)
         return False
@@ -9147,9 +9176,10 @@ class ReturnOpponentToHand(Element):
         from .kernel import knocked
 
         gone = knocked(run.res)
-        if gone:
-            raise run.res.question("return_in_play_to_deck_with_knockout", f"相手を手札にもどす。ポケモン {[p.pokemon_id for _, p in gone]}")
+        lookup = leave_knockout_lookup(run, gone, f"相手を手札にもどす。ポケモン {[p.pokemon_id for _, p in gone]}") if gone else None  # v0.261
         ninja_trick_leave_question(run, target)  # v0.65（NT2）
+        if lookup is not None:
+            leave_knockout_record(run, lookup, gone, opponent, target)
         return_in_play_to_hand(state, opponent, target, effect=str(run.key))
         remove_persistent_effects(state, opponent, target, RETURN_IN_PLAY_TO_HAND)
         return False
@@ -10488,7 +10518,7 @@ class BubbleJump(Element):
 
         gone = knocked(run.res)
         if gone and leave_lock(state, run.player, attacker) is None:  # v0.93: もどれない（はなれられない）なら、バトル場は空かない
-            raise run.res.question("return_in_play_to_deck_with_knockout", f"ポケモン {[pokemon.pokemon_id for _, pokemon in gone]}")
+            leave_knockout_lookup(run, gone, f"ポケモン {[pokemon.pokemon_id for _, pokemon in gone]}")  # v0.261: 続行規約がなければ RD9 で止める（記録は、もどす直前）
         run.suspend(kind=SELECT_POKEMON, player=run.player, options=[p.pokemon_id for p in state.players[run.player].bench], carry=True,
                     extra=(("stage", "bench"),))
         return True
@@ -10534,6 +10564,11 @@ class BubbleJump(Element):
         if _leave_prevented(run, run.player, attacker, E.LEAVE_TO_HAND, None):
             return  # v0.93: つけ替えた（その部分は起こる）が、自分を手札にもどす部分は起こらない
         ninja_trick_leave_question(run, attacker)
+        from .kernel import knocked
+
+        gone = knocked(run.res)
+        if gone:  # v0.261: コインのあとで確かめた続行規約（``run``）を当てた記録
+            leave_knockout_record(run, leave_knockout_lookup(run, gone, f"ポケモン {[pokemon.pokemon_id for _, pokemon in gone]}"), gone, run.player, attacker)
         return_in_play_to_hand(state, run.player, attacker, effect=str(run.key))
         remove_persistent_effects(state, run.player, attacker, RETURN_IN_PLAY_TO_HAND)
 
