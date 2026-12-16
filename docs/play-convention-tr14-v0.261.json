@@ -87,9 +87,32 @@
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr14_v0_261.py",
-  "new_tests": 17
+  "new_tests": 17,
+  "full": {
+   "commit": "6625b78",
+   "modules": 435,
+   "tests": 10071,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1,
+   "chunks": 15
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
- ]
+ ],
+ "audit_rerun": {
+  "commit": "6625b78",
+  "conventions": "CS-KYUURA-PLAY-TR14@1",
+  "games": 44,
+  "rd9_rejections_tr12": 104,
+  "rd9_rejections_tr14": 0,
+  "other_rejections_tr12": 11,
+  "other_rejections_tr14": 11,
+  "termination": {
+   "game_over": 44
+  },
+  "applied": 28,
+  "post_game_checks": false
+ }
 }
