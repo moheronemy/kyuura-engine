@@ -94,14 +94,13 @@ class ShapeTest(unittest.TestCase):
         self.assertEqual(c["choices_format"], "[エネルギーカードの番号, つける場のポケモンの番号(, 2 枚目のエネルギーカードの番号)]（2 枚目は任意）")
 
     def test_special_energy(self):
-        state = blaine(hand=(H.FIRE, H.RAINBOW_ENERGY, H.DOUBLE_COLORLESS_ENERGY))
+        state = blaine(hand=(H.FIRE, H.FIRE, H.RAINBOW_ENERGY, H.DOUBLE_COLORLESS_ENERGY))
         fire, rainbow = hand_uids(state, H.FIRE)[0], hand_uids(state, H.RAINBOW_ENERGY)[0]
         _h, session, r, c, stages = attach(state)
-        choices = ids(stages, fire, state.players[0].active.card, rainbow)  # レインボー: 「炎」エネルギーカードとして選べるかが決まらない（RB2）
-        ref = next(p for p in stages[2]["options_by_path"]["/".join(choices[:2])] if p["option"] == choices[2])
-        self.assertEqual((ref["eligible"], ref["processability"], ref["reasons"]), (False, L.RULING_UNRESOLVED, [L.REASON_STOPS]))
-        self.assertEqual(session.check(r["game"], r["revision"], c["id"], choices)["refusal"]["code"], L.CANDIDATE_NOT_EXECUTABLE)
-        with self.assertRaises(UnsupportedError):
+        # v0.255: 手札のレインボーエネルギーは「炎」エネルギーカードに当たらない（ゲーム上できない。v0.254 までは RB2 で選ぶと止める選択肢だった）
+        self.assertEqual(sorted(o["card"] for o in stages[2]["options"]), sorted(hand_uids(state, H.FIRE)))  # 2 枚目に続くのは「炎」の基本エネルギーカードだけ
+        self.assertNotIn(rainbow, [o["card"] for o in stages[2]["options"]])
+        with self.assertRaises(IllegalActionError):
             apply_command(state, AttachEnergy(0, fire, state.players[0].active.card, energy2=rainbow))
         dce = hand_uids(state, H.DOUBLE_COLORLESS_ENERGY)[0]
         self.assertNotIn(dce, [o["card"] for o in stages[2]["options"]])  # 無色 2 個: 「炎」エネルギーカードでない（ゲーム上できない）

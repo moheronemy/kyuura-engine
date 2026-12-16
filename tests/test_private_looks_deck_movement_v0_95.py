@@ -641,13 +641,18 @@ class MagmaRushTest(unittest.TestCase):
         self.assertEqual(kinds(state, done, "discard_from_deck", "damage"), ["discard_from_deck", "damage"])
         audited(self, done)
 
-    def test_short_deck_and_rainbow_stop_before_declaration(self):
+    def test_short_deck_stops_before_declaration_and_rainbow_is_not_counted(self):
         rejects(self, board(m(QUILAVA, (R, R)), deck=[R, W, W, W]), UseAttack(0, 1), HC6)
-        rejects(self, board(m(QUILAVA, (R, R)), deck=[W] * 8 + [RAINBOW]), UseAttack(0, 1), FV1)  # 一番下のレインボーエネルギーでも止める（上の 5 枚によらない）
-        rejects(self, deck_board(m(QUILAVA, (R, R)), [W] * 8, prizes=(RAINBOW,) + (W,) * 5), UseAttack(0, 1), FV1)  # サイドのレインボーエネルギーも
-        eruption = board(m("PMCG6-031", (R, R, R)), deck=[W] * 8 + [RAINBOW])
-        rejects(self, eruption, UseAttack(0, 1), FV1)  # マグマふんしゅつにも同じに当てはまる（意図した既存の動きの変化）
-        self.assertEqual(QUESTIONS["milled_rainbow_energy"].code, FV1)
+        # v0.255: 山札の上からトラッシュしたレインボーエネルギーは「「炎」エネルギーカード」に数えない（v0.95〜v0.254 は、山札かサイドにあれば FV1 で宣言の前に止めた）
+        counted = board(m(QUILAVA, (R, R)), opponent=m(H.ONIX, (F,)), deck=[R, RAINBOW, R, W, W, W, W])
+        done = attack(counted, 1)
+        self.assertEqual(new_events(counted, done, "damage")[0]["steps"][0], ("1 基本となる計算", 40))  # 「炎」の 2 枚だけ（レインボーエネルギーは数えない）
+        audited(self, done)
+        for state in (board(m(QUILAVA, (R, R)), deck=[W] * 8 + [RAINBOW]),  # 一番下のレインボーエネルギー
+                      deck_board(m(QUILAVA, (R, R)), [W] * 8, prizes=(RAINBOW,) + (W,) * 5),  # サイドのレインボーエネルギー
+                      board(m("PMCG6-031", (R, R, R)), deck=[W] * 8 + [RAINBOW])):  # マグマふんしゅつ
+            self.assertEqual(kinds(state, attack(state, 1), "discard_from_deck"), ["discard_from_deck"])
+        self.assertEqual(QUESTIONS["milled_rainbow_energy"].code, FV1)  # 問いの記録は残す（投げない）
 
     def test_acceptance_does_not_depend_on_the_deck_order(self):
         """同じ山札の中身で並びだけが違う 2 つの盤面: 基本となるダメージが 40 のときだけ当たる問いを置くと、上の 5 枚に炎エネルギーがない並びでも止まる。山札とサイドの炎エネルギーが
@@ -689,7 +694,14 @@ class LandslideTest(unittest.TestCase):
 
     def test_short_deck_and_rainbow(self):
         rejects(self, board(m(RHYDON, (F,)), deck=[F, F]), UseAttack(0, 0), HC6)
-        rejects(self, board(m(RHYDON, (F,)), deck=[W] * 6 + [RAINBOW]), UseAttack(0, 0), FV1)
+        # v0.255: 山札の上からトラッシュしたレインボーエネルギーは「「闘」エネルギーカード」に当たらない（手札に加えない。v0.95〜v0.254 は FV1 で宣言の前に止めた）
+        state = board(m(RHYDON, (F,)), deck=[RAINBOW, F] + [W] * 5)
+        rainbow = state.players[0].deck[0]
+        done = attack(state, 0)
+        self.assertIn(rainbow, done.players[0].discard)
+        self.assertNotIn(rainbow, done.players[0].hand)
+        self.assertNotIn(rainbow, [uid for e in new_events(state, done, "milled_to_hand") for uid in e["cards"]])
+        audited(self, done)
 
 
 class SnatchTest(unittest.TestCase):

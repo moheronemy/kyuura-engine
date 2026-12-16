@@ -563,14 +563,16 @@ class AttractCurrentTest(unittest.TestCase):
         rejects(self, self.state([L] * 8 + [W] * 5), UseAttack(0, 0), QUESTIONS["stated_cards_short"].code)
         self.assertEqual(attack(self.state([W] * 5), 0, HD, HD, HD).decision.options, ())
 
-    def test_rainbow_in_the_deck_is_rb2_when_needed_or_chosen(self):
-        """山札のレインボーエネルギーは RB2: 「雷」エネルギーカードが H 枚以上あれば選べるが選ぶと止める。足りないならレインボーを選ばないと H 枚にならないので止める。"""
-        state = self.state([L] * 9 + [RAINBOW])  # v0.151（docs/deck-search-stop-oracles-v0.151.md 5.4 節）: 下限 3 で足りる山札（3 枚では山札を見る前に止める）
+    def test_rainbow_in_the_deck_is_not_a_lightning_energy_card(self):
+        """v0.255: 山札のレインボーエネルギーは「「雷」エネルギーカード」に当たらない（選べるものに入れない。v0.113〜v0.254 は選ぶと RB2 で止め、足りないときは宣言の前に RB2）。
+        足りるかはレインボーエネルギーを数えずに決める（足りなければ FC1）。"""
+        state = self.state([L] * 9 + [RAINBOW])  # v0.151（docs/deck-search-stop-oracles-v0.151.md 5.4 節）: 下限 3 で足りる山札
         asked = attack(state, 0, HD, TL, TL)
         rainbow = uid(state, RAINBOW, zone="deck")
-        self.assertIn(rainbow, asked.decision.options)
-        rejects(self, asked, ResolveDecision(0, asked.decision.id, (rainbow,)), QUESTIONS["rainbow_attach_type"].code)
-        rejects(self, self.state([L, L, RAINBOW]), UseAttack(0, 0), QUESTIONS["rainbow_attach_type"].code)
+        self.assertNotIn(rainbow, asked.decision.options)
+        self.assertEqual(len(asked.decision.options), 9)
+        self.assertIsNone(asked.decision.context_value("unresolved_code"))
+        rejects(self, self.state([L, L, RAINBOW]), UseAttack(0, 0), QUESTIONS["stated_cards_short"].code)
 
     def test_blocked_and_knocked_out_targets(self):
         """エネルギーカードをつけることができない（クリスタルビーム）ポケモンは選べない。相手の［はんげき］でこのワザの中で HP 以上になったデンリュウも選べない（p.309。ベンチの雷は選べる）。
@@ -722,9 +724,11 @@ class DarkFlameTest(unittest.TestCase):
         self.assertEqual((done.decision, kinds(asked, done, "damage", "attack_failed", "attach_energy_from_discard")), (None, ["damage"]))
         self.assertEqual([E.off_field_typed_energy_card(state, u, EnergyType.DARKNESS) for u in state.players[0].discard], [False] * 4)
 
-    def test_rainbow_in_the_discard_is_rb2(self):
-        """トラッシュのレインボーエネルギーが「「悪」エネルギーカード」に当たるかは RB2（既存の ``AttachFromDiscard`` と同じく、トラッシュにあれば止める）。"""
-        rejects(self, board(mon(HOUNDOOM, (F,)), opponent=mon(CHANSEY), discard=(DARK, RAINBOW)), UseAttack(0, 0), QUESTIONS["rainbow_attach_type"].code)
+    def test_rainbow_in_the_discard_is_not_a_darkness_energy_card(self):
+        """v0.255: トラッシュのレインボーエネルギーは「「悪」エネルギーカード」に当たらない（選べるものに入れない。v0.113〜v0.254 は RB2 で宣言の前に止めた）。"""
+        state = board(mon(HOUNDOOM, (F,)), opponent=mon(CHANSEY), discard=(DARK, RAINBOW))
+        attach = answer(attack(state, 0), (state.players[0].active.energy[0],))  # 先に「炎」エネルギーカードをトラッシュする決定
+        self.assertEqual((attach.decision.kind, attach.decision.options), (ATTACH_FROM_DISCARD, (uid(state, DARK, zone="discard"),)))
 
     def test_counterattack_knockout_or_attach_block_skips_the_attach(self):
         """相手の［はんげき］でヘルガーがこのワザの中で HP 以上なら、つけない（p.309。ログ ``effect_skipped``）。"""
@@ -898,7 +902,8 @@ class AuditTest(unittest.TestCase):
     # v0.151（docs/deck-search-stop-oracles-v0.151.md 5.4 節）: L113 対 D113 の seed を 103 から 106 にした。L113 のレインボーエネルギー 1 枚がうらのサイドにあっても、せいでんきは
     # 山札を見る前に RB2 で止まる（配分を読まない保守的な確かめ）ようになり、seed 103 の対戦の流れが変わってデンリュウ（ゆうでん・ギガボルト）が場に出なくなった。事前に決めた範囲
     # （seed 103〜112 の順に、ゆうでん・ギガボルトを使い、監査・方策の不一致がない最初の seed）で選んだ
-    GAMES = ((("P113", "T113"), 102), (("L113", "D113"), 106), (("D113", "T113"), 106))
+    # v0.255（docs/off-field-rainbow-v0.255.md）: L113 対 D113 は乱数 103（v0.254 までの 106 は、山札のレインボーエネルギーの RB2 の拒否がなくなって展開が変わり、ゆうでんを使わなくなった）
+    GAMES = ((("P113", "T113"), 102), (("L113", "D113"), 103), (("D113", "T113"), 106))
 
     @classmethod
     def problems_for(cls, patcher, *needles):

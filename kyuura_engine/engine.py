@@ -134,7 +134,6 @@ from .effects import (
     blaine_effect_card,
     blaine_second_attach_error,
     double_attach_check,
-    double_attach_rainbow_check,
     energy_attached_from_hand,
     energy_unit_count,
     applicable_entry_power,
@@ -1592,8 +1591,6 @@ def check_attach_energy(state: GameState, cmd: AttachEnergy) -> tuple[PokemonInP
             "エネルギーをつける（通常の操作）ことができるかは『オフィシャルブック2000』から決められない（p.310 の「1回の自分の番ごとに"
             "1枚だけ」にパワーでつけたカードを数えるかが書かれていない）ので扱わない",
         )
-    if cmd.energy2 is not None:
-        double_attach_rainbow_check(state, cards)  # v0.59: レインボーエネルギーを「炎」エネルギーカードとして 2 枚の 1 枚に選べるか（RB2）
     if second_attach:
         raise blaine_second_attach_error(state, target)  # v0.59: BL1
     for card in cards:

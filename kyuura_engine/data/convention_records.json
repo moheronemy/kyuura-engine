@@ -1587,9 +1587,6 @@
    "UNRESOLVED_FACE_UP_DECK_PLACE_TOP": [
     "UNRESOLVED_FACE_UP_DECK_PLACE_TOP"
    ],
-   "UNRESOLVED_FERVOR_RAINBOW_ENERGY": [
-    "UNRESOLVED_FERVOR_RAINBOW_ENERGY"
-   ],
    "UNRESOLVED_FLASH_DECK_SHORT": [
     "UNRESOLVED_FLASH_DECK_SHORT"
    ],
@@ -1977,9 +1974,6 @@
    ],
    "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD": [
     "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
-   ],
-   "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE": [
-    "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE"
    ],
    "UNRESOLVED_RAINBOW_DAMAGE_RECEIVED_POWER": [
     "UNRESOLVED_RAINBOW_DAMAGE_RECEIVED_POWER"
@@ -3163,13 +3157,6 @@
    },
    {
     "codes": [
-     "UNRESOLVED_FERVOR_RAINBOW_ENERGY"
-    ],
-    "entry_kind": "research_stop_code",
-    "id": "UNRESOLVED_FERVOR_RAINBOW_ENERGY"
-   },
-   {
-    "codes": [
      "UNRESOLVED_FLASH_DECK_SHORT"
     ],
     "entry_kind": "research_stop_code",
@@ -4091,13 +4078,6 @@
     ],
     "entry_kind": "research_stop_code",
     "id": "UNRESOLVED_RAINBOW_AS_BASIC_ENERGY_CARD"
-   },
-   {
-    "codes": [
-     "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE"
-    ],
-    "entry_kind": "research_stop_code",
-    "id": "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE"
    },
    {
     "codes": [

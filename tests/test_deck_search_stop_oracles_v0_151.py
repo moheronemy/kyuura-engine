@@ -8,7 +8,11 @@
 - 構築盤面（``build_test_state``）: ``state_of``・``tickled`` の始まり。``new_game`` からの合法な操作の列ではない
 - 構築盤面からの合法な操作: ``tickled``（相手がくすぐりマシーンを使い、番を終える）・宣言・答えのコマンド
 - 双子（テストだけの操作）: ``swap_hidden``（山札とうらのサイド）・``swap_set_aside``（山札と持ち主に見えない置いておくカード）・おもてのサイド（``face_up_prizes`` を直接置く前提）
-- 補助関数だけの確かめ: ``deck_count_may_fall_short``・``deck_rainbow_possible``
+- 補助関数だけの確かめ: ``deck_count_may_fall_short``（v0.254 までは ``deck_rainbow_possible`` も）
+
+v0.255（docs/off-field-rainbow-v0.255.md）: 山札のレインボーエネルギーは「「○」エネルギーカード」に当たらないので、RB2 の停止そのものがなくなった（``deck_rainbow_possible``・
+``rainbow_deck_attach_question`` を除いた）。RB2 の双子のテストは、レインボーエネルギーが山札・うらのサイド・置いておくカードのどこにあっても同じに受理する（選べるものに入れない）
+ことを確かめる形に替えた。FC1 の確かめは変えていない。
 """
 
 from __future__ import annotations
@@ -34,7 +38,6 @@ from tests.test_deck_content_prechecks_v0_147 import (
 from tests.test_deck_search_decision_presence_v0_150 import (
     FC1,
     HEADS,
-    RB2,
     TAILS,
     P,
     answer,
@@ -104,13 +107,10 @@ def set_aside_board(case, deck, conventions=None):
     return with_coin_results(s, *(HEADS,) * case.coins) if case.coins else s
 
 
-def mentions(text, uids):
-    return [u for u in uids if f" {u}" in text or f"[{u}" in text or f"{u}]" in text or f"{u}," in text]
-
-
 class Rb2DeclarationTwinTest(unittest.TestCase):
-    """RB2（山札から「○」エネルギーカードをつける 8 経路。``rainbow_attach_question`` を山札で呼ぶ 4 つの要素）: レインボーエネルギーが山札にある・うらのサイド・持ち主に見えない置いておく
-    カードにあるだけが違う双子で、宣言の受理・拒否・コード・理由の文が同じ。修正の前の木では、山札にあるほうだけ RB2 で拒否し、理由の文に uid を書いた。"""
+    """山札から「○」エネルギーカードをつける 8 経路: レインボーエネルギーが山札にある・うらのサイド・持ち主に見えない置いておくカードにあるだけが違う双子で、宣言の受理・拒否・コード・
+    理由の文が同じ。v0.151〜v0.254 はどちらも RB2 で拒否した（v0.150 までの木では、山札にあるほうだけ RB2 で拒否し、理由の文に uid を書いた）。v0.255
+    （docs/off-field-rainbow-v0.255.md）からはどちらも受理する（レインボーエネルギーは「○」エネルギーカードに当たらない。選べるものに入れない）。"""
 
     def test_deck_versus_hidden_prize(self):
         for conventions in SETS:
@@ -119,10 +119,12 @@ class Rb2DeclarationTwinTest(unittest.TestCase):
                     s = board(case, [RAINBOW] + [P] * 5, conventions=conventions)
                     twin = swap_hidden(s, RAINBOW)
                     self.assertEqual(twin_command_problems([s, twin], [UseAttack(0, 0)], viewers=VIEWERS, owner_knowledge=True, until_public_difference=False), [])
-                    outcome = declare(s)
-                    self.assertEqual(outcome[:2], ("UnsupportedError", RB2))  # 研究上の停止は残す（山札にあるかもしれない）
-                    rainbow = [u for u in s.cards if s.cards[u].card_id == RAINBOW]
-                    self.assertEqual(mentions(outcome[2], rainbow), [])  # 理由の文に uid を書かない
+                    self.assertEqual(declare(s), ("accepted",))  # v0.255: RB2 で止めない
+                    x = apply_command(s, UseAttack(0, 0))
+                    if x.decision is not None and x.decision.player == 0:
+                        rainbow = [u for u in s.cards if s.cards[u].card_id == RAINBOW]
+                        self.assertEqual([u for u in x.decision.options if u in rainbow], [])  # 選べるものに入れない
+                        self.assertEqual(tuple(x.decision.context_value("unresolved_choices", ())), ())
 
     def test_deck_versus_hidden_set_aside(self):
         for conventions in SETS:
@@ -131,7 +133,7 @@ class Rb2DeclarationTwinTest(unittest.TestCase):
                     s = set_aside_board(case, [RAINBOW] + [P] * 4, conventions=conventions)
                     twin = swap_set_aside(s, RAINBOW)
                     self.assertEqual(twin_command_problems([s, twin], [UseAttack(0, 0)], viewers=VIEWERS, owner_knowledge=True, until_public_difference=False), [])
-                    self.assertEqual(declare(s)[:2], ("UnsupportedError", RB2))
+                    self.assertEqual(declare(s), ("accepted",))
 
     def test_both_coin_faces(self):
         # コインのある経路（しおまねき・ゆうでん）: 先読みはコインの面を試すので、どちらの面に固定しても宣言の結果は同じ（コインを投げる前に決まる。投げ直しの経路を作らない）
@@ -141,24 +143,21 @@ class Rb2DeclarationTwinTest(unittest.TestCase):
                     s = board(case, [RAINBOW] + [P] * 5, coin=coin)
                     self.assertEqual(twin_command_problems([s, swap_hidden(s, RAINBOW)], [UseAttack(0, 0)], viewers=VIEWERS, owner_knowledge=True,
                                                            until_public_difference=False), [])
-                    self.assertEqual(declare(s)[:2], ("UnsupportedError", RB2))
+                    self.assertEqual(declare(s), ("accepted",))
 
 
 class KnownCardTest(unittest.TestCase):
     """持ち主に見えている（公開の）カードは山札にないことが分かっているので、止める理由にしない（公開の情報で決まる差は残す）。"""
 
-    def test_rainbow_known_outside_the_deck_does_not_stop(self):
+    def test_rainbow_does_not_stop_wherever_it_is(self):
+        # v0.255: レインボーエネルギーがトラッシュ（公開）にあっても、うらのサイドにあっても止めない（v0.151〜v0.254 は、うらのサイドにあるかもしれなければ RB2 で止めた）
         for case in RB2_CASES:
             with self.subTest(case=case.name):
                 deck = [case.energy] * 10 + [P] * 2
                 in_discard = board(case, deck, discard=(RAINBOW,))
                 self.assertEqual(declare(in_discard), ("accepted",))
-                face_up = board(case, deck, prizes=(RAINBOW,) + (P,) * 5)
-                # テスト専用の前提: おもてのサイド（ロケット団参上! などのほかの経路で作った）。おもてにしたログがないので宣言は状態の検査で拒否される。補助関数だけで確かめる
-                face_up.face_up_prizes = (face_up.players[0].prizes[0],)
-                self.assertFalse(E.deck_rainbow_possible(face_up, 0))
-                hidden = board(case, deck, prizes=(RAINBOW,) + (P,) * 5)  # 同じ配置でうらなら止める（保守的）。ゆうでんは下限（10 - 6 = 4）が「おもて」の数以上なので止めない
-                self.assertEqual(declare(hidden)[:2], ("accepted",) if case is YUUDEN else ("UnsupportedError", RB2))
+                hidden = board(case, deck, prizes=(RAINBOW,) + (P,) * 5)
+                self.assertEqual(declare(hidden), ("accepted",))
 
     def test_known_basic_energy_is_not_counted(self):
         # はらだいこ: トラッシュの基本エネルギーカードは山札にない（下限に数えない）。うらのサイドを埋める基本エネルギーカードは、どこにあるか分からない
@@ -280,15 +279,17 @@ class NormalUseAndBoundaryTest(unittest.TestCase):
         self.assertEqual((none.decision.options, none.decision.min_choices, none.decision.max_choices), ((), 0, 0))
 
     def test_yuuden_boundary(self):
-        # 「おもて」の数の最大 3: 下限 3 で受理、2 で止める（FC1）。レインボーエネルギーがあるかもしれなくても下限が足りれば受理（選ぶと止める選択肢として出す）
+        # 「おもて」の数の最大 3: 下限 3 で受理、2 で止める（FC1）。v0.255: レインボーエネルギーは「雷」エネルギーカードに数えない・選べるものに入れない（v0.254 までは、下限が足りれば
+        # 選ぶと止める選択肢として出し、足りなければ RB2 で止めた）
         self.assertEqual(declare(board(YUUDEN, [L] * 9 + [P])), ("accepted",))
         self.assertEqual(declare(board(YUUDEN, [L] * 8 + [P] * 2))[:2], ("UnsupportedError", FC1))
         with_rainbow = board(YUUDEN, [L] * 9 + [RAINBOW])
         self.assertEqual(declare(with_rainbow), ("accepted",))
         x = apply_command(with_rainbow, UseAttack(0, 0))
         rainbow = [u for u in x.players[0].deck if x.cards[u].card_id == RAINBOW]
-        self.assertEqual(tuple(x.decision.context_value("unresolved_choices", ())), tuple(rainbow))
-        self.assertEqual(declare(board(YUUDEN, [L] * 8 + [RAINBOW, P]))[:2], ("UnsupportedError", RB2))
+        self.assertEqual(tuple(x.decision.context_value("unresolved_choices", ())), ())
+        self.assertEqual([u for u in x.decision.options if u in rainbow], [])
+        self.assertEqual(declare(board(YUUDEN, [L] * 8 + [RAINBOW, P]))[:2], ("UnsupportedError", FC1))
         self.assertEqual(declare(with_coin_results(board(YUUDEN, [L] * 8 + [P] * 2), TAILS, TAILS, TAILS))[:2], ("UnsupportedError", FC1))  # 先読みはコインの面を試す
 
     def test_trick_boundary(self):
@@ -351,13 +352,10 @@ class HelperTest(unittest.TestCase):
         self.assertTrue(E.deck_count_may_fall_short(belly_drum([P] * 6), 0, basic(s), 2, added=1))  # もどした 1 枚だけ
         self.assertFalse(E.deck_count_may_fall_short(belly_drum([P] * 6), 0, basic(s), 1, added=1))
 
-    def test_rainbow_possible(self):
-        case = RB2_CASES[0]
-        s = board(case, [RAINBOW] + [P] * 5)
-        self.assertTrue(E.deck_rainbow_possible(s, 0))
-        self.assertTrue(E.deck_rainbow_possible(swap_hidden(s, RAINBOW), 0))
-        self.assertFalse(E.deck_rainbow_possible(board(case, [P] * 6, discard=(RAINBOW,)), 0))
-        self.assertFalse(E.deck_rainbow_possible(board(case, [], prizes=(RAINBOW,) + (P,) * 5), 0))  # 山札が 0 枚ならさがさない
+    def test_rainbow_helpers_are_gone(self):
+        # v0.255: 山札のレインボーエネルギーで止める補助関数は除いた（止める経路を残さない）
+        for name in ("deck_rainbow_possible", "rainbow_possible_in_deck_error", "rainbow_attach_error"):
+            self.assertFalse(hasattr(E, name), name)
 
 
 class DocumentTest(unittest.TestCase):

@@ -330,12 +330,14 @@ def use_offered(s):
     return ResolveDecision(0, s.decision.id, s.decision.options)
 
 
-# (名前, 盤面, 動かすカード, コマンドの並び, 止めるコード)
+# (名前, 盤面, 動かすカード, コマンドの並び, 止めるコード)。止めるコードが None の行は、どの配分でも受理する。
+# v0.255（docs/off-field-rainbow-v0.255.md）: 山札・置いておくカード・サイドのレインボーエネルギーは「「X」エネルギーカード」に当たらないので、熱血!・［おたけび］・マグマラッシュは
+# 止めない（v0.149〜v0.254 は FV1・RB2 で止めた。名前は前の版のまま）。配分で結果が変わらないことは同じに確かめる
 B_TARGETS = (
-    ("熱血! FV1", fervor, RAINBOW, (play(H.FERVOR),), FV1),
+    ("熱血! FV1", fervor, RAINBOW, (play(H.FERVOR),), None),
     ("マスターボール neo NB1", master_ball, PICHU, (play(H.MASTER_BALL_NIP1),), NB1),
-    ("［おたけび］ RB1", howl, RAINBOW, (bench(H.ENTEI_NEO3), use_offered), RB1),
-    ("マグマラッシュ FV1（hidden_deck_pool）", quilava, RAINBOW, (UseAttack(0, 1),), FV1),
+    ("［おたけび］ RB1", howl, RAINBOW, (bench(H.ENTEI_NEO3), use_offered), None),
+    ("マグマラッシュ FV1（hidden_deck_pool）", quilava, RAINBOW, (UseAttack(0, 1),), None),
 )
 
 
@@ -364,10 +366,12 @@ class HiddenSetAsideTwinTest(unittest.TestCase):
                         self.assertEqual([public_view(s, v) for v in (0, 1, None)], [public_view(twin, v) for v in (0, 1, None)])  # 前提（持ち主を含む）
                         a, b = run_steps(s, steps), run_steps(twin, steps)
                         self.assertEqual(a, b)
-                        self.assertEqual(a[-1][:2], ("UnsupportedError", code))
+                        self.assertEqual(a[-1][:2], ("accepted",) if code is None else ("UnsupportedError", code))
 
     def test_reasons_carry_no_hidden_uid(self):
-        for name, build, card, steps, _ in B_TARGETS:
+        for name, build, card, steps, code in B_TARGETS:
+            if code is None:
+                continue  # 止めない（理由の文がない）
             with self.subTest(target=name):
                 s = build()
                 hidden = {u for u in (*s.players[0].deck, *s.players[0].prizes, *s.set_aside[0].cards) if s.cards[u].card_id == card}
@@ -379,10 +383,13 @@ class SetAsideBoundaryTest(unittest.TestCase):
     """B: 候補集合の境界。持ち主に見えない置いておくカードは含む・持ち主に見える置いておくカード・おもてのサイドは含まない・山札にうらのカードがなければ山札だけ。"""
 
     def test_hidden_set_aside_card_alone_still_stops(self):
-        # 止めるカードが置いておくカードだけにあっても止める（山札にあるかもしれない。持ち主にも見えない）
-        s = swap_set_aside(fervor(), RAINBOW)
-        self.assertFalse([u for u in s.players[0].deck if s.cards[u].card_id == RAINBOW])
-        self.assertEqual(run_steps(s, (play(H.FERVOR),))[-1][:2], ("UnsupportedError", FV1))
+        # 止めるカードが置いておくカードだけにあっても止める（山札にあるかもしれない。持ち主にも見えない）。v0.255: レインボーエネルギーは止めるカードではなくなったので、
+        # マスターボール neo のピチュー（NB1）で確かめる（v0.149〜v0.254 は熱血!のレインボーエネルギーの FV1 で確かめた）
+        s = swap_set_aside(master_ball(), PICHU)
+        self.assertFalse([u for u in s.players[0].deck if s.cards[u].card_id == PICHU])
+        self.assertEqual(run_steps(s, (play(H.MASTER_BALL_NIP1),))[-1][:2], ("UnsupportedError", NB1))
+        r = swap_set_aside(fervor(), RAINBOW)
+        self.assertEqual(run_steps(r, (play(H.FERVOR),))[-1], ("accepted",))
 
     def test_pool_helpers(self):
         # 補助関数だけの確かめ（構築盤面からの合法な操作のあと）: searchable_deck_cards・possible_deck_cards は持ち主に見えない置いておくカードを含む。hidden_deck_pool も
@@ -404,7 +411,7 @@ class SetAsideBoundaryTest(unittest.TestCase):
         self.assertTrue(set(s.players[0].prizes) <= set(s.face_up_prizes))
         self.assertEqual(run_steps(s, (play(H.FERVOR),))[-1], ("accepted",))
         hidden = state_of({"active": mon(H.RATTATA), "hand": [H.FERVOR], "deck": [W] * 6, "prizes": [RAINBOW] + [W] * 5})
-        self.assertEqual(run_steps(hidden, (play(H.FERVOR),))[-1][:2], ("UnsupportedError", FV1))  # うらのサイドは今までどおり
+        self.assertEqual(run_steps(hidden, (play(H.FERVOR),))[-1], ("accepted",))  # v0.255: うらのサイドのレインボーエネルギーでも止めない（v0.254 までは FV1）
 
     def test_without_rainbow_anywhere_is_accepted(self):
         s = tickled({"active": mon(H.RATTATA), "deck": [H.FERVOR] + [W] * 5, "prizes": list(HIDDEN)})

@@ -272,10 +272,13 @@ class FireBoostTest(unittest.TestCase):
         done = answer(with_coin_results(asking, TL), asking.decision.options)
         self.assertEqual(new_events(asking, done, "shuffle"), [])
 
-    def test_rainbow_in_deck_stops_only_when_used(self):
-        state = self.board([F, RAINBOW] + [W] * 5)
+    def test_rainbow_in_deck_is_not_offered(self):
+        """v0.255: 山札のレインボーエネルギーは「「炎」エネルギーカード」に当たらない（使う前に止めない。選べるものに入れない。v0.85〜v0.254 は使うを選ぶと RB2）。"""
+        state, choosing = self.boosted([F, RAINBOW] + [W] * 5)
+        fire = next(uid for uid in state.players[0].deck if state.cards[uid].card_id == F)
+        self.assertEqual(choosing.decision.options, (fire,))
         asking = evolve(state, H.TYPHLOSION_PF1)
-        self.assertEqual(asking.decision.context_value("unresolved_code"), "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE")
+        self.assertIsNone(asking.decision.context_value("unresolved_code"))
         answer(asking, ())  # 使わないことはいつも答えになる
 
 

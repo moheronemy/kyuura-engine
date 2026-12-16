@@ -553,10 +553,14 @@ class StaticChargeTest(unittest.TestCase):
             self.assertEqual(full(answer(copied, waiting.decision.options[:1])), full(answer(waiting, waiting.decision.options[:1])))
         self.assertEqual(serialization_problems(waiting), [])
 
-    def test_rainbow_energy_in_the_discard_stops_before_choosing(self):
-        """トラッシュのレインボーエネルギーが「「雷」エネルギーカード」に当たるかは決まらない（v0.58 の RB2）。"""
+    def test_rainbow_energy_in_the_discard_is_not_offered(self):
+        """v0.255: トラッシュのレインボーエネルギーは「「雷」エネルギーカード」に当たらない（選べるものに入れない。v0.70〜v0.254 は RB2 で宣言の前に止めた）。"""
         state = board(mon(LT_SURGES_PIKACHU, (L,)), discard=[L, RAINBOW])
-        assert_stops(self, state, UseAttack(0, 0), "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE")
+        lightning = next(uid for uid in state.players[0].discard if state.cards[uid].card_id == L)
+        for mode in PREFLIGHT_MODES:
+            with self.subTest(mode=mode):
+                asking = apply_kernel(state, UseAttack(0, 0), preflight=mode)
+                self.assertEqual(asking.decision.options, (lightning,))
 
     def test_crystal_beam_prevents_attaching(self):
         """相手のカスミのメノクラゲの「クリスタルビーム」を受けた次の番は、エネルギーカードをつけられない（v0.59 の共通の処理）。決定を出さずに番を終える。"""

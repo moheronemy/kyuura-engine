@@ -1,0 +1,140 @@
+{
+ "format": "kyuura-off-field-rainbow/1",
+ "date": "2026-12-16",
+ "document": "docs/off-field-rainbow-v0.255.md",
+ "branch": "claude/off-field-rainbow-v0255",
+ "base_commit": "d6efa12",
+ "commits": {
+  "engine": "70b8887",
+  "version": "75af822"
+ },
+ "engine_version": "0.255.0",
+ "decision": {
+  "date": "2026-12-16",
+  "by": "user",
+  "statement": "場の外のレインボーエネルギーは色のエネルギーカードではない",
+  "vehicle": "default_behaviour"
+ },
+ "card": {
+  "id": "PMCG4-065",
+  "name_ja": "レインボーエネルギー"
+ },
+ "rule": {
+  "constant": "effects.OFF_FIELD_RAINBOW_RULE",
+  "kind": "play_implementation_interpretation",
+  "stop_codes_no_longer_raised": [
+   "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE",
+   "UNRESOLVED_FERVOR_RAINBOW_ENERGY"
+  ],
+  "stop_codes_kept": [
+   "UNRESOLVED_RAINBOW_RECOVER_AS_TYPE"
+  ],
+  "zones": [
+   "hand",
+   "deck",
+   "discard"
+  ],
+  "off_field": {
+   "selectable_as_typed_energy_card": false,
+   "counted_as_typed_energy_card": false,
+   "returned_to_hand_as_typed_energy_card": false
+  },
+  "research_questions_still_open": [
+   "RB2",
+   "FV1"
+  ]
+ },
+ "affected": {
+  "hand": [
+   "PMCG1-032@power0",
+   "IPH-002@power0",
+   "PR1-028@power0",
+   "PMCG6-017#0",
+   "PRN-032#0",
+   "neo1-006#0",
+   "neo4-004#0",
+   "PF1-009@power0",
+   "NIP2X-001@power0",
+   "カツラ（2 枚目の「炎」エネルギーカード）"
+  ],
+  "deck": [
+   "PMCG4-032#0",
+   "QSG-021#0",
+   "PR1-020#0",
+   "GD5-006#0",
+   "neo3-011#0",
+   "ES3-014#0",
+   "GD6-009#0",
+   "neo4-019#0",
+   "neo1-038#0",
+   "neo3-028#0",
+   "neo3-033@power0",
+   "neo4-062@power0",
+   "PF1-006@power0"
+  ],
+  "discard": [
+   "PMCG5-041#0",
+   "GD3-010#0",
+   "PR1-040#0",
+   "GD3-002#0",
+   "PMCG6-042#0",
+   "neo3-045#0",
+   "neo2-012#1",
+   "neo3-044#0",
+   "neo1-021@power0",
+   "PF1-009#0",
+   "NIP2X-001#0"
+  ],
+  "deck_top": [
+   "GD5-021",
+   "ES3-031#0",
+   "PMCG6-031#1",
+   "GD5-011#1",
+   "neo4-020#1",
+   "neo3-010@power0"
+  ]
+ },
+ "audit_context": {
+  "audit": "docs/all-decks-audit-v0.254.md",
+  "games": 2144,
+  "rejections": {
+   "UNRESOLVED_FERVOR_RAINBOW_ENERGY": 49,
+   "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE": 38
+  },
+  "reanswered_accepted": {
+   "UNRESOLVED_FERVOR_RAINBOW_ENERGY": 49,
+   "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE": 38
+  },
+  "rerun_in_this_version": false
+ },
+ "generated": {
+  "stop_policy_scenes": {
+   "before": 391,
+   "after": 389
+  },
+  "diagnostic_codes": {
+   "before": 478,
+   "after": 476
+  },
+  "family_plan_special_energy_targets": {
+   "before": 9,
+   "after": 7
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_off_field_rainbow_v0_255.py",
+  "updated_modules": 14,
+  "v0_113_audit_game_seed": {
+   "labels": [
+    "L113",
+    "D113"
+   ],
+   "before": 106,
+   "after": 103
+  }
+ },
+ "notes": [
+  "監査の対局の行い直しはしていない",
+  "RB5（UNRESOLVED_RAINBOW_RECOVER_AS_TYPE）は利用者の決定の対象の外で、変えていない"
+ ]
+}

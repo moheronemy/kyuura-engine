@@ -225,7 +225,7 @@ OWNER_KNOWLEDGE_FUNCS = ("unseen_card_pool", "deck_target_lower_bound", "deck_lo
 SCAN = {
     "check_playable": {
         "methods": 77,
-        "owner_knowledge": ["BenchNameGroupFromDeckTrainer", "CoinsSearchBasicEnergyPerHeads", "DiscardDeckTopThenReturnTypeEnergy", "LookTopTakePokemonThenShuffle",
+        "owner_knowledge": ["BenchNameGroupFromDeckTrainer", "CoinsSearchBasicEnergyPerHeads", "LookTopTakePokemonThenShuffle",
                             "ReturnHandEnergyThenCoinSearchBasicEnergy", "SearchDeckTrainer"],
         "trials": ["BlainesHeightQuiz", "BlainesQuiz", "CoinHealAndCureOwnActive", "CoinHealBothElseSleepBoth", "CoinStatusOnOpponentActiveTrainer", "ConditionOwnActiveTrainer",
                    "GuessOpponentPrizeKind", "SetAsideGuessKindQuiz", "SwapPleaseTrainer", "SwitchOpponentWithBench", "SwitchWithBench"],

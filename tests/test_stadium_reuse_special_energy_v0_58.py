@@ -326,11 +326,12 @@ class AttachEffectTest(unittest.TestCase):
         state = board([RE], active=mon(BROCKS_GRAVELER), bench=(KABUTO,))
         assert_stops(self, state, attach(state, RE, KABUTO), NEW_CODES["RB4"])
 
-    def test_rain_dance_with_rainbow_is_rb2(self):
+    def test_rain_dance_with_rainbow_is_not_a_water_energy_card(self):
+        """v0.255: 手札のレインボーエネルギーは「「水」エネルギーカード」に当たらない（受け付けない。v0.58〜v0.254 は RB2 で止めた）。"""
         state = board([RE], active=mon(BLASTOISE))
         blastoise = state.players[0].active
         assert_stops(self, state, UsePokemonPower(0, blastoise.pokemon_id, 0, energy=card_of(state, RE), target=blastoise.pokemon_id),
-                     NEW_CODES["RB2"])
+                     "NOT_BASIC_ENERGY", error=IllegalActionError)
 
 
 class RainbowQuestionTest(unittest.TestCase):
