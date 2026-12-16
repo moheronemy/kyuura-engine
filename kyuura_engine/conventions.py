@@ -573,8 +573,49 @@ SETS = MappingProxyType({
                                                 "15 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# ---------------------------------------------------------------- v0.256: 山札の上から決まった枚数をトラッシュする効果で山札が足りないときの続行規約（docs/play-convention-tr9-v0.256.md）
+#
+# 利用者の決定（2026-12-16。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の G2「あるだけ処理する」のうち D11（HC6）。D9（FC1）は次の版）。プレイ用の取り決めで、公式の裁定・
+# エラッタ・kyuura の研究上の解決ではない（HC6 の停止コードは厳密側・既存の集合で active のまま）。今の挙動の集合・S2a・PO・TR3・TR4・TR6・TR7・TR8 の集合には入れず、新しい
+# 開発用の部分的な集合 CS-KYUURA-PLAY-TR9@1 だけに入れる。処理は HC6 を投げる 7 か所（``effects.deck_short_continuation``・``effects.apply_deck_short``）で、使う前・答えの
+# ときの未裁定の停止の代わりに受け付け、トラッシュする直前に ``convention_applied`` を書いて、山札にあるだけをトラッシュする
+
+TR9_SET_ID = "CS-KYUURA-PLAY-TR9"
+TR9_ADOPTION = ("利用者の決定（2026-12-16。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の G2 の D11: 山札の上から決まった枚数をトラッシュする効果で、山札の枚数が"
+                "足りないときは、あるだけトラッシュして、そのあとの処理を行う。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の"
+                "研究上の解決ではない")
+TR9_REFERENCES = ("docs/play-convention-tr9-v0.256.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+DISCARD_DECK_SHORT_ID = "PC-DISCARD-DECK-SHORT"
+
+_TR9_CONVENTIONS = (
+    Convention(DISCARD_DECK_SHORT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "山札の上から決まった枚数のカードをトラッシュする効果で、その山札の枚数が足りないとき、山札にあるだけ（0 枚をふくむ）をトラッシュして、そのあとの処理を行う",
+               content={"adoption": TR9_ADOPTION,
+                        "applies_when": ("HC6 の停止コードを投げる箇所（トレーナー・特殊能力・ワザの要素）で、トラッシュする山札の枚数（公開）が、説明の決まった枚数・コインの"
+                                         "「おもて」の数・はがしてすてた枚数より少ないとき"),
+                        "identification": "停止コード UNRESOLVED_DISCARD_DECK_SHORT の場面（効果の登録の型・要素の共通の処理。カード ID では分けない）",
+                        "on_apply": {"log": "トラッシュする直前に規約を当てた記録（必要な数・山札の枚数・処理した数）", "discard": "山札の上から、あるだけ（山札の枚数）をトラッシュする",
+                                     "after": "トラッシュしたカードを読む処理（手札に加える・つける・ダメージを数える）は、実際にトラッシュしたカードだけで行う",
+                                     "deck_zero": "0 枚をトラッシュする（カードを引くことではないので、負けにしない）"},
+                        "record": ["player", "target_owner", "source", "required", "available", "processed"],
+                        "unchanged": ["山札の枚数が足りる使用", "「好きなだけはがしてすてる」の 0 枚の答え（HC5）", "山札の上から見る・引く・加える効果の不足（別の停止コード）",
+                                      "トラッシュするかもしれないカードの問い（ミラクルエネルギー・色が決まらないポケモン）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_DISCARD_DECK_SHORT",), references=TR9_REFERENCES),
+)
+TR9_MEMBERS = tuple((c.id, c.version) for c in _TR9_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR9_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR9_SET_ID, 1): ConventionSet(TR9_SET_ID, 1, USAGE_DEVELOPMENT,
+                                   _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS,
+                                   description=("v0.256 の開発用の部分的な集合: CS-KYUURA-PLAY-TR8@1 の 27 規約と、山札の上から決まった枚数をトラッシュする効果で山札が足りないときの"
+                                                "続行規約 1 件。16 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
-IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS)
+IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -614,6 +655,8 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-T19B-NULLIFIED-STATUS-COIN", 1): "sha256:e4082ecb8e189e1a4b67fbf66fc9c2d6b580de050b2696c711d6ba7ea81bd3b8",
     # v0.198: ラッキースタジアムの別の個体の同じ番の使用の続行規約（利用者の指示。2026-11-23）
     ("PC-LUCKY-STADIUM-REPLACEMENT", 1): "sha256:5b5d1b4f7dfa52299cb1502957d9d47262c7e47e684e09147a0d9c886cc4a017",
+    # v0.256: 山札の上から決まった枚数をトラッシュする効果で山札が足りないときの続行規約（利用者の決定。2026-12-16）
+    ("PC-DISCARD-DECK-SHORT", 1): "sha256:580d6928195c309527a6096f5908e8886bc22bb910a9bd0d6b3ee55c88bfe3e9",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -625,6 +668,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR6", 1): "sha256:aa53bc52cfc1d2193a3e1692efc585cf7daef23251c5d08dd09d7e554cf6ead2",  # v0.196: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR7", 1): "sha256:4ee438eac0d76a1ec4fed207764fb0741c21b50f138ae3c699d73d7d6d828c45",  # v0.197: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR8", 1): "sha256:27dfe27ac1fcc1d25639cecd4bb7d2f95d96f60ddb07e6f32262c7ad01085b01",  # v0.198: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR9", 1): "sha256:6d8ff7f9ee82cbda8525ed761e14497a5dca9b6210c1f6ba92a89dd0723e6eff",  # v0.256: 開発用の部分的な集合
 })
 
 
@@ -1025,7 +1069,8 @@ def continuation_for(state, code: str, case: str | None = None) -> ContinuationL
 APPLIED_FIELDS = frozenset({"players", "player", "rounds_both", "rounds_single", "order", "pokemon_ids", "element", "heads", "available", "processed", "source",
                             "target_owner", "target",
                             "pokemon_id", "amount", "poison_mists", "ended_mists",  # v0.145: どくの量の規約（ポケモンの場の番号・受けるダメージ・［ポイズンミスト］の記録の発生源。公開）
-                            "card", "used_cards"})  # v0.198: ラッキースタジアムの規約（場に表で出ている新しいカードの uid・この番に使った同じ名前のカードの版 card_id。uid は書かない）
+                            "card", "used_cards",  # v0.198: ラッキースタジアムの規約（場に表で出ている新しいカードの uid・この番に使った同じ名前のカードの版 card_id。uid は書かない）
+                            "required"})  # v0.256: 山札の上からトラッシュする決まった枚数（公開。山札の枚数 available・処理した数 processed とあわせて書く）
 
 
 def record_application(state, lookup: ContinuationLookup, **detail) -> None:

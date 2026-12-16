@@ -29615,7 +29615,7 @@ class DiscardDeckTopThenReturnTypeEnergy(TrainerEffect):
 
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         p = state.players[use.player]
-        if len(p.deck) < self.count:
+        if len(p.deck) < self.count and deck_short_continuation(state) is None:  # v0.256: 続行規約があれば、あるだけトラッシュする（resolve）
             raise UnsupportedError("UNRESOLVED_DISCARD_DECK_SHORT", f"山札の上から決まった枚数をトラッシュする効果で、山札の枚数が足りない場合の処理は、原典から決められない"
                                    f"（HC6。熱血!で山札が {len(p.deck)} 枚）")
 
@@ -29628,7 +29628,8 @@ class DiscardDeckTopThenReturnTypeEnergy(TrainerEffect):
         return tuple(found)
 
     def resolve(self, state: GameState, use: TrainerUse) -> None:
-        cards = deck_top_to_discard(state, use.player, self.count, trainer=use.card)
+        count = deck_discard_count(state, use.player, self.count, user=use.player, source=use.card_id)  # v0.256: 足りなければ規約の記録を書いて、あるだけ
+        cards = deck_top_to_discard(state, use.player, count, trainer=use.card)
         tower = discard_to_hand_suppressor(state)
         if tower is not None:
             # v0.74: ポケモンタワーで「手札に加える」部分だけが消える（トラッシュはする。どのカードを加えるかを決めない）
@@ -35457,6 +35458,32 @@ DECK_SHORT_CODE = "UNRESOLVED_DISCARD_DECK_SHORT"
 DECK_SHORT_REASON = "山札の上から決まった枚数をトラッシュする効果で、山札の枚数が足りない場合の処理は、原典から決められない（HC6）"
 
 
+def deck_short_continuation(state: GameState):
+    """v0.256（docs/play-convention-tr9-v0.256.md）: HC6（山札の上から決まった枚数をトラッシュする効果で、山札が足りない）の続行規約の照会。状態の規約集合に続行規約
+    （PC-DISCARD-DECK-SHORT@1。CS-KYUURA-PLAY-TR9@1）があればその照会の結果、なければ None（呼ぶ側は今までどおり HC6 で止める）。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, DECK_SHORT_CODE)
+
+
+def deck_discard_count(state: GameState, deck_owner: int, required: int, *, user: int, source: str) -> int:
+    """v0.256: プレイヤー ``deck_owner`` の山札の上から ``required`` 枚をトラッシュする直前に呼ぶ。トラッシュする枚数を返す。
+
+    - 山札が足りれば ``required``（記録を書かない。v0.255 までと同じ）
+    - 足りなければ、続行規約を当てた記録（``convention_applied``。使ったプレイヤー ``user``・山札の持ち主・発生元・必要な数・山札の枚数・処理した数。どれも公開）を書いて、山札の
+      枚数（あるだけ。0 をふくむ）。続行規約がないのにここに来たら、使う前・答えのときの確かめの漏れ（``RuntimeError``。状態を変える前）"""
+    from .conventions import record_application
+
+    available = len(state.players[deck_owner].deck)
+    if required <= available:
+        return required
+    lookup = deck_short_continuation(state)
+    if lookup is None:
+        raise RuntimeError(f"山札 {available} 枚から {required} 枚をトラッシュしようとした（HC6 の確かめの漏れ。エンジンの不具合）")
+    record_application(state, lookup, player=user, target_owner=deck_owner, source=source, required=required, available=available, processed=available)
+    return available
+
+
 @dataclass(frozen=True)
 class CoinMillDeckOnEvolve(EntryPower):
     """この力は、このカードを手札から場に出してポケモンを進化させたとき、かならずはたらく。コインを投げ、「おもて」なら相手の山札の上から、「うら」なら自分の山札の上から、
@@ -35483,7 +35510,7 @@ class CoinMillDeckOnEvolve(EntryPower):
 
     def accept_problem(self, state: GameState, use: PowerUse) -> UnsupportedError | None:
         short = [(player, len(state.players[player].deck)) for player in (use.player, 1 - use.player) if len(state.players[player].deck) < self.count]
-        if short:
+        if short and deck_short_continuation(state) is None:  # v0.256: 続行規約があれば、コインで決まった山札にあるだけトラッシュする（resolve）
             return UnsupportedError(DECK_SHORT_CODE, f"［あばれんぼう］で山札の上から {self.count} 枚をトラッシュする（山札の枚数 {short}）: {DECK_SHORT_REASON}")
         return None
 
@@ -35491,9 +35518,8 @@ class CoinMillDeckOnEvolve(EntryPower):
         _, user = state.find_pokemon(use.pokemon_id)
         heads = _power_coin(state, use) is CoinSide.HEADS
         target = 1 - use.player if heads else use.player
-        if len(state.players[target].deck) < self.count:
-            raise RuntimeError(f"［あばれんぼう］の山札が {self.count} 枚より少ない（進化の前の確かめの漏れ。エンジンの不具合）")
-        cards = discard_from_deck(state, target, self.count)
+        # v0.256: 足りなければ規約の記録を書いて、あるだけ（続行規約がなければ進化の前の確かめの漏れで RuntimeError）
+        cards = discard_from_deck(state, target, deck_discard_count(state, target, self.count, user=use.player, source=str(use.key)))
         state.add_event("power_discard_deck", player=target, user=use.player, pokemon=user.card, pokemon_id=user.pokemon_id, power=str(use.key), cards=cards)
 
 
@@ -36721,7 +36747,7 @@ class DiscardDeckTopAttachTypeEnergyThenEndTurn(EntryPower):
     def accept_problem(self, state: GameState, use: PowerUse) -> UnsupportedError | None:
         if state.current_player != use.player:
             return UnsupportedError(HOWL_OUTSIDE_TURN_CODE, HOWL_OUTSIDE_TURN_REASON)
-        if len(state.players[use.player].deck) < self.count:
+        if len(state.players[use.player].deck) < self.count and deck_short_continuation(state) is None:  # v0.256: 続行規約があれば、あるだけトラッシュする（resolve）
             return UnsupportedError(DECK_SHORT_CODE, f"［おたけび］で山札の上から {self.count} 枚をトラッシュする（山札の枚数 {len(state.players[use.player].deck)}）: {DECK_SHORT_REASON}")
         if discard_protection(state):
             return None  # v0.119: ［アレルギーほうし］でつけないので、つけるカード・つける先は決めない
@@ -36739,7 +36765,8 @@ class DiscardDeckTopAttachTypeEnergyThenEndTurn(EntryPower):
     def resolve(self, state: GameState, use: PowerUse) -> None:
         from .zones import deck_top_to_discard
 
-        discarded = deck_top_to_discard(state, use.player, self.count, power=str(use.key))
+        count = deck_discard_count(state, use.player, self.count, user=use.player, source=str(use.key))  # v0.256: 足りなければ規約の記録を書いて、あるだけ
+        discarded = deck_top_to_discard(state, use.player, count, power=str(use.key))
         self._next(state, use, self._fire_cards(state, discarded))
 
     def _next(self, state: GameState, use: PowerUse, remaining: tuple[int, ...]) -> None:
