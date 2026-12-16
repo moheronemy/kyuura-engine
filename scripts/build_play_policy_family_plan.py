@@ -196,6 +196,15 @@ SPEC_ADOPTIONS.update({
                                       "note": ("LB1 の規約（選べて使える。トレーナーは使ったことになり、そのポケモンへの効果だけが起こらない）。規約がはたらくのは、対象 1 匹への "
                                                "1 つの効果だけの 7 つの型。同じ段に条件の支払い・コインがある型と LB2 は入っていない")},
 })
+# v0.261（docs/play-convention-tr14-v0.261.md）: 決定用の一覧の D2 の採用（候補ではない。族 PF-KNOCKOUT-TIMING の RD9 の規約）
+_TR14_ADOPTION = {"on": "2026-12-16", "by": "user", "version": "0.261.0", "set": ["CS-KYUURA-PLAY-TR14", 1], "document": "docs/play-convention-tr14-v0.261.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-LEAVE-KNOCKOUT-ORDER": {**_TR14_ADOPTION, "convention": ["PC-LEAVE-KNOCKOUT-ORDER", 1],
+                                "scenes": ["UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT"],
+                                "note": ("RD9 の規約（きぜつの処理・サイド・勝ち負けを先に行い、対戦が続くなら次の番のプレイヤーから空いたバトル場に出す）。規約がはたらくのは、"
+                                         "バトル場のポケモンをもどすワザの要素の 6 つの型。ワザの途中でかわりの対戦ポケモンを出すワザ・控えポケモンを山札にもどすワザは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

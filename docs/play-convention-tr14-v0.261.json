@@ -1,0 +1,95 @@
+{
+ "format": "kyuura-play-convention-tr14/1",
+ "date": "2026-12-17",
+ "document": "docs/play-convention-tr14-v0.261.md",
+ "branch": "claude/rd9-knockout-first-v0261",
+ "base_commit": "b5c7fce",
+ "engine_version": "0.261.0",
+ "decision": {
+  "date": "2026-12-16",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "item": "D2",
+  "statement": "案 A: きぜつの処理（サイドを取る・勝ち負けの判定）を先に行う。対戦が続くなら、次の番のプレイヤーから、空いたバトル場にポケモンを出す",
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "相手の対戦ポケモンをもどすワザにも同じ順番を当てる",
+   "行き先が手札のワザにも同じ順番を当てる",
+   "もどす効果はワザの中で処理する（きぜつの判定では、もどしたポケモンは場にいない）",
+   "バブルジャンプの記録は、手札にもどす直前に書く"
+  ]
+ },
+ "convention": {
+  "id": "PC-LEAVE-KNOCKOUT-ORDER",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:aea17f60aba2f89205081bf5cc00a595afa818a537048e429de958f885edf6d9",
+  "scenes": [
+   "UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT"
+  ],
+  "rulings": {
+   "UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT": "RD9"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id",
+   "pokemon_ids"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR14",
+  "version": 1,
+  "digest": "sha256:401ae6ac980f0e4b4c12b8ce133ebbda2b6ff9f31518263f275e4c208657a333",
+  "members": 33,
+  "based_on": "CS-KYUURA-PLAY-TR13@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "elements": {
+  "applied": [
+   "ReturnSelfToDeck",
+   "ReturnAttackerToHand",
+   "BubbleJump",
+   "ReturnOpponentToHand",
+   "ReturnOpponentToDeck",
+   "ReturnBothActivesToDeck"
+  ],
+  "not_applied": [
+   "ReturnOwnBenchToDeck"
+  ],
+  "not_applied_with": [
+   "PromoteFromBench（ワザの途中でかわりの対戦ポケモンを出す要素のあるワザ）"
+  ]
+ },
+ "audit": {
+  "rd9_rejections_in_0_254": {
+   "count": 102,
+   "games": 43,
+   "set": "CS-KYUURA-PLAY-TR8@1"
+  },
+  "rd9_rejections_in_0_259_rerun": {
+   "count": 104,
+   "games": 44,
+   "set": "CS-KYUURA-PLAY-TR12@1",
+   "by_card": {
+    "PMCG6-015": 47,
+    "PMCG5-027": 16,
+    "PR1-031": 13,
+    "neo4-040": 13,
+    "GD6-005": 9,
+    "GD2-012": 4,
+    "PMCG6-035": 2
+   }
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr14_v0_261.py",
+  "new_tests": 17
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}
