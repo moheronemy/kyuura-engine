@@ -1,0 +1,142 @@
+{
+ "format": "kyuura-play-convention-tr9/1",
+ "date": "2026-12-16",
+ "document": "docs/play-convention-tr9-v0.256.md",
+ "branch": "claude/stated-count-short-v0256",
+ "base_commit": "94b9a0f",
+ "commits": {
+  "engine": "d46a5ef",
+  "version": "79e060a"
+ },
+ "engine_version": "0.256.0",
+ "decision": {
+  "date": "2026-12-16",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "group": "G2",
+  "statement": "決まった数に足りないときは、あるだけ処理する",
+  "scope": "FC1 の全部と HC6",
+  "vehicle": "continuation_convention",
+  "implemented_in_this_version": [
+   "D11"
+  ],
+  "deferred_to_next_version": [
+   "D9"
+  ]
+ },
+ "convention": {
+  "id": "PC-DISCARD-DECK-SHORT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:580d6928195c309527a6096f5908e8886bc22bb910a9bd0d6b3ee55c88bfe3e9",
+  "scenes": [
+   "UNRESOLVED_DISCARD_DECK_SHORT"
+  ],
+  "record_fields": [
+   "player",
+   "target_owner",
+   "source",
+   "required",
+   "available",
+   "processed"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR9",
+  "version": 1,
+  "digest": "sha256:6d8ff7f9ee82cbda8525ed761e14497a5dca9b6210c1f6ba92a89dd0723e6eff",
+  "members": 28,
+  "based_on": "CS-KYUURA-PLAY-TR8@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "sites": [
+  {
+   "kind": "trainer",
+   "effect": "DiscardDeckTopThenReturnTypeEnergy",
+   "cards": [
+    "GD5-021"
+   ],
+   "count": 3
+  },
+  {
+   "kind": "power",
+   "effect": "CoinMillDeckOnEvolve",
+   "cards": [
+    "neo1-033@power0"
+   ],
+   "count": 5
+  },
+  {
+   "kind": "power",
+   "effect": "DiscardDeckTopAttachTypeEnergyThenEndTurn",
+   "cards": [
+    "neo3-010@power0"
+   ],
+   "count": 5
+  },
+  {
+   "kind": "attack_element",
+   "element": "MillOwnDeck",
+   "cards": [
+    "PMCG6-031#1",
+    "GD5-011#1",
+    "neo4-020#1",
+    "PF1-008#1",
+    "ES3-031#0"
+   ]
+  },
+  {
+   "kind": "attack_element",
+   "element": "MillOpponentDeck(heads_of)",
+   "cards": [
+    "neo4-079#0"
+   ]
+  },
+  {
+   "kind": "attack_element",
+   "element": "MillOpponentDeck(from_discard)",
+   "cards": [
+    "PMCG3-009#0"
+   ]
+  },
+  {
+   "kind": "attack_element",
+   "element": "DiscardOwnEnergy(deck_limit)",
+   "cards": [
+    "PMCG3-009#0"
+   ]
+  }
+ ],
+ "unchanged": [
+  "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
+  "UNRESOLVED_MIRACLE_ENERGY_AS_TYPE",
+  "UNRESOLVED_HOWL_OUTSIDE_OWN_TURN",
+  "UNRESOLVED_STATED_CARDS_SHORT",
+  "USER-MOUNTAIN-CRUSH-MILL-UP-TO-DECK"
+ ],
+ "audit_context": {
+  "audit": "docs/all-decks-audit-v0.254.md",
+  "games": 2144,
+  "set": "CS-KYUURA-PLAY-TR8@1",
+  "rejections": {
+   "UNRESOLVED_DISCARD_DECK_SHORT": 31
+  },
+  "games_with_rejection": {
+   "UNRESOLVED_DISCARD_DECK_SHORT": 11
+  },
+  "rerun_in_this_version": false
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr9_v0_256.py",
+  "new_tests": 26,
+  "related_modules": 23,
+  "related_tests": 598
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない",
+  "監査の対局は行っていない",
+  "決定用の一覧（docs/play-stop-decision-sheet-v0.254.md）を、このブランチで main に取り込む"
+ ]
+}

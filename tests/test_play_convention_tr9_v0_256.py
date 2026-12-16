@@ -471,5 +471,46 @@ class AuditTest(unittest.TestCase):
                          {"player", "target_owner", "source", "required", "available", "processed"})
 
 
+class DocumentTest(unittest.TestCase):
+    def test_document_and_json_match_the_registration(self):
+        doc = (ROOT / "docs" / "play-convention-tr9-v0.256.md").read_text(encoding="utf-8")
+        data = json.loads((ROOT / "docs" / "play-convention-tr9-v0.256.json").read_text(encoding="utf-8"))
+        self.assertEqual((data["convention"]["id"], data["convention"]["version"], data["convention"]["digest"]),
+                         (CONV_ID, 1, C.PINNED_CONVENTION_DIGESTS[(CONV_ID, 1)]))
+        self.assertEqual((data["set"]["id"], data["set"]["version"], data["set"]["digest"], data["set"]["members"]),
+                         (TR9[0], 1, C.PINNED_SET_DIGESTS[TR9], len(C.SETS[TR9].members)))
+        self.assertEqual(tuple(data["convention"]["scenes"]), C.CONVENTIONS[(CONV_ID, 1)].scenes)
+        self.assertEqual(set(data["convention"]["record_fields"]), set(C.CONVENTIONS[(CONV_ID, 1)].content["record"]))
+        self.assertFalse(data["set"]["default_set_changed"])
+        self.assertEqual((data["decision"]["implemented_in_this_version"], data["decision"]["deferred_to_next_version"]), (["D11"], ["D9"]))
+        for word in (CONV_ID + "@1", "CS-KYUURA-PLAY-TR9@1", HC6, data["convention"]["digest"], data["set"]["digest"], "2026-12-16", "公式の裁定でも", "GD5-021", "neo1-033",
+                     "neo3-010", "PMCG3-009", "neo4-079", "PMCG6-031", "GD5-011", "neo4-020", "PF1-008", "ES3-031", HC5, "行っていません", "FC1"):
+            self.assertIn(word, doc, word)
+        for path in ("README.md", "docs/implementation-status.md", "docs/rules-2000-02-14.md", "docs/play-stop-decision-sheet-v0.254.md"):
+            self.assertIn("play-convention-tr9-v0.256.md", (ROOT / path).read_text(encoding="utf-8"), path)
+
+    def test_document_lists_every_registered_card_of_the_sites(self):
+        """文書の対象のカードは、登録の全体から、効果の型で数えたものと同じ（カード ID で決めない）。"""
+        import dataclasses
+
+        from kyuura_engine.cards import load_card_pool
+
+        data = json.loads((ROOT / "docs" / "play-convention-tr9-v0.256.json").read_text(encoding="utf-8"))
+        listed = {card for site in data["sites"] for card in site["cards"]}
+        registry, found = E.DEFAULT_EFFECTS, set()
+        types = (E.MillSelfThenDamage, E.DamageThenMillOwnDeck, E.DamageThenMillReturnTypeEnergy, E.DiscardFireThenMillOpponent, E.CoinsPerOwnEnergyCardsDamageThenMillOpponent)
+        for key in registry.attack_keys():
+            if isinstance(registry.attack_entry(*dataclasses.astuple(key)).effect, types):
+                found.add(str(key))
+        for card_id, definition in load_card_pool().definitions.items():
+            entry = registry.trainer_entry(card_id) if definition.category == "trainer" else None
+            if entry is not None and isinstance(entry.effect, E.DiscardDeckTopThenReturnTypeEnergy):
+                found.add(card_id)
+        for key, entry in list(E.V0_85_POWERS.items()) + list(E.V0_86_POWERS.items()):
+            if isinstance(entry.effect, (E.CoinMillDeckOnEvolve, E.DiscardDeckTopAttachTypeEnergyThenEndTurn)):
+                found.add(str(key))
+        self.assertEqual(listed, found)
+
+
 if __name__ == "__main__":
     unittest.main()
