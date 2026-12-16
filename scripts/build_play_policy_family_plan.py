@@ -166,6 +166,18 @@ SPEC_ADOPTIONS.update({
                                        "#deck-contents の規約（あるだけを選んで、そのあとの処理を行う。選べるものが 0 のトレーナーは使えない）。2 つの案そのもの・"
                                        "山札の上から見る・引く効果の不足・目的のカードが見つからないほかの場面は採用していない")},
 })
+_TR11_ADOPTION = {"on": "2026-12-16", "by": "user", "version": "0.258.0", "set": ["CS-KYUURA-PLAY-TR11", 1], "document": "docs/play-convention-tr11-v0.258.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-UP-TO-ZERO-CHOICE": {**_TR11_ADOPTION, "convention": ["PC-UP-TO-ZERO-CHOICE", 1],
+                             "scenes": ["UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE", "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO", "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+                                        "UNRESOLVED_DISCARD_UP_TO_ZERO", "UNRESOLVED_HEAL_UP_TO_ZERO", "UNRESOLVED_NIGHTLY_GARBAGE_RUN_ZERO_CHOICE",
+                                        "UNRESOLVED_POKEDEX_UP_TO_ZERO", "UNRESOLVED_ROCKETS_TRAP_ZERO_CHOICE", "UNRESOLVED_SUPER_ENERGY_RETRIEVAL_ZERO_CHOICE",
+                                        "UNRESOLVED_TRAINER_UP_TO_ZERO_CHOICE"],
+                             "related_candidate": "PC-UP-TO-ZERO",
+                             "note": ("PC-UP-TO-ZERO（proposal のまま）の対象のうち、10 の停止コードの 0 の答えの規約（0 を選べる。そのあとの処理に進む）。特殊能力の PW3 と、"
+                                      "採用済みの ER9・H4 の規約の経路の外は入っていない。案そのものは採用していない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -277,6 +277,29 @@ CONTINUATION_AGREEMENTS += [
                  "同じ形（使えない）にしたこと、ワザの効果の 0 の場面（ラッキーたまご・おどろかす）で山札を切らないこと、エネルギーアークの 0 枚で山札を切ることは、"
                  "その決定を当てた実装の読み方。厳密側の停止（FC1）は active のまま")},
 ]
+# v0.258（docs/play-convention-tr11-v0.258.md）: 「最大 N」「好きなだけ」で 0 を選べる続行規約の採用（2026-12-16 の利用者の決定。決定用の一覧の G1。範囲は族の全部）。
+# この版で入れたのは、特殊能力の PW3 を除く 10 の停止コード（開発用の部分的な集合 CS-KYUURA-PLAY-TR11@1 の 1 規約）。PW3 は次の版。この記録は実装と同じ単位で入力へ
+TR11_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-16",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の G1「「最大 N」「好きなだけ」は、選べるものがあっても 0 を選べる」を採用。"
+                                   "範囲は族 PF-UP-TO-ZERO の全部（D6・D12・D14 と、残りの 8 コード）。入れ方は G2 と同じ続行規約（新しい規約集合）。D6（PW3）の、選べるカードが"
+                                   "そもそもない場面は「場所で分ける」（見えない場所は使えて何も選ばずに終える。公開の情報で対象がなければ使えない）。規約 PC-UP-TO-ZERO-CHOICE@1・"
+                                   "集合 CS-KYUURA-PLAY-TR11@1（TR10@1 の 29 規約 + 1）・TR11 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR11-SET", "source": TR11_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR11@1（CS-KYUURA-PLAY-TR10@1 の 29 規約と TR11 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR11@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1・TR10@1 は同じ ID・版・中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR11-UP-TO-ZERO-CHOICE", "source": TR11_AGREEMENT_SOURCE,
+     "statement": ("PC-UP-TO-ZERO-CHOICE@1: 説明の「最大 N」「好きなだけ」（「のぞむなら」「てよい」がない）で、選べるものがあっても 0 を選べる。選んだ数（0）だけ処理して、"
+                   "そのあとの処理（山札を切る・コインなど）に進む。"),
+     "reading": ("停止コード 10 個（GS1・HC5・HC7・RKB1・HZ1・NG1・PD2・RT1・SR2・UPZ1）の、0 の答えを止める箇所（照会は effects.zero_choice_continuation、記録は "
+                 "effects.zero_choice_accepted、ワザの要素は programs.zero_choice）。利用者が明示して決めたのは、0 を選べることと、範囲が族の全部であること。"
+                 "0 を選んだあとに山札を切る・コインを投げるなどのそのあとの処理を行うことは、決定用の一覧の案 A の文（選んだ数だけ処理して、そのあとの処理に進む）のとおり。"
+                 "選べるものが公開の情報で 0 のトレーナー（夜の廃品回収・カツラのギャンブルの型・ロケット団のワナ）を使えないとしたことは、D6 の決定（公開の情報で対象が"
+                 "なければ使えない）と同じ形を当てた実装の読み方。超エネルギー回収は、エネルギー回収の規約と同じく手札からの通常の使用だけ。特殊能力の PW3 はこの版に"
+                 "入れていない（次の版）。採用済みの ER9・H4 の規約とその経路は変えていない。厳密側の停止は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -338,10 +361,13 @@ DECISION_STATUS = {
     "DEC-USE-WITHOUT-EFFECT": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR3-GUST", "AGR-PLAY-TR3-SWITCH", "AGR-PLAY-TR3-POTION"],
                                "note": ("v0.186: GW5・UNRESOLVED_SWITCH_WITHOUT_BENCH・UNRESOLVED_POTION_WITHOUT_DAMAGE の 3 場面だけを、続行側の集合 CS-KYUURA-PLAY-TR3@1 の規約（使えない。"
                                         "P-UWE-1 の形）として採用。ほかのコード（PF-USE-WITHOUT-EFFECT の残り）・PC-USE-WITHOUT-TARGET の案・厳密側は未決のまま")},
-    "DEC-UP-TO-ZERO": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR4-ENERGY-RETRIEVAL-ZERO", "AGR-PLAY-TR6-ENERGY-CONVERSION-ZERO"],
+    "DEC-UP-TO-ZERO": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR4-ENERGY-RETRIEVAL-ZERO", "AGR-PLAY-TR6-ENERGY-CONVERSION-ZERO",
+                                                                 "AGR-PLAY-TR11-UP-TO-ZERO-CHOICE"],
                        "note": ("v0.195: UNRESOLVED_ENERGY_RETRIEVAL_ZERO_CHOICE（ER9）の 1 場面の、手札からの通常の使用だけを、続行側の集合 CS-KYUURA-PLAY-TR4@1 の規約（0 枚を受理して使い終える。"
                                 "P-UTZ-2 の形）として採用。v0.196: UNRESOLVED_RECOVER_ZERO_ENERGY（H4）の 1 場面の、エナジーへんかん自身とゆびをふるの経路だけを、続行側の集合 "
-                                "CS-KYUURA-PLAY-TR6@1 の規約（0 枚を受理して自分へのダメージへ進む。P-UTZ-2 の形）として採用。ほかのコード（PF-UP-TO-ZERO の残り 11 件。SR2 をふくむ）・"
+                                "CS-KYUURA-PLAY-TR6@1 の規約（0 枚を受理して自分へのダメージへ進む。P-UTZ-2 の形）として採用。v0.258: 利用者が族の全部で 0 を選べると決めた"
+                                "（2026-12-16。決定用の一覧の G1）。そのうち 10 コード（GS1・HC5・HC7・RKB1・HZ1・NG1・PD2・RT1・SR2・UPZ1）を、続行側の集合 CS-KYUURA-PLAY-TR11@1 の"
+                                "規約 PC-UP-TO-ZERO-CHOICE@1 として実装。残りは特殊能力の PW3（決定済み。実装は次の版）と、採用済みの ER9・H4 の規約の経路の外。"
                                 "PC-UP-TO-ZERO の案・厳密側は未決のまま")},
     "DEC-NULLIFIED-COINS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR7-NULLIFIED-STATUS-COIN"],
                             "note": ("v0.197: UNRESOLVED_EVADED_EFFECT_COIN（T19b）の 1 場面の、特殊状態の要素の経路（ConfuseOnHeads・PoisonOnHeads・ParalyzeOnHeads の元のワザ）だけを、"
@@ -1557,6 +1583,17 @@ UPDATES = [
      "new_entries": ["continuation_agreements（AGR-PLAY-TR10-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9 の集合では今のまま止まる）。族・安全境界・規約（conventions）・方針の案"
                    "（PC-STATED-COUNT-SHORT・PC-HIDDEN-SEARCH-EMPTY は proposal のまま）は変えていない")},
+    {"version": "0.258.0", "work": "「最大 N」「好きなだけ」で 0 を選べる続行規約 1 件の採用・実装（10 の停止コード。開発用の部分的な集合 CS-KYUURA-PLAY-TR11@1）",
+     "document": "docs/play-convention-tr11-v0.258.md",
+     "base": {"commit": "c84586c", "branch_of_base": "main（0.257.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR11-* の 2 項目（2026-12-16。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-UP-TO-ZERO に 10 コードを加えた。厳密側・既存の集合・PW3・採用済みの ER9・H4 の規約は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-UP-TO-ZERO）",
+                         "10 の停止コードの implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR11-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10 の集合では今のまま止まる）。族・安全境界・規約（conventions）・方針の案"
+                   "（PC-UP-TO-ZERO は proposal のまま）は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}

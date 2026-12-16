@@ -7570,7 +7570,9 @@ class HealChosenOpponentThenDraw(AttackEffect):
             return [f"「{label}」のとりのぞく数の決定の対象 {decision.context_value('target')!r} が、相手の場のポケモンではない"]
         counters = found[1].damage // state.rules.damage_per_counter
         problems = _decision_form(decision, label, kind=REMOVE_COUNTERS, player=use.player, choices=(1, 1), options=range(counters + 1))
-        if tuple(decision.context_value("unresolved_choices", ())) != (0,):
+        # v0.258: 続行規約があれば、0 個は止める選択ではない（答えのときに規約を当てた記録を書いて受け付ける）
+        stopped = () if zero_choice_continuation(state, "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO") is not None else (0,)
+        if tuple(decision.context_value("unresolved_choices", ())) != stopped:
             problems.append(f"「{label}」のとりのぞく数の決定で、0 個が選ぶと止める選択（HC5）になっていない")
         return problems
 
@@ -17810,7 +17812,8 @@ class TakeFromDiscardTrainer(TrainerEffect):
             return  # 選べるものは、すてたあとに求める（すてたカードも選べる）。選ばなくてよい（「ことができる」）ので、選べるカードがなくても止めない
         if not self.optional and not self.candidates(state, use):
             if self.zero_undetermined:
-                raise UnsupportedError(NIGHTLY_GARBAGE_RUN_ZERO_CODE, f"{NIGHTLY_GARBAGE_RUN_ZERO_REASON}。トラッシュに選べるカードがない")
+                raise zero_choice_none_rejection(state, NIGHTLY_GARBAGE_RUN_ZERO_CODE, f"{NIGHTLY_GARBAGE_RUN_ZERO_REASON}。トラッシュに選べるカードがない",
+                                                 "トラッシュに選べるカードがない")
             raise UnsupportedError(SEARCH_TRAINER_WITHOUT_TARGET_CODE, f"{SEARCH_TRAINER_WITHOUT_TARGET_REASON}。トラッシュにカードがない")
 
     def resolve(self, state: GameState, use: TrainerUse) -> None:
@@ -17846,7 +17849,12 @@ class TakeFromDiscardTrainer(TrainerEffect):
             return
         if not choices:
             if self.zero_undetermined:
-                raise UnsupportedError(NIGHTLY_GARBAGE_RUN_ZERO_CODE, f"{NIGHTLY_GARBAGE_RUN_ZERO_REASON}（1 枚以上を選び直せる）")
+                if not zero_choice_accepted(state, NIGHTLY_GARBAGE_RUN_ZERO_CODE, player=use.player, available=len(decision.options)):
+                    raise UnsupportedError(NIGHTLY_GARBAGE_RUN_ZERO_CODE, f"{NIGHTLY_GARBAGE_RUN_ZERO_REASON}（1 枚以上を選び直せる）")
+                _trainer_take_none(state, use, "discard", no_target=False)
+                if self.destination == TO_DECK:
+                    shuffle_deck(state, use.player)  # v0.258: 0 枚をもどした。そのあとの山札を切る処理に進む
+                return
             _trainer_take_none(state, use, "discard", no_target=False)
             return
         options = self.candidates(state, use)
@@ -18199,7 +18207,8 @@ class DiscardFromHandThenDrawTrainer(TrainerEffect):
 
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         if not self.optional and not [uid for uid in state.players[use.player].hand if uid != use.card]:
-            raise UnsupportedError(DISCARD_ANY_NUMBER_ZERO_CODE, f"{DISCARD_ANY_NUMBER_ZERO_REASON}。このカードを除く手札が 0 枚で、選べるのは 0 枚だけ")
+            raise zero_choice_none_rejection(state, DISCARD_ANY_NUMBER_ZERO_CODE, f"{DISCARD_ANY_NUMBER_ZERO_REASON}。このカードを除く手札が 0 枚で、選べるのは 0 枚だけ",
+                                             "このカードを除く手札が 0 枚で、トラッシュするカードを選べない")
         if self.coin:
             # v0.126（FU3）: コインのあとに 2 枚以上引きうるので、2 枚目より下におもてのカード（フラッシュ）があれば、使う前（コインの前）に止める（コインのない版は、引く枚数を選んだあとに
             # 引く処理が止める。止めるかをコインの結果によらせない）
@@ -18218,7 +18227,13 @@ class DiscardFromHandThenDrawTrainer(TrainerEffect):
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
             if not self.optional:
-                raise UnsupportedError(DISCARD_ANY_NUMBER_ZERO_CODE, DISCARD_ANY_NUMBER_ZERO_REASON)
+                if not zero_choice_accepted(state, DISCARD_ANY_NUMBER_ZERO_CODE, player=use.player, available=len(decision.options)):
+                    raise UnsupportedError(DISCARD_ANY_NUMBER_ZERO_CODE, DISCARD_ANY_NUMBER_ZERO_REASON)
+                # v0.258: 0 枚をトラッシュした。そのあとの処理（コイン）に進む。引く枚数は 0
+                state.add_event("trainer_discard_declined", player=use.player, trainer_card=use.card, reason="declined")
+                if self.coin:
+                    _trainer_coin(state, use)
+                return
             state.add_event("trainer_discard_declined", player=use.player, trainer_card=use.card, reason="declined")
             return
         discarded = discard_from_hand(state, use.player, choices)
@@ -18294,15 +18309,17 @@ class ArrangeOwnDeckTopTrainer(TrainerEffect):
                 return
             push_trainer_decision(state, use, kind=SELECT_LOOK_COUNT, player=use.player, options=self._count_options(state, use))
             return
+        # v0.258: 続行規約があれば、0 枚の答えを止める選択にしない（答えのときに記録して、見ずに終える）
+        zero = () if zero_choice_continuation(state, POKEDEX_UP_TO_ZERO_CODE) is not None else (0,)
         push_trainer_decision(state, use, kind=SELECT_LOOK_COUNT, player=use.player, options=self._count_options(state, use),
-                              unresolved_choices=(0,), unresolved_code=POKEDEX_UP_TO_ZERO_CODE, unresolved_reason=POKEDEX_UP_TO_ZERO_REASON)
+                              unresolved_choices=zero, unresolved_code=POKEDEX_UP_TO_ZERO_CODE, unresolved_reason=POKEDEX_UP_TO_ZERO_REASON)
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         deck = state.players[use.player].deck
         if decision.kind == SELECT_LOOK_COUNT:
             count = choices[0]
             if count == 0:
-                if not self.zero_allowed:
+                if not self.zero_allowed and not zero_choice_accepted(state, POKEDEX_UP_TO_ZERO_CODE, player=use.player, available=len(decision.options) - 1):
                     raise RuntimeError("ポケモン図鑑の再録の版の 0 枚の答えが、止められずに来た（エンジンの不具合。PD2）")
                 state.add_event("look_at_deck_top_declined", player=use.player, owner=use.player, trainer_card=use.card)
                 return
@@ -19569,7 +19586,7 @@ class CoinReturnOpponentHandPositions(TrainerEffect):
 
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         if not state.players[1 - use.player].hand:
-            raise UnsupportedError(ROCKETS_TRAP_ZERO_CODE, f"{ROCKETS_TRAP_ZERO_REASON}。相手の手札が 0 枚")
+            raise zero_choice_none_rejection(state, ROCKETS_TRAP_ZERO_CODE, f"{ROCKETS_TRAP_ZERO_REASON}。相手の手札が 0 枚", "相手の手札が 0 枚で、選べるカードがない")
 
     def resolve(self, state: GameState, use: TrainerUse) -> None:
         if not _trainer_coin(state, use):
@@ -19579,9 +19596,12 @@ class CoinReturnOpponentHandPositions(TrainerEffect):
                               max_choices=min(self.count, size))
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
-        if not choices:
-            raise UnsupportedError(ROCKETS_TRAP_ZERO_CODE, ROCKETS_TRAP_ZERO_REASON)
         opponent = 1 - use.player
+        if not choices:
+            if not zero_choice_accepted(state, ROCKETS_TRAP_ZERO_CODE, player=use.player, available=len(decision.options)):
+                raise UnsupportedError(ROCKETS_TRAP_ZERO_CODE, ROCKETS_TRAP_ZERO_REASON)
+            shuffle_deck(state, opponent)  # v0.258: 0 枚をもどした。そのあとの山札を切る処理に進む
+            return
         hand_positions_to_deck(state, opponent, tuple(choices), chooser=use.player, trainer=use.card)
         shuffle_deck(state, opponent)
 
@@ -22418,7 +22438,10 @@ class ChallengeBenchFromDecks(TrainerEffect):
             return
         chooser = decision.context_value("chooser")
         if not choices:
-            raise UnsupportedError(DISCARD_ANY_NUMBER_ZERO_CODE, CHALLENGE_ZERO_REASON)
+            if not zero_choice_accepted(state, DISCARD_ANY_NUMBER_ZERO_CODE, player=chooser, available=len(decision.options)):
+                raise UnsupportedError(DISCARD_ANY_NUMBER_ZERO_CODE, CHALLENGE_ZERO_REASON)
+            self._next(state, use, chooser)  # v0.258: 0 枚を選び出した。ベンチに出さずに、次のプレイヤー・山札を切る処理に進む
+            return
         set_aside_face_down_bench(state, chooser, tuple(choices), user=use.player, trainer=use.card, card_id=use.card_id)
         self._next(state, use, chooser)
 
@@ -31518,7 +31541,10 @@ class CoinReturnEnergyFromDiscardToDeck(TrainerEffect):
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
-            raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
+            if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options)):
+                raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
+            shuffle_deck(state, use.player)  # v0.258: 0 枚をもどした。そのあとの山札を切る処理に進む
+            return
         if any(card not in discard_cards_matching(state, use.player, self.TARGET) for card in choices):
             raise RuntimeError(f"エネルギーチャージで選んだカード {choices} が、トラッシュのエネルギーカードではない（エンジンの不具合）")
         return_discard_to_deck(state, use.player, choices, trainer=use.card)
@@ -31690,7 +31716,10 @@ class ReturnHandEnergyThenCoinSearchBasicEnergy(TrainerEffect):
             push_trainer_decision(state, use, kind=SEARCH_DECK, player=use.player, options=options, min_choices=0, max_choices=min(self.count, len(options)))
             return
         if not choices:
-            raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
+            if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options)):
+                raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
+            shuffle_deck(state, use.player)  # v0.258: 0 枚を選び出した。そのあとの山札を切る処理に進む
+            return
         options = deck_cards_matching(state, use.player, self.TARGET)
         for card in sorted(choices):
             if card not in options:
@@ -35079,7 +35108,10 @@ class BreederCoupleSearch(TrainerEffect):
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if decision.context_value("stage") == "pokemon":
             if not choices:
-                raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
+                if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options)):
+                    raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
+                self._next(state, use, (), ())  # v0.258: 0 匹を選んだ。コインを投げず、そのあとの山札を切る処理に進む
+                return
             order = [p.pokemon_id for p in state.players[use.player].in_play()]
             chosen = tuple(sorted(choices, key=order.index))
             flips = flip_coins(state, use.player, len(chosen), source="trainer", effect=use.card_id, card=use.card)
@@ -35569,6 +35601,35 @@ def stated_none_rejection(state: GameState, detail: str, illegal_reason: str, ca
     ``STATED_NONE_CODE``。採用済みの「対象がなければ使えない」と同じ形）。なければ今までどおりの FC1（コード・文は同じ）。1 つ以上あって続行規約があるときは、呼ぶ側が
     先に受け付ける（ここを呼ばない）。"""
     return unresolved_or_convention_rejection(state, STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。{detail}", STATED_NONE_CODE, illegal_reason, case)
+
+
+ZERO_CHOICE_NONE_CODE = "NO_CARDS_FOR_UP_TO_CHOICE"  # 続行規約があって、「最大 N」「好きなだけ」で選べるものが公開の情報で 0 のトレーナー（規約による不正な操作）
+
+
+def zero_choice_continuation(state: GameState, code: str):
+    """v0.258（docs/play-convention-tr11-v0.258.md）: 「最大 N」「好きなだけ」の 0 の答えの停止コード ``code`` の続行規約の照会（PC-UP-TO-ZERO-CHOICE@1。
+    CS-KYUURA-PLAY-TR11@1）。あればその照会の結果、なければ None（呼ぶ側は今までどおり止める）。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, code)
+
+
+def zero_choice_accepted(state: GameState, code: str, *, player: int, available: int) -> bool:
+    """v0.258: 0 の答えを受け付けるか。続行規約があれば、規約を当てた記録（``convention_applied``。決めたプレイヤーと、選べたものの数。どちらも決定の公開の形）を書いて True。
+    なければ何も書かずに False（呼ぶ側が今までどおり止める）。"""
+    from .conventions import record_application
+
+    lookup = zero_choice_continuation(state, code)
+    if lookup is None:
+        return False
+    record_application(state, lookup, player=player, available=available)
+    return True
+
+
+def zero_choice_none_rejection(state: GameState, code: str, message: str, illegal_reason: str) -> IllegalActionError | UnsupportedError:
+    """v0.258: トレーナーを使う前の確かめで、選べるものが公開の情報で 0 のときに投げる例外を返す。続行規約があれば使えない（規約による不正な操作 ``ZERO_CHOICE_NONE_CODE``。
+    採用済みの「対象がなければ使えない」と同じ形）。なければ今までどおりの停止（コード・文は同じ）。"""
+    return unresolved_or_convention_rejection(state, code, message, ZERO_CHOICE_NONE_CODE, illegal_reason)
 
 
 @dataclass(frozen=True)
@@ -45909,7 +45970,7 @@ def heal_allocation_problems(state: GameState, decision: PendingDecision, owner:
     if not any(caps):
         return [f"「{label}」のとりのぞく先に、とりのぞけるダメージカウンターがない（決定を出さない）"]
     zeros = heal_zero_rows(expected, caps, total)
-    if not set(zeros) <= set(decision.context_value("unresolved_choices", ())):
+    if zero_choice_continuation(state, HEAL_UP_TO_ZERO_CODE) is None and not set(zeros) <= set(decision.context_value("unresolved_choices", ())):  # v0.258: 続行規約があれば止めない
         return [f"「{label}」の 0 個を選ぶ組 {zeros} が、選ぶと止める選択にない（HZ1）"]
     return []
 

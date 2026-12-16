@@ -659,8 +659,50 @@ SETS = MappingProxyType({
                                                  "17 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+TR11_SET_ID = "CS-KYUURA-PLAY-TR11"
+TR11_ADOPTION = ("利用者の決定（2026-12-16。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の G1: 「最大 N」「好きなだけ」は、選べるものがあっても 0 を選べる。"
+                 "範囲は族 PF-UP-TO-ZERO の全部。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR11_REFERENCES = ("docs/play-convention-tr11-v0.258.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+UP_TO_ZERO_CHOICE_ID = "PC-UP-TO-ZERO-CHOICE"
+UP_TO_ZERO_CHOICE_SCENES = (
+    "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE", "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO", "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO", "UNRESOLVED_DISCARD_UP_TO_ZERO",
+    "UNRESOLVED_HEAL_UP_TO_ZERO", "UNRESOLVED_NIGHTLY_GARBAGE_RUN_ZERO_CHOICE", "UNRESOLVED_POKEDEX_UP_TO_ZERO", "UNRESOLVED_ROCKETS_TRAP_ZERO_CHOICE",
+    "UNRESOLVED_SUPER_ENERGY_RETRIEVAL_ZERO_CHOICE", "UNRESOLVED_TRAINER_UP_TO_ZERO_CHOICE",
+)
+
+_TR11_CONVENTIONS = (
+    Convention(UP_TO_ZERO_CHOICE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "説明の「最大 N」「好きなだけ」（「のぞむなら」「てよい」がない）で、選べるものがあっても 0 を選べる。選んだ数（0）だけ処理して、そのあとの処理に進む",
+               content={"adoption": TR11_ADOPTION,
+                        "applies_when": "「最大 N」「好きなだけ」の決定に 0（0 枚・0 匹・0 個・0 個の組）を答えたとき（トレーナー・ワザの要素）",
+                        "identification": ("停止コード（GS1・HC5・HC7・RKB1・HZ1・NG1・PD2・RT1・SR2・UPZ1 の 10 個）。効果の登録の型・要素の共通の処理で、カード ID では分けない。"
+                                           "超エネルギー回収は、エネルギー回収の規約と同じく、手札からの通常の使用だけ"),
+                        "on_apply": {"log": "0 の答えを受け付けたときに規約を当てた記録（決めたプレイヤー・選べたものの数）",
+                                     "choose": "0 を選んだら、選ぶ内容は何も処理しない（トラッシュしない・つけない・もどさない・とりのぞかない・ダメージを与えない）",
+                                     "after": "説明のそのあとの処理（山札を切る・コイン・次のプレイヤーの番・ワザのほかの内容）は行う。0 に数をかける内容（引く枚数など）は 0",
+                                     "trainer_none": ("選べるものが 0 で、それが使う前に公開の情報で分かるトレーナー（夜の廃品回収・好きなだけトラッシュして引くカード・"
+                                                      "ロケット団のワナ）は使えない（規約による不正な操作。カードは手札のまま。記録を書かない）")},
+                        "record": ["player", "available"],
+                        "unchanged": ["1 以上を選ぶ答え", "エネルギー回収（ER9。PC-ENERGY-RETRIEVAL-ZERO）・エナジーへんかん（H4。PC-RECOVER-ZERO-ENERGY）の採用済みの規約とその経路",
+                                      "特殊能力の 0 枚（PW3）", "選べるものがないトレーナーの別の停止コード（UPZ2・SR1・ER10 など）", "選ぶと止めるほかの選択（別の問い）",
+                                      "厳密側・既存の集合の停止"]},
+               scenes=UP_TO_ZERO_CHOICE_SCENES, references=TR11_REFERENCES),
+)
+TR11_MEMBERS = tuple((c.id, c.version) for c in _TR11_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR11_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR11_SET_ID, 1): ConventionSet(TR11_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS,
+                                    description=("v0.258 の開発用の部分的な集合: CS-KYUURA-PLAY-TR10@1 の 29 規約と、「最大 N」「好きなだけ」で 0 を選べる続行規約 1 件。"
+                                                 "18 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
-IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS)
+IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -704,6 +746,8 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-DISCARD-DECK-SHORT", 1): "sha256:580d6928195c309527a6096f5908e8886bc22bb910a9bd0d6b3ee55c88bfe3e9",
     # v0.257: 決まった数に選べるものが足りないときの続行規約（利用者の採用。2026-12-16）
     ("PC-STATED-CARDS-SHORT", 1): "sha256:d869cef5cdd482a5a8a604d4eb1d14d18bb7acb484cf60916abad99e732829a8",
+    # v0.258: 「最大 N」「好きなだけ」で 0 を選べる続行規約（利用者の採用。2026-12-16）
+    ("PC-UP-TO-ZERO-CHOICE", 1): "sha256:669e8802560fa4203096bf17f0720388452936a4fa5f8e788ac39cff1bcc7659",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -717,6 +761,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR8", 1): "sha256:27dfe27ac1fcc1d25639cecd4bb7d2f95d96f60ddb07e6f32262c7ad01085b01",  # v0.198: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR9", 1): "sha256:6d8ff7f9ee82cbda8525ed761e14497a5dca9b6210c1f6ba92a89dd0723e6eff",  # v0.256: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR10", 1): "sha256:ee8c2e77ca5e1f03a26b39af0dec36443cf6e127e1fe1ff0afd7b6287510a549",  # v0.257: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR11", 1): "sha256:ed94ff9422b8277258bcdd2d722b05edbb8b22b29fbec17f33f33d368698990c",  # v0.258: 開発用の部分的な集合
 })
 
 

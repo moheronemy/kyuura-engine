@@ -1,0 +1,265 @@
+{
+ "format": "kyuura-play-convention-tr11/1",
+ "date": "2026-12-16",
+ "document": "docs/play-convention-tr11-v0.258.md",
+ "branch": "claude/up-to-zero-v0258",
+ "base_commit": "c84586c",
+ "engine_version": "0.258.0",
+ "decision": {
+  "date": "2026-12-16",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "group": "G1",
+  "statement": "「最大 N」「好きなだけ」は、選べるものがあっても 0 を選べる",
+  "scope": "族 PF-UP-TO-ZERO の全部",
+  "vehicle": "continuation_convention",
+  "implemented_in_this_version": [
+   "D12",
+   "D14",
+   "HC7",
+   "RKB1",
+   "HZ1",
+   "NG1",
+   "PD2",
+   "RT1",
+   "SR2",
+   "UPZ1"
+  ],
+  "decided_not_yet_implemented": {
+   "D6": {
+    "code": "UNRESOLVED_POWER_ZERO_CARDS",
+    "ruling": "PW3",
+    "statement": "場所で分ける（見えない場所は使えて何も選ばずに終える。公開の情報で対象がなければ使えない）"
+   }
+  },
+  "implementation_readings": [
+   "選べるものが公開の情報で 0 のトレーナー 3 枚（夜の廃品回収・カツラのギャンブル・ロケット団のワナ）は使えない"
+  ]
+ },
+ "convention": {
+  "id": "PC-UP-TO-ZERO-CHOICE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:669e8802560fa4203096bf17f0720388452936a4fa5f8e788ac39cff1bcc7659",
+  "scenes": [
+   "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
+   "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
+   "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+   "UNRESOLVED_DISCARD_UP_TO_ZERO",
+   "UNRESOLVED_HEAL_UP_TO_ZERO",
+   "UNRESOLVED_NIGHTLY_GARBAGE_RUN_ZERO_CHOICE",
+   "UNRESOLVED_POKEDEX_UP_TO_ZERO",
+   "UNRESOLVED_ROCKETS_TRAP_ZERO_CHOICE",
+   "UNRESOLVED_SUPER_ENERGY_RETRIEVAL_ZERO_CHOICE",
+   "UNRESOLVED_TRAINER_UP_TO_ZERO_CHOICE"
+  ],
+  "rulings": {
+   "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE": "GS1",
+   "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO": "HC5",
+   "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO": "HC7",
+   "UNRESOLVED_DISCARD_UP_TO_ZERO": "RKB1",
+   "UNRESOLVED_HEAL_UP_TO_ZERO": "HZ1",
+   "UNRESOLVED_NIGHTLY_GARBAGE_RUN_ZERO_CHOICE": "NG1",
+   "UNRESOLVED_POKEDEX_UP_TO_ZERO": "PD2",
+   "UNRESOLVED_ROCKETS_TRAP_ZERO_CHOICE": "RT1",
+   "UNRESOLVED_SUPER_ENERGY_RETRIEVAL_ZERO_CHOICE": "SR2",
+   "UNRESOLVED_TRAINER_UP_TO_ZERO_CHOICE": "UPZ1"
+  },
+  "record_fields": [
+   "player",
+   "available"
+  ],
+  "illegal_code_when_none": "NO_CARDS_FOR_UP_TO_CHOICE"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR11",
+  "version": 1,
+  "digest": "sha256:ed94ff9422b8277258bcdd2d722b05edbb8b22b29fbec17f33f33d368698990c",
+  "members": 30,
+  "based_on": "CS-KYUURA-PLAY-TR10@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "trainers": [
+  {
+   "cards": [
+    "PMCG4-057"
+   ],
+   "effect": "TakeFromDiscardTrainer",
+   "code": "NG1",
+   "after_zero": "shuffle",
+   "none": "unusable"
+  },
+  {
+   "cards": [
+    "PMCG6-076",
+    "GD5-015"
+   ],
+   "effect": "DiscardFromHandThenDrawTrainer",
+   "code": "HC5",
+   "after_zero": "coin_then_draw_zero",
+   "none": "unusable"
+  },
+  {
+   "cards": [
+    "GD1-022",
+    "GD5-023"
+   ],
+   "effect": "ArrangeOwnDeckTopTrainer",
+   "code": "PD2",
+   "after_zero": "nothing"
+  },
+  {
+   "cards": [
+    "PMCG5-096"
+   ],
+   "effect": "CoinReturnOpponentHandPositions",
+   "code": "RT1",
+   "after_zero": "shuffle_opponent",
+   "none": "unusable"
+  },
+  {
+   "cards": [
+    "PMCG4-058"
+   ],
+   "effect": "ChallengeBenchFromDecks",
+   "code": "HC5",
+   "after_zero": "next_player_then_shuffle"
+  },
+  {
+   "cards": [
+    "PR1-009"
+   ],
+   "effect": "SuperEnergyRetrieval",
+   "code": "SR2",
+   "after_zero": "nothing"
+  },
+  {
+   "cards": [
+    "neo1-087"
+   ],
+   "effect": "CoinReturnEnergyFromDiscardToDeck",
+   "code": "UPZ1",
+   "after_zero": "shuffle"
+  },
+  {
+   "cards": [
+    "neo4-102"
+   ],
+   "effect": "ReturnHandEnergyThenCoinSearchBasicEnergy",
+   "code": "UPZ1",
+   "after_zero": "shuffle"
+  },
+  {
+   "cards": [
+    "neo3-056"
+   ],
+   "effect": "BreederCoupleSearch",
+   "code": "UPZ1",
+   "after_zero": "shuffle"
+  }
+ ],
+ "attack_elements": [
+  {
+   "element": "DiscardOwnEnergy",
+   "attack": "PMCG3-009#0",
+   "code": "HC5"
+  },
+  {
+   "element": "AttachFromDiscard",
+   "attack": "PR1-007#0",
+   "code": "HC7"
+  },
+  {
+   "element": "AttachFromDeck",
+   "attack": "ES3-014#0",
+   "code": "HC7"
+  },
+  {
+   "element": "AttachFromHand",
+   "attack": "PMCG6-017#0",
+   "code": "HC7"
+  },
+  {
+   "element": "AttachFromHandToChosen",
+   "attack": "neo4-004#0",
+   "code": "HC7"
+  },
+  {
+   "element": "EvolveChosenFromDeck",
+   "attack": "neo3-007#0",
+   "code": "HC5"
+  },
+  {
+   "element": "ReturnOwnPokemonToHand",
+   "attack": "PMCG5-065#0",
+   "code": "HC5"
+  },
+  {
+   "element": "ChosenOpponentHealThenDraw",
+   "attack": "PMCG6-052#0",
+   "code": "HC5"
+  },
+  {
+   "element": "DiscardFieldEnergyAnyNumber",
+   "attack": "neo4-022#1",
+   "code": "HC5"
+  },
+  {
+   "element": "DiscardOwnEnergyUpTo",
+   "attack": "PR1-054#1",
+   "code": "RKB1"
+  },
+  {
+   "element": "ChosenBenchDamages",
+   "attack": "PMCG3-024#0",
+   "code": "GS1"
+  },
+  {
+   "element": "ReturnHandThenRevealEnergy",
+   "attack": "PMCG6-046#0",
+   "code": "GS1"
+  },
+  {
+   "element": "ArrangeDeckTop",
+   "attack": "PMCG3-032#0",
+   "code": "GS1"
+  },
+  {
+   "element": "AllocateHeal",
+   "attack": "SI-008#0",
+   "code": "HZ1"
+  }
+ ],
+ "unchanged": [
+  "UNRESOLVED_POWER_ZERO_CARDS",
+  "UNRESOLVED_ENERGY_RETRIEVAL_ZERO_CHOICE",
+  "UNRESOLVED_RECOVER_ZERO_ENERGY",
+  "UNRESOLVED_TRAINER_UP_TO_WITHOUT_TARGET"
+ ],
+ "audit_context": {
+  "audit": "docs/all-decks-audit-v0.254.md",
+  "games": 2144,
+  "set": "CS-KYUURA-PLAY-TR8@1",
+  "rejections": {
+   "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE": 31,
+   "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO": 17
+  },
+  "games_with_rejection": {
+   "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE": 13,
+   "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO": 15
+  },
+  "rerun_in_this_version": false
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr11_v0_258.py",
+  "new_tests": 23,
+  "scenes_covered": 24
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない",
+  "監査の対局は行っていない",
+  "族ごとの設計案の候補 PC-UP-TO-ZERO は案のまま"
+ ]
+}

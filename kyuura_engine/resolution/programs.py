@@ -955,6 +955,13 @@ def resume_moves(run: AttackRun, index: int, decision: PendingDecision, carried:
 # ---------------------------------------------------------------- v0.65 ワザの途中の任意の決定（docs/reactive-decisions-v0.65.md 2 章）
 
 
+def zero_choice(run: "AttackRun", decision: PendingDecision, code: str, message: str, available: int | None = None) -> None:
+    """v0.258（docs/play-convention-tr11-v0.258.md）: 「最大 N」「好きなだけ」の決定に 0 を答えたとき。状態の規約集合にその停止コードの続行規約
+    （PC-UP-TO-ZERO-CHOICE@1）があれば、規約を当てた記録を書いて戻る（呼ぶ側が 0 のまま続ける）。なければ今までどおり止める（状態を変える前。決定は待ったまま）。"""
+    if not E.zero_choice_accepted(run.state, code, player=decision.player, available=len(decision.options) if available is None else available):
+        raise UnsupportedError(code, message)
+
+
 def _unresolved_extra(unresolved: tuple[int, ...], code: str | None, reason: str | None) -> tuple:
     return () if not unresolved else (("unresolved_choices", unresolved), ("unresolved_code", code), ("unresolved_reason", reason))
 
@@ -3257,8 +3264,8 @@ class DiscardOwnEnergy(Element):
             raise RuntimeError(f"トラッシュに選んだカード {choices} が、ワザを使ったポケモンについていない（エンジンの不具合）")
         if self.any_number:
             if not choices:
-                raise UnsupportedError(
-                    "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
+                zero_choice(
+                    run, decision, "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
                     "「好きなだけはがしてすてる」で 0 枚を選べるかは決められないので扱わない（HC5）。1 枚以上を選ぶ",
                 )
             if self.deck_limit and len(choices) > len(run.state.players[1 - run.player].deck) and E.deck_short_continuation(run.state) is None:
@@ -4282,16 +4289,18 @@ class AttachFromDiscard(Element):
             raise RuntimeError("1 枚以上の決定に空の答えが届いた（エンジンの不具合）")
         if not choices:
             if self.energy_type is None:
-                raise UnsupportedError(
-                    "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+                zero_choice(
+                    run, decision, "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
                     f"トラッシュにエネルギーカードがあるときに 0 枚を選べるか（「エネルギーカードを最大{self.max_cards}枚選び、このカードにつける」が 0 枚を含むか）は"
                     "決められないので扱わない（v0.31 の HC7 と同じ問い）。1 枚以上を選ぶ",
                 )
-            raise UnsupportedError(
-                "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+                return
+            zero_choice(
+                run, decision, "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
                 "トラッシュに「雷」エネルギーカードがあるときに 0 枚を選べるか（「最大2枚を取り出して」が 0 枚を含むか）は決められないので扱わない（HC7）。"
                 "1 枚以上を選ぶ",
             )
+            return
         candidates = self._candidates(run)
         if any(uid not in candidates for uid in choices):
             raise RuntimeError(f"つけるカード {choices} が、トラッシュの選べるエネルギーカードではない（エンジンの不具合）")
@@ -4983,10 +4992,12 @@ class EvolveChosenFromDeck(Element):
         state = run.state
         if decision.kind == SELECT_POKEMON:
             if not choices:
-                raise UnsupportedError(
-                    "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
+                zero_choice(
+                    run, decision, "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
                     "「好きなだけ選ぶ」（「のぞむなら」がない）で 0 匹を選べるかは決められないので扱わない（HC5。v0.42 のようせいのきせきと同じ）。1 匹以上を選ぶ",
                 )
+                self._next(run, (), True)  # v0.258: 0 匹を選んだ。進化カードは選ばず、そのあとの山札を切る処理に進む
+                return
             order = [p.pokemon_id for p in state.players[run.player].in_play()]
             chosen = tuple(sorted(choices, key=order.index))
             self._possible_only_stops(run, chosen)
@@ -5893,8 +5904,8 @@ class ChosenBenchDamages(Element):
         if self.exact and len(choices) != decision.min_choices:
             raise RuntimeError(f"選んだポケモン {choices} が {decision.min_choices} 匹ではない（エンジンの不具合）")
         if not choices:
-            raise UnsupportedError(
-                "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
+            zero_choice(
+                run, decision, "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
                 f"相手の控えポケモンがいるときに 0 匹を選べるか（「最大{self.max_targets}匹を選び」が 0 匹を含むか）は、記録から決められないので扱わない"
                 "（GS1）。1 匹以上を選ぶ",
             )
@@ -6809,11 +6820,13 @@ class AttachFromDeck(Element):
             return
         if not choices:
             if self.zero == ZERO_UNRESOLVED:
-                raise UnsupportedError(
-                    "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+                zero_choice(
+                    run, decision, "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
                     f"山札に「{self.energy_type.ja}」エネルギーカードがあるときに 0 枚を選べるか（「最大{self.max_cards}枚選び出し、このカードにつける」が 0 枚を含むか）は"
                     "決められないので扱わない（v0.31 の HC7 と同じ問い）。1 枚以上を選ぶ",
                 )
+                self._none(run, attacker, "declined")
+                return
             if self.zero == ZERO_REQUIRED:
                 raise RuntimeError(f"ワザ {run.key} で、つけるカードを選ばなかった（ちょうど 1 枚。エンジンの不具合）")
             self._none(run, attacker, "declined")
@@ -7157,10 +7170,15 @@ class ChosenOpponentHealThenDraw(Element):
                 return  # とりのぞく数も、引く数も 0
             code = "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO"
             reason = "「好きなだけとりのぞく」で 0 個を選べるかは決められないので扱わない（v0.31 の HC5 と同じ問い。1 個以上を選ぶ）"
+            # v0.258: 続行規約があれば、0 個の答えを止める選択にしない（答えのときに記録して、とりのぞかず・引かずに終える）
+            zero = () if E.zero_choice_continuation(state, code) is not None else (0,)
             run.suspend(kind=REMOVE_COUNTERS, player=run.player, options=range(counters + 1),
-                        extra=(("target", target.pokemon_id), ("unresolved_choices", (0,)), ("unresolved_code", code), ("unresolved_reason", reason)))
+                        extra=(("target", target.pokemon_id),) + _unresolved_extra(zero, code, reason))
             return
         found = state.find_pokemon(decision.context_value("target"))
+        if found is not None and found[0] == 1 - run.player and choices[0] == 0 \
+                and E.zero_choice_accepted(state, "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO", player=run.player, available=len(decision.options) - 1):
+            return
         if found is None or found[0] != 1 - run.player or not 1 <= choices[0] <= found[1].damage // per:
             raise RuntimeError(f"よいおこないでとりのぞく数 {choices}・ポケモン {decision.context_value('target')} が正しくない（エンジンの不具合）")
         owner, target = found
@@ -7473,10 +7491,11 @@ class ReturnOwnPokemonToHand(Element):
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         state = run.state
         if not choices:
-            raise UnsupportedError(
-                "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
+            zero_choice(
+                run, decision, "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
                 "「好きなだけ選び」で 0 匹を選べるかは決められないので扱わない（v0.31 の HC5 と同じ問い。1 匹以上を選ぶ）",
             )
+            return
         own = [p for p in state.players[run.player].in_play() if p.pokemon_id in choices]
         if len(own) != len(choices):
             raise RuntimeError(f"ようせいのきせきで選んだポケモン {choices} が、自分の場にいない（エンジンの不具合）")
@@ -7980,11 +7999,13 @@ class ReturnHandThenRevealEnergy(Element):
         state = run.state
         if decision.kind == HAND_TO_DECK:
             if not choices:
-                raise UnsupportedError(
-                    "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
+                zero_choice(
+                    run, decision, "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
                     f"手札があるときに 0 枚を選べるか（「最大{self.max_cards}枚のカードを選び」が 0 枚を含むか）は、記録から決められないので扱わない"
                     "（v0.39 の GS1 と同じ問い。ワザの説明の「最大N」が 0 を含むか）。1 枚以上を選ぶ",
                 )
+                shuffle_in_attack(run, self, run.player)  # v0.258: 0 枚をもどした。選び出すカードは 0 枚で、そのあとの山札を切る処理に進む
+                return
             from ..interruption import REVEAL_BASIC_ENERGY_FROM_DECK, check_quantity
 
             count = len(choices)
@@ -8319,11 +8340,12 @@ class AttachFromHand(Element):
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
-            raise UnsupportedError(
-                "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+            zero_choice(
+                run, decision, "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
                 f"手札に「{self.energy_type.ja}」エネルギーカードがあるときに 0 枚を選べるか（「最大{self.max_cards}枚、このカードにつける」が 0 枚を含むか）は決められないので"
                 "扱わない（v0.31 の HC7 と同じ問い）。1 枚以上を選ぶ",
             )
+            return
         candidates = self._candidates(run)
         if len(set(choices)) != len(choices) or any(uid not in candidates for uid in choices):
             raise RuntimeError(f"つけるカード {choices} が、手札の「{self.energy_type.ja}」エネルギーカードではない（エンジンの不具合）")
@@ -8450,11 +8472,13 @@ class ArrangeDeckTop(Element):
         if decision.kind == SELECT_LOOK_COUNT:
             count = choices[0]
             if count == 0:
-                raise UnsupportedError(
-                    "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
+                zero_choice(
+                    run, decision, "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
                     f"山札があるときに 0 枚を見るのを選べるか（「上から{self.max_cards}枚まで見て」が 0 枚を含むか）は、記録から決められないので扱わない"
                     "（v0.39 の GS1 と同じ問い。ワザの説明の「最大N」が 0 を含むか）。1 枚以上を選ぶ",
+                    available=len(decision.options) - 1,
                 )
+                return
             self._look(run, owner, count)
             return
         count = len(decision.options)
@@ -10201,11 +10225,12 @@ class AttachFromHandToChosen(Element):
                         extra=(("target", choices[0]),))
             return
         if not choices:
-            raise UnsupportedError(
-                "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+            zero_choice(
+                run, decision, "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
                 f"手札に「{self.energy_type.ja}」エネルギーカードがあるときに 0 枚を選べるか（「{self.max_cards}枚まで選び、選んだポケモンにつける」が 0 枚を含むか）は決められないので"
                 "扱わない（v0.31 の HC7 と同じ問い）。1 枚以上を選ぶ",
             )
+            return
         cards = self._cards(run)
         if len(set(choices)) != len(choices) or any(uid not in cards for uid in choices):
             raise RuntimeError(f"つけるカード {choices} が、手札の「{self.energy_type.ja}」エネルギーカードではない（エンジンの不具合）")
@@ -14303,8 +14328,8 @@ class DiscardFieldEnergyAnyNumber(OptionalDiscardForBonus):
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
-            raise UnsupportedError(
-                "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
+            zero_choice(
+                run, decision, "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
                 f"「自分の場の「{self.energy_type.ja}」エネルギーカードを、好きなだけトラッシュする」で、選べるカードがあるときに 0 枚を選べるかは決められないので扱わない（HC5）。"
                 "1 枚以上を選ぶ",
             )
@@ -14808,8 +14833,8 @@ class DiscardOwnEnergyUpTo(OptionalDiscardForBonus):
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
-            raise UnsupportedError(
-                UP_TO_DISCARD_ZERO_CODE,
+            zero_choice(
+                run, decision, UP_TO_DISCARD_ZERO_CODE,
                 f"「自分についている「{self.energy_type.ja}」エネルギーカードを最大{self.max_cards}枚トラッシュして」（「のぞむなら」「てよい」のない「最大」）で、選べるカードがあるときに"
                 "0 枚を選べるかは、印刷の文面・kyuura の記録から決められないので扱わない（RKB1。kyuura の UQ-UP-TO-ZERO-CHOICE と同じ形の問い）。1 枚以上を選ぶ",
             )
@@ -15898,7 +15923,9 @@ class AllocateHeal(Element):
         if index is None:
             raise RuntimeError("とりのぞく数の配分の要素が、処理している要素の並びにない（エンジンの不具合）")
         heal = (tuple(target.pokemon_id for target, _ in targets), caps, self.total, self.each)
-        extra = (("element", index), ("heal", heal), ("table", table), ("heal_side", self.side)) + _unresolved_extra(zeros, E.HEAL_UP_TO_ZERO_CODE, E.HEAL_UP_TO_ZERO_REASON)
+        extra = (("element", index), ("heal", heal), ("table", table), ("heal_side", self.side)) + _unresolved_extra(
+            () if E.zero_choice_continuation(run.state, E.HEAL_UP_TO_ZERO_CODE) is not None else zeros,  # v0.258: 続行規約があれば、0 個の組を止める選択にしない
+            E.HEAL_UP_TO_ZERO_CODE, E.HEAL_UP_TO_ZERO_REASON)
         run.suspend(kind=HEAL_ALLOCATION, player=self.owner(run), options=tuple(range(len(table))), carry=True, extra=extra)
         if not run.res.dry_run:
             first = next(i for i in range(len(table)) if i not in zeros)
@@ -15913,9 +15940,13 @@ class AllocateHeal(Element):
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         state = run.state
-        pids, caps, _, _ = decision.context_value("heal")
-        row = tuple(decision.context_value("table"))[choices[0]]
+        pids, caps, total, _ = decision.context_value("heal")
+        table = tuple(decision.context_value("table"))
+        row = table[choices[0]]
         owner = decision.player
+        if choices[0] in E.heal_zero_rows(table, caps, total) \
+                and not E.zero_choice_accepted(state, E.HEAL_UP_TO_ZERO_CODE, player=owner, available=len(table) - len(E.heal_zero_rows(table, caps, total))):
+            raise RuntimeError(f"とりのぞく数が 0 個の組 {choices} が、止められずに来た（エンジンの不具合。HZ1）")
         per = state.rules.damage_per_counter
         for pid, cap, amount in zip(pids, caps, row):
             if amount <= 0:

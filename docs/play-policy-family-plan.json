@@ -5831,7 +5831,11 @@
     "docs/held-cards-v0.31.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_ATTACH_TRIGGER_SCOPE",
@@ -6143,7 +6147,11 @@
     "docs/selfdestruct-spread-count-v0.39.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_BLAINES_QUIZ_WITHOUT_POKEMON",
@@ -7195,7 +7203,11 @@
     "docs/hidden-card-trainers-v0.63.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DISCARD_DECK_SHORT",
@@ -7329,7 +7341,11 @@
     "docs/spread-damage-allocation-v0.115.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE",
@@ -8634,7 +8650,11 @@
     "docs/unbounded-coins-heal-allocation-v0.118.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_HELPING_HAND_CHOICE",
@@ -10240,7 +10260,11 @@
     "docs/search-retrieval-trainers-v0.53.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_NINJA_GYM_WITHOUT_TARGET",
@@ -10792,7 +10816,11 @@
     "docs/status-coins-effect-reuse-v0.72.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER",
@@ -12323,7 +12351,11 @@
     "docs/trainer-decisions-turn-effects-v0.56.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_ROCKET_GRUNT_WITHOUT_BENCH",
@@ -13311,7 +13343,11 @@
     "docs/search-recovery-trainers-v0.73.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SUPER_POTION_UNDAMAGED_TARGET",
@@ -13760,7 +13796,11 @@
     "docs/neo-trainer-components-v0.80.md"
    ],
    "candidate": "PC-UP-TO-ZERO",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-UP-TO-ZERO-CHOICE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_TRAINER_WITHOUT_TARGET",
@@ -15658,7 +15698,7 @@
    "mode_policy_status": "decision_required"
   }
  ],
- "internal_guard_sites": 620,
+ "internal_guard_sites": 621,
  "counts": {
   "scenes": 389,
   "stop_code_scenes": 366,
@@ -15724,7 +15764,7 @@
   "whole_game_dynamic_channel_scenes": 12,
   "whole_game_a_scenes_with_candidate": 15,
   "new_findings": 1,
-  "internal_guard_sites_not_listed_as_scenes": 620,
+  "internal_guard_sites_not_listed_as_scenes": 621,
   "note": "場面は台帳の項目（事例のあるコードは事例）。重複を含む数は規約案ごとの対象の合計、重複を除いた数は場面・コードの集合の大きさ。内部ガードは場面に数えない（D。個数だけ）"
  }
 }
