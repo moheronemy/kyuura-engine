@@ -242,7 +242,16 @@
   "new_module": "tests/test_play_convention_tr12_v0_259.py",
   "new_tests": 24,
   "updated_module": "tests/test_play_convention_tr11_v0_258.py",
-  "updated_tests": 24
+  "updated_tests": 24,
+  "full": {
+   "commit": "365868e",
+   "modules": 433,
+   "tests": 10032,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1,
+   "chunks": 15
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない",
