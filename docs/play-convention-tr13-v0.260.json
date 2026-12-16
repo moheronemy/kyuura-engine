@@ -1,0 +1,210 @@
+{
+ "format": "kyuura-play-convention-tr13/1",
+ "date": "2026-12-16",
+ "document": "docs/play-convention-tr13-v0.260.md",
+ "branch": "claude/legend-body-trainer-v0260",
+ "base_commit": "1d5f11e",
+ "engine_version": "0.260.0",
+ "decision": {
+  "date": "2026-12-16",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "item": "D1",
+  "statement": "案 A: 対象に選べて、トレーナーは使ったことになる。そのポケモンへの効果だけが起こらない",
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "入れ替えは対戦ポケモンと控えの両方に起こらない（控えを選ぶ決定は出す）",
+   "つけて使うトレーナーは、つけずにトラッシュする",
+   "使うための条件の確かめは今までどおり",
+   "規約がはたらくのは、対象 1 匹への 1 つの効果だけの型（印 legend_body_no_effect）"
+  ]
+ },
+ "convention": {
+  "id": "PC-LEGEND-BODY-TRAINER-TARGET",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:9f5f2da62b814986d0fc7a6fdf3df7b5b8d24142d4aa7295156103329e428e64",
+  "scenes": [
+   "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+  ],
+  "rulings": {
+   "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET": "LB1"
+  },
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "card"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR13",
+  "version": 1,
+  "digest": "sha256:b9fbf3008bc30e000d035035265daf678ab266f6f363669f2775da519c43982d",
+  "members": 32,
+  "based_on": "CS-KYUURA-PLAY-TR12@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "trainers": [
+  {
+   "effect": "SwitchWithBench",
+   "name": "ポケモンいれかえ",
+   "cards": [
+    "PMCG1-073",
+    "GD1-021",
+    "GD3-020",
+    "GD4-024",
+    "GD5-022",
+    "QSG-052",
+    "IP1-019",
+    "NIP1X-007"
+   ],
+   "path": "step"
+  },
+  {
+   "effect": "SwitchOpponentWithBench",
+   "name": "突風",
+   "cards": [
+    "PMCG1-072",
+    "GD2-021",
+    "GD3-018",
+    "QSG-051",
+    "IP1-028",
+    "NIP2X-007"
+   ],
+   "path": "step"
+  },
+  {
+   "effect": "AttachedAttackBonus",
+   "name": "プラスパワー",
+   "cards": [
+    "PMCG1-081",
+    "GD4-023",
+    "GD6-021",
+    "NIP1X-006"
+   ],
+   "path": "step"
+  },
+  {
+   "effect": "CureSpecialConditionsTrainer",
+   "name": "なんでもなおし",
+   "cards": [
+    "PMCG1-080",
+    "GD1-020",
+    "GD3-019",
+    "GD4-022",
+    "GD5-020",
+    "GD6-020",
+    "IP2-007",
+    "NIP1-007",
+    "NIP2-008"
+   ],
+   "path": "step"
+  },
+  {
+   "effect": "RemoveDamageCounters",
+   "name": "きずぐすり",
+   "cards": [
+    "PMCG1-071",
+    "GD1-016",
+    "GD2-019",
+    "GD4-020",
+    "GD5-018",
+    "GD6-015",
+    "QSG-049",
+    "IP1-007",
+    "IP2-024",
+    "NIP1-015",
+    "NIP2-020"
+   ],
+   "path": "chosen"
+  },
+  {
+   "effect": "AttachedDamageReduction",
+   "name": "ディフェンダー",
+   "cards": [
+    "PMCG1-079",
+    "GD2-020",
+    "GD3-017",
+    "GD4-021",
+    "GD6-016",
+    "NIP2X-006"
+   ],
+   "path": "chosen"
+  },
+  {
+   "effect": "DiscardAttachedEnergyTrainer",
+   "name": "エネルギー・リムーブ・超エネルギーリムーブ",
+   "cards": [
+    "PMCG1-070",
+    "PMCG1-088",
+    "IP2-019"
+   ],
+   "path": "chosen"
+  }
+ ],
+ "not_covered": [
+  "同じ段に条件の支払い・コインがあるトレーナー（いいきずぐすり・ポケモン回収など）は、TR13 でも LB1 で止まる",
+  "まきちらせ!ベトベトガスとの組み合わせ（LB2）"
+ ],
+ "audit": {
+  "rerun": false,
+  "lb1_rejections_in_0_254": {
+   "count": 571,
+   "games": 14,
+   "set": "CS-KYUURA-PLAY-TR8@1"
+  },
+  "lb1_rejections_in_0_259_rerun": {
+   "count": 632,
+   "games": 14,
+   "set": "CS-KYUURA-PLAY-TR12@1",
+   "by_trainer": {
+    "PMCG1-073": 338,
+    "PMCG1-081": 290,
+    "PMCG1-072": 2,
+    "PMCG1-071": 2
+   }
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr13_v0_260.py",
+  "new_tests": 22,
+  "full": {
+   "commit": "c271668",
+   "modules": 434,
+   "tests": 10054,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 1,
+   "chunks": 15,
+   "failure": "tests.test_kernel_integration_v0_15.DependencyTest.test_out_of_scope_handlers_do_not_use_the_kernel",
+   "after_fix": {
+    "modules": [
+     "tests.test_kernel_integration_v0_15",
+     "tests.test_play_convention_tr13_v0_260"
+    ],
+    "tests": 44,
+    "failures": 0,
+    "errors": 0
+   }
+  }
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない",
+  "監査の対局は行っていない"
+ ],
+ "audit_rerun": {
+  "commit": "c271668",
+  "conventions": "CS-KYUURA-PLAY-TR13@1",
+  "games": 14,
+  "rejections_tr12": 632,
+  "rejections_tr13": 0,
+  "termination": {
+   "game_over": 13,
+   "limit_accepted": 1
+  },
+  "applied": 37,
+  "post_game_checks": false
+ }
+}

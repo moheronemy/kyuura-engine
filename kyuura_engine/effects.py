@@ -6419,6 +6419,10 @@ class TrainerEffect:
 
     implementation_id = "abstract"
     stays_in_play = False  # True: 使い終わったら場に残る（つけて使うトレーナー）。False: 使いすて（p.310）
+    # v0.260（docs/play-convention-tr13-v0.260.md）: True なら、場のポケモンにふれる処理の段（``resolve``・``resume``）が、対象のポケモン 1 匹（入れ替えは対戦ポケモンと控えの
+    # 1 組）への 1 つの効果だけで、同じ段にコイン・使うための条件の支払い・ほかのポケモンへの効果がない。対象が［でんせつのからだ］で「トレーナーカード」の効果を受けないとき、
+    # 続行規約 PC-LEGEND-BODY-TRAINER-TARGET@1 があれば、その段を行わずに使い終える（``engine._legend_body_no_effect``）。False のトレーナーは今までどおり LB1 で止める
+    legend_body_no_effect = False
     # v0.132（docs/slowking-mind-games-v0.132.md 6 章）: True なら、説明が「このカードを使ったら、あなたの番は終わりになる」（効果のコイン・答えによらず、使ったことで番が終わる）。
     # 相手の［ちえくらべ］の「おもて」で使えなかったときに番が終わるかは決まらないので、使うことを選ぶと止める（MG3）。カード id では分けない
     ends_turn_when_used = False
@@ -7159,6 +7163,7 @@ class RemoveDamageCounters(TrainerEffect):
 
     counters: int
     implementation_id = "remove_damage_counters"
+    legend_body_no_effect = True  # v0.260
 
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         if not any(pokemon.damage > 0 for pokemon in state.players[use.player].in_play()):
@@ -7228,6 +7233,7 @@ class SwitchWithBench(TrainerEffect):
     """
 
     implementation_id = "switch_with_bench"
+    legend_body_no_effect = True  # v0.260
     ends_on_lost_target = True  # v0.67
 
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
@@ -7385,6 +7391,7 @@ class SwitchOpponentWithBench(TrainerEffect):
     """
 
     implementation_id = "switch_opponent_with_bench"
+    legend_body_no_effect = True  # v0.260
     ends_on_lost_target = True  # v0.67
 
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
@@ -7461,6 +7468,7 @@ class AttachedAttackBonus(TrainerEffect):
 
     amount: int
     implementation_id = "attached_attack_bonus"
+    legend_body_no_effect = True  # v0.260
     stays_in_play = True
 
     def resolve(self, state: GameState, use: TrainerUse) -> None:
@@ -7495,6 +7503,7 @@ class AttachedDamageReduction(TrainerEffect):
 
     amount: int
     implementation_id = "attached_damage_reduction"
+    legend_body_no_effect = True  # v0.260
     stays_in_play = True
     discard_turn_offset = 1
 
@@ -18694,6 +18703,7 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
     opponent_cards: int
     own_cost: int = 0
     implementation_id = "discard_attached_energy_trainer"
+    legend_body_no_effect = True  # v0.260（相手のポケモンを選ぶ段・相手のエネルギーカードを選ぶ段。自分のエネルギーカードをトラッシュする条件の段は別の段で、支払ったまま）
 
     def check(self, definition: CardDefinition) -> list[str]:
         problems = _require_text(definition, self.text, self)
@@ -18980,6 +18990,7 @@ class CureSpecialConditionsTrainer(TrainerEffect):
     # 対戦ポケモン」と明示する）。文面と結びつけて確かめる（``FULL_HEAL_TEXTS``）
     scope: str = "unstated"
     implementation_id = "cure_special_conditions_trainer"
+    legend_body_no_effect = True  # v0.260
 
     def check(self, definition: CardDefinition) -> list[str]:
         problems = _require_text(definition, self.text, self)
@@ -45694,6 +45705,50 @@ def legend_body_changed(state: GameState, before: dict[int, tuple]) -> list[int]
 
 def legend_body_error(detail: str) -> UnsupportedError:
     return UnsupportedError(LEGEND_BODY_TARGET_CODE, f"{detail}: {LEGEND_BODY_TARGET_REASON}")
+
+
+def legend_body_no_effect_lookup(state: GameState, use: TrainerUse):
+    """v0.260（docs/play-convention-tr13-v0.260.md）: LB1 の続行規約の照会。使っているカードが［でんせつのからだ］の範囲の「トレーナーカード」で、効果の登録が対象 1 匹への 1 つの
+    効果だけの型（``TrainerEffect.legend_body_no_effect``）で、状態の規約集合に規約があれば、その照会の結果。なければ None（呼ぶ側は今までどおり LB1 で止める）。状態を変えない。"""
+    if not trainer_card_effect(state, use.card):
+        return None
+    entry = state.effects.trainer_entry(use.card_id)
+    if entry is None or not entry.effect.legend_body_no_effect:
+        return None
+    from .conventions import continuation_for
+
+    return continuation_for(state, LEGEND_BODY_TARGET_CODE)
+
+
+def legend_body_no_effect_targets(state: GameState, kind: str, choices: Iterable[int]) -> tuple[int, ...]:
+    """v0.260: 決定の答え ``choices``（場のポケモンの番号か、ついているカード）が指す、［でんせつのからだ］で効果を受けないポケモンの番号（重なりなし。答えの順）。"""
+    from .observation import OPTION_MEANINGS
+
+    found: list[int] = []
+    for choice in choices:
+        if OPTION_MEANINGS.get(kind) == "pokemon":
+            pid = choice
+        else:
+            pid = next((pokemon.pokemon_id for _, pokemon in trainer_immune_pokemon(state)
+                        if choice in (*pokemon.energy, *(t.card for t in pokemon.trainers))), None)
+        if pid is not None and pid not in found:
+            found.append(pid)
+    return tuple(found)
+
+
+def legend_body_no_effect_record(state: GameState, use: TrainerUse, lookup, pokemon_ids: Iterable[int]) -> None:
+    """v0.260: トレーナーの効果を、効果を受けないポケモン ``pokemon_ids`` に与えなかったことの記録。規約を当てた記録（``convention_applied``。使ったプレイヤー・場のポケモンの番号・
+    トレーナーのカード）と、v0.117 の ``trainer_effect_blocked``（公開）。"""
+    from .conventions import record_application
+
+    for pid in pokemon_ids:
+        found = state.find_pokemon(pid)
+        if found is None:
+            raise RuntimeError(f"効果を受けないポケモン {pid} が場にいない（エンジンの不具合）")
+        owner, pokemon = found
+        record_application(state, lookup, player=use.player, pokemon_id=pid, card=use.card)
+        _, key = trainer_immunity(state, pokemon)
+        state.add_event("trainer_effect_blocked", player=owner, pokemon=pokemon.card, pokemon_id=pid, trainer_card=use.card, power=str(key))
 
 
 def legend_body_option_stops(state: GameState, kind: str, options: Iterable[int]) -> tuple[int, ...]:

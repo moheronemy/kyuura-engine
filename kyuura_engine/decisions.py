@@ -582,11 +582,17 @@ def push_trainer_decision(
     from .effects import (
         LEGEND_BODY_TARGET_CODE,
         LEGEND_BODY_TARGET_REASON,
+        legend_body_no_effect_lookup,
         legend_body_option_stops,
         trainer_card_effect,
     )
 
     stops = tuple(o for o in legend_body_option_stops(state, kind, options) if o not in unresolved) if trainer_card_effect(state, use.card) else ()
+    if stops and legend_body_no_effect_lookup(state, use) is not None:
+        # v0.260（docs/play-convention-tr13-v0.260.md）: 続行規約があり、対象 1 匹への 1 つの効果だけの型なら、選べる（止めない）。選んだら効果を与えずに使い終える
+        # （``engine._resume_trainer``）。その選択を ``legend_body_no_effect`` に書く
+        entries.append(("legend_body_no_effect", stops))
+        stops = ()
     if stops:
         entries.append(("legend_body_choices", stops))
         detail += tuple((o, LEGEND_BODY_TARGET_CODE, LEGEND_BODY_TARGET_REASON) for o in stops)

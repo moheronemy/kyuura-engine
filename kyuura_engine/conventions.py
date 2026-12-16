@@ -747,9 +747,52 @@ SETS = MappingProxyType({
                                                  "19 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.260（docs/play-convention-tr13-v0.260.md）: ［でんせつのからだ］で「トレーナーカード」の効果を受けないバトル場のポケモンを、トレーナーの対象にする場面（LB1）の続行規約。
+# 利用者の決定（2026-12-16。決定用の一覧の D1: 選べて使える。そのポケモンへの効果だけが起こらない）で、公式の裁定・エラッタ・kyuura の研究上の解決ではない（LB1 の停止コードは
+# 厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR13@1 だけに入れる。処理は ``engine._trainer_step``・``engine._resume_trainer``・
+# ``decisions.push_trainer_decision``（照会は ``effects.legend_body_no_effect_lookup``）
+
+TR13_SET_ID = "CS-KYUURA-PLAY-TR13"
+TR13_ADOPTION = ("利用者の決定（2026-12-16。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D1 の案 A: 対象に選べて、トレーナーは使ったことになる。そのポケモンへの効果だけが"
+                 "起こらない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR13_REFERENCES = ("docs/play-convention-tr13-v0.260.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+LEGEND_BODY_TRAINER_TARGET_ID = "PC-LEGEND-BODY-TRAINER-TARGET"
+
+_TR13_CONVENTIONS = (
+    Convention(LEGEND_BODY_TRAINER_TARGET_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［でんせつのからだ］で「トレーナーカード」の効果を受けないバトル場のポケモンを対象にするトレーナーは、選べて使える。トレーナーは使ったことになり、そのポケモンへの"
+               "効果だけが起こらない",
+               content={"adoption": TR13_ADOPTION,
+                        "applies_when": ("LB1 の停止コードで止める箇所のうち、効果の登録が、対象のポケモン 1 匹（入れ替えは対戦ポケモンと控えの 1 組）への 1 つの効果だけの型"
+                                         "（同じ処理の段にコイン・使うための条件の支払い・ほかのポケモンへの効果がない）のトレーナー"),
+                        "identification": "停止コード UNRESOLVED_LEGEND_BODY_TRAINER_TARGET と、効果の登録の型の印（legend_body_no_effect）。カード ID では分けない",
+                        "on_apply": {"log": "効果を与えなかったときに規約を当てた記録（使ったプレイヤー・効果を受けないポケモンの場の番号・トレーナーのカード）と、効果を受けなかった記録",
+                                     "chosen": "決定で、効果を受けないポケモンを選べる。選んだら、そのポケモンへの効果を与えずに使い終える",
+                                     "affected": ("処理の段が効果を受けないポケモンを変えるなら（入れ替える・つける・特殊状態を回復する）、その段を行わずに使い終える。"
+                                                  "入れ替えは対戦ポケモンと控えの両方に起こらない"),
+                                     "card": "トレーナーは使ったことになり、持ち主のトラッシュに置く。つけて使うトレーナーも、つけずにトラッシュする"},
+                        "record": ["player", "pokemon_id", "card"],
+                        "unchanged": ["効果を受けないポケモンを対象にしないときの処理", "印のないトレーナー（コイン・支払い・複数のポケモンへの効果がある型）の LB1 の停止",
+                                      "一部だけが止まるトレーナー（全員の回復・お互いの入れ替えなど。v0.117 から効果を受けないポケモンを除いて続ける）",
+                                      "まきちらせ!ベトベトガスとの組み合わせ（LB2）", "使うための条件の確かめ（控えがいない・回復するダメージがないなど）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_LEGEND_BODY_TRAINER_TARGET",), references=TR13_REFERENCES),
+)
+TR13_MEMBERS = tuple((c.id, c.version) for c in _TR13_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR13_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR13_SET_ID, 1): ConventionSet(TR13_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS,
+                                    description=("v0.260 の開発用の部分的な集合: CS-KYUURA-PLAY-TR12@1 の 31 規約と、［でんせつのからだ］のポケモンを対象にするトレーナーの続行規約 1 件。"
+                                                 "20 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -797,6 +840,8 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-UP-TO-ZERO-CHOICE", 1): "sha256:669e8802560fa4203096bf17f0720388452936a4fa5f8e788ac39cff1bcc7659",
     # v0.259: 特殊能力で選ぶカードが 0 枚になるときの続行規約（利用者の採用。2026-12-16）
     ("PC-POWER-ZERO-CARDS", 1): "sha256:4198fa5023e90275d623ed1b6c3a1491b1928735a7ee5a7da9e498bf6f54b173",
+    # v0.260: ［でんせつのからだ］のポケモンを対象にするトレーナーの続行規約（利用者の採用。2026-12-16）
+    ("PC-LEGEND-BODY-TRAINER-TARGET", 1): "sha256:9f5f2da62b814986d0fc7a6fdf3df7b5b8d24142d4aa7295156103329e428e64",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -812,6 +857,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR10", 1): "sha256:ee8c2e77ca5e1f03a26b39af0dec36443cf6e127e1fe1ff0afd7b6287510a549",  # v0.257: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR11", 1): "sha256:ed94ff9422b8277258bcdd2d722b05edbb8b22b29fbec17f33f33d368698990c",  # v0.258: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR12", 1): "sha256:b5ff6198a7fc46aeeb3f5cefefc6dd8dc444bbe8e0358f9b3fa62acbb3c42288",  # v0.259: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR13", 1): "sha256:b9fbf3008bc30e000d035035265daf678ab266f6f363669f2775da519c43982d",  # v0.260: 開発用の部分的な集合
 })
 
 

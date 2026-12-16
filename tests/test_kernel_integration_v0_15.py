@@ -218,7 +218,10 @@ class DependencyTest(unittest.TestCase):
                                  # v0.139: 次にサイドを取るプレイヤーの決定の確かめは、決定がいるかどうか（``resolution.prize_order_matters``）を読むだけ
                                  # （docs/prize-order-hc1-fix-v0.139.md 2.3 節）。v0.140: 先にサイドを取るプレイヤーの決定（``resolution.prize_first_needed``）に改めた
                                  # （docs/prize-order-user-rule-v0.140.md 2 章）
-                                 "_prize_first_decision_problems"})
+                                 "_prize_first_decision_problems",
+                                 # v0.260: トレーナーの 1 つの段（``_trainer_step``）と、［でんせつのからだ］で効果が起こらない終わり方（``_legend_body_no_effect``）は
+                                 # 設定（``resolution.Context``）を渡すだけ（docs/play-convention-tr13-v0.260.md 2 章）
+                                 "_trainer_step", "_legend_body_no_effect"})
         trial_names = {
             node.attr
             for function in functions if function.name in ("_decision_has_unstopped_answer", "_trainer_dead_end")

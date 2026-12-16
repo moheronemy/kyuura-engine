@@ -187,6 +187,15 @@ SPEC_ADOPTIONS.update({
                             "note": ("PC-UP-TO-ZERO（proposal のまま）の対象のうち、特殊能力の PW3 の規約（0 枚を選べる。山札に選べるカードがなければ、使えて選ばずに山札を切る。"
                                      "公開の情報で選ぶものがなければ使えない）。案そのものは採用していない")},
 })
+# v0.260（docs/play-convention-tr13-v0.260.md）: 決定用の一覧の D1 の採用（候補ではない。族 PF-TEXT-READING の LB1 の規約）
+_TR13_ADOPTION = {"on": "2026-12-16", "by": "user", "version": "0.260.0", "set": ["CS-KYUURA-PLAY-TR13", 1], "document": "docs/play-convention-tr13-v0.260.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-LEGEND-BODY-TRAINER-TARGET": {**_TR13_ADOPTION, "convention": ["PC-LEGEND-BODY-TRAINER-TARGET", 1],
+                                      "scenes": ["UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"],
+                                      "note": ("LB1 の規約（選べて使える。トレーナーは使ったことになり、そのポケモンへの効果だけが起こらない）。規約がはたらくのは、対象 1 匹への "
+                                               "1 つの効果だけの 7 つの型。同じ段に条件の支払い・コインがある型と LB2 は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
