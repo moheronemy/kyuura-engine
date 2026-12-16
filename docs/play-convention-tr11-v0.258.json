@@ -255,7 +255,24 @@
  "tests": {
   "new_module": "tests/test_play_convention_tr11_v0_258.py",
   "new_tests": 23,
-  "scenes_covered": 24
+  "scenes_covered": 24,
+  "related": {
+   "modules": 137,
+   "tests": 4359,
+   "failures": 0
+  },
+  "full": {
+   "modules": 432,
+   "tests": 10007,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1,
+   "previous": {
+    "version": "0.257.0",
+    "modules": 431,
+    "tests": 9984
+   }
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない",
