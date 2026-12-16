@@ -182,7 +182,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `attach_from_deck` | `effects.py` CoinAttachFromDeckOnEntry.resolve | `use.player` | `options` | `self.max_cards` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachBasicEnergyFromDeckToSelf.run | `run.player` | `options` | `count` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachFromDeck.run | `run.player` | `candidates` | `high` | started_search | unconfirmed |
-| `attach_from_deck` | `resolution/programs.py` AttachFromDeckByHeads.run | `run.player` | `cards` | `heads` | started_search | unconfirmed |
+| `attach_from_deck` | `resolution/programs.py` AttachFromDeckByHeads.run | `run.player` | `cards` | `heads if usable >= heads or not follows else usable` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachFromDeckToBench._bench_first_resume | `run.player` | `candidates` | `1 if candidates else 0` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachFromDeckToBench.run | `run.player` | `candidates` | `1 if candidates else 0` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachFromDeckUpToNamedCount.run | `run.player` | `self.candidates(run)` | `count` | started_search | unconfirmed |
@@ -235,7 +235,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `discard_from_hand` | `effects.py` TrainerTurnEffectTrainer.resolve | `use.player` | `state.players[use.player].hand` | `self.discard_cost` | own_cards | unconfirmed |
 | `discard_from_hand` | `engine.py` ._start_trainer_use | `use.player` | `tuple(state.players[use.player].hand)` | `extra_cost[1].discard` | own_cards | unconfirmed |
 | `discard_opponent_energy` | `effects.py` DiscardAttachedEnergyTrainer._opponent_stage | `use.player` | `_attached_cards(self._removable(state, use))` | `1` | public | single |
-| `discard_opponent_energy` | `effects.py` DiscardAttachedEnergyTrainer.resume | `use.player` | `tuple(target.energy)` | `self.opponent_cards` | public | not_significant |
+| `discard_opponent_energy` | `effects.py` DiscardAttachedEnergyTrainer.resume | `use.player` | `tuple(target.energy)` | `count` | public | not_significant |
 | `discard_opponent_energy` | `resolution/programs.py` DiscardChosenTypedEnergyUntilTails.run | `run.player` | `options` | `heads` | public | not_significant |
 | `discard_opponent_energy` | `resolution/programs.py` DiscardOpponentEnergy._next | `run.player` | `options` | `1` | public | single |
 | `discard_opponent_energy` | `resolution/programs.py` DiscardOpponentEnergyByHeads.run | `run.player` | `options` | `heads` | public | not_significant |
@@ -263,11 +263,11 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `exp_all_order` | `resolution/flow.py` ._offer_exp_all | `owner` |  | `1` | public | single |
 | `forced_switch` | `resolution/programs.py` ForceSwitch.run | `chooser` | `list(options)` | `1` | public | single |
 | `hand_to_active` | `effects.py` BenchActiveThenHandBasicToActive.resolve | `use.player` | `_hand_basics(state, use.player, text_era(use.card_id))` | `1` | own_cards | single |
-| `hand_to_deck` | `effects.py` DrawThenReturnHandCardsToDeck.resolve | `use.player` | `state.players[use.player].hand` | `self.count` | own_cards | unconfirmed |
-| `hand_to_deck` | `effects.py` ReturnHandToDeckThenDraw.resolve | `use.player` | `state.players[use.player].hand` | `self.count` | own_cards | unconfirmed |
+| `hand_to_deck` | `effects.py` DrawThenReturnHandCardsToDeck.resolve | `use.player` | `hand` | `count` | own_cards | unconfirmed |
+| `hand_to_deck` | `effects.py` ReturnHandToDeckThenDraw.resolve | `use.player` | `hand` | `count` | own_cards | unconfirmed |
 | `hand_to_deck` | `effects.py` SearchDeckTrainer.resolve | `use.player` | `hand` | `self.return_cost` | own_cards | unconfirmed |
 | `hand_to_deck` | `resolution/programs.py` ReturnHandThenRevealEnergy.run | `run.player` | `list(hand)` | `min(self.max_cards, len(hand))` | own_cards | unconfirmed |
-| `hand_to_deck` | `resolution/programs.py` ReturnHandToDeck.run | `run.player` | `list(hand)` | `self.count` | own_cards | unconfirmed |
+| `hand_to_deck` | `resolution/programs.py` ReturnHandToDeck.run | `run.player` | `list(hand)` | `count` | own_cards | unconfirmed |
 | `heal_allocation` | `resolution/programs.py` AllocateHeal.run | `self.owner(run)` | `tuple(range(len(table)))` | `1` | public | single |
 | `janken_hand` | `effects.py` RockPaperScissorsRefreshHand._ask | `use.player` | `range(len(JANKEN_HANDS))` | `1` | public | single |
 | `janken_hand` | `effects.py` RockPaperScissorsRefreshHand.resume | `1 - use.player` | `range(len(JANKEN_HANDS))` | `1` | public | single |
@@ -339,7 +339,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `revive_source` | `effects.py` FossilEggRevive.resolve | `use.player` | `options` | `1` | own_cards | single |
 | `search_deck` | `effects.py` BreederCoupleSearch._next | `use.player` | `options` | `1 if options else 0` | started_search | unconfirmed |
 | `search_deck` | `effects.py` CoinEvolveSelfFromDeck.resolve | `use.player` | `candidates` | `count` | started_search | unconfirmed |
-| `search_deck` | `effects.py` CoinsSearchBasicEnergyPerHeads.resolve | `use.player` | `deck_cards_matching(state, use.player, self.TARGET)` | `heads` | started_search | unconfirmed |
+| `search_deck` | `effects.py` CoinsSearchBasicEnergyPerHeads.resolve | `use.player` | `options` | `count` | started_search | unconfirmed |
 | `search_deck` | `effects.py` DiscardFromHandThenSearchDeck.resume | `use.player` | `sorted(state.players[use.player].deck)` | `self.search` | started_search | unconfirmed |
 | `search_deck` | `effects.py` EachPlayerSearchToolOnEntry.resume | `player` | `options` | `1 if options else 0` | started_search | unconfirmed |
 | `search_deck` | `effects.py` ReturnHandEnergyThenCoinSearchBasicEnergy.resume | `use.player` | `options` | `min(self.count, len(options))` | started_search | unconfirmed |
@@ -407,7 +407,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `select_pokemon` | `effects.py` DamageOpponentPokemonOnEntry.resolve | `use.player` | `[p.pokemon_id for p in state.players[1 - use.player].in_play()]` | `1` | public | single |
 | `select_pokemon` | `effects.py` DevolveOneToHandWithBan.resolve | `use.player` | `candidates` | `1` | public | single |
 | `select_pokemon` | `effects.py` DevolveOwnPokemon.resolve | `use.player` | `candidates` | `1` | public | single |
-| `select_pokemon` | `effects.py` DiscardAttachedEnergyTrainer._opponent_stage | `use.player` | `[p.pokemon_id for p in opponent]` | `1` | public | single |
+| `select_pokemon` | `effects.py` DiscardAttachedEnergyTrainer._opponent_stage | `use.player` | `options` | `1` | public | single |
 | `select_pokemon` | `effects.py` DiscardDeckTopAttachTypeEnergyThenEndTurn._next | `use.player` | `targets` | `1` | public | single |
 | `select_pokemon` | `effects.py` DiscardEnergyThenHealTrainer.resolve | `use.player` | `[p.pokemon_id for p in targets]` | `1` | public | single |
 | `select_pokemon` | `effects.py` EvolutionPermissionForOwnerPokemon.resolve | `use.player` | `owner_pokemon(state, use.player, self.owner)` | `1` | public | single |

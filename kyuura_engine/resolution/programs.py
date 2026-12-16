@@ -4774,6 +4774,19 @@ class FailOnAllTails(Element):
         return False
 
 
+def stated_choice_count(run: AttackRun, required: int, available: int, detail: str, *, case: str = E.STATED_PUBLIC_CASE, target_owner: int | None = None) -> int:
+    """v0.257（docs/play-convention-tr10-v0.257.md）: ワザの要素が、決まった数 ``required`` のカード・ポケモンを選ばせる直前に呼ぶ。選ぶ数を返す。
+
+    足りれば ``required``。足りなければ、続行規約（FC1 の事例 ``case``）があれば規約を当てた記録を書いて ``available``（あるだけ。0 なら呼ぶ側がその内容を処理しない）、
+    なければ今までどおり問い ``stated_cards_short``（FC1）で止める。要素の共通の処理で、カード ID では分けない。"""
+    if required <= available:
+        return required
+    if E.stated_short_continuation(run.state, case) is None:
+        raise run.res.question("stated_cards_short", detail)
+    return E.stated_count(run.state, required, available, case=case, user=run.player, source=str(run.key),
+                          target_owner=run.player if target_owner is None else target_owner)
+
+
 @dataclass(frozen=True)
 class DiscardOpponentEnergyByHeads(DiscardOpponentEnergy):
     """v0.120: ワザ全体のコイン ``heads_of`` の「おもて」の数ぶんの「エネルギーカード」を、相手（相手の対戦ポケモン）からトラッシュする（キングドラの「たつまき」）。選ぶのはワザを使った
@@ -4805,8 +4818,8 @@ class DiscardOpponentEnergyByHeads(DiscardOpponentEnergy):
             E.note_energy_discard_voided(run.state, void, cause=E.DISCARD_BY_ATTACK, by_player=run.player, effect=str(run.key))
             return False
         options = self._energy(run, target)
-        if len(options) < heads:
-            raise run.res.question("stated_cards_short", f"相手のエネルギーカード {len(options)} 枚（「おもて」の数 {heads}）")
+        # v0.257: 続行規約があれば、あるだけ（1 枚以上。0 枚は上で処理の対象がない）
+        heads = stated_choice_count(run, heads, len(options), f"相手のエネルギーカード {len(options)} 枚（「おもて」の数 {heads}）", target_owner=opponent)
         problems = {uid: E.energy_discard_problem(run.state, target, uid, cause=E.DISCARD_BY_ATTACK, by_player=run.player) for uid in options}
         blocked = tuple(uid for uid in options if problems[uid] is not None)
         if len(options) - len(blocked) < heads:
@@ -4823,7 +4836,7 @@ class DiscardOpponentEnergyByHeads(DiscardOpponentEnergy):
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         opponent = 1 - run.player
         found = run.state.find_pokemon(run.carried["target"])
-        if found is None or found[0] != opponent or len(choices) != run.heads(self.heads_of) or any(uid not in found[1].energy for uid in choices):
+        if found is None or found[0] != opponent or len(choices) != decision.min_choices or any(uid not in found[1].energy for uid in choices):
             raise RuntimeError(f"トラッシュに選んだカード {choices} が、相手の対戦ポケモンについている「おもて」の数のカードではない（エンジンの不具合）")
         target = found[1]
         attacker = run.attacker()
@@ -5868,15 +5881,17 @@ class ChosenBenchDamages(Element):
         bench = run.state.players[1 - run.player].bench
         if not bench:
             return False
-        if self.exact and len(bench) < self.max_targets:
-            raise run.res.question("stated_cards_short", f"相手の控えポケモン {len(bench)} 匹（説明は {self.max_targets} 匹）")
-        run.suspend(kind=SELECT_POKEMON, player=run.player, options=[p.pokemon_id for p in bench], min_choices=self.max_targets if self.exact else 0,
+        exact = 0
+        if self.exact:  # v0.257: 続行規約があれば、いるだけ（1 匹以上。0 匹は上で処理の対象がない）
+            exact = stated_choice_count(run, self.max_targets, len(bench), f"相手の控えポケモン {len(bench)} 匹（説明は {self.max_targets} 匹）",
+                                        target_owner=1 - run.player)
+        run.suspend(kind=SELECT_POKEMON, player=run.player, options=[p.pokemon_id for p in bench], min_choices=exact,
                     max_choices=min(self.max_targets, len(bench)), carry=True)
         return True
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
-        if self.exact and len(choices) != self.max_targets:
-            raise RuntimeError(f"選んだポケモン {choices} が {self.max_targets} 匹ではない（エンジンの不具合）")
+        if self.exact and len(choices) != decision.min_choices:
+            raise RuntimeError(f"選んだポケモン {choices} が {decision.min_choices} 匹ではない（エンジンの不具合）")
         if not choices:
             raise UnsupportedError(
                 "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
@@ -7078,14 +7093,14 @@ class RecoverEnergyByHeads(Element):
         candidates = self.candidates(run)
         if not heads or not candidates:
             return False
-        if len(candidates) < heads:
-            raise run.res.question("stated_cards_short", f"トラッシュの「{self.energy_type.ja}」エネルギーカード {len(candidates)} 枚（「おもて」の数 {heads}）")
+        # v0.257: 続行規約があれば、あるだけ（1 枚以上。0 枚は上で処理の対象がない）
+        heads = stated_choice_count(run, heads, len(candidates), f"トラッシュの「{self.energy_type.ja}」エネルギーカード {len(candidates)} 枚（「おもて」の数 {heads}）")
         run.suspend(kind=RECOVER_ENERGY, player=run.player, options=candidates, min_choices=heads, max_choices=heads)
         return True
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         candidates = self.candidates(run)
-        if len(choices) != run.heads(self.heads_of) or len(set(choices)) != len(choices) or any(uid not in candidates for uid in choices):
+        if len(choices) != decision.min_choices or len(set(choices)) != len(choices) or any(uid not in candidates for uid in choices):
             raise RuntimeError(f"手札に加えるカード {choices} が、トラッシュの「{self.energy_type.ja}」エネルギーカードの「おもて」の数ではない（エンジンの不具合）")
         cards = tuple(uid for uid in run.state.players[run.player].discard if uid in choices)
         return_discard_to_hand(run.state, run.player, cards)
@@ -7903,19 +7918,20 @@ class ReturnHandToDeck(Element):
         if self.gate is not None and not run.coin_is(self.gate):
             return False
         hand = run.state.players[run.player].hand
-        if len(hand) < self.count:
-            raise run.res.question("stated_cards_short", f"手札 {len(hand)} 枚（説明は {self.count} 枚）")
-        run.suspend(kind=HAND_TO_DECK, player=run.player, options=list(hand), min_choices=self.count, max_choices=self.count)
+        count = stated_choice_count(run, self.count, len(hand), f"手札 {len(hand)} 枚（説明は {self.count} 枚）")
+        if not count:
+            return False  # v0.257: 続行規約があって手札が 0 枚。もどすカードがないので、この内容を処理しない（山札を切らない）
+        run.suspend(kind=HAND_TO_DECK, player=run.player, options=list(hand), min_choices=count, max_choices=count)
         return True
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
-        if len(choices) != self.count:
-            raise RuntimeError(f"山札にもどすカード {choices} が {self.count} 枚ではない（エンジンの不具合）")
+        if len(choices) != decision.min_choices:
+            raise RuntimeError(f"山札にもどすカード {choices} が {decision.min_choices} 枚ではない（エンジンの不具合）")
         _hand_to_deck(run, choices)
         shuffle_in_attack(run, self, run.player)
 
     def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
-        return card_id_answers(run.state, decision, (self.count,))
+        return card_id_answers(run.state, decision, (decision.min_choices,))
 
 
 @dataclass(frozen=True)
@@ -7977,7 +7993,11 @@ class ReturnHandThenRevealEnergy(Element):
             # （別の答えを試せる状態にもどさない。処理できる数は公開の記録に書かない）。0 枚なら今までどおり選び出す内容の対象がない（p.309）
             _hand_to_deck(run, choices)
             available = len(E.deck_basic_energy_cards(state, run.player))
-            if available:
+            wanted = count if available else 0
+            if 0 < available < count and E.stated_short_continuation(state, E.STATED_DECK_CASE) is not None:
+                # v0.257: 続行規約（事例 #deck-contents）があれば、途中停止にせず、あるだけ選び出す（選べる数は、見せるカードの数と同じ）
+                wanted = E.stated_count(state, count, available, case=E.STATED_DECK_CASE, user=run.player, source=str(run.key), target_owner=run.player)
+            elif available:
                 check_quantity(state, required=count, available=available, code=E.STATED_CARDS_SHORT_CODE,
                                message=f"てじなで、もどしたあとの山札の基本エネルギーカードが、もどした枚数より少ない: {E.STATED_CARDS_SHORT_REASON}",
                                references=("kyuura UQ-STATED-COUNT-SHORT", "docs/stated-cards-short-w44-v0.252.md"), source=str(run.key), player=run.player,
@@ -7985,7 +8005,6 @@ class ReturnHandThenRevealEnergy(Element):
                                pending=(REVEAL_BASIC_ENERGY_FROM_DECK, "shuffle_deck", "finish_attack"))
             # v0.150（docs/deck-search-decision-presence-v0.150.md 3 章）: もどしたあとの山札（1 枚以上ある）の基本エネルギーカードが 0 枚でも、選べるもののない決定（0〜0 枚）を出して
             # 答えを待つ（v0.84 の A3。山札の中身で決定の有無を変えない）。答えのあとログ ``reveal_from_deck_none``
-            wanted = count if available else 0
             run.suspend(kind=SEARCH_DECK, player=run.player, options=E.deck_basic_energy_cards(state, run.player), min_choices=wanted, max_choices=wanted,
                         extra=(("count", count),))
             return
@@ -7995,8 +8014,8 @@ class ReturnHandThenRevealEnergy(Element):
             state.add_event("reveal_from_deck_none", player=run.player, pokemon_id=run.fs.frame.source_pid, effect=str(run.key), category="basic_energy", count=count)
             shuffle_in_attack(run, self, run.player)
             return
-        if len(choices) != count or any(uid not in candidates for uid in choices):
-            raise RuntimeError(f"てじなで選んだカード {choices} が、山札の基本エネルギーカード {count} 枚ではない（エンジンの不具合）")
+        if len(choices) != decision.min_choices or any(uid not in candidates for uid in choices):
+            raise RuntimeError(f"てじなで選んだカード {choices} が、山札の基本エネルギーカード {decision.min_choices} 枚ではない（エンジンの不具合）")
         for uid in (uid for uid in candidates if uid in choices):  # 山札の uid の小さい順（選んだ順によらない）
             reveal_deck_to_hand(state, run.player, uid, effect=str(run.key), identify=True)
         shuffle_in_attack(run, self, run.player)
@@ -8005,7 +8024,9 @@ class ReturnHandThenRevealEnergy(Element):
         if decision.kind == HAND_TO_DECK:
             # 0 枚（GS1）と、足りない枚数（FC1）は答えのときに止めるもので、ワザの宣言を止める理由ではない（1 枚を選べば、どちらにも当たらない）
             # v0.151: 足りないかもしれない答えも、実際の山札ではなく配分を読まない確かめ（``_may_fall_short``）で除く
-            return [answer for answer in card_id_answers(run.state, decision, range(1, decision.max_choices + 1)) if not self._may_fall_short(run, answer)]
+            # v0.257: 続行規約があれば、足りない答えも途中停止にならない（あるだけ選び出す）ので、除かない
+            follows = E.stated_short_continuation(run.state, E.STATED_DECK_CASE) is not None
+            return [answer for answer in card_id_answers(run.state, decision, range(1, decision.max_choices + 1)) if follows or not self._may_fall_short(run, answer)]
         return card_id_answers(run.state, decision, (decision.min_choices,))
 
 
@@ -8476,8 +8497,8 @@ class LookHandCardToDeck(Element):
     def run(self, run: AttackRun) -> bool:
         opponent = 1 - run.player
         hand = run.state.players[opponent].hand
-        if not hand:
-            raise run.res.question("stated_cards_short", "相手の手札 0 枚（説明は 1 枚）")
+        if not stated_choice_count(run, 1, len(hand), "相手の手札 0 枚（説明は 1 枚）", target_owner=opponent):
+            return False  # v0.257: 続行規約があって相手の手札が 0 枚。見るカードがないので、この内容を処理しない（山札を切らない）
         run.suspend(kind=SELECT_HAND_CARD, player=run.player, options=tuple(range(len(hand))), extra=(("owner", opponent),))
         return True
 
@@ -10428,7 +10449,7 @@ class BubbleJump(Element):
         if run.knocked_out(attacker):
             run.ko_prevention_conflict(attacker, run.player)
             return False
-        if 0 < len(attacker.energy) < self.count:
+        if 0 < len(attacker.energy) < self.count and E.stated_short_continuation(state, E.STATED_PUBLIC_CASE) is None:  # v0.257: 続行規約があれば、あるだけ
             question = QUESTIONS["stated_cards_short"]
             raise UnsupportedError(question.code, f"{question.message}（ワザ {run.key}・ついているエネルギーカード {len(attacker.energy)} 枚。2 枚をはがす）")
         if run.flip(1).results[0] is not HEADS:
@@ -10457,6 +10478,8 @@ class BubbleJump(Element):
                 run.suspend(kind=MOVE_ENERGY, player=run.player, options=tuple(attacker.energy), min_choices=self.count, max_choices=self.count, carry=True,
                             extra=(("stage", "energy"), ("target", target)))
                 return
+            # v0.257: 2 枚より少ない（続行規約がある）ときは、つけ替える前に規約を当てた記録
+            E.stated_count(state, self.count, len(attacker.energy), case=E.STATED_PUBLIC_CASE, user=run.player, source=str(run.key), target_owner=run.player)
             self._move(run, attacker, target, tuple(attacker.energy))
             return
         target = run.carried["target"]
@@ -14185,19 +14208,21 @@ class AttachFromDeckByHeads(Element):
         def fits(uid: int) -> bool:  # ``deck_energy_candidates`` の 1 枚ずつの条件（カードの定義だけで決まる）
             return state.card_def(uid).is_basic_energy and state.card_def(uid).provides is self.energy_type
 
-        if E.deck_lower_bound_where(state, run.player, fits) < heads and E.deck_count_may_fall_short(state, run.player, fits, heads):
+        follows = E.stated_short_continuation(state, E.STATED_DECK_CASE) is not None  # v0.257: 続行規約があれば、山札の中身によらずに進み、足りなければあるだけ
+        if not follows and E.deck_lower_bound_where(state, run.player, fits) < heads and E.deck_count_may_fall_short(state, run.player, fits, heads):
             raise run.res.question("stated_cards_short", f"山札の「{self.energy_type.ja}」エネルギーカードが「おもて」の数 {heads} 枚より少ないかもしれない（{DECK_PRECHECK_NOTE}）")
-        if 0 < usable < heads:
+        if 0 < usable < heads and not follows:
             raise RuntimeError(f"ワザ {run.key} の山札を見る前の確かめを通ったのに、山札の選べるカードが「おもて」の数 {heads} 枚より少ない（エンジンの不具合）")
-        low = heads if usable >= heads else 0
-        run.suspend(kind=ATTACH_FROM_DECK, player=run.player, options=cards, min_choices=low, max_choices=heads, carry=True, extra=(("stage", "card"), ("heads", heads)))
+        low = heads if usable >= heads else usable if follows else 0
+        run.suspend(kind=ATTACH_FROM_DECK, player=run.player, options=cards, min_choices=low, max_choices=heads if usable >= heads or not follows else usable, carry=True,
+                    extra=(("stage", "card"), ("heads", heads)))
         return True
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         heads = run.carried["heads"]
         if decision.kind == ATTACH_FROM_DECK:
             cards = self.cards(run)
-            wanted = heads if len(cards) >= heads else 0
+            wanted = decision.min_choices  # v0.257: 続行規約があって足りなければ、あるだけ
             if len(set(choices)) != len(choices) or any(card not in cards for card in choices) or len(choices) != wanted:
                 raise RuntimeError(f"つけるカード {choices} が、山札の「{self.energy_type.ja}」エネルギーカードの「おもて」の数 {heads} 枚ではない（エンジンの不具合）")
             if not choices:
@@ -14226,6 +14251,8 @@ class AttachFromDeckByHeads(Element):
 
     def _attach(self, run: AttackRun, chosen: tuple[int, ...], assigned: tuple[int, ...]) -> None:
         state = run.state
+        # v0.257: 続行規約があって足りなかったときは、つける前に規約を当てた記録（選べた数は、つけるカードの数と同じ）
+        E.stated_count(state, run.carried["heads"], len(chosen), case=E.STATED_DECK_CASE, user=run.player, source=str(run.key), target_owner=run.player)
         for card, pid in zip(chosen, assigned):
             target = state.find_pokemon(pid)[1]
             if reaches(run.res, run.fs, run.player, target, E.ENERGY_ATTACH_ELEMENT):
@@ -15024,11 +15051,12 @@ class AttachBasicEnergyFromDeckToSelf(Element):
         options = E.deck_basic_energy_cards(state, run.player)
         # v0.151（docs/deck-search-stop-oracles-v0.151.md 3 章）: 山札を見る前（宣言の前の先読み）の FC1 は、実際の山札の枚数ではなく、配分を読まない下限と山札にあるかもしれないカード
         # （``effects.deck_count_may_fall_short``）で決める。v0.150 までは実際の山札の枚数を読み、配分で宣言の受理・拒否と理由の文（枚数）が変わった（PSP-DECK-SEARCH-STOP-ORACLES）
-        if E.deck_count_may_fall_short(state, run.player, lambda uid: state.card_def(uid).is_basic_energy, self.cards):
+        follows = E.stated_short_continuation(state, E.STATED_DECK_CASE) is not None  # v0.257: 続行規約があれば、山札の中身によらずに進み、足りなければあるだけ
+        if not follows and E.deck_count_may_fall_short(state, run.player, lambda uid: state.card_def(uid).is_basic_energy, self.cards):
             raise run.res.question("stated_cards_short", f"山札の基本エネルギーカードが {self.cards} 枚より少ないかもしれない（{DECK_PRECHECK_NOTE}）")
-        if 0 < len(options) < self.cards:
+        if 0 < len(options) < self.cards and not follows:
             raise RuntimeError(f"ワザ {run.key} の山札を見る前の確かめを通ったのに、山札の基本エネルギーカードが {self.cards} 枚より少ない（エンジンの不具合）")
-        count = self.cards if len(options) >= self.cards else 0
+        count = self.cards if len(options) >= self.cards else len(options) if follows else 0
         run.suspend(kind=ATTACH_FROM_DECK, player=run.player, options=options, min_choices=count, max_choices=count, carry=True)
         return True
 
@@ -15036,12 +15064,14 @@ class AttachBasicEnergyFromDeckToSelf(Element):
         state = run.state
         attacker = run.attacker()
         options = E.deck_basic_energy_cards(state, run.player)
-        wanted = self.cards if len(options) >= self.cards else 0
+        wanted = decision.min_choices  # v0.257: 続行規約があって足りなければ、あるだけ
         if len(set(choices)) != len(choices) or any(card not in options for card in choices) or len(choices) != wanted:
             raise RuntimeError(f"つけるカード {choices} が、山札の基本エネルギーカードの {wanted} 枚ではない（エンジンの不具合）")
         if not choices:
             self._none(run, attacker, "no_candidates")
             return
+        if len(options) < self.cards:  # v0.257: つける前に規約を当てた記録（選べる数は、つけるカードの数と同じ）
+            E.stated_count(state, self.cards, len(options), case=E.STATED_DECK_CASE, user=run.player, source=str(run.key), target_owner=run.player)
         cards = tuple(uid for uid in options if uid in choices)  # 山札の uid の小さい順につける（選んだ順によらない）
         for card in cards:
             attach_from_deck(state, run.player, card, attacker)
