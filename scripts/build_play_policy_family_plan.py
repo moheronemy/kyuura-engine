@@ -178,6 +178,15 @@ SPEC_ADOPTIONS.update({
                              "note": ("PC-UP-TO-ZERO（proposal のまま）の対象のうち、10 の停止コードの 0 の答えの規約（0 を選べる。そのあとの処理に進む）。特殊能力の PW3 と、"
                                       "採用済みの ER9・H4 の規約の経路の外は入っていない。案そのものは採用していない")},
 })
+_TR12_ADOPTION = {"on": "2026-12-16", "by": "user", "version": "0.259.0", "set": ["CS-KYUURA-PLAY-TR12", 1], "document": "docs/play-convention-tr12-v0.259.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-POWER-ZERO-CARDS": {**_TR12_ADOPTION, "convention": ["PC-POWER-ZERO-CARDS", 1],
+                            "scenes": ["UNRESOLVED_POWER_ZERO_CARDS"],
+                            "related_candidate": "PC-UP-TO-ZERO",
+                            "note": ("PC-UP-TO-ZERO（proposal のまま）の対象のうち、特殊能力の PW3 の規約（0 枚を選べる。山札に選べるカードがなければ、使えて選ばずに山札を切る。"
+                                     "公開の情報で選ぶものがなければ使えない）。案そのものは採用していない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -1,0 +1,261 @@
+{
+ "format": "kyuura-play-convention-tr12/1",
+ "date": "2026-12-16",
+ "document": "docs/play-convention-tr12-v0.259.md",
+ "branch": "claude/power-zero-v0259",
+ "base_commit": "e8366af",
+ "engine_version": "0.259.0",
+ "decision": {
+  "date": "2026-12-16",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "group": "G1",
+  "item": "D6",
+  "statement": "場所で分ける（選べるものがあるのに 0 枚を選ぶなら受け付ける。山札など見えない場所に選べるカードがないなら、使えて何も選ばずに終える。山札は切る。公開の情報で対象がなければ使えない）",
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "山札が 0 枚（公開の枚数）なら、山札から選び出す特殊能力は使えない",
+   "場に出たときに使える特殊能力は、使えない場面で使う機会を出さない",
+   "自分の手札に進化カードがない「ばける」は使えない",
+   "0 枚を選んでも、選べるカードがなくても、使ったことになる（自分の番ごとの回数に数える）",
+   "山札に選べるカードがあるときの「1 枚選び出し」は、かならず 1 枚選ぶ"
+  ]
+ },
+ "convention": {
+  "id": "PC-POWER-ZERO-CARDS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:4198fa5023e90275d623ed1b6c3a1491b1928735a7ee5a7da9e498bf6f54b173",
+  "scenes": [
+   "UNRESOLVED_POWER_ZERO_CARDS"
+  ],
+  "rulings": {
+   "UNRESOLVED_POWER_ZERO_CARDS": "PW3"
+  },
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "available"
+  ],
+  "record_note": "選べたものの数（available）は、相手にも見える決定のときだけ書く",
+  "illegal_code_when_none": "NO_CARDS_FOR_POWER"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR12",
+  "version": 1,
+  "digest": "sha256:b5ff6198a7fc46aeeb3f5cefefc6dd8dc444bbe8e0358f9b3fa62acbb3c42288",
+  "members": 31,
+  "based_on": "CS-KYUURA-PLAY-TR11@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "powers": [
+  {
+   "effect": "TakeEnergiesToSelf",
+   "cards": [
+    "PMCG5-010"
+   ],
+   "name": "ようぶんきゅうしゅう",
+   "handling": [
+    "zero_chosen",
+    "public_none"
+   ]
+  },
+  {
+   "effect": "GatherTypeEnergyCardsToSelf",
+   "cards": [
+    "PF2-009"
+   ],
+   "name": "ファイヤーレイズ",
+   "handling": [
+    "zero_chosen",
+    "public_none"
+   ]
+  },
+  {
+   "effect": "BenchBasicsFromDeckOnEntry",
+   "cards": [
+    "PMCG4-053"
+   ],
+   "name": "てしたをよぶ",
+   "handling": [
+    "zero_chosen",
+    "deck_none",
+    "public_none"
+   ]
+  },
+  {
+   "effect": "CoinAttachFromDeckOnEntry",
+   "cards": [
+    "PF1-006"
+   ],
+   "name": "ファイヤーブースト",
+   "handling": [
+    "zero_chosen"
+   ]
+  },
+  {
+   "effect": "SearchEvolutionCardToHand",
+   "cards": [
+    "PMCG4-052"
+   ],
+   "name": "しんかのひかり",
+   "handling": [
+    "deck_none",
+    "public_none"
+   ]
+  },
+  {
+   "effect": "SearchDeckWithBenchLettersToHand",
+   "cards": [
+    "neo2-026",
+    "PRN-034"
+   ],
+   "name": "FIND・JOIN",
+   "handling": [
+    "deck_none",
+    "public_none"
+   ]
+  },
+  {
+   "effect": "CoinAttachEnergyFromDeckToOwnPokemon",
+   "cards": [
+    "neo3-033",
+    "neo4-062"
+   ],
+   "name": "YIELD・GIVE",
+   "handling": [
+    "deck_none",
+    "public_none"
+   ]
+  },
+  {
+   "effect": "SearchNamedTrainerOnEntry",
+   "cards": [
+    "PMCG6-071"
+   ],
+   "name": "ボスをよぶ",
+   "handling": [
+    "deck_none",
+    "public_none"
+   ]
+  },
+  {
+   "effect": "BenchNameGroupFromDeckOnEntry",
+   "cards": [
+    "neo2-023"
+   ],
+   "name": "INCREASE",
+   "handling": [
+    "deck_none",
+    "public_none"
+   ]
+  },
+  {
+   "effect": "CoinAttachFromDiscardToTypePokemon",
+   "cards": [
+    "neo1-021"
+   ],
+   "name": "ファイヤーリチャージ",
+   "handling": [
+    "public_none"
+   ]
+  },
+  {
+   "effect": "PeekCard",
+   "cards": [
+    "PMCG2-028",
+    "PR1-061"
+   ],
+   "name": "スパイ",
+   "handling": [
+    "public_none"
+   ]
+  },
+  {
+   "effect": "SwapPrizeWithDeckTop",
+   "cards": [
+    "PMCG4-045"
+   ],
+   "name": "わるふざけ",
+   "handling": [
+    "public_none"
+   ]
+  },
+  {
+   "effect": "CoinPeekOpponentDeckTopMayShuffle",
+   "cards": [
+    "neo4-061"
+   ],
+   "name": "わるぢえ",
+   "handling": [
+    "public_none"
+   ]
+  },
+  {
+   "effect": "LookOpponentDeckTopKeepOrder",
+   "cards": [
+    "PF2-003"
+   ],
+   "name": "OBSERVE",
+   "handling": [
+    "public_none"
+   ]
+  },
+  {
+   "effect": "LookOwnPrizeCard",
+   "cards": [
+    "neo4-051"
+   ],
+   "name": "SEARCH",
+   "handling": [
+    "public_none"
+   ]
+  },
+  {
+   "effect": "Shapeshift",
+   "cards": [
+    "PMCG5-019"
+   ],
+   "name": "ばける",
+   "handling": [
+    "own_hand_none"
+   ]
+  }
+ ],
+ "fix_of_0_258": {
+  "convention": "PC-UP-TO-ZERO-CHOICE@1",
+  "problem": "0 を選んだ記録に、相手に見せない決定（山札・手札から選ぶ）の選べたものの数を書いていた",
+  "fix": "その種類の決定では、選べたものの数を書かない",
+  "convention_content_changed": false
+ },
+ "audit": {
+  "rerun": false,
+  "pw3_rejections_in_0_254": {
+   "count": 44,
+   "games": 18,
+   "set": "CS-KYUURA-PLAY-TR8@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr12_v0_259.py",
+  "new_tests": 24,
+  "updated_module": "tests/test_play_convention_tr11_v0_258.py",
+  "updated_tests": 24,
+  "full": {
+   "commit": "365868e",
+   "modules": 433,
+   "tests": 10032,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1,
+   "chunks": 15
+  }
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない",
+  "監査の対局は行っていない",
+  "族ごとの設計案の候補 PC-UP-TO-ZERO は案のまま"
+ ]
+}

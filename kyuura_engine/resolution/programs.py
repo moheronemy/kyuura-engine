@@ -958,7 +958,8 @@ def resume_moves(run: AttackRun, index: int, decision: PendingDecision, carried:
 def zero_choice(run: "AttackRun", decision: PendingDecision, code: str, message: str, available: int | None = None) -> None:
     """v0.258（docs/play-convention-tr11-v0.258.md）: 「最大 N」「好きなだけ」の決定に 0 を答えたとき。状態の規約集合にその停止コードの続行規約
     （PC-UP-TO-ZERO-CHOICE@1）があれば、規約を当てた記録を書いて戻る（呼ぶ側が 0 のまま続ける）。なければ今までどおり止める（状態を変える前。決定は待ったまま）。"""
-    if not E.zero_choice_accepted(run.state, code, player=decision.player, available=len(decision.options) if available is None else available):
+    if not E.zero_choice_accepted(run.state, code, player=decision.player, available=len(decision.options) if available is None else available,
+                                  decision=decision):
         raise UnsupportedError(code, message)
 
 
@@ -7177,7 +7178,7 @@ class ChosenOpponentHealThenDraw(Element):
             return
         found = state.find_pokemon(decision.context_value("target"))
         if found is not None and found[0] == 1 - run.player and choices[0] == 0 \
-                and E.zero_choice_accepted(state, "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO", player=run.player, available=len(decision.options) - 1):
+                and E.zero_choice_accepted(state, "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO", player=run.player, available=len(decision.options) - 1, decision=decision):
             return
         if found is None or found[0] != 1 - run.player or not 1 <= choices[0] <= found[1].damage // per:
             raise RuntimeError(f"よいおこないでとりのぞく数 {choices}・ポケモン {decision.context_value('target')} が正しくない（エンジンの不具合）")

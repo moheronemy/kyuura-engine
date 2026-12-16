@@ -701,8 +701,55 @@ SETS = MappingProxyType({
                                                  "18 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.259（docs/play-convention-tr12-v0.259.md）: 特殊能力の説明の「最大 N 枚」「1 枚選び出し」などで、選ぶカードが 0 枚になる場面（PW3）の続行規約。利用者の決定
+# （2026-12-16。決定用の一覧の G1 の D6: 場所で分ける）で、公式の裁定・エラッタ・kyuura の研究上の解決ではない（PW3 の停止コードは厳密側・既存の集合で active のまま）。
+# 新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR12@1 だけに入れる。処理は PW3 を投げる箇所（``effects.power_zero_unusable``・``power_zero_accepted``・
+# ``power_deck_search_problem``・``power_search_none`` と、場に出たときの特殊能力の ``entry_blocked``）
+
+TR12_SET_ID = "CS-KYUURA-PLAY-TR12"
+TR12_ADOPTION = ("利用者の決定（2026-12-16。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の G1 の D6: 場所で分ける。選べるものがあるのに 0 枚を選ぶなら受け付ける。"
+                 "山札など見えない場所に選べるカードがないなら、使えて、何も選ばずに終える（山札は切る）。公開の情報で対象がないなら使えない。明示的に選んだ新しいプレイ用の"
+                 "集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR12_REFERENCES = ("docs/play-convention-tr12-v0.259.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+POWER_ZERO_CARDS_ID = "PC-POWER-ZERO-CARDS"
+
+_TR12_CONVENTIONS = (
+    Convention(POWER_ZERO_CARDS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "特殊能力で選ぶカードが 0 枚になるとき: 選べるものがあるのに 0 枚を選ぶなら受け付ける。山札に選べるカードがないなら、使えて、選ばずに山札を切って終える。"
+               "公開の情報で選ぶもの・見るものがないなら使えない",
+               content={"adoption": TR12_ADOPTION,
+                        "applies_when": "PW3 の停止コードを投げる箇所（宣言して使う特殊能力・場に出たときに使える特殊能力）",
+                        "identification": "停止コード UNRESOLVED_POWER_ZERO_CARDS。効果の登録の型の処理で、カード ID では分けない",
+                        "on_apply": {"log": "0 枚の答えを受け付けたとき・山札に選べるカードがなかったときに規約を当てた記録（使ったプレイヤー・場のポケモンの番号。選べたものの数は公開の決定だけ）",
+                                     "zero_chosen": ("「最大 N 枚」の決定で、選べるものがあるのに 0 枚を選んだら受け付ける。何も動かさずに使ったことにする（自分の番ごとの回数に数える）。"
+                                                     "山札を見たなら山札を切る"),
+                                     "deck_none": ("自分の山札から選び出す特殊能力は、山札が 1 枚以上なら、選べるカードがあると確かめられなくても使える（使う前に断らない）。"
+                                                   "さがして選べるカードがなければ、選べるもののない決定に答えて、選ばずに山札を切って終える。コインを投げる特殊能力は、説明のとおり"
+                                                   "コインのあとにさがす"),
+                                     "public_none": ("選ぶもの・見るものがないことが公開の情報（場・トラッシュ・山札やサイドの枚数・ベンチの空き）で分かるときは使えない。宣言して使う"
+                                                     "特殊能力は規約による不正な操作（回数に数えない。記録を書かない）、場に出たときに使える特殊能力は使う機会を出さない"),
+                                     "own_hand_none": "自分の手札から選ぶ特殊能力（ばける）で選べるカードがないときも使えない（手札は使うプレイヤーが見ている。拒否は相手に見えない）"},
+                        "record": ["player", "pokemon_id", "available"],
+                        "unchanged": ["1 枚以上を選ぶ答え", "山札に選べるカードがあるときの「1 枚選び出し」（かならず 1 枚選ぶ）", "トレーナー・ワザの 0 の答え（PC-UP-TO-ZERO-CHOICE）",
+                                      "特殊能力のほかの停止コード（VN1・OB1・HC10・RB1・GG1 など）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_POWER_ZERO_CARDS",), references=TR12_REFERENCES),
+)
+TR12_MEMBERS = tuple((c.id, c.version) for c in _TR12_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR12_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR12_SET_ID, 1): ConventionSet(TR12_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS,
+                                    description=("v0.259 の開発用の部分的な集合: CS-KYUURA-PLAY-TR11@1 の 30 規約と、特殊能力で選ぶカードが 0 枚になるときの続行規約 1 件。"
+                                                 "19 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
-IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS)
+IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
+                                      + TR12_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -748,6 +795,8 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-STATED-CARDS-SHORT", 1): "sha256:d869cef5cdd482a5a8a604d4eb1d14d18bb7acb484cf60916abad99e732829a8",
     # v0.258: 「最大 N」「好きなだけ」で 0 を選べる続行規約（利用者の採用。2026-12-16）
     ("PC-UP-TO-ZERO-CHOICE", 1): "sha256:669e8802560fa4203096bf17f0720388452936a4fa5f8e788ac39cff1bcc7659",
+    # v0.259: 特殊能力で選ぶカードが 0 枚になるときの続行規約（利用者の採用。2026-12-16）
+    ("PC-POWER-ZERO-CARDS", 1): "sha256:4198fa5023e90275d623ed1b6c3a1491b1928735a7ee5a7da9e498bf6f54b173",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -762,6 +811,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR9", 1): "sha256:6d8ff7f9ee82cbda8525ed761e14497a5dca9b6210c1f6ba92a89dd0723e6eff",  # v0.256: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR10", 1): "sha256:ee8c2e77ca5e1f03a26b39af0dec36443cf6e127e1fe1ff0afd7b6287510a549",  # v0.257: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR11", 1): "sha256:ed94ff9422b8277258bcdd2d722b05edbb8b22b29fbec17f33f33d368698990c",  # v0.258: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR12", 1): "sha256:b5ff6198a7fc46aeeb3f5cefefc6dd8dc444bbe8e0358f9b3fa62acbb3c42288",  # v0.259: 開発用の部分的な集合
 })
 
 
