@@ -169,10 +169,42 @@
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr13_v0_260.py",
-  "new_tests": 22
+  "new_tests": 22,
+  "full": {
+   "commit": "c271668",
+   "modules": 434,
+   "tests": 10054,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 1,
+   "chunks": 15,
+   "failure": "tests.test_kernel_integration_v0_15.DependencyTest.test_out_of_scope_handlers_do_not_use_the_kernel",
+   "after_fix": {
+    "modules": [
+     "tests.test_kernel_integration_v0_15",
+     "tests.test_play_convention_tr13_v0_260"
+    ],
+    "tests": 44,
+    "failures": 0,
+    "errors": 0
+   }
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない",
   "監査の対局は行っていない"
- ]
+ ],
+ "audit_rerun": {
+  "commit": "c271668",
+  "conventions": "CS-KYUURA-PLAY-TR13@1",
+  "games": 14,
+  "rejections_tr12": 632,
+  "rejections_tr13": 0,
+  "termination": {
+   "game_over": 13,
+   "limit_accepted": 1
+  },
+  "applied": 37,
+  "post_game_checks": false
+ }
 }
