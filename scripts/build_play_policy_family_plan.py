@@ -144,6 +144,16 @@ SPEC_ADOPTIONS.update({
                                               "#lucky-once-stated-replacement の 1 事例だけを、案と反対の読み方（カードの個体で数えて 1 回使える）で採用した規約。案そのもの・RS1 の #other・"
                                               "SX2・FG1・ほかの対象は採用していない")},
 })
+# v0.256（docs/play-convention-tr9-v0.256.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.254.md）の G2 のうち D11 の採用（候補ではない。PC-STATED-COUNT-SHORT の対象の
+# HC6 の 1 場面だけ。案そのものは proposal のまま）
+_TR9_ADOPTION = {"on": "2026-12-16", "by": "user", "version": "0.256.0", "set": ["CS-KYUURA-PLAY-TR9", 1], "document": "docs/play-convention-tr9-v0.256.md",
+                 "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-DISCARD-DECK-SHORT": {**_TR9_ADOPTION, "convention": ["PC-DISCARD-DECK-SHORT", 1], "scenes": ["UNRESOLVED_DISCARD_DECK_SHORT"],
+                              "related_candidate": "PC-STATED-COUNT-SHORT",
+                              "note": ("PC-STATED-COUNT-SHORT（proposal のまま）の対象のうち、HC6 の 1 場面だけの規約（山札にあるだけをトラッシュして、そのあとの処理を行う）。"
+                                       "案そのもの・FC1 の #public-counts・山札の上から見る・引く効果の不足などのほかの対象は採用していない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

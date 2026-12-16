@@ -4458,7 +4458,9 @@ def log_problems(state) -> list[str]:
             if active_damages and base(active_damages[0][0]) != heads * int(matched.group(2)):
                 found.append(f"{key} の基本となるダメージ {base(active_damages[0][0])} が「おもて」の数 {heads} × {matched.group(2)} ではない")
             count = sum(len(x["cards"]) for x in milled)
-            if not log_ended and count != heads:
+            # v0.256: 山札の不足の規約の記録（必要な数が「おもて」の数）があれば、その処理した数（あるだけ）
+            short = [x for k, x, _ in events if k == "convention_applied" and x.get("convention") in TR9_RULES and x.get("required") == heads and x.get("target_owner") == 1 - player]
+            if not log_ended and count != (short[0].get("processed") if short else heads):
                 found.append(f"{key} で相手の山札の上からトラッシュした {count} 枚が、「おもて」の数 {heads} と違う（ダメージが無効でもトラッシュする）")
             if any(owner.get(uid) != 1 - player for x in milled for uid in x["cards"]):
                 found.append(f"{key} でトラッシュしたカードが、相手の山札のカードではない")
@@ -8685,7 +8687,8 @@ def log_problems(state) -> list[str]:
             # v0.86: エンテイの［おたけび］で、自分の山札の上から 5 枚をトラッシュした（山札は組み立て直さないので、持ち主・手札とトラッシュにないことで確かめる）。そのあとに
             # つける「炎」エネルギーカードは、このトラッシュしたカードの中だけ（power_attach_from_discard で確かめる）
             effect = _power_effect(state, e["power"])
-            if not isinstance(effect, DiscardDeckTopAttachTypeEnergyThenEndTurn) or e["player"] != turn_player or len(e["cards"]) != effect.count:
+            if not isinstance(effect, DiscardDeckTopAttachTypeEnergyThenEndTurn) or e["player"] != turn_player \
+                    or len(e["cards"]) != tr9_mill_count(prior, e, getattr(effect, "count", None)):  # v0.256: 山札の不足の規約の記録があれば、あるだけ
                 problems.append(f"{e['turn']} 番の特殊能力 {e['power']} による山札のトラッシュ {e['cards']} が、［おたけび］の処理と合わない")
             for uid in e["cards"]:
                 if owner.get(uid) != e["player"] or uid in hand[e["player"]] or uid in discard[e["player"]]:
@@ -10577,8 +10580,23 @@ TR7_STATUS_ELEMENTS = frozenset({"confusion", "poison", "paralysis"})
 TR8_RULES = {
     "PC-LUCKY-STADIUM-REPLACEMENT": (1, {"UNRESOLVED_STADIUM_REUSE_AFTER_REPLACEMENT#lucky-once-stated-replacement"}, {"player", "card", "used_cards"}),
 }
+# v0.256（docs/play-convention-tr9-v0.256.md）: 山札の上から決まった枚数をトラッシュする効果で山札が足りないときの続行規約の記録（規約 → (版, 場面, 項目)）と、
+# すぐあとの山札のトラッシュの出来事の種類
+TR9_RULES = {
+    "PC-DISCARD-DECK-SHORT": (1, {"UNRESOLVED_DISCARD_DECK_SHORT"}, {"player", "target_owner", "source", "required", "available", "processed"}),
+}
+TR9_MILL_KINDS = frozenset({"deck_top_to_discard", "power_discard_deck", "discard_from_deck"})
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
+
+
+def tr9_mill_count(prior, e, required):
+    """v0.256: 山札の上からトラッシュするはずの枚数。すぐ前の出来事が、この山札（``e`` の player）の不足の規約の記録で、必要な数が ``required`` なら、その記録の処理した数（あるだけ）。
+    なければ ``required``（v0.255 までと同じ）。記録そのものの形・場所は ``s2a_problems`` が確かめる。"""
+    if prior is not None and prior.get("kind") == "convention_applied" and prior.get("convention") in TR9_RULES and prior.get("required") == required \
+            and prior.get("target_owner") == e.get("player"):
+        return prior.get("processed")
+    return required
 
 
 def _s2a_short_count(window: list[dict], heads: int | None, element: str, problems: list[str], turn) -> int | None:
@@ -10643,9 +10661,9 @@ def s2a_problems(state) -> list[str]:
                 continue
             rule = (S2A_RULES.get(e.get("convention")) or PO_RULES.get(e.get("convention")) or TR4_RULES.get(e.get("convention"))
                     or TR6_RULES.get(e.get("convention")) or TR7_RULES.get(e.get("convention"))
-                    or TR8_RULES.get(e.get("convention")))  # v0.145: PO・v0.195: TR4・v0.196: TR6・v0.197: TR7・v0.198: TR8 の規約
+                    or TR8_RULES.get(e.get("convention")) or TR9_RULES.get(e.get("convention")))  # v0.145: PO・v0.195: TR4・v0.196: TR6・v0.197: TR7・v0.198: TR8・v0.256: TR9 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -10845,6 +10863,26 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {e['turn']} 番のラッキースタジアムの別の個体の使用の規約の記録が、同じプレイヤーのその個体の使用とスタジアムのコインのあいだにないか、"
                                 f"この番の同じ名前の使用の版と合わない（プレイヤー {e.get('player')}・カード {card}・使った版 {e.get('used_cards')}）")
+        # 10. v0.256: 山札の不足の規約の記録は、山札の上からトラッシュする出来事（deck_top_to_discard・power_discard_deck・discard_from_deck）のすぐ前。そのトラッシュは記録の
+        # 山札の持ち主（target_owner）の山札で、枚数は処理した数（= 山札の枚数 < 必要な数）。発生元（source）は、トレーナーならそのカードの版、特殊能力・ワザならその出来事の
+        # power・effect。使ったプレイヤー（player）は、トレーナーと自分の山札のワザ・［おたけび］なら山札の持ち主、相手の山札のワザなら attacker、［あばれんぼう］なら user
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR9_RULES:
+                continue
+            mill = log[i + 1] if i + 1 < len(log) else None
+            counts = (e.get("required"), e.get("available"), e.get("processed"))
+            ok = (mill is not None and mill["kind"] in TR9_MILL_KINDS and mill.get("player") == e.get("target_owner") and e.get("player") in (0, 1)
+                  and all(type(v) is int for v in counts) and 0 <= counts[1] < counts[0] and counts[1] == counts[2] == len(mill.get("cards", ())))
+            if ok and mill["kind"] == "deck_top_to_discard":
+                source = state.cards[mill["trainer_card"]].card_id if "trainer_card" in mill and mill["trainer_card"] in state.cards else mill.get("power")
+                ok = e.get("source") == source and e.get("player") == mill.get("player")
+            elif ok and mill["kind"] == "power_discard_deck":
+                ok = e.get("source") == mill.get("power") and e.get("player") == mill.get("user")
+            elif ok:
+                ok = e.get("source") == mill.get("effect") and e.get("player") == mill.get("attacker", mill.get("player"))
+            if not ok:
+                problems.append(f"{where} の {e['turn']} 番の山札の不足の規約の記録が、その山札の上から、あるだけ（処理した数）をトラッシュする出来事のすぐ前にない"
+                                f"（プレイヤー {e.get('player')}・山札の持ち主 {e.get('target_owner')}・発生元 {e.get('source')}・必要 {counts[0]}・山札 {counts[1]}・処理 {counts[2]}）")
         # 4. 枚数の不足の規約の記録の場所（ワザ・トレーナーの使用のあと、番の終わりの前）
         last_use = None
         for e in log:

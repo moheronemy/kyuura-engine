@@ -3226,7 +3226,7 @@ class DiscardOwnEnergy(Element):
             return self._lacking(run, candidates, max(needed, 1))
         if self.any_number:
             limit = len(candidates)
-            if self.deck_limit:
+            if self.deck_limit and E.deck_short_continuation(run.state) is None:  # v0.256: 続行規約があれば、相手の山札の枚数で限らない（あるだけトラッシュする）
                 limit = min(limit, len(run.state.players[1 - run.player].deck))
                 if limit == 0:
                     raise run.res.question("deck_short", "相手の山札が 0 枚（トラッシュした枚数のカードを取れない）")
@@ -3261,7 +3261,7 @@ class DiscardOwnEnergy(Element):
                     "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
                     "「好きなだけはがしてすてる」で 0 枚を選べるかは決められないので扱わない（HC5）。1 枚以上を選ぶ",
                 )
-            if self.deck_limit and len(choices) > len(run.state.players[1 - run.player].deck):
+            if self.deck_limit and len(choices) > len(run.state.players[1 - run.player].deck) and E.deck_short_continuation(run.state) is None:
                 raise UnsupportedError(
                     "UNRESOLVED_DISCARD_DECK_SHORT",
                     f"トラッシュした枚数（{len(choices)}）のカードを相手の山札の上から取れない（山札 {len(run.state.players[1 - run.player].deck)} 枚）。"
@@ -3284,7 +3284,7 @@ class DiscardOwnEnergy(Element):
     def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
         if self.any_number:
             limit = decision.max_choices
-            if self.deck_limit:
+            if self.deck_limit and E.deck_short_continuation(run.state) is None:  # v0.256: 続行規約があれば、相手の山札の枚数で限らない（あるだけトラッシュする）
                 limit = min(limit, len(run.state.players[1 - run.player].deck))
             return combinations_answers(decision, range(1, limit + 1))  # 0 枚・相手の山札より多い枚数は答えのときに止める（HC5・HC6）
         return combinations_answers(decision, range(decision.min_choices, decision.max_choices + 1))
@@ -4381,9 +4381,10 @@ class MillOwnDeck(Element):
 
     def run(self, run: AttackRun) -> bool:
         deck = run.state.players[run.player].deck
-        if len(deck) < self.count:
+        if len(deck) < self.count and E.deck_short_continuation(run.state) is None:
             raise run.res.question("deck_short", f"山札 {len(deck)} 枚から {self.count} 枚")
-        cards = discard_from_deck(run.state, run.player, self.count)
+        # v0.256: 足りなければ規約の記録を書いて、あるだけ（0 枚をふくむ。トラッシュしたカードを読む要素は、実際にトラッシュしたカードだけを読む）
+        cards = discard_from_deck(run.state, run.player, E.deck_discard_count(run.state, run.player, self.count, user=run.player, source=str(run.key)))
         attacker = run.attacker()
         run.state.add_event("discard_from_deck", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
                             cards=cards)
@@ -4414,11 +4415,12 @@ class MillOpponentDeck(Element):
         if count == 0:
             return False
         opponent = 1 - run.player
-        if len(run.state.players[opponent].deck) < count:
+        if len(run.state.players[opponent].deck) < count and E.deck_short_continuation(run.state) is None:
             if self.heads_of is not None:
                 raise run.res.question("deck_short", f"相手の山札 {len(run.state.players[opponent].deck)} 枚から {count} 枚（「おもて」の数）")
             raise RuntimeError(f"相手の山札が {count} 枚ない（答えのときに止めるはず。エンジンの不具合）")
-        cards = discard_from_deck(run.state, opponent, count)
+        # v0.256: 足りなければ規約の記録を書いて、あるだけ（0 枚なら、空のトラッシュの記録を書く）
+        cards = discard_from_deck(run.state, opponent, E.deck_discard_count(run.state, opponent, count, user=run.player, source=str(run.key)))
         attacker = run.attacker()
         run.state.add_event("discard_from_deck", player=opponent, effect=str(run.key), cards=cards, attacker=run.player,
                             attacker_pokemon_id=attacker.pokemon_id)

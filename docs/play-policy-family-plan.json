@@ -7221,7 +7221,11 @@
     "docs/held-cards-v0.31.md"
    ],
    "candidate": "PC-STATED-COUNT-SHORT",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-DISCARD-DECK-SHORT",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DISCARD_ENERGY_TIMING",
