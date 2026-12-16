@@ -224,6 +224,9 @@ from .effects import (
     scare_cycle_problem,
     scared_by,
     legend_body_holders,
+    legend_body_no_effect_lookup,
+    legend_body_no_effect_record,
+    legend_body_no_effect_targets,
     legend_body_pending_problem,
     settle_legend_body,
     trainer_card_effect,
@@ -2119,10 +2122,44 @@ def _start_trainer_use(state: GameState, use: TrainerUse, effect, context: resol
 
 def _resolve_trainer(state: GameState, effect, use: TrainerUse, context: resolution.Context) -> None:
     """トレーナーの説明にしたがう（p.310 の手順 3・4）。決定を出したら止まり、出さなければ使い終える（v0.57 で ``_play_trainer`` から分けた。動きは同じ）。"""
+    _trainer_step(state, effect, use, context, lambda: effect.resolve(state, use))
+
+
+def _trainer_step(state: GameState, effect, use: TrainerUse, context: resolution.Context, run) -> None:
+    """トレーナーの処理の 1 段（``resolve``・``resume``）を行い、そのあとの処理に進む。v0.117: 段の前に［でんせつのからだ］で効果を受けなかったポケモンが、その段で変わったら LB1 で
+    止める（``_legend_body_guard``）。v0.260（docs/play-convention-tr13-v0.260.md）: 続行規約があり、効果の登録が対象 1 匹への 1 つの効果だけの型
+    （``legend_body_no_effect_lookup``）なら、止めずに、その段を行わなかった状態にもどして（乱数・ログ・場。段の前の写し）、効果を与えずに使い終える。"""
     before = legend_body_footprints(state)
-    outcome = effect.resolve(state, use)
+    lookup = legend_body_no_effect_lookup(state, use) if before else None
+    snapshot = state.clone() if lookup is not None else None
+    outcome = run()
+    if lookup is not None:
+        changed = legend_body_changed(state, before)
+        if changed:
+            state.__dict__.update(snapshot.__dict__)
+            _legend_body_no_effect(state, effect, use, context, lookup, tuple(changed))
+            return
     _legend_body_guard(state, before, use)
     _after_trainer_step(state, effect, use, outcome, context)
+
+
+def _legend_body_no_effect(state: GameState, effect, use: TrainerUse, context: resolution.Context, lookup, pokemon_ids: tuple[int, ...]) -> None:
+    """v0.260: トレーナーの効果を、［でんせつのからだ］で効果を受けないポケモン ``pokemon_ids`` に与えずに、使い終える（規約を当てた記録と ``trainer_effect_blocked``。カードは
+    使ったことになり、持ち主のトラッシュに置く。つけて使うトレーナーもつけずにトラッシュする）。"""
+    legend_body_no_effect_record(state, use, lookup, pokemon_ids)
+    if effect.stays_in_play or effect.enters_play:
+        used = state.trainer_in_use
+        if used is None or used.card != use.card:
+            raise RuntimeError(f"効果を与えずに使い終えるトレーナー {use.card} が、使用中のカード {used} と違う（エンジンの不具合）")
+        state.trainer_in_use = None
+        state.players[used.player].discard.append(used.card)
+        state.add_event("discard_trainer", player=used.player, card=used.card)
+        _finish_outer_trainers(state)
+        state.phase = Phase.MAIN
+        if state.trainer_in_use is None and not state.trainer_stack:
+            release_frozen_forms(state)
+        return
+    _finish_trainer(state, effect, context)
 
 
 def _legend_body_guard(state: GameState, before: dict, use: TrainerUse) -> None:
@@ -2343,10 +2380,15 @@ def _resume_trainer(state: GameState, decision, choices: tuple[int, ...], contex
         pay_stadium_trainer_cost(state, player, tuple(choices), decision.context_value("stadium_cost"))
         _resolve_trainer(state, entry.effect, use, context)
         return
-    before = legend_body_footprints(state)
-    outcome = entry.effect.resume(state, use, decision, choices)
-    _legend_body_guard(state, before, use)
-    _after_trainer_step(state, entry.effect, use, outcome, context)
+    chosen = tuple(c for c in choices if c in decision.context_value("legend_body_no_effect", ()))
+    if chosen:
+        # v0.260: 続行規約で選べるようにした、［でんせつのからだ］で効果を受けないポケモン・そのカードを選んだ。効果を与えずに使い終える（``resume`` を呼ばない）
+        lookup = legend_body_no_effect_lookup(state, use)
+        if lookup is None:
+            raise RuntimeError(f"決定 {decision.kind} の、効果を与えずに終える選択 {chosen} に、続行規約がない（エンジンの不具合）")
+        _legend_body_no_effect(state, entry.effect, use, context, lookup, legend_body_no_effect_targets(state, decision.kind, chosen))
+        return
+    _trainer_step(state, entry.effect, use, context, lambda: entry.effect.resume(state, use, decision, choices))
 
 
 # ---------------------------------------------------------------- ポケモンパワー（特殊能力。v0.5）
@@ -5935,6 +5977,13 @@ def _decision_problems(state: GameState) -> list[str]:
         if (d.resume != "trainer" or not set(legend) <= set(unresolved) or any(detail.get(o) != LEGEND_BODY_TARGET_CODE for o in legend)
                 or legend != legend_body_option_stops(state, d.kind, tuple(o for o in d.options if o not in own))):
             problems.append(f"決定 {d.kind} の［でんせつのからだ］で選ぶと止める選択 {legend} が、効果を受けないポケモンとそのカード・止める理由と合わない")
+    passed = tuple(d.context_value("legend_body_no_effect", ()))
+    if passed:
+        # v0.260: 続行規約で選べるようにした選択は、トレーナーの決定で、止める選択になく、効果を受けないポケモン・そのカードと合い、規約がある
+        used = d.context_value("use") if d.resume == "trainer" else None
+        if (used is None or set(passed) & set(unresolved) or legend_body_no_effect_lookup(state, TrainerUse(*used)) is None
+                or passed != legend_body_option_stops(state, d.kind, tuple(o for o in d.options if o not in unresolved))):
+            problems.append(f"決定 {d.kind} の［でんせつのからだ］で効果を与えずに終える選択 {passed} が、効果を受けないポケモンとそのカード・続行規約と合わない")
     if unresolved:
         if not set(unresolved) <= set(d.options):
             problems.append(f"扱いを決められない選択 {unresolved} が、選べるもの {d.options} にない")
