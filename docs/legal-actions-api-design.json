@@ -1658,7 +1658,7 @@
     "cards"
    ],
    "max": [
-    "heads"
+    "heads if usable >= heads or not follows else usable"
    ],
    "category": "started_search",
    "order": "unconfirmed"
@@ -2454,7 +2454,7 @@
     "tuple(target.energy)"
    ],
    "max": [
-    "self.opponent_cards"
+    "count"
    ],
    "category": "public",
    "order": "not_significant"
@@ -2869,10 +2869,10 @@
    "func": "resolve",
    "player": "use.player",
    "options": [
-    "state.players[use.player].hand"
+    "hand"
    ],
    "max": [
-    "self.count"
+    "count"
    ],
    "category": "own_cards",
    "order": "unconfirmed"
@@ -2884,10 +2884,10 @@
    "func": "resolve",
    "player": "use.player",
    "options": [
-    "state.players[use.player].hand"
+    "hand"
    ],
    "max": [
-    "self.count"
+    "count"
    ],
    "category": "own_cards",
    "order": "unconfirmed"
@@ -2932,7 +2932,7 @@
     "list(hand)"
    ],
    "max": [
-    "self.count"
+    "count"
    ],
    "category": "own_cards",
    "order": "unconfirmed"
@@ -4000,10 +4000,10 @@
    "func": "resolve",
    "player": "use.player",
    "options": [
-    "deck_cards_matching(state, use.player, self.TARGET)"
+    "options"
    ],
    "max": [
-    "heads"
+    "count"
    ],
    "category": "started_search",
    "order": "unconfirmed"
@@ -5028,7 +5028,7 @@
    "func": "_opponent_stage",
    "player": "use.player",
    "options": [
-    "[p.pokemon_id for p in opponent]"
+    "options"
    ],
    "max": [
     "1"

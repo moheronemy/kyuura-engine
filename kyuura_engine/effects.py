@@ -7123,19 +7123,20 @@ def _select_own_pokemon_problems(
     return problems
 
 
-def unresolved_or_convention_rejection(state: GameState, code: str, reason: str, illegal_code: str, illegal_reason: str) -> IllegalActionError | UnsupportedError:
+def unresolved_or_convention_rejection(state: GameState, code: str, reason: str, illegal_code: str, illegal_reason: str,
+                                       case: str | None = None) -> IllegalActionError | UnsupportedError:
     """v0.186（docs/play-convention-tr3-v0.186.md）: 受理の前の確かめで未裁定の条件が成り立ったときに投げる例外を返す。状態の規約集合に、その場面（停止コード）の続行規約が
     あれば、規約による不正な操作（``IllegalActionError(illegal_code)``。理由の文に規約 ID、属性 ``convention`` に ``"ID@版"``。v0.143 の配置の拒否と同じ形）。なければ、規約が
     ないことを確かめて今の未裁定の停止（``UnsupportedError(code, reason)``。コード・文は今と同じ）。カード ID・モードの名前で分けない（場面は停止コードだけ）。状態を変えない。"""
     from .conventions import continuation_for, stop_without_continuation
 
-    lookup = continuation_for(state, code)
+    lookup = continuation_for(state, code, case)  # v0.257: 停止コードに 2 つ以上の事例があれば、呼ぶ側が事例を渡す
     if lookup is not None:
         convention = f"{lookup.convention[0]}@{lookup.convention[1]}"
         error = IllegalActionError(illegal_code, f"{illegal_reason}（規約 {convention}: プレイ用の取り決めで使えない。カードは手札のまま）")
         error.convention = convention
         return error
-    stop_without_continuation(state, code)
+    stop_without_continuation(state, code, case)
     return UnsupportedError(code, reason)
 
 
@@ -11525,7 +11526,9 @@ class ReturnHandThenRevealBasicEnergy(AttackEffect):
             return [f"「{label}」の段階 2 の枚数 {count!r} が 1〜{self.max_cards} ではない"]
         options = deck_basic_energy_cards(state, use.player)
         # v0.150: もどしたあとの山札に基本エネルギーカードがなければ、選べるもののない決定（0〜0 枚）
-        return _decision_form(decision, label, kind=SEARCH_DECK, player=use.player, choices=required_search_choices(options, count),
+        # v0.257: 続行規約があって足りなければ、あるだけ（``stated_limit``。なければ今までどおり、もどした枚数）
+        wanted = stated_limit(state, count, len(options), STATED_DECK_CASE) or count
+        return _decision_form(decision, label, kind=SEARCH_DECK, player=use.player, choices=required_search_choices(options, wanted),
                               options=options) + empty_search_problems(state, use.player, label, decision)
 
 
@@ -11574,8 +11577,9 @@ class CoinDrawOrReturnHandToDeck(AttackEffect):
         return _check_form(attack, "コインで引くか手札を山札にもどすワザ", damage="none") + _check_exact_text(attack, "コインで引くか手札を山札にもどすワザ", (expected,))
 
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
-        return _decision_form(decision, _label(state, use), kind=HAND_TO_DECK, player=use.player, choices=(self.count, self.count),
-                              options=state.players[use.player].hand)
+        hand = state.players[use.player].hand
+        count = stated_limit(state, self.count, len(hand), STATED_PUBLIC_CASE) or self.count  # v0.257: 続行規約があって足りなければ、あるだけ
+        return _decision_form(decision, _label(state, use), kind=HAND_TO_DECK, player=use.player, choices=(count, count), options=hand)
 
 
 # ---------------------------------------------------------------- v0.45（docs/conditional-damage-energy-v0.45.md）。条件・コイン・特殊状態・エネルギーの処理・
@@ -13536,7 +13540,8 @@ class DamageThenExactBenchTargets(AttackEffect):
 
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
         bench = state.players[1 - use.player].bench
-        return _decision_form(decision, _label(state, use), kind=SELECT_POKEMON, player=use.player, choices=(self.targets, self.targets),
+        count = stated_limit(state, self.targets, len(bench), STATED_PUBLIC_CASE) or self.targets  # v0.257: 続行規約があって足りなければ、いるだけ
+        return _decision_form(decision, _label(state, use), kind=SELECT_POKEMON, player=use.player, choices=(count, count),
                               options=(p.pokemon_id for p in bench))
 
 
@@ -17699,11 +17704,14 @@ class ReturnHandToDeckThenDraw(TrainerEffect):
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         others = [uid for uid in state.players[use.player].hand if uid != use.card]
         if len(others) < self.count:
-            raise UnsupportedError(STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。メンテナンスで、このカードを除く手札が {len(others)} 枚")
+            if others and stated_short_continuation(state, STATED_PUBLIC_CASE) is not None:
+                return  # v0.257: 続行規約があれば、あるだけ（1 枚以上）をもどす
+            raise stated_none_rejection(state, f"メンテナンスで、このカードを除く手札が {len(others)} 枚", "このカードのほかに手札がないので、山札にもどすカードを選べない")
 
     def resolve(self, state: GameState, use: TrainerUse) -> None:
-        push_trainer_decision(state, use, kind=HAND_TO_DECK, player=use.player, options=state.players[use.player].hand,
-                              min_choices=self.count, max_choices=self.count)
+        hand = state.players[use.player].hand
+        count = stated_count(state, self.count, len(hand), case=STATED_PUBLIC_CASE, user=use.player, source=use.card_id, target_owner=use.player)
+        push_trainer_decision(state, use, kind=HAND_TO_DECK, player=use.player, options=hand, min_choices=count, max_choices=count)
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         return_hand_cards_to_deck(state, use.player, choices, trainer=use.card)
@@ -17715,8 +17723,9 @@ class ReturnHandToDeckThenDraw(TrainerEffect):
         problems = [] if decision.player == use.player else [f"{what}の決定をするのがプレイヤー {decision.player}（使ったプレイヤー {use.player} のはず）"]
         if decision.kind != HAND_TO_DECK:
             return problems + [f"{what}の決定の種類が {decision.kind!r}（{HAND_TO_DECK} のはず）"]
-        if (decision.min_choices, decision.max_choices) != (self.count, self.count):
-            problems.append(f"{what}で選ぶ数が {decision.min_choices}〜{decision.max_choices}（{self.count} 枚のはず）")
+        count = stated_limit(state, self.count, len(state.players[use.player].hand), STATED_PUBLIC_CASE) or self.count  # v0.257: 続行規約があれば、あるだけ
+        if (decision.min_choices, decision.max_choices) != (count, count):
+            problems.append(f"{what}で選ぶ数が {decision.min_choices}〜{decision.max_choices}（{count} 枚のはず）")
         if decision.options != tuple(state.players[use.player].hand):
             problems.append(f"{what}の決定の選べるもの {decision.options} が手札と合わない")
         return problems
@@ -18605,7 +18614,23 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
     def _short(self, state: GameState, use: TrainerUse) -> tuple[int, ...]:
         """相手の場のポケモンのうち、はがせるエネルギーカードが ``opponent_cards`` 枚より少ないもの（選ぶと FC1）。v0.59: タケシの保護がついているポケモンは 0 枚。"""
         removable = self._removable(state, use)
-        return tuple(p.pokemon_id for p in state.players[1 - use.player].in_play() if p not in removable or len(p.energy) < self.opponent_cards)
+        # v0.257: 続行規約があれば、1 枚以上ついているポケモンは選べる（あるだけはがす）。足りないのは、はがせるカードが 0 枚のポケモンだけ
+        need = self.opponent_cards if self.opponent_cards == 1 or stated_short_continuation(state, STATED_PUBLIC_CASE) is None else 1
+        return tuple(p.pokemon_id for p in state.players[1 - use.player].in_play() if p not in removable or len(p.energy) < need)
+
+    def _stage_two(self, state: GameState, use: TrainerUse) -> tuple[tuple[int, ...], tuple[int, ...], str, str, tuple]:
+        """段階 2（相手のポケモンを選ぶ）の決定の (選べるもの, 選ぶと止める選択, 止めるコード, 理由, ポケモンごとの理由)。v0.257: 続行規約があれば、はがせるカードが 0 枚のポケモンを
+        選べるものに入れず（対象ではない）、選ぶと止めるのは［KEEP］でトラッシュの効果がなくなるポケモン（KP1）だけ。なければ v0.256 までと同じ決定。"""
+        opponent = state.players[1 - use.player].in_play()
+        stops = self._pokemon_stops(state, use)
+        if stated_short_continuation(state, STATED_PUBLIC_CASE) is not None:
+            short = set(self._short(state, use))
+            return (tuple(p.pokemon_id for p in opponent if p.pokemon_id not in short), tuple(pid for pid, code, _ in stops if code == KEEP_TARGET_CODE),
+                    KEEP_TARGET_CODE, KEEP_TARGET_REASON, ())
+        keep = any(code == KEEP_TARGET_CODE for _, code, _ in stops)
+        # v0.101: ［KEEP］で止めるポケモンがあるときだけ、ポケモンごとの理由（``unresolved_detail``）を書く（なければ v0.100 までと同じ決定）
+        return (tuple(p.pokemon_id for p in opponent), self._short(state, use) if not keep else tuple(pid for pid, _, _ in stops), STATED_CARDS_SHORT_CODE,
+                f"{STATED_CARDS_SHORT_REASON}。選んだポケモンにエネルギーカードが {self.opponent_cards} 枚ついていない", stops if keep else ())
 
     def _voided(self, state: GameState, use: TrainerUse) -> tuple[PokemonInPlay, ...]:
         """v0.101: はがせる相手のポケモンのうち、エネルギーカードがついていて、［KEEP］でこのトレーナー（使ったプレイヤーの効果）のトラッシュする効果がなくなるもの（選ぶと KP1）。"""
@@ -18629,7 +18654,9 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
             if len(_attached_cards(self._voided(state, use))) == len(cards):
                 raise UnsupportedError(KEEP_TARGET_CODE, f"{KEEP_TARGET_REASON}。相手の場のエネルギーカードは、どれも［KEEP］でトラッシュの効果がなくなる")  # v0.101
         elif len(self._short(state, use)) == len(opponent):
-            raise UnsupportedError(STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。相手の場のどのポケモンにも、エネルギーカードが {self.opponent_cards} 枚ついていない")
+            # v0.257: 続行規約があれば、ここに来るのは、はがせるカードが相手の場に 1 枚もないときだけ（使えない）
+            raise stated_none_rejection(state, f"相手の場のどのポケモンにも、エネルギーカードが {self.opponent_cards} 枚ついていない",
+                                        "相手の場に、はがせるエネルギーカードがない")
         elif len(self._pokemon_stops(state, use)) == len(opponent):
             raise UnsupportedError(KEEP_TARGET_CODE, f"{KEEP_TARGET_REASON}。エネルギーカードが {self.opponent_cards} 枚ついている相手のポケモンは、どれも［KEEP］でトラッシュの"
                                                      "効果がなくなる")  # v0.101
@@ -18648,14 +18675,9 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
                                   context=(("stage", 3),), unresolved_choices=_attached_cards(self._voided(state, use)), unresolved_code=KEEP_TARGET_CODE,
                                   unresolved_reason=KEEP_TARGET_REASON)  # v0.101: ［KEEP］でなくなるカードは選ぶと KP1（なければ v0.100 までと同じ決定）
             return
-        stops = self._pokemon_stops(state, use)
-        keep = any(code == KEEP_TARGET_CODE for _, code, _ in stops)
-        # v0.101: ［KEEP］で止めるポケモンがあるときだけ、ポケモンごとの理由（``unresolved_detail``）を書く（なければ v0.100 までと同じ決定）
-        push_trainer_decision(state, use, kind=SELECT_POKEMON, player=use.player, options=[p.pokemon_id for p in opponent], context=(("stage", 2),),
-                              unresolved_choices=self._short(state, use) if not keep else tuple(pid for pid, _, _ in stops),
-                              unresolved_code=STATED_CARDS_SHORT_CODE,
-                              unresolved_reason=f"{STATED_CARDS_SHORT_REASON}。選んだポケモンにエネルギーカードが {self.opponent_cards} 枚ついていない",
-                              unresolved_detail=stops if keep else ())
+        options, unresolved, code, reason, detail = self._stage_two(state, use)
+        push_trainer_decision(state, use, kind=SELECT_POKEMON, player=use.player, options=options, context=(("stage", 2),), unresolved_choices=unresolved,
+                              unresolved_code=code, unresolved_reason=reason, unresolved_detail=detail)
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         stage = decision.context_value("stage")
@@ -18671,8 +18693,9 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
         if stage == 2:
             _, target = state.find_pokemon(choices[0])
             self._require_not_keep_voided(state, use, target)  # v0.181: 指定でおもてにした（段階 3 の決定を出す前）
+            count = stated_count(state, self.opponent_cards, len(target.energy), case=STATED_PUBLIC_CASE, user=use.player, source=use.card_id, target_owner=opponent)
             push_trainer_decision(state, use, kind=DISCARD_OPPONENT_ENERGY, player=use.player, options=tuple(target.energy),
-                                  min_choices=self.opponent_cards, max_choices=self.opponent_cards, context=(("stage", 3), ("target", target.pokemon_id)))
+                                  min_choices=count, max_choices=count, context=(("stage", 3), ("target", target.pokemon_id)))
             return
         holders = [p for p in state.players[opponent].in_play() if any(uid in p.energy for uid in choices)]
         if len(holders) != 1:
@@ -18701,10 +18724,9 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
         if stage == 1 and self.own_cost:
             expected, bounds, kind = _attached_cards(state.players[use.player].in_play()), (self.own_cost, self.own_cost), DISCARD_ENERGY
         elif stage == 2 and self.opponent_cards > 1:
-            expected, bounds, kind = tuple(p.pokemon_id for p in opponent), (1, 1), SELECT_POKEMON
-            stops = self._pokemon_stops(state, use)
-            detail = stops if any(code == KEEP_TARGET_CODE for _, code, _ in stops) else ()
-            if tuple(decision.context_value("unresolved_choices", ())) != tuple(pid for pid, _, _ in stops) \
+            expected, stops, _, _, detail = self._stage_two(state, use)  # v0.257: 続行規約があれば、選べるもの・止める選択が変わる
+            bounds, kind = (1, 1), SELECT_POKEMON
+            if tuple(decision.context_value("unresolved_choices", ())) != tuple(stops) \
                     or tuple(decision.context_value("unresolved_detail", ())) != detail:
                 problems.append(f"{what}の選ぶと止める選択 {decision.context_value('unresolved_choices', ())} が、エネルギーカードが足りない・［KEEP］で効果がなくなるポケモン"
                                 f" {stops} ではない")
@@ -18716,7 +18738,8 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
             found = state.find_pokemon(decision.context_value("target"))
             if found is None or found[0] != 1 - use.player or found[1].pokemon_id in {pid for pid, _, _ in self._pokemon_stops(state, use)}:
                 return problems + [f"{what}のエネルギーカードを選ぶポケモン {decision.context_value('target')} が、カードの足りる（［KEEP］で効果のなくならない）相手のポケモンではない"]
-            expected, bounds, kind = tuple(found[1].energy), (self.opponent_cards, self.opponent_cards), DISCARD_OPPONENT_ENERGY
+            count = stated_limit(state, self.opponent_cards, len(found[1].energy), STATED_PUBLIC_CASE) or self.opponent_cards  # v0.257: あるだけ
+            expected, bounds, kind = tuple(found[1].energy), (count, count), DISCARD_OPPONENT_ENERGY
         else:
             return problems + [f"{what}の決定の段階 {stage!r} が登録と合わない"]
         if decision.kind != kind or decision.options != expected or (decision.min_choices, decision.max_choices) != bounds:
@@ -31562,18 +31585,28 @@ class CoinsSearchBasicEnergyPerHeads(TrainerEffect):
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         # v0.137: 山札の基本エネルギーカードがコインの枚数以上あることを、配分を読まない下限（``deck_target_lower_bound``）で確かめる。v0.136 までは実際の山札の枚数を読み、
         # 理由の文にもその枚数を書いていた（PSP-FC1-ENERGY-ARK-ORACLE）。FC1 を使うほかの効果（枚数が公開のもの）は変えていない
-        if deck_target_lower_bound(state, use.player, self.TARGET) < self.coins:
+        # v0.257: 続行規約（事例 #deck-contents）があれば、山札の中身によらずに使える（足りなければ、あるだけ選び出す。使う前に断らない）
+        if stated_short_continuation(state, STATED_DECK_CASE) is None and deck_target_lower_bound(state, use.player, self.TARGET) < self.coins:
             raise UnsupportedError(STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。エネルギーアークで、「おもて」は最大 {self.coins}: {DECK_TARGET_UNCONFIRMED_DETAIL}")
 
     def resolve(self, state: GameState, use: TrainerUse) -> None:
         flips = flip_coins(state, use.player, self.coins, source="trainer", effect=use.card_id, card=use.card)
         heads = sum(1 for side in flips.results if side is CoinSide.HEADS)
-        if heads:
-            push_trainer_decision(state, use, kind=SEARCH_DECK, player=use.player, options=deck_cards_matching(state, use.player, self.TARGET),
-                                  min_choices=heads, max_choices=heads, context=(("heads", heads),))
+        if not heads:
+            return
+        options = deck_cards_matching(state, use.player, self.TARGET)
+        if not options:
+            # v0.257: 続行規約があって、山札に基本エネルギーカードがない（なければ使う前の確かめで止まっている）。選ばずに、山札を切る
+            stated_count(state, heads, 0, case=STATED_DECK_CASE, user=use.player, source=use.card_id, target_owner=use.player)
+            shuffle_deck(state, use.player)
+            return
+        count = min(heads, len(options))
+        push_trainer_decision(state, use, kind=SEARCH_DECK, player=use.player, options=options, min_choices=count, max_choices=count, context=(("heads", heads),))
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         options = deck_cards_matching(state, use.player, self.TARGET)
+        # v0.257: 足りないときは、見せる前に規約を当てた記録（選べる数は、見せるカードの数と同じ）
+        stated_count(state, decision.context_value("heads"), len(options), case=STATED_DECK_CASE, user=use.player, source=use.card_id, target_owner=use.player)
         for card in sorted(choices):
             if card not in options:
                 raise RuntimeError(f"エネルギーアークで選んだカード {card} が、山札の基本エネルギーカードではない（エンジンの不具合）")
@@ -31588,7 +31621,8 @@ class CoinsSearchBasicEnergyPerHeads(TrainerEffect):
         expected = deck_cards_matching(state, use.player, self.TARGET)
         if decision.kind != SEARCH_DECK or len(coins) != self.coins or heads != sum(1 for e in coins if e["result"] == "heads") or not heads:
             return problems + [f"{what}の決定 {decision.kind}（heads {heads!r}）が、{self.coins} 枚のコインの「おもて」の数のあとの決定ではない"]
-        if decision.options != expected or (decision.min_choices, decision.max_choices) != (heads, heads) or len(expected) < heads:
+        count = stated_limit(state, heads, len(expected), STATED_DECK_CASE) or heads  # v0.257: 続行規約があれば、あるだけ
+        if decision.options != expected or (decision.min_choices, decision.max_choices) != (count, count) or len(expected) < count:
             problems.append(f"{what}の決定の選べるもの {decision.options}（{decision.min_choices}〜{decision.max_choices}）が、山札の基本エネルギーカード {expected} から {heads} 枚ではない")
         return problems
 
@@ -31634,7 +31668,7 @@ class ReturnHandEnergyThenCoinSearchBasicEnergy(TrainerEffect):
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         options = self._hand(state, use)
         if not options:
-            raise UnsupportedError(STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。エネルギー増幅装置で、手札にエネルギーカードがない")
+            raise stated_none_rejection(state, "エネルギー増幅装置で、手札にエネルギーカードがない", "手札に「エネルギーカード」がないので、山札にもどすカードを選べない")
         if len(self._blocked(state, use, options)) == len(options):
             raise UnsupportedError(UP_TO_WITHOUT_TARGET_CODE, AMPLIFIER_UNCONFIRMED_REASON)
 
@@ -31735,12 +31769,17 @@ class DrawThenReturnHandCardsToDeck(TrainerEffect):
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         p = state.players[use.player]
         others = len([uid for uid in p.hand if uid != use.card])
-        if others + min(self.draw, len(p.deck)) < self.count:
-            raise UnsupportedError(STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。クルミで、引いたあとの手札が {self.count} 枚より少ない")
+        after = others + min(self.draw, len(p.deck))
+        if after < self.count:
+            if after and stated_short_continuation(state, STATED_PUBLIC_CASE) is not None:
+                return  # v0.257: 続行規約があれば、引いたあとの手札のあるだけ（1 枚以上）をもどす
+            raise stated_none_rejection(state, f"クルミで、引いたあとの手札が {self.count} 枚より少ない", "このカードのほかに手札も山札もないので、山札にもどすカードを選べない")
 
     def resolve(self, state: GameState, use: TrainerUse) -> None:
         _draw_up_to(state, use.player, self.draw)
-        push_trainer_decision(state, use, kind=HAND_TO_DECK, player=use.player, options=state.players[use.player].hand, min_choices=self.count, max_choices=self.count)
+        hand = state.players[use.player].hand
+        count = stated_count(state, self.count, len(hand), case=STATED_PUBLIC_CASE, user=use.player, source=use.card_id, target_owner=use.player)
+        push_trainer_decision(state, use, kind=HAND_TO_DECK, player=use.player, options=hand, min_choices=count, max_choices=count)
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         return_hand_cards_to_deck(state, use.player, choices, trainer=use.card)
@@ -31749,9 +31788,10 @@ class DrawThenReturnHandCardsToDeck(TrainerEffect):
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
         what = f"トレーナー {use.card_id}"
         problems = _decided_by(decision, use.player, what)
+        count = stated_limit(state, self.count, len(state.players[use.player].hand), STATED_PUBLIC_CASE) or self.count  # v0.257: 続行規約があれば、あるだけ
         if decision.kind != HAND_TO_DECK or decision.options != tuple(state.players[use.player].hand) \
-                or (decision.min_choices, decision.max_choices) != (self.count, self.count):
-            problems.append(f"{what}の決定 {decision.kind} {decision.options} が、手札から {self.count} 枚ではない")
+                or (decision.min_choices, decision.max_choices) != (count, count):
+            problems.append(f"{what}の決定 {decision.kind} {decision.options} が、手札から {count} 枚ではない")
         return problems
 
 
@@ -32325,7 +32365,7 @@ class SetAsideGuessKindQuiz(TrainerEffect):
         if not self.candidates(state, use):
             if self.kinds == "personality":
                 raise IllegalActionError("NO_EVOLUTION_CARD_IN_HAND", "手札に「進化カード」がないので、このカードは使えない")
-            raise UnsupportedError(STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。カツラのクイズ その2 で、このカードを除く手札がない")
+            raise stated_none_rejection(state, "カツラのクイズ その2 で、このカードを除く手札がない", "このカードのほかに手札がないので、見せないで置くカードを選べない")
         stop = self.face_up_draw_stop(state, use)
         if stop is not None:
             raise UnsupportedError(*stop)
@@ -32394,7 +32434,7 @@ class GuessOpponentPrizeKind(TrainerEffect):
 
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         if not self.positions(state, use):
-            raise UnsupportedError(STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。カードめくりゲームで、うらになっている相手のサイドがない")
+            raise stated_none_rejection(state, "カードめくりゲームで、うらになっている相手のサイドがない", "うらになっている相手のサイドがないので、カードを選べない")
         stop = self.face_up_draw_stop(state, use)
         if stop is not None:
             raise UnsupportedError(*stop)
@@ -32456,7 +32496,7 @@ class LookOpponentHandReturnOneThenMayDraw(TrainerEffect):
 
     def check_playable(self, state: GameState, use: TrainerUse) -> None:
         if not state.players[1 - use.player].hand:
-            raise UnsupportedError(STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。ロケット団の暗躍で、相手の手札がない")
+            raise stated_none_rejection(state, "ロケット団の暗躍で、相手の手札がない", "相手の手札がないので、山札にもどすカードを選べない")
 
     def resolve(self, state: GameState, use: TrainerUse) -> None:
         opponent = 1 - use.player
@@ -35482,6 +35522,53 @@ def deck_discard_count(state: GameState, deck_owner: int, required: int, *, user
         raise RuntimeError(f"山札 {available} 枚から {required} 枚をトラッシュしようとした（HC6 の確かめの漏れ。エンジンの不具合）")
     record_application(state, lookup, player=user, target_owner=deck_owner, source=source, required=required, available=available, processed=available)
     return available
+
+
+# v0.257（docs/play-convention-tr10-v0.257.md）: FC1（説明が決まった数のカード・ポケモンを選ばせるとき、選べるものが足りない）の事例と、続行規約の共通の処理
+STATED_PUBLIC_CASE = "public-counts"  # 選べる数が公開の領域（手札の枚数・場・トラッシュ・サイド）で決まる
+STATED_DECK_CASE = "deck-contents"  # 選べる数が山札の中身で決まる（使う前に断ると中身が分かる）
+STATED_NONE_CODE = "NO_CARDS_FOR_STATED_COUNT"  # 続行規約があって、選べるものが 0 のトレーナー（規約による不正な操作）
+
+
+def stated_short_continuation(state: GameState, case: str):
+    """v0.257: FC1 の事例 ``case`` の続行規約の照会。状態の規約集合に続行規約（PC-STATED-CARDS-SHORT@1。CS-KYUURA-PLAY-TR10@1）があればその照会の結果、なければ None（呼ぶ側は
+    今までどおり FC1 で止める）。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, STATED_CARDS_SHORT_CODE, case)
+
+
+def stated_limit(state: GameState, required: int, available: int, case: str) -> int | None:
+    """v0.257: 決まった数 ``required`` に対して、選べるものが ``available`` のときに選ぶ数（記録を書かない。確かめ・先読み・決定の形の確かめ用）。足りれば ``required``、
+    足りなくて続行規約があれば ``available``（あるだけ）、続行規約がなければ None（FC1 で止める場面）。"""
+    if required <= available:
+        return required
+    return None if stated_short_continuation(state, case) is None else available
+
+
+def stated_count(state: GameState, required: int, available: int, *, case: str, user: int, source: str, target_owner: int) -> int:
+    """v0.257: あるだけを処理する直前（決定を出す前・カードを動かす前）に呼ぶ。処理する数を返す。
+
+    - 足りれば ``required``（記録を書かない。v0.256 までと同じ）
+    - 足りなければ、続行規約を当てた記録（``convention_applied``。使ったプレイヤー ``user``・数えた領域の持ち主 ``target_owner``・発生元・必要な数・選べる数・処理する数）を
+      書いて ``available``（0 をふくむ）。山札の中身で決まる事例では、選べる数は、このあと相手に見せるカードの数と同じ（公開になる数だけを書く。カードは書かない）
+    - 続行規約がないのにここに来たら、使う前・答えのときの確かめの漏れ（``RuntimeError``。状態を変える前）"""
+    from .conventions import record_application
+
+    if required <= available:
+        return required
+    lookup = stated_short_continuation(state, case)
+    if lookup is None:
+        raise RuntimeError(f"選べるもの {available} から {required} を選ばせようとした（FC1 の確かめの漏れ。エンジンの不具合）")
+    record_application(state, lookup, player=user, target_owner=target_owner, source=source, required=required, available=available, processed=available)
+    return available
+
+
+def stated_none_rejection(state: GameState, detail: str, illegal_reason: str, case: str = STATED_PUBLIC_CASE) -> IllegalActionError | UnsupportedError:
+    """v0.257: トレーナーを使う前の確かめで、決まった数を選べないときに投げる例外を返す。続行規約があれば、選べるものが 0 なので使えない（規約による不正な操作
+    ``STATED_NONE_CODE``。採用済みの「対象がなければ使えない」と同じ形）。なければ今までどおりの FC1（コード・文は同じ）。1 つ以上あって続行規約があるときは、呼ぶ側が
+    先に受け付ける（ここを呼ばない）。"""
+    return unresolved_or_convention_rejection(state, STATED_CARDS_SHORT_CODE, f"{STATED_CARDS_SHORT_REASON}。{detail}", STATED_NONE_CODE, illegal_reason, case)
 
 
 @dataclass(frozen=True)
@@ -43254,13 +43341,19 @@ class DamageThenCoinsAttachTypedEnergyFromDeck(AttackEffect):
         if decision.kind == ATTACH_FROM_DECK and decision.context_value("stage") == "card":
             expected = tuple(sorted(deck_energy_candidates(state, use.player, self.energy_type)))
             usable = len(expected)
-            if decision.options != expected or decision.max_choices != heads or decision.min_choices != (heads if usable >= heads else 0) or (0 < usable < heads):
+            follows = 0 < usable < heads and stated_short_continuation(state, STATED_DECK_CASE) is not None  # v0.257: 続行規約があって足りなければ、あるだけ
+            if follows:
+                if decision.options != expected or (decision.min_choices, decision.max_choices) != (usable, usable):
+                    problems.append(f"「{label}」のカードの決定（{decision.options}・{decision.min_choices}〜{decision.max_choices}）が、山札の選べるカード {expected} のあるだけではない")
+            elif decision.options != expected or decision.max_choices != heads or decision.min_choices != (heads if usable >= heads else 0) or (0 < usable < heads):
                 problems.append(f"「{label}」のカードの決定（{decision.options}・{decision.min_choices}〜{decision.max_choices}）が、山札の選べるカード {expected} から「おもて」の数 {heads} 枚ではない")
             return problems
         if decision.kind == SELECT_POKEMON and decision.context_value("stage") == "target":
             cards, assigned = tuple(decision.context_value("cards", ())), tuple(decision.context_value("assigned", ()))
             own = {pokemon.pokemon_id: pokemon for pokemon in p.in_play()}
-            if len(cards) != heads or not len(assigned) < len(cards) or decision.context_value("card") != cards[len(assigned)] or any(card not in p.deck for card in cards):
+            # v0.257: 続行規約があって山札の選べるカードが足りなければ、あるだけ（決めている間、カードは山札にある）
+            wanted = stated_limit(state, heads, len(deck_energy_candidates(state, use.player, self.energy_type)), STATED_DECK_CASE) or heads
+            if len(cards) != wanted or not len(assigned) < len(cards) or decision.context_value("card") != cards[len(assigned)] or any(card not in p.deck for card in cards):
                 problems.append(f"「{label}」のつける先の決定の続き（カード {cards}・決めたつける先 {assigned}）が正しくない")
             if not set(assigned) <= set(own) or not decision.options or not set(decision.options) <= set(own) or (decision.min_choices, decision.max_choices) != (1, 1):
                 problems.append(f"「{label}」のつける先 {decision.options} が、自分の場のポケモンから 1 匹ではない")
@@ -44590,7 +44683,7 @@ class SelfCountersThenAttachBasicEnergyFromDeck(AttackEffect):
 
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
         options = deck_basic_energy_cards(state, use.player)
-        count = self.cards if len(options) >= self.cards else 0
+        count = (stated_limit(state, self.cards, len(options), STATED_DECK_CASE) or 0) if options else 0  # v0.257: 続行規約があって足りなければ、あるだけ
         return _decision_form(decision, _label(state, use), kind=ATTACH_FROM_DECK, player=use.player, choices=(count, count), options=options)
 
 

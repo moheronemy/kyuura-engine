@@ -154,6 +154,18 @@ SPEC_ADOPTIONS.update({
                               "note": ("PC-STATED-COUNT-SHORT（proposal のまま）の対象のうち、HC6 の 1 場面だけの規約（山札にあるだけをトラッシュして、そのあとの処理を行う）。"
                                        "案そのもの・FC1 の #public-counts・山札の上から見る・引く効果の不足などのほかの対象は採用していない")},
 })
+# v0.257（docs/play-convention-tr10-v0.257.md）: 決定用の一覧の G2 のうち D9 の採用（候補ではない。PC-STATED-COUNT-SHORT の対象の FC1 の #public-counts と、
+# PC-HIDDEN-SEARCH-EMPTY の対象の FC1 の #deck-contents。2 つの案そのものは proposal のまま）
+_TR10_ADOPTION = {"on": "2026-12-16", "by": "user", "version": "0.257.0", "set": ["CS-KYUURA-PLAY-TR10", 1], "document": "docs/play-convention-tr10-v0.257.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-STATED-CARDS-SHORT": {**_TR10_ADOPTION, "convention": ["PC-STATED-CARDS-SHORT", 1],
+                              "scenes": ["UNRESOLVED_STATED_CARDS_SHORT#public-counts", "UNRESOLVED_STATED_CARDS_SHORT#deck-contents"],
+                              "related_candidate": "PC-STATED-COUNT-SHORT",
+                              "note": ("PC-STATED-COUNT-SHORT（proposal のまま）の対象のうち FC1 の #public-counts と、PC-HIDDEN-SEARCH-EMPTY（proposal のまま）の対象のうち FC1 の "
+                                       "#deck-contents の規約（あるだけを選んで、そのあとの処理を行う。選べるものが 0 のトレーナーは使えない）。2 つの案そのもの・"
+                                       "山札の上から見る・引く効果の不足・目的のカードが見つからないほかの場面は採用していない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

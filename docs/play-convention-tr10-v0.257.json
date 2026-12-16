@@ -1,0 +1,196 @@
+{
+ "format": "kyuura-play-convention-tr10/1",
+ "date": "2026-12-16",
+ "document": "docs/play-convention-tr10-v0.257.md",
+ "branch": "claude/stated-cards-short-v0257",
+ "base_commit": "696a89b",
+ "engine_version": "0.257.0",
+ "decision": {
+  "date": "2026-12-16",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "group": "G2",
+  "statement": "決まった数に足りないときは、あるだけ処理する",
+  "scope": "FC1 の全部と HC6",
+  "vehicle": "continuation_convention",
+  "implemented_in_this_version": [
+   "D9"
+  ],
+  "implemented_earlier": {
+   "D11": "0.256.0"
+  },
+  "zero_targets": {
+   "statement": "選べるものが 0 のトレーナーは使えない",
+   "decided_by_user": [
+    "GD5-017",
+    "neo1-080",
+    "neo4-107",
+    "neo4-102"
+   ],
+   "applied_by_implementation_reading": [
+    "PMCG1-085",
+    "neo1-089",
+    "PMCG1-088"
+   ]
+  }
+ },
+ "convention": {
+  "id": "PC-STATED-CARDS-SHORT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:d869cef5cdd482a5a8a604d4eb1d14d18bb7acb484cf60916abad99e732829a8",
+  "scenes": [
+   "UNRESOLVED_STATED_CARDS_SHORT#public-counts",
+   "UNRESOLVED_STATED_CARDS_SHORT#deck-contents"
+  ],
+  "record_fields": [
+   "player",
+   "target_owner",
+   "source",
+   "required",
+   "available",
+   "processed"
+  ],
+  "illegal_code_when_none": "NO_CARDS_FOR_STATED_COUNT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR10",
+  "version": 1,
+  "digest": "sha256:ee8c2e77ca5e1f03a26b39af0dec36443cf6e127e1fe1ff0afd7b6287510a549",
+  "members": 29,
+  "based_on": "CS-KYUURA-PLAY-TR9@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "trainers": [
+  {
+   "card": "PMCG1-085",
+   "effect": "ReturnHandToDeckThenDraw",
+   "case": "public-counts",
+   "none": "unusable"
+  },
+  {
+   "card": "PMCG1-088",
+   "effect": "DiscardAttachedEnergyTrainer",
+   "case": "public-counts",
+   "none": "unusable"
+  },
+  {
+   "card": "neo2-053",
+   "effect": "CoinsSearchBasicEnergyPerHeads",
+   "case": "deck-contents",
+   "none": "shuffle_only"
+  },
+  {
+   "card": "neo4-102",
+   "effect": "ReturnHandEnergyThenCoinSearchBasicEnergy",
+   "case": "public-counts",
+   "none": "unusable"
+  },
+  {
+   "card": "neo1-089",
+   "effect": "DrawThenReturnHandCardsToDeck",
+   "case": "public-counts",
+   "none": "unusable"
+  },
+  {
+   "card": "GD5-017",
+   "effect": "SetAsideGuessKindQuiz",
+   "case": "public-counts",
+   "none": "unusable"
+  },
+  {
+   "card": "neo1-080",
+   "effect": "GuessOpponentPrizeKind",
+   "case": "public-counts",
+   "none": "unusable"
+  },
+  {
+   "card": "neo4-107",
+   "effect": "LookOpponentHandReturnOneThenMayDraw",
+   "case": "public-counts",
+   "none": "unusable"
+  }
+ ],
+ "attack_elements": [
+  {
+   "element": "DiscardOpponentEnergyByHeads",
+   "attack": "neo3-020#1",
+   "case": "public-counts"
+  },
+  {
+   "element": "BenchDamage(exact)",
+   "attack": "PMCG6-017#1",
+   "case": "public-counts"
+  },
+  {
+   "element": "RecoverEnergyByHeads",
+   "attack": "GD5-003#1",
+   "case": "public-counts"
+  },
+  {
+   "element": "ReturnHandToDeck",
+   "attack": "PMCG6-075#0",
+   "case": "public-counts",
+   "none": "skip"
+  },
+  {
+   "element": "ReturnHandThenRevealEnergy",
+   "attack": "PMCG6-046#0",
+   "case": "deck-contents"
+  },
+  {
+   "element": "LookHandCardToDeck",
+   "attack": "PMCG5-062#0",
+   "case": "public-counts",
+   "none": "skip"
+  },
+  {
+   "element": "BubbleJump",
+   "attack": "neo4-040#1",
+   "case": "public-counts"
+  },
+  {
+   "element": "AttachFromDeckByHeads",
+   "attack": "neo3-028#0",
+   "case": "deck-contents"
+  },
+  {
+   "element": "AttachBasicEnergyFromDeckToSelf",
+   "attack": "neo2-016#0",
+   "case": "deck-contents"
+  }
+ ],
+ "unchanged": [
+  "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
+  "UNRESOLVED_TRAINER_UP_TO_ZERO_CHOICE",
+  "UNRESOLVED_TRAINER_UP_TO_WITHOUT_TARGET",
+  "UNRESOLVED_KEEP_ENERGY_DISCARD_TARGET",
+  "UNRESOLVED_DECK_TOP_SHORT"
+ ],
+ "audit_context": {
+  "audit": "docs/all-decks-audit-v0.254.md",
+  "games": 2144,
+  "set": "CS-KYUURA-PLAY-TR8@1",
+  "rejections": {
+   "UNRESOLVED_STATED_CARDS_SHORT": 34
+  },
+  "games_with_rejection": {
+   "UNRESOLVED_STATED_CARDS_SHORT": 14
+  },
+  "halted_games": {
+   "UNRESOLVED_STATED_CARDS_SHORT": 1
+  },
+  "rerun_in_this_version": false
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr10_v0_257.py",
+  "new_tests": 36
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない",
+  "監査の対局は行っていない",
+  "族ごとの設計案の候補 PC-STATED-COUNT-SHORT・PC-HIDDEN-SEARCH-EMPTY は案のまま"
+ ]
+}

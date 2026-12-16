@@ -255,6 +255,28 @@ CONTINUATION_AGREEMENTS += [
                  "決定と答え。照会は effects.deck_short_continuation、記録は effects.deck_discard_count）。厳密側の停止（HC6）は active のまま。FC1・族のほかのコード"
                  "（山札の上から見る・引く効果の不足）・「好きなだけはがしてすてる」の 0 枚（HC5）は対象外")},
 ]
+# v0.257（docs/play-convention-tr10-v0.257.md）: 決まった数に選べるものが足りないとき（FC1）の続行規約の採用（2026-12-16 の利用者の決定。決定用の一覧の G2 のうち D9 と、
+# 選べるものが 0 のトレーナーの扱い）。採用したのは開発用の部分的な集合 CS-KYUURA-PLAY-TR10@1 の 1 規約の中身だけ（厳密側・既存の集合・族のほかのコード・
+# PC-STATED-COUNT-SHORT と PC-HIDDEN-SEARCH-EMPTY の案は変えない）。この記録は実装と同じ単位で入力へ
+TR10_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-16",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の G2「決まった数に足りないときは、あるだけ処理する」を採用。範囲は FC1 の全部と HC6、"
+                                   "入れ方は続行規約（新しい規約集合）。FC1 の、選ぶ数が 1 で選べるものが 0 のトレーナー 4 枚は「使えない」（採用済みの「対象がなければ使えない」と"
+                                   "同じ形）。規約 PC-STATED-CARDS-SHORT@1・集合 CS-KYUURA-PLAY-TR10@1（TR9@1 の 28 規約 + 1）・TR10 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR10-SET", "source": TR10_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR10@1（CS-KYUURA-PLAY-TR9@1 の 28 規約と TR10 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR10@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1 は同じ ID・版・中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR10-STATED-CARDS-SHORT", "source": TR10_AGREEMENT_SOURCE,
+     "statement": ("PC-STATED-CARDS-SHORT@1: 説明が決まった数のカード・ポケモンを選ばせるとき、選べるものがその数より少なければ、あるだけを選んで、そのあとの処理を行う。"
+                   "選べるものが 0 で、それが使う前に公開の情報で分かるトレーナーは使えない（カードは手札のまま）。ワザの効果で 0 なら、その内容を処理しない。"),
+     "reading": ("UNRESOLVED_STATED_CARDS_SHORT の事例 #public-counts・#deck-contents（FC1 を投げるトレーナー 8 枚の型とワザの要素 9 つ。照会は effects.stated_short_continuation、"
+                 "記録は effects.stated_count、使えない場面は effects.stated_none_rejection）。利用者が明示して決めたのは、あるだけ処理することと、0 のトレーナー 4 枚"
+                 "（カツラのクイズ その2・カードめくりゲーム・ロケット団の暗躍・エネルギー増幅装置）が使えないこと。メンテナンス・クルミ・超エネルギーリムーブの 0 の場面を"
+                 "同じ形（使えない）にしたこと、ワザの効果の 0 の場面（ラッキーたまご・おどろかす）で山札を切らないこと、エネルギーアークの 0 枚で山札を切ることは、"
+                 "その決定を当てた実装の読み方。厳密側の停止（FC1）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -295,10 +317,13 @@ DECISION_STATUS = {
                             "note": "v0.143: PF1（準備）だけを続行側の規約 PC-SETUP-PLAY-AS-POKEMON@1 として採用。PF2（にげる）・PF3（育て屋）・MG2（ちえくらべ）・厳密側は未決のまま"},
     "DEC-SLEEP-COIN-ORDER": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-SIDE-ORDER"],
                              "note": "v0.143: 続行側の規約 PC-CHECK-SIDE-ORDER@1（番を終えたプレイヤーから）として採用。厳密側は今のまま止める"},
-    "DEC-STATED-COUNT-SHORT": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-COIN-COUNT-SHORT", "AGR-PLAY-TR9-DISCARD-DECK-SHORT"],
+    "DEC-STATED-COUNT-SHORT": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-COIN-COUNT-SHORT", "AGR-PLAY-TR9-DISCARD-DECK-SHORT",
+                                                                         "AGR-PLAY-TR10-STATED-CARDS-SHORT"],
                                "note": ("v0.143: DU1・TW1 だけを続行側の規約 PC-COIN-COUNT-SHORT@1（あるだけ）として採用。ほかのコード・使う前に決まる不足・厳密側は未決のまま。"
                                         "v0.256: HC6（山札の上から決まった枚数をトラッシュする効果で山札が足りない）だけを、続行側の集合 CS-KYUURA-PLAY-TR9@1 の規約 "
-                                        "PC-DISCARD-DECK-SHORT@1（あるだけ。P-SCS-1 の形）として採用。FC1・族のほかのコード・PC-STATED-COUNT-SHORT の案・厳密側は未決のまま")},
+                                        "PC-DISCARD-DECK-SHORT@1（あるだけ。P-SCS-1 の形）として採用。FC1・族のほかのコード・PC-STATED-COUNT-SHORT の案・厳密側は未決のまま。"
+                                        "v0.257: FC1（事例 #public-counts・#deck-contents）を、続行側の集合 CS-KYUURA-PLAY-TR10@1 の規約 PC-STATED-CARDS-SHORT@1（あるだけ。0 のトレーナーは"
+                                        "使えない）として採用。族のほかのコード（山札の上から見る・引く効果の不足など）・2 つの案・厳密側は未決のまま")},
     "DEC-KNOCKOUT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-KO-POINT"],
                               "note": "v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま"},
     "DEC-DAMAGE-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-AMOUNT-ORDER"],
@@ -778,14 +803,27 @@ CASES = {
         {"case": "discard", "sites": ["kyuura_engine/effects.py:17553"], "condition": "トラッシュにカードがない（リサイクル）", "secret_dependency": "public_only", "note": "トラッシュは公開"},
     ],
     "UNRESOLVED_STATED_CARDS_SHORT": [
-        {"case": "deck-contents", "sites": ["kyuura_engine/effects.py:31159"],
-         "condition": "エネルギーアークで、山札の基本エネルギーカードがコインの枚数以上あると、配分を読まない下限（effects.deck_target_lower_bound）で確かめられない",
+        # v0.257: sites を今のコードから求める形にした（手書きの行番号は v0.138 のあと古くなっていた）。#deck-contents に、山札の中身で決まるワザの要素（てじな・「おもて」の数ぶん
+        # 山札からつける・はらだいこ）を加えた（v0.256 までは、ワザの要素の場面を事例に書いていなかった。意味は変えていない）
+        {"case": "deck-contents", "sites": [lambda: _site_line("kyuura_engine/effects.py", 'エネルギーアークで、「おもて」は最大 {self.coins}: {DECK_TARGET_UNCONFIRMED_DETAIL}'),
+                                            lambda: _site_line("kyuura_engine/resolution/programs.py", 'message=f"てじなで、もどしたあとの山札の基本エネルギーカードが、もどした枚数より少ない'),
+                                            lambda: _site_line("kyuura_engine/resolution/programs.py", 'エネルギーカードが「おもて」の数 {heads} 枚より少ないかもしれない（{DECK_PRECHECK_NOTE}）'),
+                                            lambda: _site_line("kyuura_engine/resolution/programs.py", '山札の基本エネルギーカードが {self.cards} 枚より少ないかもしれない（{DECK_PRECHECK_NOTE}）')],
+         "condition": ("選べる数が山札の中身で決まる: エネルギーアークで、山札の基本エネルギーカードがコインの枚数以上あると、配分を読まない下限（effects.deck_target_lower_bound）で"
+                       "確かめられない。ワザの要素（てじな・「おもて」の数ぶん山札からつける・はらだいこ）で、山札の選べるカードが決まった数より少ない（かもしれない）"),
          "secret_dependency": "owner_known_pool",
-         "note": "v0.137 で修正（PSP-FC1-ENERGY-ARK-ORACLE）。分類の時点（基点 3e25ac5。effects.py:31101）は実際の山札の枚数を読み、理由の文にも枚数を書いていた（depends_on_hidden）。v0.137 の記録の site は effects.py:31143（v0.138 の編集で行がずれた）"},
-        {"case": "public-counts", "sites": ["kyuura_engine/effects.py:17450", "kyuura_engine/effects.py:18380", "kyuura_engine/effects.py:31230", "kyuura_engine/effects.py:31332",
-                                            "kyuura_engine/effects.py:31918", "kyuura_engine/effects.py:31987", "kyuura_engine/effects.py:32049"],
-         "condition": "手札・場・サイドの枚数・相手の手札の枚数など（メンテナンス・クルミ・クイズ・カードめくりゲーム・ロケット団の暗躍など）", "secret_dependency": "unchecked_per_site",
-         "note": "数を読む領域は静的に公開（枚数）と読んだが、行ごとの比較プローブはしていない。v0.137・v0.138 で変えていない（v0.137 の記録の sites は 17440・18370・31207・31309・31895・31964・32026。v0.138 の編集で行がずれた）"},
+         "note": "v0.137 で修正（PSP-FC1-ENERGY-ARK-ORACLE）。分類の時点（基点 3e25ac5。effects.py:31101）は実際の山札の枚数を読み、理由の文にも枚数を書いていた（depends_on_hidden）。v0.137 の記録の site は effects.py:31143（v0.138 の編集で行がずれた）。v0.257: sites を今のコードの行にし、ワザの要素の場面（v0.151 で配分を読まない確かめにした。てじなは v0.252 で途中停止）を加えた"},
+        {"case": "public-counts", "sites": [lambda: _site_line("kyuura_engine/effects.py", 'raise stated_none_rejection(state, f"メンテナンスで、このカードを除く手札が'),
+                                            lambda: _site_line("kyuura_engine/effects.py", 'raise stated_none_rejection(state, f"相手の場のどのポケモンにも、エネルギーカードが'),
+                                            lambda: _site_line("kyuura_engine/effects.py", 'raise stated_none_rejection(state, "エネルギー増幅装置で、手札にエネルギーカードがない"'),
+                                            lambda: _site_line("kyuura_engine/effects.py", 'raise stated_none_rejection(state, f"クルミで、引いたあとの手札が'),
+                                            lambda: _site_line("kyuura_engine/effects.py", 'raise stated_none_rejection(state, "カツラのクイズ その2 で、このカードを除く手札がない"'),
+                                            lambda: _site_line("kyuura_engine/effects.py", 'raise stated_none_rejection(state, "カードめくりゲームで、うらになっている相手のサイドがない"'),
+                                            lambda: _site_line("kyuura_engine/effects.py", 'raise stated_none_rejection(state, "ロケット団の暗躍で、相手の手札がない"'),
+                                            lambda: _site_line("kyuura_engine/resolution/programs.py", 'raise run.res.question("stated_cards_short", detail)'),
+                                            lambda: _site_line("kyuura_engine/resolution/programs.py", 'raise UnsupportedError(question.code, f"{question.message}（ワザ {run.key}・ついているエネルギーカード {len(attacker.energy)} 枚。2 枚をはがす）")')],
+         "condition": "手札・場・サイドの枚数・相手の手札の枚数・トラッシュなど、公開の領域で決まる（メンテナンス・超エネルギーリムーブ・クルミ・クイズ・カードめくりゲーム・ロケット団の暗躍・エネルギー増幅装置の手札と、ワザの要素（たつまき・控えを決まった数選ぶ・おにびあつめ・ラッキーたまご・おどろかす・バブルジャンプ））", "secret_dependency": "unchecked_per_site",
+         "note": "数を読む領域は静的に公開（枚数）と読んだが、行ごとの比較プローブはしていない。v0.137・v0.138 で変えていない（v0.137 の記録の sites は 17440・18370・31207・31309・31895・31964・32026。v0.138 の編集で行がずれた）。v0.257: sites を今のコードの行にし、ワザの要素の共通の停止（programs.stated_choice_count）とバブルジャンプを加えた。超エネルギーリムーブの段階 2 の選ぶと止める選択（決定の unresolved_code）は行に数えていない"},
     ],
     "UNRESOLVED_TRAINER_UP_TO_WITHOUT_TARGET": [
         {"case": "amplifier-deck", "sites": ["kyuura_engine/effects.py:31232", "kyuura_engine/effects.py:31237"],
@@ -1507,6 +1545,18 @@ UPDATES = [
      "new_entries": ["continuation_agreements（AGR-PLAY-TR9-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8 の集合では今のまま止まる）。族・安全境界・規約（conventions）・方針の案"
                    "（PC-STATED-COUNT-SHORT は proposal のまま）は変えていない")},
+    {"version": "0.257.0", "work": "決まった数に選べるものが足りないとき（FC1）の続行規約 1 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR10@1）",
+     "document": "docs/play-convention-tr10-v0.257.md",
+     "base": {"commit": "696a89b7758d380318f25a6c1cdc05ffbd7d08ac", "branch_of_base": "main（0.256.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR10-* の 2 項目（2026-12-16。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-STATED-COUNT-SHORT に FC1 を加えた。厳密側・既存の集合・族のほかのコードは変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-STATED-COUNT-SHORT）",
+                         "UNRESOLVED_STATED_CARDS_SHORT の事例 #public-counts・#deck-contents の sites・condition（今のコードの行。#deck-contents にワザの要素の山札の場面を加えた）と "
+                         "implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR10-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9 の集合では今のまま止まる）。族・安全境界・規約（conventions）・方針の案"
+                   "（PC-STATED-COUNT-SHORT・PC-HIDDEN-SEARCH-EMPTY は proposal のまま）は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}

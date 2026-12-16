@@ -10586,6 +10586,12 @@ TR9_RULES = {
     "PC-DISCARD-DECK-SHORT": (1, {"UNRESOLVED_DISCARD_DECK_SHORT"}, {"player", "target_owner", "source", "required", "available", "processed"}),
 }
 TR9_MILL_KINDS = frozenset({"deck_top_to_discard", "power_discard_deck", "discard_from_deck"})
+# v0.257（docs/play-convention-tr10-v0.257.md）: 決まった数に選べるものが足りないときの続行規約の記録（規約 → (版, 場面, 項目)）
+TR10_GROUPED_KINDS = frozenset({"hand_to_deck", "trainer_discard_energy", "recover_energy"})  # すぐあとの出来事が、処理したカードをまとめて書く種類
+TR10_RULES = {
+    "PC-STATED-CARDS-SHORT": (1, {"UNRESOLVED_STATED_CARDS_SHORT#public-counts", "UNRESOLVED_STATED_CARDS_SHORT#deck-contents"},
+                              {"player", "target_owner", "source", "required", "available", "processed"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10661,17 +10667,18 @@ def s2a_problems(state) -> list[str]:
                 continue
             rule = (S2A_RULES.get(e.get("convention")) or PO_RULES.get(e.get("convention")) or TR4_RULES.get(e.get("convention"))
                     or TR6_RULES.get(e.get("convention")) or TR7_RULES.get(e.get("convention"))
-                    or TR8_RULES.get(e.get("convention")) or TR9_RULES.get(e.get("convention")))  # v0.145: PO・v0.195: TR4・v0.196: TR6・v0.197: TR7・v0.198: TR8・v0.256: TR9 の規約
+                    or TR8_RULES.get(e.get("convention")) or TR9_RULES.get(e.get("convention"))
+                    or TR10_RULES.get(e.get("convention")))  # v0.145: PO・v0.195: TR4・v0.196: TR6・v0.197: TR7・v0.198: TR8・v0.256: TR9・v0.257: TR10 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
             extra = set(e) - {"kind", "turn", "convention", "version", "scene", "code"} - rule[2]
             if extra:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録に、決めていない項目 {sorted(extra)} がある（秘密の情報を書かない）")
-            if "#" in str(e.get("scene")) and e.get("convention") not in PO_RULES and e.get("convention") not in TR8_RULES \
-                    and not str(e["scene"]).endswith(("#" + case, "#setup-placement")):  # v0.198: TR8 の事例は区間の事例ではない（RS1 の事例）
+            if "#" in str(e.get("scene")) and e.get("convention") not in PO_RULES and e.get("convention") not in TR8_RULES and e.get("convention") not in TR10_RULES \
+                    and not str(e["scene"]).endswith(("#" + case, "#setup-placement")):  # v0.198: TR8・v0.257: TR10 の事例は区間の事例ではない（RS1・FC1 の事例）
                 problems.append(f"{where} の規約の記録の場面 {e['scene']} が、この区間の事例 {case} ではない")
         # 2. 準備
         placed = next((i for i, e in enumerate(log) if e["kind"] == "place_starting_pokemon"), len(log))
@@ -10883,6 +10890,33 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {e['turn']} 番の山札の不足の規約の記録が、その山札の上から、あるだけ（処理した数）をトラッシュする出来事のすぐ前にない"
                                 f"（プレイヤー {e.get('player')}・山札の持ち主 {e.get('target_owner')}・発生元 {e.get('source')}・必要 {counts[0]}・山札 {counts[1]}・処理 {counts[2]}）")
+        # 11. v0.257: 決まった数に選べるものが足りないときの規約の記録。数は 0 ≦ 選べる数 = 処理する数 < 必要な数。発生元（source）は、同じ番にそのプレイヤーが使った
+        # トレーナーの版か、そのプレイヤーのワザ（「版#位置」。同じ番にワザの宣言がある）。すぐあとの出来事が、カードをまとめて書く種類（手札を山札にもどす・トレーナーで
+        # はがす・トラッシュから手札に加える）なら、その枚数は処理する数。山札から見せて手札に加える出来事なら、続く枚数が処理する数
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR10_RULES:
+                continue
+            counts = (e.get("required"), e.get("available"), e.get("processed"))
+            player, source = e.get("player"), e.get("source")
+            ok = (player in (0, 1) and e.get("target_owner") in (0, 1) and all(type(v) is int for v in counts) and 0 <= counts[1] < counts[0]
+                  and counts[1] == counts[2] and type(source) is str)
+            if ok:
+                earlier = [x for x in log[:i] if x.get("turn") == e.get("turn") and x.get("player") == player]
+                if "#" in source:
+                    ok = any(x["kind"] == "attack" for x in earlier)
+                else:
+                    ok = any(x["kind"] == "play_trainer" and x.get("card") in state.cards and state.cards[x["card"]].card_id == source for x in earlier)
+            following = log[i + 1] if i + 1 < len(log) else None
+            if ok and following is not None and following["kind"] in TR10_GROUPED_KINDS:
+                ok = len(following.get("cards", ())) == counts[2] and following.get("player") == e.get("target_owner")
+            elif ok and following is not None and following["kind"] == "reveal_from_deck":
+                run = 0
+                while i + 1 + run < len(log) and log[i + 1 + run]["kind"] == "reveal_from_deck" and log[i + 1 + run].get("player") == e.get("target_owner"):
+                    run += 1
+                ok = run == counts[2]
+            if not ok:
+                problems.append(f"{where} の {e['turn']} 番の決まった数の不足の規約の記録が、使ったトレーナー・ワザの、あるだけ（処理する数）の処理の前にない"
+                                f"（プレイヤー {player}・領域の持ち主 {e.get('target_owner')}・発生元 {source}・必要 {counts[0]}・選べる {counts[1]}・処理 {counts[2]}）")
         # 4. 枚数の不足の規約の記録の場所（ワザ・トレーナーの使用のあと、番の終わりの前）
         last_use = None
         for e in log:

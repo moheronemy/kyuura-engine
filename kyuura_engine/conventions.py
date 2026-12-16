@@ -614,8 +614,53 @@ SETS = MappingProxyType({
                                                 "続行規約 1 件。16 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.257（docs/play-convention-tr10-v0.257.md）: 説明が決まった数のカード・ポケモンを選ばせるとき、選べるものがその数より少ない場面（FC1。事例 #public-counts・
+# #deck-contents）の続行規約。利用者の決定（2026-12-16。決定用の一覧の G2 の D9。0 のときのトレーナーは使えない）で、公式の裁定・エラッタ・kyuura の研究上の解決ではない
+# （FC1 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR10@1 だけに入れる。処理は FC1 を投げる箇所
+# （``effects.stated_short_continuation``・``effects.stated_count``・``effects.stated_none_rejection``）
+
+TR10_SET_ID = "CS-KYUURA-PLAY-TR10"
+TR10_ADOPTION = ("利用者の決定（2026-12-16。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の G2 の D9: 決まった数に足りないときは、あるだけ処理する。選べるものが 0 の"
+                 "トレーナーは、採用済みの「対象がなければ使えない」と同じ形で使えない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・"
+                 "kyuura の研究上の解決ではない")
+TR10_REFERENCES = ("docs/play-convention-tr10-v0.257.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+STATED_CARDS_SHORT_ID = "PC-STATED-CARDS-SHORT"
+
+_TR10_CONVENTIONS = (
+    Convention(STATED_CARDS_SHORT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "説明が決まった数のカード・ポケモンを選ばせるとき、選べるものがその数より少なければ、あるだけを選んで、そのあとの処理を行う。選べるものが 0 のトレーナーは使えない",
+               content={"adoption": TR10_ADOPTION,
+                        "applies_when": ("FC1 の停止コードを投げる箇所（トレーナー・ワザの要素）で、選べるカード・ポケモンの数が、説明の決まった数・コインの「おもて」の数・"
+                                         "もどした枚数より少ないとき"),
+                        "identification": ("停止コード UNRESOLVED_STATED_CARDS_SHORT の事例（数が公開の領域で決まる #public-counts、山札の中身で決まる #deck-contents）。"
+                                           "効果の登録の型・要素の共通の処理で、カード ID では分けない"),
+                        "on_apply": {"log": "あるだけを処理する前に規約を当てた記録（必要な数・選べる数・処理する数）",
+                                     "choose": "選べるものが 1 つ以上なら、あるだけ（選べる数）をちょうど選ぶ。そのあとの処理（山札を切る・引く・手札にもどすなど）は説明のとおり行う",
+                                     "trainer_none": ("選べるものが 0 で、それが使う前に公開の情報で分かるトレーナーは使えない（規約による不正な操作。カードは手札のまま。記録を"
+                                                      "書かない）"),
+                                     "attack_none": "ワザの効果で選べるものが 0 なら、その内容を処理しない（ワザのほかの内容は処理する）",
+                                     "deck_none": "山札から選び出す効果で選べるカードが 0 なら、選ばずに、そのあとの山札を切る処理を行う",
+                                     "secret": "山札の中身で決まる場面は、使う前に断らない（断ると中身が分かるため）。選べる数は、相手に見せるカードの数として公開になる"},
+                        "record": ["player", "target_owner", "source", "required", "available", "processed"],
+                        "unchanged": ["数が足りる使用", "「最大 N」を選ぶ効果の 0 の答え（GS1・UPZ1）", "山札の上からトラッシュする効果の不足（HC6。PC-DISCARD-DECK-SHORT）",
+                                      "選べるカードごとの別の問い（［KEEP］・タケシの保護・レインボーエネルギーなど）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_STATED_CARDS_SHORT#public-counts", "UNRESOLVED_STATED_CARDS_SHORT#deck-contents"), references=TR10_REFERENCES),
+)
+TR10_MEMBERS = tuple((c.id, c.version) for c in _TR10_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR10_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR10_SET_ID, 1): ConventionSet(TR10_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS,
+                                    description=("v0.257 の開発用の部分的な集合: CS-KYUURA-PLAY-TR9@1 の 28 規約と、決まった数に選べるものが足りないときの続行規約 1 件。"
+                                                 "17 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
-IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS)
+IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -657,6 +702,8 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-LUCKY-STADIUM-REPLACEMENT", 1): "sha256:5b5d1b4f7dfa52299cb1502957d9d47262c7e47e684e09147a0d9c886cc4a017",
     # v0.256: 山札の上から決まった枚数をトラッシュする効果で山札が足りないときの続行規約（利用者の決定。2026-12-16）
     ("PC-DISCARD-DECK-SHORT", 1): "sha256:580d6928195c309527a6096f5908e8886bc22bb910a9bd0d6b3ee55c88bfe3e9",
+    # v0.257: 決まった数に選べるものが足りないときの続行規約（利用者の採用。2026-12-16）
+    ("PC-STATED-CARDS-SHORT", 1): "sha256:d869cef5cdd482a5a8a604d4eb1d14d18bb7acb484cf60916abad99e732829a8",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -669,6 +716,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR7", 1): "sha256:4ee438eac0d76a1ec4fed207764fb0741c21b50f138ae3c699d73d7d6d828c45",  # v0.197: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR8", 1): "sha256:27dfe27ac1fcc1d25639cecd4bb7d2f95d96f60ddb07e6f32262c7ad01085b01",  # v0.198: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR9", 1): "sha256:6d8ff7f9ee82cbda8525ed761e14497a5dca9b6210c1f6ba92a89dd0723e6eff",  # v0.256: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR10", 1): "sha256:ee8c2e77ca5e1f03a26b39af0dec36443cf6e127e1fe1ff0afd7b6287510a549",  # v0.257: 開発用の部分的な集合
 })
 
 
