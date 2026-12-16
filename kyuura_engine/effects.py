@@ -9162,6 +9162,66 @@ def _power_deck_target_unconfirmed(what: str) -> UnsupportedError:
     return _power_zero_cards(f"山札に{what}があることを確かめられない。{DECK_TARGET_UNCONFIRMED_DETAIL}")
 
 
+# v0.259（docs/play-convention-tr12-v0.259.md）: PW3 の続行規約（PC-POWER-ZERO-CARDS@1。CS-KYUURA-PLAY-TR12@1。利用者の決定: 場所で分ける）
+POWER_ZERO_NONE_CODE = "NO_CARDS_FOR_POWER"  # 続行規約があって、選ぶカード・ポケモンが公開の情報でない特殊能力（規約による不正な操作）
+
+
+def power_zero_continuation(state: GameState):
+    """v0.259: PW3 の続行規約の照会。あればその照会の結果、なければ None（呼ぶ側は今までどおり止める）。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, POWER_ZERO_CARDS_CODE)
+
+
+def power_zero_unusable(state: GameState, detail: str) -> IllegalActionError | UnsupportedError:
+    """v0.259: 特殊能力を使う前の確かめで、選ぶもの・見るものがないことが公開の情報（場・トラッシュ・枚数）と使うプレイヤー自身の手札で分かるときに投げる例外を返す。
+    続行規約があれば使えない（規約による不正な操作 ``POWER_ZERO_NONE_CODE``。使った回数に数えない。採用済みの「対象がなければ使えない」と同じ形）。なければ今までどおりの
+    PW3（コード・文は同じ）。"""
+    lookup = power_zero_continuation(state)
+    if lookup is None:
+        return _power_zero_cards(detail)
+    convention = f"{lookup.convention[0]}@{lookup.convention[1]}"
+    error = IllegalActionError(POWER_ZERO_NONE_CODE, f"{detail}（規約 {convention}: プレイ用の取り決めで、この特殊能力は今は使えない）")
+    error.convention = convention
+    return error
+
+
+def power_zero_accepted(state: GameState, use: PowerUse, decision: PendingDecision) -> bool:
+    """v0.259: 特殊能力の決定に 0 枚を答えた（選べるものがあって 0 枚を選んだ・山札をさがして選べるカードがなかった）とき、受け付けるか。続行規約があれば、規約を当てた記録
+    （``convention_applied``。使ったプレイヤー・場のポケモンの番号と、選べたものの数）を書いて True。なければ何も書かずに False（呼ぶ側が今までどおり止める）。記録は全員に見えるので、
+    選べるものの数を決めるプレイヤーだけが見る決定（``observation.HIDDEN_COUNT_KINDS``）では、選べたものの数を書かない。"""
+    from .conventions import record_application
+    from .observation import HIDDEN_COUNT_KINDS
+
+    lookup = power_zero_continuation(state)
+    if lookup is None:
+        return False
+    detail = {} if decision.kind in HIDDEN_COUNT_KINDS else {"available": len(decision.options)}
+    record_application(state, lookup, player=use.player, pokemon_id=use.pokemon_id, **detail)
+    return True
+
+
+def power_deck_search_problem(state: GameState, player: int, what: str) -> IllegalActionError | UnsupportedError | None:
+    """v0.259: 宣言して使う、自分の山札から選び出す特殊能力の使う前の確かめで、山札に選べるカードがあることを配分を読まない下限で確かめられないときの例外（なければ None）。
+
+    - 続行規約がなければ、今までどおりの PW3（``_power_deck_target_unconfirmed``）
+    - 続行規約があれば、山札が 0 枚（公開の枚数。さがすカードがない）なら使えない（``power_zero_unusable``）。1 枚以上なら None（使える。山札の中身は見えない場所なので、使う前に
+      断らない。さがして選べるカードがなければ、選ばずに山札を切る）"""
+    if power_zero_continuation(state) is None:
+        return _power_deck_target_unconfirmed(what)
+    if not state.players[player].deck:
+        return power_zero_unusable(state, "自分の山札が 0 枚（さがすカードがない）")
+    return None
+
+
+def power_search_none(state: GameState, use: PowerUse, decision: PendingDecision) -> None:
+    """v0.259: 山札から選び出す特殊能力の、選べるもののない決定（0〜0 枚）の答え。続行規約の記録を書いて、山札を 1 回切る（選ばずに使い終える）。続行規約がないのにここに来たら、
+    使う前の確かめの漏れ（``RuntimeError``。状態を変える前）。"""
+    if decision.options or not power_zero_accepted(state, use, decision):
+        raise RuntimeError(f"特殊能力 {use.key} の山札の決定に、選べるものがあるのに 0 枚を答えた・続行規約がない（決定の確かめの漏れ。エンジンの不具合）")
+    shuffle_deck(state, use.player, power=str(use.key))
+
+
 COIN_CONDITION_TEXTS = {
     # わるいクサイハナ（PMCG4-006）の［くさいかふん］
     CONFUSION: ("自分の番ごとに1回使える。コインを投げて「おもて」なら、相手の対戦ポケモンを「こんらん」状態にする。「うら」なら、自分の対戦ポケモンを「こんらん」"
@@ -9379,7 +9439,7 @@ class TakeEnergiesToSelf(PowerEffect):
         require_power_not_used(state, use)
         options, ambiguous = self._options(state, use)
         if not options:
-            raise _power_zero_cards(f"このカード以外の自分の場のポケモンに「{self.energy_type.ja}」エネルギーカードがついていない")
+            raise power_zero_unusable(state, f"このカード以外の自分の場のポケモンに「{self.energy_type.ja}」エネルギーカードがついていない")
         if len(ambiguous) == len(options):
             raise _energy_burn_error(self.energy_type, f"選べるエネルギーカード {tuple(options)} がどれも")
         _require_user_attach_scope(state, use)
@@ -9392,7 +9452,9 @@ class TakeEnergiesToSelf(PowerEffect):
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
-            raise _power_zero_cards("つけかえるエネルギーカードを 0 枚選んだ")
+            if not power_zero_accepted(state, use, decision):
+                raise _power_zero_cards("つけかえるエネルギーカードを 0 枚選んだ")
+            return  # v0.259: 続行規約。0 枚を受け付けて、何もつけかえずに使い終える（この番の 1 回は使った）
         _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices))
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
@@ -9494,19 +9556,27 @@ class SearchEvolutionCardToHand(PowerEffect):
         require_power_not_used(state, use)
         # v0.147（docs/deck-content-prechecks-v0.147.md。PSP-DECK-CONTENT-PRECHECKS）: 配分を読まない下限で確かめる（v0.146 までは実際の山札の進化カードを読んだ）
         if deck_lower_bound_where(state, use.player, lambda uid: state.card_def(uid).is_evolution_pokemon) < 1:
-            raise _power_deck_target_unconfirmed("進化カード")
+            problem = power_deck_search_problem(state, use.player, "進化カード")  # v0.259: 続行規約があれば、山札が 1 枚以上なら使える
+            if problem is not None:
+                raise problem
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
-        push_power_decision(state, use, kind=SEARCH_DECK, player=use.player, options=deck_evolution_cards(state, use.player))
+        options = deck_evolution_cards(state, use.player)
+        low, high = required_search_choices(options)
+        push_power_decision(state, use, kind=SEARCH_DECK, player=use.player, options=options, min_choices=low, max_choices=high)
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if not choices:
+            power_search_none(state, use, decision)  # v0.259: 山札に進化カードがなかった（続行規約。選ばずに山札を切る）
+            return
         if choices[0] not in deck_evolution_cards(state, use.player):
             raise RuntimeError(f"しんかのひかりで選んだカード {choices} が、山札の進化カードではない（エンジンの不具合）")
         reveal_deck_to_hand(state, use.player, choices[0], power=str(use.key), identify=True)
         shuffle_deck(state, use.player, power=str(use.key))
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
-        return _power_decision_form(decision, use, kind=SEARCH_DECK, choices=(1, 1), options=deck_evolution_cards(state, use.player))
+        options = deck_evolution_cards(state, use.player)
+        return _power_decision_form(decision, use, kind=SEARCH_DECK, choices=required_search_choices(options), options=options)
 
 
 # ---- 場に出たときに 1 度だけ使える特殊能力（v0.43）
@@ -9788,6 +9858,10 @@ class BenchBasicsFromDeckOnEntry(EntryPower):
         space = bench_limit(state, use.player) - len(state.players[use.player].bench)
         return min(self.max_cards, space, len(deck_basic_pokemon(state, use.player, text_era(use.key.card_id))))
 
+    def entry_blocked(self, state: GameState, owner: int, pokemon: PokemonInPlay) -> bool:
+        # v0.259: 続行規約があれば、ベンチに空きがない・山札が 0 枚（どちらも公開の情報）のときは使えないので、機会を出さない
+        return power_zero_continuation(state) is not None and (len(state.players[owner].bench) >= bench_limit(state, owner) or not state.players[owner].deck)
+
     def accept_problem(self, state: GameState, use: PowerUse) -> UnsupportedError | None:
         if len(state.players[use.player].bench) >= bench_limit(state, use.player):
             return _power_zero_cards("ベンチに空きがない")
@@ -9798,9 +9872,9 @@ class BenchBasicsFromDeckOnEntry(EntryPower):
         undecided = [uid for uid in pokemon if card_is_basic_in_text(state.card_def(uid), era) is None]
         if undecided:
             return neo_basic_baby_error(f"山札のたねポケモン（カード {state.card_def(undecided[0]).id}）")
-        if deck_lower_bound_where(state, use.player, lambda uid: state.card_def(uid).category == "pokemon"
-                                  and card_is_basic_in_text(state.card_def(uid), era) is True) < 1:
-            return _power_deck_target_unconfirmed("たねポケモン")
+        if power_zero_continuation(state) is None and deck_lower_bound_where(
+                state, use.player, lambda uid: state.card_def(uid).category == "pokemon" and card_is_basic_in_text(state.card_def(uid), era) is True) < 1:
+            return _power_deck_target_unconfirmed("たねポケモン")  # v0.259: 続行規約があれば、使える（さがして、なければ選ばずに山札を切る）
         return None
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
@@ -9812,7 +9886,10 @@ class BenchBasicsFromDeckOnEntry(EntryPower):
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
-            raise _power_zero_cards("ベンチに出すカードを 0 枚選んだ")
+            if not power_zero_accepted(state, use, decision):
+                raise _power_zero_cards("ベンチに出すカードを 0 枚選んだ")
+            shuffle_deck(state, use.player, power=str(use.key))  # v0.259: 続行規約。0 枚（選べるカードがない場合をふくむ）を受け付けて、山札を切る
+            return
         cards = tuple(uid for uid in deck_basic_pokemon(state, use.player, text_era(use.key.card_id)) if uid in choices)
         if len(cards) != len(choices) or len(cards) > self._limit(state, use):
             raise RuntimeError(f"てしたをよぶで選んだカード {choices} が、山札の選べるたねポケモンではない・多すぎる（エンジンの不具合）")
@@ -12606,9 +12683,14 @@ class SearchNamedTrainerOnEntry(EntryPower):
         return _check_power_text(power, "手札から場に出したときに山札の決まった名前のトレーナーを手札に加える特殊能力",
                                  tuple(t.format(name=self.name) for t in CALL_FOR_BOSS_TEXTS))
 
+    def entry_blocked(self, state: GameState, owner: int, pokemon: PokemonInPlay) -> bool:
+        return power_zero_continuation(state) is not None and not state.players[owner].deck  # v0.259: 続行規約。山札が 0 枚（公開）なら使えないので、機会を出さない
+
     def accept_problem(self, state: GameState, use: PowerUse) -> UnsupportedError | None:
         # v0.147（docs/deck-content-prechecks-v0.147.md。PSP-DECK-CONTENT-PRECHECKS）: 配分を読まない下限で確かめる（v0.146 までは実際の山札を読んだ）
-        if deck_lower_bound_where(state, use.player, lambda uid: state.card_def(uid).category == "trainer" and state.card_def(uid).name_ja == self.name) < 1:
+        # v0.259: 続行規約があれば、使える（さがして、なければ選ばずに山札を切る）
+        if power_zero_continuation(state) is None and deck_lower_bound_where(
+                state, use.player, lambda uid: state.card_def(uid).category == "trainer" and state.card_def(uid).name_ja == self.name) < 1:
             return _power_deck_target_unconfirmed(f"「{self.name}」")
         return None
 
@@ -12616,16 +12698,22 @@ class SearchNamedTrainerOnEntry(EntryPower):
         problem = self.accept_problem(state, use)
         if problem is not None:
             raise RuntimeError(f"［ボスをよぶ］を、止めるはずの場合に使った（{problem.code}。機会の決定の確認の漏れ。エンジンの不具合）")
-        push_power_decision(state, use, kind=SEARCH_DECK, player=use.player, options=deck_named_trainer_cards(state, use.player, self.name))
+        options = deck_named_trainer_cards(state, use.player, self.name)
+        low, high = required_search_choices(options)
+        push_power_decision(state, use, kind=SEARCH_DECK, player=use.player, options=options, min_choices=low, max_choices=high)
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if not choices:
+            power_search_none(state, use, decision)  # v0.259: 山札に「(name)」がなかった（続行規約。選ばずに山札を切る）
+            return
         if choices[0] not in deck_named_trainer_cards(state, use.player, self.name):
             raise RuntimeError(f"［ボスをよぶ］で選んだカード {choices} が、山札の「{self.name}」ではない（エンジンの不具合）")
         search_deck_to_hand(state, use.player, choices[0], power=str(use.key))
         shuffle_deck(state, use.player, power=str(use.key))
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
-        return _power_decision_form(decision, use, kind=SEARCH_DECK, choices=(1, 1), options=deck_named_trainer_cards(state, use.player, self.name))
+        options = deck_named_trainer_cards(state, use.player, self.name)
+        return _power_decision_form(decision, use, kind=SEARCH_DECK, choices=required_search_choices(options), options=options)
 
 
 # ---- v0.44 のトレーナー
@@ -13874,7 +13962,7 @@ class PeekCard(PowerEffect):
         _require_no_choices(use)
         require_power_not_used(state, use)
         if not peek_targets(state, use.player):
-            raise _power_zero_cards("見られるカード（山札の一番上・サイド・相手の手札）がない")
+            raise power_zero_unusable(state, "見られるカード（山札の一番上・サイド・相手の手札）がない")
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
         targets = peek_targets(state, use.player)
@@ -13922,7 +14010,7 @@ class SwapPrizeWithDeckTop(PowerEffect):
         require_power_not_used(state, use)
         p = state.players[use.player]
         if not p.prizes or not p.deck:
-            raise _power_zero_cards(f"サイド {len(p.prizes)} 枚・山札 {len(p.deck)} 枚で、入れかえるカードがない")
+            raise power_zero_unusable(state, f"サイド {len(p.prizes)} 枚・山札 {len(p.deck)} 枚で、入れかえるカードがない")
         # v0.126（FU6）: 山札のいちばん上がおもて（フラッシュ）なら、サイドに置くそのカードの向き（と、山札の上に来るサイドのカードの向き）が決まらないので、宣言の前に止める
         _faceup.require_no_face_up(state, use.player, _faceup.FACE_UP_DECK_MOVE_CODE, "サイドと山札のいちばん上のおもてのカードを入れかえる")
 
@@ -16429,7 +16517,8 @@ class Shapeshift(PowerEffect):
             raise UnsupportedError(SHAPESHIFT_AGAIN_CODE, f"ポケモン {user.pokemon_id}（のせたカード {user.disguise}）: {SHAPESHIFT_AGAIN_REASON}")
         options, blocked = shapeshift_choices(state, owner, user, use.key)
         if not options:
-            raise _power_zero_cards("「ばける」で選ぶ手札の「進化カード」がない")
+            # v0.259: 続行規約があれば使えない（手札は使うプレイヤー自身が見ているので、断っても新しい情報は伝わらない。拒否は相手に見えない）
+            raise power_zero_unusable(state, "「ばける」で選ぶ手札の「進化カード」がない")
         if len(blocked) == len(options):
             raise UnsupportedError(blocked[0][1], blocked[0][2])
 
@@ -17849,7 +17938,7 @@ class TakeFromDiscardTrainer(TrainerEffect):
             return
         if not choices:
             if self.zero_undetermined:
-                if not zero_choice_accepted(state, NIGHTLY_GARBAGE_RUN_ZERO_CODE, player=use.player, available=len(decision.options)):
+                if not zero_choice_accepted(state, NIGHTLY_GARBAGE_RUN_ZERO_CODE, player=use.player, available=len(decision.options), decision=decision):
                     raise UnsupportedError(NIGHTLY_GARBAGE_RUN_ZERO_CODE, f"{NIGHTLY_GARBAGE_RUN_ZERO_REASON}（1 枚以上を選び直せる）")
                 _trainer_take_none(state, use, "discard", no_target=False)
                 if self.destination == TO_DECK:
@@ -18227,7 +18316,7 @@ class DiscardFromHandThenDrawTrainer(TrainerEffect):
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
             if not self.optional:
-                if not zero_choice_accepted(state, DISCARD_ANY_NUMBER_ZERO_CODE, player=use.player, available=len(decision.options)):
+                if not zero_choice_accepted(state, DISCARD_ANY_NUMBER_ZERO_CODE, player=use.player, available=len(decision.options), decision=decision):
                     raise UnsupportedError(DISCARD_ANY_NUMBER_ZERO_CODE, DISCARD_ANY_NUMBER_ZERO_REASON)
                 # v0.258: 0 枚をトラッシュした。そのあとの処理（コイン）に進む。引く枚数は 0
                 state.add_event("trainer_discard_declined", player=use.player, trainer_card=use.card, reason="declined")
@@ -18319,7 +18408,7 @@ class ArrangeOwnDeckTopTrainer(TrainerEffect):
         if decision.kind == SELECT_LOOK_COUNT:
             count = choices[0]
             if count == 0:
-                if not self.zero_allowed and not zero_choice_accepted(state, POKEDEX_UP_TO_ZERO_CODE, player=use.player, available=len(decision.options) - 1):
+                if not self.zero_allowed and not zero_choice_accepted(state, POKEDEX_UP_TO_ZERO_CODE, player=use.player, available=len(decision.options) - 1, decision=decision):
                     raise RuntimeError("ポケモン図鑑の再録の版の 0 枚の答えが、止められずに来た（エンジンの不具合。PD2）")
                 state.add_event("look_at_deck_top_declined", player=use.player, owner=use.player, trainer_card=use.card)
                 return
@@ -19598,7 +19687,7 @@ class CoinReturnOpponentHandPositions(TrainerEffect):
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         opponent = 1 - use.player
         if not choices:
-            if not zero_choice_accepted(state, ROCKETS_TRAP_ZERO_CODE, player=use.player, available=len(decision.options)):
+            if not zero_choice_accepted(state, ROCKETS_TRAP_ZERO_CODE, player=use.player, available=len(decision.options), decision=decision):
                 raise UnsupportedError(ROCKETS_TRAP_ZERO_CODE, ROCKETS_TRAP_ZERO_REASON)
             shuffle_deck(state, opponent)  # v0.258: 0 枚をもどした。そのあとの山札を切る処理に進む
             return
@@ -22438,7 +22527,7 @@ class ChallengeBenchFromDecks(TrainerEffect):
             return
         chooser = decision.context_value("chooser")
         if not choices:
-            if not zero_choice_accepted(state, DISCARD_ANY_NUMBER_ZERO_CODE, player=chooser, available=len(decision.options)):
+            if not zero_choice_accepted(state, DISCARD_ANY_NUMBER_ZERO_CODE, player=chooser, available=len(decision.options), decision=decision):
                 raise UnsupportedError(DISCARD_ANY_NUMBER_ZERO_CODE, CHALLENGE_ZERO_REASON)
             self._next(state, use, chooser)  # v0.258: 0 枚を選び出した。ベンチに出さずに、次のプレイヤー・山札を切る処理に進む
             return
@@ -31541,7 +31630,7 @@ class CoinReturnEnergyFromDiscardToDeck(TrainerEffect):
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
-            if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options)):
+            if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options), decision=decision):
                 raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
             shuffle_deck(state, use.player)  # v0.258: 0 枚をもどした。そのあとの山札を切る処理に進む
             return
@@ -31716,7 +31805,7 @@ class ReturnHandEnergyThenCoinSearchBasicEnergy(TrainerEffect):
             push_trainer_decision(state, use, kind=SEARCH_DECK, player=use.player, options=options, min_choices=0, max_choices=min(self.count, len(options)))
             return
         if not choices:
-            if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options)):
+            if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options), decision=decision):
                 raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
             shuffle_deck(state, use.player)  # v0.258: 0 枚を選び出した。そのあとの山札を切る処理に進む
             return
@@ -35108,7 +35197,7 @@ class BreederCoupleSearch(TrainerEffect):
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if decision.context_value("stage") == "pokemon":
             if not choices:
-                if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options)):
+                if not zero_choice_accepted(state, UP_TO_ZERO_CODE, player=use.player, available=len(decision.options), decision=decision):
                     raise UnsupportedError(UP_TO_ZERO_CODE, UP_TO_ZERO_REASON)
                 self._next(state, use, (), ())  # v0.258: 0 匹を選んだ。コインを投げず、そのあとの山札を切る処理に進む
                 return
@@ -35614,15 +35703,22 @@ def zero_choice_continuation(state: GameState, code: str):
     return continuation_for(state, code)
 
 
-def zero_choice_accepted(state: GameState, code: str, *, player: int, available: int) -> bool:
+def zero_choice_accepted(state: GameState, code: str, *, player: int, available: int, decision: PendingDecision | None = None) -> bool:
     """v0.258: 0 の答えを受け付けるか。続行規約があれば、規約を当てた記録（``convention_applied``。決めたプレイヤーと、選べたものの数。どちらも決定の公開の形）を書いて True。
-    なければ何も書かずに False（呼ぶ側が今までどおり止める）。"""
+    なければ何も書かずに False（呼ぶ側が今までどおり止める）。
+
+    v0.259: 記録は全員に見えるので、選べるものの数を決めるプレイヤーだけが見る決定（``observation.HIDDEN_COUNT_KINDS``。山札・手札から選ぶ決定）では、選べたものの数を書かない
+    （``decision`` を渡す。v0.258 は書いていて、山札・手札の中身の数が相手に伝わった。不具合の修正で、規約の内容は変えない）。"""
     from .conventions import record_application
+    from .observation import HIDDEN_COUNT_KINDS
 
     lookup = zero_choice_continuation(state, code)
     if lookup is None:
         return False
-    record_application(state, lookup, player=player, available=available)
+    if decision is not None and decision.kind in HIDDEN_COUNT_KINDS:
+        record_application(state, lookup, player=player)
+    else:
+        record_application(state, lookup, player=player, available=available)
     return True
 
 
@@ -35766,7 +35862,7 @@ class CoinAttachFromDeckOnEntry(EntryPower):
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         options = deck_energy_candidates(state, use.player, self.energy_type)
-        if not choices and options:
+        if not choices and options and not power_zero_accepted(state, use, decision):  # v0.259: 続行規約があれば受け付ける（何もつけずに山札を切る）
             raise _power_zero_cards(f"山札に「{self.energy_type.ja}」エネルギーカードがあるときに 0 枚を選んだ（「最大{self.max_cards}枚」）")
         if len(set(choices)) != len(choices) or any(uid not in options for uid in choices):
             raise RuntimeError(f"［ファイヤーブースト］で選んだカード {choices} が、山札の「{self.energy_type.ja}」エネルギーカードではない（エンジンの不具合）")
@@ -35840,9 +35936,9 @@ class CoinAttachFromDiscardToTypePokemon(PowerEffect):
         cards = self._cards(state, use.player)
         targets, unresolved = self._targets(state, use.player)
         if not cards:
-            raise _power_zero_cards(f"自分のトラッシュに「{self.energy_type.ja}」エネルギーカードがない")
+            raise power_zero_unusable(state, f"自分のトラッシュに「{self.energy_type.ja}」エネルギーカードがない")
         if not targets:
-            raise _power_zero_cards(f"自分の場に、エネルギーカードをつけられる「{self.energy_type.ja}」ポケモンがいない")
+            raise power_zero_unusable(state, f"自分の場に、エネルギーカードをつけられる「{self.energy_type.ja}」ポケモンがいない")
         if len(unresolved) == len(targets):
             _, pokemon = state.find_pokemon(unresolved[0])
             raise shift_duration_error(pokemon, f"［ファイヤーリチャージ］のつける先の「{self.energy_type.ja}」ポケモン", state=state)
@@ -35988,7 +36084,7 @@ class GatherTypeEnergyCardsToSelf(PowerEffect):
         require_power_not_used(state, use)
         options, ambiguous = self._options(state, use)
         if not options:
-            raise _power_zero_cards(f"このカード以外の自分の場のポケモンに「{self.energy_type.ja}」エネルギーカードがついていない")
+            raise power_zero_unusable(state, f"このカード以外の自分の場のポケモンに「{self.energy_type.ja}」エネルギーカードがついていない")
         if len(ambiguous) == len(options):
             raise ambiguous[options[0]]
         _require_user_attach_scope(state, use)
@@ -35999,7 +36095,9 @@ class GatherTypeEnergyCardsToSelf(PowerEffect):
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
-            raise _power_zero_cards("つけ替えるエネルギーカードを 0 枚選んだ")
+            if not power_zero_accepted(state, use, decision):
+                raise _power_zero_cards("つけ替えるエネルギーカードを 0 枚選んだ")
+            return  # v0.259: 続行規約。0 枚を受け付けて、何もつけ替えずに使い終える（この番の 1 回は使った）
         _, ambiguous = self._options(state, use)
         for uid in choices:
             if uid in ambiguous:
@@ -40248,7 +40346,7 @@ class CoinPeekOpponentDeckTopMayShuffle(PowerEffect):
         _require_no_choices(use)
         require_power_not_used(state, use)
         if not state.players[1 - use.player].deck:
-            raise _power_zero_cards("［わるぢえ］で、相手の山札が 0 枚（見るカードがない。v0.47 の［スパイ］と同じ問い）")
+            raise power_zero_unusable(state, "［わるぢえ］で、相手の山札が 0 枚（見るカードがない。v0.47 の［スパイ］と同じ問い）")
         # v0.126（FU5）: 相手の山札のいちばん上がおもて（フラッシュ）なら、見てもとの山札の上にもどすときの向きが決まらないので、コインの前に止める
         _faceup.require_look_without_face_up(state, 1 - use.player, 1, "［わるぢえ］で相手の山札のいちばん上のおもてのカードを見てもどす")
 
@@ -40488,7 +40586,7 @@ class LookOpponentDeckTopKeepOrder(PowerEffect):
         require_power_not_used(state, use)
         deck = state.players[1 - use.player].deck
         if not deck:
-            raise _power_zero_cards("［OBSERVE］で、相手の山札が 0 枚（見るカードがない。v0.95 の［わるぢえ］と同じ問い）")
+            raise power_zero_unusable(state, "［OBSERVE］で、相手の山札が 0 枚（見るカードがない。v0.95 の［わるぢえ］と同じ問い）")
         if len(deck) < self.count:
             raise UnsupportedError(POWER_DECK_TOP_SHORT_CODE, f"{POWER_DECK_TOP_SHORT_REASON}。相手の山札が {len(deck)} 枚")
         # v0.126（FU5）: 見る範囲におもてのカード（フラッシュ）があれば、もどすときの向きが決まらないので、宣言の前に止める
@@ -40524,7 +40622,7 @@ class LookOwnPrizeCard(PowerEffect):
         _require_no_choices(use)
         require_power_not_used(state, use)
         if not state.players[use.player].prizes:
-            raise _power_zero_cards("［SEARCH］で、自分のサイドが 0 枚（見るカードがない）")
+            raise power_zero_unusable(state, "［SEARCH］で、自分のサイドが 0 枚（見るカードがない）")
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
         push_power_decision(state, use, kind=SELECT_PRIZE_CARD, player=use.player, options=range(len(state.players[use.player].prizes)))
@@ -40744,6 +40842,8 @@ class BenchNameGroupFromDeckOnEntry(EntryPower):
         return _check_power_text(power, "手札から場に出したとき、山札の名前のグループのたねポケモンをベンチに出す特殊能力", (INCREASE_TEXT.format(group=self.group),))
 
     def entry_blocked(self, state: GameState, owner: int, pokemon: PokemonInPlay) -> bool:
+        if power_zero_continuation(state) is not None and not state.players[owner].deck:
+            return True  # v0.259: 続行規約。山札が 0 枚（公開）なら使えないので、機会を出さない
         return not bench_has_space(state, owner)
 
     def candidates(self, state: GameState, player: int) -> tuple[int, ...]:
@@ -40755,6 +40855,8 @@ class BenchNameGroupFromDeckOnEntry(EntryPower):
         # どれも止めるときの理由の文に最後に確かめた山札のカードの名前・uid を書いた
         target = CardFilter("basic_pokemon", name_group=self.group)
         if deck_target_lower_bound(state, use.player, target) < 1:
+            if power_zero_continuation(state) is not None:
+                return None  # v0.259: 続行規約があれば、使える（さがして、なければ選ばずに山札を切る。選べるカードごとの出すと止める問いは決定の選ぶと止める選択）
             return _power_deck_target_unconfirmed(f"「{self.group}」（［INCREASE］。kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例）")
         return bench_entry_unconfirmed(state, use.player, target)
 
@@ -40767,9 +40869,13 @@ class BenchNameGroupFromDeckOnEntry(EntryPower):
             placed_entry_power_guard(state, card)
         blocked, code, reason = bench_entry_unresolved(state, options)
         extra = {} if not blocked else {"unresolved_choices": blocked, "unresolved_code": code, "unresolved_reason": reason}
-        push_power_decision(state, use, kind=BENCH_FROM_DECK, player=use.player, options=options, **extra)
+        low, high = required_search_choices(options)
+        push_power_decision(state, use, kind=BENCH_FROM_DECK, player=use.player, options=options, min_choices=low, max_choices=high, **extra)
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if not choices:
+            power_search_none(state, use, decision)  # v0.259: 山札に選べるカードがなかった（続行規約。選ばずに山札を切る）
+            return
         (card,) = choices
         if card not in self.candidates(state, use.player) or not bench_has_space(state, use.player):
             raise RuntimeError(f"［INCREASE］で選んだカード {card} をベンチに出せない（決定の確認の漏れ。エンジンの不具合）")
@@ -40782,7 +40888,7 @@ class BenchNameGroupFromDeckOnEntry(EntryPower):
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         options = self.candidates(state, use.player)
         blocked, _, _ = bench_entry_unresolved(state, options)
-        problems = _power_decision_form(decision, use, kind=BENCH_FROM_DECK, choices=(1, 1), options=options, unresolved=blocked)
+        problems = _power_decision_form(decision, use, kind=BENCH_FROM_DECK, choices=required_search_choices(options), options=options, unresolved=blocked)
         if not bench_has_space(state, use.player):
             problems.append(f"特殊能力 {use.key} の決定のときに、ベンチに空きがない")
         return problems
@@ -40852,19 +40958,27 @@ class SearchDeckWithBenchLettersToHand(PowerEffect):
         require_bench_letters(state, use, self.letters, self.group)  # v0.98: ［GIVE］と共通にした（動きは v0.97 と同じ）
         # v0.147（docs/deck-content-prechecks-v0.147.md。PSP-DECK-CONTENT-PRECHECKS）: 配分を読まない下限で確かめる（v0.146 までは実際の山札を読んだ）
         if deck_target_lower_bound(state, use.player, self.target) < 1:
-            raise _power_deck_target_unconfirmed("選べるカード（kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例）")
+            problem = power_deck_search_problem(state, use.player, "選べるカード（kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例）")  # v0.259: 続行規約
+            if problem is not None:
+                raise problem
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
-        push_power_decision(state, use, kind=SEARCH_DECK, player=use.player, options=self.options(state, use))
+        options = self.options(state, use)
+        low, high = required_search_choices(options)
+        push_power_decision(state, use, kind=SEARCH_DECK, player=use.player, options=options, min_choices=low, max_choices=high)
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if not choices:
+            power_search_none(state, use, decision)  # v0.259: 山札に選べるカードがなかった（続行規約。選ばずに山札を切る）
+            return
         if choices[0] not in self.options(state, use):
             raise RuntimeError(f"特殊能力 {use.key} で選んだカード {choices} が、山札の選べるカードではない（エンジンの不具合）")
         reveal_deck_to_hand(state, use.player, choices[0], power=str(use.key), identify=True)
         shuffle_deck(state, use.player, power=str(use.key))
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
-        return _power_decision_form(decision, use, kind=SEARCH_DECK, choices=(1, 1), options=self.options(state, use))
+        options = self.options(state, use)
+        return _power_decision_form(decision, use, kind=SEARCH_DECK, choices=required_search_choices(options), options=options)
 
 
 DARK_DF_TEXT = ("自分の場の「{group}」が「{type}」ポケモンからダメージを受けるとき、そのダメージは「-{amount}」される。自分の場のほかの{group}「{letter}」の「{name}」が"
@@ -41113,9 +41227,11 @@ class CoinAttachEnergyFromDeckToOwnPokemon(PowerEffect):
         # v0.147（docs/deck-content-prechecks-v0.147.md。PSP-DECK-CONTENT-PRECHECKS）: 山札に選べるカード（``energy`` のカード）があることを配分を読まない下限で確かめる。
         # 確かめられないときは PW3（持ち主が知っている集合で決まる）。v0.255（docs/off-field-rainbow-v0.255.md）: 山札にあるかもしれないレインボーエネルギーの RB2 はなくなった
         if deck_target_lower_bound(state, use.player, self.energy) < 1:
-            raise _power_deck_target_unconfirmed("選べるエネルギーカード（kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例の形）")
+            problem = power_deck_search_problem(state, use.player, "選べるエネルギーカード（kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例の形）")  # v0.259: 続行規約
+            if problem is not None:
+                raise problem
         if not targets:
-            raise _power_zero_cards("自分の場に、エネルギーカードをつけられるポケモンがいない（kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例の形）")
+            raise power_zero_unusable(state, "自分の場に、エネルギーカードをつけられるポケモンがいない（kyuura の UQ-CARD-USE-WITHOUT-TARGET の事例の形）")
         if len(hidden) == len(targets):
             from .errors import HiddenPropertyRead
 
@@ -41124,10 +41240,15 @@ class CoinAttachEnergyFromDeckToOwnPokemon(PowerEffect):
     def resolve(self, state: GameState, use: PowerUse) -> None:
         if _power_coin(state, use) is not CoinSide.HEADS:
             return
-        push_power_decision(state, use, kind=ATTACH_FROM_DECK, player=use.player, options=self.cards(state, use.player), context=(("stage", "card"),))
+        options = self.cards(state, use.player)
+        low, high = required_search_choices(options)
+        push_power_decision(state, use, kind=ATTACH_FROM_DECK, player=use.player, options=options, min_choices=low, max_choices=high, context=(("stage", "card"),))
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if decision.context_value("stage") == "card":
+            if not choices:
+                power_search_none(state, use, decision)  # v0.259: 山札に選べるカードがなかった（続行規約。つける先を聞かずに山札を切る）
+                return
             (card,) = choices
             if card not in self.cards(state, use.player):
                 raise RuntimeError(f"特殊能力 {use.key} で選んだカード {card} が、山札の選べるエネルギーカードではない（決定の確認の漏れ。エンジンの不具合）")
@@ -41150,7 +41271,7 @@ class CoinAttachEnergyFromDeckToOwnPokemon(PowerEffect):
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         cards = self.cards(state, use.player)
         if decision.context_value("stage") == "card":
-            return _power_decision_form(decision, use, kind=ATTACH_FROM_DECK, choices=(1, 1), options=cards)
+            return _power_decision_form(decision, use, kind=ATTACH_FROM_DECK, choices=required_search_choices(cards), options=cards)
         if decision.context_value("stage") == "target":
             targets, hidden = self.targets(state, use.player)
             problems = _power_decision_form(decision, use, kind=SELECT_POKEMON, choices=(1, 1), options=targets, unresolved=hidden)

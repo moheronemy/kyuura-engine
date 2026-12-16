@@ -10602,6 +10602,12 @@ TR11_RULES = {
 # 0 を選んだ記録のすぐあとに来てはいけない出来事（選んだカード・ポケモンを処理した出来事。0 を選んだのに処理していれば、記録と処理が合わない）
 TR11_PROCESSING_KINDS = frozenset({"discard_energy", "attach_energy_from_discard", "attach_energy_from_deck", "attach_energy_from_hand", "discard_from_hand",
                                    "retrieve_energy", "retrieve_trainer", "hand_to_deck", "attack_heal", "look_at_deck_top", "evolve", "return_to_hand"})
+# v0.259（docs/play-convention-tr12-v0.259.md）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約の記録（規約 → (版, 場面, 項目)）
+TR12_RULES = {
+    "PC-POWER-ZERO-CARDS": (1, {"UNRESOLVED_POWER_ZERO_CARDS"}, {"player", "pokemon_id", "available"}),
+}
+# 0 枚の記録のすぐあとに来てはいけない出来事（選んだカードを処理した出来事）
+TR12_PROCESSING_KINDS = frozenset({"move_energy", "bench_from_deck", "power_attach_from_deck", "reveal_from_deck", "search_deck"})
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10678,9 +10684,10 @@ def s2a_problems(state) -> list[str]:
             rule = (S2A_RULES.get(e.get("convention")) or PO_RULES.get(e.get("convention")) or TR4_RULES.get(e.get("convention"))
                     or TR6_RULES.get(e.get("convention")) or TR7_RULES.get(e.get("convention"))
                     or TR8_RULES.get(e.get("convention")) or TR9_RULES.get(e.get("convention"))
-                    or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention")))  # v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11 の規約
+                    or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
+                    or TR12_RULES.get(e.get("convention")))  # v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -10901,14 +10908,27 @@ def s2a_problems(state) -> list[str]:
                 problems.append(f"{where} の {e['turn']} 番の山札の不足の規約の記録が、その山札の上から、あるだけ（処理した数）をトラッシュする出来事のすぐ前にない"
                                 f"（プレイヤー {e.get('player')}・山札の持ち主 {e.get('target_owner')}・発生元 {e.get('source')}・必要 {counts[0]}・山札 {counts[1]}・処理 {counts[2]}）")
         # 12. v0.258: 「最大 N」「好きなだけ」で 0 を選べる規約の記録（TR11）。決めたプレイヤーと、選べたものの数（0 以上の整数）。すぐあとに、選んだカード・ポケモンを処理した
-        # 出来事が来ない（0 を選んだ記録なので）
+        # 出来事が来ない（0 を選んだ記録なので）。v0.259: 選べるものの数を決めるプレイヤーだけが見る決定（山札・手札から選ぶ）の記録には、選べたものの数がない（あれば整数）
         for i, e in enumerate(log):
             if e["kind"] != "convention_applied" or e.get("convention") not in TR11_RULES:
                 continue
             following = log[i + 1] if i + 1 < len(log) else None
-            if e.get("player") not in (0, 1) or type(e.get("available")) is not int or e["available"] < 0 \
+            if e.get("player") not in (0, 1) or ("available" in e and (type(e["available"]) is not int or e["available"] < 0)) \
                     or (following is not None and following["kind"] in TR11_PROCESSING_KINDS):
                 problems.append(f"{where} の {i} 番の 0 を選んだ規約の記録 {e.get('code')}（プレイヤー {e.get('player')!r}・選べた数 {e.get('available')!r}）が、決定の形・あとの処理と合わない")
+        # 13. v0.259: 特殊能力で選ぶカードが 0 枚になるときの規約の記録（TR12）。使ったプレイヤー・場のポケモンの番号と、公開の決定なら選べたものの数。同じ番に、そのポケモンの
+        # 特殊能力の宣言がある。すぐあとに、選んだカードを処理した出来事が来ない
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR12_RULES:
+                continue
+            following = log[i + 1] if i + 1 < len(log) else None
+            declared = any(p["kind"] == "pokemon_power" and p.get("turn") == e.get("turn") and p.get("player") == e.get("player")
+                           and p.get("pokemon_id") == e.get("pokemon_id") for p in log[:i])
+            if e.get("player") not in (0, 1) or type(e.get("pokemon_id")) is not int or not declared \
+                    or ("available" in e and (type(e["available"]) is not int or e["available"] < 0)) \
+                    or (following is not None and following["kind"] in TR12_PROCESSING_KINDS):
+                problems.append(f"{where} の {i} 番の特殊能力の 0 枚の規約の記録（プレイヤー {e.get('player')!r}・ポケモン {e.get('pokemon_id')!r}・選べた数 {e.get('available')!r}）が、"
+                                "特殊能力の宣言・あとの処理と合わない")
         # 11. v0.257: 決まった数に選べるものが足りないときの規約の記録。数は 0 ≦ 選べる数 = 処理する数 < 必要な数。発生元（source）は、同じ番にそのプレイヤーが使った
         # トレーナーの版か、そのプレイヤーのワザ（「版#位置」。同じ番にワザの宣言がある）。すぐあとの出来事が、カードをまとめて書く種類（手札を山札にもどす・トレーナーで
         # はがす・トラッシュから手札に加える）なら、その枚数は処理する数。山札から見せて手札に加える出来事なら、続く枚数が処理する数

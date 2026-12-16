@@ -300,6 +300,29 @@ CONTINUATION_AGREEMENTS += [
                  "なければ使えない）と同じ形を当てた実装の読み方。超エネルギー回収は、エネルギー回収の規約と同じく手札からの通常の使用だけ。特殊能力の PW3 はこの版に"
                  "入れていない（次の版）。採用済みの ER9・H4 の規約とその経路は変えていない。厳密側の停止は active のまま")},
 ]
+# v0.259（docs/play-convention-tr12-v0.259.md）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約の採用（2026-12-16 の利用者の決定。決定用の一覧の G1 の D6:
+# 場所で分ける）。開発用の部分的な集合 CS-KYUURA-PLAY-TR12@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR12_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-16",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の G1「0 を選べる」を族の全部で採用。D6（PW3）の、選べるカードが"
+                                   "そもそもない場面は「場所で分ける」: 山札など見えない場所に選べるカードがないなら、使えて何も選ばずに終える（山札は切る）。公開の情報で対象が"
+                                   "なければ使えない。入れ方は G2 と同じ続行規約（新しい規約集合）。規約 PC-POWER-ZERO-CARDS@1・集合 CS-KYUURA-PLAY-TR12@1（TR11@1 の 30 規約 + 1）・"
+                                   "TR12 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR12-SET", "source": TR12_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR12@1（CS-KYUURA-PLAY-TR11@1 の 30 規約と TR12 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR12@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1・TR10@1・TR11@1 は同じ ID・版・中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR12-POWER-ZERO-CARDS", "source": TR12_AGREEMENT_SOURCE,
+     "statement": ("PC-POWER-ZERO-CARDS@1: 特殊能力で選ぶカードが 0 枚になるとき、選べるものがあるのに 0 枚を選ぶなら受け付ける。山札に選べるカードがないなら、使えて、"
+                   "選ばずに山札を切って終える。公開の情報で選ぶもの・見るものがないなら使えない。"),
+     "reading": ("停止コード UNRESOLVED_POWER_ZERO_CARDS（PW3）を投げる特殊能力の 16 の型（照会は effects.power_zero_continuation、記録は effects.power_zero_accepted、使えない場面は "
+                 "effects.power_zero_unusable、山札の場面は effects.power_deck_search_problem・power_search_none、場に出たときの特殊能力は entry_blocked）。利用者が明示して"
+                 "決めたのは、0 枚を選べること・見えない場所は使えて何も選ばずに終えること・公開の情報で対象がなければ使えないこと。山札が 0 枚（公開の枚数）を使えない側に"
+                 "したこと、ベンチに空きがない［てしたをよぶ］・山札が 0 枚の場に出たときの特殊能力で使う機会を出さないこと、自分の手札に進化カードがない「ばける」を使えない側に"
+                 "したこと（手札は使うプレイヤーが見ている）、山札に選べるカードがあるときの「1 枚選び出し」はかならず 1 枚選ぶことは、その決定を当てた実装の読み方。"
+                 "厳密側の停止（PW3）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -362,13 +385,13 @@ DECISION_STATUS = {
                                "note": ("v0.186: GW5・UNRESOLVED_SWITCH_WITHOUT_BENCH・UNRESOLVED_POTION_WITHOUT_DAMAGE の 3 場面だけを、続行側の集合 CS-KYUURA-PLAY-TR3@1 の規約（使えない。"
                                         "P-UWE-1 の形）として採用。ほかのコード（PF-USE-WITHOUT-EFFECT の残り）・PC-USE-WITHOUT-TARGET の案・厳密側は未決のまま")},
     "DEC-UP-TO-ZERO": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR4-ENERGY-RETRIEVAL-ZERO", "AGR-PLAY-TR6-ENERGY-CONVERSION-ZERO",
-                                                                 "AGR-PLAY-TR11-UP-TO-ZERO-CHOICE"],
+                                                                 "AGR-PLAY-TR11-UP-TO-ZERO-CHOICE", "AGR-PLAY-TR12-POWER-ZERO-CARDS"],
                        "note": ("v0.195: UNRESOLVED_ENERGY_RETRIEVAL_ZERO_CHOICE（ER9）の 1 場面の、手札からの通常の使用だけを、続行側の集合 CS-KYUURA-PLAY-TR4@1 の規約（0 枚を受理して使い終える。"
                                 "P-UTZ-2 の形）として採用。v0.196: UNRESOLVED_RECOVER_ZERO_ENERGY（H4）の 1 場面の、エナジーへんかん自身とゆびをふるの経路だけを、続行側の集合 "
                                 "CS-KYUURA-PLAY-TR6@1 の規約（0 枚を受理して自分へのダメージへ進む。P-UTZ-2 の形）として採用。v0.258: 利用者が族の全部で 0 を選べると決めた"
                                 "（2026-12-16。決定用の一覧の G1）。そのうち 10 コード（GS1・HC5・HC7・RKB1・HZ1・NG1・PD2・RT1・SR2・UPZ1）を、続行側の集合 CS-KYUURA-PLAY-TR11@1 の"
-                                "規約 PC-UP-TO-ZERO-CHOICE@1 として実装。残りは特殊能力の PW3（決定済み。実装は次の版）と、採用済みの ER9・H4 の規約の経路の外。"
-                                "PC-UP-TO-ZERO の案・厳密側は未決のまま")},
+                                "規約 PC-UP-TO-ZERO-CHOICE@1 として実装。v0.259: 特殊能力の PW3 を、続行側の集合 CS-KYUURA-PLAY-TR12@1 の規約 PC-POWER-ZERO-CARDS@1（場所で分ける）として"
+                                "実装。残りは、採用済みの ER9・H4 の規約の経路の外。PC-UP-TO-ZERO の案・厳密側は未決のまま")},
     "DEC-NULLIFIED-COINS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR7-NULLIFIED-STATUS-COIN"],
                             "note": ("v0.197: UNRESOLVED_EVADED_EFFECT_COIN（T19b）の 1 場面の、特殊状態の要素の経路（ConfuseOnHeads・PoisonOnHeads・ParalyzeOnHeads の元のワザ）だけを、"
                                      "続行側の集合 CS-KYUURA-PLAY-TR7@1 の規約（ワザのコインを 1 回投げ、結果を使わずに続ける）として採用。T19b のほかの箇所・ほかのコード"
@@ -1593,6 +1616,18 @@ UPDATES = [
                          "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
      "new_entries": ["continuation_agreements（AGR-PLAY-TR11-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10 の集合では今のまま止まる）。族・安全境界・規約（conventions）・方針の案"
+                   "（PC-UP-TO-ZERO は proposal のまま）は変えていない")},
+    {"version": "0.259.0", "work": "特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 1 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR12@1）と、0.258.0 の規約の記録の修正",
+     "document": "docs/play-convention-tr12-v0.259.md",
+     "base": {"commit": "e8366af", "branch_of_base": "main（0.258.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR12-* の 2 項目（2026-12-16。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-UP-TO-ZERO に PW3 を加えた。厳密側・既存の集合は変えていない。0.258.0 の規約 PC-UP-TO-ZERO-CHOICE@1 の記録は、相手に見せない決定の選べる数を書かない"
+                  "ようにした（不具合の修正。規約の内容・照合値は同じ）。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-UP-TO-ZERO）",
+                         "UNRESOLVED_POWER_ZERO_CARDS の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR12-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11 の集合では今のまま止まる）。族・安全境界・規約（conventions）・方針の案"
                    "（PC-UP-TO-ZERO は proposal のまま）は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

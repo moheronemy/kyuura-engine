@@ -1595,10 +1595,10 @@
    "func": "resolve",
    "player": "use.player",
    "options": [
-    "self.cards(state, use.player)"
+    "options"
    ],
    "max": [
-    "1"
+    "high"
    ],
    "category": "started_search",
    "order": "single"
@@ -1853,7 +1853,7 @@
     "options"
    ],
    "max": [
-    "1"
+    "high"
    ],
    "category": "started_search",
    "order": "single"
@@ -4075,10 +4075,10 @@
    "func": "resolve",
    "player": "use.player",
    "options": [
-    "self.options(state, use)"
+    "options"
    ],
    "max": [
-    "1"
+    "high"
    ],
    "category": "started_search",
    "order": "single"
@@ -4090,10 +4090,10 @@
    "func": "resolve",
    "player": "use.player",
    "options": [
-    "deck_evolution_cards(state, use.player)"
+    "options"
    ],
    "max": [
-    "1"
+    "high"
    ],
    "category": "started_search",
    "order": "single"
@@ -4105,10 +4105,10 @@
    "func": "resolve",
    "player": "use.player",
    "options": [
-    "deck_named_trainer_cards(state, use.player, self.name)"
+    "options"
    ],
    "max": [
-    "1"
+    "high"
    ],
    "category": "started_search",
    "order": "single"

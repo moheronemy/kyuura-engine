@@ -178,7 +178,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `arrange_deck_top` | `effects.py` FlashTrainer._offer | `player` | `cards` | `FLASH_COUNT` | started_search | significant |
 | `arrange_deck_top` | `effects.py` ShuffleThenArrangeDeckTop.resolve | `use.player` | `cards` | `self.look` | started_search | significant |
 | `arrange_deck_top` | `resolution/programs.py` ArrangeDeckTop._look | `run.player` | `cards` | `count` | started_search | significant |
-| `attach_from_deck` | `effects.py` CoinAttachEnergyFromDeckToOwnPokemon.resolve | `use.player` | `self.cards(state, use.player)` | `1` | started_search | single |
+| `attach_from_deck` | `effects.py` CoinAttachEnergyFromDeckToOwnPokemon.resolve | `use.player` | `options` | `high` | started_search | single |
 | `attach_from_deck` | `effects.py` CoinAttachFromDeckOnEntry.resolve | `use.player` | `options` | `self.max_cards` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachBasicEnergyFromDeckToSelf.run | `run.player` | `options` | `count` | started_search | unconfirmed |
 | `attach_from_deck` | `resolution/programs.py` AttachFromDeck.run | `run.player` | `candidates` | `high` | started_search | unconfirmed |
@@ -195,7 +195,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `attach_to_bench` | `resolution/programs.py` MoveOneEnergyToBench.resume | `run.player` | `[p.pokemon_id for p in bench]` | `1` | public | single |
 | `attach_to_bench` | `resolution/programs.py` MoveOwnEnergyToBench._next | `run.player` | `[p.pokemon_id for p in run.state.players[run.player].bench]` | `1` | public | single |
 | `bench_from_deck` | `effects.py` BenchBasicsFromDeckOnEntry.resolve | `use.player` | `deck_basic_pokemon(state, use.player, text_era(use.key.card_id))` | `self._limit(state, use)` | started_search | unconfirmed |
-| `bench_from_deck` | `effects.py` BenchNameGroupFromDeckOnEntry.resolve | `use.player` | `options` | `1` | started_search | single |
+| `bench_from_deck` | `effects.py` BenchNameGroupFromDeckOnEntry.resolve | `use.player` | `options` | `high` | started_search | single |
 | `bench_from_deck` | `effects.py` BenchNameGroupFromDeckTrainer.resolve | `use.player` | `options` | `1` | started_search | single |
 | `bench_from_deck` | `effects.py` CoinBenchNamedFromDeck.resolve | `use.player` | `options` | `1 if options else 0` | started_search | unconfirmed |
 | `bench_from_deck` | `effects.py` CoinBenchOwnerBasicFromDeckStadium.activate | `player` | `candidates` | `1` | started_search | single |
@@ -344,9 +344,9 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `search_deck` | `effects.py` EachPlayerSearchToolOnEntry.resume | `player` | `options` | `1 if options else 0` | started_search | unconfirmed |
 | `search_deck` | `effects.py` ReturnHandEnergyThenCoinSearchBasicEnergy.resume | `use.player` | `options` | `min(self.count, len(options))` | started_search | unconfirmed |
 | `search_deck` | `effects.py` SearchDeckTrainer._search | `use.player` | `options` | `min(self.count, len(options))` | started_search | unconfirmed |
-| `search_deck` | `effects.py` SearchDeckWithBenchLettersToHand.resolve | `use.player` | `self.options(state, use)` | `1` | started_search | single |
-| `search_deck` | `effects.py` SearchEvolutionCardToHand.resolve | `use.player` | `deck_evolution_cards(state, use.player)` | `1` | started_search | single |
-| `search_deck` | `effects.py` SearchNamedTrainerOnEntry.resolve | `use.player` | `deck_named_trainer_cards(state, use.player, self.name)` | `1` | started_search | single |
+| `search_deck` | `effects.py` SearchDeckWithBenchLettersToHand.resolve | `use.player` | `options` | `high` | started_search | single |
+| `search_deck` | `effects.py` SearchEvolutionCardToHand.resolve | `use.player` | `options` | `high` | started_search | single |
+| `search_deck` | `effects.py` SearchNamedTrainerOnEntry.resolve | `use.player` | `options` | `high` | started_search | single |
 | `search_deck` | `effects.py` TradePokemonWithDeck.resume | `use.player` | `options` | `1` | started_search | single |
 | `search_deck` | `reactions.py` ._offer_search | `owner` | `candidates` | `count` | started_search | unconfirmed |
 | `search_deck` | `resolution/programs.py` EachPlayerEvolvesFromDeck.resume | `player` | `cards` | `1 if cards else 0` | started_search | unconfirmed |

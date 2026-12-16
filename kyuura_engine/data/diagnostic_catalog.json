@@ -906,6 +906,21 @@
    "text": "この操作は、今の対戦の状態ではルール上できません。",
    "text_source": "category"
   },
+  "NO_CARDS_FOR_POWER": {
+   "category": "invalid_input",
+   "raised_as": [
+    "illegal"
+   ],
+   "origins": [
+    "engine_illegal"
+   ],
+   "basis": "IllegalActionError の呼び出し（1 か所）",
+   "scenes": [],
+   "case": null,
+   "case_status": "not_applicable",
+   "text": "この操作は、今の対戦の状態ではルール上できません。",
+   "text_source": "category"
+  },
   "NO_DAMAGE_COUNTERS": {
    "category": "invalid_input",
    "raised_as": [

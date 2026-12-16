@@ -31,6 +31,7 @@ from kyuura_engine import snapshot as S
 from kyuura_engine.coins import CoinSide
 from kyuura_engine.engine import check_invariants, new_game
 from kyuura_engine.errors import IllegalActionError, UnsupportedError
+from kyuura_engine.observation import HIDDEN_COUNT_KINDS
 from kyuura_engine.serialize import FORMAT_VERSIONS, state_to_dict
 from tests import helpers as H
 from tests import test_continuous_powers_v0_46 as S46
@@ -346,7 +347,10 @@ class AcceptTest(unittest.TestCase):
                 record = events[0]
                 self.assertEqual((record["kind"], record["convention"], record["version"], record["scene"], record["code"], record["player"]),
                                  ("convention_applied", CONV_ID, 1, code, code, decided_by))
-                if available is not None:
+                # v0.259: 選べるものの数を決めるプレイヤーだけが見る決定（山札・手札から選ぶ）の記録には、選べたものの数を書かない
+                hidden = waiting.decision.kind in HIDDEN_COUNT_KINDS
+                self.assertEqual("available" in record, not hidden, name)
+                if available is not None and not hidden:
                     self.assertEqual(record["available"], available)
                 self.assertEqual([e["kind"] for e in events[1:1 + len(following)]], following)
                 self.assertEqual(len([e for e in done.log if e["kind"] == "convention_applied"]), 1)
@@ -425,9 +429,11 @@ class NoneTest(unittest.TestCase):
 
 class ScopeTest(unittest.TestCase):
     def test_power_zero_cards_still_stop(self):
-        """特殊能力の 0 枚（PW3）は、この版の規約の範囲の外（TR11 でも今までどおり止まる）。"""
+        """特殊能力の 0 枚（PW3）は、この規約の範囲の外（TR11 でも今までどおり止まる）。v0.259 の別の規約（PC-POWER-ZERO-CARDS。TR12 の集合）が扱う。"""
         self.assertNotIn(PW3, C.CONVENTIONS[(CONV_ID, 1)].scenes)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if PW3 in c.scenes], [])
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if PW3 in c.scenes], [("PC-POWER-ZERO-CARDS", 1)])
+        self.assertNotIn(("PC-POWER-ZERO-CARDS", 1), C.SETS[TR11].members)
+        self.assertIsNone(C.continuation_for(under(S80.board([GARBAGE_RUN])), PW3))
 
 
 class ApiTest(unittest.TestCase):
@@ -480,7 +486,7 @@ class AuditTest(unittest.TestCase):
     def test_audit_accepts_the_record_and_detects_tampering(self):
         done = answer(garbage_run(TR11), ())
         self.assertEqual(s2a_problems(done), [])
-        for label, change in (("extra_field", lambda log, i: log[i].update(source="PMCG4-057")), ("missing_field", lambda log, i: log[i].pop("available")),
+        for label, change in (("extra_field", lambda log, i: log[i].update(source="PMCG4-057")), ("missing_player", lambda log, i: log[i].pop("player")),
                               ("wrong_player", lambda log, i: log[i].update(player=2)), ("negative", lambda log, i: log[i].update(available=-1)),
                               ("not_a_number", lambda log, i: log[i].update(available=True)), ("wrong_scene", lambda log, i: log[i].update(scene=PW3)),
                               ("wrong_version", lambda log, i: log[i].update(version=2)),
@@ -492,6 +498,19 @@ class AuditTest(unittest.TestCase):
         done = answer(garbage_run(TR11), ())
         done.conventions = C.registered_identity(TR10)
         self.assertNotEqual(s2a_problems(done), [])  # TR10 の集合の対戦に、この規約の記録があってはならない
+
+    def test_hidden_counts_are_not_written(self):
+        """v0.259: 山札・手札から選ぶ決定（選べるものの数は決めるプレイヤーだけが見る）で 0 を選んだ記録は、選べたものの数を書かない（全員に同じに見える）。"""
+        from kyuura_engine.observation import visible_log
+
+        for build, coins in ((gamble, (HD,)), (crabhammer_call, ()), (growth, ()), (sunlight, ())):
+            waiting = build(TR11)
+            self.assertIn(waiting.decision.kind, HIDDEN_COUNT_KINDS)
+            done = answer(waiting, (), *coins)
+            for viewer in (0, 1, None):
+                (record,) = [e for e in visible_log(done, viewer) if e["kind"] == "convention_applied"]
+                self.assertEqual(set(record) - {"kind", "turn", "convention", "version", "scene", "code"}, {"player"})
+            audited(self, done)
 
     def test_record_is_public_and_holds_no_card(self):
         """規約の記録は全員に同じに見え、カードの uid を書かない（決めたプレイヤーと、選べたものの数だけ）。"""
