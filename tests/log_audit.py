@@ -10616,6 +10616,10 @@ TR13_RULES = {
 TR14_RULES = {
     "PC-LEAVE-KNOCKOUT-ORDER": (1, {"UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT"}, {"player", "source", "target_owner", "pokemon_id", "pokemon_ids"}),
 }
+# v0.262（docs/play-convention-tr15-v0.262.md）: 無色がまざるワザの多いエネルギーの数え方（HC4）の続行規約の記録（規約 → (版, 場面, 項目)）
+TR15_RULES = {
+    "PC-EXTRA-ENERGY-COLORLESS": (1, {"UNRESOLVED_EXTRA_ENERGY_COLORLESS"}, {"player", "source", "pokemon_id", "amount"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10694,9 +10698,9 @@ def s2a_problems(state) -> list[str]:
                     or TR8_RULES.get(e.get("convention")) or TR9_RULES.get(e.get("convention"))
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
-                    or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")))  # v0.261: TR14。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention")))  # v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -10952,6 +10956,20 @@ def s2a_problems(state) -> list[str]:
                     or ending != "discard_trainer":
                 problems.append(f"{where} の {i} 番の［でんせつのからだ］の規約の記録（プレイヤー {e.get('player')!r}・ポケモン {e.get('pokemon_id')!r}・カード {e.get('card')!r}）が、"
                                 "トレーナーを使った記録・効果を受けなかった記録・カードのトラッシュと合わない")
+        # 16. v0.262: 無色がまざるワザの多いエネルギーの数え方の規約の記録（TR15）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ワザを使ったポケモンの場の番号・数えた多い
+        # エネルギーの数（0 以上）。同じ番に、そのプレイヤーのワザの宣言があり、宣言から記録までにダメージの記録がない（ダメージの計算のとき。1 つのワザに 1 回）
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR15_RULES:
+                continue
+            player, source, pid, amount = e.get("player"), e.get("source"), e.get("pokemon_id"), e.get("amount")
+            ok = player in (0, 1) and type(pid) is int and type(source) is str and "#" in source and type(amount) is int and amount >= 0
+            if ok:
+                declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn") and log[j].get("player") == player), default=None)
+                ok = declared is not None and not any(x["kind"] == "damage" or (x["kind"] == "convention_applied" and x.get("convention") in TR15_RULES)
+                                                      for x in log[declared + 1:i])
+            if not ok:
+                problems.append(f"{where} の {i} 番の多いエネルギーの数え方の規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・数 {amount!r}）が、"
+                                "ワザの宣言・ダメージの計算と合わない")
         # 15. v0.261: ワザの効果でバトル場のポケモンをもどすときのきぜつの順番の規約の記録（TR14）。ワザを使ったプレイヤー・ワザ（「版#位置」）・もどすポケモンの持ち主と場の番号・
         # 同じワザで HP 以上のポケモンの場の番号（1 匹以上。もどすポケモンは入らない）。同じ番に、そのプレイヤーのワザの宣言がある。すぐあとに、同じポケモンを同じワザの効果で
         # 山札・手札にもどす記録がある。同じ番のそのあとのきぜつの処理より前に、バトル場に出す記録がない（きぜつの処理が先）

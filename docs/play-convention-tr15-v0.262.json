@@ -1,0 +1,126 @@
+{
+ "format": "kyuura-play-convention-tr15/1",
+ "date": "2026-12-17",
+ "document": "docs/play-convention-tr15-v0.262.md",
+ "branch": "claude/hc4-extra-energy-v0262",
+ "base_commit": "56100a8",
+ "engine_version": "0.262.0",
+ "decision": {
+  "date": "2026-12-16",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "item": "D4",
+  "statement": "案 A: 無色のぶんを「水」以外のエネルギーから先に払ったものとして、残った「水」エネルギーを数える",
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "「水」エネルギーだけがついているときは、無色のぶんも「水」で払った数にする",
+   "無色2個エネルギーは出すエネルギーの個数で数える（今までどおり）"
+  ]
+ },
+ "convention": {
+  "id": "PC-EXTRA-ENERGY-COLORLESS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:17277cf19c966d8d931fee0754c341bee6de42fd8c15da4898a23a5ef1807b26",
+  "scenes": [
+   "UNRESOLVED_EXTRA_ENERGY_COLORLESS"
+  ],
+  "rulings": {
+   "UNRESOLVED_EXTRA_ENERGY_COLORLESS": "HC4"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "amount"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR15",
+  "version": 1,
+  "digest": "sha256:3a47479651bb248975839666b00b9c4639bab9cb7849ef21afc4137ac10f0f4d",
+  "members": 34,
+  "based_on": "CS-KYUURA-PLAY-TR14@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "effect_type": "ExtraEnergyDamageMixed",
+ "attacks": [
+  {
+   "card": "PMCG1-033",
+   "index": 0,
+   "name": "ニョロボン",
+   "energy_type": "water",
+   "per_energy": 10,
+   "max_extra": 2
+  },
+  {
+   "card": "PMCG2-023",
+   "index": 1,
+   "name": "シャワーズ",
+   "energy_type": "water",
+   "per_energy": 10,
+   "max_extra": 2
+  },
+  {
+   "card": "PMCG3-020",
+   "index": 0,
+   "name": "シードラ",
+   "energy_type": "water",
+   "per_energy": 10,
+   "max_extra": 2
+  },
+  {
+   "card": "PMCG3-021",
+   "index": 0,
+   "name": "オムスター",
+   "energy_type": "water",
+   "per_energy": 10,
+   "max_extra": 2
+  },
+  {
+   "card": "PMCG4-019",
+   "index": 1,
+   "name": "コダック",
+   "energy_type": "water",
+   "per_energy": 10,
+   "max_extra": 2
+  },
+  {
+   "card": "ES2-008",
+   "index": 0,
+   "name": "シェルダー",
+   "energy_type": "water",
+   "per_energy": 10,
+   "max_extra": 2
+  },
+  {
+   "card": "neo2-016",
+   "index": 1,
+   "name": "ニョロゾ",
+   "energy_type": "water",
+   "per_energy": 10,
+   "max_extra": 2
+  }
+ ],
+ "audit": {
+  "hc4_rejections_in_0_254": {
+   "count": 56,
+   "games": 27,
+   "set": "CS-KYUURA-PLAY-TR8@1"
+  },
+  "hc4_rejections_in_0_259_rerun": {
+   "count": 54,
+   "games": 27,
+   "set": "CS-KYUURA-PLAY-TR12@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr15_v0_262.py",
+  "new_tests": 15
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}

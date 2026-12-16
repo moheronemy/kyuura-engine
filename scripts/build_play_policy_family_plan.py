@@ -205,6 +205,15 @@ SPEC_ADOPTIONS.update({
                                 "note": ("RD9 の規約（きぜつの処理・サイド・勝ち負けを先に行い、対戦が続くなら次の番のプレイヤーから空いたバトル場に出す）。規約がはたらくのは、"
                                          "バトル場のポケモンをもどすワザの要素の 6 つの型。ワザの途中でかわりの対戦ポケモンを出すワザ・控えポケモンを山札にもどすワザは入っていない")},
 })
+# v0.262（docs/play-convention-tr15-v0.262.md）: 決定用の一覧の D4 の採用（候補ではない。族 PF-ENERGY-TYPE の HC4 の規約）
+_TR15_ADOPTION = {"on": "2026-12-16", "by": "user", "version": "0.262.0", "set": ["CS-KYUURA-PLAY-TR15", 1], "document": "docs/play-convention-tr15-v0.262.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-EXTRA-ENERGY-COLORLESS": {**_TR15_ADOPTION, "convention": ["PC-EXTRA-ENERGY-COLORLESS", 1],
+                                  "scenes": ["UNRESOLVED_EXTRA_ENERGY_COLORLESS"],
+                                  "note": ("HC4 の規約（無色のぶんをほかの色のエネルギーから先に払ったものとして、残ったその色のエネルギーを数える）。規約がはたらくのは、"
+                                           "効果の登録の型 ExtraEnergyDamageMixed の 7 つのワザ。族のほかのコード（レインボーエネルギーなど）は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -833,9 +833,47 @@ SETS = MappingProxyType({
                                                  "21 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.262（docs/play-convention-tr15-v0.262.md）: 必要なエネルギーに無色がまざるワザの「多い「水」エネルギー」の数え方（HC4）の続行規約。利用者の決定（2026-12-16。決定用の一覧の
+# D4: 無色のぶんを「水」以外から先に払ったものとして、残った「水」を数える）で、公式の裁定・エラッタ・kyuura の研究上の解決ではない（HC4 の停止コードは厳密側・既存の集合で
+# active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR15@1 だけに入れる。処理は ``resolution.programs.ExtraEnergyMixed.value``
+
+TR15_SET_ID = "CS-KYUURA-PLAY-TR15"
+TR15_ADOPTION = ("利用者の決定（2026-12-16。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D4 の案 A: 無色のぶんを「水」以外のエネルギーから先に払ったものとして、残った"
+                 "「水」エネルギーを数える。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR15_REFERENCES = ("docs/play-convention-tr15-v0.262.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+EXTRA_ENERGY_COLORLESS_ID = "PC-EXTRA-ENERGY-COLORLESS"
+
+_TR15_CONVENTIONS = (
+    Convention(EXTRA_ENERGY_COLORLESS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "必要なエネルギーに無色がまざるワザの「ワザに必要なエネルギーよりも多くついている」その色のエネルギーの数は、無色のぶんをほかの色のエネルギーから先に払ったものとして、"
+               "残ったその色のエネルギーを数える",
+               content={"adoption": TR15_ADOPTION,
+                        "applies_when": "HC4 の停止コードで止める箇所（多いエネルギーの数が、無色のぶんの払い方の読み方で変わるとき）",
+                        "identification": "停止コード UNRESOLVED_EXTRA_ENERGY_COLORLESS。カード ID では分けない",
+                        "on_apply": {"log": "ダメージの計算のときに規約を当てた記録（ワザを使ったプレイヤー・ワザ・ワザを使ったポケモンの場の番号・数えた多いエネルギーの数）",
+                                     "count": ("その色のエネルギーの数から、ワザに必要なその色の記号の数と、無色のぶんのうちほかのエネルギーで払えない数を引く。0 より小さければ 0、"
+                                               "説明の上限より大きければ上限")},
+                        "record": ["player", "source", "pokemon_id", "amount"],
+                        "unchanged": ["読み方で数が変わらないときの処理", "ワザを使えるかの確かめ（エネルギーが足りるか）", "レインボーエネルギー・変身中のエネルギーの問い（RB1・TE1）",
+                                      "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_EXTRA_ENERGY_COLORLESS",), references=TR15_REFERENCES),
+)
+TR15_MEMBERS = tuple((c.id, c.version) for c in _TR15_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR15_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR15_SET_ID, 1): ConventionSet(TR15_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS,
+                                    description=("v0.262 の開発用の部分的な集合: CS-KYUURA-PLAY-TR14@1 の 33 規約と、無色がまざるワザの多いエネルギーの数え方の続行規約 1 件。"
+                                                 "22 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -886,6 +924,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     # v0.260: ［でんせつのからだ］のポケモンを対象にするトレーナーの続行規約（利用者の採用。2026-12-16）
     ("PC-LEGEND-BODY-TRAINER-TARGET", 1): "sha256:9f5f2da62b814986d0fc7a6fdf3df7b5b8d24142d4aa7295156103329e428e64",
     ("PC-LEAVE-KNOCKOUT-ORDER", 1): "sha256:aea17f60aba2f89205081bf5cc00a595afa818a537048e429de958f885edf6d9",
+    ("PC-EXTRA-ENERGY-COLORLESS", 1): "sha256:17277cf19c966d8d931fee0754c341bee6de42fd8c15da4898a23a5ef1807b26",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -903,6 +942,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR12", 1): "sha256:b5ff6198a7fc46aeeb3f5cefefc6dd8dc444bbe8e0358f9b3fa62acbb3c42288",  # v0.259: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR13", 1): "sha256:b9fbf3008bc30e000d035035265daf678ab266f6f363669f2775da519c43982d",  # v0.260: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR14", 1): "sha256:401ae6ac980f0e4b4c12b8ce133ebbda2b6ff9f31518263f275e4c208657a333",  # v0.261: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR15", 1): "sha256:3a47479651bb248975839666b00b9c4639bab9cb7849ef21afc4137ac10f0f4d",  # v0.262: 開発用の部分的な集合
 })
 
 
