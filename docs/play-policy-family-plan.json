@@ -9819,7 +9819,11 @@
     "docs/history-attacks-v0.62.md"
    ],
    "candidate": "PC-COPIED-ATTACK-AS-OWN",
-   "coverage": "needs_implementation"
+   "coverage": "needs_implementation",
+   "adopted_convention": [
+    "PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT",

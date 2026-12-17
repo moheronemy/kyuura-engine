@@ -1,0 +1,122 @@
+{
+ "format": "kyuura-play-convention-tr19/1",
+ "date": "2026-12-17",
+ "document": "docs/play-convention-tr19-v0.266.md",
+ "branch": "claude/mm2-mirror-move-v0266",
+ "base_commit": "1dabb37",
+ "engine_version": "0.266.0",
+ "decision": {
+  "date": "2026-12-17",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "item": "D13",
+  "statements": [
+   "案 A: 写すワザのエネルギー・条件は求めない（「オウムがえし」そのものに必要なエネルギーだけで使える）"
+  ],
+  "vehicle": "continuation_convention",
+  "covered": [
+   "出すワザに必要なエネルギーを、このカードについているエネルギーで払えないとき"
+  ],
+  "not_covered": [
+   "出すワザの説明が書く条件をみたさないとき（TR19 でも MM2 で止まる）"
+  ],
+  "not_covered_reason": "みたさない条件のあとの処理が決定に書かれていない（推測で決めていない）",
+  "implementation_readings": [
+   "条件を先に、エネルギーをあとに確かめる（今までと同じ順番）",
+   "ついているエネルギーで決まる処理は、このカードについているエネルギーで今までどおり計算する"
+  ]
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:a846ec318e49bcf9901f73f3fa45d45d5b21915d0d43cc8a7f6d1e416638cd2e",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS"
+  ],
+  "rulings": {
+   "UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS": "MM2"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR19",
+  "version": 1,
+  "digest": "sha256:ebbde4af8975c65b1fbed8ca63f38cabfaea9299c6276ff9a9a13937893ba02c",
+  "members": 38,
+  "based_on": "CS-KYUURA-PLAY-TR18@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "energy_short",
+   "board": "パウワウの「ずつき」（水）を受けた。草のエネルギーのピジョンが「オウムがえし」を使う",
+   "default_set": "MM2",
+   "tr19": "「ずつき」を出す"
+  },
+  {
+   "scene": "energy_short_with_coin",
+   "board": "ロコンの「あやしいひかり」（炎炎。コイン）を受けた。草のエネルギーのピジョンが使う",
+   "default_set": "MM2",
+   "tr19": "出す。コインは新しく投げる"
+  },
+  {
+   "scene": "condition_not_met",
+   "board": "タケシのダグトリオの「ドリルホール」（前の自分の番に「あながくれ」を使っていた時だけ）を受けた",
+   "default_set": "MM2",
+   "tr19": "MM2（今までどおり止まる）"
+  },
+  {
+   "scene": "payable",
+   "board": "「ずつき」を受けた。水のエネルギーが 1 個ついたピジョンが使う",
+   "default_set": "出す",
+   "tr19": "出す（規約の記録なし。同じログ）"
+  }
+ ],
+ "audit": {
+  "mm2_rejections_in_0_262_rerun": {
+   "count": 24,
+   "games": 15,
+   "set": "CS-KYUURA-PLAY-TR15@1"
+  },
+  "rerun_0_266": {
+   "commit": "f0e7f43",
+   "games": 15,
+   "set": "CS-KYUURA-PLAY-TR19@1",
+   "mm2_rejections": 0,
+   "applications": 21,
+   "termination": {
+    "game_over": 15
+   },
+   "other_rejections_before": 9,
+   "other_rejections_after": 1,
+   "other_rejections_note": "前の 9 件は HX1（1 局。0.264.0 の規約で解消）。あとの 1 件は UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE（1 局。対局の進み方が変わって新しく出た停止）",
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.262/tr19-mm2-rerun/（リポジトリの外）"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr19_v0_266.py",
+  "new_tests": 17,
+  "full": {
+   "commit": "f0e7f43",
+   "modules": 440,
+   "tests": 10158,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}
