@@ -3599,7 +3599,11 @@ def milled_type_energy(run: AttackRun, milled: tuple[int, ...], energy_type: Ene
 class ExtraEnergyMixed:
     """ダメージの目安の数字 +「ワザに必要なエネルギーよりも多く ``energy_type`` エネルギーがついている時、多いエネルギー 1 つにつき ``per``（``max_extra``
     つぶんまで）」で、必要なエネルギーに無色がまざるワザ（第4弾のコダックの「みずでっぽう」）。多いエネルギーの数は、無色のぶんを ``energy_type`` で
-    払うかで変わる（記号の数で数える・無色をほかのエネルギーで払う・無色を ``energy_type`` で払う）。読み方で答えが違う場合は決められない（HC4）。"""
+    払うかで変わる（記号の数で数える・無色をほかのエネルギーで払う・無色を ``energy_type`` で払う）。読み方で答えが違う場合は決められない（HC4）。
+
+    v0.262（docs/play-convention-tr15-v0.262.md）: 読み方で答えが違う場合に、状態の規約集合に続行規約（PC-EXTRA-ENERGY-COLORLESS）があれば、無色のぶんを ``energy_type`` 以外の
+    エネルギーから先に払ったものとして、残った ``energy_type`` エネルギーを数える（``others_first``。足りないぶんだけ ``energy_type`` で払う）。規約を当てた記録を書く。なければ
+    今までどおり問いにする。"""
 
     energy_type: EnergyType
     per: int
@@ -3618,7 +3622,14 @@ class ExtraEnergyMixed:
         typed_first = have - symbols - min(colorless, max(0, have - symbols))
         extras = {min(max(0, value), self.max_extra) for value in (by_symbols, others_first, typed_first)}
         if len(extras) > 1:
-            raise run.res.question("extra_energy_colorless", f"「{self.energy_type.ja}」{have}・ほか {others}・読み方ごとの数 {sorted(extras)}")
+            from ..conventions import continuation_for, record_application
+
+            lookup = continuation_for(run.state, QUESTIONS["extra_energy_colorless"].code)
+            if lookup is None:
+                raise run.res.question("extra_energy_colorless", f"「{self.energy_type.ja}」{have}・ほか {others}・読み方ごとの数 {sorted(extras)}")
+            extra = min(max(0, others_first), self.max_extra)
+            record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_id=run.attacker().pokemon_id, amount=extra)
+            return run.attack.damage + extra * self.per
         return run.attack.damage + extras.pop() * self.per
 
 

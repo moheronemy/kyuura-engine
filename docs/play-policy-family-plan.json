@@ -7968,7 +7968,11 @@
     "docs/held-cards-v0.31.md"
    ],
    "candidate": null,
-   "individual_reason": "色を変える効果・きせきのかぜ・エナジーバーンなど、カード固有のエネルギーの読み方"
+   "individual_reason": "色を変える効果・きせきのかぜ・エナジーバーンなど、カード固有のエネルギーの読み方",
+   "adopted_convention": [
+    "PC-EXTRA-ENERGY-COLORLESS",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_FACE_UP_DECK_CHECK",
