@@ -114,11 +114,27 @@
    "count": 54,
    "games": 27,
    "set": "CS-KYUURA-PLAY-TR12@1"
+  },
+  "rerun_0_262": {
+   "document": "docs/play-stop-rerun-v0.262.md",
+   "games": 297,
+   "set": "CS-KYUURA-PLAY-TR15@1",
+   "hc4_rejections": 0,
+   "applications": 65,
+   "rejections_total": 428
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr15_v0_262.py",
-  "new_tests": 15
+  "new_tests": 15,
+  "full": {
+   "commit": "491b08e",
+   "modules": 436,
+   "tests": 10086,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
