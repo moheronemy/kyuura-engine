@@ -82,11 +82,34 @@
    "count": 32,
    "games": 12,
    "set": "CS-KYUURA-PLAY-TR15@1"
+  },
+  "rerun_0_265": {
+   "commit": "2bf95b5",
+   "games": 12,
+   "set": "CS-KYUURA-PLAY-TR18@1",
+   "cd4_rejections": 0,
+   "applications": 34,
+   "termination": {
+    "game_over": 12
+   },
+   "other_rejections_before": 5,
+   "other_rejections_after": 5,
+   "other_rejections_note": "UNRESOLVED_SELF_EXCLUDING_POWER_COPIES（1 局）。変わらない",
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.262/tr18-cd4-rerun/（リポジトリの外）"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr18_v0_265.py",
-  "new_tests": 19
+  "new_tests": 19,
+  "full": {
+   "commit": "2bf95b5",
+   "modules": 439,
+   "tests": 10141,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
