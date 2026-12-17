@@ -9020,6 +9020,9 @@ class RepeatReceivedAttack(Element):
     - 出すワザが、場に出てから 1 度だけ使えるワザ・要素の並びのないワザ: エンジンの未対応。説明が書く条件をみたさない（``copy_problem`` の ``clause`` は None）・必要な
       エネルギーをこのカードのエネルギーで払えない: みたす必要があるかが決まらない（MM2）
     - 切りかえたら、ログ ``copy_attack``（v0.31 の「ゆびをふる」と同じ。``received_turn`` に受けた番）
+    - v0.266（docs/play-convention-tr19-v0.266.md）: 状態の規約集合に MM2 の続行規約（PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED）があれば、出すワザに必要なエネルギーを
+      このカードのエネルギーで払えなくても止めずに出す（規約を当てた記録を書く）。説明が書く条件をみたさないとき（``copy_status``）は、規約があっても今までどおり止める
+      （みたさない条件のあとの処理が決まっていない）
     """
 
     phase: ClassVar[Phase] = Phase.EFFECT
@@ -9054,7 +9057,12 @@ class RepeatReceivedAttack(Element):
                 raise run.res.question("mirror_move_unsupported_attack", f"「{attack.name_ja}」: {status[1]}")
             raise run.res.question("mirror_move_attack_conditions", f"「{attack.name_ja}」: {status[1]}")
         if not E.attack_cost_payable(state, attacker, attack):
-            raise run.res.question("mirror_move_attack_conditions", f"「{attack.name_ja}」: 必要なエネルギーを、このカードについているエネルギーで払えない")
+            from ..conventions import continuation_for, record_application
+
+            lookup = continuation_for(state, QUESTIONS["mirror_move_attack_conditions"].code)
+            if lookup is None:
+                raise run.res.question("mirror_move_attack_conditions", f"「{attack.name_ja}」: 必要なエネルギーを、このカードについているエネルギーで払えない")
+            record_application(state, lookup, player=run.player, source=str(run.declared), pokemon_id=attacker.pokemon_id)
         effect = state.effects.attack_effect(definition.id, attack, definition.attacks)
         state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                         copied=str(key), copied_attack=attack.name_ja, received_turn=turn)

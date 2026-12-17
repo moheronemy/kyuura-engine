@@ -441,6 +441,25 @@ CONTINUATION_AGREEMENTS += [
                  "ワザとして使うときも同じ式にすること・ダメージを受けない相手でも数えるところまでは同じにすることは、その決定を当てた実装の読み方。"
                  "厳密側の停止（CD4）は active のまま")},
 ]
+# v0.266（docs/play-convention-tr19-v0.266.md）: 「オウムがえし」で出すワザに必要なエネルギーを求めない（MM2 のエネルギーの部分）続行規約の採用（2026-12-17 の利用者の決定。
+# 決定用の一覧の D13 の案 A）。開発用の部分的な集合 CS-KYUURA-PLAY-TR19@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR19_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-17",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D13 の案 A: 写すワザのエネルギー・条件は求めない。入れ方は"
+                                   "続行規約・1 項目 1 版。規約 PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED@1・集合 CS-KYUURA-PLAY-TR19@1（TR18@1 の 37 規約 + 1）・TR19 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR19-SET", "source": TR19_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR19@1（CS-KYUURA-PLAY-TR18@1 の 37 規約と TR19 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR19@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1・TR10@1・TR11@1・TR12@1・TR13@1・TR14@1・TR15@1・TR16@1・TR17@1・TR18@1 は同じ ID・版・中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR19-MIRROR-MOVE-ENERGY-NOT-REQUIRED", "source": TR19_AGREEMENT_SOURCE,
+     "statement": ("PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED@1: 「前の相手の番で受けた「ワザ」と同じ「ワザ」をだす」ワザは、出すワザに必要なエネルギーがこのカードについていなくても、"
+                   "出せる。"),
+     "reading": ("停止コード UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS（MM2）で止める箇所のうち、出すワザに必要なエネルギーを払えないとき（resolution.programs.RepeatReceivedAttack）。"
+                 "利用者が明示して決めたのは、写すワザのエネルギー・条件を求めないこと。そのうちエネルギーの部分だけを入れた。出すワザの説明が書く条件をみたさないときは、"
+                 "みたさない条件のあとの処理が決定に書かれていないので、規約に入れず、TR19 でも MM2 で止める。条件を先に確かめる順番・ついているエネルギーで決まる処理を"
+                 "このカードのエネルギーで計算することは、その決定を当てた実装の読み方。厳密側の停止（MM2）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -500,14 +519,18 @@ DECISION_STATUS = {
                                      "v0.263: A11（こんらんの 20 ダメージが「ワザによるダメージ」か）を、続行側の集合 CS-KYUURA-PLAY-TR16@1 の規約 PC-CONFUSION-DAMAGE-AS-ATTACK@1"
                                      "（ワザによるダメージとして、ダメージを変える効果を当てはめる）として採用。ほかのダメージの読み方・厳密側は未決のまま")},
     "DEC-TEXT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-TARGETS", "AGR-PLAY-TR13-LEGEND-BODY-TRAINER-TARGET",
-                                                                    "AGR-PLAY-TR17-HYPER-TEXTURE-UNMARKED", "AGR-PLAY-TR18-OPPONENT-POKEMON-COUNTERS-ACTIVE"],
+                                                                    "AGR-PLAY-TR17-HYPER-TEXTURE-UNMARKED", "AGR-PLAY-TR18-OPPONENT-POKEMON-COUNTERS-ACTIVE",
+                                                                    "AGR-PLAY-TR19-MIRROR-MOVE-ENERGY-NOT-REQUIRED"],
                           "note": ("v0.145: PO2（［ポイズンミスト］の当てはまる相手）だけを続行側の規約 PC-POISON-MIST-TARGETS@1 として採用。ほかの文面の読み方・厳密側は未決のまま。"
                                    "v0.260: LB1（［でんせつのからだ］のポケモンを対象にするトレーナー）を、続行側の集合 CS-KYUURA-PLAY-TR13@1 の規約 "
                                    "PC-LEGEND-BODY-TRAINER-TARGET@1（選べて使える。そのポケモンへの効果だけが起こらない。印のある 7 つの型）として採用。印のない型・LB2・"
                                    "ほかの文面の読み方・厳密側は未決のまま。v0.264: HX1（「ハイパーテクスチャー」で色マーカーののっていないポケモンを選んだとき）を、続行側の集合 "
                                    "CS-KYUURA-PLAY-TR17@1 の規約 PC-HYPER-TEXTURE-UNMARKED@1（何もしない）として採用。ほかの文面の読み方・厳密側は未決のまま。"
                                    "v0.265: CD4（「ヨガのポーズ」の「相手のポケモンにのっているダメージカウンター」）を、続行側の集合 CS-KYUURA-PLAY-TR18@1 の規約 "
-                                   "PC-OPPONENT-POKEMON-COUNTERS-ACTIVE@1（相手の対戦ポケモンだけ）として採用。ほかの文面の読み方・厳密側は未決のまま")},
+                                   "PC-OPPONENT-POKEMON-COUNTERS-ACTIVE@1（相手の対戦ポケモンだけ）として採用。ほかの文面の読み方・厳密側は未決のまま。"
+                                   "v0.266: MM2（「オウムがえし」で出すワザのエネルギー・条件）のうちエネルギーの部分を、続行側の集合 CS-KYUURA-PLAY-TR19@1 の規約 "
+                                   "PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED@1（必要なエネルギーがついていなくても出せる）として採用。MM2 の条件の部分・ほかの文面の読み方・"
+                                   "厳密側は未決のまま")},
     "DEC-LASTING-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-SOURCE-LEFT", "AGR-PLAY-TR8-LUCKY-STADIUM-REPLACEMENT"],
                              "note": ("v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・"
                                       "ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」の"
@@ -1827,6 +1850,17 @@ UPDATES = [
      "new_entries": ["continuation_agreements（AGR-PLAY-TR18-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17 の集合では今のまま止まる）。族・安全境界・規約"
                    "（conventions）・方針の案は変えていない")},
+    {"version": "0.266.0", "work": "「オウムがえし」で出すワザに必要なエネルギーを求めない（MM2 のエネルギーの部分）続行規約 1 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR19@1）",
+     "document": "docs/play-convention-tr19-v0.266.md",
+     "base": {"commit": "1dabb37", "branch_of_base": "main（0.265.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR19-* の 2 項目（2026-12-17。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-TEXT-READINGS に MM2 のエネルギーの部分を加えた。MM2 の条件の部分は入れていない。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-TEXT-READINGS）",
+                         "UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR19-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18 の集合では今のまま止まる）。族・安全境界・"
+                   "規約（conventions）・方針の案は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}

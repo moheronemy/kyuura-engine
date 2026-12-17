@@ -992,9 +992,50 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.266（docs/play-convention-tr19-v0.266.md）: ピジョンの「オウムがえし」で出すワザに必要なエネルギー（MM2）の続行規約。利用者の決定（2026-12-17。決定用の一覧の D13 の
+# 案 A: 写すワザのエネルギー・条件は求めない）のうち、エネルギーの部分。公式の裁定・エラッタ・kyuura の研究上の解決ではない（MM2 の停止コードは厳密側・既存の集合で active の
+# まま）。説明が書く条件をみたさないときは、みたさない条件のあとの処理が決まっていないので、この規約に入れず、今までどおり止める。新しい開発用の部分的な集合
+# CS-KYUURA-PLAY-TR19@1 だけに入れる。処理は ``resolution.programs.RepeatReceivedAttack``
+
+TR19_SET_ID = "CS-KYUURA-PLAY-TR19"
+TR19_ADOPTION = ("利用者の決定（2026-12-17。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D13 の案 A: 写すワザのエネルギー・条件は求めない。この規約はそのうち"
+                 "エネルギーの部分。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR19_REFERENCES = ("docs/play-convention-tr19-v0.266.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+MIRROR_MOVE_ENERGY_NOT_REQUIRED_ID = "PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED"
+
+_TR19_CONVENTIONS = (
+    Convention(MIRROR_MOVE_ENERGY_NOT_REQUIRED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「前の相手の番で受けた「ワザ」と同じ「ワザ」をだす」ワザは、出すワザに必要なエネルギーがこのカードについていなくても、出せる"
+               "（必要なのは、宣言したワザそのものに必要なエネルギーだけ）",
+               content={"adoption": TR19_ADOPTION,
+                        "applies_when": ("MM2 の停止コードで止める箇所のうち、出すワザに必要なエネルギーを、このカードについているエネルギーで払えないとき。出すワザの説明が書く"
+                                         "条件をみたさないときには当てない（今までどおり止める）"),
+                        "identification": "停止コード UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS。カード ID では分けない",
+                        "on_apply": {"log": "規約を当てた記録（ワザを使ったプレイヤー・宣言したワザ・ワザを使ったポケモンの場の番号）",
+                                     "effect": "止めずに、受けたワザの要素の並びに切りかえて処理する（払えるときと同じ処理。エネルギーはトラッシュしない）"},
+                        "record": ["player", "source", "pokemon_id"],
+                        "unchanged": ["出すワザに必要なエネルギーを払えるときの処理", "出すワザの説明が書く条件をみたさないときの停止（MM2）", "受けたワザが決まらないときの停止（MM1）",
+                                      "出すワザがエンジンの未対応のときの停止", "宣言したワザそのものに必要なエネルギー", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS",), references=TR19_REFERENCES),
+)
+TR19_MEMBERS = tuple((c.id, c.version) for c in _TR19_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR19_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR19_SET_ID, 1): ConventionSet(TR19_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS
+                                    + TR18_MEMBERS + TR19_MEMBERS,
+                                    description=("v0.266 の開発用の部分的な集合: CS-KYUURA-PLAY-TR18@1 の 37 規約と、「オウムがえし」で出すワザに必要なエネルギーを"
+                                                 "求めない続行規約 1 件。26 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1049,6 +1090,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-CONFUSION-DAMAGE-AS-ATTACK", 1): "sha256:a044917da6c0f34ff04bc62bc642bdd17a3dcff3054fec9e9b1bd7a21cf4a9e5",
     ("PC-HYPER-TEXTURE-UNMARKED", 1): "sha256:58df67d5c16b7188528a131b2e53301db725132dd813a84f51c350fb48e8f8d8",
     ("PC-OPPONENT-POKEMON-COUNTERS-ACTIVE", 1): "sha256:b66007a1683a13b6e844ff5a1d5b56ace0fb344342a1544f0a84ddc413303158",
+    ("PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED", 1): "sha256:a846ec318e49bcf9901f73f3fa45d45d5b21915d0d43cc8a7f6d1e416638cd2e",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1070,6 +1112,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR16", 1): "sha256:7786e7bcb21c17a703c077d006a896f6c2f5bbf0c82ae6125b2efe775486c751",  # v0.263: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR17", 1): "sha256:66da414f41e70122c0ba89ac7b59417109d1e435b5b117dbfbce3b0cfe76afc2",  # v0.264: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR18", 1): "sha256:c8c84cc30e3ae6bf4374c27e451415e3e93b514a7e032436b66671b88bf07fc6",  # v0.265: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR19", 1): "sha256:ebbde4af8975c65b1fbed8ca63f38cabfaea9299c6276ff9a9a13937893ba02c",  # v0.266: 開発用の部分的な集合
 })
 
 

@@ -239,6 +239,15 @@ SPEC_ADOPTIONS.update({
                                             "scenes": ["UNRESOLVED_OPPONENT_POKEMON_COUNTERS"],
                                             "note": ("CD4 の規約（「相手のポケモンにのっているダメージカウンター」を相手の対戦ポケモンだけで数える）。族のほかのコードは入っていない")},
 })
+# v0.266（docs/play-convention-tr19-v0.266.md）: 決定用の一覧の D13 の採用のうちエネルギーの部分（候補ではない。MM2 の規約）
+_TR19_ADOPTION = {"on": "2026-12-17", "by": "user", "version": "0.266.0", "set": ["CS-KYUURA-PLAY-TR19", 1], "document": "docs/play-convention-tr19-v0.266.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED": {**_TR19_ADOPTION, "convention": ["PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED", 1],
+                                           "scenes": ["UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS"],
+                                           "note": ("MM2 の規約（「オウムがえし」で出すワザに必要なエネルギーがついていなくても出せる）。出すワザの条件をみたさないときと、"
+                                                    "族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
