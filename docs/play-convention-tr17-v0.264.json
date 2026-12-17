@@ -82,11 +82,34 @@
    "count": 42,
    "games": 6,
    "set": "CS-KYUURA-PLAY-TR15@1"
+  },
+  "rerun_0_264": {
+   "commit": "2226ba5",
+   "games": 6,
+   "set": "CS-KYUURA-PLAY-TR17@1",
+   "hx1_rejections": 0,
+   "applications": 52,
+   "termination": {
+    "game_over": 6
+   },
+   "other_rejections_before": 2,
+   "other_rejections_after": 0,
+   "other_rejections_note": "対局の進み方が変わったため（MM2 を解消したのではない）",
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.262/tr17-hx1-rerun/（リポジトリの外）"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr17_v0_264.py",
-  "new_tests": 16
+  "new_tests": 16,
+  "full": {
+   "commit": "2226ba5",
+   "modules": 438,
+   "tests": 10122,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
