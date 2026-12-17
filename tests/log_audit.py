@@ -10628,6 +10628,10 @@ TR15_RULES = {
 TR16_RULES = {
     "PC-CONFUSION-DAMAGE-AS-ATTACK": (1, {"UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS"}, {"player", "source", "pokemon_id", "amount"}),
 }
+# v0.264（docs/play-convention-tr17-v0.264.md）: 色マーカーののっていないポケモンを選んだ「ハイパーテクスチャー」（HX1）の続行規約の記録（規約 → (版, 場面, 項目)）
+TR17_RULES = {
+    "PC-HYPER-TEXTURE-UNMARKED": (1, {"UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET"}, {"player", "source", "target_owner", "pokemon_id"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10707,9 +10711,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")))  # v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")))  # v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -10965,6 +10969,24 @@ def s2a_problems(state) -> list[str]:
                     or ending != "discard_trainer":
                 problems.append(f"{where} の {i} 番の［でんせつのからだ］の規約の記録（プレイヤー {e.get('player')!r}・ポケモン {e.get('pokemon_id')!r}・カード {e.get('card')!r}）が、"
                                 "トレーナーを使った記録・効果を受けなかった記録・カードのトラッシュと合わない")
+        # 18. v0.264: 色マーカーののっていないポケモンを選んだ「ハイパーテクスチャー」の規約の記録（TR17）。ワザを使ったプレイヤー・ワザ（「版#位置」）・選んだポケモンの持ち主と
+        # 場の番号。同じ番に、そのプレイヤーのワザの宣言があり、宣言から記録までに同じ規約の記録がない（1 つのワザに 1 回）。その番のそのあとに、同じワザによる、そのポケモンの
+        # 色マーカーの取りのぞき・のせる記録と、色を選んだ記録がない（何もしない）
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR17_RULES:
+                continue
+            player, source, owner, pid = e.get("player"), e.get("source"), e.get("target_owner"), e.get("pokemon_id")
+            ok = player in (0, 1) and owner in (0, 1) and type(pid) is int and type(source) is str and "#" in source
+            if ok:
+                declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn") and log[j].get("player") == player), default=None)
+                ok = declared is not None and not any(x["kind"] == "convention_applied" and x.get("convention") in TR17_RULES for x in log[declared + 1:i])
+            if ok:
+                rest = [x for x in log[i + 1:] if x.get("turn") == e.get("turn")]
+                ok = not any((x["kind"] in ("marker_removed", "marker_added") and x.get("marker") == "color" and x.get("pokemon_id") == pid and x.get("effect") == source)
+                             or (x["kind"] == "attack_color_chosen" and x.get("effect") == source) for x in rest)
+            if not ok:
+                problems.append(f"{where} の {i} 番の色マーカーののっていないポケモンの規約の記録（プレイヤー {player!r}・ワザ {source!r}・持ち主 {owner!r}・ポケモン {pid!r}）が、"
+                                "ワザの宣言・あとの処理と合わない")
         # 17. v0.263: こんらんの 20 ダメージをワザによるダメージとして扱う規約の記録（TR16）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ワザを使ったポケモンの場の番号・与えた
         # ダメージ（0 以上）。記録の前の、いちばん近いこんらんのダメージの記録が、同じ番・同じプレイヤー・同じポケモン・同じワザ・同じ量で、規約で計算した印（as_attack_damage）を持つ。
         # 印のあるこんらんのダメージの記録 1 つに、規約の記録が 1 つ（印だけ・記録だけはない）

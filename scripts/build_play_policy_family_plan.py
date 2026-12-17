@@ -223,6 +223,14 @@ SPEC_ADOPTIONS.update({
                                       "note": ("A11 の規約（こんらんの 20 ダメージをワザによるダメージとして、ダメージを変える効果を当てはめて計算する）。族のほかのコード"
                                                "（控えへのダメージの弱点・抵抗力など）は入っていない")},
 })
+# v0.264（docs/play-convention-tr17-v0.264.md）: 決定用の一覧の D7 の採用（候補ではない。族 PF-TEXT-READING の HX1 の規約）
+_TR17_ADOPTION = {"on": "2026-12-17", "by": "user", "version": "0.264.0", "set": ["CS-KYUURA-PLAY-TR17", 1], "document": "docs/play-convention-tr17-v0.264.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-HYPER-TEXTURE-UNMARKED": {**_TR17_ADOPTION, "convention": ["PC-HYPER-TEXTURE-UNMARKED", 1],
+                                  "scenes": ["UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET"],
+                                  "note": ("HX1 の規約（「ハイパーテクスチャー」で色マーカーののっていないポケモンを選んだときは何もしない）。族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -1,0 +1,117 @@
+{
+ "format": "kyuura-play-convention-tr17/1",
+ "date": "2026-12-17",
+ "document": "docs/play-convention-tr17-v0.264.md",
+ "branch": "claude/hx1-color-marker-v0264",
+ "base_commit": "4b1ea54",
+ "engine_version": "0.264.0",
+ "decision": {
+  "date": "2026-12-17",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "item": "D7",
+  "statements": [
+   "案 A: 選んだポケモンに色マーカーがのっていなければ、何もしない"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "相手のどのポケモンにも色マーカーがのっていなくても、ワザを宣言でき、ポケモンを 1 匹選ぶ",
+   "色マーカーののっていないポケモンを選んだときは、「ワザをうけない」状態・「とうめい」を評価しない",
+   "相手のワザとして使うときも同じ"
+  ]
+ },
+ "convention": {
+  "id": "PC-HYPER-TEXTURE-UNMARKED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:58df67d5c16b7188528a131b2e53301db725132dd813a84f51c350fb48e8f8d8",
+  "scenes": [
+   "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET"
+  ],
+  "rulings": {
+   "UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET": "HX1"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR17",
+  "version": 1,
+  "digest": "sha256:66da414f41e70122c0ba89ac7b59417109d1e435b5b117dbfbce3b0cfe76afc2",
+  "members": 36,
+  "based_on": "CS-KYUURA-PLAY-TR16@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "unmarked_active",
+   "board": "相手のどのポケモンにも色マーカーがのっていない。相手の対戦ポケモンを選ぶ",
+   "default_set": "宣言の前に HX1",
+   "tr17": "何もしない"
+  },
+  {
+   "scene": "unmarked_bench",
+   "board": "相手のどのポケモンにも色マーカーがのっていない。相手の控えポケモンを選ぶ",
+   "default_set": "宣言の前に HX1",
+   "tr17": "何もしない"
+  },
+  {
+   "scene": "unmarked_bench_next_to_marked_active",
+   "board": "相手の対戦ポケモンにだけ色マーカーがのっている。のっていない控えポケモンを選ぶ",
+   "default_set": "選ぶと HX1",
+   "tr17": "何もしない"
+  },
+  {
+   "scene": "used_as_opponents_attack",
+   "board": "ピッピが「ゆびをふる」で相手のポリゴンの「ハイパーテクスチャー」を使う（相手のどのポケモンにものっていない）",
+   "default_set": "選ぶと HC9（理由は HX1）",
+   "tr17": "何もしない"
+  }
+ ],
+ "audit": {
+  "hx1_rejections_in_0_262_rerun": {
+   "count": 42,
+   "games": 6,
+   "set": "CS-KYUURA-PLAY-TR15@1"
+  },
+  "rerun_0_264": {
+   "commit": "2226ba5",
+   "games": 6,
+   "set": "CS-KYUURA-PLAY-TR17@1",
+   "hx1_rejections": 0,
+   "applications": 52,
+   "termination": {
+    "game_over": 6
+   },
+   "other_rejections_before": 2,
+   "other_rejections_after": 0,
+   "other_rejections_note": "対局の進み方が変わったため（MM2 を解消したのではない）",
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.262/tr17-hx1-rerun/（リポジトリの外）"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr17_v0_264.py",
+  "new_tests": 16,
+  "full": {
+   "commit": "2226ba5",
+   "modules": 438,
+   "tests": 10122,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}
