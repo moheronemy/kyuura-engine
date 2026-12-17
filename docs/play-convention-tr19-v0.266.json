@@ -87,11 +87,34 @@
    "count": 24,
    "games": 15,
    "set": "CS-KYUURA-PLAY-TR15@1"
+  },
+  "rerun_0_266": {
+   "commit": "f0e7f43",
+   "games": 15,
+   "set": "CS-KYUURA-PLAY-TR19@1",
+   "mm2_rejections": 0,
+   "applications": 21,
+   "termination": {
+    "game_over": 15
+   },
+   "other_rejections_before": 9,
+   "other_rejections_after": 1,
+   "other_rejections_note": "前の 9 件は HX1（1 局。0.264.0 の規約で解消）。あとの 1 件は UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE（1 局。対局の進み方が変わって新しく出た停止）",
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.262/tr19-mm2-rerun/（リポジトリの外）"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr19_v0_266.py",
-  "new_tests": 17
+  "new_tests": 17,
+  "full": {
+   "commit": "f0e7f43",
+   "modules": 440,
+   "tests": 10158,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
