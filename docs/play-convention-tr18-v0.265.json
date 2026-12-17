@@ -1,0 +1,94 @@
+{
+ "format": "kyuura-play-convention-tr18/1",
+ "date": "2026-12-17",
+ "document": "docs/play-convention-tr18-v0.265.md",
+ "branch": "claude/cd4-yoga-pose-v0265",
+ "base_commit": "d7754b5",
+ "engine_version": "0.265.0",
+ "decision": {
+  "date": "2026-12-17",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "item": "D10",
+  "statements": [
+   "案 A: 相手の対戦ポケモンにのっているダメージカウンターだけを数える"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "こんらんのコインの前に止めず、「おもて」のときだけ数える",
+   "相手のワザとして使うときも同じ式で数える",
+   "相手が「ダメージを受けない」状態でも、数えるところまでは同じで記録を書く"
+  ]
+ },
+ "convention": {
+  "id": "PC-OPPONENT-POKEMON-COUNTERS-ACTIVE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:b66007a1683a13b6e844ff5a1d5b56ace0fb344342a1544f0a84ddc413303158",
+  "scenes": [
+   "UNRESOLVED_OPPONENT_POKEMON_COUNTERS"
+  ],
+  "rulings": {
+   "UNRESOLVED_OPPONENT_POKEMON_COUNTERS": "CD4"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "amount"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR18",
+  "version": 1,
+  "digest": "sha256:c8c84cc30e3ae6bf4374c27e451415e3e93b514a7e032436b66671b88bf07fc6",
+  "members": 37,
+  "based_on": "CS-KYUURA-PLAY-TR17@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "bench_counters",
+   "board": "相手の対戦ポケモンと控えポケモンにダメージカウンターがのっている",
+   "default_set": "宣言の前に CD4",
+   "tr18": "対戦ポケモンのぶんだけで数える"
+  },
+  {
+   "scene": "confused_attacker",
+   "board": "同じ盤面で、ワザを使うポケモンがこんらん",
+   "default_set": "こんらんのコインの前に CD4",
+   "tr18": "コインを投げる。「おもて」なら対戦ポケモンのぶんだけで数える"
+  },
+  {
+   "scene": "used_as_opponents_attack",
+   "board": "ピッピが「ゆびをふる」で相手のルージュラの「ヨガのポーズ」を使う",
+   "default_set": "宣言の前に CD4",
+   "tr18": "対戦ポケモンのぶんだけで数える"
+  },
+  {
+   "scene": "prevented_damage",
+   "board": "同じ盤面で、相手の対戦ポケモンが「ダメージを受けない」状態",
+   "default_set": "宣言の前に CD4",
+   "tr18": "数えて記録を書く。ダメージは今までどおり無効"
+  }
+ ],
+ "audit": {
+  "cd4_rejections_in_0_262_rerun": {
+   "count": 32,
+   "games": 12,
+   "set": "CS-KYUURA-PLAY-TR15@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr18_v0_265.py",
+  "new_tests": 19
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}

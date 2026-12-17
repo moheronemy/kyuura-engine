@@ -231,6 +231,14 @@ SPEC_ADOPTIONS.update({
                                   "scenes": ["UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET"],
                                   "note": ("HX1 の規約（「ハイパーテクスチャー」で色マーカーののっていないポケモンを選んだときは何もしない）。族のほかのコードは入っていない")},
 })
+# v0.265（docs/play-convention-tr18-v0.265.md）: 決定用の一覧の D10 の採用（候補ではない。族 PF-TEXT-READING の CD4 の規約）
+_TR18_ADOPTION = {"on": "2026-12-17", "by": "user", "version": "0.265.0", "set": ["CS-KYUURA-PLAY-TR18", 1], "document": "docs/play-convention-tr18-v0.265.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-OPPONENT-POKEMON-COUNTERS-ACTIVE": {**_TR18_ADOPTION, "convention": ["PC-OPPONENT-POKEMON-COUNTERS-ACTIVE", 1],
+                                            "scenes": ["UNRESOLVED_OPPONENT_POKEMON_COUNTERS"],
+                                            "note": ("CD4 の規約（「相手のポケモンにのっているダメージカウンター」を相手の対戦ポケモンだけで数える）。族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

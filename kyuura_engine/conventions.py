@@ -952,9 +952,49 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.265（docs/play-convention-tr18-v0.265.md）: ルージュラの「ヨガのポーズ」の「相手のポケモンにのっているダメージカウンター」（CD4）の続行規約。利用者の決定（2026-12-17。
+# 決定用の一覧の D10 の案 A: 相手の対戦ポケモンのダメージカウンターだけを数える）で、公式の裁定・エラッタ・kyuura の研究上の解決ではない（CD4 の停止コードは厳密側・既存の
+# 集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR18@1 だけに入れる。処理は ``resolution.programs.PlusDefenderCounters``
+
+TR18_SET_ID = "CS-KYUURA-PLAY-TR18"
+TR18_ADOPTION = ("利用者の決定（2026-12-17。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D10 の案 A: 相手の対戦ポケモンのダメージカウンターだけを数える。明示的に"
+                 "選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR18_REFERENCES = ("docs/play-convention-tr18-v0.265.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+OPPONENT_POKEMON_COUNTERS_ACTIVE_ID = "PC-OPPONENT-POKEMON-COUNTERS-ACTIVE"
+
+_TR18_CONVENTIONS = (
+    Convention(OPPONENT_POKEMON_COUNTERS_ACTIVE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「相手のポケモンにのっているダメージカウンター×N のダメージを追加する」ワザの追加ダメージは、相手の対戦ポケモンにのっているダメージカウンターだけで数える"
+               "（相手の控えポケモンにのっているダメージカウンターは数えない）",
+               content={"adoption": TR18_ADOPTION,
+                        "applies_when": "CD4 の停止コードで止める箇所（相手の控えポケモンにダメージカウンターがのっていて、読み方で基本となるダメージが変わるとき）",
+                        "identification": "停止コード UNRESOLVED_OPPONENT_POKEMON_COUNTERS。カード ID では分けない",
+                        "on_apply": {"log": "規約を当てた記録（ワザを使ったプレイヤー・ワザ・相手の対戦ポケモンの場の番号・数えたダメージカウンターの数）",
+                                     "value": ("基本となるダメージは、ダメージの目安の数字 + 相手の対戦ポケモンにのっているダメージカウンターの数 × N（相手の控えポケモンに"
+                                               "ダメージカウンターがのっていないときと同じ式）")},
+                        "record": ["player", "source", "pokemon_id", "amount"],
+                        "unchanged": ["相手の控えポケモンにダメージカウンターがのっていないときの計算", "弱点・抵抗力などダメージの計算のほかの段階",
+                                      "ワザを使うための条件・エネルギー", "「相手にのっている」と書くワザ（CD4 に当たらない）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_OPPONENT_POKEMON_COUNTERS",), references=TR18_REFERENCES),
+)
+TR18_MEMBERS = tuple((c.id, c.version) for c in _TR18_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR18_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR18_SET_ID, 1): ConventionSet(TR18_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS
+                                    + TR18_MEMBERS,
+                                    description=("v0.265 の開発用の部分的な集合: CS-KYUURA-PLAY-TR17@1 の 36 規約と、「相手のポケモンにのっているダメージカウンター」を"
+                                                 "相手の対戦ポケモンだけで数える続行規約 1 件。25 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1008,6 +1048,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-EXTRA-ENERGY-COLORLESS", 1): "sha256:17277cf19c966d8d931fee0754c341bee6de42fd8c15da4898a23a5ef1807b26",
     ("PC-CONFUSION-DAMAGE-AS-ATTACK", 1): "sha256:a044917da6c0f34ff04bc62bc642bdd17a3dcff3054fec9e9b1bd7a21cf4a9e5",
     ("PC-HYPER-TEXTURE-UNMARKED", 1): "sha256:58df67d5c16b7188528a131b2e53301db725132dd813a84f51c350fb48e8f8d8",
+    ("PC-OPPONENT-POKEMON-COUNTERS-ACTIVE", 1): "sha256:b66007a1683a13b6e844ff5a1d5b56ace0fb344342a1544f0a84ddc413303158",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1028,6 +1069,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR15", 1): "sha256:3a47479651bb248975839666b00b9c4639bab9cb7849ef21afc4137ac10f0f4d",  # v0.262: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR16", 1): "sha256:7786e7bcb21c17a703c077d006a896f6c2f5bbf0c82ae6125b2efe775486c751",  # v0.263: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR17", 1): "sha256:66da414f41e70122c0ba89ac7b59417109d1e435b5b117dbfbce3b0cfe76afc2",  # v0.264: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR18", 1): "sha256:c8c84cc30e3ae6bf4374c27e451415e3e93b514a7e032436b66671b88bf07fc6",  # v0.265: 開発用の部分的な集合
 })
 
 

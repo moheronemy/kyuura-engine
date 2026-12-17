@@ -422,6 +422,25 @@ CONTINUATION_AGREEMENTS += [
                  "ポケモンの「ワザをうけない」状態・「とうめい」を評価しないこと・相手のワザとして使うときも同じにすることは、その決定を当てた実装の読み方。"
                  "厳密側の停止（HX1）は active のまま")},
 ]
+# v0.265（docs/play-convention-tr18-v0.265.md）: 「相手のポケモンにのっているダメージカウンター」を相手の対戦ポケモンだけで数える（CD4）続行規約の採用（2026-12-17 の利用者の決定。
+# 決定用の一覧の D10 の案 A）。開発用の部分的な集合 CS-KYUURA-PLAY-TR18@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR18_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-17",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D10 の案 A: 相手の対戦ポケモンのダメージカウンターだけを数える。入れ方は"
+                                   "続行規約・1 項目 1 版。規約 PC-OPPONENT-POKEMON-COUNTERS-ACTIVE@1・集合 CS-KYUURA-PLAY-TR18@1（TR17@1 の 36 規約 + 1）・TR18 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR18-SET", "source": TR18_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR18@1（CS-KYUURA-PLAY-TR17@1 の 36 規約と TR18 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR18@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1・TR10@1・TR11@1・TR12@1・TR13@1・TR14@1・TR15@1・TR16@1・TR17@1 は同じ ID・版・中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR18-OPPONENT-POKEMON-COUNTERS-ACTIVE", "source": TR18_AGREEMENT_SOURCE,
+     "statement": ("PC-OPPONENT-POKEMON-COUNTERS-ACTIVE@1: 「相手のポケモンにのっているダメージカウンター×N のダメージを追加する」ワザの追加ダメージは、相手の対戦ポケモンに"
+                   "のっているダメージカウンターだけで数える。"),
+     "reading": ("停止コード UNRESOLVED_OPPONENT_POKEMON_COUNTERS（CD4）で止める箇所（resolution.programs.PlusDefenderCounters。相手の控えポケモンにダメージカウンターがのっていて、"
+                 "読み方で基本となるダメージが変わるとき）。利用者が明示して決めたのは、相手の対戦ポケモンのぶんだけを数えること。こんらんのコインの前に止めないこと・相手の"
+                 "ワザとして使うときも同じ式にすること・ダメージを受けない相手でも数えるところまでは同じにすることは、その決定を当てた実装の読み方。"
+                 "厳密側の停止（CD4）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -481,12 +500,14 @@ DECISION_STATUS = {
                                      "v0.263: A11（こんらんの 20 ダメージが「ワザによるダメージ」か）を、続行側の集合 CS-KYUURA-PLAY-TR16@1 の規約 PC-CONFUSION-DAMAGE-AS-ATTACK@1"
                                      "（ワザによるダメージとして、ダメージを変える効果を当てはめる）として採用。ほかのダメージの読み方・厳密側は未決のまま")},
     "DEC-TEXT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-TARGETS", "AGR-PLAY-TR13-LEGEND-BODY-TRAINER-TARGET",
-                                                                    "AGR-PLAY-TR17-HYPER-TEXTURE-UNMARKED"],
+                                                                    "AGR-PLAY-TR17-HYPER-TEXTURE-UNMARKED", "AGR-PLAY-TR18-OPPONENT-POKEMON-COUNTERS-ACTIVE"],
                           "note": ("v0.145: PO2（［ポイズンミスト］の当てはまる相手）だけを続行側の規約 PC-POISON-MIST-TARGETS@1 として採用。ほかの文面の読み方・厳密側は未決のまま。"
                                    "v0.260: LB1（［でんせつのからだ］のポケモンを対象にするトレーナー）を、続行側の集合 CS-KYUURA-PLAY-TR13@1 の規約 "
                                    "PC-LEGEND-BODY-TRAINER-TARGET@1（選べて使える。そのポケモンへの効果だけが起こらない。印のある 7 つの型）として採用。印のない型・LB2・"
                                    "ほかの文面の読み方・厳密側は未決のまま。v0.264: HX1（「ハイパーテクスチャー」で色マーカーののっていないポケモンを選んだとき）を、続行側の集合 "
-                                   "CS-KYUURA-PLAY-TR17@1 の規約 PC-HYPER-TEXTURE-UNMARKED@1（何もしない）として採用。ほかの文面の読み方・厳密側は未決のまま")},
+                                   "CS-KYUURA-PLAY-TR17@1 の規約 PC-HYPER-TEXTURE-UNMARKED@1（何もしない）として採用。ほかの文面の読み方・厳密側は未決のまま。"
+                                   "v0.265: CD4（「ヨガのポーズ」の「相手のポケモンにのっているダメージカウンター」）を、続行側の集合 CS-KYUURA-PLAY-TR18@1 の規約 "
+                                   "PC-OPPONENT-POKEMON-COUNTERS-ACTIVE@1（相手の対戦ポケモンだけ）として採用。ほかの文面の読み方・厳密側は未決のまま")},
     "DEC-LASTING-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-SOURCE-LEFT", "AGR-PLAY-TR8-LUCKY-STADIUM-REPLACEMENT"],
                              "note": ("v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・"
                                       "ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」の"
@@ -1794,6 +1815,17 @@ UPDATES = [
                          "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
      "new_entries": ["continuation_agreements（AGR-PLAY-TR17-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16 の集合では今のまま止まる）。族・安全境界・規約"
+                   "（conventions）・方針の案は変えていない")},
+    {"version": "0.265.0", "work": "「相手のポケモンにのっているダメージカウンター」を相手の対戦ポケモンだけで数える（CD4）続行規約 1 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR18@1）",
+     "document": "docs/play-convention-tr18-v0.265.md",
+     "base": {"commit": "d7754b5", "branch_of_base": "main（0.264.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR18-* の 2 項目（2026-12-17。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-TEXT-READINGS に CD4 を加えた。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-TEXT-READINGS）",
+                         "UNRESOLVED_OPPONENT_POKEMON_COUNTERS の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR18-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17 の集合では今のまま止まる）。族・安全境界・規約"
                    "（conventions）・方針の案は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
