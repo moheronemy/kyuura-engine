@@ -912,9 +912,49 @@ SETS = MappingProxyType({
                                                  "23 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.264（docs/play-convention-tr17-v0.264.md）: ポリゴンの「ハイパーテクスチャー」で、色マーカーののっていないポケモンを選んだとき（HX1）の続行規約。利用者の決定（2026-12-17。
+# 決定用の一覧の D7 の案 A: 何もしない）で、公式の裁定・エラッタ・kyuura の研究上の解決ではない（HX1 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の
+# 部分的な集合 CS-KYUURA-PLAY-TR17@1 だけに入れる。処理は ``resolution.programs.RemoveChosenMarker``
+
+TR17_SET_ID = "CS-KYUURA-PLAY-TR17"
+TR17_ADOPTION = ("利用者の決定（2026-12-17。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D7 の案 A: 色マーカーがのっていなければ何もしない。明示的に選んだ新しい"
+                 "プレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR17_REFERENCES = ("docs/play-convention-tr17-v0.264.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+HYPER_TEXTURE_UNMARKED_ID = "PC-HYPER-TEXTURE-UNMARKED"
+
+_TR17_CONVENTIONS = (
+    Convention(HYPER_TEXTURE_UNMARKED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「そのポケモンに「色マーカー」がのっているなら、それをとりのぞき、好きな色を選んでから、色マーカーを1つのせる」ワザで、色マーカーののっていないポケモンを"
+               "選んだときは、何もしない（色を選ばず、色マーカーをのせない）",
+               content={"adoption": TR17_ADOPTION,
+                        "applies_when": "HX1 の停止コードで止める箇所（選んだポケモンに色マーカーがのっていないとき。選べるどのポケモンにものっていないときをふくむ）",
+                        "identification": "停止コード UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET。カード ID では分けない",
+                        "on_apply": {"log": "規約を当てた記録（ワザを使ったプレイヤー・ワザ・選んだポケモンの持ち主と場の番号）",
+                                     "choice": "色マーカーののっていないポケモンも、止めずに選べる（ポケモンを選ぶ決定は今までどおり出す）",
+                                     "effect": ("選んだポケモンに色マーカーがのっていなければ、取りのぞかず、色を選ぶ決定を出さず、色マーカーをのせない。そのポケモンの"
+                                                "「ワザをうけない」状態・「とうめい」も評価しない（受ける効果がない）")},
+                        "record": ["player", "source", "target_owner", "pokemon_id"],
+                        "unchanged": ["色マーカーののっているポケモンを選んだときの処理", "ワザを使うための条件・エネルギー", "ほかのマーカー・カウンターの効果",
+                                      "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_HYPER_TEXTURE_UNMARKED_TARGET",), references=TR17_REFERENCES),
+)
+TR17_MEMBERS = tuple((c.id, c.version) for c in _TR17_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR17_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR17_SET_ID, 1): ConventionSet(TR17_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS,
+                                    description=("v0.264 の開発用の部分的な集合: CS-KYUURA-PLAY-TR16@1 の 35 規約と、色マーカーののっていないポケモンを選んだ"
+                                                 "「ハイパーテクスチャー」の続行規約 1 件。24 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -967,6 +1007,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-LEAVE-KNOCKOUT-ORDER", 1): "sha256:aea17f60aba2f89205081bf5cc00a595afa818a537048e429de958f885edf6d9",
     ("PC-EXTRA-ENERGY-COLORLESS", 1): "sha256:17277cf19c966d8d931fee0754c341bee6de42fd8c15da4898a23a5ef1807b26",
     ("PC-CONFUSION-DAMAGE-AS-ATTACK", 1): "sha256:a044917da6c0f34ff04bc62bc642bdd17a3dcff3054fec9e9b1bd7a21cf4a9e5",
+    ("PC-HYPER-TEXTURE-UNMARKED", 1): "sha256:58df67d5c16b7188528a131b2e53301db725132dd813a84f51c350fb48e8f8d8",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -986,6 +1027,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR14", 1): "sha256:401ae6ac980f0e4b4c12b8ce133ebbda2b6ff9f31518263f275e4c208657a333",  # v0.261: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR15", 1): "sha256:3a47479651bb248975839666b00b9c4639bab9cb7849ef21afc4137ac10f0f4d",  # v0.262: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR16", 1): "sha256:7786e7bcb21c17a703c077d006a896f6c2f5bbf0c82ae6125b2efe775486c751",  # v0.263: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR17", 1): "sha256:66da414f41e70122c0ba89ac7b59417109d1e435b5b117dbfbce3b0cfe76afc2",  # v0.264: 開発用の部分的な集合
 })
 
 

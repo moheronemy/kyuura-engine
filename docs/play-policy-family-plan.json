@@ -8818,7 +8818,11 @@
     "docs/marker-check-field-reset-v0.91.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の説明の読み方（同じ言い回しの別のカードに広げない）"
+   "individual_reason": "カード固有の説明の読み方（同じ言い回しの別のカードに広げない）",
+   "adopted_convention": [
+    "PC-HYPER-TEXTURE-UNMARKED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_IGNORED_EFFECTS_SCOPE",

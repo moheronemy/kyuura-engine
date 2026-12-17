@@ -12719,7 +12719,9 @@ class RemoveChosenMarker(Element):
     とりのぞき」。ログ ``marker_removed`` の ``reason`` ``replaced``）。結果は ``MarkersRemoved``（取りのぞいた数。あとの ``ChooseColor(requires)`` が読む）。
 
     - ``question``: のっていないポケモンを選ぶと止める問い（HX1）。選ぶ要素（``ChooseTarget``）の ``choice_problem`` として返すので、選べるが選ぶと止める（どれものっていなければ
-      選ぶ前に止める）
+      選ぶ前に止める）。v0.264（docs/play-convention-tr17-v0.264.md）: 状態の規約集合にこの問いの続行規約（PC-HYPER-TEXTURE-UNMARKED）があれば、のっていないポケモンも
+      止めずに選べ、選んだら何もしない（取りのぞかない。結果は ``MarkersRemoved(0)`` なので、あとの色を選ぶ・のせるもしない。「ワザをうけない」状態・「とうめい」も評価しない。
+      規約を当てた記録を書く）
     - 相手のポケモンへの効果なので、取りのぞく前に「ワザをうけない」状態・「とうめい」を評価する（``reaches``。受けないなら、あとの色を選ぶ・のせるもしない）
     - 取りのぞいたあと（あとの色を選ぶ決定のあいだ）の状態が受け付けられない（決められない姿など。``effects.attack_state_stop_after``）なら止める（宣言の前に先読みが見つける）"""
 
@@ -12730,15 +12732,22 @@ class RemoveChosenMarker(Element):
     phase: ClassVar[Phase] = Phase.EFFECT
     opponent_element: ClassVar[str] = E.MARKER_ELEMENT
 
+    def _unmarked_lookup(self, run: AttackRun):
+        """v0.264: のっていないポケモンを選んだ場面（``question``）の続行規約の照会（なければ None。今までどおり止める）。"""
+        from ..conventions import continuation_for
+
+        return continuation_for(run.state, QUESTIONS[self.question].code)
+
     def choice_problem(self, run: AttackRun, owner: int, pokemon: PokemonInPlay) -> tuple[str, str] | None:
-        if self.question is not None and not has_marker(pokemon, self.kind):
+        if self.question is not None and not has_marker(pokemon, self.kind) and self._unmarked_lookup(run) is None:
             return self.question, f"ポケモン {pokemon.pokemon_id}（{_marker_label(self.kind)}がのっていない）"
         return None
 
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
         # 相手のワザとして使うとき、選べるどのポケモンにものっていなければ、選べるが選ぶと止める（HX1 の理由。宣言のすべては止めない。v0.90 の KR1 と同じ書き方）
         candidates = E.target_candidates(run.state, run.player, E.TARGET_SIDE_OPPONENT, E.TARGET_IN_PLAY)
-        if self.question is not None and candidates and not any(has_marker(pokemon, self.kind) for _, pokemon in candidates):
+        if self.question is not None and candidates and not any(has_marker(pokemon, self.kind) for _, pokemon in candidates) \
+                and self._unmarked_lookup(run) is None:
             return UNRESOLVED, f"選べるポケモンのどれにも{_marker_label(self.kind)}がのっていない（HX1）"
         return None
 
@@ -12753,7 +12762,12 @@ class RemoveChosenMarker(Element):
             return False
         if not has_marker(target, self.kind):
             if self.question is not None:
-                raise run.res.question(self.question, f"ポケモン {target.pokemon_id}（{_marker_label(self.kind)}がのっていない）")
+                lookup = self._unmarked_lookup(run)
+                if lookup is None:
+                    raise run.res.question(self.question, f"ポケモン {target.pokemon_id}（{_marker_label(self.kind)}がのっていない）")
+                from ..conventions import record_application
+
+                record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=target.pokemon_id)
             return False
         if not reaches(run.res, run.fs, owner, target, E.MARKER_ELEMENT):
             return False
