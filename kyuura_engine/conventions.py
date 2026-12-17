@@ -871,9 +871,50 @@ SETS = MappingProxyType({
                                                  "22 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.263（docs/play-convention-tr16-v0.263.md）: こんらんしたワザで自分が受ける 20 ダメージを「ワザによるダメージ」として扱う（A11）続行規約。利用者の決定（2026-12-17。決定用の
+# 一覧の D3 の案 A: プラスパワー・ディフェンダーを当てはめる。同じ問いで止めていたほかの効果にも広げる）で、公式の裁定・エラッタ・kyuura の研究上の解決ではない（A11 の停止コードは
+# 厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR16@1 だけに入れる。処理は ``procedures.confusion_damage_ruling``
+
+TR16_SET_ID = "CS-KYUURA-PLAY-TR16"
+TR16_ADOPTION = ("利用者の決定（2026-12-17。決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D3 の案 A: こんらんの 20 ダメージにプラスパワー・ディフェンダーを当てはめる。"
+                 "同じ日に、同じ問いで止めていたほかの効果にも広げると決めた。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・"
+                 "kyuura の研究上の解決ではない")
+TR16_REFERENCES = ("docs/play-convention-tr16-v0.263.md", "docs/play-stop-decision-sheet-v0.254.md")
+
+CONFUSION_DAMAGE_AS_ATTACK_ID = "PC-CONFUSION-DAMAGE-AS-ATTACK"
+
+_TR16_CONVENTIONS = (
+    Convention(CONFUSION_DAMAGE_AS_ATTACK_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "こんらんしたワザでワザを使ったポケモン自身が受ける 20 ダメージは「ワザによるダメージ」（そのポケモンが自分に与えるワザのダメージ）として、ダメージを変える効果を"
+               "当てはめて計算する",
+               content={"adoption": TR16_ADOPTION,
+                        "applies_when": "A11 の停止コードで止める箇所（こんらんの 20 ダメージが「ワザによるダメージ」かで結果が変わりうる効果があるとき）",
+                        "identification": "停止コード UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS。カード ID では分けない",
+                        "on_apply": {"log": "こんらんのダメージの記録のあとに規約を当てた記録（ワザを使ったプレイヤー・ワザ・ワザを使ったポケモンの場の番号・与えたダメージ）",
+                                     "calculation": ("基本の 20 から、ワザのダメージの計算の順番（p.321）で、ついているトレーナー・特殊エネルギー、受けている「使うワザによるダメージを"
+                                                     "減らす」効果・「ワザによるダメージを受けるとき増やす」効果、場の常にはたらく特殊能力、スタジアム、のろいマーカーの「×4」を"
+                                                     "当てはめる。弱点・抵抗力は今までと同じ（自分のタイプと自分の弱点・抵抗力）"),
+                                     "knockout_survival": "「ワザによるダメージで残りHPがなくなっても「きぜつ」しない」効果を持つポケモンは、このダメージでも「きぜつ」しない"},
+                        "record": ["player", "source", "pokemon_id", "amount"],
+                        "unchanged": ["A11 で止めていなかった場面の 20 ダメージ", "ワザの名前で決まる効果（こんらんの 20 は、もとのワザの内容に関わらない）",
+                                      "計算の順番・使うかの決定が要る場面（今までどおり止める）", "色の読み方で結果が変わる場面の問い", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS",), references=TR16_REFERENCES),
+)
+TR16_MEMBERS = tuple((c.id, c.version) for c in _TR16_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR16_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR16_SET_ID, 1): ConventionSet(TR16_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS,
+                                    description=("v0.263 の開発用の部分的な集合: CS-KYUURA-PLAY-TR15@1 の 34 規約と、こんらんの 20 ダメージをワザによるダメージとして扱う続行規約 1 件。"
+                                                 "23 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -925,6 +966,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-LEGEND-BODY-TRAINER-TARGET", 1): "sha256:9f5f2da62b814986d0fc7a6fdf3df7b5b8d24142d4aa7295156103329e428e64",
     ("PC-LEAVE-KNOCKOUT-ORDER", 1): "sha256:aea17f60aba2f89205081bf5cc00a595afa818a537048e429de958f885edf6d9",
     ("PC-EXTRA-ENERGY-COLORLESS", 1): "sha256:17277cf19c966d8d931fee0754c341bee6de42fd8c15da4898a23a5ef1807b26",
+    ("PC-CONFUSION-DAMAGE-AS-ATTACK", 1): "sha256:a044917da6c0f34ff04bc62bc642bdd17a3dcff3054fec9e9b1bd7a21cf4a9e5",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -943,6 +985,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR13", 1): "sha256:b9fbf3008bc30e000d035035265daf678ab266f6f363669f2775da519c43982d",  # v0.260: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR14", 1): "sha256:401ae6ac980f0e4b4c12b8ce133ebbda2b6ff9f31518263f275e4c208657a333",  # v0.261: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR15", 1): "sha256:3a47479651bb248975839666b00b9c4639bab9cb7849ef21afc4137ac10f0f4d",  # v0.262: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR16", 1): "sha256:7786e7bcb21c17a703c077d006a896f6c2f5bbf0c82ae6125b2efe775486c751",  # v0.263: 開発用の部分的な集合
 })
 
 

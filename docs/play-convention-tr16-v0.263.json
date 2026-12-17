@@ -1,0 +1,167 @@
+{
+ "format": "kyuura-play-convention-tr16/1",
+ "date": "2026-12-17",
+ "document": "docs/play-convention-tr16-v0.263.md",
+ "branch": "claude/a11-confusion-modifiers-v0263",
+ "base_commit": "72f5a0b",
+ "engine_version": "0.263.0",
+ "decision": {
+  "date": "2026-12-17",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.254.md",
+  "item": "D3",
+  "statements": [
+   "案 A: こんらんの 20 ダメージに、プラスパワー・ディフェンダーを当てはめる",
+   "範囲: 同じ問いで止めていたほかの効果（きょうぼう・くつろぐかおり・マダツボミのとう・のろいマーカー・いやなおと・マイナスイオン・あまえる・こうてつか）にも広げる"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "効果は、ワザのダメージの計算で使っている段階のまま当てはめる",
+   "ワザのダメージで HP 以上になった原因として記録するのは、「ワザによるダメージで…「きぜつ」しない」効果を持つポケモンだけ",
+   "ワザの名前で決まる効果（つるぎのまい・きあいだめ・なきつく）は当てはめない（今までどおり）",
+   "計算の順番の決定が要る場面・色の読み方で計算が変わる場面は、今までどおり止める"
+  ]
+ },
+ "convention": {
+  "id": "PC-CONFUSION-DAMAGE-AS-ATTACK",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:a044917da6c0f34ff04bc62bc642bdd17a3dcff3054fec9e9b1bd7a21cf4a9e5",
+  "scenes": [
+   "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS"
+  ],
+  "rulings": {
+   "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS": "A11"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "amount"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR16",
+  "version": 1,
+  "digest": "sha256:7786e7bcb21c17a703c077d006a896f6c2f5bbf0c82ae6125b2efe775486c751",
+  "members": 35,
+  "based_on": "CS-KYUURA-PLAY-TR15@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "confusion_damage_mark": "as_attack_damage",
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "pluspower",
+   "board": "プラスパワーがついている",
+   "applied": "5 段階で +10",
+   "damage": 30
+  },
+  {
+   "scene": "defender",
+   "board": "ディフェンダーがついている",
+   "applied": "7 段階で −20",
+   "damage": 0
+  },
+  {
+   "scene": "metal_energy",
+   "board": "鋼エネルギーがついている（鋼でないポケモン）",
+   "applied": "5 段階で −10、7 段階で −10",
+   "damage": 0
+  },
+  {
+   "scene": "rampage_power",
+   "board": "わるいオコリザルの［きょうぼう］",
+   "applied": "2 段階で +30",
+   "damage": 50
+  },
+  {
+   "scene": "relaxing_aroma",
+   "board": "相手のバトル場のエリカのフシギソウの［くつろぐかおり］",
+   "applied": "6 段階で半分",
+   "damage": 10
+  },
+  {
+   "scene": "curse_marker",
+   "board": "のろいマーカーがのっていて、自分の弱点が当てはまる",
+   "applied": "弱点の計算を「×4」",
+   "damage": 80
+  },
+  {
+   "scene": "bellsprout_tower",
+   "board": "「無色」ポケモンとマダツボミのとう",
+   "applied": "6 段階で −30",
+   "damage": 0
+  },
+  {
+   "scene": "screech",
+   "board": "「いやなおと」を受けている",
+   "applied": "8 段階で +20",
+   "damage": 40
+  },
+  {
+   "scene": "negative_ion",
+   "board": "「マイナスイオン」を受けている",
+   "applied": "2 段階で −10",
+   "damage": 10
+  },
+  {
+   "scene": "armor_up",
+   "board": "「こうてつか」を持ち、20 で残りHPがなくなる",
+   "applied": "「きぜつ」せず残りHP「10」",
+   "damage": 20
+  }
+ ],
+ "audit": {
+  "a11_rejections_in_0_262_rerun": {
+   "count": 62,
+   "games": 14,
+   "set": "CS-KYUURA-PLAY-TR15@1",
+   "by_attacker": {
+    "PMCG4-041": 35,
+    "PMCG6-036": 13,
+    "PRN-025": 6,
+    "PMCG2-037": 2,
+    "SI-012": 2,
+    "PMCG1-060": 1,
+    "PMCG1-065": 1,
+    "PMCG1-058": 1,
+    "PMCG5-011": 1
+   }
+  },
+  "rerun_0_263": {
+   "commit": "8900892",
+   "games": 14,
+   "set": "CS-KYUURA-PLAY-TR16@1",
+   "a11_rejections": 0,
+   "applications": 41,
+   "termination": {
+    "game_over": 14
+   },
+   "other_rejections_before": 5,
+   "other_rejections_after": 5,
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.262/tr16-a11-rerun/（リポジトリの外）"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr16_v0_263.py",
+  "new_tests": 20,
+  "full": {
+   "commit": "8900892",
+   "modules": 437,
+   "tests": 10106,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない",
+  "計算の順番の決定が要る場面は盤面で確かめていない（計算が決定を求めたときの扱いだけ）"
+ ]
+}

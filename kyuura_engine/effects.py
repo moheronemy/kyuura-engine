@@ -41918,6 +41918,27 @@ def confusion_damage_calculation(state: GameState, owner: int, pokemon: PokemonI
     return _with_ignored(calc, ignored, view.pokemon_type, view, weakness=True, resistance=True)
 
 
+def confusion_attack_damage_calculation(state: GameState, owner: int, pokemon: PokemonInPlay, view: CardDefinition, base: int,
+                                        attack_status: frozenset[int] | None = None) -> DamageCalculation:
+    """v0.263（docs/play-convention-tr16-v0.263.md）: こんらんしたワザで自分が受けるダメージを「ワザによるダメージ」（このポケモンが自分に与えるワザのダメージ）として、p.321 の
+    順番で計算したもの。続行規約 ``PC-CONFUSION-DAMAGE-AS-ATTACK`` を選んだ対戦で、A11 で止めていた場面（``procedures.confusion_damage_problem``）だけが使う（既定の集合は使わない）。
+
+    - 当てはめる効果は、A11 で止めていた効果と同じ集まり: ついているトレーナー・特殊エネルギー（``attack_damage_modifiers``。プラスパワー・ディフェンダー・悪・鋼エネルギー）、
+      受けている「使うワザによるダメージを減らす」効果（2 段階。マイナスイオン・あまえる）・「ワザによるダメージを受けるとき増やす」効果（8 段階。いやなおと）、場の常にはたらく
+      特殊能力（``continuous_attack_damage_modifiers``。きょうぼう・くつろぐかおり・なぞのかべ・ふしぎなバリアー）、スタジアム（``calculate_with_stadium``。マダツボミのとう）、
+      のろいマーカーの「×4」（``view`` の弱点の計算でかける数）
+    - ワザの名前で決まる効果（つるぎのまい・きあいだめ・なきつく）は、今までどおり当てはめない（こんらんの 20 は、もとのワザの内容に関わらない。p.309 の手順 5）
+    - 弱点・抵抗力は、今までと同じく自分のタイプと自分の弱点・抵抗力（p.322）。影響を受けなくする力（``weakness_resistance_ignored``）も同じ
+    - 計算の順番・使うかの決定が要る（``damage.DamageOrderRequired`` など）ならそのまま投げる（呼ぶ側が、規約で決めない場面として今までどおり止める）"""
+    modifiers = list(attack_damage_modifiers(state, pokemon, pokemon))
+    for reduction in dealt_attack_damage_reductions(state, pokemon):
+        modifiers.append(DamageModifier(step=2, amount=-reduction.amount, label=_persistent_effect_name(state, reduction), source=reduction.source_card))
+    for bonus in received_attack_damage_bonuses(state, pokemon):
+        modifiers.append(DamageModifier(step=8, amount=bonus.amount, label=_persistent_effect_name(state, bonus), source=bonus.source_card))
+    modifiers.extend(continuous_attack_damage_modifiers(state, pokemon, pokemon, attack=None, attack_status=attack_status, ignore_status=False))
+    return calculate_with_stadium(state, base, view, view, tuple(modifiers), receiving=Receiving(owner, pokemon))
+
+
 def weakness_resistance_readings(state: GameState, owner: int, pokemon: PokemonInPlay) -> tuple[tuple[EnergyType | None, EnergyType | None, int], ...]:
     """ワザでないダメージ（特殊能力のダメージ）で弱点・抵抗力を計算するかの比べ（Z9）に使う、受けるポケモンの今有効な (弱点, 抵抗力, 抵抗力の数)（色の読み方ごと。同じものは 1 つ）
     （v0.102）。弱点・抵抗力を計算する読み方でも、力（``weakness_resistance_ignored``）で影響を受けないものは None にする（受けるポケモンの性質は変えない）。"""

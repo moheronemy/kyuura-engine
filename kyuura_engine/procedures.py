@@ -1312,7 +1312,39 @@ def confusion_damage_problem(state: GameState, pokemon: PokemonInPlay, attack_st
     return None
 
 
-def confusion_damage(state: GameState, player: int, pokemon: PokemonInPlay, *, effect: str) -> None:
+CONFUSION_DAMAGE_MODIFIERS_CODE = "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS"
+
+
+def confusion_damage_ruling(state: GameState, pokemon: PokemonInPlay, attack_status: frozenset[int] | None = None):
+    """v0.263（docs/play-convention-tr16-v0.263.md）: こんらんしたワザの 20 ダメージの扱い (止める理由, 当てる続行規約, 規約での計算)。
+
+    - ``confusion_damage_problem`` が何も返さなければ (None, None, None)（今までどおりの 20 ダメージ）
+    - A11（``UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS``）で、状態の規約集合に続行規約（``PC-CONFUSION-DAMAGE-AS-ATTACK``）がなければ (理由, None, None)。ほかのコード（色の読み方）も同じ
+    - 規約があれば、こんらんの 20 を「ワザによるダメージ」として計算する（``effects.confusion_attack_damage_calculation``）。色の読み方で結果が変わるなら VS1 などの理由、
+      計算の順番・使うかの決定が要るなら（規約は決めていない）もとの A11 の理由で止める。計算できれば (None, 規約, 計算)
+
+    状態を変えず、乱数を使わない（宣言の前の確かめ・解決の基盤の処理が同じこの関数を使う）。"""
+    from .conventions import continuation_for
+    from .damage import DamageOptionRequired, DamageOrderRequired, DamageReductionRequired
+    from .effects import confusion_attack_damage_calculation
+
+    problem = confusion_damage_problem(state, pokemon, attack_status)
+    if problem is None:
+        return None, None, None
+    lookup = continuation_for(state, CONFUSION_DAMAGE_MODIFIERS_CODE) if problem.code == CONFUSION_DAMAGE_MODIFIERS_CODE else None
+    if lookup is None:
+        return problem, None, None
+    owner = state.find_pokemon(pokemon.pokemon_id)[0]
+    try:
+        calc = same_for_type_readings(state, (pokemon,), lambda views: confusion_attack_damage_calculation(state, owner, pokemon, views[0], CONFUSION_DAMAGE, attack_status))
+    except TypeReadingsDiffer:
+        return shift_duration_error(pokemon, "こんらんしたワザで自分が受ける 20 ダメージの計算（ワザによるダメージとして）", state=state), None, None
+    except (DamageOrderRequired, DamageOptionRequired, DamageReductionRequired):
+        return problem, None, None
+    return None, lookup, calc
+
+
+def confusion_damage(state: GameState, player: int, pokemon: PokemonInPlay, *, effect: str, calc=None) -> None:
     """ワザがこんらんしたとき、ワザを使ったポケモン自身に 20 ダメージ（v0.3c。p.309 の手順 5・p.322）。
 
     弱点・抵抗力の影響を受ける（``damage.calculate_confusion_damage``）。ワザの説明による自分へのダメージ
@@ -1322,7 +1354,15 @@ def confusion_damage(state: GameState, player: int, pokemon: PokemonInPlay, *, e
     きぜつはワザのあとと同じきぜつの判定（解決の基盤の ``flow._finish_attack``）で判定する（サイドは相手が取る。p.323）。
     """
     # v0.48: 今有効な値（読み方は宣言の前に確かめた）。v0.102: 弱点・抵抗力の影響を受けない特殊能力（``effects.confusion_damage_calculation``）
-    calc = confusion_damage_calculation(state, player, pokemon, definition_views(state, pokemon)[0], CONFUSION_DAMAGE)
+    # v0.263: ``calc`` を渡したら（続行規約 PC-CONFUSION-DAMAGE-AS-ATTACK。``confusion_damage_ruling``）、その計算（ワザによるダメージとして）を使い、ログに ``as_attack_damage`` と
+    # のろいマーカーの「×4」（``weakness_multiplier``）を書く。渡さなければ今までと同じ計算・同じログ
+    extra: dict = {}
+    if calc is None:
+        calc = confusion_damage_calculation(state, player, pokemon, definition_views(state, pokemon)[0], CONFUSION_DAMAGE)
+    else:
+        extra["as_attack_damage"] = True
+        if calc.weakness_multiplier is not None:
+            extra["weakness_multiplier"] = calc.weakness_multiplier
     pokemon.damage += calc.final
     state.add_event(
         "confusion_damage",
@@ -1336,6 +1376,7 @@ def confusion_damage(state: GameState, player: int, pokemon: PokemonInPlay, *, e
         resistance=calc.resistance_applied,
         total_damage=pokemon.damage,
         **weakness_resistance_log(calc),  # v0.102
+        **extra,  # v0.263
     )
     remove_on_damage(state, player, pokemon, calc.final)  # v0.60: 「かげぶんしん」はダメージを受けたら消える（こんらんの 20 も「ダメージ」）
 

@@ -384,6 +384,26 @@ CONTINUATION_AGREEMENTS += [
                  "利用者が明示して決めたのは、無色のぶんを「水」以外から先に払うこと。「水」エネルギーだけがついているときに、無色のぶんも「水」で払った数にすることは、"
                  "その決定を当てた実装の読み方。厳密側の停止（HC4）は active のまま")},
 ]
+# v0.263（docs/play-convention-tr16-v0.263.md）: こんらんの 20 ダメージを「ワザによるダメージ」として扱う（A11）続行規約の採用（2026-12-17 の利用者の決定。決定用の一覧の D3 の案 A と、
+# その範囲）。開発用の部分的な集合 CS-KYUURA-PLAY-TR16@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR16_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-17",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.254.md の D3 の案 A: こんらんの 20 ダメージにプラスパワー・ディフェンダーを当てはめる。"
+                                   "同じ日に、同じ問いで止めていたほかの効果にも広げると決めた。入れ方は続行規約・1 項目 1 版。規約 PC-CONFUSION-DAMAGE-AS-ATTACK@1・集合 "
+                                   "CS-KYUURA-PLAY-TR16@1（TR15@1 の 34 規約 + 1）・TR16 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR16-SET", "source": TR16_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR16@1（CS-KYUURA-PLAY-TR15@1 の 34 規約と TR16 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR16@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1・TR10@1・TR11@1・TR12@1・TR13@1・TR14@1・TR15@1 は同じ ID・版・中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR16-CONFUSION-DAMAGE-AS-ATTACK", "source": TR16_AGREEMENT_SOURCE,
+     "statement": ("PC-CONFUSION-DAMAGE-AS-ATTACK@1: こんらんしたワザでワザを使ったポケモン自身が受ける 20 ダメージは「ワザによるダメージ」として、ダメージを変える効果を当てはめて"
+                   "計算する。"),
+     "reading": ("停止コード UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS（A11）で止める箇所（procedures.confusion_damage_ruling。解決の基盤 resolution.flow と v0.13 の確かめが使う）。"
+                 "利用者が明示して決めたのは、プラスパワー・ディフェンダーを当てはめることと、同じ問いで止めていたほかの効果に広げること。効果をワザのダメージの計算の段階のまま"
+                 "当てはめること・HP 以上の原因として記録するのを「こうてつか」を持つポケモンだけにすること・計算の順番の決定が要る場面を今までどおり止めることは、"
+                 "その決定を当てた実装の読み方。厳密側の停止（A11）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -438,8 +458,10 @@ DECISION_STATUS = {
                               "note": ("v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま。"
                                        "v0.261: RD9（ワザの効果でバトル場のポケモンをもどすときのきぜつの順番）を、続行側の集合 CS-KYUURA-PLAY-TR14@1 の規約 PC-LEAVE-KNOCKOUT-ORDER@1"
                                        "（きぜつの処理を先に行い、次の番のプレイヤーからバトル場に出す。6 つの型のワザの要素）として採用。ほかのきぜつの読み方・厳密側は未決のまま")},
-    "DEC-DAMAGE-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-AMOUNT-ORDER"],
-                            "note": "v0.145: PO1（どくの量を変える効果の順番）だけを続行側の規約 PC-POISON-AMOUNT-ORDER@1 として採用。ほかのダメージの読み方・KA1・厳密側は未決のまま"},
+    "DEC-DAMAGE-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-AMOUNT-ORDER", "AGR-PLAY-TR16-CONFUSION-DAMAGE-AS-ATTACK"],
+                            "note": ("v0.145: PO1（どくの量を変える効果の順番）だけを続行側の規約 PC-POISON-AMOUNT-ORDER@1 として採用。ほかのダメージの読み方・KA1・厳密側は未決のまま。"
+                                     "v0.263: A11（こんらんの 20 ダメージが「ワザによるダメージ」か）を、続行側の集合 CS-KYUURA-PLAY-TR16@1 の規約 PC-CONFUSION-DAMAGE-AS-ATTACK@1"
+                                     "（ワザによるダメージとして、ダメージを変える効果を当てはめる）として採用。ほかのダメージの読み方・厳密側は未決のまま")},
     "DEC-TEXT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-TARGETS", "AGR-PLAY-TR13-LEGEND-BODY-TRAINER-TARGET"],
                           "note": ("v0.145: PO2（［ポイズンミスト］の当てはまる相手）だけを続行側の規約 PC-POISON-MIST-TARGETS@1 として採用。ほかの文面の読み方・厳密側は未決のまま。"
                                    "v0.260: LB1（［でんせつのからだ］のポケモンを対象にするトレーナー）を、続行側の集合 CS-KYUURA-PLAY-TR13@1 の規約 "
@@ -1730,6 +1752,17 @@ UPDATES = [
                          "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
      "new_entries": ["continuation_agreements（AGR-PLAY-TR15-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14 の集合では今のまま止まる）。族・安全境界・規約"
+                   "（conventions）・方針の案は変えていない")},
+    {"version": "0.263.0", "work": "こんらんの 20 ダメージをワザによるダメージとして扱う（A11）続行規約 1 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR16@1）",
+     "document": "docs/play-convention-tr16-v0.263.md",
+     "base": {"commit": "72f5a0b", "branch_of_base": "main（0.262.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR16-* の 2 項目（2026-12-17。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-DAMAGE-READINGS に A11 を加えた。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-DAMAGE-READINGS）",
+                         "UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR16-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15 の集合では今のまま止まる）。族・安全境界・規約"
                    "（conventions）・方針の案は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
