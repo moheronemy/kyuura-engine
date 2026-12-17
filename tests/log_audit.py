@@ -7219,7 +7219,11 @@ def log_problems(state) -> list[str]:
             cursed = any(m["marker"] == "curse" for m in marks.get(receiver_pid, []))
             if kind == "damage" and e.get("weakness_multiplier") != (4 if e.get("weakness") and cursed else None):
                 problems.append(f"{e['turn']} 番のダメージ（ポケモン {receiver_pid}）の弱点の数 {e.get('weakness_multiplier')} が、のろいマーカー（{cursed}）・弱点（{e.get('weakness')}）と合わない")
-            if kind == "confusion_damage" and cursed and e.get("weakness"):
+            if kind == "confusion_damage" and cursed and e.get("weakness") and e.get("as_attack_damage"):
+                # v0.263: 続行規約（PC-CONFUSION-DAMAGE-AS-ATTACK）で計算したこんらんのダメージは、ワザのダメージと同じ「×4」
+                if e.get("weakness_multiplier") != 4:
+                    problems.append(f"{e['turn']} 番のこんらんのダメージ（ポケモン {receiver_pid}。規約で計算）の弱点の数 {e.get('weakness_multiplier')} が「×4」でない")
+            elif kind == "confusion_damage" and cursed and e.get("weakness"):
                 problems.append(f"{e['turn']} 番のこんらんのダメージ（ポケモン {receiver_pid}）に、のろいマーカーと自分の弱点が当てはまっている（止まるはず）")
         if kind == "damage" and attack_window is not None and not e.get("retaliation"):
             problems.extend(attack_damage_set_problems(e))  # v0.27
@@ -7232,7 +7236,7 @@ def log_problems(state) -> list[str]:
             receiver_pid = e["pokemon_id"] if "pokemon_id" in e else ids.get(e["pokemon"])
             places = received_places.setdefault((e["turn"], receiver_pid, top.get(receiver_pid)), [0, 0])
             places[0 if is_active(receiver_pid) else 1] += e["amount"]
-        if kind == "confusion_damage" and attack_window is not None:
+        if kind == "confusion_damage" and attack_window is not None and not e.get("as_attack_damage"):  # v0.263: 続行規約で計算したものは、力を当てはめている
             # v0.46: こんらんの 20 に当てはまりうる常にはたらく特殊能力（くつろぐかおり・きょうぼう・なぞのかべ・ふしぎなバリアー）がはたらいていれば、コインの前に
             # 止まる（UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS）ので、こんらんのダメージはない
             found = continuous_expected(e["pokemon_id"], e["pokemon_id"], attack_window["status_at_attack"])
@@ -10620,6 +10624,10 @@ TR14_RULES = {
 TR15_RULES = {
     "PC-EXTRA-ENERGY-COLORLESS": (1, {"UNRESOLVED_EXTRA_ENERGY_COLORLESS"}, {"player", "source", "pokemon_id", "amount"}),
 }
+# v0.263（docs/play-convention-tr16-v0.263.md）: こんらんの 20 ダメージをワザによるダメージとして扱う（A11）続行規約の記録（規約 → (版, 場面, 項目)）
+TR16_RULES = {
+    "PC-CONFUSION-DAMAGE-AS-ATTACK": (1, {"UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS"}, {"player", "source", "pokemon_id", "amount"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10698,9 +10706,10 @@ def s2a_problems(state) -> list[str]:
                     or TR8_RULES.get(e.get("convention")) or TR9_RULES.get(e.get("convention"))
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
-                    or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention")))  # v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
+                    or TR16_RULES.get(e.get("convention")))  # v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -10956,6 +10965,31 @@ def s2a_problems(state) -> list[str]:
                     or ending != "discard_trainer":
                 problems.append(f"{where} の {i} 番の［でんせつのからだ］の規約の記録（プレイヤー {e.get('player')!r}・ポケモン {e.get('pokemon_id')!r}・カード {e.get('card')!r}）が、"
                                 "トレーナーを使った記録・効果を受けなかった記録・カードのトラッシュと合わない")
+        # 17. v0.263: こんらんの 20 ダメージをワザによるダメージとして扱う規約の記録（TR16）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ワザを使ったポケモンの場の番号・与えた
+        # ダメージ（0 以上）。記録の前の、いちばん近いこんらんのダメージの記録が、同じ番・同じプレイヤー・同じポケモン・同じワザ・同じ量で、規約で計算した印（as_attack_damage）を持つ。
+        # 印のあるこんらんのダメージの記録 1 つに、規約の記録が 1 つ（印だけ・記録だけはない）
+        marked = [j for j, x in enumerate(log) if x["kind"] == "confusion_damage" and x.get("as_attack_damage")]
+        claimed: list[int] = []
+        for i, e in enumerate(log):
+            if e["kind"] == "confusion_damage" and "as_attack_damage" in e and e["as_attack_damage"] is not True:
+                problems.append(f"{where} の {i} 番のこんらんのダメージの記録の印 as_attack_damage が {e['as_attack_damage']!r}（書くなら True）")
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR16_RULES:
+                continue
+            player, source, pid, amount = e.get("player"), e.get("source"), e.get("pokemon_id"), e.get("amount")
+            ok = player in (0, 1) and type(pid) is int and type(source) is str and "#" in source and type(amount) is int and amount >= 0
+            if ok:
+                before = max((j for j in range(i) if log[j]["kind"] == "confusion_damage"), default=None)
+                hit = log[before] if before is not None else {}
+                ok = (before in marked and before not in claimed and hit.get("turn") == e.get("turn") and hit.get("player") == player and hit.get("pokemon_id") == pid
+                      and hit.get("effect") == source and hit.get("amount") == amount)
+                if ok:
+                    claimed.append(before)
+            if not ok:
+                problems.append(f"{where} の {i} 番のこんらんのダメージの規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・ダメージ {amount!r}）が、"
+                                "こんらんのダメージの記録と合わない")
+        for j in marked:
+            if j not in claimed:
+                problems.append(f"{where} の {j} 番のこんらんのダメージの記録に、規約で計算した印があるのに、規約の記録がない")
         # 16. v0.262: 無色がまざるワザの多いエネルギーの数え方の規約の記録（TR15）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ワザを使ったポケモンの場の番号・数えた多い
         # エネルギーの数（0 以上）。同じ番に、そのプレイヤーのワザの宣言があり、宣言から記録までにダメージの記録がない（ダメージの計算のとき。1 つのワザに 1 回）
         for i, e in enumerate(log):

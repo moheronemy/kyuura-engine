@@ -6725,7 +6725,11 @@
     "docs/confusion-attacks-v0.3c.md"
    ],
    "candidate": "PC-NON-ATTACK-DAMAGE-MODIFIERS",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-CONFUSION-DAMAGE-AS-ATTACK",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_COPIED_ATTACK",

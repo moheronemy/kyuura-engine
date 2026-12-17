@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 from .. import effects as E
 from ..effects import counterattack_double_knockout_problem, ko_prevention_attack_effect_problem, retaliation_double_knockout_problem
 from ..errors import UnsupportedError
-from ..procedures import confusion_damage_problem
+from ..procedures import confusion_damage_ruling
 
 from .events import PreflightResult, Trace
 
@@ -53,7 +53,7 @@ def check(state: GameState, use: AttackUse, effect, attacker, trace: Trace, *, m
         raise ValueError(f"v0.13 の確認の方法 {mode!r} は {MODES} のどれか")
     problem: UnsupportedError | None = effect.problem(state, use)
     if problem is None and attacker.conditions.confused:
-        problem = confusion_damage_problem(state, attacker)
+        problem = confusion_damage_ruling(state, attacker)[0]  # v0.263: 続行規約（PC-CONFUSION-DAMAGE-AS-ATTACK）で続けられる場面は止めない
     if problem is None:
         problem = counterattack_double_knockout_problem(state, use, effect)
     if problem is None:

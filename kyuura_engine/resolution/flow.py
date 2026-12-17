@@ -381,12 +381,15 @@ def _attack_body(res: Resolution, player: int, attacker, key: AttackKey, attack,
         return
     if attacker.conditions.confused and not PR.confusion_check(state, player, attacker, action="attack", effect=str(key)):
         fs = res.open_frame(FrameKind.CONFUSION, parent=None, player=player, source_pid=attacker.pokemon_id, attack_key=key)
-        problem = PR.confusion_damage_problem(state, attacker, res.attack_status)  # v0.13 の経路と同じ判定・理由の文（procedures）。v0.46: 常にはたらく特殊能力も
+        # v0.13 の経路と同じ判定・理由の文（procedures）。v0.46: 常にはたらく特殊能力も。v0.263: 続行規約（PC-CONFUSION-DAMAGE-AS-ATTACK）があれば、ワザによるダメージとして計算する
+        problem, lookup, calc = PR.confusion_damage_ruling(state, attacker, res.attack_status)
         if problem is not None:
             raise res.question("confusion_damage_modifiers", f"ポケモン {attacker.pokemon_id}", problem)
         before = attacker.damage
-        PR.confusion_damage(state, player, attacker, effect=str(key))
+        PR.confusion_damage(state, player, attacker, effect=str(key), calc=calc)
         track_ko(res, fs, attacker, before)
+        if lookup is not None:
+            _confusion_as_attack_applied(res, lookup, player, attacker, key, before, calc)
         _finish_attack(res, use)
         return
     if coin_stadium is not None:
@@ -397,6 +400,22 @@ def _attack_body(res: Resolution, player: int, attacker, key: AttackKey, attack,
     if offer_ninja_trick(run) or run_elements(run, 0):
         return
     _finish_attack(res, use)
+
+
+def _confusion_as_attack_applied(res: Resolution, lookup, player: int, attacker, key: AttackKey, before: int, calc) -> None:
+    """v0.263（docs/play-convention-tr16-v0.263.md）: こんらんの 20 を「ワザによるダメージ」として与えたあとの処理（続行規約 PC-CONFUSION-DAMAGE-AS-ATTACK）。
+
+    - 「ワザによるダメージで残りHPがなくなっても「きぜつ」しない」効果（こうてつか。``GUARD_SCOPE_ATTACK``）を持つポケモンが、このダメージで HP 以上になったら、ワザのダメージで
+      HP 以上になった原因として記録する（``res.damage_ko``。きぜつの判定の窓の ``_survive_knockouts`` が残りHPを「10」にする）。その効果がなければ記録しない（今までと同じきぜつ）
+    - 規約を当てた記録（ワザを使ったプレイヤー・ワザ・ポケモンの場の番号・与えたダメージ）を書く"""
+    from ..conventions import record_application
+    from ..persistent import knockout_survivals
+    from ..state import GUARD_SCOPE_ATTACK
+
+    state = res.state
+    if before < E.max_hp(state, attacker) <= attacker.damage and any(e.scope == GUARD_SCOPE_ATTACK for e in knockout_survivals(state, attacker)):
+        res.damage_ko[attacker.pokemon_id] = (player, attacker.pokemon_id)
+    record_application(state, lookup, player=player, source=str(key), pokemon_id=attacker.pokemon_id, amount=calc.final)
 
 
 BABY_RULE_FAILED = "baby_rule"  # v0.114: ベイビィポケモンのルールのコインの「うら」で失敗したワザ（ログ attack_failed の reason）

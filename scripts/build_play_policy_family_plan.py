@@ -214,6 +214,15 @@ SPEC_ADOPTIONS.update({
                                   "note": ("HC4 の規約（無色のぶんをほかの色のエネルギーから先に払ったものとして、残ったその色のエネルギーを数える）。規約がはたらくのは、"
                                            "効果の登録の型 ExtraEnergyDamageMixed の 7 つのワザ。族のほかのコード（レインボーエネルギーなど）は入っていない")},
 })
+# v0.263（docs/play-convention-tr16-v0.263.md）: 決定用の一覧の D3 の採用（候補ではない。族 PF-DAMAGE-SCOPE の A11 の規約）
+_TR16_ADOPTION = {"on": "2026-12-17", "by": "user", "version": "0.263.0", "set": ["CS-KYUURA-PLAY-TR16", 1], "document": "docs/play-convention-tr16-v0.263.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.254.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-CONFUSION-DAMAGE-AS-ATTACK": {**_TR16_ADOPTION, "convention": ["PC-CONFUSION-DAMAGE-AS-ATTACK", 1],
+                                      "scenes": ["UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS"],
+                                      "note": ("A11 の規約（こんらんの 20 ダメージをワザによるダメージとして、ダメージを変える効果を当てはめて計算する）。族のほかのコード"
+                                               "（控えへのダメージの弱点・抵抗力など）は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
