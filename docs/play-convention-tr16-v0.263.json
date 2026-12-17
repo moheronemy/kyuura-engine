@@ -132,11 +132,33 @@
     "PMCG1-058": 1,
     "PMCG5-011": 1
    }
+  },
+  "rerun_0_263": {
+   "commit": "8900892",
+   "games": 14,
+   "set": "CS-KYUURA-PLAY-TR16@1",
+   "a11_rejections": 0,
+   "applications": 41,
+   "termination": {
+    "game_over": 14
+   },
+   "other_rejections_before": 5,
+   "other_rejections_after": 5,
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.262/tr16-a11-rerun/（リポジトリの外）"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr16_v0_263.py",
-  "new_tests": 20
+  "new_tests": 20,
+  "full": {
+   "commit": "8900892",
+   "modules": 437,
+   "tests": 10106,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない",
