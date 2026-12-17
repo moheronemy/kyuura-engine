@@ -5076,7 +5076,10 @@ class OwnCountersTimes:
 class PlusDefenderCounters:
     """ダメージの目安の数字 + 相手の対戦ポケモンにのっているダメージカウンターの数 × ``per``（ヨガのポーズ）。説明の「相手のポケモン」が相手の場の
     ポケモンすべてを指すかは決められない（CD4）ので、相手の控えポケモンにダメージカウンターがのっていて、読み方で基本となるダメージが変わるときは
-    問い ``opponent_pokemon_counters``（宣言の前に止まる。先読みがこの要素を処理するので、コインの結果によらない）。"""
+    問い ``opponent_pokemon_counters``（宣言の前に止まる。先読みがこの要素を処理するので、コインの結果によらない）。
+
+    v0.265（docs/play-convention-tr18-v0.265.md）: 状態の規約集合にこの問いの続行規約（PC-OPPONENT-POKEMON-COUNTERS-ACTIVE）があれば、止めずに相手の対戦ポケモンの
+    ダメージカウンターだけを数える（控えポケモンのぶんは数えない。問いに当たらないときと同じ式）。規約を当てた記録を書く（先読みは状態の複製の上なので残らない）。"""
 
     per: int
     scope_ambiguous: bool = True  # v0.46: False なら説明は「相手にのっている」（バリヤードの「ヨガのポーズ」。相手の対戦ポケモンだけ。CD4 に当たらない）
@@ -5087,10 +5090,16 @@ class PlusDefenderCounters:
         opponent = run.state.players[1 - run.player]
         bench = sum(pokemon.damage for pokemon in opponent.bench) // per_counter
         if bench and self.scope_ambiguous:
-            raise run.res.question(
-                "opponent_pokemon_counters",
-                f"相手の対戦ポケモン {run.opponent_active().damage // per_counter} 個・相手の控えポケモン {bench} 個",
-            )
+            from ..conventions import continuation_for, record_application
+
+            lookup = continuation_for(run.state, QUESTIONS["opponent_pokemon_counters"].code)
+            if lookup is None:
+                raise run.res.question(
+                    "opponent_pokemon_counters",
+                    f"相手の対戦ポケモン {run.opponent_active().damage // per_counter} 個・相手の控えポケモン {bench} 個",
+                )
+            record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_id=run.opponent_active().pokemon_id,
+                               amount=run.opponent_active().damage // per_counter)
         return run.attack.damage + run.opponent_active().damage // per_counter * self.per
 
 
