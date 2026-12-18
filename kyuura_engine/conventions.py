@@ -1119,9 +1119,54 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.269（docs/play-convention-tr22-v0.269.md）: ダメージを受けないポケモンへの、ダメージの量だけを決めるコイン（v0.4b）の続行規約。利用者の決定（2026-12-18。
+# 決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E2 の案 A: コインは説明どおり投げ、結果は使わない）。公式の裁定・エラッタ・kyuura の研究上の解決ではない
+# （v0.4b の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR22@1 だけに入れる。処理は ``resolution.programs`` の
+# ``prevented_coin_damage_stop``（ワザ全体のコインなどの前の確かめ ``void_coin_question`` と、ダメージの要素のコインの前の確かめ ``Damage.run``）
+
+TR22_SET_ID = "CS-KYUURA-PLAY-TR22"
+TR22_ADOPTION = ("利用者の決定（2026-12-18。決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E2 の案 A: 無効になるダメージの量だけを決めるコインは、説明どおり投げ、"
+                 "結果は使わない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR22_REFERENCES = ("docs/play-convention-tr22-v0.269.md", "docs/play-stop-decision-sheet-v0.266.md")
+
+PREVENTED_COIN_DAMAGE_FLIPPED_ID = "PC-PREVENTED-COIN-DAMAGE-FLIPPED"
+
+_TR22_CONVENTIONS = (
+    Convention(PREVENTED_COIN_DAMAGE_FLIPPED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ダメージを受けないポケモンへのダメージの量だけを決めるコインは、説明どおり投げる。結果は使わない（ダメージは無効のまま）",
+               content={"adoption": TR22_ADOPTION,
+                        "applies_when": ("ワザのダメージの量だけを決めるコインの前で、そのダメージを受けるポケモンが、どれもダメージの要素を無効にする状態のとき"
+                                         "（v0.4b の停止コードで止める箇所のうち、ワザ全体のコイン・ワザの失敗のコイン・選ぶ個体へのダメージのコインの前の確かめと、"
+                                         "ダメージの要素のコインの前の確かめ）"),
+                        "identification": "停止コード UNRESOLVED_PREVENTED_COIN_DAMAGE の、上の 2 つの確かめ。カード ID では分けない",
+                        "not_applied_paths": ["控えポケモンを選ぶダメージ・控えへ続けて投げるコイン・配るダメージ・場のポケモンへのダメージ・控えもふくめて選ぶ個体へのダメージなど、ほかの要素が持つコインの前の確かめ",
+                                              "ワザといっしょに使う特殊能力のコイン",
+                                              "UNRESOLVED_PREVENTED_EFFECT_COIN・UNRESOLVED_EVADED_EFFECT_COIN・UNRESOLVED_DISCARD_PROTECTED_COIN・UNRESOLVED_KEEP_VOIDED_DISCARD_COIN"],
+                        "on_apply": {"coin": "説明どおりのプレイヤーが、説明どおりの枚数（公開のコインのログ。source attack）",
+                                     "result": "使わない（ダメージを無効にする状態が、コインで決まったダメージを無効にする。場は変わらない）",
+                                     "log": "規約を当てた記録（ワザを使ったプレイヤー・処理しているワザ・ダメージを受けないポケモンの場の番号）のあとにコイン"},
+                        "record": ["player", "source", "pokemon_ids"],
+                        "unchanged": ["ダメージを無効にする状態でないポケモンへの処理", "今までも止めずに投げていた経路（v0.201・v0.202・v0.205 などの経路）",
+                                      "「とうめい」で受けないと決まったあとのコイン（T19b）", "効果を決めるコイン（HC3）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_PREVENTED_COIN_DAMAGE",), references=TR22_REFERENCES),
+)
+TR22_MEMBERS = tuple((c.id, c.version) for c in _TR22_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR22_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR22_SET_ID, 1): ConventionSet(TR22_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS
+                                    + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS,
+                                    description=("v0.269 の開発用の部分的な集合: CS-KYUURA-PLAY-TR21@1 の 40 規約と、ダメージを受けないポケモンへのダメージの量だけを決める"
+                                                 "コインを説明どおり投げる続行規約 1 件。29 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1179,6 +1224,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED", 1): "sha256:a846ec318e49bcf9901f73f3fa45d45d5b21915d0d43cc8a7f6d1e416638cd2e",
     ("PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED", 1): "sha256:0544b4a8c395868a4d0cf7845a42e171b45792746afe5d7b0f1f808aa891da3e",
     ("PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED", 1): "sha256:250693bc2557a623c7a56a7044de92ff52233b65552aadd89c0a9d4722ef34a7",
+    ("PC-PREVENTED-COIN-DAMAGE-FLIPPED", 1): "sha256:562d6c8c2d70d6eefd39967f30cef9fa4f5538daa998019aef53ca68719af350",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1203,6 +1249,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR19", 1): "sha256:ebbde4af8975c65b1fbed8ca63f38cabfaea9299c6276ff9a9a13937893ba02c",  # v0.266: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR20", 1): "sha256:459117a9c1be9541831cb02244d5c31936db64ff355c0568a3f80e7f91d4f90a",  # v0.267: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR21", 1): "sha256:70fb1771bd4642c47cb79924e4e6e33437ce0640e2bd54584a63169ed6879951",  # v0.268: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR22", 1): "sha256:074a2c808e5dca31f54ed5a55a659824e5d7ed9942c16c59de9ded082ec50663",  # v0.269: 開発用の部分的な集合
 })
 
 

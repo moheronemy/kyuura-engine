@@ -11497,7 +11497,11 @@
     "docs/persistent-damage-v0.4b.md"
    ],
    "candidate": "PC-NULLIFIED-ELEMENT-COIN",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-PREVENTED-COIN-DAMAGE-FLIPPED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_PREVENTED_EFFECT_COIN",

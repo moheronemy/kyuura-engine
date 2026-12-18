@@ -1,0 +1,128 @@
+{
+ "format": "kyuura-play-convention-tr22/1",
+ "date": "2026-12-18",
+ "document": "docs/play-convention-tr22-v0.269.md",
+ "branch": "claude/nullified-coin-damage-v0269",
+ "base_commit": "2189d14",
+ "engine_version": "0.269.0",
+ "decision": {
+  "date": "2026-12-18",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.266.md",
+  "item": "E2",
+  "statements": [
+   "案 A: 無効になる効果やダメージを決めるコインは、説明どおり投げ、結果は使わない（停止コード 3 つ）"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "この版は v0.4b の 3 か所の確かめ（void_coin_question の相手の対戦ポケモンへのダメージ・控えへのダメージと、Damage.run のコイン）だけに当てる。カード ID では分けない",
+   "v0.4b のほかの 8 か所と選ぶ個体ごとの理由 1 か所、UNRESOLVED_EVADED_EFFECT_COIN の残りは、今までどおり止まる",
+   "コインのあとは今のダメージの処理を通し、ダメージを無効にする状態がダメージを無効にする"
+  ]
+ },
+ "convention": {
+  "id": "PC-PREVENTED-COIN-DAMAGE-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:562d6c8c2d70d6eefd39967f30cef9fa4f5538daa998019aef53ca68719af350",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_COIN_DAMAGE"
+  ],
+  "rulings": {
+   "UNRESOLVED_PREVENTED_COIN_DAMAGE": "v0.4b"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR22",
+  "version": 1,
+  "digest": "sha256:074a2c808e5dca31f54ed5a55a659824e5d7ed9942c16c59de9ded082ec50663",
+  "members": 41,
+  "based_on": "CS-KYUURA-PLAY-TR21@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "fail_coin",
+   "board": "タケシのサイホーンの「ドリルタックル」（コインを 2 枚投げ、1 つでも「うら」ならワザは失敗）。守りは［バリアー］",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "コイン 2 回。すべて「おもて」でも、ダメージは受けない"
+  },
+  {
+   "scene": "fail_coin_tails",
+   "board": "同じワザで、2 枚目が「うら」",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "コイン 2 回。ワザは失敗する（今までどおり）"
+  },
+  {
+   "scene": "until_tails",
+   "board": "イシツブテの「れんぞくいしなげ」（「うら」が出るまで投げ、「おもて」の数×10 ダメージ）。守りは［バリアー］",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "「うら」が出るまで投げる。ダメージは受けない"
+  },
+  {
+   "scene": "opponent_flips",
+   "board": "わるいスリーパーの「ベンチをあやつる」（相手プレイヤーが、控えポケモンの数だけコインを投げる）。守りは［ニュートラルシールド］",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "相手プレイヤーが 2 回投げる。ダメージは受けない"
+  },
+  {
+   "scene": "heads_times",
+   "board": "わるいカメールの「おうふくびんた」（コインを 2 枚投げ、「おもて」の数×10 ダメージ）。守りは［ニュートラルシールド］",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "コイン 2 回。ダメージは受けない"
+  },
+  {
+   "scene": "heads_bonus",
+   "board": "ハッサムの「ダブルクロー」（コインを 2 枚投げ、「おもて」の数×20 ダメージを追加）。守りは［ニュートラルシールド］",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "コイン 2 回。ダメージは受けない"
+  },
+  {
+   "scene": "chosen_target",
+   "board": "ベロリンガの「のびるベロ」（コインが「おもて」なら、相手の場のポケモンを 1 匹選んで 20 ダメージ）。相手に控えがなく、守りは［バリアー］",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "コイン 1 回。選んだ相手の対戦ポケモンは、ダメージを受けない"
+  },
+  {
+   "scene": "bench_whole_coin",
+   "board": "エリカのハクリューの「ふぶき」（コインが「おもて」なら相手の控え全員に、「うら」なら自分の控え全員に 10 ダメージ）。自分に控えがなく、相手の控えはみな［ニュートラルシールド］",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "コイン 1 回。相手の対戦ポケモンへの 30 ダメージは今までどおり。控えはダメージを受けない"
+  },
+  {
+   "scene": "other_checks",
+   "board": "ほかの要素が持つコインの前の確かめ（控えポケモンを選ぶダメージ・配るダメージなど 8 か所と、選ぶ個体ごとの理由 1 か所）",
+   "default_set": "v0.4b（宣言の前）",
+   "tr22": "v0.4b（今までどおり止まる。この規約の外）"
+  },
+  {
+   "scene": "no_guard",
+   "board": "守りのない相手",
+   "default_set": "止まらない",
+   "tr22": "止まらない（規約の記録なし。同じログ）"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_266_rerun": {
+   "count": 17,
+   "set": "CS-KYUURA-PLAY-TR19@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr22_v0_269.py",
+  "new_tests": 16
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}
