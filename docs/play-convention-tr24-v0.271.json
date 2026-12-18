@@ -1,0 +1,120 @@
+{
+ "format": "kyuura-play-convention-tr24/1",
+ "date": "2026-12-18",
+ "document": "docs/play-convention-tr24-v0.271.md",
+ "branch": "claude/e9-v0271",
+ "base_commit": "ce86ac2",
+ "engine_version": "0.271.0",
+ "decision": {
+  "date": "2026-12-18",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.266.md",
+  "item": "E9",
+  "statements": [
+   "案 A: 弱点・抵抗力がなければ何もしない"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "「変えてよい」ワザでも、色を選ぶ決定を出さない",
+   "相手の対戦ポケモンの弱点は、今までの停止と同じ位置（「ワザをうけない」状態・「とうめい」の評価のあと）で規約を当てる",
+   "相手のワザとして使うときも同じ",
+   "かえるものは記録の項目 element に weakness か resistance で書く"
+  ]
+ },
+ "convention": {
+  "id": "PC-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f228fe01e855d9c456e091dcda2024b88aee21fda85fd8ba5edd9d444a7bbfa2",
+  "scenes": [
+   "UNRESOLVED_CHANGE_ABSENT_WEAKNESS_RESISTANCE"
+  ],
+  "rulings": {
+   "UNRESOLVED_CHANGE_ABSENT_WEAKNESS_RESISTANCE": "PG1"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id",
+   "element"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR24",
+  "version": 1,
+  "digest": "sha256:3a8f91533558ab9958be2668bcc61f3def95b17727334805e39543bb44e3e82c",
+  "members": 42,
+  "based_on": "CS-KYUURA-PLAY-TR23@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "opponent_without_weakness",
+   "board": "ポリゴンの「テクスチャー1」。相手の対戦ポケモン（ナツメのゴース）に弱点がない",
+   "default_set": "PG1（宣言の前）",
+   "tr23": "PG1（宣言の前）",
+   "tr24": "何もしない"
+  },
+  {
+   "scene": "copied_texture_two_without_resistance",
+   "board": "抵抗力のないカスミのコダックが「ちょうのうりょく」で相手のポリゴンの「テクスチャー2」を使う",
+   "default_set": "PG1（宣言の前）",
+   "tr23": "PG1（宣言の前）",
+   "tr24": "何もしない"
+  },
+  {
+   "scene": "copied_optional_texture_two_without_resistance",
+   "board": "同じコダックが、相手のポリゴン（ES1-033）の「テクスチャー2」（変えてよい）を使う",
+   "default_set": "PG1（色を選ぶと）",
+   "tr23": "PG1（色を選ぶと）",
+   "tr24": "何もしない（色を選ぶ決定を出さない）"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_266_rerun": {
+   "count": 9,
+   "games": 3,
+   "set": "CS-KYUURA-PLAY-TR19@1"
+  },
+  "rerun_0_271": {
+   "commit": "1d60760",
+   "set": "CS-KYUURA-PLAY-TR24@1",
+   "games": 3,
+   "rejections_before": 9,
+   "rejections_after": 0,
+   "game_over": 3,
+   "convention_applied": 21,
+   "convention_applied_by_element": {
+    "weakness": 21,
+    "resistance": 0
+   },
+   "other_code_remaining": {},
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR23@1",
+    "rejections": 9
+   },
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr24_v0_271.py",
+  "new_tests": 17,
+  "full": {
+   "commit": "1d60760",
+   "modules": 445,
+   "tests": 10243,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}

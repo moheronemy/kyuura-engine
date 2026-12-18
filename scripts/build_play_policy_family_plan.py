@@ -284,6 +284,14 @@ SPEC_ADOPTIONS.update({
                                       "note": ("T19b の、v0.197 の経路と新しい 2 つの経路（「にげる」の禁止だけを決めるその要素のコイン・特殊状態の要素 1 つだけを決めるワザ全体のコイン）の"
                                                "規約（コインを説明どおり投げ、結果は使わない）。TR23 では v0.197 の規約と入れかえている。T19b のほかの箇所・族のほかのコードは入っていない")},
 })
+# v0.271（docs/play-convention-tr24-v0.271.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.266.md）の E9 の採用（候補ではない。族 PF-TEXT-READING の PG1 の規約）
+_TR24_ADOPTION = {"on": "2026-12-18", "by": "user", "version": "0.271.0", "set": ["CS-KYUURA-PLAY-TR24", 1], "document": "docs/play-convention-tr24-v0.271.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.266.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED": {**_TR24_ADOPTION, "convention": ["PC-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED", 1],
+                                                "scenes": ["UNRESOLVED_CHANGE_ABSENT_WEAKNESS_RESISTANCE"],
+                                                "note": ("PG1 の規約（弱点・抵抗力のないポケモンの弱点・抵抗力を「かえる」ワザは何もしない）。族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
