@@ -87,11 +87,33 @@
    "count": 31,
    "games": 9,
    "set": "CS-KYUURA-PLAY-TR19@1"
+  },
+  "rerun_0_267": {
+   "commit": "b3a3d4a",
+   "set": "CS-KYUURA-PLAY-TR20@1",
+   "games": 9,
+   "js1_rejections": 0,
+   "applications": 28,
+   "termination": {
+    "game_over": 9
+   },
+   "other_rejections_before": 1,
+   "other_rejections_after": 1,
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.266/tr20-js1-rerun/（リポジトリの外）"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr20_v0_267.py",
-  "new_tests": 19
+  "new_tests": 19,
+  "full": {
+   "commit": "b3a3d4a",
+   "modules": 441,
+   "tests": 10177,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
