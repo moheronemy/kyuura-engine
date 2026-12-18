@@ -965,7 +965,7 @@ def dark_pulse_modifier(res: Resolution, fs: FrameState, attacker: PokemonInPlay
     1 枚目が「おもて」なら 2 枚目（T → 0、HT → 10、HH → 20）。量が 0 なら None（変更効果を加えない）。投げる位置は、同値な範囲での実装上の順序（ワザの説明のコインのあと・弱点の計算のまえに
     結果が決まる。公式に時点が決まったのではない）。
 
-    止める（DP1・DF1）: 2 匹以上ではたらきうる（DF1）、ワザの枠でない、同じワザの 2 つめのダメージ、自分・自分の場へのダメージ、2 段階までに 0 以下、6 段階に半分などの足し算でない効果、
+    止める（DP1・DF1）: 2 匹以上ではたらきうる（DF1。v0.272: 状態の規約集合に続行規約があれば、1 つだけはたらく（1 匹ぶんのコインと追加）として続ける）、ワザの枠でない、同じワザの 2 つめのダメージ、自分・自分の場へのダメージ、2 段階までに 0 以下、6 段階に半分などの足し算でない効果、
     受けないことになりうる。どれもコインの前（乱数を使わない）。"""
     state = res.state
     frame = fs.frame
@@ -977,8 +977,16 @@ def dark_pulse_modifier(res: Resolution, fs: FrameState, attacker: PokemonInPlay
     def stop(detail: str):
         return res.question("dark_pulse_timing", f"{where}（{detail}）", UnsupportedError(E.DARK_PULSE_TIMING_CODE, f"{where}（{detail}）: {E.DARK_PULSE_TIMING_REASON}"))
 
+    copies_lookup = None
     if len(holders) > 1:
-        raise res.question("self_excluding_power_copies", f"{where}・［わるいはどう］を持つポケモン {[h[1].pokemon_id for h in holders]}（1 つもはたらかない読みと 1 匹の読みで追加が変わる）")
+        # v0.272（docs/play-convention-tr25-v0.272.md。決定用の一覧の E6）: 状態の規約集合に続行規約があれば、1 つだけはたらく（効果は 1 匹ぶん。コインは 1 度）。候補の追加の量が
+        # 同じでなければ、どれがはたらくかで結果が変わるので、規約があっても止める（どれがはたらくかは決めていない）。規約を当てた記録は、下の DP1 の停止のあと・コインの前
+        from ..conventions import continuation_for
+        from .questions import QUESTIONS
+
+        copies_lookup = continuation_for(state, QUESTIONS["self_excluding_power_copies"].code)
+        if copies_lookup is None or len({(h[3].per_heads, h[3].per_tails) for h in holders}) > 1:
+            raise res.question("self_excluding_power_copies", f"{where}・［わるいはどう］を持つポケモン {[h[1].pokemon_id for h in holders]}（1 つもはたらかない読みと 1 匹の読みで追加が変わる）")
     if frame.kind is not FrameKind.ATTACK:
         raise stop(f"{frame.kind.value} の枠のダメージ")
     if res.dark_pulse is not None:
@@ -993,6 +1001,13 @@ def dark_pulse_modifier(res: Resolution, fs: FrameState, attacker: PokemonInPlay
         raise stop("受けないことになりうる")
     _, holder, key, effect = holders[0]
     slot = next(s for s in E.powers_of(state, holder) if s.key == key)
+    if copies_lookup is not None:
+        # v0.272: 候補のどれがはたらいても結果（コインを投げるプレイヤー・枚数・追加の量）は同じ。コインと ``dark_pulse`` の記録に書く持ち主は、記録のための代表（候補の最初）で、
+        # どれがはたらくかを決めたのではない（候補の全員を ``pokemon_ids`` に書く）
+        from ..conventions import record_application
+
+        record_application(state, copies_lookup, player=frame.player, source=str(frame.attack_key), pokemon_ids=tuple(h[1].pokemon_id for h in holders),
+                           pokemon_id=holder.pokemon_id)
     first = flip_coins(state, frame.player, 1, source="power", effect=str(key), card=slot.card, pokemon_id=holder.pokemon_id).results[0]
     results = [first.value]
     amount = 0

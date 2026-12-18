@@ -12802,7 +12802,11 @@
     "docs/unown-research-idfnj-v0.97.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の説明の読み方（同じ言い回しの別のカードに広げない）"
+   "individual_reason": "カード固有の説明の読み方（同じ言い回しの別のカードに広げない）",
+   "adopted_convention": [
+    "PC-SELF-EXCLUDING-POWER-ONE-WORKS",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SHAPESHIFT_AGAIN",

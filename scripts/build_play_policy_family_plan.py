@@ -292,6 +292,15 @@ SPEC_ADOPTIONS.update({
                                                 "scenes": ["UNRESOLVED_CHANGE_ABSENT_WEAKNESS_RESISTANCE"],
                                                 "note": ("PG1 の規約（弱点・抵抗力のないポケモンの弱点・抵抗力を「かえる」ワザは何もしない）。族のほかのコードは入っていない")},
 })
+# v0.272（docs/play-convention-tr25-v0.272.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.266.md）の E6 の採用（候補ではない。族 PF-TEXT-READING の DF1 の規約）
+_TR25_ADOPTION = {"on": "2026-12-18", "by": "user", "version": "0.272.0", "set": ["CS-KYUURA-PLAY-TR25", 1], "document": "docs/play-convention-tr25-v0.272.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.266.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-SELF-EXCLUDING-POWER-ONE-WORKS": {**_TR25_ADOPTION, "convention": ["PC-SELF-EXCLUDING-POWER-ONE-WORKS", 1],
+                                          "scenes": ["UNRESOLVED_SELF_EXCLUDING_POWER_COPIES"],
+                                          "note": ("DF1 の規約（同じ力が 2 匹以上ではたらきうるとき、1 つだけはたらく）。当てるのは［わるいはどう］の箇所だけで、［DARK df］・［NORMAL df］ の"
+                                                   "ダメージの計算の箇所は入っていない。族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
