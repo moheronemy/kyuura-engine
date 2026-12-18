@@ -116,11 +116,35 @@
   "rejections_in_0_266_rerun": {
    "count": 17,
    "set": "CS-KYUURA-PLAY-TR19@1"
+  },
+  "rerun_0_269": {
+   "commit": "3920e29",
+   "set": "CS-KYUURA-PLAY-TR22@1",
+   "games": 11,
+   "rejections_before": 17,
+   "rejections_after": 0,
+   "game_over": 11,
+   "convention_applied": 10,
+   "other_code_remaining": {
+    "UNRESOLVED_DARK_PULSE_TIMING": {
+     "before": 8,
+     "after": 6
+    }
+   },
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr22_v0_269.py",
-  "new_tests": 16
+  "new_tests": 16,
+  "full": {
+   "commit": "3920e29",
+   "modules": 443,
+   "tests": 10208,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
