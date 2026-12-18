@@ -92,12 +92,35 @@
  "audit": {
   "hc3_rejections_in_0_266_rerun": {
    "count": 21,
-   "set": "CS-KYUURA-PLAY-TR19@1"
+   "set": "CS-KYUURA-PLAY-TR19@1",
+   "games": 8
+  },
+  "rerun_0_268": {
+   "commit": "fad5ca2",
+   "set": "CS-KYUURA-PLAY-TR21@1",
+   "games": 8,
+   "hc3_rejections": 0,
+   "applications": 16,
+   "termination": {
+    "game_over": 8
+   },
+   "other_rejections_before": 0,
+   "other_rejections_after": 0,
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.266/tr21-hc3-rerun/（リポジトリの外）"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr21_v0_268.py",
-  "new_tests": 15
+  "new_tests": 15,
+  "full": {
+   "commit": "fad5ca2",
+   "modules": 442,
+   "tests": 10192,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
