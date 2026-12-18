@@ -1,0 +1,115 @@
+{
+ "format": "kyuura-play-convention-tr26/1",
+ "date": "2026-12-19",
+ "document": "docs/play-convention-tr26-v0.273.md",
+ "branch": "claude/e4-v0273",
+ "base_commit": "33518cb",
+ "engine_version": "0.273.0",
+ "decision": {
+  "date": "2026-12-19",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.266.md",
+  "item": "E4",
+  "statements": [
+   "案 A: その処理のきぜつといっしょに判定する"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "当てるのは、ワザの要素のあと・きぜつの判定の前に固定した変身の状態を解除する箇所だけ",
+   "HP がのっているダメージ以下になる向きだけ（以下でなくなる向きは止める）",
+   "止めずに進み、すぐあとのそのワザのきぜつの判定で、ほかのきぜつといっしょに判定する",
+   "記録は、今までの停止と同じ位置（解除のあと・きぜつの判定の窓の前）に書く"
+  ]
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:9660a3c535a01f2106b54f1f496a3eb809b5468ab4600fa80de75da0ead27acd",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"
+  ],
+  "rulings": {
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING": "TK1"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR26",
+  "version": 1,
+  "digest": "sha256:48cac340d2a2b38716d64c38c18e5d25792dc4f9e3fd86b4000ef26b9847f2b2",
+  "members": 44,
+  "based_on": "CS-KYUURA-PLAY-TR25@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "attack_end_release_drop",
+   "board": "ピジョンの「ふきとばし」。相手の対戦ポケモンは、ピジョンの姿のメタモン（30 ダメージ）。ワザのあと、50 ダメージで控えにもどって HP50 になる",
+   "default_set": "TK1",
+   "tr25": "TK1",
+   "tr26": "止めずに進む。そのワザのきぜつの判定で「きぜつ」する"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "attack_end_release_lift",
+   "where": "effects.release_frozen_forms（ワザの終わりの解除で、HP がのっているダメージ以下でなくなる向き）",
+   "tr26": "TK1 のまま"
+  },
+  {
+   "site": "after_knockout_max_hp_drop",
+   "where": "effects.revert_ko_drop_check（きぜつの処理などのあとで姿が変わり、最大HPが下がる場面の確かめ）",
+   "tr26": "TK1 のまま"
+  },
+  {
+   "site": "power_trainer_stadium_release",
+   "where": "resolution.flow・engine（宣言する特殊能力・トレーナーカード・スタジアムの処理の終わりの解除）",
+   "tr26": "TK1 のまま"
+  },
+  {
+   "site": "pokemon_check",
+   "where": "ポケモンチェックの中の TK1",
+   "tr26": "TK1 のまま"
+  },
+  {
+   "site": "switch_lookahead",
+   "where": "effects の入れ替えの先読みの確かめ（選べない控えとして数える）",
+   "tr26": "TK1 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_272_rerun": {
+   "count": 21,
+   "games": 5,
+   "set": "CS-KYUURA-PLAY-TR25@1"
+  },
+  "site_probe": {
+   "evidence": "kyuura-engine-verification-v0.272/tk1-probe/（リポジトリの外）",
+   "commit": "33518cb",
+   "set": "CS-KYUURA-PLAY-TR25@1",
+   "accepted_path_stops": {
+    "attack_end_release": 18,
+    "after_knockout_max_hp_drop": 1
+   },
+   "note": "エンジンの動作を変えない道具で、TK1 が起こった箇所を記録した。先読みの中の停止は別に数えた"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr26_v0_273.py",
+  "new_tests": 19
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}

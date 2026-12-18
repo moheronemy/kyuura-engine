@@ -15514,10 +15514,15 @@ def revert_ko_drop_check(before: GameState, after: GameState, drops) -> None:
             raise UnsupportedError(TRANSFORM_REVERT_KO_CODE, f"ポケモン {pokemon.pokemon_id}: {TRANSFORM_REVERT_KO_REASON}")
 
 
-def release_frozen_forms(state: GameState) -> None:
+def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None = None) -> None:
     """v0.124（docs/super-transform-dark-pulse-v0.124.md 3.6 節）: 処理の終わり（ワザの要素のあと・きぜつの判定の前、特殊能力・トレーナーの効果のあと・使用後の処理の前）に、固定した姿を
     解除する。解除して姿が変わったポケモンで、HP がのっているダメージ以下かどうかが変わるなら、きぜつの判定の時点が決まらないので止める（TK1。``UnsupportedError``）。変わらなければ何もしない
-    （HP が変わるだけでは止めない）。そのあと、もどる場面の［すごいへんしん］を消す（``settle_super_transforms``）。"""
+    （HP が変わるだけでは止めない）。そのあと、もどる場面の［すごいへんしん］を消す（``settle_super_transforms``）。
+
+    v0.273（docs/play-convention-tr26-v0.273.md。決定用の一覧の E4）: ``attack_end``（ワザを使ったプレイヤー・ワザ）を渡すのは、ワザの要素のあと・きぜつの判定の前の解除
+    （``resolution.flow`` の ``_finish_attack``）だけ。そこで、解除して姿が変わったポケモンの HP がのっているダメージ以下に**なる**とき、状態の規約集合に続行規約があれば、止めずに
+    規約を当てた記録を残して進む（そのポケモンは、すぐあとのそのワザのきぜつの判定で、ほかのきぜつといっしょに判定される）。HP がのっているダメージ以下で**なくなる**向きと、
+    ほかの解除の箇所（特殊能力・トレーナー・先読みの入れ替え）・最大HPの低下の確かめ（``revert_ko_drop_check``）は、今までどおり止める。"""
     if not state.frozen_forms:
         settle_super_transforms(state)
         return
@@ -15533,6 +15538,13 @@ def release_frozen_forms(state: GameState) -> None:
         if found is None:
             continue
         if current_form(state, found[1]).card != card and (found[1].damage >= max_hp(state, found[1])) != knocked:
+            if attack_end is not None and not knocked:
+                from .conventions import continuation_for, record_application
+
+                lookup = continuation_for(state, TRANSFORM_REVERT_KO_CODE)
+                if lookup is not None:
+                    record_application(state, lookup, player=attack_end[0], source=attack_end[1], pokemon_id=pid, target_owner=found[0])
+                    continue
             raise UnsupportedError(TRANSFORM_REVERT_KO_CODE, f"ポケモン {pid}: {TRANSFORM_REVERT_KO_REASON}")
 
 

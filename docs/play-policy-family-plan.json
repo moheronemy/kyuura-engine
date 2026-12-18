@@ -14066,7 +14066,11 @@
     "docs/super-transform-dark-pulse-v0.124.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）"
+   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）",
+   "adopted_convention": [
+    "PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_TRANSFORM_REVIVED_BASIC",
