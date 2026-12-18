@@ -91,11 +91,49 @@
    "count": 12,
    "games": 3,
    "set": "CS-KYUURA-PLAY-TR19@1"
+  },
+  "rerun_0_272": {
+   "commit": "d01f6d9",
+   "set": "CS-KYUURA-PLAY-TR25@1",
+   "games": 3,
+   "rejections_before": 12,
+   "rejections_after": 0,
+   "game_over": 3,
+   "convention_applied": 11,
+   "convention_applied_by_game": [
+    5,
+    1,
+    5
+   ],
+   "candidate_counts_seen": [
+    2,
+    3
+   ],
+   "other_code_new": {
+    "UNRESOLVED_DARK_PULSE_TIMING": {
+     "rejections": 1,
+     "games": 1,
+     "note": "未決定（DP1）。止めたまま"
+    }
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR24@1",
+    "rejections": 12
+   },
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr25_v0_272.py",
-  "new_tests": 18
+  "new_tests": 18,
+  "full": {
+   "commit": "d01f6d9",
+   "modules": 446,
+   "tests": 10261,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
