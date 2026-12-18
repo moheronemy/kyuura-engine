@@ -111,11 +111,31 @@
   "rejections_in_0_266_rerun": {
    "count": 6,
    "set": "CS-KYUURA-PLAY-TR19@1"
+  },
+  "rerun_0_270": {
+   "commit": "c4e97b1",
+   "set": "CS-KYUURA-PLAY-TR23@1",
+   "games": 3,
+   "rejections_before": 6,
+   "rejections_after": 0,
+   "game_over": 3,
+   "convention_applied": 0,
+   "other_code_remaining": {},
+   "convention_applied_note": "今までの拒否は、実際のコインが出る前の先読みで出ていた。実際の「とうめい」のコインが「うら」なら記録は出ない。そのためと見ているが、対局のログでは確かめていない",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr23_v0_270.py",
-  "new_tests": 18
+  "new_tests": 18,
+  "full": {
+   "commit": "c4e97b1",
+   "modules": 444,
+   "tests": 10226,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
