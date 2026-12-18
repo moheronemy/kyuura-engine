@@ -1700,9 +1700,10 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
 
     owner, target = 1 - run.player, run.opponent_active()
     if run.fs.reception.get(target.pokemon_id) is False:
-        final = run.fs.evaded.get(target.pokemon_id)
-        raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                               None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
+        # v0.270: コインが決める要素が、相手の対戦ポケモンを特殊状態にする要素（``Status``）1 つだけなら、続行規約の経路（コインを説明どおり投げ、受けるかの評価が効果を無効にする）
+        status_only = len(decided) == 1 and isinstance(decided[0], Status) and decided[0].target == OPP and isinstance(decided[0].condition, str)
+        evaded_effect_coin_stop(run, target, "whole_attack_status_coin" if status_only else None, decided[0].condition if status_only else None)
+        return
     # v0.80（docs/neo-trainer-components-v0.80.md 6 章）: ダメージの要素と効果の要素は、それぞれを無効にする効果で別々に確かめる（v0.79 までは「効果の要素を無効にするなら
     # ダメージの要素も無効」として、効果の要素があれば効果の窓だけを見ていた。エフェクトガードは効果の要素だけを無効にする）。どれかの要素が有効なら投げる
     effect_void = first_void(run.res, run.incoming(), owner, target, Window.BEFORE_EFFECT) if "effect" in roles else None
@@ -1724,6 +1725,21 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
         raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{kinds}。ダメージと効果を決めるコイン）")
     prevented_coin_damage_stop(run, [target.pokemon_id], f"ポケモン {target.pokemon_id}",
                                E.prevented_coin_damage_error(target.pokemon_id, damage_void.implementation.kind))
+
+
+def evaded_effect_coin_stop(run: AttackRun, target: PokemonInPlay, path: str | None, element: str | None) -> None:
+    """相手の対戦ポケモンが、前の要素の「とうめい」でこのワザを受けないと決まったあとの、効果を決めるコインの前（T19b の問い ``evaded_effect_coin``）。
+
+    v0.270（docs/play-convention-tr23-v0.270.md）: 状態の規約集合に、この場面（停止コード）のこの経路 ``path`` の続行規約があれば、規約を当てた記録を書いて戻る（呼ぶ側がコインを
+    説明どおり投げ、受けるかの評価が効果を無効にする。コインの結果は場を変えない）。経路がない（None）か、規約がなければ、今までどおり止める（状態を変える前）。"""
+    from ..conventions import continuation_for_path, record_application
+
+    lookup = None if path is None else continuation_for_path(run.state, QUESTIONS["evaded_effect_coin"].code, path)
+    if lookup is None:
+        final = run.fs.evaded.get(target.pokemon_id)
+        raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
+                               None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
+    record_application(run.state, lookup, player=run.player, target_owner=1 - run.player, pokemon_id=target.pokemon_id, element=element)
 
 
 def _bench_coin_targets(element: Element, run: AttackRun) -> list[PokemonInPlay]:
@@ -5680,9 +5696,12 @@ class OpponentRetreatLock(Element):
             return False
         if self.local_coin is not None:
             if run.fs.reception.get(target.pokemon_id) is False:
-                final = run.fs.evaded.get(target.pokemon_id)
-                raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                                       None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
+                # v0.270: 「にげる」の禁止だけを決めるこの要素のコイン（この型そのもの。継ぐ型は今までどおり止める）は、続行規約の経路。コインを説明どおり 1 回投げ、
+                # 「おもて」でも、受けるかの評価（``reaches``。受けないと決まっている。ログ attack_evaded）が禁止を無効にする
+                evaded_effect_coin_stop(run, target, "retreat_lock_element_coin" if type(self) is OpponentRetreatLock else None, E.RETREAT_LOCK_ELEMENT)
+                if run.flip(1).results[0] is self.local_coin:
+                    reaches(run.res, run.fs, opponent, target, E.RETREAT_LOCK_ELEMENT)
+                return False
             # v0.220（docs/barrier-element-coin-move-lock-v0.220.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）。
             # 「おもて」なら、与える前に受けるかを評価し（``reaches``）、バリアーが禁止を防ぐ
             prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
