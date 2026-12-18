@@ -275,6 +275,15 @@ SPEC_ADOPTIONS.update({
                                          "note": ("v0.4b の 3 か所の確かめ（ワザ全体のコインなどの前の、相手の対戦ポケモンへのダメージ・控えへのダメージと、ダメージの要素のコインの前）の"
                                                   "規約（コインを説明どおり投げ、結果は使わない）。v0.4b のほかの箇所・族のほかのコードは入っていない")},
 })
+# v0.270（docs/play-convention-tr23-v0.270.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.266.md）の E2 の採用（候補ではない。T19b の 2 つの経路の規約）
+_TR23_ADOPTION = {"on": "2026-12-18", "by": "user", "version": "0.270.0", "set": ["CS-KYUURA-PLAY-TR23", 1], "document": "docs/play-convention-tr23-v0.270.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.266.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-EVADED-EFFECT-COIN-FLIPPED": {**_TR23_ADOPTION, "convention": ["PC-EVADED-EFFECT-COIN-FLIPPED", 1],
+                                      "scenes": ["UNRESOLVED_EVADED_EFFECT_COIN"],
+                                      "note": ("T19b の、v0.197 の経路と新しい 2 つの経路（「にげる」の禁止だけを決めるその要素のコイン・特殊状態の要素 1 つだけを決めるワザ全体のコイン）の"
+                                               "規約（コインを説明どおり投げ、結果は使わない）。TR23 では v0.197 の規約と入れかえている。T19b のほかの箇所・族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
@@ -1259,7 +1268,14 @@ def build() -> dict:
             target_of[t["scene"]].append((cand["id"], t))  # v0.143: 採用で加えた場面
     adopted_scene = {(t if isinstance(t, str) else t["scene"]): ADOPTIONS[c["id"]]["convention"] for c in CANDIDATES if c["id"] in ADOPTIONS
                      for t in adoption_scenes(c)}
-    adopted_scene.update({sid: a["convention"] for a in SPEC_ADOPTIONS.values() for sid in a["scenes"]})  # v0.145: 別の仕様案の採用
+    # v0.145: 別の仕様案の採用。v0.270: 同じ場面に、あとの版の集合で入れかえた規約があるときは、印は先の採用のままにして、あとの規約を別の欄（also_adopted_conventions）へ書く
+    later_adopted: dict[str, list] = {}
+    for a in SPEC_ADOPTIONS.values():
+        for sid in a["scenes"]:
+            if sid in adopted_scene:
+                later_adopted.setdefault(sid, []).append(a["convention"])
+            else:
+                adopted_scene[sid] = a["convention"]
     whole_game_scenes = {s for ch in WHOLE_GAME_CHANNELS for s in ch["scenes"]}
     scene_rows = []
     for s in scenes:
@@ -1290,6 +1306,8 @@ def build() -> dict:
             row["also_candidates"] = [c for c, _ in hits[1:]]
         if s["id"] in adopted_scene:
             row["adopted_convention"] = adopted_scene[s["id"]]  # v0.143: 続行側の集合の規約が当たる場面
+            if s["id"] in later_adopted:
+                row["also_adopted_conventions"] = later_adopted[s["id"]]  # v0.270: あとの版の集合で、同じ場面の規約を入れかえたもの
         scene_rows.append(row)
     for f in NEW_FINDINGS:
         scene_rows.append({"id": f["id"], "parent": None, "code": None, "entry_kind": "new_finding", "family": None, "ledger_classification": None,
@@ -1463,7 +1481,8 @@ def adoption_problems(plan: dict) -> list[str]:
         if sorted(convention.scenes) != sorted(adoption["scenes"]):
             problems.append(f"{cid}: 採用の範囲 {adoption['scenes']} が、登録した規約の場面 {sorted(convention.scenes)} と違う")
         for sid in adoption["scenes"]:
-            if scenes.get(sid, {}).get("adopted_convention") != list(key):
+            row = scenes.get(sid, {})
+            if list(key) not in [row.get("adopted_convention")] + row.get("also_adopted_conventions", []):
                 problems.append(f"{cid}: 採用の範囲の場面 {sid} に、採用した規約の印がない")
     registered = {key for key, conv in C.CONVENTIONS.items() if conv.layer == C.LAYER_CONTINUATION}
     if registered != {tuple(a["convention"]) for a in (*ADOPTIONS.values(), *SPEC_ADOPTIONS.values())}:

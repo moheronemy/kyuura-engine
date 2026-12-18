@@ -1164,9 +1164,58 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.270（docs/play-convention-tr23-v0.270.md）: 「とうめい」で受けないと決まったあとの、効果を決めるコイン（T19b）の続行規約。利用者の決定（2026-12-18。
+# 決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E2 の案 A: コインは説明どおり投げ、結果は使わない）。公式の裁定・エラッタ・kyuura の研究上の解決ではない
+# （T19b の停止コードは厳密側・既存の集合で active のまま）。1 つの場面に 2 つの規約は置けない（``validate``）ので、新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR23@1 では、
+# v0.197 の規約 PC-T19B-NULLIFIED-STATUS-COIN@1（特殊状態の要素のコインの経路）を、その経路と新しい 2 つの経路を持つこの規約に入れかえる（v0.197 の経路の処理と記録の項目は
+# 同じ）。新しい経路は、内容の paths に書いた経路だけ（``continuation_for_path``）。処理は ``resolution.programs`` の ``evaded_effect_coin_stop``
+
+TR23_SET_ID = "CS-KYUURA-PLAY-TR23"
+TR23_ADOPTION = ("利用者の決定（2026-12-18。決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E2 の案 A: 無効になる効果を決めるコインは、説明どおり投げ、"
+                 "結果は使わない。明示的に選んだ新しいプレイ用の集合だけで有効）。特殊状態の要素のコインの経路は、2026-11-22 の利用者の採用（v0.197）と同じ。"
+                 "プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR23_REFERENCES = ("docs/play-convention-tr23-v0.270.md", "docs/play-stop-decision-sheet-v0.266.md", "docs/play-convention-tr7-v0.197.md")
+
+EVADED_EFFECT_COIN_FLIPPED_ID = "PC-EVADED-EFFECT-COIN-FLIPPED"
+
+_TR23_CONVENTIONS = (
+    Convention(EVADED_EFFECT_COIN_FLIPPED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "相手の対戦ポケモンが「とうめい」でそのワザのダメージと効果を受けないと決まったあとの、効果を決めるコインは、説明どおり投げる。結果は使わない（効果は無効のまま）",
+               content={"adoption": TR23_ADOPTION,
+                        "applies_when": ("相手の対戦ポケモンが、そのワザのダメージの要素で「とうめい」の「おもて」になり、そのワザのダメージと効果を受けないと決まっていて、"
+                                         "次の 3 つの経路のどれかのコインの前のとき"),
+                        "status_element_coin": ("PC-T19B-NULLIFIED-STATUS-COIN@1 と同じ経路・同じ処理（特殊状態の要素 Status のこの要素のコイン。効果の登録の型が ConfuseOnHeads・"
+                                                "PoisonOnHeads・ParalyzeOnHeads の元のワザ）"),
+                        "paths": ["retreat_lock_element_coin", "whole_attack_status_coin"],
+                        "path_meanings": {"retreat_lock_element_coin": "次の相手の番の「にげる」の禁止だけを決める、その要素のコイン 1 枚",
+                                          "whole_attack_status_coin": "相手の対戦ポケモンを特殊状態にする要素 1 つだけを決める、ワザ全体のコイン（枚数は説明どおり）"},
+                        "identification": "停止コード UNRESOLVED_EVADED_EFFECT_COIN の、上の経路の確かめ。カード ID では分けない",
+                        "not_applied_paths": ["入れ替え・ワザやエネルギーをつける禁止・エネルギーやトレーナーのトラッシュ・ダメージの量などを決めるコイン",
+                                              "ワザ全体のコインが、特殊状態の要素 1 つのほかの要素も決める箇所",
+                                              "UNRESOLVED_PREVENTED_COIN_DAMAGE・UNRESOLVED_PREVENTED_EFFECT_COIN・UNRESOLVED_DISCARD_PROTECTED_COIN・UNRESOLVED_KEEP_VOIDED_DISCARD_COIN"],
+                        "on_apply": {"coin": "ワザを使ったプレイヤーが、説明どおりの枚数（公開のコインのログ。source attack）",
+                                     "result": "使わない（受けないと決まっているので、効果を与える面でも、受けるかの評価が効果を無効にする。場は変わらない）",
+                                     "log": "規約を当てた記録（ワザを使ったプレイヤー・受ける側のプレイヤー・相手の対戦ポケモンの場の番号・無効になる効果の要素）のあとにコイン"},
+                        "record": ["player", "target_owner", "pokemon_id", "element"],
+                        "unchanged": ["「とうめい」の「うら」（受ける）", "「とうめい」がはたらかないとき", "厳密側・既存の集合の停止"]},
+               conflicts=((T19B_NULLIFIED_STATUS_COIN_ID, 1),),
+               scenes=("UNRESOLVED_EVADED_EFFECT_COIN",), references=TR23_REFERENCES),
+)
+TR23_MEMBERS = tuple((c.id, c.version) for c in _TR23_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR23_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR23_SET_ID, 1): ConventionSet(TR23_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    tuple(member for member in SETS[(TR22_SET_ID, 1)].members if member != (T19B_NULLIFIED_STATUS_COIN_ID, 1)) + TR23_MEMBERS,
+                                    description=("v0.270 の開発用の部分的な集合: CS-KYUURA-PLAY-TR22@1 の 41 規約のうち、PC-T19B-NULLIFIED-STATUS-COIN@1 を、その経路と新しい 2 つの"
+                                                 "経路を持つ PC-EVADED-EFFECT-COIN-FLIPPED@1 に入れかえた 41 規約。続ける場面の数は TR22 と同じで、ほかの未決の場面では今の"
+                                                 "停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1225,6 +1274,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED", 1): "sha256:0544b4a8c395868a4d0cf7845a42e171b45792746afe5d7b0f1f808aa891da3e",
     ("PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED", 1): "sha256:250693bc2557a623c7a56a7044de92ff52233b65552aadd89c0a9d4722ef34a7",
     ("PC-PREVENTED-COIN-DAMAGE-FLIPPED", 1): "sha256:562d6c8c2d70d6eefd39967f30cef9fa4f5538daa998019aef53ca68719af350",
+    ("PC-EVADED-EFFECT-COIN-FLIPPED", 1): "sha256:017410425181f2ea61062807746fea13e82e54a5cc66f125472db4085f9d16fa",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1250,6 +1300,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR20", 1): "sha256:459117a9c1be9541831cb02244d5c31936db64ff355c0568a3f80e7f91d4f90a",  # v0.267: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR21", 1): "sha256:70fb1771bd4642c47cb79924e4e6e33437ce0640e2bd54584a63169ed6879951",  # v0.268: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR22", 1): "sha256:074a2c808e5dca31f54ed5a55a659824e5d7ed9942c16c59de9ded082ec50663",  # v0.269: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR23", 1): "sha256:0199a6958c512eb90952b58d98c69c17e864f11802825e782903c01b3c34794d",  # v0.270: 開発用の部分的な集合
 })
 
 
@@ -1644,6 +1695,26 @@ def continuation_for(state, code: str, case: str | None = None) -> ContinuationL
     if lookup.convention not in DEFAULT_REGISTRY.implemented_continuations:
         raise RuntimeError(f"状態の規約集合の続行規約 {lookup.convention[0]}@{lookup.convention[1]} の処理が、この版にない（集合の確かめを通らないはず。エンジンの不具合）")
     return lookup
+
+
+def continuation_for_path(state, code: str, path: str) -> ContinuationLookup | None:
+    """v0.270: 1 つの場面（事例のない停止コード）に、当てる経路の違う続行規約が 2 つ以上あるときの照会。状態の規約集合の続行規約のうち、この場面を持ち、内容の ``paths`` に
+    この経路 ``path`` を書いた最初の規約を返す。なければ None（呼ぶ側は今までどおり止める）。``paths`` を書いていない規約（v0.269 までの規約）は、この照会では選ばない
+    （その規約の経路は、今までどおり ``continuation_for`` で引く）。規約の名前・カード ID で分岐しない（呼ぶ側は停止コードと経路だけを渡す）。状態を変えない。"""
+    identity, problem = state_conventions(state)
+    if identity is None:
+        raise UnsupportedError(UNSUPPORTED_CONVENTION_SET_CODE, problem)
+    candidates = scenes_for_code(code)
+    if candidates != (code,):
+        return None
+    for member, version, _ in identity.members:
+        convention = DEFAULT_REGISTRY.conventions.get((member, version))
+        if (convention is not None and convention.layer == LAYER_CONTINUATION and code in convention.scenes and convention.content is not None
+                and path in convention.content.get("paths", ())):
+            if (member, version) not in DEFAULT_REGISTRY.implemented_continuations:
+                raise RuntimeError(f"状態の規約集合の続行規約 {member}@{version} の処理が、この版にない（集合の確かめを通らないはず。エンジンの不具合）")
+            return ContinuationLookup(code, code, candidates, "convention", (member, version))
+    return None
 
 
 # 規約を当てた記録（ログ ``convention_applied``）に書ける項目（全員に見える値だけ。手札・山札などの秘密の情報は書かない）

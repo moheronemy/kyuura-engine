@@ -1,0 +1,143 @@
+{
+ "format": "kyuura-play-convention-tr23/1",
+ "date": "2026-12-18",
+ "document": "docs/play-convention-tr23-v0.270.md",
+ "branch": "claude/evaded-effect-coin-v0270",
+ "base_commit": "79e8618",
+ "engine_version": "0.270.0",
+ "decision": {
+  "date": "2026-12-18",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.266.md",
+  "item": "E2",
+  "statements": [
+   "案 A: 無効になる効果やダメージを決めるコインは、説明どおり投げ、結果は使わない（停止コード 3 つ）"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "この版は T19b の 2 つの経路（にげるの禁止だけを決めるこの要素のコイン・特殊状態の要素 1 つだけを決めるワザ全体のコイン）に当てる。カード ID では分けない",
+   "1 つの場面に 2 つの規約を置けないので、TR23 では v0.197 の規約を、その経路と新しい経路を持つ新しい規約に入れかえる（v0.197 の経路の処理と記録の項目は同じ）",
+   "新しい経路は、規約の内容の paths に書いた経路だけに当てる（continuation_for_path）",
+   "T19b のほかの箇所は、今までどおり止まる",
+   "コインのあとは今の受けるかの評価を通し、受けないと決まっているので効果は与えない"
+  ]
+ },
+ "convention": {
+  "id": "PC-EVADED-EFFECT-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:017410425181f2ea61062807746fea13e82e54a5cc66f125472db4085f9d16fa",
+  "scenes": [
+   "UNRESOLVED_EVADED_EFFECT_COIN"
+  ],
+  "rulings": {
+   "UNRESOLVED_EVADED_EFFECT_COIN": "T19b"
+  },
+  "record_fields": [
+   "player",
+   "target_owner",
+   "pokemon_id",
+   "element"
+  ],
+  "paths": [
+   "retreat_lock_element_coin",
+   "whole_attack_status_coin"
+  ],
+  "conflicts": [
+   "PC-T19B-NULLIFIED-STATUS-COIN@1"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR23",
+  "version": 1,
+  "digest": "sha256:0199a6958c512eb90952b58d98c69c17e864f11802825e782903c01b3c34794d",
+  "members": 41,
+  "based_on": "CS-KYUURA-PLAY-TR22@1",
+  "replaced": [
+   "PC-T19B-NULLIFIED-STATUS-COIN@1"
+  ],
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "retreat_lock_element_coin",
+   "board": "第2弾のウツボットの「ようかいえき」（20 ダメージ。コインが「おもて」なら次の相手の番ににげられない）",
+   "default_set": "T19b（宣言の前）",
+   "tr22": "T19b（宣言の前）",
+   "tr23": "ワザのコイン 1 回。「おもて」でも、にげるの禁止を受けない"
+  },
+  {
+   "scene": "whole_attack_status_coin",
+   "board": "ナツメのモルフォンの「げんかくおんぱ」（10 ダメージ。コインを 2 枚投げ、1 枚でも「おもて」なら「こんらん」）",
+   "default_set": "T19b（宣言の前）",
+   "tr22": "T19b（宣言の前）",
+   "tr23": "ワザのコイン 2 回。「おもて」があっても「こんらん」にならない"
+  },
+  {
+   "scene": "status_element_coin",
+   "board": "フーディンの「ねんりき」（v0.197 の経路。コインが「おもて」なら「こんらん」）",
+   "default_set": "T19b（宣言の前）",
+   "tr22": "ワザのコイン 1 回（v0.197 の規約）",
+   "tr23": "ワザのコイン 1 回（規約の名前のほかは TR22 と同じログ）"
+  },
+  {
+   "scene": "poison_or_confuse",
+   "board": "ドガースの「あくしゅう」（コインが「おもて」なら「どく」、「うら」なら「こんらん」）",
+   "default_set": "T19b（宣言の前）",
+   "tr22": "T19b（宣言の前）",
+   "tr23": "T19b（今までどおり止まる。この規約の外）"
+  },
+  {
+   "scene": "discard_energy_on_heads",
+   "board": "コインが「おもて」ならエネルギーカードをトラッシュするワザ",
+   "default_set": "T19b（宣言の前）",
+   "tr22": "T19b（宣言の前）",
+   "tr23": "T19b（今までどおり止まる。この規約の外）"
+  },
+  {
+   "scene": "no_evasion",
+   "board": "「とうめい」のない相手",
+   "default_set": "止まらない",
+   "tr22": "止まらない",
+   "tr23": "止まらない（規約の記録なし。同じログ）"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_266_rerun": {
+   "count": 6,
+   "set": "CS-KYUURA-PLAY-TR19@1"
+  },
+  "rerun_0_270": {
+   "commit": "c4e97b1",
+   "set": "CS-KYUURA-PLAY-TR23@1",
+   "games": 3,
+   "rejections_before": 6,
+   "rejections_after": 0,
+   "game_over": 3,
+   "convention_applied": 0,
+   "other_code_remaining": {},
+   "convention_applied_note": "今までの拒否は、実際のコインが出る前の先読みで出ていた。実際の「とうめい」のコインが「うら」なら記録は出ない。そのためと見ているが、対局のログでは確かめていない",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr23_v0_270.py",
+  "new_tests": 18,
+  "full": {
+   "commit": "c4e97b1",
+   "modules": 444,
+   "tests": 10226,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}

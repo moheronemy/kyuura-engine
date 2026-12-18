@@ -121,7 +121,8 @@ class RegistrationTest(unittest.TestCase):
         self.assertIn("PC-NULLIFIED-ELEMENT-COIN", convention.content["family"])
         self.assertIn((COIN_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
         self.assertIn(T19B, {s["id"] for s in C.scene_index()["scenes"]})
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if T19B in c.scenes], [(COIN_ID, 1)])  # この場面の規約は 1 つだけ
+        # この集合の、この場面の規約は 1 つだけ（v0.270: 登録の全体では、TR23 で入れかえる PC-EVADED-EFFECT-COIN-FLIPPED@1 もこの場面を持つ。同じ集合には置けない）
+        self.assertEqual([key for key in spec.members if T19B in C.CONVENTIONS[key].scenes], [(COIN_ID, 1)])
         self.assertNotIn(("CS-KYUURA-PLAY-TR5", 1), C.SETS)  # TR5 は ER10 の設計の案で使った名前（登録しない）
 
     def test_existing_sets_and_default_are_unchanged(self):
