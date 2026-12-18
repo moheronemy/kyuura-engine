@@ -257,6 +257,15 @@ SPEC_ADOPTIONS.update({
                                                         "note": ("JS1 の規約（説明が弱点・抵抗力について書いていない控えへのダメージに、弱点・抵抗力を計算しない）。"
                                                                  "族のほかのコードは入っていない")},
 })
+# v0.268（docs/play-convention-tr21-v0.268.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.266.md）の E2 の採用（候補ではない。HC3 のこの要素のコインの箇所の規約）
+_TR21_ADOPTION = {"on": "2026-12-18", "by": "user", "version": "0.268.0", "set": ["CS-KYUURA-PLAY-TR21", 1], "document": "docs/play-convention-tr21-v0.268.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.266.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED": {**_TR21_ADOPTION, "convention": ["PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED", 1],
+                                                 "scenes": ["UNRESOLVED_PREVENTED_EFFECT_COIN"],
+                                                 "note": ("HC3 の、その要素のコイン 1 枚が相手の対戦ポケモンへの効果だけを決める箇所の規約（コインを説明どおり投げ、結果は使わない）。"
+                                                          "HC3 のほかの箇所・族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

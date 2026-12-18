@@ -2626,7 +2626,14 @@ def prevented_effect_coin(run: AttackRun, owner: int, target: PokemonInPlay, *, 
     if void is not None and allow_light_pulse and void.definition.name == "light_pulse":
         return
     if void is not None:
-        raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{void.implementation.kind}）")
+        # v0.268（docs/play-convention-tr21-v0.268.md）: 状態の規約集合にこの場面（停止コード）の続行規約があれば、止めずに戻る（呼ぶ側がコインを説明どおり 1 回投げ、
+        # 「おもて」でも、受けるかの評価（``reaches`` など）が効果を無効にする。コインの結果は場を変えない）。ほかは今までどおり止める（状態を変える前）
+        from ..conventions import continuation_for, record_application
+
+        lookup = continuation_for(run.state, QUESTIONS["prevented_effect_coin"].code)
+        if lookup is None:
+            raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{void.implementation.kind}）")
+        record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=target.pokemon_id)
 
 
 def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay, *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
