@@ -11523,7 +11523,11 @@
     "docs/held-cards-v0.31.md"
    ],
    "candidate": "PC-NULLIFIED-ELEMENT-COIN",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_PRE_EVOLUTION_ATTACK_CONDITIONS",

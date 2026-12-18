@@ -1,0 +1,128 @@
+{
+ "format": "kyuura-play-convention-tr21/1",
+ "date": "2026-12-18",
+ "document": "docs/play-convention-tr21-v0.268.md",
+ "branch": "claude/nullified-coins-v0268",
+ "base_commit": "2b9eace",
+ "engine_version": "0.268.0",
+ "decision": {
+  "date": "2026-12-18",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.266.md",
+  "item": "E2",
+  "statements": [
+   "案 A: 無効になる効果やダメージを決めるコインは、説明どおり投げ、結果は使わない（停止コード 3 つ）"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "この版は HC3 の、その要素のコイン 1 枚が相手の対戦ポケモンへの効果だけを決める箇所（prevented_effect_coin の確かめ）だけに当てる。カード ID では分けない",
+   "HC3 のほかの箇所と、E2 の残りの 2 つの停止コードは、次の版から（今までどおり止まる）",
+   "コインのあとは今の処理（受けるかの評価）を通し、効果を無効にする状態が効果を無効にする"
+  ]
+ },
+ "convention": {
+  "id": "PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:250693bc2557a623c7a56a7044de92ff52233b65552aadd89c0a9d4722ef34a7",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_EFFECT_COIN"
+  ],
+  "rulings": {
+   "UNRESOLVED_PREVENTED_EFFECT_COIN": "HC3"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR21",
+  "version": 1,
+  "digest": "sha256:70fb1771bd4642c47cb79924e4e6e33437ce0640e2bd54584a63169ed6879951",
+  "members": 40,
+  "based_on": "CS-KYUURA-PLAY-TR20@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "status_only",
+   "board": "第2弾のニドリーナの「ちょうおんぱ」（コインが「おもて」なら「こんらん」）",
+   "default_set": "HC3（宣言の前）",
+   "tr21": "コイン 1 回。「おもて」でも「こんらん」にならない"
+  },
+  {
+   "scene": "damage_then_status",
+   "board": "第2弾のウツドンの「どくのこな」（10 ダメージ。コインが「おもて」なら「どく」）",
+   "default_set": "HC3（宣言の前）",
+   "tr21": "ダメージは受けない。コイン 1 回。「おもて」でも「どく」にならない"
+  },
+  {
+   "scene": "retreat_lock",
+   "board": "第2弾のウツボットの「ようかいえき」（20 ダメージ。コインが「おもて」なら次の番ににげられない）",
+   "default_set": "HC3（宣言の前）",
+   "tr21": "ダメージは受けない。コイン 1 回。「おもて」でもにげるの禁止を受けない"
+  },
+  {
+   "scene": "attached_return",
+   "board": "ピジョンの「ツイスター」（コインが「おもて」なら、ついているカードを手札にもどす）",
+   "default_set": "HC3（宣言の前）",
+   "tr21": "ダメージは受けない。コイン 1 回。「おもて」でもカードはもどらない"
+  },
+  {
+   "scene": "whole_attack_coin",
+   "board": "ワザ全体のコインが、ダメージと効果をまとめて決めるワザ（ナツメのゲンガー・ネイティオ・わるいドンファンの例）",
+   "default_set": "HC3（宣言の前）",
+   "tr21": "HC3（今までどおり止まる。この規約の外）"
+  },
+  {
+   "scene": "no_guard",
+   "board": "守りのない相手、今までも止めずに投げていた［バリアー］の相手",
+   "default_set": "止まらない",
+   "tr21": "止まらない（規約の記録なし。同じログ）"
+  }
+ ],
+ "audit": {
+  "hc3_rejections_in_0_266_rerun": {
+   "count": 21,
+   "set": "CS-KYUURA-PLAY-TR19@1",
+   "games": 8
+  },
+  "rerun_0_268": {
+   "commit": "fad5ca2",
+   "set": "CS-KYUURA-PLAY-TR21@1",
+   "games": 8,
+   "hc3_rejections": 0,
+   "applications": 16,
+   "termination": {
+    "game_over": 8
+   },
+   "other_rejections_before": 0,
+   "other_rejections_after": 0,
+   "post_game_checks": false,
+   "evidence": "kyuura-engine-verification-v0.266/tr21-hc3-rerun/（リポジトリの外）"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr21_v0_268.py",
+  "new_tests": 15,
+  "full": {
+   "commit": "fad5ca2",
+   "modules": 442,
+   "tests": 10192,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}
