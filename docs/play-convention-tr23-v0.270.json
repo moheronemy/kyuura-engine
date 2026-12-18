@@ -119,9 +119,9 @@
    "rejections_before": 6,
    "rejections_after": 0,
    "game_over": 3,
-   "convention_applied": 0,
+   "convention_applied": 1,
    "other_code_remaining": {},
-   "convention_applied_note": "今までの拒否は、実際のコインが出る前の先読みで出ていた。実際の「とうめい」のコインが「うら」なら記録は出ない。そのためと見ているが、対局のログでは確かめていない",
+   "convention_applied_note": "0.271.0 で数え直した（はじめの 0 回は、やり直しの道具が項目 element のある記録を数えていなかったため）。要素は confusion（whole_attack_status_coin）",
    "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },

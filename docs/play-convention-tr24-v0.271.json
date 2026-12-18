@@ -81,11 +81,38 @@
    "count": 9,
    "games": 3,
    "set": "CS-KYUURA-PLAY-TR19@1"
+  },
+  "rerun_0_271": {
+   "commit": "1d60760",
+   "set": "CS-KYUURA-PLAY-TR24@1",
+   "games": 3,
+   "rejections_before": 9,
+   "rejections_after": 0,
+   "game_over": 3,
+   "convention_applied": 21,
+   "convention_applied_by_element": {
+    "weakness": 21,
+    "resistance": 0
+   },
+   "other_code_remaining": {},
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR23@1",
+    "rejections": 9
+   },
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr24_v0_271.py",
-  "new_tests": 17
+  "new_tests": 17,
+  "full": {
+   "commit": "1d60760",
+   "modules": 445,
+   "tests": 10243,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
