@@ -8736,6 +8736,21 @@ def _color_choice(run: AttackRun, choices: tuple[int, ...]) -> EnergyType:
     return E.COLORS[choices[0]]
 
 
+def absent_weakness_resistance_stop(run: AttackRun, owner: int, pokemon: PokemonInPlay, change: str, detail: str, *, stops: bool = True) -> bool:
+    """弱点（抵抗力）のないポケモンの弱点（抵抗力）を「かえる」箇所（PG1）。v0.271（docs/play-convention-tr24-v0.271.md）: 状態の規約集合にこの問いの続行規約があれば、
+    規約を当てた記録（ワザを使ったプレイヤー・ワザ・ポケモンの持ち主と場の番号・かえるもの ``change``）を書いて True を返す（呼ぶ側は何もしない。色を選ぶ決定を出さない）。
+    なければ、今までどおり止める（``stops`` が False の「変えてよい」ワザは止めずに False。色を選ぶと止める決定を、呼ぶ側が今までどおり出す）。"""
+    from ..conventions import continuation_for, record_application
+
+    lookup = continuation_for(run.state, QUESTIONS["change_absent_weakness_resistance"].code)
+    if lookup is None:
+        if stops:
+            raise run.res.question("change_absent_weakness_resistance", detail)
+        return False
+    record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=pokemon.pokemon_id, element=change)
+    return True
+
+
 @dataclass(frozen=True)
 class OpponentWeaknessColor(Element):
     """相手の対戦ポケモンの弱点を、ワザを使ったプレイヤーが選んだ無色以外の色に変える（v0.48。ポリゴンの「テクスチャー1」。持続する効果 ``WeaknessChange``）。
@@ -8764,7 +8779,8 @@ class OpponentWeaknessColor(Element):
         if not reaches(run.res, run.fs, opponent, target, E.WEAKNESS_CHANGE_ELEMENT):
             return False
         if E.weakness_of(run.state, target) is None:
-            raise run.res.question("change_absent_weakness_resistance", f"相手の対戦ポケモン {target.pokemon_id} に弱点がない")
+            absent_weakness_resistance_stop(run, opponent, target, "weakness", f"相手の対戦ポケモン {target.pokemon_id} に弱点がない")
+            return False  # v0.271: 続行規約があれば、何もしない（色を選ぶ決定を出さない）
         # v0.88: 「変えてよい」ワザは、並びに色を選ぶ要素が 2 つあることがある（テクスチャーマジック）ので、決定を出した要素の位置を運ぶ（v0.35 の "element"）
         where = (("element", run.index),) if self.optional else ()
         run.suspend(kind=SELECT_COLOR, player=run.player, options=E.NON_COLORLESS_CHOICES, extra=(("target", target.pokemon_id),) + where, carry=True,
@@ -8804,8 +8820,10 @@ class SelfResistanceColor(Element):
             return False
         extra: tuple = (("target", attacker.pokemon_id),) + ((("element", run.index),) if self.optional else ())  # v0.88: 位置は ``OpponentWeaknessColor`` と同じ
         if E.resistance_of(run.state, attacker)[0] is None:
-            if not self.optional:
-                raise run.res.question("change_absent_weakness_resistance", f"ワザを使ったポケモン {attacker.pokemon_id} に抵抗力がない")
+            # v0.271: 続行規約があれば、何もしない（「変えてよい」ワザでも、色を選ぶ決定を出さない）
+            if absent_weakness_resistance_stop(run, run.player, attacker, "resistance", f"ワザを使ったポケモン {attacker.pokemon_id} に抵抗力がない",
+                                               stops=not self.optional):
+                return False
             extra += (("unresolved_choices", E.NON_COLORLESS_CHOICES), ("unresolved_code", E.ABSENT_WEAKNESS_RESISTANCE_CODE),
                       ("unresolved_reason", f"ワザを使ったポケモン {attacker.pokemon_id} に抵抗力がない: {E.ABSENT_WEAKNESS_RESISTANCE_REASON}"))
         run.suspend(kind=SELECT_COLOR, player=run.player, options=E.NON_COLORLESS_CHOICES, extra=extra, carry=True, min_choices=0 if self.optional else 1)

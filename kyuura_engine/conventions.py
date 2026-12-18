@@ -1213,9 +1213,49 @@ SETS = MappingProxyType({
                                                  "停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.271（docs/play-convention-tr24-v0.271.md）: 弱点（抵抗力）のないポケモンの弱点（抵抗力）を「かえる」ワザ（PG1）の続行規約。利用者の決定（2026-12-18。
+# 決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E9 の案 A: 弱点・抵抗力がなければ何もしない）。公式の裁定・エラッタ・kyuura の研究上の解決ではない
+# （PG1 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR24@1 だけに入れる。処理は ``resolution.programs`` の
+# ``absent_weakness_resistance_stop``（``OpponentWeaknessColor``・``SelfResistanceColor``）
+
+TR24_SET_ID = "CS-KYUURA-PLAY-TR24"
+TR24_ADOPTION = ("利用者の決定（2026-12-18。決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E9 の案 A: 弱点・抵抗力がなければ何もしない。明示的に選んだ新しい"
+                 "プレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR24_REFERENCES = ("docs/play-convention-tr24-v0.271.md", "docs/play-stop-decision-sheet-v0.266.md")
+
+ABSENT_WEAKNESS_RESISTANCE_UNCHANGED_ID = "PC-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED"
+
+_TR24_CONVENTIONS = (
+    Convention(ABSENT_WEAKNESS_RESISTANCE_UNCHANGED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "弱点（抵抗力）を好きな色に「かえる」ワザで、そのポケモンに弱点（抵抗力）がないときは、何もしない（色を選ばず、弱点・抵抗力を持たせない）",
+               content={"adoption": TR24_ADOPTION,
+                        "applies_when": ("PG1 の停止コードで止める箇所（相手の対戦ポケモンの弱点をかえる要素で、効果を受けると決まったそのポケモンに今有効な弱点がないとき。"
+                                         "ワザを使ったポケモン自身の抵抗力をかえる要素で、そのポケモンに今有効な抵抗力がないとき）"),
+                        "identification": "停止コード UNRESOLVED_CHANGE_ABSENT_WEAKNESS_RESISTANCE。カード ID では分けない",
+                        "on_apply": {"log": "規約を当てた記録（ワザを使ったプレイヤー・ワザ・そのポケモンの持ち主と場の番号・かえるもの element: weakness か resistance）",
+                                     "choice": "色を選ぶ決定を出さない（「変えてよい」ワザで、色を選ぶと止めていた決定もふくむ）",
+                                     "effect": "弱点・抵抗力の色をかえる持続する効果を与えない。弱点・抵抗力を新しく持たせない。ワザのほかの要素は説明どおり続ける",
+                                     "order": ("相手の対戦ポケモンの弱点は、今までの停止と同じ位置（「ワザをうけない」状態・「とうめい」の評価のあと。受けないと決まったら、"
+                                               "今までどおり規約を当てない）")},
+                        "record": ["player", "source", "target_owner", "pokemon_id", "element"],
+                        "unchanged": ["弱点（抵抗力）のあるポケモンの弱点（抵抗力）をかえる処理", "「相手に弱点があれば」と書くワザ（今までも何もしない）",
+                                      "ワザを使うための条件・エネルギー", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_CHANGE_ABSENT_WEAKNESS_RESISTANCE",), references=TR24_REFERENCES),
+)
+TR24_MEMBERS = tuple((c.id, c.version) for c in _TR24_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR24_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR24_SET_ID, 1): ConventionSet(TR24_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR23_SET_ID, 1)].members + TR24_MEMBERS,
+                                    description=("v0.271 の開発用の部分的な集合: CS-KYUURA-PLAY-TR23@1 の 41 規約と、弱点（抵抗力）のないポケモンの弱点（抵抗力）を"
+                                                 "「かえる」ワザで何もしない続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1275,6 +1315,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED", 1): "sha256:250693bc2557a623c7a56a7044de92ff52233b65552aadd89c0a9d4722ef34a7",
     ("PC-PREVENTED-COIN-DAMAGE-FLIPPED", 1): "sha256:562d6c8c2d70d6eefd39967f30cef9fa4f5538daa998019aef53ca68719af350",
     ("PC-EVADED-EFFECT-COIN-FLIPPED", 1): "sha256:017410425181f2ea61062807746fea13e82e54a5cc66f125472db4085f9d16fa",
+    ("PC-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED", 1): "sha256:f228fe01e855d9c456e091dcda2024b88aee21fda85fd8ba5edd9d444a7bbfa2",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1301,6 +1342,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR21", 1): "sha256:70fb1771bd4642c47cb79924e4e6e33437ce0640e2bd54584a63169ed6879951",  # v0.268: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR22", 1): "sha256:074a2c808e5dca31f54ed5a55a659824e5d7ed9942c16c59de9ded082ec50663",  # v0.269: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR23", 1): "sha256:0199a6958c512eb90952b58d98c69c17e864f11802825e782903c01b3c34794d",  # v0.270: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR24", 1): "sha256:3a8f91533558ab9958be2668bcc61f3def95b17727334805e39543bb44e3e82c",  # v0.271: 開発用の部分的な集合
 })
 
 
