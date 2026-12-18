@@ -1,0 +1,103 @@
+{
+ "format": "kyuura-play-convention-tr25/1",
+ "date": "2026-12-19",
+ "document": "docs/play-convention-tr25-v0.272.md",
+ "branch": "claude/e6-v0272",
+ "base_commit": "e7392ef",
+ "engine_version": "0.272.0",
+ "decision": {
+  "date": "2026-12-18",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.266.md",
+  "item": "E6",
+  "statements": [
+   "案 A: 1 つだけはたらく（効果は 1 匹ぶん）"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "どれがはたらくかは決めない（候補のどれがはたらいても、コインを投げるプレイヤー・枚数・追加の量は同じ）",
+   "コインと［わるいはどう］の結果の記録に書く持ち主は、記録のための代表（候補の最初）。候補の全員は規約の記録の pokemon_ids に書く",
+   "候補の追加の量が同じでなければ、この集合でも止める",
+   "当てるのは、監査の対局で出た［わるいはどう］の箇所だけ",
+   "記録は、［わるいはどう］のほかの停止（DP1）の確かめのあと・コインの前に書く"
+  ]
+ },
+ "convention": {
+  "id": "PC-SELF-EXCLUDING-POWER-ONE-WORKS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:e1655bf5789a162e7ff5946c74f2f83d0402ac26c24982b323f1f06dc93a75bd",
+  "scenes": [
+   "UNRESOLVED_SELF_EXCLUDING_POWER_COPIES"
+  ],
+  "rulings": {
+   "UNRESOLVED_SELF_EXCLUDING_POWER_COPIES": "DF1"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR25",
+  "version": 1,
+  "digest": "sha256:403d99b3c126f0a047b94fbcbaad871394fe2f1a894b13bee711a5883b46d52c",
+  "members": 43,
+  "based_on": "CS-KYUURA-PLAY-TR24@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "two_dark_pulse_holders",
+   "board": "わるいギャロップの「うしろげり」。自分の控えに GR団のミュウツーが 2 匹",
+   "default_set": "DF1（宣言の前）",
+   "tr24": "DF1（宣言の前）",
+   "tr25": "コインは 1 匹ぶん。追加は 0・10・20"
+  },
+  {
+   "scene": "three_dark_pulse_holders",
+   "board": "同じワザ。自分の控えに GR団のミュウツーが 3 匹",
+   "default_set": "DF1（宣言の前）",
+   "tr24": "DF1（宣言の前）",
+   "tr25": "コインは 1 匹ぶん。追加は 0・10・20"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "damage_calculation_ignored_scope",
+   "where": "resolution.kernel の deal_damage（だれの効果かを書かない「その他の効果」に関係なく、のダメージ）",
+   "tr25": "DF1 のまま"
+  },
+  {
+   "site": "damage_calculation",
+   "where": "resolution.kernel の deal_damage（ふつうのダメージ。［DARK df］・［NORMAL df］）",
+   "tr25": "DF1 のまま"
+  },
+  {
+   "site": "chosen_target_damage",
+   "where": "resolution.programs（選んだポケモンへのダメージ。選ぶと止める）",
+   "tr25": "DF1 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_266_rerun": {
+   "count": 12,
+   "games": 3,
+   "set": "CS-KYUURA-PLAY-TR19@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr25_v0_272.py",
+  "new_tests": 18
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}
