@@ -3633,6 +3633,26 @@ class ExtraEnergyMixed:
         return run.attack.damage + extras.pop() * self.per
 
 
+def bench_wr_unstated_continues(run: AttackRun) -> bool:
+    """v0.267（docs/play-convention-tr20-v0.267.md）: 状態の規約集合に JS1 の続行規約（PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED）があるか。あれば、説明が
+    弱点・抵抗力について書いていない控えへのダメージを、止めずに「弱点・抵抗力に関係なく」と同じ計算で与える。記録は書かない（選べるかの確かめ・決定を出す前に使う）。"""
+    from ..conventions import continuation_for
+
+    return continuation_for(run.state, QUESTIONS["bench_damage_weakness_resistance"].code) is not None
+
+
+def bench_wr_unstated_applied(run: AttackRun, pokemon_ids) -> bool:
+    """v0.267: JS1 の続行規約があれば、規約を当てた記録（ワザを使ったプレイヤー・処理しているワザ・計算するかどうかで受けるダメージが変わる控えのポケモンの場の番号）を
+    書いて True。なければ False（呼ぶ側が今までどおり止める）。ダメージを与える直前にだけ呼ぶ。"""
+    from ..conventions import continuation_for, record_application
+
+    lookup = continuation_for(run.state, QUESTIONS["bench_damage_weakness_resistance"].code)
+    if lookup is None:
+        return False
+    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=list(pokemon_ids))
+    return True
+
+
 @dataclass(frozen=True)
 class BenchDamage(Element):
     """相手の控えポケモン（``pokemon_type`` なら、そのタイプのポケモンだけ）の全員に、それぞれダメージ（v0.31。カツラのガーディの「もえひろがる」・
@@ -3734,7 +3754,7 @@ class BenchDamage(Element):
         if self.weakness_resistance is None:
             differs = [p.pokemon_id for p in targets
                        if weakness_resistance_matters(run.res, run.fs, kind, self.base.value(run, None), p.pokemon_id)]
-            if differs:
+            if differs and not bench_wr_unstated_applied(run, differs):
                 raise run.res.question("bench_damage_weakness_resistance", f"控えのポケモン {differs}")
         base = self.base.value(run, None)
         # v0.65: ［ベンチガード］の決定が要れば止まる（``guarded_damages``）
@@ -3796,7 +3816,7 @@ class ChosenBenchDamage(Element):
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         extra: tuple = ()
-        if self.weakness_resistance is None:
+        if self.weakness_resistance is None and not bench_wr_unstated_continues(run):  # v0.267: JS1 の続行規約があれば、どの控えも選べる（記録は選んだあと）
             kind = E.SELF_BENCH if self.own else E.OPPONENT_BENCH
             base = self.base.value(run, None)
             differs = tuple(p.pokemon_id for p in bench if weakness_resistance_matters(run.res, run.fs, kind, base, p.pokemon_id))
@@ -3820,6 +3840,11 @@ class ChosenBenchDamage(Element):
         bench = run.state.players[self.side(run)].bench
         if choices[0] not in [p.pokemon_id for p in bench]:
             raise RuntimeError(f"選んだポケモン {choices} が、{'自分' if self.own else '相手'}の控えにいない（エンジンの不具合）")
+        if self.weakness_resistance is None and weakness_resistance_matters(run.res, run.fs, E.SELF_BENCH if self.own else E.OPPONENT_BENCH,
+                                                                            self.base.value(run, None), choices[0]):
+            # v0.267: 選んだ控えで、計算するかどうかで受けるダメージが変わる。JS1 の続行規約があれば、記録を書いて「関係なく」の計算で与える
+            if not bench_wr_unstated_applied(run, [choices[0]]):
+                raise run.res.question("bench_damage_weakness_resistance", f"控えのポケモン {choices[0]}")
         guarded_damages(run, self, [(E.SELF_BENCH if self.own else E.OPPONENT_BENCH, choices[0], self.base.value(run, None), bool(self.weakness_resistance))],
                         record=True)  # v0.65: ［ベンチガード］
 
@@ -12167,7 +12192,8 @@ class TargetDamage(Element):
         if problem is not None:
             return problem
         kind = target_kind(run, owner, pokemon)
-        if self.wr_unstated and kind in E.BENCH_TARGETS and weakness_resistance_matters(run.res, run.fs, kind, self._fixed_base(run), pokemon.pokemon_id):
+        if (self.wr_unstated and kind in E.BENCH_TARGETS and not bench_wr_unstated_continues(run)  # v0.267: JS1 の続行規約があれば選べる
+                and weakness_resistance_matters(run.res, run.fs, kind, self._fixed_base(run), pokemon.pokemon_id)):
             return "bench_damage_weakness_resistance", f"控えのポケモン {pokemon.pokemon_id}（選んだ控えで、計算するかどうかで受けるダメージが変わる）"
         if not self.defender_effects and self.ignore_scope == IGNORE_UNSTATED:
             from .kernel import ignored_effects_scope_difference
@@ -12216,7 +12242,8 @@ class TargetDamage(Element):
                 run.fs.results[self.name] = E.DamageResult(kind, owner, pokemon.pokemon_id, False, None, False, lost=True)
                 return False
         base = self.base.value(run, flips)
-        if self.wr_unstated and kind in E.BENCH_TARGETS and weakness_resistance_matters(run.res, run.fs, kind, base, pokemon.pokemon_id):
+        if (self.wr_unstated and kind in E.BENCH_TARGETS and weakness_resistance_matters(run.res, run.fs, kind, base, pokemon.pokemon_id)
+                and not bench_wr_unstated_applied(run, [pokemon.pokemon_id])):
             raise run.res.question("bench_damage_weakness_resistance", f"控えのポケモン {pokemon.pokemon_id}")
         return self._deal(run, kind, pokemon, base, {})
 

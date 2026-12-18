@@ -1033,9 +1033,50 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.267（docs/play-convention-tr20-v0.267.md）: 説明が弱点・抵抗力について書いていない控えへのダメージ（JS1）の続行規約。利用者の決定（2026-12-18。決定用の一覧
+# docs/play-stop-decision-sheet-v0.266.md の E1 の案 A: 弱点・抵抗力を計算しない）。公式の裁定・エラッタ・kyuura の研究上の解決ではない（JS1 の停止コードは厳密側・
+# 既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR20@1 だけに入れる。処理は ``resolution.programs`` の ``BenchDamage``・
+# ``ChosenBenchDamage``・``TargetDamage``（``bench_wr_unstated_applied``）
+
+TR20_SET_ID = "CS-KYUURA-PLAY-TR20"
+TR20_ADOPTION = ("利用者の決定（2026-12-18。決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E1 の案 A: 説明に「「弱点・抵抗力」に関係なく」のない控えへのダメージに、"
+                 "弱点・抵抗力を計算しない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR20_REFERENCES = ("docs/play-convention-tr20-v0.267.md", "docs/play-stop-decision-sheet-v0.266.md")
+
+BENCH_DAMAGE_WR_NOT_APPLIED_ID = "PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED"
+
+_TR20_CONVENTIONS = (
+    Convention(BENCH_DAMAGE_WR_NOT_APPLIED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "説明が弱点・抵抗力について書いていないワザの控えポケモンへのダメージには、弱点・抵抗力を計算しない（「「弱点・抵抗力」に関係なく」と書くワザと同じ計算）",
+               content={"adoption": TR20_ADOPTION,
+                        "applies_when": ("JS1 の停止コードで止める箇所（説明が弱点・抵抗力について書いていない控えへのダメージで、受ける控えのポケモンについて、計算するか"
+                                         "どうかで最終ダメージが変わるとき）。控えの全員が受ける要素・選んだ控えが受ける要素のどちらも"),
+                        "identification": "停止コード UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE。カード ID では分けない",
+                        "on_apply": {"log": "規約を当てた記録（ワザを使ったプレイヤー・処理しているワザ・計算するかどうかで受けるダメージが変わる控えのポケモンの場の番号）",
+                                     "effect": "止めずに、弱点・抵抗力を計算しないでダメージを与える。選ぶ要素では、どの控えも選べる（選ぶと止める控えをなくす）"},
+                        "record": ["player", "source", "pokemon_ids"],
+                        "unchanged": ["計算するかどうかで最終ダメージが変わらないときの処理（今までも「関係なく」と同じ計算）", "バトル場のポケモンへのダメージの弱点・抵抗力",
+                                      "説明が弱点・抵抗力について書いているワザ", "ダメージのほかの読み方の停止（色の読み方・同じ力が 2 匹以上・除く範囲など）",
+                                      "ワザでないダメージ（特殊能力・トレーナー）の弱点・抵抗力の停止", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE",), references=TR20_REFERENCES),
+)
+TR20_MEMBERS = tuple((c.id, c.version) for c in _TR20_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR20_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR20_SET_ID, 1): ConventionSet(TR20_SET_ID, 1, USAGE_DEVELOPMENT,
+                                    _CURRENT_MEMBERS + S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS
+                                    + TR10_MEMBERS + TR11_MEMBERS + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS
+                                    + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS,
+                                    description=("v0.267 の開発用の部分的な集合: CS-KYUURA-PLAY-TR19@1 の 38 規約と、説明が弱点・抵抗力について書いていない控えへの"
+                                                 "ダメージに弱点・抵抗力を計算しない続行規約 1 件。27 規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1091,6 +1132,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-HYPER-TEXTURE-UNMARKED", 1): "sha256:58df67d5c16b7188528a131b2e53301db725132dd813a84f51c350fb48e8f8d8",
     ("PC-OPPONENT-POKEMON-COUNTERS-ACTIVE", 1): "sha256:b66007a1683a13b6e844ff5a1d5b56ace0fb344342a1544f0a84ddc413303158",
     ("PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED", 1): "sha256:a846ec318e49bcf9901f73f3fa45d45d5b21915d0d43cc8a7f6d1e416638cd2e",
+    ("PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED", 1): "sha256:0544b4a8c395868a4d0cf7845a42e171b45792746afe5d7b0f1f808aa891da3e",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1113,6 +1155,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR17", 1): "sha256:66da414f41e70122c0ba89ac7b59417109d1e435b5b117dbfbce3b0cfe76afc2",  # v0.264: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR18", 1): "sha256:c8c84cc30e3ae6bf4374c27e451415e3e93b514a7e032436b66671b88bf07fc6",  # v0.265: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR19", 1): "sha256:ebbde4af8975c65b1fbed8ca63f38cabfaea9299c6276ff9a9a13937893ba02c",  # v0.266: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR20", 1): "sha256:459117a9c1be9541831cb02244d5c31936db64ff355c0568a3f80e7f91d4f90a",  # v0.267: 開発用の部分的な集合
 })
 
 
