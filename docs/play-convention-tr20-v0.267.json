@@ -1,0 +1,99 @@
+{
+ "format": "kyuura-play-convention-tr20/1",
+ "date": "2026-12-18",
+ "document": "docs/play-convention-tr20-v0.267.md",
+ "branch": "claude/js1-bench-damage-v0267",
+ "base_commit": "0dc7a76",
+ "engine_version": "0.267.0",
+ "decision": {
+  "date": "2026-12-18",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.266.md",
+  "item": "E1",
+  "statements": [
+   "案 A: 説明に「「弱点・抵抗力」に関係なく」のない控えへのダメージに、弱点・抵抗力を計算しない"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "JS1 の停止コードで止めていたすべての箇所に当てる（じしん・じばく・スパーク・相手が選ぶねこパンチなど。カード ID では分けない）",
+   "記録はダメージの要素ごとに 1 回",
+   "選ぶワザでは、選んだ控えが計算するかどうかで変わるポケモンのときだけ記録を書く"
+  ]
+ },
+ "convention": {
+  "id": "PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:0544b4a8c395868a4d0cf7845a42e171b45792746afe5d7b0f1f808aa891da3e",
+  "scenes": [
+   "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE"
+  ],
+  "rulings": {
+   "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE": "JS1"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR20",
+  "version": 1,
+  "digest": "sha256:459117a9c1be9541831cb02244d5c31936db64ff355c0568a3f80e7f91d4f90a",
+  "members": 39,
+  "based_on": "CS-KYUURA-PLAY-TR19@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "scene": "all_bench",
+   "board": "第1弾のダグトリオ（闘）の「じしん」。自分の控えに、闘に弱点のコラッタ・闘に抵抗力のキョウのポッポ・ワンリキー",
+   "default_set": "JS1（宣言の前）",
+   "tr20": "控えの 3 匹に 10 ずつ"
+  },
+  {
+   "scene": "both_benches",
+   "board": "第1弾のコイル（雷）の「じばく」。自分の控えに雷に抵抗力のサンド、相手の控えに雷に弱点のゼニガメ",
+   "default_set": "JS1（宣言の前）",
+   "tr20": "どちらの控えにも 10"
+  },
+  {
+   "scene": "chosen_bench",
+   "board": "第2弾のピカチュウの「スパーク」。相手の控えに、雷に弱点のゼニガメとコラッタ",
+   "default_set": "ゼニガメを選ぶと JS1",
+   "tr20": "どちらも選べる。10"
+  },
+  {
+   "scene": "chosen_by_opponent",
+   "board": "カスミのコダック（水）が「ちょうのうりょく」で使う「ねこパンチ」。相手の控えに、水に弱点のヒトカゲとコラッタ",
+   "default_set": "ヒトカゲを選ぶと JS1",
+   "tr20": "どちらも選べる。20"
+  },
+  {
+   "scene": "nothing_differs",
+   "board": "ダグトリオの「じしん」。自分の控えはワンリキーだけ",
+   "default_set": "10（止まらない）",
+   "tr20": "10（規約の記録なし。同じログ）"
+  }
+ ],
+ "audit": {
+  "js1_rejections_in_0_266_rerun": {
+   "count": 31,
+   "games": 9,
+   "set": "CS-KYUURA-PLAY-TR19@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr20_v0_267.py",
+  "new_tests": 19
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}

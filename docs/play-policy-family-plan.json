@@ -6069,7 +6069,11 @@
     "docs/fifteen-reused-effects-v0.37.md"
    ],
    "candidate": "PC-UNSTATED-WEAKNESS-RESISTANCE",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_BENCH_GUARD_RECOMPUTE",

@@ -248,6 +248,15 @@ SPEC_ADOPTIONS.update({
                                            "note": ("MM2 の規約（「オウムがえし」で出すワザに必要なエネルギーがついていなくても出せる）。出すワザの条件をみたさないときと、"
                                                     "族のほかのコードは入っていない")},
 })
+# v0.267（docs/play-convention-tr20-v0.267.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.266.md）の E1 の採用（候補ではない。JS1 の規約）
+_TR20_ADOPTION = {"on": "2026-12-18", "by": "user", "version": "0.267.0", "set": ["CS-KYUURA-PLAY-TR20", 1], "document": "docs/play-convention-tr20-v0.267.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.266.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED": {**_TR20_ADOPTION, "convention": ["PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED", 1],
+                                                        "scenes": ["UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE"],
+                                                        "note": ("JS1 の規約（説明が弱点・抵抗力について書いていない控えへのダメージに、弱点・抵抗力を計算しない）。"
+                                                                 "族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
