@@ -1692,7 +1692,9 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
         if not all(element.void_for_all(run) for element in bench):
             return
         if len(bench) == len(decided):
-            raise run.res.question("prevented_coin_damage", f"ダメージを受けない控えポケモン（見えない壁）への要素 {[type(e).__name__ for e in bench]} だけを決めるコイン")
+            prevented_coin_damage_stop(run, sorted({pokemon.pokemon_id for element in bench for pokemon in _bench_coin_targets(element, run)}),
+                                       f"ダメージを受けない控えポケモン（見えない壁）への要素 {[type(e).__name__ for e in bench]} だけを決めるコイン")
+            return
         roles = [role for role in roles if role != "bench"]
     from .kernel import first_void
 
@@ -1720,8 +1722,30 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
         covers = Window.BEFORE_DAMAGE in effect_void.definition.windows  # バリアーはダメージの要素も無効にする（v0.79 までと同じ理由の文）
         kinds = effect_void.implementation.kind if covers or damage_void is None else f"{effect_void.implementation.kind}・{damage_void.implementation.kind}"
         raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{kinds}。ダメージと効果を決めるコイン）")
-    raise run.res.question("prevented_coin_damage", f"ポケモン {target.pokemon_id}",
-                           E.prevented_coin_damage_error(target.pokemon_id, damage_void.implementation.kind))
+    prevented_coin_damage_stop(run, [target.pokemon_id], f"ポケモン {target.pokemon_id}",
+                               E.prevented_coin_damage_error(target.pokemon_id, damage_void.implementation.kind))
+
+
+def _bench_coin_targets(element: Element, run: AttackRun) -> list[PokemonInPlay]:
+    """v0.269: 控えへのダメージの要素（``coin_receiver`` が ``"bench"``）が受けるポケモン（規約を当てた記録に書く場の番号を求める。状態を変えない）。"""
+    pairs = getattr(element, "_targets", None)
+    if pairs is not None:
+        return [pokemon for _, pokemon in pairs(run)]
+    return list(element.targets(run))
+
+
+def prevented_coin_damage_stop(run: AttackRun, pokemon_ids: list[int], detail: str, error: UnsupportedError | None = None) -> None:
+    """ダメージの量だけを決めるコインの前で、受けるポケモンがみなダメージの要素を無効にする状態のとき（v0.4b の問い ``prevented_coin_damage``）。
+
+    v0.269（docs/play-convention-tr22-v0.269.md）: 状態の規約集合にこの場面（停止コード）の続行規約があれば、規約を当てた記録を書いて戻る（呼ぶ側がコインを説明どおり投げ、
+    その結果で決まるダメージに、ダメージを無効にする状態が今までどおり当たる。コインの結果は場を変えない）。ほかは今までどおり止める（状態を変える前）。この関数を
+    呼ぶのは、ワザ全体のコイン・ワザの失敗のコイン・選ぶ個体へのダメージのコインの前の確かめ（``void_coin_question``）と、ダメージの要素のコインの前の確かめ（``Damage.run``）だけ。"""
+    from ..conventions import continuation_for, record_application
+
+    lookup = continuation_for(run.state, QUESTIONS["prevented_coin_damage"].code)
+    if lookup is None:
+        raise run.res.question("prevented_coin_damage", detail, error)
+    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=list(pokemon_ids))
 
 
 @dataclass(frozen=True)
@@ -1996,8 +2020,8 @@ class Damage(Element):
             barrier_only_damage = (void is not None and void.definition.name == "barrier" and self.target == OPP and run.redirect is None
                                    and all(isinstance(element, Damage) and element.target == OPP for element in run.program))
             if void is not None and not (flips_through and (damage_only or barrier_only_damage)):
-                raise run.res.question("prevented_coin_damage", f"ポケモン {receiver.pokemon_id}",
-                                       E.prevented_coin_damage_error(receiver.pokemon_id, void.implementation.kind))
+                prevented_coin_damage_stop(run, [receiver.pokemon_id], f"ポケモン {receiver.pokemon_id}",
+                                           E.prevented_coin_damage_error(receiver.pokemon_id, void.implementation.kind))
         if self.local_gate is not None:
             gate_flips = run.flip(1)
             if self.coin_name is not None:
