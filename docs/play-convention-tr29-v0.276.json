@@ -1,0 +1,105 @@
+{
+ "format": "kyuura-play-convention-tr29/1",
+ "date": "2026-12-19",
+ "document": "docs/play-convention-tr29-v0.276.md",
+ "branch": "claude/e7-v0276",
+ "base_commit": "2d3cfba",
+ "engine_version": "0.276.0",
+ "decision": {
+  "date": "2026-12-19",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.272.md",
+  "item": "E7",
+  "statements": [
+   "案 A: コインは投げ、結果は使わない"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "エネルギーカードがついているときと同じ判定の記録（energy_drain_check）を書く",
+   "「おもて」でも決定を出さない（選ぶカードがない）",
+   "DR8（ダメージを与えたポケモンがすでに HP 以上）の確かめを先にする（今までの順）",
+   "ダメージを与えたポケモンに［KEEP］もはたらく場面は入れない（KP2 と重なる）"
+  ]
+ },
+ "convention": {
+  "id": "PC-ENERGY-DRAIN-NO-ENERGY-COIN",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f196fea23746e8a3ce88dc0a772d09ec50d383924938f2e6d17a9b0c367140f7",
+  "scenes": [
+   "UNRESOLVED_ENERGY_DRAIN_NO_ENERGY"
+  ],
+  "rulings": {
+   "UNRESOLVED_ENERGY_DRAIN_NO_ENERGY": "DR13"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "target"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR29",
+  "version": 1,
+  "digest": "sha256:b3dff3c97d1a870ed6700136596832be8816c49af846ee4f141935f85aaa9cbd",
+  "members": 47,
+  "based_on": "CS-KYUURA-PLAY-TR28@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied",
+  "order": [
+   "convention_applied",
+   "coin_flip",
+   "energy_drain_check"
+  ]
+ },
+ "scenes": [
+  {
+   "coin": "heads",
+   "board": "キョウのベトベトンが、受けたダメージを返す R団のファイヤー（エネルギーカードなし）に「ヘドロのうず」を使う",
+   "default_set": "DR13",
+   "tr28": "DR13",
+   "tr29": "コインを 1 回投げる。決定は出さず、何もトラッシュしない"
+  },
+  {
+   "coin": "tails",
+   "board": "同じ",
+   "default_set": "DR13",
+   "tr28": "DR13",
+   "tr29": "コインを 1 回投げる。何もトラッシュしない"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "source_knocked_out",
+   "where": "ダメージを与えたポケモンがすでに HP 以上（DR8。確かめが先）",
+   "tr29": "UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT のまま"
+  },
+  {
+   "site": "keep_on_source",
+   "where": "ダメージを与えたポケモンに［KEEP］もはたらく（KP2 と重なる）",
+   "tr29": "DR13 のまま"
+  },
+  {
+   "site": "multiple_damage_triggers",
+   "where": "ほかの「ダメージを受けたとき」の効果と重なる（DR18）",
+   "tr29": "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_272_rerun": {
+   "count": 12,
+   "games": 1,
+   "set": "CS-KYUURA-PLAY-TR25@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr29_v0_276.py",
+  "new_tests": 16
+ }
+}

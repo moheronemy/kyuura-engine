@@ -2131,7 +2131,7 @@ def drain_energy_from_damage_source(res: Resolution, fs: FrameState, deferred: D
     """v0.68（docs/final-pmcg-cards-v0.68.md 3 章）: ［だつりょくえき］。コインを投げ、「おもて」なら、持ち主がダメージを与えたポケモンについているエネルギーカードを 1 枚選び、
     その持ち主のトラッシュに置く。
 
-    - コインの前に、ダメージを与えたポケモンがすでに HP 以上なら DR8、エネルギーカードがついていなければ DR13 で止める（どちらも採用の仕様で決まらない。宣言の前に先読みが見つける）
+    - コインの前に、ダメージを与えたポケモンがすでに HP 以上なら DR8、エネルギーカードがついていなければ DR13 で止める（どちらも採用の仕様で決まらない。宣言の前に先読みが見つける。v0.276: DR13 は、続行規約があればコインを投げて結果を使わない）
     - コインは持ち主（``source="power"``、``effect`` は ``PowerKey``。ログ ``energy_drain_check``）。特殊能力の効果なので「ワザをうけない」状態・「とうめい」は関係しない
     - 「おもて」なら、先読みは答えのすべてを試し、実際の処理は ``EnergyDrainRequest`` で決定を出す（答えは ``apply_energy_drain``）"""
     state = res.state
@@ -2141,7 +2141,22 @@ def drain_energy_from_damage_source(res: Resolution, fs: FrameState, deferred: D
     if source.damage >= hp_of(state, source):
         raise res.question("energy_drain_attacker_knocked_out", detail)
     if not source.energy:
-        raise res.question("energy_drain_no_energy", detail)
+        # v0.276: エネルギーカードがついていない（DR13）。続行規約があれば、コインは説明どおり投げ、結果は使わない（選ぶカードがない）。［KEEP］もはたらく場面は入れない
+        from ..conventions import continuation_for, record_application
+        from .questions import QUESTIONS
+        lookup = continuation_for(state, QUESTIONS["energy_drain_no_energy"].code)
+        if lookup is None or E.energy_discard_void(state, source, cause=E.DISCARD_BY_POWER, by_player=instance.owner) is not None:
+            raise res.question("energy_drain_no_energy", detail)
+        located = state.find_pokemon(source.pokemon_id)
+        if located is None:
+            raise RuntimeError(f"ダメージを与えたポケモン {source.pokemon_id} が場にいない（エンジンの不具合）")
+        record_application(state, lookup, player=instance.owner, source=str(instance.power_key), pokemon_id=instance.pokemon_id, target_owner=located[0],
+                           target=source.pokemon_id)
+        flips = flip_coins(state, instance.owner, 1, source="power", effect=str(instance.power_key), card=instance.card, pokemon_id=instance.pokemon_id)
+        state.add_event("energy_drain_check", player=instance.owner, pokemon=instance.card, pokemon_id=instance.pokemon_id, power=str(instance.power_key),
+                        attacker=fs.frame.player, attacker_pokemon=source.card, attacker_pokemon_id=source.pokemon_id, effect=str(fs.frame.attack_key),
+                        result=flips.results[0].value)
+        return
     if E.energy_discard_void(state, source, cause=E.DISCARD_BY_POWER, by_player=instance.owner) is not None:
         # v0.101: ダメージを与えたアンノーンに［KEEP］がはたらき、このコインが決めるトラッシュの効果はなくなる。投げるかは決まらない（KP2。DR13 と同じく宣言の前に先読みが見つける）
         raise res.question("keep_voided_discard_coin", f"{detail}（［KEEP］でトラッシュの効果がなくなる）")

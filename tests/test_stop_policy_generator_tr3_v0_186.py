@@ -142,7 +142,7 @@ class AdoptionRecordTest(unittest.TestCase):
         ids = {a["id"] for a in self.ledger["continuation_agreements"]["agreements"]}
         self.assertLessEqual({"AGR-PLAY-TR3-SET", "AGR-PLAY-TR3-GUST", "AGR-PLAY-TR3-SWITCH", "AGR-PLAY-TR3-POTION"}, ids)
         status = self.ledger["decision_status"]["DEC-USE-WITHOUT-EFFECT"]
-        self.assertEqual((status["status"], status["agreements"]), ("partly_agreed", ["AGR-PLAY-TR3-GUST", "AGR-PLAY-TR3-SWITCH", "AGR-PLAY-TR3-POTION"]))
+        self.assertEqual((status["status"], status["agreements"][:3]), ("partly_agreed", ["AGR-PLAY-TR3-GUST", "AGR-PLAY-TR3-SWITCH", "AGR-PLAY-TR3-POTION"]))  # v0.276: あとの版の合意（TR29 の DR13）が続く
         self.assertIn("0.186.0", [u["version"] for u in self.ledger["updates"]])
         self.assertEqual(B.agreement_problems(self.ledger), [])
 
