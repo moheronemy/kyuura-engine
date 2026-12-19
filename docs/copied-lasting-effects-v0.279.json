@@ -97,11 +97,72 @@
    },
    "evidence": "kyuura-engine-verification-v0.278/tr31-full-rerun/（リポジトリの外）",
    "limits": "件数を比べるための簡易の実行。終局後の検査はしていない"
+  },
+  "rerun_0_279": {
+   "commit": "a5272eb",
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "games": 5,
+   "rejections": {
+    "before": 31,
+    "after": 9
+   },
+   "games_with_rejection": {
+    "before": 5,
+    "after": 3
+   },
+   "UNSUPPORTED_COPIED_ATTACK": {
+    "before": {
+     "count": 27,
+     "games": 4
+    },
+    "after": {
+     "count": 6,
+     "games": 2
+    }
+   },
+   "UNSUPPORTED_MIRROR_MOVE_ATTACK": {
+    "before": {
+     "count": 2,
+     "games": 1
+    },
+    "after": {
+     "count": 1,
+     "games": 1
+    }
+   },
+   "termination": {
+    "game_over": 5
+   },
+   "final_state_checks": {
+    "invariants": 0,
+    "log_problems": 0,
+    "serialization": 0,
+    "observation": 0
+   },
+   "copied": {
+    "どくをだす": 24,
+    "ドわすれ": 1
+   },
+   "evidence": "kyuura-engine-verification-v0.279/tr31-copy-rerun/（リポジトリの外）",
+   "limits": "簡易の実行。297 局の全体はやり直していない"
+  },
+  "log_audit_fix": {
+   "commit": "d93cee7",
+   "file": "tests/log_audit.py",
+   "engine_behavior_changed": false
   }
  },
  "tests": {
   "new_module": "tests/test_copied_lasting_effects_v0_279.py",
   "new_tests": 13,
-  "updated_existing_tests": 8
+  "updated_existing_tests": 8,
+  "full": {
+   "commit": "d93cee7",
+   "modules": 453,
+   "tests": 10388,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
