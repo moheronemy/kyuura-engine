@@ -297,13 +297,21 @@ class CounterTest(unittest.TestCase):
         audited(self, after)
 
     def test_copying_counter_stays_unsupported(self):
-        """まねたワザとしてのカウンターは既存の未対応（v0.31 の ``SelfRetaliation.copy_problem``）。内部エラーにしない。ゆびをふる・スケッチ。"""
+        """まねたワザとしてのカウンターは既存の未対応（v0.31 の ``SelfRetaliation.copy_problem``）。内部エラーにしない。ゆびをふる・スケッチ。
+
+        v0.279（docs/copied-lasting-effects-v0.279.md）: まねられるようになった（テストの名前は v0.101 のまま）。内部エラーにならず、返す効果はまねたポケモンが持つ。"""
         state = board(mon(CLEFAIRY, (W, W, W)), opponent=mon(WOBBUFFET, (P,)), turn=7)
-        error = rejects(self, state, UseAttack(0, 1), COPY_UNSUPPORTED)
-        self.assertIn("番をまたぐ効果", error.message)
+        done = answer(attack(state, 1), (0,))
+        [effect] = [e for e in done.players[0].active.persistent_effects if type(e).__name__ == "Retaliation"]
+        self.assertEqual((effect.attack_card, effect.attack_index), (WOBBUFFET, 0))
+        audited(self, done)
         _, given = counter_board(opponent=mon(SMEARGLE, (W, W)))
-        error = rejects(self, given, UseAttack(1, 0), COPY_UNSUPPORTED)
-        self.assertIn("番をまたぐ効果", error.message)
+        sketched = attack(given, 0, player=1)
+        while sketched.decision is not None:
+            sketched = answer(sketched, (sketched.decision.options[0],))
+        [effect] = [e for e in sketched.players[1].active.persistent_effects if type(e).__name__ == "Retaliation"]
+        self.assertEqual((effect.attack_card, effect.attack_index), (WOBBUFFET, 0))
+        audited(self, sketched)
 
     def test_cross_counter_is_unchanged(self):
         entry = DEFAULT_EFFECTS.attack_entry(ROCKETS_HITMONCHAN, 0)

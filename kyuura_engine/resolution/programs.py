@@ -3104,12 +3104,9 @@ class SelfRetaliation(Element):
     amount: int | None
     multiplier: int = 1  # v0.45: 受けたダメージの何倍を返すか（クロスカウンターは 2）
     on_heads: bool = False  # v0.45: はたらくときにコインを投げ、「おもて」のときだけ返す（クロスカウンター。``kernel.attack_damage_to_damage_source``）
+    # v0.279（docs/copied-lasting-effects-v0.279.md）: 相手のワザとして使える。効果を与えたワザを印刷したカードは、v0.49 の ``attack_card`` で記録する。写した
+    # ポケモンのカードにないワザを指さない効果なので、``copy_problem`` を持たない（v0.278 までは ``UNSUPPORTED``）
     phase: ClassVar[Phase] = Phase.EFFECT
-
-    def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
-        # v0.31: この持続する効果は、効果を与えたワザを、効果を持つポケモンのカードのワザの位置（``attack_index``）で持つ。相手のワザを自分のワザと
-        # して使ったときの効果は、その位置で表せない（書き出しの形を変えずには持てない）ので、エンジンの未対応として選べない
-        return UNSUPPORTED, "番をまたぐ効果を、効果を持つポケモンのカードのワザの位置で記録するので、相手のワザとして使った効果を表せない"
 
     def run(self, run: AttackRun) -> bool:
         attacker = run.attacker()
@@ -5536,15 +5533,11 @@ class OpponentAttackLock(Element):
     # v0.117: 「相手が「たねポケモン」なら」（オドシシの「いかく」）。相手の対戦ポケモンが説明の「たねポケモン」（``effects.field_is_basic_in_text``。ワザを印刷したカードの説明の版）で
     # なければ選ばず、効果を与えない（処理の対象がない。p.309）。決まらない（neo の説明の場のベイビィポケモン）なら NB1
     basic_only: bool = False
+    # v0.279（docs/copied-lasting-effects-v0.279.md）: 相手のワザとして使える。効果を与えたワザを印刷したカードは、v0.49 の ``attack_card`` で記録する。写した
+    # ポケモンのカードにないワザを指さない効果なので、``copy_problem`` を持たない（v0.278 までは ``UNSUPPORTED``）
     phase: ClassVar[Phase] = Phase.EFFECT
     decision_kind: ClassVar[str] = SELECT_OPPONENT_ATTACK
     opponent_element: ClassVar[str] = E.ATTACK_LOCK_ELEMENT
-
-    def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
-        # v0.36: 効果（``CannotUseAttack``）は、効果を与えたワザを効果を与えたポケモンのカードのワザの位置（``attack_index``）で記録するので、相手のワザ
-        # として使った「ドわすれ」の効果を表せない（v0.35 は選べて、効果を与えたところで不変条件の違反（内部エラー）になっていた。あわあわ・きあいだめと
-        # 同じ扱いにした。docs/sand-attack-retreat-lock-v0.36.md 5 章）
-        return UNSUPPORTED, "番をまたぐ効果を、効果を与えたポケモンのカードのワザの位置で記録するので、相手のワザとして使った効果を表せない"
 
     def light_pulse_effect_coin_path(self, run: AttackRun) -> bool:
         """v0.232（docs/light-pulse-attack-attach-lock-coin-v0.232.md）: ［ひかりのはどう］の相手にも、この要素の、選んだワザの次の相手の番の禁止のコインを投げる経路か
@@ -15874,11 +15867,10 @@ class OpponentPursuitOnRetreat(Element):
     v0.116 の ``OpponentAttachStatusTrigger`` と同じ形（ダメージの要素のあと・``reaches`` の効果の要素・このワザで HP 以上なら与えない・発生源は実際に使ったポケモンのいちばん上のカード）。"""
 
     amount: int = 10
+    # v0.279（docs/copied-lasting-effects-v0.279.md）: 相手のワザとして使える。効果を与えたワザを印刷したカードは、v0.49 の ``attack_card`` で記録する。写した
+    # ポケモンのカードにないワザを指さない効果なので、``copy_problem`` を持たない（v0.278 までは ``UNSUPPORTED``）
     phase: ClassVar[Phase] = Phase.EFFECT
     opponent_element: ClassVar[str] = E.RETREAT_PURSUIT_ELEMENT
-
-    def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
-        return UNSUPPORTED, "番をまたぐ効果を、効果を与えたポケモンのカードのワザで記録するので、相手のワザとして使った効果を表せない"
 
     def has_target(self, run: AttackRun) -> bool:
         return not run.knocked_out(run.opponent_active())
@@ -16456,10 +16448,9 @@ class SelfSecretePoison(Element):
     与える（v0.12 の ``SelfRetaliation`` と同じ形。自分への効果なので「とうめい」は評価しない。HP 以上なら与えない）。"""
 
     amount: int = 10
+    # v0.279（docs/copied-lasting-effects-v0.279.md）: 相手のワザとして使える。効果を与えたワザを印刷したカードは、v0.49 の ``attack_card`` で記録する。写した
+    # ポケモンのカードにないワザを指さない効果なので、``copy_problem`` を持たない（v0.278 までは ``UNSUPPORTED``）
     phase: ClassVar[Phase] = Phase.EFFECT
-
-    def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
-        return UNSUPPORTED, "番をまたぐ効果を、効果を持つポケモンのカードのワザの位置で記録するので、相手のワザとして使った効果を表せない（v0.12 の返す効果と同じ）"
 
     def run(self, run: AttackRun) -> bool:
         from ..state import SecretePoison
@@ -16554,7 +16545,7 @@ class SelfFailureWaiver(Element):
     - 効果を持つのはワザを使ったポケモン自身。失効を決める参照先は、このワザを受けた相手（今の相手の対戦ポケモンの場の番号）。失敗しなくなるワザは同じカードの ``target_name`` のワザの位置
     - 受けた相手がワザの効果の要素を受けない状態（「ワザをうけない」状態・バリアー・［クリスタルボディ］・［ニュートラルシールド］などの ``first_void``、「とうめい」）なら、相手への効果として
       評価するかが決まらない（LO1。問い ``lock_on_protected_target``。コインを投げない）
-    - 相手のワザとして使う（写す）効果は表せない（番をまたぐ効果をワザの位置で記録する。v0.12 の返す効果と同じ ``UNSUPPORTED``）"""
+    - 相手のワザとして使う（写す）効果は表せない（失敗しなくなるワザ ``target_name`` が、写したポケモンのカードにない。``UNSUPPORTED``）"""
 
     target_name: str
     phase: ClassVar[Phase] = Phase.EFFECT
