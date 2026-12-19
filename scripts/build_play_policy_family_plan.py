@@ -347,6 +347,19 @@ SPEC_ADOPTIONS.update({
                                                    "［くつろぐかおり］がバトル場ではたらく場面・族のほかのコードは入っていない")},
 })
 
+# v0.278（docs/play-convention-tr31-v0.278.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.272.md）の E10・F6 の採用（候補ではない。オニスズメの「オウムがえし」の OM1・OM2 の規約）
+_TR31_ADOPTION = {"on": "2026-12-19", "by": "user", "version": "0.278.0", "set": ["CS-KYUURA-PLAY-TR31", 1], "document": "docs/play-convention-tr31-v0.278.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.272.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REFLECT-ONCE": {**_TR31_ADOPTION, "convention": ["PC-MIRROR-MOVE-REFLECT-ONCE", 1],
+                                    "scenes": ["UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"],
+                                    "note": ("OM1 の規約（受けたねむり・こんらんを 1 度だけ与え、与えた効果はふつうに続く）。"
+                                             "どく・持続する効果・2 つ以上の特殊状態の場面・族のほかのコードは入っていない")},
+    "PC-MIRROR-MOVE-ATTACK-ONLY": {**_TR31_ADOPTION, "convention": ["PC-MIRROR-MOVE-ATTACK-ONLY", 1],
+                                   "scenes": ["UNRESOLVED_MIRROR_MOVE_NON_ATTACK"],
+                                   "note": "OM2 の規約（相手のワザで受けたダメージ・効果だけを与える）。族のほかのコードは入っていない"},
+})
+
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
 # ---------------------------------------------------------------------------------------------------------------------------------------------------

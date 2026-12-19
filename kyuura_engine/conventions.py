@@ -1500,9 +1500,63 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.278（docs/play-convention-tr31-v0.278.md）: オニスズメの「オウムがえし」（「前の相手の番に、このカードが受けたダメージと効果を【相手】に与える。「オウムがえし」の効果は
+# 1回で消える。」）の続行規約 2 件（OM1・OM2）。利用者の決定（2026-12-19。決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E10 の案 A: 受けたものを 1 度だけ与え、与えた効果は
+# ふつうに続く。F6 の案 A: 相手のワザで受けたダメージ・効果だけを与える）。公式の裁定・エラッタ・kyuura の研究上の解決ではない（OM1・OM2 の停止コードは厳密側・既存の集合で active の
+# まま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR31@1 だけに入れる。当てるのは ``resolution.programs.ReflectCheck`` の 2 か所。OM1 は、受けた続く効果がねむり・こんらんの
+# どちらか 1 つだけの場面に当てる（どく・持続する効果・2 つ以上の特殊状態は、この規約の集合でも今までどおり止まる）
+
+TR31_SET_ID = "CS-KYUURA-PLAY-TR31"
+TR31_ADOPTION = ("利用者の決定（2026-12-19。決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E10 の案 A: 受けたものを 1 度だけ与え、与えた効果はふつうに続く。F6 の案 A: 相手の"
+                 "ワザで受けたダメージ・効果だけを与える。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR31_REFERENCES = ("docs/play-convention-tr31-v0.278.md", "docs/play-stop-decision-sheet-v0.272.md")
+
+MIRROR_MOVE_REFLECT_ONCE_ID = "PC-MIRROR-MOVE-REFLECT-ONCE"
+MIRROR_MOVE_ATTACK_ONLY_ID = "PC-MIRROR-MOVE-ATTACK-ONLY"
+
+_TR31_CONVENTIONS = (
+    Convention(MIRROR_MOVE_REFLECT_ONCE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "受けたダメージと効果を与えるワザは、受けた続く効果（ねむり・こんらん）を 1 度だけ与え、与えた効果はふつうに続く",
+               content={"adoption": TR31_ADOPTION,
+                        "applies_when": ("OM1 の停止コードで止める箇所（前の相手の番に受けたダメージと効果を相手に与えるワザの、与えるものを確かめる要素）で、受けた続く効果が"
+                                         "ねむり・こんらんのどちらか 1 つだけ（マヒもいっしょに受けていない）のとき"),
+                        "identification": "停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT。カード ID では分けない",
+                        "on_apply": {"log": "規約を当てた記録（ワザを使ったプレイヤー・ワザ・ワザを使ったポケモンの場の番号 pokemon_id・与える特殊状態 element）",
+                                     "effect": ("止めずに、受けたダメージのあと、受けた特殊状態を相手の対戦ポケモンに 1 度だけ与える（与え方はほかの特殊状態を与えるワザと同じ）。"
+                                                "与えた特殊状態は、ふつうの特殊状態と同じに続く（「1回で消える」で消さない）"),
+                                     "order": "今までの停止と同じ位置（与えるものを確かめる要素。ダメージの前）に記録する"},
+                        "record": ["player", "source", "pokemon_id", "element"],
+                        "unchanged": ["どくを受けていたとき（どくの量が受けた記録にない。止める）", "持続する効果を受けていたとき（与える処理がない。止める）",
+                                      "ねむり・こんらん・マヒのうち 2 つ以上を受けていたとき（与える順番が要る。止める）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT",), references=TR31_REFERENCES),
+    Convention(MIRROR_MOVE_ATTACK_ONLY_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "受けたダメージと効果を与えるワザは、相手のワザで受けたダメージ・効果だけを与える（ワザ以外で受けたものは与えない）",
+               content={"adoption": TR31_ADOPTION,
+                        "applies_when": ("OM2 の停止コードで止める箇所（前の相手の番に受けたダメージと効果を相手に与えるワザの、与えるものを確かめる要素）で、ワザを使ったポケモンが"
+                                         "前の相手の番に、ワザ以外（トレーナー・特殊能力など）でダメージ・効果を受けていたとき"),
+                        "identification": "停止コード UNRESOLVED_MIRROR_MOVE_NON_ATTACK。カード ID では分けない",
+                        "on_apply": {"log": "規約を当てた記録（ワザを使ったプレイヤー・ワザ・ワザを使ったポケモンの場の番号 pokemon_id）",
+                                     "effect": ("止めずに、相手のワザで受けた記録だけを読んで続ける（ワザ以外で受けたダメージ・効果は与えない。相手のワザを受けていなければ、"
+                                                "与えるものはない）"),
+                                     "order": "今までの停止と同じ位置（与えるものを確かめる要素の最初）に記録する"},
+                        "record": ["player", "source", "pokemon_id"],
+                        "unchanged": ["相手のワザで受けたものの扱い（OM1・エンジンの未対応の効果は今までどおり）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_MIRROR_MOVE_NON_ATTACK",), references=TR31_REFERENCES),
+)
+TR31_MEMBERS = tuple((c.id, c.version) for c in _TR31_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR31_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR31_SET_ID, 1): ConventionSet(TR31_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR30_SET_ID, 1)].members + TR31_MEMBERS,
+                                    description=("v0.278 の開発用の部分的な集合: CS-KYUURA-PLAY-TR30@1 の 48 規約と、受けたダメージと効果を与えるワザの続行規約 2 件"
+                                                 "（受けたねむり・こんらんを 1 度だけ与える・相手のワザで受けたものだけを与える）。続行規約の場面だけを続け、ほかの未決の場面では"
+                                                 "今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1569,6 +1623,8 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-TRANSFORM-ENERGY-ANY-COLOR", 1): "sha256:918c7a54dbde28442b68aad3afeb577d70f6882949baf7b4654d43e2498be68a",
     ("PC-ENERGY-DRAIN-NO-ENERGY-COIN", 1): "sha256:f196fea23746e8a3ce88dc0a772d09ec50d383924938f2e6d17a9b0c367140f7",
     ("PC-DISCARDED-ENERGY-BONUS-APPLIES", 1): "sha256:b86cac4c8cbad67050cc672699076f4889252963df859e3affd447f3feb593e2",
+    ("PC-MIRROR-MOVE-REFLECT-ONCE", 1): "sha256:c136c49e151d95d5a84ff8e0748e588979cf33a081e38f3dd6f66e19a784ca62",
+    ("PC-MIRROR-MOVE-ATTACK-ONLY", 1): "sha256:7d2cfae95d39b95995ca034b0f10176b869157ead85677ee3635018500691507",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1602,6 +1658,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR28", 1): "sha256:770b01cdfa04070d416276419aa38058280a0616da7ac3ed73b73525db332e15",  # v0.275: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR29", 1): "sha256:b3dff3c97d1a870ed6700136596832be8816c49af846ee4f141935f85aaa9cbd",  # v0.276: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR30", 1): "sha256:2cbec76136ead6fcce2773b881992a34a01f2acc649c7b6b8b0a4ea7ed3e6c37",  # v0.277: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR31", 1): "sha256:c88da64faf2000a509c88d8f8b753db76a7f42a7c9442cfd00633ef4f52bbe43",  # v0.278: 開発用の部分的な集合
 })
 
 

@@ -20852,6 +20852,8 @@ class ReflectReceivedDamageAndEffects(AttackEffect):
     - 前の相手の番に、ワザ以外（トレーナー・特殊能力など）でダメージ・効果を受けていれば、それも与えるかが決まらない（OM2）
     - 「1回で消える」の「オウムがえし」の効果を、受けたものを 1 度だけ与えることと読むなら、受けた記録は前の相手の番だけを読み、ワザは番に 1 回なので、同じ記録を 2 度与える
       ことはない（記録を消費する状態は持たない）
+    - v0.278（docs/play-convention-tr31-v0.278.md）: OM1・OM2 の続行規約のある集合では、受けたねむり・こんらん（どちらか 1 つ）を 1 度だけ与え（要素
+      ``programs.ReflectedLasting``。与えた特殊状態はふつうに続く）、ワザ以外で受けたものは与えない。規約のない集合では今までどおり止める
     """
 
     implementation_id = "reflect_received_damage_and_effects"

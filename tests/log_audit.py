@@ -10689,6 +10689,11 @@ TR29_RULES = {
 TR30_RULES = {
     "PC-DISCARDED-ENERGY-BONUS-APPLIES": (1, {"UNRESOLVED_DISCARDED_ENERGY_DAMAGE_BONUS"}, {"player", "source", "pokemon_id", "target", "card", "amount"}),
 }
+# v0.278（docs/play-convention-tr31-v0.278.md）: 受けたダメージと効果を与えるワザ（オニスズメの「オウムがえし」）の続行規約 2 件（OM1・OM2）の記録
+TR31_RULES = {
+    "PC-MIRROR-MOVE-REFLECT-ONCE": (1, {"UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"}, {"player", "source", "pokemon_id", "element"}),
+    "PC-MIRROR-MOVE-ATTACK-ONLY": (1, {"UNRESOLVED_MIRROR_MOVE_NON_ATTACK"}, {"player", "source", "pokemon_id"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10768,9 +10773,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11099,6 +11104,37 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {i} 番のトラッシュするエネルギーカードの変更効果を当てはめる規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"
                                 f"相手 {target!r}・カード {card!r}・数 {amount!r}）が、ワザの宣言・すぐあとのトラッシュ・そのあとのダメージの記録と合わない")
+        # 32. v0.278: 受けたダメージと効果を与えるワザの続行規約の記録（TR31）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ワザを使ったポケモンの場の番号（受けた続く効果を
+        # 与える規約は、与える特殊状態 element（ねむり・こんらん）も）。同じ番に、そのプレイヤーのワザの宣言が前にあり、同じ番に同じ規約の記録が前にない。
+        # 受けた続く効果を与える規約（OM1）: すぐあとが、そのワザ・そのポケモンの与えるものの記録（reflect_received）で、その効果の種類に element が入っている。
+        # 相手のワザで受けたものだけを与える規約（OM2）: すぐあとが、そのワザ・そのポケモンの与えるものの記録（reflect_received）・与えるものがない記録（mirror_move_none）か、
+        # 同じワザ・同じポケモンの OM1 の規約の記録
+        for i, e in enumerate(log):
+            if e["kind"] == "reflect_received" and any(kind in ("sleep", "confusion") for kind in e.get("effects", ())):
+                # 逆向き: ねむり・こんらんを与える記録の直前は、同じワザ・同じポケモンの、その特殊状態の OM1 の規約の記録（規約なしに続く効果を与えない）
+                prior = log[i - 1] if i else None
+                if not (prior is not None and prior["kind"] == "convention_applied" and prior.get("convention") == "PC-MIRROR-MOVE-REFLECT-ONCE"
+                        and prior.get("source") == e.get("effect") and prior.get("pokemon_id") == e.get("pokemon_id") and prior.get("element") in e.get("effects", ())
+                        and len([kind for kind in e.get("effects", ()) if kind in ("sleep", "confusion", "paralysis")]) == 1):
+                    problems.append(f"{where} の {i} 番の与えるものの記録（効果 {e.get('effects')!r}）の直前に、受けた続く効果を与える規約の記録がない")
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR31_RULES:
+                continue
+            player, source, pid, element = (e.get(k) for k in ("player", "source", "pokemon_id", "element"))
+            once = e["convention"] == "PC-MIRROR-MOVE-REFLECT-ONCE"
+            after = log[i + 1] if i + 1 < len(log) else None
+            same = after is not None and all(after.get(k) == v for k, v in (("turn", e.get("turn")), ("player", player), ("pokemon_id", pid)))
+            ok = (player in (0, 1) and type(source) is str and "#" in source and type(pid) is int
+                  and any(x["kind"] == "attack" and x.get("turn") == e.get("turn") and x.get("player") == player for x in log[:i])
+                  and not any(x["kind"] == "convention_applied" and all(x.get(k) == e.get(k) for k in ("convention", "turn")) for x in log[:i])
+                  and same)
+            if ok and once:
+                ok = element in ("sleep", "confusion") and after["kind"] == "reflect_received" and after.get("effect") == source and element in after.get("effects", ())
+            elif ok:
+                ok = ((after["kind"] in ("reflect_received", "mirror_move_none") and after.get("effect") == source)
+                      or (after["kind"] == "convention_applied" and after.get("convention") == "PC-MIRROR-MOVE-REFLECT-ONCE" and after.get("source") == source))
+            if not ok:
+                problems.append(f"{where} の {i} 番の受けたダメージと効果を与えるワザの規約の記録（{e.get('convention')}・プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"
+                                f"特殊状態 {element!r}）が、ワザの宣言・すぐあとの与えるものの記録と合わない")
         # 29. v0.275: ［へんしん］のメタモンについている基本エネルギーカードを、数える・トラッシュするときもどの色としても扱う規約の記録（TR28）。ワザを使ったプレイヤー・
         # ワザ（「版#位置」）・数える・選ぶポケモンの場の番号とその持ち主（ワザを使ったプレイヤー）・要素の種類・聞いた色。同じ番に、そのプレイヤーのワザの宣言があり
         # （ワザの位置が同じか、宣言から記録までに相手のワザを自分のワザとして使う記録 copy_attack がある）、宣言から記録までに、番の終わり・同じ内容の同じ規約の記録が

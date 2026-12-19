@@ -684,6 +684,32 @@ CONTINUATION_AGREEMENTS += [
                  "ワザが使われた時の特殊状態で決める特殊能力がバトル場ではたらく場面（CP1 の比べと重なる）と加算でない変更効果を入れないこと（止める）は、"
                  "その決定を当てた実装の読み方。厳密側の停止（DK1）は active のまま")},
 ]
+# v0.278（docs/play-convention-tr31-v0.278.md）: オニスズメの「オウムがえし」（受けたダメージと効果を与えるワザ）の続行規約 2 件（OM1・OM2）の採用
+# （2026-12-19 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E10 の案 A と F6 の案 A）。開発用の部分的な集合 CS-KYUURA-PLAY-TR31@1 の 2 規約。
+# この記録は実装と同じ単位で入力へ
+TR31_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-19",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E10 の案 A: 受けたものを 1 度だけ与える。与えた効果はふつうに続く。"
+                                   "F6 の案 A: 相手のワザで受けたダメージ・効果だけを与える。入れ方は続行規約で、F6 は E10 といっしょに入れる。規約 PC-MIRROR-MOVE-REFLECT-ONCE@1・"
+                                   "PC-MIRROR-MOVE-ATTACK-ONLY@1・集合 CS-KYUURA-PLAY-TR31@1（TR30@1 の 48 規約 + 2）・TR31 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR31-SET", "source": TR31_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR31@1（CS-KYUURA-PLAY-TR30@1 の 48 規約と TR31 の 2 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR31@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1・TR10@1・TR11@1・TR12@1・TR13@1・TR14@1・TR15@1・TR16@1・TR17@1・TR18@1・TR19@1・TR20@1・TR21@1・TR22@1・TR23@1・TR24@1・TR25@1・TR26@1・TR27@1・TR28@1・TR29@1・"
+                 "TR30@1 は同じ ID・版・中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR31-MIRROR-MOVE-REFLECT-ONCE", "source": TR31_AGREEMENT_SOURCE,
+     "statement": ("PC-MIRROR-MOVE-REFLECT-ONCE@1: 受けたダメージと効果を与えるワザは、受けた続く効果（ねむり・こんらん）を 1 度だけ与え、与えた効果はふつうに続く。"),
+     "reading": ("停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）で止める 1 か所（resolution.programs.ReflectCheck）。利用者が明示して決めたのは、受けたものを 1 度だけ"
+                 "与え、与えた効果はふつうに続くこと。当てる場面を、受けた続く効果がねむり・こんらんのどちらか 1 つだけのときにすること（どく（どくの量が受けた記録にない）・"
+                 "持続する効果（与える処理がない）・2 つ以上の特殊状態（与える順番が要る）は止める）・受けたダメージのあとに特殊状態を与えることは、その決定を当てた実装の読み方。"
+                 "厳密側の停止（OM1）は active のまま")},
+    {"id": "AGR-PLAY-TR31-MIRROR-MOVE-ATTACK-ONLY", "source": TR31_AGREEMENT_SOURCE,
+     "statement": ("PC-MIRROR-MOVE-ATTACK-ONLY@1: 受けたダメージと効果を与えるワザは、相手のワザで受けたダメージ・効果だけを与える（ワザ以外で受けたものは与えない）。"),
+     "reading": ("停止コード UNRESOLVED_MIRROR_MOVE_NON_ATTACK（OM2）で止める 1 か所（resolution.programs.ReflectCheck）。利用者が明示して決めたのは、相手のワザで受けた"
+                 "ダメージ・効果だけを与えること。相手のワザを受けていなければ与えるものがない（何もしない）こと・相手のワザで受けたものの扱い（OM1・エンジンの未対応の効果）を"
+                 "今までどおりにすることは、その決定を当てた実装の読み方。厳密側の停止（OM2）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -760,7 +786,8 @@ DECISION_STATUS = {
                                                                     "AGR-PLAY-TR17-HYPER-TEXTURE-UNMARKED", "AGR-PLAY-TR18-OPPONENT-POKEMON-COUNTERS-ACTIVE",
                                                                     "AGR-PLAY-TR19-MIRROR-MOVE-ENERGY-NOT-REQUIRED",
                                                                     "AGR-PLAY-TR24-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED",
-                                                                    "AGR-PLAY-TR25-SELF-EXCLUDING-POWER-ONE-WORKS"],
+                                                                    "AGR-PLAY-TR25-SELF-EXCLUDING-POWER-ONE-WORKS",
+                                                                    "AGR-PLAY-TR31-MIRROR-MOVE-REFLECT-ONCE", "AGR-PLAY-TR31-MIRROR-MOVE-ATTACK-ONLY"],
                           "note": ("v0.145: PO2（［ポイズンミスト］の当てはまる相手）だけを続行側の規約 PC-POISON-MIST-TARGETS@1 として採用。ほかの文面の読み方・厳密側は未決のまま。"
                                    "v0.260: LB1（［でんせつのからだ］のポケモンを対象にするトレーナー）を、続行側の集合 CS-KYUURA-PLAY-TR13@1 の規約 "
                                    "PC-LEGEND-BODY-TRAINER-TARGET@1（選べて使える。そのポケモンへの効果だけが起こらない。印のある 7 つの型）として採用。印のない型・LB2・"
@@ -773,7 +800,11 @@ DECISION_STATUS = {
                                    "厳密側は未決のまま。v0.271: PG1（弱点・抵抗力のないポケモンの弱点・抵抗力を「かえる」ワザ）を、続行側の集合 "
                                    "CS-KYUURA-PLAY-TR24@1 の規約 PC-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED@1（何もしない）として採用。ほかの文面の読み方・厳密側は未決のまま。"
                                    "v0.272: DF1（同じ力が 2 匹以上ではたらきうるとき）のうち［わるいはどう］の箇所を、続行側の集合 CS-KYUURA-PLAY-TR25@1 の規約 "
-                                   "PC-SELF-EXCLUDING-POWER-ONE-WORKS@1（1 つだけはたらく）として採用。DF1 のダメージの計算の箇所・ほかの文面の読み方・厳密側は未決のまま")},
+                                   "PC-SELF-EXCLUDING-POWER-ONE-WORKS@1（1 つだけはたらく）として採用。DF1 のダメージの計算の箇所・ほかの文面の読み方・厳密側は未決のまま。"
+                                   "v0.278: OM1（オニスズメの「オウムがえし」で続く効果を与えるとき）のうちねむり・こんらんの場面と、OM2（ワザ以外で受けたものを含むか）を、"
+                                   "続行側の集合 CS-KYUURA-PLAY-TR31@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE@1（1 度だけ与え、与えた効果はふつうに続く）・"
+                                   "PC-MIRROR-MOVE-ATTACK-ONLY@1（相手のワザで受けたものだけを与える）として採用。OM1 のどく・持続する効果・2 つ以上の特殊状態の場面・"
+                                   "ほかの文面の読み方・厳密側は未決のまま")},
     "DEC-LASTING-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-SOURCE-LEFT", "AGR-PLAY-TR8-LUCKY-STADIUM-REPLACEMENT"],
                              "note": ("v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・"
                                       "ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」の"
@@ -2243,6 +2274,17 @@ UPDATES = [
      "new_entries": ["continuation_agreements（AGR-PLAY-TR30-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・"
                    "TR25・TR26・TR27・TR28・TR29 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない")},
+    {"version": "0.278.0", "work": "オニスズメの「オウムがえし」（OM1・OM2）の続行規約 2 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR31@1）",
+     "document": "docs/play-convention-tr31-v0.278.md",
+     "base": {"commit": "c025c26", "branch_of_base": "main（0.277.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR31-* の 3 項目（2026-12-19。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-TEXT-READINGS の合意に 2 項目を足した。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-TEXT-READINGS）",
+                         "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT・UNRESOLVED_MIRROR_MOVE_NON_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR31-* の 3 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・"
+                   "TR25・TR26・TR27・TR28・TR29・TR30 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}
