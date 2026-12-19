@@ -1068,15 +1068,18 @@ class CrossCounterTest(unittest.TestCase):
             self.assertEqual(len(finals), 1)
 
     def test_copying_is_engine_unsupported(self):
-        """相手のワザとして使う（ゆびをふる）のは、エンジンの未対応（v0.31 の SelfRetaliation と同じ）。"""
+        """相手のワザとして使う（ゆびをふる）のは、エンジンの未対応（v0.31 の SelfRetaliation と同じ）。
+
+        v0.279（docs/copied-lasting-effects-v0.279.md）: まねられるようになった（テストの名前は v0.45 のまま）。返す効果は、まねたポケモンが持つ。"""
         state = board(mon(CLEFAIRY, (P, P, P)), mon(ROCKETS_HITMONCHAN, (F,)))
         waiting = attack(state, 1)
         d = waiting.decision
         self.assertEqual(d.kind, SELECT_ATTACK)
-        self.assertIn(0, d.context_value("unsupported_choices"))
-        with self.assertRaises(UnsupportedError) as raised:
-            answer(waiting, (0,))
-        self.assertEqual(raised.exception.code, "UNSUPPORTED_COPIED_ATTACK")
+        self.assertNotIn(0, d.context_value("unsupported_choices", ()))
+        done = answer(waiting, (0,))
+        [effect] = [e for e in done.players[0].active.persistent_effects if type(e).__name__ == "Retaliation"]
+        self.assertEqual((effect.attack_card, effect.attack_index, effect.multiplier, effect.on_heads), (ROCKETS_HITMONCHAN, 0, 2, True))
+        self.assertEqual(check_invariants(done), [])
 
 
 # ---------------------------------------------------------------- たすけをよぶ・スパイラルショット

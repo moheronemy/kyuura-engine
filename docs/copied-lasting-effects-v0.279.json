@@ -1,0 +1,107 @@
+{
+ "version": "0.279.0",
+ "date": "2026-12-19",
+ "base": "f7a1262",
+ "conventions_changed": false,
+ "export_format_changed": false,
+ "stop_codes": [
+  "UNSUPPORTED_COPIED_ATTACK",
+  "UNSUPPORTED_MIRROR_MOVE_ATTACK"
+ ],
+ "lifted": [
+  {
+   "element": "SelfRetaliation",
+   "attacks": [
+    "ほのおのかべ",
+    "こうらがえし",
+    "カウンター",
+    "クロスカウンター"
+   ],
+   "holder": "copier"
+  },
+  {
+   "element": "SelfSecretePoison",
+   "attacks": [
+    "どくをだす"
+   ],
+   "holder": "copier"
+  },
+  {
+   "element": "OpponentAttackLock",
+   "attacks": [
+    "ドわすれ",
+    "かなしばり",
+    "いかく"
+   ],
+   "holder": "opponent_active"
+  },
+  {
+   "element": "OpponentPursuitOnRetreat",
+   "attacks": [
+    "おいうち"
+   ],
+   "holder": "opponent_active"
+  }
+ ],
+ "kept": [
+  {
+   "element": "SelfNextTurnAttackDamage",
+   "attacks": [
+    "つるぎのまい",
+    "きあいだめ"
+   ],
+   "reason": "同じカードの別のワザを指す"
+  },
+  {
+   "element": "SelfAttackLock",
+   "attacks": [
+    "あわあわ",
+    "メガバーン",
+    "きあいずつき"
+   ],
+   "reason": "写したポケモンがそのワザをもう一度写して使えるかが決まらない"
+  },
+  {
+   "element": "SelfFailureWaiver",
+   "attacks": [
+    "ロックオン"
+   ],
+   "reason": "同じカードの別のワザを指す"
+  }
+ ],
+ "audit": {
+  "full_rerun_0_278": {
+   "commit": "f7a1262",
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "games": 297,
+   "rejections": 95,
+   "games_with_rejection": 35,
+   "previous": {
+    "version": "0.272.0",
+    "set": "CS-KYUURA-PLAY-TR25@1",
+    "rejections": 172,
+    "games_with_rejection": 58
+   },
+   "termination": {
+    "game_over": 293,
+    "limit_accepted": 1,
+    "no_progress": 3
+   },
+   "UNSUPPORTED_COPIED_ATTACK": {
+    "count": 27,
+    "games": 4
+   },
+   "UNSUPPORTED_MIRROR_MOVE_ATTACK": {
+    "count": 2,
+    "games": 1
+   },
+   "evidence": "kyuura-engine-verification-v0.278/tr31-full-rerun/（リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_copied_lasting_effects_v0_279.py",
+  "new_tests": 13,
+  "updated_existing_tests": 8
+ }
+}

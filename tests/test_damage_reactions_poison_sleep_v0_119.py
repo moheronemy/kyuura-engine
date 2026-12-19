@@ -717,8 +717,13 @@ class SecretePoisonTest(unittest.TestCase):
         self.assertIsNone(last(guarded, "secrete_poison"))
 
     def test_copy_is_unsupported(self):
-        """相手のワザとして使う（ゆびをふる）と、効果を持つポケモンのカードのワザの位置で記録するので表せない（エンジンの未対応。v0.12 の返す効果と同じ）。"""
-        rejects(self, board(mon(H.CLEFAIRY, (W, W, W)), opponent=mon(KAKUNA)), UseAttack(0, 1), "UNSUPPORTED_COPIED_ATTACK")
+        """相手のワザとして使う（ゆびをふる）と、効果を持つポケモンのカードのワザの位置で記録するので表せない（エンジンの未対応。v0.12 の返す効果と同じ）。
+
+        v0.279（docs/copied-lasting-effects-v0.279.md）: まねられるようになった（テストの名前は v0.119 のまま）。効果は、まねたポケモンが持つ。"""
+        done = answer(attack(board(mon(H.CLEFAIRY, (W, W, W)), opponent=mon(KAKUNA)), 1), (0,))
+        [effect] = [e for e in done.players[0].active.persistent_effects if e.kind == "secrete_poison"]
+        self.assertEqual((effect.attack_card, effect.attack_index, effect.amount), (KAKUNA, 0, 10))
+        audited(self, done)
 
     def test_only_next_opponent_turn(self):
         given = self.given()

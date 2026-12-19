@@ -858,9 +858,15 @@ class CopyTest(unittest.TestCase):
 
     def test_copying_amnesia_is_rejected_and_the_decision_waits(self):
         """ニョロゾの「ドわすれ」をまねるのはエンジンの未対応（v0.36 の ``OpponentAttackLock.copy_problem``。内部エラーではなく
-        ``UNSUPPORTED_COPIED_ATTACK``）。決定は待ったままで、おうふくびんたは選べる。"""
+        ``UNSUPPORTED_COPIED_ATTACK``）。決定は待ったままで、おうふくびんたは選べる。
+
+        v0.279（docs/copied-lasting-effects-v0.279.md）: まねられるようになった（テストの名前は v0.37 のまま）。使えなくするワザを選ぶ決定に進む。"""
         _, waiting, answer, _ = self.copy(mon(POLIWHIRL), 0)
-        assert_rejected(self, waiting, answer, "UNSUPPORTED_COPIED_ATTACK")
+        choosing = apply_kernel(waiting, answer)
+        locked = apply_kernel(choosing, ResolveDecision(0, choosing.decision.id, (1,)))
+        [effect] = [e for e in locked.players[1].active.persistent_effects if e.kind == "cannot_use_attack"]
+        self.assertEqual((effect.attack_card, effect.attack_index, effect.target_attack_index), (POLIWHIRL, 0, 1))
+        self.assertEqual(check_invariants(locked), [])
         done = apply_kernel(with_coin_results(waiting, H, H), ResolveDecision(0, waiting.decision.id, (1,)))
         self.assertEqual([e["amount"] for e in opponent_damage(done, len(waiting.log))], [60])
 

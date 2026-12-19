@@ -611,10 +611,12 @@ class OpponentAttackLockTest(unittest.TestCase):
         self.assertIn("attack_evaded", [e["kind"] for e in evaded.log])
 
     def test_copied_effects_are_rejected_before_state_changes(self):
-        """ゆびをふるで「きあいいっぱつ」「かなしばり」「きあいだめ」「はずむ」「ドわすれ」を選ぶと、既存と同じエンジンの未対応（状態を変える前）。「なきごえ」「にらみつける」は選べる。"""
-        for opponent, index, allowed in ((mon(MACHOP_ES2, (FIGHTING,)), 0, False), (mon(VENONAT_ES3, (GRASS,)), 0, False),
+        """ゆびをふるで「きあいいっぱつ」「かなしばり」「きあいだめ」「はずむ」「ドわすれ」を選ぶと、既存と同じエンジンの未対応（状態を変える前）。「なきごえ」「にらみつける」は選べる。
+
+        v0.279（docs/copied-lasting-effects-v0.279.md）: 「かなしばり」「ドわすれ」（相手のワザを使えなくする効果）は選べるようになった。"""
+        for opponent, index, allowed in ((mon(MACHOP_ES2, (FIGHTING,)), 0, False), (mon(VENONAT_ES3, (GRASS,)), 0, True),
                                          (mon(NIDORAN_M_ES1, (GRASS,)), 0, False), (mon(MARILL_PRN, (WATER,)), 0, False),
-                                         (mon(SLOWPOKE_PR1, (PSYCHIC,)), 1, False), (mon(CHARMANDER_ES1, (FIRE,)), 0, True),
+                                         (mon(SLOWPOKE_PR1, (PSYCHIC,)), 1, True), (mon(CHARMANDER_ES1, (FIRE,)), 0, True),
                                          (mon(CYNDAQUIL_PF1, (FIRE,)), 0, True)):
             with self.subTest(card=opponent["card"]):
                 state = board([], active=mon(CLEFAIRY, (WATER, WATER, WATER)), deck=DECK, opponent_active=opponent, opponent_deck=DECK)

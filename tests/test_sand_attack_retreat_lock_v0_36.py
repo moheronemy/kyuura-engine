@@ -585,11 +585,19 @@ class CopyTest(unittest.TestCase):
         self.assertEqual(done.decision.kind, "promote_active")
 
     def test_copying_amnesia_is_unsupported(self):
-        """v0.36: 「ドわすれ」をまねるのはエンジンの未対応（v0.35 は内部エラーだった。``OpponentAttackLock.copy_problem``）。"""
+        """v0.36: 「ドわすれ」をまねるのはエンジンの未対応（v0.35 は内部エラーだった。``OpponentAttackLock.copy_problem``）。
+
+        v0.279（docs/copied-lasting-effects-v0.279.md）: まねられるようになった（テストの名前は v0.36 のまま）。内部エラーにならず、効果は ``attack_card`` で記録する。"""
         from tests.helpers import MISTYS_POLIWAG
 
         state = board(mon(CLEFAIRY, (PSYCHIC, PSYCHIC, PSYCHIC)), mon(MISTYS_POLIWAG, (WATER, WATER)))
-        assert_stops(self, state, UseAttack(0, 1), "UNSUPPORTED_COPIED_ATTACK")
+        waiting = apply_kernel(state, UseAttack(0, 1))
+        self.assertEqual(waiting.decision.context_value("unsupported_choices"), (0,))  # 「あわあわ」は未対応のまま
+        choosing = apply_kernel(waiting, ResolveDecision(0, waiting.decision.id, (1,)))
+        done = apply_kernel(choosing, ResolveDecision(0, choosing.decision.id, (0,)))
+        [effect] = [e for e in done.players[1].active.persistent_effects if e.kind == "cannot_use_attack"]
+        self.assertEqual((effect.attack_card, effect.attack_index, effect.target_attack_index), (MISTYS_POLIWAG, 1, 0))
+        self.assertEqual(check_invariants(done), [])
 
 
 class IntegrityTest(unittest.TestCase):

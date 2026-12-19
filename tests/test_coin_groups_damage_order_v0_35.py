@@ -814,9 +814,16 @@ class BubblesTest(unittest.TestCase):
     def test_copying_bubbles_is_unsupported(self):
         """「あわあわ」をまねるのも未対応（自分への番をまたぐ効果）。v0.36 から「ドわすれ」も未対応（効果 ``CannotUseAttack`` は、効果を与えたワザを効果を
         与えたポケモンのカードのワザの位置で記録するので、まねた効果を表せない。v0.35 は選べて、効果を与えたところで不変条件の違反（内部エラー）になって
-        いた。docs/sand-attack-retreat-lock-v0.36.md 5 章）。ニョロモのワザはどちらも処理できないので、ゆびをふるの宣言の前に止まる（状態は変わらない）。"""
+        いた。docs/sand-attack-retreat-lock-v0.36.md 5 章）。ニョロモのワザはどちらも処理できないので、ゆびをふるの宣言の前に止まる（状態は変わらない）。
+
+        v0.279（docs/copied-lasting-effects-v0.279.md）: 「ドわすれ」はまねられるようになった。「あわあわ」は未対応のままなので、選べるが選ぶと止まる。"""
         state = board(mon(CLEFAIRY, (WATER, WATER, WATER)), mon(MISTYS_POLIWAG, (WATER, WATER)))
-        assert_stops(self, state, UseAttack(0, 1), "UNSUPPORTED_COPIED_ATTACK")
+        waiting = apply_kernel(state, UseAttack(0, 1))
+        d = waiting.decision
+        self.assertEqual(d.context_value("unsupported_choices"), (0,))
+        with self.assertRaises(UnsupportedError) as raised:
+            apply_kernel(waiting, ResolveDecision(0, d.id, (0,)))
+        self.assertEqual(raised.exception.code, "UNSUPPORTED_COPIED_ATTACK")
 
 
 class AmnesiaTest(unittest.TestCase):

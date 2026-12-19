@@ -12455,7 +12455,7 @@ class ReturnReceivedDamageOnHeads(AttackEffect):
       つけない）の ``multiplier`` 倍（p.321 の 1 段階）。弱点・抵抗力・ディフェンダー・「とうめい」・受けたポケモンの「はんげき」はそのあとで計算・評価する（v0.13 の
       S20〜S25 と同じ）
     - そろってのきぜつ（W24・S37）は既存の ``UNRESOLVED_RETALIATION_DOUBLE_KNOCKOUT``（コインの「おもて」がありうるので、「おもて」の場合を数える）
-    - 相手のワザとして使うのはエンジンの未対応（v0.31 の ``SelfRetaliation.copy_problem``。``UNSUPPORTED_COPIED_ATTACK``）
+    - v0.279（docs/copied-lasting-effects-v0.279.md）: 相手のワザとして使える。効果を与えたワザを印刷したカードは、v0.49 の ``attack_card`` で記録する（v0.278 までは、エンジンの未対応 ``UNSUPPORTED_COPIED_ATTACK``）
     """
 
     multiplier: int
@@ -46759,7 +46759,7 @@ class SecretePoisonNextTurn(AttackEffect):
       どくはこのワザの効果（「ワザをうけない」状態・「とうめい」・［ニュートラルシールド］・［めんえき］を、この効果の枠（返す効果の枠と同じワザの分類。使い手はこのポケモンの持ち主、
       発生元はこのポケモン）で評価する）。控えへのダメージは、相手の控えポケモン全員に、弱点・抵抗力を計算せず、ほかの段階はワザのダメージと同じ計算（``kernel.deal_damage``）
     - 2 つ以上の「ダメージを受けたとき」の効果は既存の C34/C35、相手のワザのきぜつと、このダメージのきぜつが同時かは既存の W24/S37 で止める
-    - 相手のワザとして使った（ゆびをふるなど）効果は、v0.12 の返す効果と同じく表せないので、エンジンの未対応"""
+    - v0.279（docs/copied-lasting-effects-v0.279.md）: 相手のワザとして使える。効果を与えたワザを印刷したカードは、v0.49 の ``attack_card`` で記録する（v0.278 までは、v0.12 の返す効果と同じくエンジンの未対応）"""
 
     amount: int = 10
     implementation_id = "secrete_poison_next_turn"

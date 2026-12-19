@@ -305,12 +305,17 @@ class HeldCardStopTest(StopTestCase):
 
     def test_unsupported_copied_attack(self):
         """エンジンが相手のワザとして使えないワザ（番をまたぐ効果を、ワザを使ったポケモンに与える「ほのおのかべ」「こうらがえし」「つるぎのまい」）は、
-        選ぶと ``UNSUPPORTED_COPIED_ATTACK``（ルールの問いではない）。ほかに処理できるワザがなければ宣言の前に止める。"""
-        self.assert_stops(board(mon(CLEFABLE, (FIRE,)), opponent=mon(ROCKETS_MOLTRES, (FIRE,))), UseAttack(0, 0), "UNSUPPORTED_COPIED_ATTACK")
+        選ぶと ``UNSUPPORTED_COPIED_ATTACK``（ルールの問いではない）。ほかに処理できるワザがなければ宣言の前に止める。
+
+        v0.279（docs/copied-lasting-effects-v0.279.md）: 「ほのおのかべ」「こうらがえし」はまねられるようになった（テストの名前は v0.31 のまま）。「つるぎのまい」は未対応のまま
+        （tests/test_copied_lasting_effects_v0_279.py）。"""
+        state = play(board(mon(CLEFABLE, (FIRE,)), opponent=mon(ROCKETS_MOLTRES, (FIRE,))), UseAttack(0, 0))
+        self.assertIsNone(state.decision.context_value("unsupported_choices"))
         state = play(board(mon(CLEFABLE, (FIRE,)), opponent=mon(DARK_WARTORTLE, (WATER,), evolved_from=ROCKET_SQUIRTLE)), UseAttack(0, 0))
-        self.assertEqual(state.decision.context_value("unsupported_choices"), (1,))
-        self.assert_answer_stops(state, (1,), "UNSUPPORTED_COPIED_ATTACK")
-        play(state, ResolveDecision(0, state.decision.id, (0,)))
+        self.assertIsNone(state.decision.context_value("unsupported_choices"))
+        done = play(state, ResolveDecision(0, state.decision.id, (1,)))
+        [effect] = [e for e in done.players[0].active.persistent_effects if type(e).__name__ == "Retaliation"]
+        self.assertEqual((effect.attack_card, effect.attack_index), (DARK_WARTORTLE, 1))
 
 
 class SpreadDamageStopTest(StopTestCase):
