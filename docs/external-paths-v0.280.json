@@ -1,0 +1,52 @@
+{
+ "version": "0.280.0",
+ "date": "2026-12-20",
+ "base": {
+  "commit": "3ae957a",
+  "branch_of_base": "main（0.279.0）"
+ },
+ "engine_behavior_changed": false,
+ "conventions_changed": false,
+ "export_format_changed": false,
+ "environment_variable": "KYUURA_EXTERNAL_ROOT",
+ "default_root": "リポジトリの親のフォルダ",
+ "changed": [
+  {
+   "file": "scripts/build_play_policy_family_plan.py",
+   "name": "OBSERVATION_PATH",
+   "relative": "kyuura-engine-play-policy-evidence/census_summary.json",
+   "before": "C:/dev/kyuura-engine-play-policy-evidence/census_summary.json"
+  },
+  {
+   "file": "scripts/build_stop_policy_classification.py",
+   "name": "TOOL_EVIDENCE_ROOT",
+   "relative": "kyuura-engine-verification",
+   "before": "C:/dev/kyuura-engine-verification"
+  },
+  {
+   "file": "tests/test_verification_ai_er9_evidence.py",
+   "name": "EVIDENCE",
+   "relative": "kyuura-engine-verification-vai/verifier/runs",
+   "before": "C:/dev/kyuura-engine-verification-vai/verifier/runs"
+  },
+  {
+   "file": "tools/verification_ai/run_v0.py",
+   "name": "docstring",
+   "relative": "kyuura-engine-verification-vai",
+   "before": "C:/dev/kyuura-engine-verification-vai"
+  }
+ ],
+ "ledger": {
+  "file": "docs/stop-policy-classification.json",
+  "field": "evidence.tool_evidence_root",
+  "before": "C:/dev/kyuura-engine-verification",
+  "after": "$KYUURA_EXTERNAL_ROOT/kyuura-engine-verification"
+ },
+ "kept": [
+  "過去の版の文書・台帳の文の中の C:/dev/...（記録した時点の場所）",
+  "リポジトリの外の証跡のフォルダの中のスクリプト"
+ ],
+ "tests": {
+  "new_module": "tests/test_external_paths_v0_280.py"
+ }
+}

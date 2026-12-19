@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import unittest
 from pathlib import Path
 
@@ -15,8 +16,9 @@ from tools.verification_ai import batch as B
 from tools.verification_ai import judge as J
 
 ER9 = "UNRESOLVED_ENERGY_RETRIEVAL_ZERO_CHOICE"
-EVIDENCE = Path("C:/dev/kyuura-engine-verification-vai/verifier/runs")
 REPO = Path(__file__).resolve().parent.parent
+# v0.280（docs/external-paths-v0.280.md）: 環境変数 KYUURA_EXTERNAL_ROOT（なければリポジトリの親のフォルダ）の下
+EVIDENCE = Path(os.environ.get("KYUURA_EXTERNAL_ROOT") or REPO.parent) / "kyuura-engine-verification-vai" / "verifier" / "runs"
 
 
 def candidate() -> dict:

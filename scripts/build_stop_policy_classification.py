@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -2294,6 +2295,14 @@ UPDATES = [
      "new_entries": [],
      "unchanged": ("研究の停止コードは active のまま。UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK は、写したポケモンのカードにないワザを指す効果・"
                    "場に出てから 1 回しか使えないワザでは今のまま止まる。族・安全境界・方針の案は変えていない")},
+    {"version": "0.280.0", "work": "リポジトリの外の検証の証跡の場所を、固定の C:/dev/... から、環境変数 KYUURA_EXTERNAL_ROOT（なければリポジトリの親のフォルダ）の下にする（Linux への移行の準備）",
+     "document": "docs/external-paths-v0.280.md",
+     "base": {"commit": "3ae957a", "branch_of_base": "main（0.279.0）"},
+     "approval": ("利用者の依頼（2026-12-20。固定パスの直し）。エンジンの動作・ルールの読み方・規約・規約の集合・"
+                  "decision_status・continuation_agreements は変えていない"),
+     "changed_entries": ["evidence.tool_evidence_root を、場所によらない書き方 $KYUURA_EXTERNAL_ROOT/kyuura-engine-verification にした（証跡の中身・sha256 は変えていない）"],
+     "new_entries": [],
+     "unchanged": "停止コード・事例・族・安全境界・方針の案は変えていない。過去の記録の中の C:/dev/... の文は、記録した時点の場所としてそのまま残す"},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}
@@ -2688,7 +2697,10 @@ def classify_test_only_tokens(codes: dict, registry: dict, real_codes: set[str],
 
 
 # 道具の対戦の記録（初期状態からの合法な操作の列）。リポジトリの外の検証の証拠（v0.134〜v0.136 の検証の作業で保存）。ハッシュは --write の時点で計算して台帳に書く
-TOOL_EVIDENCE_ROOT = pathlib.Path("C:/dev/kyuura-engine-verification")
+# v0.280（docs/external-paths-v0.280.md）: 環境変数 KYUURA_EXTERNAL_ROOT（なければリポジトリの親のフォルダ）の下。台帳には場所によらない書き方を記録する
+EXTERNAL_ROOT = pathlib.Path(os.environ.get("KYUURA_EXTERNAL_ROOT") or ROOT.parent)
+TOOL_EVIDENCE_ROOT = EXTERNAL_ROOT / "kyuura-engine-verification"
+TOOL_EVIDENCE_LABEL = "$KYUURA_EXTERNAL_ROOT/kyuura-engine-verification"
 OBSERVATION_KEYS = ("halt_codes", "unresolved_rejections")
 LABEL_CODE_RE = re.compile(r"(?:UNSUPPORTED|UNRESOLVED)_[A-Z0-9_]*[A-Z0-9]")  # 道具の記録のキー（stopped_PlayTrainer_UNRESOLVED_… の形）
 TEST_ASSERT_RE = re.compile(r"assert|Raises|\.code\b")  # 表明らしい行（assert・assertRaises・例外の .code を比べる行）。halt_codes などの一覧の行は数えない
@@ -3127,7 +3139,7 @@ def build() -> dict:
         "decisions": DECISIONS,
         "decision_status": {d: DECISION_STATUS.get(d, {"status": "decision_required"}) | {"document": RULESET_DECISIONS_DOC if d in RULESET_DECISIONS else STOP_DECISIONS_DOC}
                             for d in DECISIONS},
-        "evidence": {"tool_observation_files": observations["files"], "tool_evidence_root": str(TOOL_EVIDENCE_ROOT).replace("\\", "/"),
+        "evidence": {"tool_observation_files": observations["files"], "tool_evidence_root": TOOL_EVIDENCE_LABEL,
                      "probes": ["PSP-ST1-DECK-ORACLE", "PSP-FC1-ENERGY-ARK-ORACLE"],
                      "v0137_probes": ["PSP-ST1-DECK-ORACLE", "PSP-FC1-ENERGY-ARK-ORACLE", "PSP-RUIN-WALL-BLOCKED-REASON-ORACLE", "PSP-UPZ2-ENERGY-AMPLIFIER-ORACLE"],
                      "v0137_probe_scripts": "docs/deck-search-oracle-v0.137.md 2 章・9 章（リポジトリの外の C:/dev/kyuura-engine-verification-v0.137/。この台帳の道具の証拠の場所には置かない）",

@@ -1,7 +1,7 @@
 """V0 の実行の入口（docs/verification-ai-v0.md 7 章）。単一のプロセスで、上限つきの固定条件の対戦を 2 回（同じ種）実行し、記録を書く。
 
-    python -m tools.verification_ai.run_v0 run --out C:/dev/kyuura-engine-verification-vai --engine-commit <sha>
-    python -m tools.verification_ai.run_v0 manifest --out C:/dev/kyuura-engine-verification-vai --run <run> --command "<実行したコマンド>" --exit-code <n>
+    python -m tools.verification_ai.run_v0 run --out ../kyuura-engine-verification-vai --engine-commit <sha>
+    python -m tools.verification_ai.run_v0 manifest --out ../kyuura-engine-verification-vai --run <run> --command "<実行したコマンド>" --exit-code <n>
 
 ``run`` の流れ: 実行 A → A の完全な記録を ``replay_run.replay`` で再実行（期待は記録の終わりに合わせる）→ 閲覧者ごとの記録 → 同じ条件の実行 B → A と B の
 意味の列を比べる → 検証者用（``verifier/``）と集計（``public/``）を書く。プロセスの起動・検索・終了はしない。git も呼ばない（コミットは引数）。
