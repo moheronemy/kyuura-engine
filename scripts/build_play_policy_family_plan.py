@@ -328,6 +328,15 @@ SPEC_ADOPTIONS.update({
                                       "note": ("TE1 の規約（［へんしん］のメタモンについている基本エネルギーカードを、数える・トラッシュするときもどの色としても扱う）。当てるのは"
                                                "監査の対局で止まった 2 つの要素だけ。TE1 のほかの箇所・特殊エネルギーがついているとき（TE2）・族のほかのコードは入っていない")},
 })
+# v0.276（docs/play-convention-tr29-v0.276.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.272.md）の E7 の採用（候補ではない。族 PF-USE-WITHOUT-EFFECT の DR13 の規約）
+_TR29_ADOPTION = {"on": "2026-12-19", "by": "user", "version": "0.276.0", "set": ["CS-KYUURA-PLAY-TR29", 1], "document": "docs/play-convention-tr29-v0.276.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.272.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-ENERGY-DRAIN-NO-ENERGY-COIN": {**_TR29_ADOPTION, "convention": ["PC-ENERGY-DRAIN-NO-ENERGY-COIN", 1],
+                                       "scenes": ["UNRESOLVED_ENERGY_DRAIN_NO_ENERGY"],
+                                       "note": ("DR13 の規約（［だつりょくえき］で、ダメージを与えたポケモンにエネルギーカードがついていないとき、コインは投げ、結果は使わない）。"
+                                                "DR8・［KEEP］もはたらく場面・族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

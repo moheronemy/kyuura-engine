@@ -796,6 +796,25 @@
     "continuation_agreements（AGR-PLAY-TR28-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.276.0",
+   "work": "［だつりょくえき］で、ダメージを与えたポケモンにエネルギーカードがついていないとき（DR13）の続行規約 1 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR29@1）",
+   "document": "docs/play-convention-tr29-v0.276.md",
+   "base": {
+    "commit": "2d3cfba",
+    "branch_of_base": "main（0.275.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR29-* の 2 項目（2026-12-19。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。DEC-USE-WITHOUT-EFFECT の合意に 1 項目を足した。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-USE-WITHOUT-EFFECT）",
+    "UNRESOLVED_ENERGY_DRAIN_NO_ENERGY の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR29-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -1680,6 +1699,28 @@
     },
     "statement": "PC-TRANSFORM-ENERGY-ANY-COLOR@1: ［へんしん］のメタモンについている基本エネルギーカードは、ワザの説明が「○」エネルギー（カード）を数える・トラッシュするときも、どの色としても扱う。",
     "reading": "停止コード UNRESOLVED_TRANSFORM_ENERGY_COUNT（TE1）で止める箇所のうち、監査の対局で止まった 2 つの要素（resolution.programs の ExtraEnergy・DiscardOwnEnergy。transform_any_color）。利用者が明示して決めたのは、数える・トラッシュするときもどの色としても扱うことと、範囲を監査の対局で止まった箇所だけにすること。ついているカードがすべて基本エネルギーカードのときだけ当てること（特殊エネルギーは TE2 の問い）・色の範囲のどの読み方にも入っている色だけに当てること（TC1）・［すごいへんしん］（SV5）を入れないこと・その箇所のほかの確かめを変えないことは、その決定を当てた実装の読み方。厳密側の停止（TE1）は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR29-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-19",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E7 の案 A: コインは投げ、結果は使わない。入れ方は続行規約・1 項目 1 版。規約 PC-ENERGY-DRAIN-NO-ENERGY-COIN@1・集合 CS-KYUURA-PLAY-TR29@1（TR28@1 の 46 規約 + 1）・TR29 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR29@1（CS-KYUURA-PLAY-TR28@1 の 46 規約と TR29 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR29@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・TR9@1・TR10@1・TR11@1・TR12@1・TR13@1・TR14@1・TR15@1・TR16@1・TR17@1・TR18@1・TR19@1・TR20@1・TR21@1・TR22@1・TR23@1・TR24@1・TR25@1・TR26@1・TR27@1・TR28@1 は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR29-ENERGY-DRAIN-NO-ENERGY-COIN",
+    "source": {
+     "by": "user",
+     "on": "2026-12-19",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E7 の案 A: コインは投げ、結果は使わない。入れ方は続行規約・1 項目 1 版。規約 PC-ENERGY-DRAIN-NO-ENERGY-COIN@1・集合 CS-KYUURA-PLAY-TR29@1（TR28@1 の 46 規約 + 1）・TR29 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-ENERGY-DRAIN-NO-ENERGY-COIN@1: ［だつりょくえき］で、ダメージを与えたポケモンにエネルギーカードがついていないとき、持ち主はコインを説明どおり 1 回投げる。結果にかかわらず何もトラッシュしない。",
+    "reading": "停止コード UNRESOLVED_ENERGY_DRAIN_NO_ENERGY（DR13）で止める 1 か所（resolution.kernel.drain_energy_from_damage_source）。利用者が明示して決めたのは、コインを投げて結果を使わないこと。今までと同じ判定の記録（energy_drain_check）を書くこと・「おもて」でも決定を出さないこと・ダメージを与えたポケモンに［KEEP］もはたらく場面（KP2 と重なる）を入れないこと（止める）・DR8 の確かめを先にすること（今までの順）は、その決定を当てた実装の読み方。厳密側の停止（DR13）は active のまま"
    }
   ]
  },
@@ -2744,14 +2785,14 @@
     "remediation-plan R10"
    ],
    "guards": {
-    "current_sites": 622,
+    "current_sites": 623,
     "inventory_refs": 592,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:1895",
-     "kyuura_engine/conventions.py:1912",
-     "kyuura_engine/conventions.py:1949",
-     "kyuura_engine/conventions.py:1952",
-     "kyuura_engine/conventions.py:1931",
+     "kyuura_engine/conventions.py:1937",
+     "kyuura_engine/conventions.py:1954",
+     "kyuura_engine/conventions.py:1991",
+     "kyuura_engine/conventions.py:1994",
+     "kyuura_engine/conventions.py:1973",
      "kyuura_engine/effects.py:9245",
      "kyuura_engine/effects.py:35681",
      "kyuura_engine/effects.py:35721",
@@ -2762,6 +2803,7 @@
      "kyuura_engine/engine.py:2388",
      "kyuura_engine/resolution/flow.py:701",
      "kyuura_engine/resolution/flow.py:1027",
+     "kyuura_engine/resolution/kernel.py:2152",
      "kyuura_engine/resolution/programs.py:11864",
      "kyuura_engine/resolution/programs.py:4425",
      "kyuura_engine/resolution/programs.py:6076",
@@ -2798,7 +2840,7 @@
      "kyuura_engine/reactions.py": 7,
      "kyuura_engine/resolution/contract.py": 5,
      "kyuura_engine/resolution/flow.py": 19,
-     "kyuura_engine/resolution/kernel.py": 33,
+     "kyuura_engine/resolution/kernel.py": 34,
      "kyuura_engine/resolution/preflight.py": 5,
      "kyuura_engine/resolution/programs.py": 232,
      "kyuura_engine/resolution/questions.py": 1,
@@ -3783,9 +3825,10 @@
    "agreements": [
     "AGR-PLAY-TR3-GUST",
     "AGR-PLAY-TR3-SWITCH",
-    "AGR-PLAY-TR3-POTION"
+    "AGR-PLAY-TR3-POTION",
+    "AGR-PLAY-TR29-ENERGY-DRAIN-NO-ENERGY-COIN"
    ],
-   "note": "v0.186: GW5・UNRESOLVED_SWITCH_WITHOUT_BENCH・UNRESOLVED_POTION_WITHOUT_DAMAGE の 3 場面だけを、続行側の集合 CS-KYUURA-PLAY-TR3@1 の規約（使えない。P-UWE-1 の形）として採用。ほかのコード（PF-USE-WITHOUT-EFFECT の残り）・PC-USE-WITHOUT-TARGET の案・厳密側は未決のまま",
+   "note": "v0.186: GW5・UNRESOLVED_SWITCH_WITHOUT_BENCH・UNRESOLVED_POTION_WITHOUT_DAMAGE の 3 場面だけを、続行側の集合 CS-KYUURA-PLAY-TR3@1 の規約（使えない。P-UWE-1 の形）として採用。ほかのコード（PF-USE-WITHOUT-EFFECT の残り）・PC-USE-WITHOUT-TARGET の案・厳密側は未決のまま。v0.276: DR13（［だつりょくえき］で、ダメージを与えたポケモンにエネルギーカードがついていないとき）を、続行側の集合 CS-KYUURA-PLAY-TR29@1 の規約 PC-ENERGY-DRAIN-NO-ENERGY-COIN@1（コインは投げ、結果は使わない）として採用。自動的にはたらく特殊能力の場面で、使える・使えないの形ではない",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-UP-TO-ZERO": {
@@ -4222,7 +4265,7 @@
   "nonprefix_unsupported_literals": [],
   "halt_sites": 48,
   "guard_sites_by_type": {
-   "RuntimeError": 611,
+   "RuntimeError": 612,
    "NotImplementedError": 10,
    "AssertionError": 0,
    "StateIntegrityError": 4,
@@ -4251,14 +4294,14 @@
    "implementation_assumption": 3,
    "card_data_correction": 1
   },
-  "internal_guard_sites_current": 626,
+  "internal_guard_sites_current": 627,
   "internal_guard_sites_matched_to_inventory": 594,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:1895",
-   "kyuura_engine/conventions.py:1912",
-   "kyuura_engine/conventions.py:1949",
-   "kyuura_engine/conventions.py:1952",
-   "kyuura_engine/conventions.py:1931",
+   "kyuura_engine/conventions.py:1937",
+   "kyuura_engine/conventions.py:1954",
+   "kyuura_engine/conventions.py:1991",
+   "kyuura_engine/conventions.py:1994",
+   "kyuura_engine/conventions.py:1973",
    "kyuura_engine/effects.py:9245",
    "kyuura_engine/effects.py:35681",
    "kyuura_engine/effects.py:35721",
@@ -4271,6 +4314,7 @@
    "kyuura_engine/engine.py:2388",
    "kyuura_engine/resolution/flow.py:701",
    "kyuura_engine/resolution/flow.py:1027",
+   "kyuura_engine/resolution/kernel.py:2152",
    "kyuura_engine/resolution/programs.py:11864",
    "kyuura_engine/resolution/programs.py:4425",
    "kyuura_engine/resolution/programs.py:6076",
@@ -7628,7 +7672,7 @@
    "implementation_sites": [
     "kyuura_engine/effects.py:1028",
     "kyuura_engine/effects.py:1032",
-    "kyuura_engine/resolution/kernel.py:2217",
+    "kyuura_engine/resolution/kernel.py:2232",
     "kyuura_engine/resolution/questions.py:51"
    ],
    "implementation_sites_total": 4,
@@ -7638,7 +7682,7 @@
      "sites": [
       "kyuura_engine/effects.py:1028",
       "kyuura_engine/effects.py:1032",
-      "kyuura_engine/resolution/kernel.py:2217",
+      "kyuura_engine/resolution/kernel.py:2232",
       "kyuura_engine/resolution/questions.py:51"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -9600,13 +9644,14 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 5,
+    "mention_lines": 6,
     "files": [
      "tests/test_coin_failure_status_flight_v0_107.py",
      "tests/test_final_pmcg_cards_v0_68.py",
+     "tests/test_play_convention_tr29_v0_276.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 3,
+    "files_total": 4,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -9656,15 +9701,17 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
+    "kyuura_engine/conventions.py:1449",
     "kyuura_engine/effects.py:23299",
     "kyuura_engine/effects.py:23304",
     "kyuura_engine/resolution/questions.py:381"
    ],
-   "implementation_sites_total": 3,
+   "implementation_sites_total": 4,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
+      "kyuura_engine/conventions.py:1449",
       "kyuura_engine/effects.py:23299",
       "kyuura_engine/effects.py:23304",
       "kyuura_engine/resolution/questions.py:381"
@@ -9674,12 +9721,14 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 2,
+    "mention_lines": 4,
     "files": [
+     "tests/log_audit.py",
      "tests/test_final_pmcg_cards_v0_68.py",
+     "tests/test_play_convention_tr29_v0_276.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 2,
+    "files_total": 4,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -9697,9 +9746,9 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
+     "kyuura_engine/conventions.py:1449",
      "kyuura_engine/effects.py:23299",
-     "kyuura_engine/effects.py:23304",
-     "kyuura_engine/resolution/questions.py:381"
+     "kyuura_engine/effects.py:23304"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -20150,7 +20199,7 @@
    ],
    "tests": {
     "assert_like_lines": 2,
-    "mention_lines": 33,
+    "mention_lines": 34,
     "files": [
      "tests/helpers.py",
      "tests/log_audit.py",
@@ -20173,7 +20222,7 @@
      "tests/test_play_convention_tr22_v0_269.py",
      "tests/test_play_convention_tr23_v0_270.py"
     ],
-    "files_total": 33,
+    "files_total": 34,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -28700,8 +28749,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:1836",
-    "kyuura_engine/conventions.py:1900",
+    "kyuura_engine/conventions.py:1878",
+    "kyuura_engine/conventions.py:1942",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -28709,8 +28758,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:1836",
-      "kyuura_engine/conventions.py:1900",
+      "kyuura_engine/conventions.py:1878",
+      "kyuura_engine/conventions.py:1942",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
