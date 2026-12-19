@@ -117,11 +117,48 @@
     ]
    },
    "note": "エンジンの動作を変えない道具で、TE1 を聞いた要素を記録した。先読みの中の停止をふくむ"
+  },
+  "rerun_0_275": {
+   "commit": "2215e8f",
+   "set": "CS-KYUURA-PLAY-TR28@1",
+   "games": 3,
+   "rejections_before": 14,
+   "rejections_after": 0,
+   "game_over": 3,
+   "convention_applied": 8,
+   "convention_applied_by_game": [
+    2,
+    5,
+    1
+   ],
+   "other_code_changed": {
+    "UNRESOLVED_TRANSFORM_MODIFIED_DEFENDER": {
+     "rejections_before": 0,
+     "rejections_after": 2,
+     "games": 1,
+     "note": "扱いは変えていない。TE1 で止まらなくなって先の場面に進んだためとみている。箇所は記録していない"
+    }
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR27@1",
+    "rejections": 14,
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.275/tr28-te1-rerun/（1 つ前の集合は tr28-te1-probe/。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr28_v0_275.py",
-  "new_tests": 18
+  "new_tests": 18,
+  "full": {
+   "commit": "2215e8f",
+   "modules": 449,
+   "tests": 10318,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
