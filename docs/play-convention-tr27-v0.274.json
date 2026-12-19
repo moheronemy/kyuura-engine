@@ -94,11 +94,57 @@
    "count": 14,
    "games": 6,
    "set": "CS-KYUURA-PLAY-TR25@1"
+  },
+  "rerun_0_274": {
+   "commit": "046485b",
+   "set": "CS-KYUURA-PLAY-TR27@1",
+   "games": 6,
+   "rejections_before": 14,
+   "rejections_after": 0,
+   "game_over": 6,
+   "convention_applied": 17,
+   "convention_applied_by_game": [
+    1,
+    2,
+    2,
+    6,
+    3,
+    3
+   ],
+   "other_code_changed": {
+    "UNRESOLVED_EVADED_EFFECT_COIN": {
+     "rejections_before": 0,
+     "rejections_after": 1,
+     "games": 1,
+     "note": "扱いは変えていない。Z23 で止まらなくなって先の場面に進んだためとみている。箇所は記録していない"
+    }
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR26@1",
+    "rejections": 14,
+    "convention_applied": 0
+   },
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr27_v0_274.py",
-  "new_tests": 20
+  "new_tests": 20,
+  "full": {
+   "commit": "046485b",
+   "modules": 448,
+   "tests": 10300,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 1,
+   "failure": {
+    "test": "tests.test_mutation_definitions_v0_18e.MutantDefinitionTest.test_every_mutant_applies_once_and_is_valid",
+    "mutant": "S09",
+    "cause": "変異の定義の置きかえる前の文字列が、この版でまとめた Z23 の止める行と合わなくなった",
+    "fixed_in": "ad5d99a",
+    "after_fix": "このモジュールの 4 件が通る。S09 の変異で証人のテスト 2 件が失敗する。全体の再実行はしていない"
+   }
+  }
  },
  "notes": [
   "既定の集合・既存の集合の動作と照合値は変えていない"
