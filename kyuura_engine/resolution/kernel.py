@@ -151,6 +151,10 @@ class Resolution:
         # v0.88: このワザといっしょに使った特殊能力（ランターンの［すいりょくはつでん］。使ったら真）。ワザの宣言で決め（``flow._attack_body``）、決定をまたぐときは続きの情報の
         # ``attack_power`` で運ぶ。相手の対戦ポケモンへのワザのダメージの要素に 2 段階の追加（``attack_modifiers_of``）
         self.attack_power: bool = False
+        # v0.277（DK1 の続行規約）: このワザの効果でトラッシュしたカードが、ついたままなら相手の対戦ポケモンへのこのワザのダメージに加えていた変更効果（(受けるポケモンの番号, 段階,
+        # 加える数, トラッシュしたカード)。トラッシュする前に計算した値。``programs.DiscardTypeCardForBonus``）。規約を当てたときだけ入り、決定をまたぐときは続きの情報の
+        # ``discarded_bonus`` で運ぶ。相手の対戦ポケモンへのそのワザのダメージの要素に加える（``attack_modifiers_of``）
+        self.discarded_bonus: tuple[tuple[int, int, int, int], ...] = ()
         # v0.118（docs/unbounded-coins-heal-allocation-v0.118.md 5 章）: このワザといっしょに使った、自分の場のポケモンの［XXXXX］（アンノーンX。``UseAttack.with_power``）。(発生源の番号,
         # 発生源のカード, 特殊能力を印刷したカード id, 位置, 「おもて」の数（まだ投げていなければ None）)。宣言で決め、コインはワザのダメージの要素で投げる（``programs.Damage``）。
         # 決定をまたぐときは続きの情報の ``group_power`` で運ぶ。相手の対戦ポケモンへのそのワザのダメージに 2 段階か 6 段階の追加（``attack_modifiers_of``）。
@@ -742,6 +746,11 @@ def attack_modifiers_of(res: Resolution, frame, attacker: PokemonInPlay, receive
         extra = E.attack_power_modifier(res.state, attacker, frame.attack_key)
         if extra is not None:
             modifiers.append(extra)
+    if res.discarded_bonus and target == OPPONENT_ACTIVE and frame.kind is FrameKind.ATTACK:
+        # v0.277: このワザの効果でトラッシュしたカードの変更効果（トラッシュする前に計算した値。続行規約を当てたときだけ）。計算したときの受けるポケモンにだけ加える
+        for pid, step, amount, card in res.discarded_bonus:
+            if pid == receiver.pokemon_id:
+                modifiers.append(DamageModifier(step=step, amount=amount, label=res.state.card_def(card).name_ja, source=card))
     if res.group_powers and target == OPPONENT_ACTIVE and frame.kind is FrameKind.ATTACK:
         # v0.118: ワザといっしょに使った自分の場のポケモンの［XXXXX］（発生源がワザを使うポケモンなら 2 段階、ほかのポケモンなら 6 段階。「おもて」が決まってから）。v0.122: 宣言の順に
         # それぞれ加える（［ANGER］は数えたダメージカウンターの数が決まってから）

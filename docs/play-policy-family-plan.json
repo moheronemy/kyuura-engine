@@ -7185,7 +7185,11 @@
     "docs/hand-bench-attack-conditions-v0.121.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有のダメージの範囲・計算の読み方（ダメージの量を変える効果の当てはめの問いではない）"
+   "individual_reason": "カード固有のダメージの範囲・計算の読み方（ダメージの量を変える効果の当てはめの問いではない）",
+   "adopted_convention": [
+    "PC-DISCARDED-ENERGY-BONUS-APPLIES",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",

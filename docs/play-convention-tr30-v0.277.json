@@ -1,0 +1,151 @@
+{
+ "format": "kyuura-play-convention-tr30/1",
+ "date": "2026-12-19",
+ "document": "docs/play-convention-tr30-v0.277.md",
+ "branch": "claude/e8-v0277",
+ "base_commit": "f9f65d6",
+ "engine_version": "0.277.0",
+ "decision": {
+  "date": "2026-12-19",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.272.md",
+  "item": "E8",
+  "statements": [
+   "案 A: トラッシュする悪エネルギーの「+10」も、このワザのダメージに当てはめる"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "説明どおりトラッシュする（カードはダメージの計算の前にトラッシュに置く）",
+   "トラッシュする前に計算した値を、ついているときと同じ段階（p.321 の 5 段階）で加える",
+   "そのワザの、相手の対戦ポケモンへのダメージにだけ加える",
+   "トラッシュのあとの決定をまたいでも同じ値を使う（続きの情報 discarded_bonus）",
+   "ワザが使われた時の特殊状態で決める特殊能力がバトル場ではたらく場面は入れない（CP1 の比べと重なる）",
+   "加算でない変更効果は入れない"
+  ]
+ },
+ "convention": {
+  "id": "PC-DISCARDED-ENERGY-BONUS-APPLIES",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:b86cac4c8cbad67050cc672699076f4889252963df859e3affd447f3feb593e2",
+  "scenes": [
+   "UNRESOLVED_DISCARDED_ENERGY_DAMAGE_BONUS"
+  ],
+  "rulings": {
+   "UNRESOLVED_DISCARDED_ENERGY_DAMAGE_BONUS": "DK1"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target",
+   "card",
+   "amount"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR30",
+  "version": 1,
+  "digest": "sha256:2cbec76136ead6fcce2773b881992a34a01f2acc649c7b6b8b0a4ea7ed3e6c37",
+  "members": 48,
+  "based_on": "CS-KYUURA-PLAY-TR29@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied",
+  "order": [
+   "convention_applied",
+   "discard_energy",
+   "damage"
+  ]
+ },
+ "scenes": [
+  {
+   "dark_energy": 1,
+   "defender": "ラッキー",
+   "board": "わるいヘルガー（炎エネルギー 1 枚と悪エネルギー）が「じごくのほのお」を使う",
+   "default_set": "DK1",
+   "tr29": "DK1",
+   "damage": 60,
+   "tr30": "50 + トラッシュした 1 枚の 10"
+  },
+  {
+   "dark_energy": 2,
+   "defender": "ラッキー",
+   "board": "わるいヘルガー（炎エネルギー 1 枚と悪エネルギー）が「じごくのほのお」を使う",
+   "default_set": "DK1",
+   "tr29": "DK1",
+   "damage": 70,
+   "tr30": "50 + トラッシュした 1 枚の 10 + 残った 1 枚の 10"
+  },
+  {
+   "dark_energy": 1,
+   "defender": "フシギダネ（弱点 炎）",
+   "board": "わるいヘルガー（炎エネルギー 1 枚と悪エネルギー）が「じごくのほのお」を使う",
+   "default_set": "DK1",
+   "tr29": "DK1",
+   "damage": 110,
+   "tr30": "50 × 2 + 10"
+  },
+  {
+   "dark_energy": 2,
+   "defender": "フシギダネ（弱点 炎）",
+   "board": "わるいヘルガー（炎エネルギー 1 枚と悪エネルギー）が「じごくのほのお」を使う",
+   "default_set": "DK1",
+   "tr29": "DK1",
+   "damage": 120,
+   "tr30": "50 × 2 + 10 + 10"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "status_at_attack_power",
+   "where": "ワザが使われた時の特殊状態で決める特殊能力（［くつろぐかおり］）がバトル場ではたらく（CP1 の比べと重なる）",
+   "tr30": "DK1 のまま"
+  },
+  {
+   "site": "non_additive_modifier",
+   "where": "トラッシュするカードの変更効果が加算でない（今のカードでは起こらない）",
+   "tr30": "DK1 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_272_rerun": {
+   "count": 9,
+   "games": 4,
+   "set": "CS-KYUURA-PLAY-TR25@1"
+  },
+  "rerun_0_277": {
+   "commit": "59036f8",
+   "set": "CS-KYUURA-PLAY-TR30@1",
+   "games": 4,
+   "rejections_before": 9,
+   "rejections_after": 0,
+   "game_over": 4,
+   "convention_applied": 4,
+   "convention_applied_per_game": 1,
+   "other_code_changed": {},
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR29@1",
+    "rejections": 9,
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.277/tr30-dk1-rerun/（1 つ前の集合は tr30-dk1-probe/。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr30_v0_277.py",
+  "new_tests": 17,
+  "full": {
+   "commit": "59036f8",
+   "modules": 451,
+   "tests": 10351,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ }
+}

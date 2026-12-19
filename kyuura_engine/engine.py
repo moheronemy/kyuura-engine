@@ -6323,6 +6323,16 @@ def _with_attack_power(state: GameState, context: dict, attacker: PokemonInPlay,
     if context.get("attack_power"):
         extra = attack_power_modifier(state, attacker, key)
         collected += () if extra is None else (extra,)
+    bonus = context.get("discarded_bonus", ())
+    if bonus:
+        # v0.277: このワザの効果でトラッシュしたカードの変更効果（DK1 の続行規約を当てたときだけ。``kernel.attack_modifiers_of`` と同じ位置・同じ順）
+        from .damage import DamageModifier
+
+        located = state.find_pokemon(attacker.pokemon_id)
+        receiver = None if located is None else state.players[1 - located[0]].active
+        for pid, step, amount, card in bonus:
+            if receiver is not None and pid == receiver.pokemon_id:
+                collected += (DamageModifier(step=step, amount=amount, label=state.card_def(card).name_ja, source=card),)
     group_power = context.get("group_power")
     entries = [tuple(entry) for entry in context.get("group_powers", ())] or ([] if group_power is None else [tuple(group_power)])  # v0.122: 2 つ以上の力
     for entry in entries:
