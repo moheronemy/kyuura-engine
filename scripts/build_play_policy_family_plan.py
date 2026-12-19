@@ -310,6 +310,15 @@ SPEC_ADOPTIONS.update({
                                               "note": ("TK1 の規約（ワザの処理が終わって変身がもどったポケモンのきぜつを、そのワザのきぜつといっしょに判定する）。当てるのはワザの終わりの"
                                                        "解除の箇所で、HP がのっているダメージ以下になる向きだけ。TK1 のほかの箇所・族のほかのコードは入っていない")},
 })
+# v0.274（docs/play-convention-tr27-v0.274.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.266.md）の E3 の採用（候補ではない。族 PF-PROTECTED-TARGET-EFFECT の Z23 の規約）
+_TR27_ADOPTION = {"on": "2026-12-19", "by": "user", "version": "0.274.0", "set": ["CS-KYUURA-PLAY-TR27", 1], "document": "docs/play-convention-tr27-v0.274.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.266.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-EFFECT-AFTER-NO-DAMAGE-APPLIES": {**_TR27_ADOPTION, "convention": ["PC-EFFECT-AFTER-NO-DAMAGE-APPLIES", 1],
+                                          "scenes": ["UNRESOLVED_EFFECT_AFTER_NO_DAMAGE"],
+                                          "note": ("Z23 の規約（「ダメージを与えた後、…」の効果を、ダメージを与えなかったときも与える）。受けるポケモンがうらのカードで、おもてにして"
+                                                   "トラッシュした場面（Z23-d）・族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

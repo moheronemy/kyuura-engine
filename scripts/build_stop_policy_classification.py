@@ -601,6 +601,26 @@ CONTINUATION_AGREEMENTS += [
                  "実装の読み方。特殊能力・トレーナー・スタジアムの処理の終わりの解除、きぜつの処理などで姿が変わって最大HPが下がる場面の確かめ、ポケモンチェックの中の TK1 は、"
                  "この規約に入っていない。厳密側の停止（TK1）は active のまま")},
 ]
+# v0.274（docs/play-convention-tr27-v0.274.md）: 「ダメージを与えた後、…」の効果で、ダメージを与えなかったとき（Z23）の続行規約の採用（2026-12-19 の利用者の決定。
+# 決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E3 の案 A）。開発用の部分的な集合 CS-KYUURA-PLAY-TR27@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR27_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-19",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E3 の案 A: ダメージを与えなくても、あとの効果は与える。入れ方は続行規約・"
+                                   "1 項目 1 版。規約 PC-EFFECT-AFTER-NO-DAMAGE-APPLIES@1・集合 CS-KYUURA-PLAY-TR27@1（TR26@1 の 44 規約 + 1）・TR27 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR27-SET", "source": TR27_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR27@1（CS-KYUURA-PLAY-TR26@1 の 44 規約と TR27 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR27@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1・TR4@1・TR6@1・TR7@1・TR8@1・"
+                 "TR9@1・TR10@1・TR11@1・TR12@1・TR13@1・TR14@1・TR15@1・TR16@1・TR17@1・TR18@1・TR19@1・TR20@1・TR21@1・TR22@1・TR23@1・TR24@1・TR25@1・TR26@1 は同じ ID・版・中身のまま。"
+                 "既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR27-EFFECT-AFTER-NO-DAMAGE-APPLIES", "source": TR27_AGREEMENT_SOURCE,
+     "statement": ("PC-EFFECT-AFTER-NO-DAMAGE-APPLIES@1: 説明が「ダメージを与えた後、…」の効果は、そのダメージの要素がダメージを与えなかったときも与える"
+                   "（「後」は順番として読む）。"),
+     "reading": ("停止コード UNRESOLVED_EFFECT_AFTER_NO_DAMAGE（Z23）で止める 4 つの要素（特殊状態・相手の入れ替え・自分の入れ替え・自分を山札にもどす。"
+                 "resolution.programs の effect_after_no_damage）。利用者が明示して決めたのは、ダメージを与えなくても、あとの効果は与えること。止めずにあとの効果の要素を"
+                 "今までどおり続けること（その要素のほかの確かめは変えない）・受けるポケモンがうらのカードで、おもてにしてトラッシュした場面（Z23-d。対象がいない）を"
+                 "入れないこと（止める）は、その決定を当てた実装の読み方。厳密側の停止（Z23）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -701,7 +721,8 @@ DECISION_STATUS = {
                                 "規約 PC-UP-TO-ZERO-CHOICE@1 として実装。v0.259: 特殊能力の PW3 を、続行側の集合 CS-KYUURA-PLAY-TR12@1 の規約 PC-POWER-ZERO-CARDS@1（場所で分ける）として"
                                 "実装。残りは、採用済みの ER9・H4 の規約の経路の外。PC-UP-TO-ZERO の案・厳密側は未決のまま")},
     "DEC-NULLIFIED-COINS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR7-NULLIFIED-STATUS-COIN", "AGR-PLAY-TR21-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED",
-                                                                            "AGR-PLAY-TR22-PREVENTED-COIN-DAMAGE-FLIPPED", "AGR-PLAY-TR23-EVADED-EFFECT-COIN-FLIPPED"],
+                                                                            "AGR-PLAY-TR22-PREVENTED-COIN-DAMAGE-FLIPPED", "AGR-PLAY-TR23-EVADED-EFFECT-COIN-FLIPPED",
+                                                                            "AGR-PLAY-TR27-EFFECT-AFTER-NO-DAMAGE-APPLIES"],
                             "note": ("v0.197: UNRESOLVED_EVADED_EFFECT_COIN（T19b）の 1 場面の、特殊状態の要素の経路（ConfuseOnHeads・PoisonOnHeads・ParalyzeOnHeads の元のワザ）だけを、"
                                      "続行側の集合 CS-KYUURA-PLAY-TR7@1 の規約（ワザのコインを 1 回投げ、結果を使わずに続ける）として採用。T19b のほかの箇所・ほかのコード"
                                      "（UNRESOLVED_PREVENTED_COIN_DAMAGE・UNRESOLVED_PREVENTED_EFFECT_COIN など）・PC-NULLIFIED-ELEMENT-COIN の案・厳密側は未決のまま。"
@@ -713,7 +734,10 @@ DECISION_STATUS = {
                                      "あるが、規約としては未実装。厳密側は未決のまま。"
                                      "v0.270: UNRESOLVED_EVADED_EFFECT_COIN（T19b）の 2 つの経路（「にげる」の禁止だけを決めるその要素のコイン・特殊状態の要素 1 つだけを決める"
                                      "ワザ全体のコイン）を、続行側の集合 CS-KYUURA-PLAY-TR23@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED@1 として採用（v0.197 の規約を、その経路を持つ"
-                                     "この規約に入れかえた）。HC3・v0.4b・T19b のほかの箇所は、利用者の決定（2026-12-18。E2）はあるが、規約としては未実装のまま")},
+                                     "この規約に入れかえた）。HC3・v0.4b・T19b のほかの箇所は、利用者の決定（2026-12-18。E2）はあるが、規約としては未実装のまま。"
+                                     "v0.274: UNRESOLVED_EFFECT_AFTER_NO_DAMAGE（Z23。台帳がこの決定に結んでいるコード）を、続行側の集合 CS-KYUURA-PLAY-TR27@1 の規約 "
+                                     "PC-EFFECT-AFTER-NO-DAMAGE-APPLIES@1（ダメージを与えなくても、あとの効果は与える）として採用。受けるポケモンがいなくなった場面（Z23-d）・"
+                                     "厳密側は未決のまま")},
     "DEC-EXISTING-USER-SPECS": {"status": "partly_agreed", "agreements": ["AGR-MODE-BASELINE-USER"],
                                 "note": "利用者指定（12 件・USER-ID 9 つ）は基礎集合に入れる。エンジンの簡略化・実装上の仮定・データの訂正の扱いは DEC-BASELINE-NONUSER・DEC-CARD-DATA-CORRECTIONS で未決"},
 }
@@ -2101,6 +2125,17 @@ UPDATES = [
      "new_entries": ["continuation_agreements（AGR-PLAY-TR26-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・"
                    "TR25 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない")},
+    {"version": "0.274.0", "work": "「ダメージを与えた後、…」の効果で、ダメージを与えなかったとき（Z23）の続行規約 1 件の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR27@1）",
+     "document": "docs/play-convention-tr27-v0.274.md",
+     "base": {"commit": "a347d01", "branch_of_base": "main（0.273.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR27-* の 2 項目（2026-12-19。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-NULLIFIED-COINS に Z23 を加えた。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-NULLIFIED-COINS）",
+                         "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE の implementation_sites・current_stop（停止の 4 か所を 1 つの関数にまとめ、規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR27-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": ("研究の停止コードは active のまま（厳密側・S2a・PO・TR3・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・"
+                   "TR25・TR26 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない")},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}

@@ -10670,6 +10670,11 @@ TR25_RULES = {
 TR26_RULES = {
     "PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER": (1, {"UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"}, {"player", "source", "pokemon_id", "target_owner"}),
 }
+# v0.274（docs/play-convention-tr27-v0.274.md）: 「ダメージを与えた後、…」の効果を、ダメージを与えなかったときも与える（Z23）続行規約の記録
+TR27_RULES = {
+    "PC-EFFECT-AFTER-NO-DAMAGE-APPLIES": (1, {"UNRESOLVED_EFFECT_AFTER_NO_DAMAGE"}, {"player", "source", "pokemon_id", "target_owner", "element"}),
+}
+TR27_ELEMENTS = frozenset({"poison", "sleep", "paralysis", "confusion", "forced_switch", "self_switch", "return_in_play_to_deck"})
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10749,9 +10754,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11033,6 +11038,24 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {i} 番の効果を受けない相手へのコインを説明どおり投げる規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}）が、"
                                 "ワザの宣言・すぐあとのコイン・そのあとの記録と合わない")
+        # 28. v0.274: 「ダメージを与えた後、…」の効果を、ダメージを与えなかったときも与える規約の記録（TR27）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ダメージを
+        # 受けなかったポケモンの場の番号とその持ち主・あとの効果の種類。同じ番に、そのプレイヤーのそのワザ（位置）の宣言があり、宣言から記録までに、番の終わり・きぜつの
+        # 記録・そのポケモンへのワザのダメージの記録（量が 1 以上）がない。あとの効果の結果（効果を受けない・その要素のコインなどで起こらないこともある）は、この規則では
+        # 確かめない。1 つのワザに「ダメージを与えた後」の効果の要素が 2 つあれば、記録も 2 つになる
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR27_RULES:
+                continue
+            player, source, pid, owner, element = e.get("player"), e.get("source"), e.get("pokemon_id"), e.get("target_owner"), e.get("element")
+            ok = player in (0, 1) and owner in (0, 1) and type(source) is str and "#" in source and type(pid) is int and element in TR27_ELEMENTS
+            if ok:
+                declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn") and log[j].get("player") == player), default=None)
+                ok = (declared is not None and str(log[declared].get("attack_index")) == source.rsplit("#", 1)[1]
+                      and not any(x["kind"] in ("turn_end", "knock_out")
+                                  or (x["kind"] == "damage" and x.get("pokemon_id") == pid and type(x.get("amount")) is int and x["amount"] > 0)
+                                  for x in log[declared + 1:i]))
+            if not ok:
+                problems.append(f"{where} の {i} 番の「ダメージを与えた後」の効果を与える規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"
+                                f"持ち主 {owner!r}・効果 {element!r}）が、ワザの宣言・そのあとの記録と合わない")
         # 27. v0.273: ワザの処理が終わって変身がもどったポケモンのきぜつを、そのワザのきぜつといっしょに判定する規約の記録（TR26）。ワザを使ったプレイヤー・ワザ（「版#位置」）・
         # もどったポケモンの場の番号とその持ち主。同じ番に、そのプレイヤーのそのワザ（位置）の宣言があり、宣言から記録までに、番の終わり・きぜつの記録・同じポケモンの同じ規約の
         # 記録がない（きぜつの判定の前に 1 匹につき 1 度）。きぜつの判定の結果（こんじょうなどで「きぜつ」しないこともある）は、この規則では確かめない
