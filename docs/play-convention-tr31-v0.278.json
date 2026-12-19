@@ -1,0 +1,169 @@
+{
+ "format": "kyuura-play-convention-tr31/1",
+ "date": "2026-12-19",
+ "document": "docs/play-convention-tr31-v0.278.md",
+ "branch": "claude/e10-v0278",
+ "base_commit": "c025c26",
+ "engine_version": "0.278.0",
+ "decision": {
+  "date": "2026-12-19",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.272.md",
+  "items": [
+   "E10",
+   "F6"
+  ],
+  "statements": [
+   "E10 の案 A: 受けたものを 1 度だけ与える。与えた効果はふつうに続く",
+   "F6 の案 A: 相手のワザで受けたダメージ・効果だけを与える",
+   "F6 は E10 といっしょに入れる"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "OM1 の規約は、受けた続く効果がねむり・こんらんのどちらか 1 つだけのときに当てる",
+   "受けたダメージを与えてから、特殊状態を与える（今までのマヒと同じ順番）",
+   "与え方はほかの特殊状態を与えるワザと同じ",
+   "与えたねむり・こんらんは、ふつうの特殊状態と同じに続く（「1回で消える」で消さない）",
+   "OM2 の規約を当てたあとは、相手のワザで受けた記録だけを読む（受けていなければ与えるものはない）",
+   "相手のワザで受けたものの扱い（OM1・エンジンの未対応の効果）は今までどおり"
+  ]
+ },
+ "conventions": [
+  {
+   "id": "PC-MIRROR-MOVE-REFLECT-ONCE",
+   "version": 1,
+   "layer": "continuation",
+   "approval": "user_agreed",
+   "digest": "sha256:c136c49e151d95d5a84ff8e0748e588979cf33a081e38f3dd6f66e19a784ca62",
+   "scenes": [
+    "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"
+   ],
+   "rulings": {
+    "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT": "OM1"
+   },
+   "record_fields": [
+    "player",
+    "source",
+    "pokemon_id",
+    "element"
+   ]
+  },
+  {
+   "id": "PC-MIRROR-MOVE-ATTACK-ONLY",
+   "version": 1,
+   "layer": "continuation",
+   "approval": "user_agreed",
+   "digest": "sha256:7d2cfae95d39b95995ca034b0f10176b869157ead85677ee3635018500691507",
+   "scenes": [
+    "UNRESOLVED_MIRROR_MOVE_NON_ATTACK"
+   ],
+   "rulings": {
+    "UNRESOLVED_MIRROR_MOVE_NON_ATTACK": "OM2"
+   },
+   "record_fields": [
+    "player",
+    "source",
+    "pokemon_id"
+   ]
+  }
+ ],
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR31",
+  "version": 1,
+  "digest": "sha256:c88da64faf2000a509c88d8f8b753db76a7f42a7c9442cfd00633ef4f52bbe43",
+  "members": 50,
+  "based_on": "CS-KYUURA-PLAY-TR30@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied",
+  "order": {
+   "PC-MIRROR-MOVE-REFLECT-ONCE": [
+    "convention_applied",
+    "reflect_received"
+   ],
+   "PC-MIRROR-MOVE-ATTACK-ONLY": [
+    "convention_applied",
+    "reflect_received か mirror_move_none（OM1 の規約の記録をはさんでもよい）"
+   ]
+  }
+ },
+ "scenes": [
+  {
+   "received": "ピッピの「うたう」のねむり",
+   "default_set": "OM1",
+   "tr30": "OM1",
+   "given": "sleep",
+   "tr31": "相手をねむりにする。次のポケモンチェックのコインが「うら」ならねむりのまま、「おもて」なら回復する"
+  },
+  {
+   "received": "ベロリンガの「ちょうおんぱ」のこんらん",
+   "default_set": "OM1",
+   "tr30": "OM1",
+   "given": "confusion",
+   "tr31": "相手をこんらんにする。番が終わってもこんらんのまま"
+  },
+  {
+   "received": "ラプラスの「あやしいひかり」の 10 ダメージとこんらん",
+   "default_set": "OM1",
+   "tr30": "OM1",
+   "given": "damage_and_confusion",
+   "tr31": "10 ダメージを与えてから、こんらんにする"
+  },
+  {
+   "received": "トレーナー（バトル場は穴だらけ!）の 10 ダメージだけ",
+   "default_set": "OM2",
+   "tr30": "OM2",
+   "given": "nothing",
+   "tr31": "与えるものはない"
+  },
+  {
+   "received": "トレーナーの 10 ダメージと、ベロリンガの「まきつくベロ」の 10 ダメージ",
+   "default_set": "OM2",
+   "tr30": "OM2",
+   "given": "attack_damage_only",
+   "tr31": "ワザで受けた 10 ダメージだけを与える"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "poison",
+   "where": "どくを受けていた（どくの量が受けた記録にない）",
+   "tr31": "OM1 のまま"
+  },
+  {
+   "site": "persistent_effect",
+   "where": "持続する効果（「すなかけ」など）を受けていた（与える処理がない）",
+   "tr31": "OM1 のまま"
+  },
+  {
+   "site": "two_statuses",
+   "where": "ねむり・こんらん・マヒのうち 2 つ以上を受けていた（与える順番が要る）",
+   "tr31": "OM1 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_272_rerun": {
+   "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT": {
+    "count": 8,
+    "games": 5
+   },
+   "UNRESOLVED_MIRROR_MOVE_NON_ATTACK": {
+    "count": 3,
+    "games": 3
+   },
+   "set": "CS-KYUURA-PLAY-TR25@1"
+  }
+ },
+ "log_audit": {
+  "tampering_detected": {
+   "PC-MIRROR-MOVE-REFLECT-ONCE": 16,
+   "PC-MIRROR-MOVE-ATTACK-ONLY": 14
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr31_v0_278.py",
+  "new_tests": 24
+ }
+}

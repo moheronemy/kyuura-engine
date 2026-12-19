@@ -9875,7 +9875,11 @@
     "docs/history-attacks-v0.62.md"
    ],
    "candidate": "PC-COPIED-ATTACK-AS-OWN",
-   "coverage": "needs_implementation"
+   "coverage": "needs_implementation",
+   "adopted_convention": [
+    "PC-MIRROR-MOVE-REFLECT-ONCE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_MIRROR_MOVE_NON_ATTACK",
@@ -9901,7 +9905,11 @@
     "docs/history-attacks-v0.62.md"
    ],
    "candidate": "PC-COPIED-ATTACK-AS-OWN",
-   "coverage": "needs_implementation"
+   "coverage": "needs_implementation",
+   "adopted_convention": [
+    "PC-MIRROR-MOVE-ATTACK-ONLY",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_MIRROR_MOVE_RECEIVED_ATTACK",

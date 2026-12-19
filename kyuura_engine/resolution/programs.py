@@ -9242,15 +9242,31 @@ class ReflectCheck(Element):
         attacker = run.attacker()
         turn = state.turn_number - 1
         if other_received_on(attacker, turn):
-            raise run.res.question("mirror_move_non_attack", f"ポケモン {attacker.pokemon_id}（{turn} 番）")
+            # v0.278（docs/play-convention-tr31-v0.278.md）: 状態の規約集合に OM2 の続行規約があれば、止めずに、相手のワザで受けた記録だけを与える（ワザ以外で受けた
+            # ダメージ・効果は与えない）。ほかは今までどおり止める
+            from ..conventions import continuation_for, record_application
+
+            lookup = continuation_for(state, QUESTIONS["mirror_move_non_attack"].code)
+            if lookup is None:
+                raise run.res.question("mirror_move_non_attack", f"ポケモン {attacker.pokemon_id}（{turn} 番）")
+            record_application(state, lookup, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id)
         record = reflected_record(run)
         if record is None or not record.reached:
             _mirror_none(run, MIRROR_NO_ATTACK if record is None else MIRROR_NOT_RECEIVED)
             return False
         lasting = sorted(kind for kind in record.reached if kind in E.LASTING_RECEIVED_ELEMENTS)
         if lasting:
-            raise run.res.question("mirror_move_lasting_effect", f"ポケモン {attacker.pokemon_id}（{lasting}）")
-        other = sorted(kind for kind in record.reached if kind not in E.REFLECTABLE_RECEIVED_ELEMENTS)
+            # v0.278（docs/play-convention-tr31-v0.278.md）: 状態の規約集合に OM1 の続行規約があり、受けた続く効果がねむり・こんらんのどちらか 1 つだけ（マヒもいっしょに
+            # 受けていない。特殊状態は上書きし合うので、与える順番が要る）なら、止めずに、その特殊状態を 1 度だけ与える（あとの要素 ``ReflectedLasting``。与えた特殊状態は
+            # ふつうに続く）。どく（どくの量が記録にない）・持続する効果（与える処理がない）・2 つ以上の特殊状態は、今までどおり止める
+            from ..conventions import continuation_for, record_application
+
+            lookup = continuation_for(state, QUESTIONS["mirror_move_lasting_effect"].code)
+            statuses = [kind for kind in record.reached if kind in (SLEEP, CONFUSION, PARALYSIS)]
+            if lookup is None or len(statuses) != 1 or lasting != statuses:
+                raise run.res.question("mirror_move_lasting_effect", f"ポケモン {attacker.pokemon_id}（{lasting}）")
+            record_application(state, lookup, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id, element=lasting[0])
+        other = sorted(kind for kind in record.reached if kind not in E.REFLECTABLE_RECEIVED_ELEMENTS and kind not in lasting)  # v0.278: 規約で与える続く効果は lasting
         if other:
             raise run.res.question("mirror_move_unsupported_effect", f"ポケモン {attacker.pokemon_id}（{other}）")
         state.add_event("reflect_received", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key), received_turn=turn,
@@ -9286,7 +9302,7 @@ class ReflectedParalysis(Status):
 
     def _received(self, run: AttackRun) -> bool:
         record = reflected_record(run)
-        return record is not None and PARALYSIS in record.reached
+        return record is not None and self.condition in record.reached
 
     def has_target(self, run: AttackRun) -> bool:
         return self._received(run) and super().has_target(run)
@@ -9295,6 +9311,18 @@ class ReflectedParalysis(Status):
         if not self._received(run):
             return False
         return super().run(run)
+
+
+@dataclass(frozen=True)
+class ReflectedLasting(ReflectedParalysis):
+    """受けたねむり・こんらんを相手の対戦ポケモンに与える効果の要素（v0.278。docs/play-convention-tr31-v0.278.md）。受けていなければ何もしない。ここまで進むのは、
+    ``ReflectCheck`` が OM1 の続行規約を当てたときだけ（規約のない集合では ``ReflectCheck`` が止める）。与え方はほかの特殊状態を与える要素と同じ（``Status``）。
+
+    並びから求める効果の種類（``opponent_effect_elements``。G37 の理由の文）には入れない（規約のない集合の文を変えない）。"""
+
+    @property
+    def opponent_elements(self) -> tuple[str, ...]:
+        return ()
 
 
 @dataclass(frozen=True)
@@ -11601,7 +11629,8 @@ BUILDERS: dict[type, Any] = {
     # v0.62（docs/history-attacks-v0.62.md）
     E.DamageIfUsedAttackLastTurn: lambda e: (UsedAttackCondition(e.target_attack_index, e.target_attack_name), Damage(OPP, Printed())),
     E.RepeatReceivedAttack: lambda e: (RepeatReceivedAttack(),),
-    E.ReflectReceivedDamageAndEffects: lambda e: (ReflectCheck(), ReflectedDamage(OPP, ReceivedDamageAmount()), ReflectedParalysis(PARALYSIS, reparalysis_check=True)),
+    E.ReflectReceivedDamageAndEffects: lambda e: (ReflectCheck(), ReflectedDamage(OPP, ReceivedDamageAmount()), ReflectedParalysis(PARALYSIS, reparalysis_check=True),
+                                         ReflectedLasting(SLEEP), ReflectedLasting(CONFUSION)),
     E.DamageThenReturnOpponentToHand: lambda e: (Damage(OPP, Printed()), ReturnOpponentToHand()),
     # v0.72（docs/status-coins-effect-reuse-v0.72.md）
     E.CoinsHeadsTimesBonusDamage: lambda e: (Damage(OPP, PrintedPlusHeadsTimes(e.coins, e.per)),),
