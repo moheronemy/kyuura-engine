@@ -1459,9 +1459,50 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.277（docs/play-convention-tr30-v0.277.md）: 「じごくのほのお」でトラッシュする悪エネルギーの「+10」（DK1）の続行規約。
+# 利用者の決定（2026-12-19。決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E8 の案 A: トラッシュする悪エネルギーの「+10」も、このワザのダメージに当てはめる）。公式の裁定・
+# エラッタ・kyuura の研究上の解決ではない（DK1 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR30@1 だけに入れる。当てるのは
+# ``resolution.programs.DiscardTypeCardForBonus`` の 1 か所。ワザが使われた時の特殊状態で決める特殊能力が場にある場面は、この規約の集合でも今までどおり止まる
+
+TR30_SET_ID = "CS-KYUURA-PLAY-TR30"
+TR30_ADOPTION = ("利用者の決定（2026-12-19。決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E8 の案 A: トラッシュする悪エネルギーの「+10」を当てはめる。明示的に選んだ新しい"
+                 "プレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR30_REFERENCES = ("docs/play-convention-tr30-v0.277.md", "docs/play-stop-decision-sheet-v0.272.md")
+
+DISCARDED_ENERGY_BONUS_APPLIES_ID = "PC-DISCARDED-ENERGY-BONUS-APPLIES"
+
+_TR30_CONVENTIONS = (
+    Convention(DISCARDED_ENERGY_BONUS_APPLIES_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザの効果でトラッシュする悪エネルギーの「+10」は、そのワザの相手の対戦ポケモンへのダメージに当てはめる（説明どおりトラッシュはする）",
+               content={"adoption": TR30_ADOPTION,
+                        "applies_when": ("DK1 の停止コードで止める箇所（ワザの効果で自分についているエネルギーカードをトラッシュして追加のダメージを与える要素の、トラッシュの前）で、"
+                                         "トラッシュするカードが、ついたままなら相手の対戦ポケモンへのこのワザのダメージに加算の変更効果を加えるとき"),
+                        "identification": "停止コード UNRESOLVED_DISCARDED_ENERGY_DAMAGE_BONUS。カード ID では分けない",
+                        "on_apply": {"log": ("規約を当てた記録（ワザを使ったプレイヤー・ワザ・ワザを使ったポケモンの場の番号 pokemon_id・ダメージを受ける相手の対戦ポケモンの場の番号 "
+                                             "target・トラッシュするカード card・加える数 amount）"),
+                                     "effect": ("止めずに、トラッシュする前に計算した変更効果（悪エネルギーの「+10」。p.321 の 5 段階）を控え、説明どおりカードをトラッシュする。"
+                                                "そのワザの相手の対戦ポケモンへのダメージの計算で、控えた変更効果を同じ段階に加える"),
+                                     "order": "今までの停止と同じ位置（トラッシュの前）に記録し、すぐあとにトラッシュする"},
+                        "record": ["player", "source", "pokemon_id", "target", "card", "amount"],
+                        "unchanged": ["ワザが使われた時の特殊状態で決める特殊能力が場にあるとき（CP1 の比べと重なる。止める）", "加算でない変更効果のとき（止める）",
+                                      "悪エネルギーカードがついていないとき（追加の効果だけがなくなる）", "相手の対戦ポケモンへのダメージの要素が無効のとき（今までどおりトラッシュだけ）",
+                                      "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_DISCARDED_ENERGY_DAMAGE_BONUS",), references=TR30_REFERENCES),
+)
+TR30_MEMBERS = tuple((c.id, c.version) for c in _TR30_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR30_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR30_SET_ID, 1): ConventionSet(TR30_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR29_SET_ID, 1)].members + TR30_MEMBERS,
+                                    description=("v0.277 の開発用の部分的な集合: CS-KYUURA-PLAY-TR29@1 の 47 規約と、ワザの効果でトラッシュする悪エネルギーの「+10」をそのワザの"
+                                                 "ダメージに当てはめる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1527,6 +1568,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-EFFECT-AFTER-NO-DAMAGE-APPLIES", 1): "sha256:1ccbcdb5c5a699b81d68b6d30c374e1130b8cfd2a28ca75523e243a053b01859",
     ("PC-TRANSFORM-ENERGY-ANY-COLOR", 1): "sha256:918c7a54dbde28442b68aad3afeb577d70f6882949baf7b4654d43e2498be68a",
     ("PC-ENERGY-DRAIN-NO-ENERGY-COIN", 1): "sha256:f196fea23746e8a3ce88dc0a772d09ec50d383924938f2e6d17a9b0c367140f7",
+    ("PC-DISCARDED-ENERGY-BONUS-APPLIES", 1): "sha256:b86cac4c8cbad67050cc672699076f4889252963df859e3affd447f3feb593e2",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1559,6 +1601,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR27", 1): "sha256:70f07264eb90f58265ab4c2e8b962162b86c7cb6d6732babae5a905cb8df8816",  # v0.274: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR28", 1): "sha256:770b01cdfa04070d416276419aa38058280a0616da7ac3ed73b73525db332e15",  # v0.275: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR29", 1): "sha256:b3dff3c97d1a870ed6700136596832be8816c49af846ee4f141935f85aaa9cbd",  # v0.276: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR30", 1): "sha256:2cbec76136ead6fcce2773b881992a34a01f2acc649c7b6b8b0a4ea7ed3e6c37",  # v0.277: 開発用の部分的な集合
 })
 
 

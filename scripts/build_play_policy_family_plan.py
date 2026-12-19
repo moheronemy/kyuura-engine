@@ -337,6 +337,15 @@ SPEC_ADOPTIONS.update({
                                        "note": ("DR13 の規約（［だつりょくえき］で、ダメージを与えたポケモンにエネルギーカードがついていないとき、コインは投げ、結果は使わない）。"
                                                 "DR8・［KEEP］もはたらく場面・族のほかのコードは入っていない")},
 })
+# v0.277（docs/play-convention-tr30-v0.277.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.272.md）の E8 の採用（候補ではない。族 PF-DAMAGE-SCOPE の DK1 の規約）
+_TR30_ADOPTION = {"on": "2026-12-19", "by": "user", "version": "0.277.0", "set": ["CS-KYUURA-PLAY-TR30", 1], "document": "docs/play-convention-tr30-v0.277.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.272.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-DISCARDED-ENERGY-BONUS-APPLIES": {**_TR30_ADOPTION, "convention": ["PC-DISCARDED-ENERGY-BONUS-APPLIES", 1],
+                                          "scenes": ["UNRESOLVED_DISCARDED_ENERGY_DAMAGE_BONUS"],
+                                          "note": ("DK1 の規約（ワザの効果でトラッシュする悪エネルギーの「+10」を、そのワザのダメージに当てはめる）。"
+                                                   "［くつろぐかおり］がバトル場ではたらく場面・族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

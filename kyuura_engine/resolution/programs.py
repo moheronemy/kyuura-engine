@@ -524,6 +524,7 @@ class AttackRun:
         pulse = carried.get("dark_pulse")  # v0.124: ［わるいはどう］のコインの結果（投げ直さない）
         self.res.dark_pulse = None if pulse is None else (pulse[0], pulse[1])
         self.res.attack_power = bool(carried.get("attack_power", 0))  # v0.88
+        self.res.discarded_bonus = tuple(tuple(entry) for entry in carried.get("discarded_bonus", ()))  # v0.277
 
     def knocked_out(self, pokemon: PokemonInPlay) -> bool:
         """v0.67: おもてにしてトラッシュしたうらのカード（``res.secret_lost``）は、処理の対象がいない（効果を与えない・効果を決めるコインを投げない。HP 以上になった
@@ -609,6 +610,8 @@ class AttackRun:
             extra += (("dark_pulse", tuple(self.res.dark_pulse)),)  # v0.124: 投げていなければ書かない（v0.123 までの決定の形は変えない）
         if self.res.attack_power:
             extra += (("attack_power", 1),)  # v0.88: ワザといっしょに使った特殊能力（［すいりょくはつでん］）。使っていなければ書かない（v0.87 までの決定の形は変えない）
+        if self.res.discarded_bonus:
+            extra += (("discarded_bonus", tuple(self.res.discarded_bonus)),)  # v0.277: なければ書かない（v0.276 までの決定の形は変えない）
         # v0.61: HP 以上になったポケモンのきぜつの原因（［ファイナルビーム］の候補。``kernel.ko_cause``）。HP 以上のポケモンがなければ書かない
         ko_by = self._ko_by()
         # v0.65: ［にげこむ］のまだ聞いていない候補・入れ替えたポケモン。なければ書かない（v0.64 までの決定の形は変えない）
@@ -16571,9 +16574,26 @@ class DiscardTypeCardForBonus(DiscardOwnEnergy):
         attacker = run.attacker()
         defender = run.opponent_active()
         if defender is not None and not run.knocked_out(defender) and first_void(run.res, run.incoming(), 1 - run.player, defender) is None:
+            from ..conventions import continuation_for, record_application
+            from ..damage import ADD
+            from .questions import QUESTIONS
+
+            kept: list[tuple[int, int, int, int]] = []
             for card in cards:
-                if E.discarded_card_damage_bonus(run.state, attacker, card, defender):
+                bonus = E.discarded_card_damage_bonus(run.state, attacker, card, defender)
+                if not bonus:
+                    continue
+                # v0.277: 続行規約があれば、トラッシュする前に計算した変更効果を、このワザの相手の対戦ポケモンへのダメージに当てはめる（``Resolution.discarded_bonus``）。加算だけの
+                # 変更効果でないとき・ワザが使われた時の特殊状態で決める特殊能力（CP1 の比べ）が場にあるときは、今までどおり止める
+                lookup = continuation_for(run.state, QUESTIONS["discarded_energy_damage_bonus"].code)
+                plain = all(m.operation == ADD and m.threshold is None and m.attacker_type is None and not m.optional for m in bonus)
+                if lookup is None or not plain or E.status_at_attack_powers(run.state):
                     raise run.res.question("discarded_energy_damage_bonus", f"ワザ {run.key} でトラッシュするカード {card}")
+                for modifier in bonus:
+                    kept.append((defender.pokemon_id, modifier.step, modifier.amount, card))
+                    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id, target=defender.pokemon_id,
+                                       card=card, amount=modifier.amount)
+            run.res.discarded_bonus += tuple(kept)
         super()._discard(run, cards)
 
 
