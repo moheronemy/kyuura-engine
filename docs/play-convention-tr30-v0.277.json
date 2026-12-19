@@ -116,10 +116,36 @@
    "count": 9,
    "games": 4,
    "set": "CS-KYUURA-PLAY-TR25@1"
+  },
+  "rerun_0_277": {
+   "commit": "59036f8",
+   "set": "CS-KYUURA-PLAY-TR30@1",
+   "games": 4,
+   "rejections_before": 9,
+   "rejections_after": 0,
+   "game_over": 4,
+   "convention_applied": 4,
+   "convention_applied_per_game": 1,
+   "other_code_changed": {},
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR29@1",
+    "rejections": 9,
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.277/tr30-dk1-rerun/（1 つ前の集合は tr30-dk1-probe/。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr30_v0_277.py",
-  "new_tests": 17
+  "new_tests": 17,
+  "full": {
+   "commit": "59036f8",
+   "modules": 451,
+   "tests": 10351,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
