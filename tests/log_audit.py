@@ -4754,8 +4754,9 @@ def log_problems(state) -> list[str]:
         elif kind == "persistent_effect_added" and e.get("persistent_effect") == "pursuit_on_retreat":
             text = v111_printed_text(e.get("effect")) or ""
             matched = V117_PURSUIT.fullmatch(text)
-            if attack_window is None or matched is None or e.get("effect") != attack_window["effect"] or e["pokemon_id"] != active_of.get(1 - attack_window["player"]) \
-                    or e["active_turn"] != turn + 1 or e.get("amount") != int(matched.group(1)):
+            # v0.279: 相手のワザとして使った「おいうち」（``copy_attack`` の ``copied``）も、今のワザの効果として数える
+            if attack_window is None or matched is None or e.get("effect") not in (attack_window["effect"], attack_window.get("copied")) \
+                    or e["pokemon_id"] != active_of.get(1 - attack_window["player"]) or e["active_turn"] != turn + 1 or e.get("amount") != int(matched.group(1)):
                 found.append(f"{turn} 番のおいうちの効果（ポケモン {e['pokemon_id']}・{e.get('amount')}）が、そのワザの文面・相手の対戦ポケモン・次の番と合わない")
             st["pursuits"].setdefault(e["pokemon_id"], []).append({"created": turn, "active": e["active_turn"], "attack": e.get("effect"), "amount": e.get("amount")})
         elif kind == "persistent_effect_removed" and e.get("persistent_effect") == "pursuit_on_retreat":
