@@ -301,6 +301,15 @@ SPEC_ADOPTIONS.update({
                                           "note": ("DF1 の規約（同じ力が 2 匹以上ではたらきうるとき、1 つだけはたらく）。当てるのは［わるいはどう］の箇所だけで、［DARK df］・［NORMAL df］ の"
                                                    "ダメージの計算の箇所は入っていない。族のほかのコードは入っていない")},
 })
+# v0.273（docs/play-convention-tr26-v0.273.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.266.md）の E4 の採用（候補ではない。族 PF-KNOCKOUT-TIMING の TK1 の規約）
+_TR26_ADOPTION = {"on": "2026-12-19", "by": "user", "version": "0.273.0", "set": ["CS-KYUURA-PLAY-TR26", 1], "document": "docs/play-convention-tr26-v0.273.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.266.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER": {**_TR26_ADOPTION, "convention": ["PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", 1],
+                                              "scenes": ["UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"],
+                                              "note": ("TK1 の規約（ワザの処理が終わって変身がもどったポケモンのきぜつを、そのワザのきぜつといっしょに判定する）。当てるのはワザの終わりの"
+                                                       "解除の箇所で、HP がのっているダメージ以下になる向きだけ。TK1 のほかの箇所・族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

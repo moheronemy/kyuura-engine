@@ -606,8 +606,9 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     state = res.state
     end_attack_power_suppression(res)  # v0.91: 「このワザを使っているあいだ」の特殊能力の抑止の終わり（きぜつの判定の前）
     # v0.124（CR-TRANSFORM-FROZEN-DURING-ACTION）: ワザによって起こることが終わったので、固定した変身の状態を解除する（きぜつの判定の前。姿が変わって HP がのっているダメージ以下かが
-    # 変わるなら TK1 で止める）
-    E.release_frozen_forms(state)
+    # 変わるなら TK1 で止める）。v0.273（決定用の一覧の E4）: 状態の規約集合に続行規約があれば、もどって HP がのっているダメージ以下になるポケモンは止めずに、このあとの
+    # このワザのきぜつの判定で、ほかのきぜつといっしょに判定する（``attack_end``）
+    E.release_frozen_forms(state, attack_end=(use[0], str(AttackKey(use[2], use[3]))))
     settle_scram(res)  # v0.61: ［ずらかる］（ワザの要素のあとに残りHPが「10」になったポケモン。ワザの要素を処理しない経路（こんらん・手順 4 の失敗）も通る）
     res.trace.record(WindowOpened(Window.KO_CHECK, None))
     _time_travel(res)  # v0.117: ［ときわたり］（きぜつのかわりにコインで山札にもどる。ほかのきぜつの判定の効果とかかわるなら TW2）
