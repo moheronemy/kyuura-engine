@@ -1282,20 +1282,51 @@ class HeadsOwnCounters:
         return counters * self.per if flips.results[0] is HEADS else 0
 
 
+def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, site: str) -> bool:
+    """v0.275（docs/play-convention-tr28-v0.275.md）: TE1 の場面で、状態の規約集合に続行規約があり、この箇所 ``site`` の条件に合えば、規約を当てた記録を書いて真を返す
+    （呼ぶ側が、ついているエネルギーカードをすべて ``energy_type`` として数える・選ぶ）。条件: ついているカードがすべて基本エネルギーカード（特殊エネルギーに当てはまるかは
+    TE2 で、この規約に入れない）で、``energy_type`` が色の範囲のどの読み方（TC1。8 色・6 色）にも入っている。同じワザの同じ要素は、何度聞かれても記録は 1 回
+    （ワザの宣言のログのあとに同じ記録があれば書かない。決定をまたいでも同じ）。"""
+    from ..conventions import continuation_for, record_application
+
+    lookup = continuation_for(run.state, QUESTIONS["transform_energy_count"].code)
+    if lookup is None:
+        return False
+    if not all(run.state.card_def(uid).is_basic_energy for uid in pokemon.energy):
+        return False
+    if not all(energy_type in colors for colors in E.transform_color_lists(run.state, pokemon)):
+        return False
+    owner, _ = run.state.find_pokemon(pokemon.pokemon_id)
+    detail = dict(player=run.player, source=str(run.key), target_owner=owner, pokemon_id=pokemon.pokemon_id, element=site, energy_type=energy_type.value)
+    for event in reversed(run.state.log):
+        if event["kind"] == "attack":
+            break
+        if event["kind"] == "convention_applied" and event.get("convention") == lookup.convention[0] and all(event.get(k) == v for k, v in detail.items()):
+            return True
+    record_application(run.state, lookup, **detail)
+    return True
+
+
 def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, cards: bool, wild: bool = True,
-                              rainbow_provides_type: bool = False) -> None:
+                              rainbow_provides_type: bool = False, any_color_site: str | None = None) -> bool:
     """v0.49（TE1）: ワザの説明が ``pokemon`` についている ``energy_type`` のエネルギー（カード）を数える・トラッシュするとき、［へんしん］の「どの色のエネルギー
     としても使うことができる」が当てはまるかで、数える・選べるカードが変わるなら止める（``E.energy_type_readings`` が 2 つの読み方を返すとき）。［へんしん］が
     はたらいていない・ついているエネルギーがどれも ``energy_type`` なら何もしない。必要なエネルギーの支払い（``E.attack_cost_payable``）とは別の問い。
 
     v0.88（docs/type-energy-colors-v0.88.md 3 章）: ``cards`` は説明が数える・選ぶものの種類。真なら「「X」エネルギーカード」（カードとしての色）で、エナジーコンバーター・こうごうせいで
-    色が変わったカードが当たるかが決まらなければ止める（CE3）。偽なら「「X」エネルギー」（エネルギーの今の色。``E.typed_unit_count``）で、色の読み方（CE1・CE2）で数が変われば止める。"""
+    色が変わったカードが当たるかが決まらなければ止める（CE3）。偽なら「「X」エネルギー」（エネルギーの今の色。``E.typed_unit_count``）で、色の読み方（CE1・CE2）で数が変われば止める。
+
+    v0.275: ``any_color_site`` は、TE1 の続行規約を当てる箇所の名前（監査の対局で止まった 2 つの要素だけが渡す）。規約を当てたら真を返す（``transform_any_color``。ほかの確かめは
+    今までどおり続ける）。それ以外は偽。"""
+    any_color = False
     if len(E.energy_type_readings(run.state, pokemon, energy_type)) > 1:
         detail = f"ポケモン {pokemon.pokemon_id}・「{energy_type.ja}」エネルギー"
         if E.current_form(run.state, pokemon).kind == E.FORM_SUPER_TRANSFORM:
             # v0.124（SV5）: ［すごいへんしん］のメタモンの色のエネルギーを数える・選ぶ（UQ-SUPER-TRANSFORM-ENERGY-COLORS。支払いの 8 色とは別の問い）
             raise run.res.question("transform_energy_count", detail, UnsupportedError(E.SUPER_TRANSFORM_ENERGY_CODE, f"{detail}: {E.SUPER_TRANSFORM_ENERGY_REASON}"))
-        raise run.res.question("transform_energy_count", detail)
+        any_color = any_color_site is not None and transform_any_color(run, pokemon, energy_type, any_color_site)
+        if not any_color:
+            raise run.res.question("transform_energy_count", detail)
     # v0.58（RB1）: レインボーエネルギーが、説明の「「X」エネルギー(カード)」に当たるかが決まらない（数える・選べるカードが変わる）なら止める。
     # v0.200: ``rainbow_provides_type`` の登録（［ハイドロポンプ］だけ）は、その色を供給するレインボーエネルギーを数えると決めてあるので問わない
     rainbow = [] if rainbow_provides_type else E.ambiguous_rainbow_cards(run.state, pokemon, energy_type)
@@ -1321,6 +1352,7 @@ def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_typ
     if wild:
         # v0.89: ``wild`` が偽（「草」でない色を数える。``typed_units_for``）なら、［おいしげる］で「草」の個数が決まらないことでは止めない（その色の数は変わらない）
         wild_growth_question(run, pokemon)
+    return any_color
 
 
 # v0.88: 色の読み方の止めるコード → 問い（``kernel.COLOR_QUESTIONS`` と同じ問い）
@@ -1357,7 +1389,10 @@ class ExtraEnergy:
 
     def value(self, run: AttackRun, flips: CoinFlips | None) -> int:
         attacker = run.attacker()
-        transform_energy_question(run, attacker, self.energy_type, cards=False, rainbow_provides_type=self.rainbow_provides_type)  # v0.49: TE1
+        any_color = transform_energy_question(run, attacker, self.energy_type, cards=False, rainbow_provides_type=self.rainbow_provides_type,
+                                              any_color_site="extra_energy_damage")  # v0.49: TE1。v0.275: 続行規約があれば、ついているエネルギーをすべてその色として数える
+        if any_color:
+            return run.attack.damage + min(max(0, len(run.state.energy_types(attacker)) - len(run.attack.cost)), self.max_extra) * self.per
         # v0.88: 説明の「「水」エネルギー」はエネルギーの今の色で数える（エナジーコンバーターで変わった色も。基本エネルギーカードだけの場では v0.87 までのカードの枚数と同じ）
         attached = E.typed_unit_count(run.state, attacker, self.energy_type)
         if self.rainbow_provides_type:
@@ -3221,7 +3256,9 @@ class DiscardOwnEnergy(Element):
         pokemon = run.attacker() if pokemon is None else pokemon
         if self.energy_type is None:
             return [uid for uid in pokemon.energy if run.state.card_def(uid).category == "energy"]
-        transform_energy_question(run, pokemon, self.energy_type, cards=True)  # v0.49: TE1（トラッシュするカードの選べるもの）
+        # v0.49: TE1（トラッシュするカードの選べるもの）。v0.275: 続行規約があれば、ついているエネルギーカード（すべて基本エネルギーカード）をどれでも選べる
+        if transform_energy_question(run, pokemon, self.energy_type, cards=True, any_color_site="discard_own_energy"):
+            return [uid for uid in pokemon.energy if run.state.card_def(uid).category == "energy"]
         return E.attached_basic_energy(run.state, pokemon, self.energy_type)
 
     def _needed(self, run: AttackRun) -> int | None:

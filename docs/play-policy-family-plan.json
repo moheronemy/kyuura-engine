@@ -14018,7 +14018,11 @@
     "docs/virtual-attacks-transformation-v0.49.md"
    ],
    "candidate": null,
-   "individual_reason": "へんしん・ばける・すごいへんしん・思い出す・スケッチなど、1 つのカードの仕組みの中の問い（同じ仕組みのコードはまとめて判断できるが、ほかのカードに広げない）"
+   "individual_reason": "へんしん・ばける・すごいへんしん・思い出す・スケッチなど、1 つのカードの仕組みの中の問い（同じ仕組みのコードはまとめて判断できるが、ほかのカードに広げない）",
+   "adopted_convention": [
+    "PC-TRANSFORM-ENERGY-ANY-COLOR",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_TRANSFORM_MODIFIED_DEFENDER",
