@@ -1376,9 +1376,52 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.275（docs/play-convention-tr28-v0.275.md）: ［へんしん］のメタモンのワザの説明が、ついている「○」エネルギー（カード）を数える・トラッシュするとき（TE1）の続行規約。
+# 利用者の決定（2026-12-19。決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E5 の案 A: 数える・トラッシュするときも、どの色としても扱う。範囲は監査の対局で止まった
+# 箇所だけ）。公式の裁定・エラッタ・kyuura の研究上の解決ではない（TE1 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR28@1
+# だけに入れる。当てるのは、ワザの要素の 2 か所（``resolution.programs`` の ``ExtraEnergy``・``DiscardOwnEnergy``。``transform_any_color``）。ほかの TE1 の箇所・特殊エネルギーが
+# ついているとき（TE2）・［すごいへんしん］（SV5）は、この規約の集合でも今までどおり止まる
+
+TR28_SET_ID = "CS-KYUURA-PLAY-TR28"
+TR28_ADOPTION = ("利用者の決定（2026-12-19。決定用の一覧 docs/play-stop-decision-sheet-v0.272.md の E5 の案 A: 数える・トラッシュするときも、どの色としても扱う。範囲は監査の"
+                 "対局で止まった箇所だけ。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR28_REFERENCES = ("docs/play-convention-tr28-v0.275.md", "docs/play-stop-decision-sheet-v0.272.md")
+
+TRANSFORM_ENERGY_ANY_COLOR_ID = "PC-TRANSFORM-ENERGY-ANY-COLOR"
+
+_TR28_CONVENTIONS = (
+    Convention(TRANSFORM_ENERGY_ANY_COLOR_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［へんしん］のメタモンについている基本エネルギーカードは、ワザの説明が「○」エネルギー（カード）を数える・トラッシュするときも、どの色としても扱う",
+               content={"adoption": TR28_ADOPTION,
+                        "applies_when": ("TE1 の停止コードで止める箇所のうち、「このワザに必要なエネルギーよりも多い「○」エネルギー」で追加のダメージを数える要素と、ワザを使った"
+                                         "ポケモンについている「○」エネルギーカードをトラッシュする要素で、ついているカードがすべて基本エネルギーカードで、「○」が色の範囲の"
+                                         "どの読み方（8 色・6 色）にも入っているとき"),
+                        "identification": "停止コード UNRESOLVED_TRANSFORM_ENERGY_COUNT。カード ID では分けない",
+                        "on_apply": {"log": ("規約を当てた記録（ワザを使ったプレイヤー・ワザ・数える・選ぶポケモンの場の番号 pokemon_id・その持ち主 target_owner・"
+                                             "要素の種類 element・聞いた色 energy_type）。同じワザの同じ要素は 1 回"),
+                                     "effect": ("止めずに、ついているエネルギーカードをすべてその色として数える・選べるものにする。その箇所のほかの確かめ（色を変える効果・"
+                                                "［おいしげる］など）は変えない"),
+                                     "order": "今までの停止と同じ位置（その要素が数える・選べるものを求めるとき）に記録する"},
+                        "record": ["player", "source", "pokemon_id", "target_owner", "element", "energy_type"],
+                        "unchanged": ["TE1 のほかの箇所（監査の対局で止まっていない要素）", "特殊エネルギーがついているとき（TE2 と同じ問い。止める）",
+                                      "［すごいへんしん］（SV5。止める）", "色の範囲の読み方で変わる色（TC1。止める）", "ワザに必要なエネルギーの支払い",
+                                      "レインボーエネルギーの RB1", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_TRANSFORM_ENERGY_COUNT",), references=TR28_REFERENCES),
+)
+TR28_MEMBERS = tuple((c.id, c.version) for c in _TR28_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR28_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR28_SET_ID, 1): ConventionSet(TR28_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR27_SET_ID, 1)].members + TR28_MEMBERS,
+                                    description=("v0.275 の開発用の部分的な集合: CS-KYUURA-PLAY-TR27@1 の 45 規約と、［へんしん］のメタモンについている基本エネルギーカードを、"
+                                                 "数える・トラッシュするときもどの色としても扱う続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1442,6 +1485,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-SELF-EXCLUDING-POWER-ONE-WORKS", 1): "sha256:e1655bf5789a162e7ff5946c74f2f83d0402ac26c24982b323f1f06dc93a75bd",
     ("PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", 1): "sha256:9660a3c535a01f2106b54f1f496a3eb809b5468ab4600fa80de75da0ead27acd",
     ("PC-EFFECT-AFTER-NO-DAMAGE-APPLIES", 1): "sha256:1ccbcdb5c5a699b81d68b6d30c374e1130b8cfd2a28ca75523e243a053b01859",
+    ("PC-TRANSFORM-ENERGY-ANY-COLOR", 1): "sha256:918c7a54dbde28442b68aad3afeb577d70f6882949baf7b4654d43e2498be68a",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1472,6 +1516,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR25", 1): "sha256:403d99b3c126f0a047b94fbcbaad871394fe2f1a894b13bee711a5883b46d52c",  # v0.272: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR26", 1): "sha256:48cac340d2a2b38716d64c38c18e5d25792dc4f9e3fd86b4000ef26b9847f2b2",  # v0.273: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR27", 1): "sha256:70f07264eb90f58265ab4c2e8b962162b86c7cb6d6732babae5a905cb8df8816",  # v0.274: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR28", 1): "sha256:770b01cdfa04070d416276419aa38058280a0616da7ac3ed73b73525db332e15",  # v0.275: 開発用の部分的な集合
 })
 
 
@@ -1893,6 +1938,7 @@ APPLIED_FIELDS = frozenset({"players", "player", "rounds_both", "rounds_single",
                             "target_owner", "target",
                             "pokemon_id", "amount", "poison_mists", "ended_mists",  # v0.145: どくの量の規約（ポケモンの場の番号・受けるダメージ・［ポイズンミスト］の記録の発生源。公開）
                             "card", "used_cards",  # v0.198: ラッキースタジアムの規約（場に表で出ている新しいカードの uid・この番に使った同じ名前のカードの版 card_id。uid は書かない）
+                            "energy_type",  # v0.275: TE1 の規約（聞いた色。公開）
                             "required"})  # v0.256: 山札の上からトラッシュする決まった枚数（公開。山札の枚数 available・処理した数 processed とあわせて書く）
 
 

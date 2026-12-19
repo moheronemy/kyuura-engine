@@ -1,0 +1,129 @@
+{
+ "format": "kyuura-play-convention-tr28/1",
+ "date": "2026-12-19",
+ "document": "docs/play-convention-tr28-v0.275.md",
+ "branch": "claude/e5-v0275",
+ "base_commit": "98f25ea",
+ "engine_version": "0.275.0",
+ "decision": {
+  "date": "2026-12-19",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.272.md",
+  "item": "E5",
+  "statements": [
+   "案 A: 数える・トラッシュするときも、どの色としても扱う",
+   "範囲: 監査の対局で出た箇所だけ"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "当てる箇所は、監査の 3 局で TE1 を聞いた 2 つの要素（ExtraEnergy・DiscardOwnEnergy）",
+   "ついているカードがすべて基本エネルギーカードのときだけ当てる（特殊エネルギーは TE2 の問い）",
+   "聞く色が、色の範囲のどの読み方（8 色・6 色）にも入っているときだけ当てる",
+   "［すごいへんしん］（SV5）は入れない",
+   "その箇所のほかの確かめは変えない",
+   "記録は、1 つのワザの 1 つの要素に 1 回",
+   "トラッシュの決定の形の確かめは、規約を当てた記録があるとき、ついているエネルギーカードすべてと照らす"
+  ]
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-ENERGY-ANY-COLOR",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:918c7a54dbde28442b68aad3afeb577d70f6882949baf7b4654d43e2498be68a",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_ENERGY_COUNT"
+  ],
+  "rulings": {
+   "UNRESOLVED_TRANSFORM_ENERGY_COUNT": "TE1"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element",
+   "energy_type"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR28",
+  "version": 1,
+  "digest": "sha256:770b01cdfa04070d416276419aa38058280a0616da7ac3ed73b73525db332e15",
+  "members": 46,
+  "based_on": "CS-KYUURA-PLAY-TR27@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "element": "extra_energy_damage",
+   "board": "メタモン（炎 3 枚）がラプラスの「みずでっぽう」を使う",
+   "default_set": "TE1",
+   "tr27": "TE1",
+   "tr28": "3 個とも「水」として数え、30 ダメージ"
+  },
+  {
+   "element": "discard_own_energy",
+   "board": "メタモン（水・草）がヒトカゲの「ひのこ」を、メタモン（水・草・炎）がリザードの「かえんほうしゃ」を使う",
+   "default_set": "TE1",
+   "tr27": "TE1",
+   "tr28": "ついているエネルギーカードのどれでも選んでトラッシュする"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "special_energy_attached",
+   "where": "resolution.programs.transform_any_color（ついているカードに特殊エネルギーがある。TE2 と同じ問い）",
+   "tr28": "TE1 のまま"
+  },
+  {
+   "site": "other_elements",
+   "where": "transform_energy_question を呼ぶほかの要素（監査の対局で止まっていない）",
+   "tr28": "TE1 のまま"
+  },
+  {
+   "site": "super_transform",
+   "where": "［すごいへんしん］（SV5）",
+   "tr28": "UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS のまま"
+  },
+  {
+   "site": "color_list",
+   "where": "聞く色が、色の範囲の読み方（TC1）で変わる色（悪・鋼）",
+   "tr28": "TE1 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_272_rerun": {
+   "count": 14,
+   "games": 3,
+   "set": "CS-KYUURA-PLAY-TR25@1"
+  },
+  "site_probe": {
+   "evidence": "kyuura-engine-verification-v0.275/te1-probe/（リポジトリの外）",
+   "commit": "98f25ea",
+   "set": "CS-KYUURA-PLAY-TR27@1",
+   "elements": {
+    "DiscardOwnEnergy": [
+     "PMCG1-014#1",
+     "PMCG1-017#1"
+    ],
+    "ExtraEnergy": [
+     "neo1-045#1",
+     "neo4-028#0"
+    ]
+   },
+   "note": "エンジンの動作を変えない道具で、TE1 を聞いた要素を記録した。先読みの中の停止をふくむ"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr28_v0_275.py",
+  "new_tests": 18
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}

@@ -2009,6 +2009,18 @@ def attached_basic_energy(state: GameState, attacker: PokemonInPlay, energy_type
     return [uid for uid in attacker.energy if state.card_def(uid).is_basic_energy and state.card_def(uid).provides is energy_type]
 
 
+def transform_any_color_recorded(state: GameState, pokemon: PokemonInPlay, element: str, energy_type: EnergyType) -> bool:
+    """v0.275（docs/play-convention-tr28-v0.275.md）: 今のワザ（最後のログ ``attack`` のあと）で、TE1 の続行規約を ``pokemon`` のこの要素・この色に当てた記録があるか
+    （決定の形の確かめが、選べるものを規約の読み方で求めるときに使う。記録は ``resolution.programs.transform_any_color`` が書く）。"""
+    for event in reversed(state.log):
+        if event["kind"] == "attack":
+            return False
+        if (event["kind"] == "convention_applied" and event.get("code") == "UNRESOLVED_TRANSFORM_ENERGY_COUNT" and event.get("pokemon_id") == pokemon.pokemon_id
+                and event.get("element") == element and event.get("energy_type") == energy_type.value):
+            return True
+    return False
+
+
 def discard_attached_energy_decision_problems(state: GameState, use: AttackUse, decision: PendingDecision, energy_type: EnergyType,
                                               label: str) -> list[str]:
     """ワザの効果で、ワザを使うポケモンについているエネルギーカードを 1 枚選んでトラッシュする決定を待っている状態の確認（v0.7 の
@@ -2023,6 +2035,9 @@ def discard_attached_energy_decision_problems(state: GameState, use: AttackUse, 
     if (decision.min_choices, decision.max_choices) != (1, 1):
         problems.append(f"「{label}」で選ぶ数が {decision.min_choices}〜{decision.max_choices}（1 枚のはず）")
     candidates = tuple(attached_basic_energy(state, attacker, energy_type))
+    if decision.options != candidates and transform_any_color_recorded(state, attacker, "discard_own_energy", energy_type):
+        # v0.275: TE1 の続行規約を当てた（このワザの宣言のあとに記録がある）なら、選べるものは、ついているエネルギーカードすべて（すべて基本エネルギーカード）
+        candidates = tuple(uid for uid in attacker.energy if state.card_def(uid).is_basic_energy)
     if not candidates or decision.options != candidates:
         problems.append(f"「{label}」の決定の選べるもの {decision.options} が、ついている「{energy_type.ja}」エネルギーカード {candidates} と合わない")
     return problems
