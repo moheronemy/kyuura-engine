@@ -1,0 +1,106 @@
+{
+ "format": "kyuura-play-convention-tr27/1",
+ "date": "2026-12-19",
+ "document": "docs/play-convention-tr27-v0.274.md",
+ "branch": "claude/e3-v0274",
+ "base_commit": "a347d01",
+ "engine_version": "0.274.0",
+ "decision": {
+  "date": "2026-12-19",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.266.md",
+  "item": "E3",
+  "statements": [
+   "案 A: ダメージを与えなくても、あとの効果は与える"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "止めずに、あとの効果の要素を今までどおり続ける（その要素のほかの確かめは変えない）",
+   "受けるポケモンがうらのカードで、おもてにしてトラッシュした場面（Z23-d）は入れない",
+   "記録は、今までの停止と同じ位置（あとの効果の要素の初め）に、要素ごとに 1 つ書く"
+  ]
+ },
+ "convention": {
+  "id": "PC-EFFECT-AFTER-NO-DAMAGE-APPLIES",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:1ccbcdb5c5a699b81d68b6d30c374e1130b8cfd2a28ca75523e243a053b01859",
+  "scenes": [
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE"
+  ],
+  "rulings": {
+   "UNRESOLVED_EFFECT_AFTER_NO_DAMAGE": "Z23"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR27",
+  "version": 1,
+  "digest": "sha256:70f07264eb90f58265ab4c2e8b962162b86c7cb6d6732babae5a905cb8df8816",
+  "members": 45,
+  "based_on": "CS-KYUURA-PLAY-TR26@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied"
+ },
+ "scenes": [
+  {
+   "element": "status",
+   "board": "R団のカビゴンの「たおれこむ」・アリアドスの「きゅうけつどく」・エリカのクサイハナの「ゆめみのまい」。相手は「ダメージを受けない」状態（ほかに、最終ダメージが 0・［とうめい］）",
+   "default_set": "Z23",
+   "tr26": "Z23",
+   "tr27": "特殊状態にする"
+  },
+  {
+   "element": "forced_switch",
+   "board": "タケシのサイホーンの「つのでなげる」。相手は「ダメージを受けない」状態",
+   "default_set": "Z23",
+   "tr26": "Z23",
+   "tr27": "相手の対戦ポケモンを控えと入れ替える"
+  },
+  {
+   "element": "self_switch",
+   "board": "わるいフーディンの「テレポートブラスト」。相手は「ダメージを受けない」状態",
+   "default_set": "Z23",
+   "tr26": "Z23",
+   "tr27": "のぞむなら自分の控えと入れ替える"
+  },
+  {
+   "element": "return_in_play_to_deck",
+   "board": "キョウのドガースの「くもがくれガス」。相手は「ダメージを受けない」状態",
+   "default_set": "Z23",
+   "tr26": "Z23",
+   "tr27": "コインを投げ、「おもて」なら自分を山札にもどす"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "lost_face_down_target",
+   "where": "resolution.programs.effect_after_no_damage（受けるポケモンがうらのカードで、おもてにしてトラッシュした。Z23-d）",
+   "tr27": "Z23 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_272_rerun": {
+   "count": 14,
+   "games": 6,
+   "set": "CS-KYUURA-PLAY-TR25@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr27_v0_274.py",
+  "new_tests": 20
+ },
+ "notes": [
+  "既定の集合・既存の集合の動作と照合値は変えていない"
+ ]
+}

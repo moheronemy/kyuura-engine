@@ -1742,6 +1742,23 @@ def evaded_effect_coin_stop(run: AttackRun, target: PokemonInPlay, path: str | N
     record_application(run.state, lookup, player=run.player, target_owner=1 - run.player, pokemon_id=target.pokemon_id, element=element)
 
 
+def effect_after_no_damage(run: AttackRun, result, condition: str | None, *, what: str | None = None, element: str | None = None) -> None:
+    """説明が「ダメージを与えた後、…」の効果の要素で、そのダメージの要素がダメージを与えなかったとき（v0.17b の Z23 の問い ``effect_after_no_damage``）。
+
+    v0.274（docs/play-convention-tr27-v0.274.md）: 状態の規約集合にこの場面（停止コード）の続行規約があれば、規約を当てた記録を書いて戻る（「後」を順番として読み、呼ぶ側が
+    あとの効果の要素を今までどおり続ける。対象がいない・効果を受けない・コインなどの、その要素のほかの確かめは変えない）。受けるポケモンがうらのカードで、おもてにして
+    トラッシュした（``result.lost``。対象がいない。Z23-d）ときと、規約がないときは、今までどおり止める（状態を変える前）。"""
+    if not result.lost:
+        from ..conventions import continuation_for, record_application
+
+        lookup = continuation_for(run.state, QUESTIONS["effect_after_no_damage"].code)
+        if lookup is not None:
+            record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=result.player, pokemon_id=result.pokemon_id,
+                               element=condition if element is None else element)
+            return
+    raise run.res.question("effect_after_no_damage", f"ポケモン {result.pokemon_id}", E.effect_after_no_damage_error(str(run.key), result, condition, what=what))
+
+
 def _bench_coin_targets(element: Element, run: AttackRun) -> list[PokemonInPlay]:
     """v0.269: 控えへのダメージの要素（``coin_receiver`` が ``"bench"``）が受けるポケモン（規約を当てた記録に書く場の番号を求める。状態を変えない）。"""
     pairs = getattr(element, "_targets", None)
@@ -2545,8 +2562,7 @@ class Status(Element):
         if self.after_damage is not None:
             result = run.fs.results[self.after_damage]
             if result.dealt <= 0 and not (immune and self.local_coin is None):
-                raise run.res.question("effect_after_no_damage", f"ポケモン {result.pokemon_id}",
-                                       E.effect_after_no_damage_error(str(run.key), result, self.condition))
+                effect_after_no_damage(run, result, self.condition)
         if self.focus_band_before_paralysis_coin(run, target):
             # v0.203（利用者の選んだ読み方 A）: 残りHPがなくなった時点で、きあいのハチマキのコインを投げる。「おもて」なら残りHP 10 のポケモンにこの要素を続け（コインを投げ、
             # 「おもて」ならマヒ）、「うら」なら残りHPがないまま（下の knocked_out で対象がなく、この要素のコインは投げない。きぜつの判定の窓では投げ直さない）
@@ -2850,8 +2866,7 @@ class ForceSwitch(Element):
         if self.after_damage is not None:
             result = run.fs.results[self.after_damage]
             if result.dealt <= 0:
-                raise run.res.question("effect_after_no_damage", f"ポケモン {result.pokemon_id}",
-                                       E.effect_after_no_damage_error(str(run.key), result, None, what="相手の対戦ポケモンを控えポケモンと入れ替える"))
+                effect_after_no_damage(run, result, None, what="相手の対戦ポケモンを控えポケモンと入れ替える", element=E.FORCED_SWITCH_ELEMENT)
         if _leave_prevented(run, opponent, target, E.LEAVE_FORCED_SWITCH, self.local_coin):
             return False  # v0.93: 「バトル場をはなれられない」相手は入れ替えない（決定を出さない。``Status.after_switch`` の結果も残さない）
         if self.local_coin is not None:
@@ -5349,8 +5364,7 @@ class SelfSwitch(Element):
         if self.after_damage is not None:
             result = run.fs.results[self.after_damage]
             if result.dealt <= 0:
-                raise run.res.question("effect_after_no_damage", f"ポケモン {result.pokemon_id}",
-                                       E.effect_after_no_damage_error(str(run.key), result, None, what="自分の控えポケモンと入れ替える"))
+                effect_after_no_damage(run, result, None, what="自分の控えポケモンと入れ替える", element="self_switch")
         bench = run.state.players[run.player].bench
         attacker = run.attacker()
         if run.knocked_out(attacker):
@@ -5853,9 +5867,7 @@ class ReturnSelfToDeck(Element):
         if self.after_damage is not None:
             result = run.fs.results[self.after_damage]
             if result.dealt <= 0:
-                raise run.res.question("effect_after_no_damage", f"ポケモン {result.pokemon_id}",
-                                       E.effect_after_no_damage_error(str(run.key), result, None,
-                                                                      what="自分と、自分についているすべてのカードを山札にもどす"))
+                effect_after_no_damage(run, result, None, what="自分と、自分についているすべてのカードを山札にもどす", element=E.RETURN_IN_PLAY_TO_DECK_ELEMENT)
         attacker = run.attacker()
         if run.knocked_out(attacker):
             run.ko_prevention_conflict(attacker, run.player)

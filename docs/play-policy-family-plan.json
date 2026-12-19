@@ -7440,7 +7440,11 @@
     "docs/rocket-snorlax-v0.17b.md"
    ],
    "candidate": null,
-   "individual_reason": "対象の選び方・ダメージのない要素のあとの効果の読み方（コインの問いではない）"
+   "individual_reason": "対象の選び方・ダメージのない要素のあとの効果の読み方（コインの問いではない）",
+   "adopted_convention": [
+    "PC-EFFECT-AFTER-NO-DAMAGE-APPLIES",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_ENERGY_BURN_TRANSFER",

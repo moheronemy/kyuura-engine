@@ -1336,9 +1336,49 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.274（docs/play-convention-tr27-v0.274.md）: 説明が「ダメージを与えた後、…」の効果で、そのダメージの要素がダメージを与えなかったとき（Z23）の続行規約。利用者の決定
+# （2026-12-19。決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E3 の案 A: あとの効果は与える）。公式の裁定・エラッタ・kyuura の研究上の解決ではない（Z23 の停止コードは
+# 厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR27@1 だけに入れる。当てるのは、ワザの効果の要素の 4 か所（``resolution.programs`` の
+# ``effect_after_no_damage``）。受けるポケモンがうらのカードで、おもてにしてトラッシュした（対象がいない。Z23-d）ときは、この規約の集合でも今までどおり止まる
+
+TR27_SET_ID = "CS-KYUURA-PLAY-TR27"
+TR27_ADOPTION = ("利用者の決定（2026-12-19。決定用の一覧 docs/play-stop-decision-sheet-v0.266.md の E3 の案 A: ダメージを与えなくても、あとの効果は与える。明示的に選んだ新しい"
+                 "プレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR27_REFERENCES = ("docs/play-convention-tr27-v0.274.md", "docs/play-stop-decision-sheet-v0.266.md")
+
+EFFECT_AFTER_NO_DAMAGE_APPLIES_ID = "PC-EFFECT-AFTER-NO-DAMAGE-APPLIES"
+
+_TR27_CONVENTIONS = (
+    Convention(EFFECT_AFTER_NO_DAMAGE_APPLIES_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "説明が「ダメージを与えた後、…」の効果は、そのダメージの要素がダメージを与えなかったときも与える（「後」は順番として読む）",
+               content={"adoption": TR27_ADOPTION,
+                        "applies_when": ("Z23 の停止コードで止める箇所（説明が「ダメージを与えた後、…」のワザの効果の要素）で、そのダメージの要素がダメージを与えなかった"
+                                         "（「ダメージを受けない」状態で無効・「とうめい」や受けるときのコインで受けなかった・最終ダメージが 0）"),
+                        "identification": "停止コード UNRESOLVED_EFFECT_AFTER_NO_DAMAGE。カード ID では分けない",
+                        "on_apply": {"log": ("規約を当てた記録（ワザを使ったプレイヤー・ワザ・ダメージを受けなかったポケモンの場の番号 pokemon_id・その持ち主 target_owner・"
+                                             "あとの効果の種類 element）"),
+                                     "effect": ("止めずに、あとの効果の要素を今までどおり続ける。その要素のほかの確かめ（対象がいない・効果を受けない・その要素のコイン・"
+                                                "「バトル場をはなれられない」など）は変えない"),
+                                     "order": "今までの停止と同じ位置（あとの効果の要素の初め）に記録する"},
+                        "record": ["player", "source", "pokemon_id", "target_owner", "element"],
+                        "unchanged": ["受けるポケモンがうらのカードで、おもてにしてトラッシュし、対象がいないとき（Z23-d。止める）",
+                                      "「ダメージを与えたら」「その場合」など、ほかの書き方の効果", "あとの効果の要素のほかの問い", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_EFFECT_AFTER_NO_DAMAGE",), references=TR27_REFERENCES),
+)
+TR27_MEMBERS = tuple((c.id, c.version) for c in _TR27_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR27_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR27_SET_ID, 1): ConventionSet(TR27_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR26_SET_ID, 1)].members + TR27_MEMBERS,
+                                    description=("v0.274 の開発用の部分的な集合: CS-KYUURA-PLAY-TR26@1 の 44 規約と、「ダメージを与えた後、…」の効果を、ダメージを"
+                                                 "与えなかったときも与える続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1401,6 +1441,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED", 1): "sha256:f228fe01e855d9c456e091dcda2024b88aee21fda85fd8ba5edd9d444a7bbfa2",
     ("PC-SELF-EXCLUDING-POWER-ONE-WORKS", 1): "sha256:e1655bf5789a162e7ff5946c74f2f83d0402ac26c24982b323f1f06dc93a75bd",
     ("PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", 1): "sha256:9660a3c535a01f2106b54f1f496a3eb809b5468ab4600fa80de75da0ead27acd",
+    ("PC-EFFECT-AFTER-NO-DAMAGE-APPLIES", 1): "sha256:1ccbcdb5c5a699b81d68b6d30c374e1130b8cfd2a28ca75523e243a053b01859",
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1430,6 +1471,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR24", 1): "sha256:3a8f91533558ab9958be2668bcc61f3def95b17727334805e39543bb44e3e82c",  # v0.271: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR25", 1): "sha256:403d99b3c126f0a047b94fbcbaad871394fe2f1a894b13bee711a5883b46d52c",  # v0.272: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR26", 1): "sha256:48cac340d2a2b38716d64c38c18e5d25792dc4f9e3fd86b4000ef26b9847f2b2",  # v0.273: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR27", 1): "sha256:70f07264eb90f58265ab4c2e8b962162b86c7cb6d6732babae5a905cb8df8816",  # v0.274: 開発用の部分的な集合
 })
 
 
