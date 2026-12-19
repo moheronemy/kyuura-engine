@@ -154,6 +154,45 @@
     "games": 3
    },
    "set": "CS-KYUURA-PLAY-TR25@1"
+  },
+  "rerun_0_278": {
+   "commit": "ad4c17d",
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "games": 8,
+   "rejections_before": {
+    "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT": 8,
+    "UNRESOLVED_MIRROR_MOVE_NON_ATTACK": 3
+   },
+   "rejections_after": {
+    "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT": 0,
+    "UNRESOLVED_MIRROR_MOVE_NON_ATTACK": 0
+   },
+   "game_over": 8,
+   "convention_applied": {
+    "PC-MIRROR-MOVE-REFLECT-ONCE": 8,
+    "PC-MIRROR-MOVE-ATTACK-ONLY": 3
+   },
+   "convention_applied_per_game": [
+    1,
+    0,
+    1,
+    1,
+    3,
+    3,
+    1,
+    1
+   ],
+   "other_code_changed": {},
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR30@1",
+    "rejections": {
+     "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT": 8,
+     "UNRESOLVED_MIRROR_MOVE_NON_ATTACK": 3
+    },
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.278/tr31-om-rerun/（1 つ前の集合は tr31-om-probe/。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "log_audit": {
@@ -164,6 +203,14 @@
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr31_v0_278.py",
-  "new_tests": 24
+  "new_tests": 24,
+  "full": {
+   "commit": "ad4c17d",
+   "modules": 452,
+   "tests": 10375,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
