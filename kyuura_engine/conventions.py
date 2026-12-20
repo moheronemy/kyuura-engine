@@ -1598,9 +1598,53 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.282（docs/play-convention-tr33-v0.282.md）: 写したワザの「次の自分の番、このカードは「（このワザ）」を使えない」を、写したポケモンが持つ（2026-12-20 の利用者の決定。
+# 決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の G1）。プレイ用の取り決めで、公式の裁定ではない（エンジンの未対応の停止コードは厳密側・既存の集合で active のまま）。
+# 新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR33@1 だけに入れる。当てるのは ``resolution.programs.SelfAttackLock`` の写すときの確かめ（経路 copied_self_attack_lock）
+TR33_SET_ID = "CS-KYUURA-PLAY-TR33"
+TR33_ADOPTION = ("利用者の決定（2026-12-20。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の G1: 写したワザの「次の自分の番、このカードは「（このワザ）」を使えない」の効果は"
+                 "写したポケモンが持ち、次の自分の番、そのワザを写して使うこともできない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・"
+                 "kyuura の研究上の解決ではない")
+TR33_REFERENCES = ("docs/play-convention-tr33-v0.282.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+COPIED_SELF_ATTACK_LOCK_ID = "PC-COPIED-SELF-ATTACK-LOCK-HELD"
+
+_TR33_CONVENTIONS = (
+    Convention(COPIED_SELF_ATTACK_LOCK_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               ("ほかのワザを自分のワザとして使うワザで、「次の自分の番、このカードは「（このワザ）」を使えない」と書くワザを使ったら、その効果は使ったポケモンが持つ。"
+                "その番、そのポケモンは、そのワザを写して使うこともできない"),
+               content={"adoption": TR33_ADOPTION,
+                        "applies_when": ("相手のワザ・受けたワザ・前の番に使われたワザを自分のワザとして使う要素で、写すワザが「次の自分の番、このカードは「（このワザ）」を使えない」"
+                                         "（使えなくなるのがそのワザ自身）の効果を持つとき"),
+                        "identification": ("停止コード UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK の経路 copied_self_attack_lock（宣言したワザの写す要素の問い）。"
+                                           "カード ID では分けない"),
+                        "paths": ["copied_self_attack_lock"],
+                        "on_apply": {"log": "規約を当てた記録（ワザを使ったプレイヤー・宣言したワザ source・使ったポケモンの場の番号 pokemon_id・写したワザ copied）",
+                                     "effect": ("止めずに、写したワザを選べるようにし、その効果（コインがあれば説明どおり）を、写したワザを印刷したカードの id とワザの位置で、"
+                                                "使ったポケモンに与える。その効果がはたらく番、そのポケモンは同じワザ（同じカードの同じ位置）を写して使えない（選べない）"),
+                                     "order": "写したワザのこの要素の処理（コイン・効果）の前に記録する"},
+                        "record": ["player", "source", "pokemon_id", "copied"],
+                        "unchanged": ["使えなくなるワザが別のワザ（ワンリキーの「きあいいっぱつ」）の場面（止める）",
+                                      "写すワザのほかの要素が未対応の場面（止める）",
+                                      "使えない番に、写せるワザがほかにない場面（今までの HC9 などの停止）",
+                                      "「オウムがえし」で、使えない番に同じワザを受けていた場面（説明が書く条件をみたさない。今までの停止）",
+                                      "厳密側・既存の集合の停止"]},
+               scenes=("UNSUPPORTED_COPIED_ATTACK", "UNSUPPORTED_MIRROR_MOVE_ATTACK"), references=TR33_REFERENCES),
+)
+TR33_MEMBERS = tuple((c.id, c.version) for c in _TR33_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR33_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR33_SET_ID, 1): ConventionSet(TR33_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR32_SET_ID, 1)].members + TR33_MEMBERS,
+                                    description=("v0.282 の開発用の部分的な集合: CS-KYUURA-PLAY-TR32@1 の 51 規約と、写したワザの「次の自分の番、このカードは「（このワザ）」を"
+                                                 "使えない」を写したポケモンが持つ続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める"
+                                                 "（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1670,6 +1714,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-MIRROR-MOVE-REFLECT-ONCE", 1): "sha256:c136c49e151d95d5a84ff8e0748e588979cf33a081e38f3dd6f66e19a784ca62",
     ("PC-MIRROR-MOVE-ATTACK-ONLY", 1): "sha256:7d2cfae95d39b95995ca034b0f10176b869157ead85677ee3635018500691507",
     ("PC-DARK-PULSE-VOIDED-COIN-FLIPPED", 1): "sha256:62e439dacd9992835d726a5e3e7033f99e3db5c34bb088beb51f5793f717d370",
+    ("PC-COPIED-SELF-ATTACK-LOCK-HELD", 1): "sha256:c967eff5b1dfd2a1bff340531cd32cabcac53f7485d84f2aa088f213b11604d9",  # v0.282: 写したワザの「次の自分の番、使えない」を写したポケモンが持つ
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1705,6 +1750,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR30", 1): "sha256:2cbec76136ead6fcce2773b881992a34a01f2acc649c7b6b8b0a4ea7ed3e6c37",  # v0.277: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR31", 1): "sha256:c88da64faf2000a509c88d8f8b753db76a7f42a7c9442cfd00633ef4f52bbe43",  # v0.278: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR32", 1): "sha256:8a4e23646a8394452b36224517d7c400783609690369180e8fa21d8b92fb1202",  # v0.281: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR33", 1): "sha256:54fc6062a1c7b62bd16f0bee5cf16c3705b900b3a1b1c707996e4d38fe4c870f",  # v0.282: 開発用の部分的な集合
 })
 
 
@@ -2127,6 +2173,7 @@ APPLIED_FIELDS = frozenset({"players", "player", "rounds_both", "rounds_single",
                             "pokemon_id", "amount", "poison_mists", "ended_mists",  # v0.145: どくの量の規約（ポケモンの場の番号・受けるダメージ・［ポイズンミスト］の記録の発生源。公開）
                             "card", "used_cards",  # v0.198: ラッキースタジアムの規約（場に表で出ている新しいカードの uid・この番に使った同じ名前のカードの版 card_id。uid は書かない）
                             "energy_type",  # v0.275: TE1 の規約（聞いた色。公開）
+                            "copied",  # v0.282: 写したワザの「使えない」の規約（写したワザの (カードの id, 位置) の文字列。ログ copy_attack の copied と同じ。公開）
                             "required"})  # v0.256: 山札の上からトラッシュする決まった枚数（公開。山札の枚数 available・処理した数 processed とあわせて書く）
 
 

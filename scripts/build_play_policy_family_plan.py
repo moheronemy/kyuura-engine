@@ -369,6 +369,15 @@ SPEC_ADOPTIONS.update({
                                           "note": ("DP1 の 1 つの経路の規約（ダメージの要素を無効にしたときも、［わるいはどう］のコインを説明どおり投げ、結果は使わない）。"
                                                    "DP1 のほかの場面・族のほかのコードは入っていない")},
 })
+# v0.282（docs/play-convention-tr33-v0.282.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の G1 の採用（候補ではない。写したワザの「使えない」の規約）
+_TR33_ADOPTION = {"on": "2026-12-20", "by": "user", "version": "0.282.0", "set": ["CS-KYUURA-PLAY-TR33", 1], "document": "docs/play-convention-tr33-v0.282.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-SELF-ATTACK-LOCK-HELD": {**_TR33_ADOPTION, "convention": ["PC-COPIED-SELF-ATTACK-LOCK-HELD", 1],
+                                        "scenes": ["UNSUPPORTED_COPIED_ATTACK", "UNSUPPORTED_MIRROR_MOVE_ATTACK"],
+                                        "note": ("写したワザの「次の自分の番、このカードは「（このワザ）」を使えない」を写したポケモンが持ち、その番は同じワザを写せない規約。"
+                                                 "使えなくなるのが別のワザの場面・ほかの未対応の要素・族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
