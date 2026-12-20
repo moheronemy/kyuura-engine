@@ -118,10 +118,41 @@
    "count": 1,
    "games": 1,
    "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_283": {
+   "commit": "a363e05",
+   "set": "CS-KYUURA-PLAY-TR34@1",
+   "games": 1,
+   "rejections_before": 1,
+   "rejections_after": 0,
+   "game_over": 1,
+   "convention_applied": 1,
+   "other_code_changed": {
+    "UNRESOLVED_EVADED_EFFECT_COIN": {
+     "before": 1,
+     "after": 2,
+     "note": "同じ「ねころぶ」の場面に 2 回当たった（局の進み方が変わった）"
+    }
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR33@1",
+    "rejections": 1,
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.283/tr34-t27-rerun/（1 つ前の集合は tr34-t27-probe/。道具は scripts/rerun_tr34_t27.py。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr34_v0_283.py",
-  "new_tests": 17
+  "new_tests": 17,
+  "full": {
+   "commit": "a363e05",
+   "modules": 457,
+   "tests": 10457,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
