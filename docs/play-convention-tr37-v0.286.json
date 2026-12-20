@@ -82,6 +82,28 @@
    "count": 5,
    "games": 1,
    "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_286": {
+   "commit": "9fe4035",
+   "set": "CS-KYUURA-PLAY-TR37@1",
+   "games": 1,
+   "rejections_before": 5,
+   "rejections_after": 0,
+   "other_rejections": 0,
+   "game_over": 1,
+   "convention_effect": "記録を書かない規約。再生で数えると、場の番号 3 のモルフォンが 6 番に闘にしたあと、7〜39 番のあいだ闘のまま（読み方 1 つ）",
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR36@1",
+    "rejections": 5
+   },
+   "replayed_log_audit": {
+    "games": 2,
+    "log_problems": 0,
+    "s2a_problems": 0,
+    "observation_problems": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.286/tr37-vs1-rerun/（1 つ前の集合は tr37-vs1-probe/。道具は scripts/rerun_tr37_vs1.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない。ベンチにもどったあと・力が消えているあいだの場面は、盤面のテストだけ"
   }
  },
  "tests": {
@@ -89,6 +111,14 @@
   "new_tests": 14,
   "changed_modules": [
    "tests/log_audit.py"
-  ]
+  ],
+  "full": {
+   "commit": "9fe4035",
+   "modules": 460,
+   "tests": 10507,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
