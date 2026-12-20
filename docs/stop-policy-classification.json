@@ -921,6 +921,25 @@
     "continuation_agreements（AGR-PLAY-TR33-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "停止コードは active のまま（厳密側・S2a・PO・TR3〜TR32 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.283.0",
+   "work": "2 匹以上の「とうめい」のコインを、バトル場 → ベンチの並びの順に投げる続行規約 1 件（T27）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR34@1）",
+   "document": "docs/play-convention-tr34-v0.283.md",
+   "base": {
+    "commit": "c6cebb1",
+    "branch_of_base": "main（0.282.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR34-* の 2 項目（2026-12-20。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。DEC-ORDER-RULE を decision_required から partly_agreed にした（合意 1 項目）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-ORDER-RULE）",
+    "UNRESOLVED_TRANSPARENCY_COIN_ORDER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR34-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR33 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -1926,6 +1945,28 @@
     },
     "statement": "PC-COPIED-SELF-ATTACK-LOCK-HELD@1: ほかのワザを自分のワザとして使うワザで、「次の自分の番、このカードは「（このワザ）」を使えない」と書くワザを使ったら、その効果は使ったポケモンが持つ。その番、そのポケモンは、そのワザを写して使うこともできない。",
     "reading": "エンジンの未対応のコード UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK で止める箇所のうち、写すワザの「使えない」の要素（resolution.programs.SelfAttackLock）の 1 か所（経路 copied_self_attack_lock）。利用者が明示して決めたのは、効果を写したポケモンが持ち、次の自分の番に同じワザを写して使えないこと。効果を写したワザを印刷したカードの id とワザの位置で記録すること（v0.49 の attack_card）・使えない番はそのワザを選べないものにすること・使えなくなるのが別のワザ（ワンリキーの「きあいいっぱつ」）の場面を入れないこと（止める）・選べるワザがほかにないときと「オウムがえし」で同じワザを受けていたときの扱いを今までどおりにすること（HC9・MM2 の停止）は、その決定を当てた実装の読み方。厳密側の停止は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR34-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-20",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F10 の案 A: 「ダメージを受けたとき」・きぜつしたときの力は持ち主のプレイヤーが順番を選び、［とうめい］のコインはバトル場 → ベンチの並びの順に投げる。入れ方は続行規約で、この版はそのうち T27 だけ。規約 PC-TRANSPARENCY-COIN-BOARD-ORDER@1・集合 CS-KYUURA-PLAY-TR34@1（TR33@1 の 52 規約 + 1）・TR34 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR34@1（CS-KYUURA-PLAY-TR33@1 の 52 規約と TR34 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR34@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1〜TR33@1 は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR34-TRANSPARENCY-COIN-BOARD-ORDER",
+    "source": {
+     "by": "user",
+     "on": "2026-12-20",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F10 の案 A: 「ダメージを受けたとき」・きぜつしたときの力は持ち主のプレイヤーが順番を選び、［とうめい］のコインはバトル場 → ベンチの並びの順に投げる。入れ方は続行規約で、この版はそのうち T27 だけ。規約 PC-TRANSPARENCY-COIN-BOARD-ORDER@1・集合 CS-KYUURA-PLAY-TR34@1（TR33@1 の 52 規約 + 1）・TR34 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-TRANSPARENCY-COIN-BOARD-ORDER@1: 1 つのワザで 2 匹以上の「とうめい」を持つポケモンがダメージ・効果を受けるとき、コインは、そのポケモンの持ち主の場のバトル場 → ベンチの並びの順に投げる。",
+    "reading": "停止コード UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）で止める 1 か所（resolution.kernel._evasion_order_continue）。利用者が明示して決めたのは、バトル場 → ベンチの並びの順に投げること。処理の順が並びの順と同じときだけ続けること（違う順・場をはなれた・場所が変わったときは止める）・持ち主の違うポケモンの場面を入れないこと（止める）は、その決定を当てた実装の読み方。厳密側の停止（T27）は active のまま"
    }
   ]
  },
@@ -2993,11 +3034,11 @@
     "current_sites": 624,
     "inventory_refs": 592,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:2129",
-     "kyuura_engine/conventions.py:2146",
+     "kyuura_engine/conventions.py:2167",
      "kyuura_engine/conventions.py:2184",
-     "kyuura_engine/conventions.py:2187",
-     "kyuura_engine/conventions.py:2165",
+     "kyuura_engine/conventions.py:2222",
+     "kyuura_engine/conventions.py:2225",
+     "kyuura_engine/conventions.py:2203",
      "kyuura_engine/effects.py:9245",
      "kyuura_engine/effects.py:35683",
      "kyuura_engine/effects.py:35723",
@@ -3008,7 +3049,7 @@
      "kyuura_engine/engine.py:2388",
      "kyuura_engine/resolution/flow.py:701",
      "kyuura_engine/resolution/flow.py:1027",
-     "kyuura_engine/resolution/kernel.py:2202",
+     "kyuura_engine/resolution/kernel.py:2227",
      "kyuura_engine/resolution/programs.py:11940",
      "kyuura_engine/resolution/programs.py:4425",
      "kyuura_engine/resolution/programs.py:6122",
@@ -4059,7 +4100,11 @@
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-ORDER-RULE": {
-   "status": "decision_required",
+   "status": "partly_agreed",
+   "agreements": [
+    "AGR-PLAY-TR34-TRANSPARENCY-COIN-BOARD-ORDER"
+   ],
+   "note": "v0.283: UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）を、続行側の集合 CS-KYUURA-PLAY-TR34@1 の規約 PC-TRANSPARENCY-COIN-BOARD-ORDER@1（バトル場 → ベンチの並びの順にコインを投げる。処理の順が並びの順と同じときだけ）として採用。F10 のほかのコード（C34・C35・P32。持ち主が順番を選ぶ）は、利用者の決定（2026-12-20）はあるが、規約としては未実装。厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-DEFERRED-RESUME": {
@@ -4511,11 +4556,11 @@
   "internal_guard_sites_current": 628,
   "internal_guard_sites_matched_to_inventory": 594,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:2129",
-   "kyuura_engine/conventions.py:2146",
+   "kyuura_engine/conventions.py:2167",
    "kyuura_engine/conventions.py:2184",
-   "kyuura_engine/conventions.py:2187",
-   "kyuura_engine/conventions.py:2165",
+   "kyuura_engine/conventions.py:2222",
+   "kyuura_engine/conventions.py:2225",
+   "kyuura_engine/conventions.py:2203",
    "kyuura_engine/effects.py:9245",
    "kyuura_engine/effects.py:35683",
    "kyuura_engine/effects.py:35723",
@@ -4528,7 +4573,7 @@
    "kyuura_engine/engine.py:2388",
    "kyuura_engine/resolution/flow.py:701",
    "kyuura_engine/resolution/flow.py:1027",
-   "kyuura_engine/resolution/kernel.py:2202",
+   "kyuura_engine/resolution/kernel.py:2227",
    "kyuura_engine/resolution/programs.py:11940",
    "kyuura_engine/resolution/programs.py:4425",
    "kyuura_engine/resolution/programs.py:6122",
@@ -7888,7 +7933,7 @@
    "implementation_sites": [
     "kyuura_engine/effects.py:1028",
     "kyuura_engine/effects.py:1032",
-    "kyuura_engine/resolution/kernel.py:2282",
+    "kyuura_engine/resolution/kernel.py:2307",
     "kyuura_engine/resolution/questions.py:51"
    ],
    "implementation_sites_total": 4,
@@ -7898,7 +7943,7 @@
      "sites": [
       "kyuura_engine/effects.py:1028",
       "kyuura_engine/effects.py:1032",
-      "kyuura_engine/resolution/kernel.py:2282",
+      "kyuura_engine/resolution/kernel.py:2307",
       "kyuura_engine/resolution/questions.py:51"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -8284,16 +8329,17 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 6,
+    "mention_lines": 7,
     "files": [
      "tests/log_audit.py",
      "tests/test_play_convention_tr25_v0_272.py",
      "tests/test_play_convention_tr32_v0_281.py",
+     "tests/test_play_convention_tr34_v0_283.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_super_transform_dark_pulse_v0_124.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 6,
+    "files_total": 7,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -27843,14 +27889,16 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
+    "kyuura_engine/conventions.py:1669",
     "kyuura_engine/effects.py:5656",
     "kyuura_engine/resolution/questions.py:80"
    ],
-   "implementation_sites_total": 2,
+   "implementation_sites_total": 3,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
+      "kyuura_engine/conventions.py:1669",
       "kyuura_engine/effects.py:5656",
       "kyuura_engine/resolution/questions.py:80"
      ],
@@ -27859,17 +27907,19 @@
    ],
    "tests": {
     "assert_like_lines": 3,
-    "mention_lines": 8,
+    "mention_lines": 10,
     "files": [
+     "tests/log_audit.py",
      "tests/test_cd4_opponent_energy_coins_v0_33.py",
      "tests/test_count_condition_switch_return_v0_40.py",
      "tests/test_heal_counter_status_v0_41.py",
      "tests/test_held_cards_v0_31_stops.py",
+     "tests/test_play_convention_tr34_v0_283.py",
      "tests/test_power_decisions_v0_42.py",
      "tests/test_switch_return_attacks_v0_94.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 7,
+    "files_total": 9,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -27888,11 +27938,11 @@
    "reachability": {
     "status": "constructed_board",
     "evidence": [
+     "tests/log_audit.py",
      "tests/test_cd4_opponent_energy_coins_v0_33.py",
      "tests/test_count_condition_switch_return_v0_40.py",
      "tests/test_heal_counter_status_v0_41.py",
-     "tests/test_held_cards_v0_31_stops.py",
-     "tests/test_power_decisions_v0_42.py"
+     "tests/test_held_cards_v0_31_stops.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
@@ -28988,8 +29038,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:2070",
-    "kyuura_engine/conventions.py:2134",
+    "kyuura_engine/conventions.py:2108",
+    "kyuura_engine/conventions.py:2172",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -28997,8 +29047,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:2070",
-      "kyuura_engine/conventions.py:2134",
+      "kyuura_engine/conventions.py:2108",
+      "kyuura_engine/conventions.py:2172",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
