@@ -144,10 +144,35 @@
    "games": 2,
    "set": "CS-KYUURA-PLAY-TR31@1",
    "all_in_this_scene": true
+  },
+  "rerun_0_281": {
+   "commit": "cf36cca",
+   "set": "CS-KYUURA-PLAY-TR32@1",
+   "games": 2,
+   "rejections_before": 7,
+   "rejections_after": 0,
+   "game_over": 2,
+   "convention_applied": 2,
+   "other_code_changed": {},
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR31@1",
+    "rejections": 7,
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.281/tr32-dp1-rerun/（1 つ前の集合は tr32-dp1-probe/。道具は scripts/rerun_tr32_dp1.py。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr32_v0_281.py",
-  "new_tests": 23
+  "new_tests": 23,
+  "full": {
+   "commit": "cf36cca",
+   "modules": 455,
+   "tests": 10419,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
