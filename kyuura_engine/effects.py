@@ -14412,10 +14412,23 @@ def type_shift_power_works(state: GameState, pokemon: PokemonInPlay) -> bool:
 
 def type_shift_determined(state: GameState, pokemon: PokemonInPlay) -> bool:
     """特殊能力で変えた色（``PokemonInPlay.type_shift``）が今も有効と決まっているか（v0.48）。決まっているのは、使った番のうちで、使ってからベンチにもどっておらず、
-    いちばん上のカードが使ったときと同じで、［へんしょく］が今消えていない（ねむり・マヒ・こんらん・かがくへんかガスでない）ときだけ。ほかは VS1（``type_readings``）。"""
+    いちばん上のカードが使ったときと同じで、［へんしょく］が今消えていない（ねむり・マヒ・こんらん・かがくへんかガスでない）ときだけ。ほかは VS1（``type_readings``）。
+
+    v0.286: 続行規約 ``PC-SHIFT-COLOR-KEEPS@1`` の集合では、いちばん上のカードが使ったときと同じなら、いつも決まって有効（``shift_duration_continuation``）。"""
     shift = pokemon.type_shift
-    return (shift is not None and shift.turn == state.turn_number and not shift.returned_to_bench and shift.source_card == pokemon.card
-            and type_shift_power_works(state, pokemon))
+    if shift is None or shift.source_card != pokemon.card:
+        return False
+    if shift.turn == state.turn_number and not shift.returned_to_bench and type_shift_power_works(state, pokemon):
+        return True
+    return shift_duration_continuation(state) is not None
+
+
+def shift_duration_continuation(state: GameState):
+    """v0.286（docs/play-convention-tr37-v0.286.md）: 続行規約 ``PC-SHIFT-COLOR-KEEPS@1``（VS1）を引く。この規約の集合では、［へんしょく］で変えた色は、場をはなれる・進化する
+    （どちらも記録が消える）・もう一度変える（記録を置きかえる）まで続く（使った番のあと・ベンチにもどったあと・この力が消えているあいだも）。なければ None。状態を変えない。
+    色を読むたびに当てるので、規約を当てた記録（ログ）は書かない（変えた色はログ ``type_shift`` と場のポケモンの ``type_shift`` で追える）。"""
+    from .conventions import continuation_for
+    return continuation_for(state, SHIFT_DURATION_CODE)
 
 
 def type_readings(state: GameState, pokemon: PokemonInPlay) -> tuple[EnergyType | None, ...]:

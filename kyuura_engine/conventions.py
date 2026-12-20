@@ -1750,9 +1750,45 @@ SETS = MappingProxyType({
                                                  "持ち主が順番を選ぶ続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.286（docs/play-convention-tr37-v0.286.md）: ［へんしょく］で変えた色（VS1）は、場をはなれる・進化する・もう一度変えるまで続く（使った番のあと・ベンチにもどったあと・
+# 力が消えているあいだも。2026-12-20 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F3）。プレイ用の取り決めで、公式の裁定ではない（VS1 の停止コードは
+# 厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR37@1 だけに入れる。当てるのは ``effects.type_shift_determined``（色の読み方）
+TR37_SET_ID = "CS-KYUURA-PLAY-TR37"
+TR37_ADOPTION = ("利用者の決定（2026-12-20。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F3: ［へんしょく］で変えた色は、場をはなれる・進化する・もう一度変えるまで続く"
+                 "（ベンチにもどったあと・力が消えているあいだも）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR37_REFERENCES = ("docs/play-convention-tr37-v0.286.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+SHIFT_COLOR_KEEPS_ID = "PC-SHIFT-COLOR-KEEPS"
+
+_TR37_CONVENTIONS = (
+    Convention(SHIFT_COLOR_KEEPS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［へんしょく］で変えた色は、場をはなれる・進化する・もう一度変えるまで続く（使った番のあと・ベンチにもどったあと・この力が消えているあいだも）",
+               content={"adoption": TR37_ADOPTION,
+                        "applies_when": ("VS1 の停止コードで止める色の読み方（effects.type_readings）で、変えた色の記録（type_shift）があり、いちばん上のカードが使ったときと同じで、"
+                                         "使った番のあと・ベンチにもどったあと・この力が消えている（ねむり・マヒ・こんらん・かがくへんかガス）とき"),
+                        "identification": "停止コード UNRESOLVED_SHIFT_COLOR_DURATION。カード ID では分けない",
+                        "on_apply": {"log": ("書かない（色を読むたびに当てるので、記録を書く時点がない。変えた色はログ type_shift と場のポケモンの type_shift で追える。"
+                                             "観測の type_shift の determined が真になる）"),
+                                     "effect": "変えた色を、このポケモンの今の色（1 つの読み方）として扱う"},
+                        "record": [],
+                        "unchanged": ["いちばん上のカードが使ったときと違う（「ばける」でのせたカードなど）場面（止める）",
+                                      "［せんすい］の色・色マーカーといっしょの場面（CE1・CE2・CM1。止める）", "進化・場をはなれる・もう一度変えるときの記録の扱い",
+                                      "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_SHIFT_COLOR_DURATION",), references=TR37_REFERENCES),
+)
+TR37_MEMBERS = tuple((c.id, c.version) for c in _TR37_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR37_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR37_SET_ID, 1): ConventionSet(TR37_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR36_SET_ID, 1)].members + TR37_MEMBERS,
+                                    description=("v0.286 の開発用の部分的な集合: CS-KYUURA-PLAY-TR36@1 の 55 規約と、［へんしょく］で変えた色が、場をはなれる・進化する・もう一度変えるまで"
+                                                 "続く続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1826,6 +1862,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-TRANSPARENCY-COIN-BOARD-ORDER", 1): "sha256:b2cff1b753f4c80eec4202051d3f2f85861271c8786acd43e6bb7ba2c04cb743",  # v0.283: 2 匹以上の「とうめい」のコインを並びの順に投げる
     ("PC-POST-KNOCKOUT-POWERS-OWNER-ORDER", 1): "sha256:f99fd9e6113842cf7ec17bdb9bba4ee8e4c4458b36c77b30c32ac06edaf5b33c",  # v0.284: きぜつしたときの特殊能力の順番を持ち主が選ぶ
     ("PC-DAMAGE-TRIGGERS-OWNER-ORDER", 1): "sha256:2c4f3c37661e21062786d98ec9181f69ad1c9faee8d8cdc7ac77e1c357522b4b",  # v0.285: 「ダメージを受けたとき」の効果の順番を持ち主が選ぶ
+    ("PC-SHIFT-COLOR-KEEPS", 1): "sha256:3bce51cad72f94cc23140602c00e40260d2edbeee8fbea50172f10f8a2bf2619",  # v0.286: ［へんしょく］で変えた色が続く
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1865,6 +1902,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR34", 1): "sha256:26c2dea453d24d58932be0dab775f61b8bf55565e3da9f22b15a4d72cd70b99a",  # v0.283: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR35", 1): "sha256:b48af277b525bfb47cd6ef8f4e8740ae958c58e70c15dfff3823dbcfa8f90bb6",  # v0.284: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR36", 1): "sha256:b3762b3d53af01d34f3d64d8f9f5ef1882a87e2339881de2c85c993a1c140369",  # v0.285: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR37", 1): "sha256:68a77b4382abde998765fe704f7011c3f6165ce622a40760dd988a2529da335f",  # v0.286: 開発用の部分的な集合
 })
 
 

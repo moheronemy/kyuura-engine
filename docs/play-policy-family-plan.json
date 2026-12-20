@@ -12968,7 +12968,11 @@
     "docs/effective-pokemon-properties-v0.48.md"
    ],
    "candidate": null,
-   "individual_reason": "色を変える効果・きせきのかぜ・エナジーバーンなど、カード固有のエネルギーの読み方"
+   "individual_reason": "色を変える効果・きせきのかぜ・エナジーバーンなど、カード固有のエネルギーの読み方",
+   "adopted_convention": [
+    "PC-SHIFT-COLOR-KEEPS",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SINKHOLE_TIMING",
