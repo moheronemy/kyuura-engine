@@ -101,10 +101,41 @@
    "count": 2,
    "games": 1,
    "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_284": {
+   "commit": "5cd41d6",
+   "set": "CS-KYUURA-PLAY-TR35@1",
+   "games": 1,
+   "rejections_before": 2,
+   "rejections_after": 0,
+   "other_rejections": 0,
+   "game_over": 1,
+   "convention_applied": 1,
+   "answer": "最初の順番の決定で何も選ばなかった（2 枚とも使わない）",
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR34@1",
+    "rejections": 2,
+    "convention_applied": 0
+   },
+   "replayed_log_audit": {
+    "games": 2,
+    "log_problems": 0,
+    "s2a_problems": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.284/tr35-p32-rerun/（1 つ前の集合は tr35-p32-probe/。道具は scripts/rerun_tr35_p32.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr35_v0_284.py",
-  "new_tests": 17
+  "new_tests": 17,
+  "full": {
+   "commit": "5cd41d6",
+   "modules": 458,
+   "tests": 10474,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
