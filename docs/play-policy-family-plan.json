@@ -14176,7 +14176,11 @@
     "docs/transparency-v0.9.md"
    ],
    "candidate": "PC-ORDER-ATTACK-PRECHECK",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-TRANSPARENCY-COIN-BOARD-ORDER",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_TRANSPORT_WITHOUT_CARDS",

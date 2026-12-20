@@ -1893,7 +1893,7 @@ def reaches(res: Resolution, fs: FrameState, owner: int, pokemon: PokemonInPlay,
             _note_reached(res, fs, owner, pokemon, element)
             return True
         if any(pid != pokemon.pokemon_id for pid in fs.reception):
-            raise res.question("multiple_evasion", f"枠 {frame.id}")
+            _evasion_order_continue(res, fs, owner, pokemon)
         res.trace.record(Activated(window, instance.name, pokemon.pokemon_id, frame.id))
         flips = flip_coins(state, owner, 1, source="power", effect=str(instance.power_key), card=pokemon.card, pokemon_id=pokemon.pokemon_id)
         evaded = flips.results[0] is CoinSide.HEADS
@@ -1921,6 +1921,31 @@ def reaches(res: Resolution, fs: FrameState, owner: int, pokemon: PokemonInPlay,
     else:
         _note_reached(res, fs, owner, pokemon, element)
     return memo
+
+
+def _board_position(state, owner: int, pid: int) -> int | None:
+    """v0.283: 持ち主 ``owner`` の場での並びの位置（バトル場 0、ベンチは 1 から並びの順）。その場にいなければ None。"""
+    player = state.players[owner]
+    if player.active is not None and player.active.pokemon_id == pid:
+        return 0
+    return next((i + 1 for i, p in enumerate(player.bench) if p.pokemon_id == pid), None)
+
+
+def _evasion_order_continue(res: Resolution, fs: FrameState, owner: int, pokemon: PokemonInPlay) -> None:
+    """v0.283（docs/play-convention-tr34-v0.283.md）: 1 つのワザで、2 匹目からの「とうめい」を持つポケモンがダメージ・効果を受けるとき（T27）。状態の規約集合に続行規約があり、
+    コインを投げる順が、同じ持ち主の場のバトル場 → ベンチの並びの順になっている（このワザでコインを投げたポケモンが、どれも同じ持ち主の場で、このポケモンより前に並ぶ）なら、
+    規約を当てた記録を書いて続ける（呼ぶ側がこのポケモンのコインを投げる）。そうでなければ今までどおり止める。状態を変えるのは記録だけ。"""
+    from ..conventions import continuation_for, record_application
+    from .questions import QUESTIONS
+
+    state, frame = res.state, fs.frame
+    lookup = continuation_for(state, QUESTIONS["multiple_evasion"].code)
+    earlier = [pid for pid in fs.reception if pid != pokemon.pokemon_id]
+    here = _board_position(state, owner, pokemon.pokemon_id)
+    positions = [_board_position(state, owner, pid) for pid in earlier]
+    if lookup is None or here is None or any(p is None or p >= here for p in positions):
+        raise res.question("multiple_evasion", f"枠 {frame.id}")
+    record_application(state, lookup, player=frame.player, source=str(frame.attack_key), target_owner=owner, target=pokemon.pokemon_id, pokemon_ids=tuple(earlier))
 
 
 def _note_reached(res: Resolution, fs: FrameState, owner: int, pokemon: PokemonInPlay, element: str) -> None:

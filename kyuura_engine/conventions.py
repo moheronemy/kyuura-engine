@@ -1642,9 +1642,45 @@ SETS = MappingProxyType({
                                                  "（完成したプレイ用の集合ではない）")),
 })
 
+# v0.283（docs/play-convention-tr34-v0.283.md）: 1 つのワザで 2 匹以上の「とうめい」を持つポケモンがダメージ・効果を受けるとき（T27）のコインの順番を、バトル場 → ベンチの
+# 並びの順にする（2026-12-20 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F10 のうち T27）。プレイ用の取り決めで、公式の裁定ではない
+# （T27 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR34@1 だけに入れる。当てるのは ``resolution.kernel._evasion_order_continue`` の 1 か所
+TR34_SET_ID = "CS-KYUURA-PLAY-TR34"
+TR34_ADOPTION = ("利用者の決定（2026-12-20。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F10 の案 A のうち T27: ［とうめい］のコインは、バトル場 → ベンチの並びの順に投げる。"
+                 "明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR34_REFERENCES = ("docs/play-convention-tr34-v0.283.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+TRANSPARENCY_COIN_BOARD_ORDER_ID = "PC-TRANSPARENCY-COIN-BOARD-ORDER"
+
+_TR34_CONVENTIONS = (
+    Convention(TRANSPARENCY_COIN_BOARD_ORDER_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "1 つのワザで 2 匹以上の「とうめい」を持つポケモンがダメージ・効果を受けるとき、コインは、そのポケモンの持ち主の場のバトル場 → ベンチの並びの順に投げる",
+               content={"adoption": TR34_ADOPTION,
+                        "applies_when": ("T27 の停止コードで止める箇所（このワザで、ほかのポケモンの「とうめい」のコインをすでに投げたあとに、別のポケモンの「とうめい」を評価するとき）で、"
+                                         "コインを投げたポケモンがどれも同じ持ち主の場にいて、評価するポケモンより前に並んでいる（処理の順が並びの順と同じ）とき"),
+                        "identification": "停止コード UNRESOLVED_TRANSPARENCY_COIN_ORDER。カード ID では分けない",
+                        "on_apply": {"log": ("規約を当てた記録（ワザを使ったプレイヤー・ワザ・受けるポケモンの持ち主 target_owner・場の番号 target・このワザで先にコインを投げた"
+                                             "ポケモンの場の番号 pokemon_ids）"),
+                                     "effect": "止めずに、受けるポケモンの持ち主がこのポケモンの「とうめい」のコインを投げる（今までの 1 匹目と同じ処理）",
+                                     "order": "このポケモンのコインの前に記録する"},
+                        "record": ["player", "source", "target_owner", "target", "pokemon_ids"],
+                        "unchanged": ["処理の順が並びの順と違う（ベンチのあとにバトル場・ベンチの後ろから前・場をはなれた・場所が変わった）場面（止める）",
+                                      "持ち主の違うポケモンの「とうめい」が 1 つのワザではたらく場面（止める）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_TRANSPARENCY_COIN_ORDER",), references=TR34_REFERENCES),
+)
+TR34_MEMBERS = tuple((c.id, c.version) for c in _TR34_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR34_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR34_SET_ID, 1): ConventionSet(TR34_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR33_SET_ID, 1)].members + TR34_MEMBERS,
+                                    description=("v0.283 の開発用の部分的な集合: CS-KYUURA-PLAY-TR33@1 の 52 規約と、2 匹以上の「とうめい」のコインをバトル場 → ベンチの並びの"
+                                                 "順に投げる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1715,6 +1751,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-MIRROR-MOVE-ATTACK-ONLY", 1): "sha256:7d2cfae95d39b95995ca034b0f10176b869157ead85677ee3635018500691507",
     ("PC-DARK-PULSE-VOIDED-COIN-FLIPPED", 1): "sha256:62e439dacd9992835d726a5e3e7033f99e3db5c34bb088beb51f5793f717d370",
     ("PC-COPIED-SELF-ATTACK-LOCK-HELD", 1): "sha256:c967eff5b1dfd2a1bff340531cd32cabcac53f7485d84f2aa088f213b11604d9",  # v0.282: 写したワザの「次の自分の番、使えない」を写したポケモンが持つ
+    ("PC-TRANSPARENCY-COIN-BOARD-ORDER", 1): "sha256:b2cff1b753f4c80eec4202051d3f2f85861271c8786acd43e6bb7ba2c04cb743",  # v0.283: 2 匹以上の「とうめい」のコインを並びの順に投げる
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1751,6 +1788,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR31", 1): "sha256:c88da64faf2000a509c88d8f8b753db76a7f42a7c9442cfd00633ef4f52bbe43",  # v0.278: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR32", 1): "sha256:8a4e23646a8394452b36224517d7c400783609690369180e8fa21d8b92fb1202",  # v0.281: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR33", 1): "sha256:54fc6062a1c7b62bd16f0bee5cf16c3705b900b3a1b1c707996e4d38fe4c870f",  # v0.282: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR34", 1): "sha256:26c2dea453d24d58932be0dab775f61b8bf55565e3da9f22b15a4d72cd70b99a",  # v0.283: 開発用の部分的な集合
 })
 
 

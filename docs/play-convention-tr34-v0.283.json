@@ -1,0 +1,158 @@
+{
+ "format": "kyuura-play-convention-tr34/1",
+ "date": "2026-12-20",
+ "document": "docs/play-convention-tr34-v0.283.md",
+ "branch": "claude/f10-v0283",
+ "base_commit": "c6cebb1",
+ "engine_version": "0.283.0",
+ "decision": {
+  "date": "2026-12-20",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F10（T27）",
+  "statements": [
+   "案 A のうち T27: ［とうめい］のコインは、バトル場 → ベンチの並びの順に投げる"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "処理の順が並びの順と同じときだけ続ける（順を入れかえて投げない）",
+   "その時点の場の位置で比べる。先にコインを投げたポケモンが場をはなれていたら止める",
+   "持ち主の違うポケモンの［とうめい］が同じワザではたらく場面は入れない"
+  ]
+ },
+ "convention": {
+  "id": "PC-TRANSPARENCY-COIN-BOARD-ORDER",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:b2cff1b753f4c80eec4202051d3f2f85861271c8786acd43e6bb7ba2c04cb743",
+  "scenes": [
+   "UNRESOLVED_TRANSPARENCY_COIN_ORDER"
+  ],
+  "rulings": {
+   "UNRESOLVED_TRANSPARENCY_COIN_ORDER": "T27"
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "target",
+   "pokemon_ids"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR34",
+  "version": 1,
+  "digest": "sha256:26c2dea453d24d58932be0dab775f61b8bf55565e3da9f22b15a4d72cd70b99a",
+  "members": 53,
+  "based_on": "CS-KYUURA-PLAY-TR33@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied",
+  "order": [
+   "coin_flip",
+   "evade_check",
+   "convention_applied",
+   "coin_flip",
+   "evade_check"
+  ]
+ },
+ "scenes": [
+  {
+   "coins": [
+    "heads",
+    "heads"
+   ],
+   "board": "わるいマグカルゴの「かえんだん」（炎エネルギーをトラッシュして控えにも 20）。相手のバトル場とベンチにゴースト",
+   "default_set": "T27",
+   "tr33": "T27",
+   "tr34": "どちらも受けない"
+  },
+  {
+   "coins": [
+    "heads",
+    "tails"
+   ],
+   "board": "わるいマグカルゴの「かえんだん」（炎エネルギーをトラッシュして控えにも 20）。相手のバトル場とベンチにゴースト",
+   "default_set": "T27",
+   "tr33": "T27",
+   "tr34": "ベンチに 20"
+  },
+  {
+   "coins": [
+    "tails",
+    "heads"
+   ],
+   "board": "わるいマグカルゴの「かえんだん」（炎エネルギーをトラッシュして控えにも 20）。相手のバトル場とベンチにゴースト",
+   "default_set": "T27",
+   "tr33": "T27",
+   "tr34": "バトル場に 20"
+  },
+  {
+   "coins": [
+    "tails",
+    "tails"
+   ],
+   "board": "わるいマグカルゴの「かえんだん」（炎エネルギーをトラッシュして控えにも 20）。相手のバトル場とベンチにゴースト",
+   "default_set": "T27",
+   "tr33": "T27",
+   "tr34": "どちらにも 20"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "other_order",
+   "where": "処理の順が並びの順と違う（ベンチ → バトル場・ベンチの後ろ → 前・場をはなれた）",
+   "tr34": "T27 のまま"
+  },
+  {
+   "site": "other_owner",
+   "where": "持ち主の違うポケモンの［とうめい］が同じワザではたらく",
+   "tr34": "T27 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 1,
+   "games": 1,
+   "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_283": {
+   "commit": "a363e05",
+   "set": "CS-KYUURA-PLAY-TR34@1",
+   "games": 1,
+   "rejections_before": 1,
+   "rejections_after": 0,
+   "game_over": 1,
+   "convention_applied": 1,
+   "other_code_changed": {
+    "UNRESOLVED_EVADED_EFFECT_COIN": {
+     "before": 1,
+     "after": 2,
+     "note": "同じ「ねころぶ」の場面に 2 回当たった（局の進み方が変わった）"
+    }
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR33@1",
+    "rejections": 1,
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.283/tr34-t27-rerun/（1 つ前の集合は tr34-t27-probe/。道具は scripts/rerun_tr34_t27.py。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr34_v0_283.py",
+  "new_tests": 17,
+  "full": {
+   "commit": "a363e05",
+   "modules": 457,
+   "tests": 10457,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ }
+}
