@@ -4532,9 +4532,15 @@ def log_problems(state) -> list[str]:
         matched = V115_ROCK_SLIDE.fullmatch(text)
         if matched is not None:
             extra = [(x, pid) for x, pid in damages if pid != w["opp_active"]]
-            if len(active_damages) > 1:
+            # v0.287: 相手の対戦ポケモンを選んだ規約の記録（TR38）があれば、相手の対戦ポケモンへの 2 回目のダメージが選んだポケモンへのダメージ（基本 = 説明の数）で、控えは受けない
+            chose_active = any(k == "convention_applied" and x.get("convention") in TR38_RULES for k, x, _ in events)
+            if chose_active:
+                if len(active_damages) > 2 or extra or (len(active_damages) == 2 and base(active_damages[1][0]) != int(matched.group(1))):
+                    found.append(f"{key} で相手の対戦ポケモンを選んだ（規約 TR38）のに、ダメージ {[(pid, base(x)) for x, pid in damages]} が、相手の対戦ポケモンへの目安と"
+                                 f"別の {matched.group(1)} ではない")
+            elif len(active_damages) > 1:
                 found.append(f"{key} で相手の対戦ポケモンにダメージを 2 回与えた（SLD1 で止めるはず）")
-            if not log_ended and w["opp_bench"] and (len(extra) != 1 or extra[0][1] not in w["opp_bench"] or base(extra[0][0]) != int(matched.group(1))):
+            if not chose_active and not log_ended and w["opp_bench"] and (len(extra) != 1 or extra[0][1] not in w["opp_bench"] or base(extra[0][0]) != int(matched.group(1))):
                 found.append(f"{key} の選んだポケモンへのダメージ {[(pid, base(x)) for x, pid in extra]} が、相手の控え 1 匹に {matched.group(1)} ではない")
         return found
 
