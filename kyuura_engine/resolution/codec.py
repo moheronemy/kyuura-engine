@@ -117,6 +117,14 @@ def post_knockout_decision(state: GameState, owner: int, card: int, cont: Afterm
                          context=(("power", cont.power), *_then(cont.then)), min_choices=0, max_choices=1)
 
 
+def post_knockout_order_decision(state: GameState, owner: int, candidates: tuple, then) -> PendingDecision:
+    """v0.284（docs/play-convention-tr35-v0.284.md）: 同じ持ち主の「ふしちょう」の候補が 2 つ以上のとき、次に使うカードを持ち主が 1 枚選ぶ決定（P32 の続行規約）。種類と再開先は
+    1 枚のときと同じ。選べるものは残りのカード（0〜1 枚。選ばなければ残りのどれも使わない）。``context`` は ``post_knockout_order`` = 残りの候補（(持ち主, カード, カード id,
+    パワーの位置) の並び。選べるものと同じ順）と ``then``。"""
+    return push_decision(state, kind=POST_KNOCKOUT_POWER, player=owner, options=tuple(c[1] for c in candidates), resume=POST_KNOCKOUT,
+                         context=(("post_knockout_order", tuple(tuple(c) for c in candidates)), *_then(then)), min_choices=0, max_choices=1)
+
+
 def promote_decision(state: GameState, player: int, cont: AftermathContinuation) -> PendingDecision:
     """バトル場に出す決定（v0.13 の ``engine._next_promotion_or_end`` と同じ形）。"""
     return push_decision(state, kind=PROMOTE_ACTIVE, player=player, options=[p.pokemon_id for p in state.players[player].bench],
@@ -137,6 +145,9 @@ def decode(decision: PendingDecision):
         return AftermathContinuation(resume, tuple(decision.context_value("remaining", ())), decision.context_value("then"),
                                      tuple(decision.context_value("post_knockout", ())), first=decision.context_value("first"))
     if resume == POST_KNOCKOUT:
+        order = decision.context_value("post_knockout_order")
+        if order is not None:  # v0.284: 順番を選ぶ決定（P32 の続行規約）
+            return AftermathContinuation(POST_KNOCKOUT, (), decision.context_value("then"), tuple(tuple(c) for c in order))
         return AftermathContinuation(POST_KNOCKOUT, (), decision.context_value("then"), (), tuple(decision.context_value("power")))
     if resume == PROMOTE_ACTIVE:
         return AftermathContinuation(PROMOTE_ACTIVE, tuple(decision.context_value("remaining", ())), decision.context_value("then"))

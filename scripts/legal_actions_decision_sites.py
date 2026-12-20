@@ -15,8 +15,9 @@ import sys
 PUSHERS = {"push_decision": (None, 1), "push_attack_decision": (None, 1), "push_trainer_decision": (None, 2), "push_power_decision": (None, 2),
            "push_stadium_decision": (None, 1), "attack_decision": (None, None), "ko_check_decision": (None, None), "exp_all_decision": (None, None), "exp_all_order_decision": (None, None),
            "suspend": (None, None), "_boundary_answer": (1, 3), "_push_cards": (2, 3), "prize_decision": (None, None), "promote_decision": (None, None),
-           "post_knockout_decision": (None, None), "prize_first_decision": (None, None)}
+           "post_knockout_decision": (None, None), "post_knockout_order_decision": (None, None), "prize_first_decision": (None, None)}
 FIXED = {"exp_all_decision": "exp_all_energy", "exp_all_order_decision": "exp_all_order", "prize_decision": "take_prize", "promote_decision": "promote_active", "post_knockout_decision": "post_knockout_power",
+         "post_knockout_order_decision": "post_knockout_power",
          "prize_first_decision": "prize_first", "ko_check_decision": "ko_prevention"}
 
 # 種類を値として受け取って出すだけの包み（呼ぶ側の出し方を数える）
@@ -272,6 +273,10 @@ AUDIT = {
     ('peek_card', 'kyuura_engine/effects.py', 'PeekCard', 'resolve'): ('own_cards', 'single'),
     ('post_knockout_power', 'kyuura_engine/resolution/codec.py', None, 'post_knockout_decision'): ('public', 'single'),
     ('post_knockout_power', 'kyuura_engine/resolution/flow.py', None, '_offer_post_knockout'): ('public', 'single'),
+    # v0.284: 順番を持ち主が選ぶ続行規約（P32）の決定。選べるものはトラッシュのカード（公開）で、選ぶ数は 0〜1
+    ('post_knockout_power', 'kyuura_engine/resolution/codec.py', None, 'post_knockout_order_decision'): ('public', 'single'),
+    ('post_knockout_power', 'kyuura_engine/resolution/flow.py', None, '_offer_post_knockout_order'): ('public', 'single'),
+    ('post_knockout_power', 'kyuura_engine/resolution/flow.py', None, '_resume_post_knockout'): ('public', 'single'),
     ('prize_first', 'kyuura_engine/resolution/codec.py', None, 'prize_first_decision'): ('public', 'single'),
     ('prize_first', 'kyuura_engine/resolution/flow.py', None, '_next_prize_or_judge'): ('public', 'single'),
     ('promote_active', 'kyuura_engine/resolution/codec.py', None, 'promote_decision'): ('public', 'single'),

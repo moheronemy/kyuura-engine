@@ -1955,7 +1955,8 @@ def log_problems(state) -> list[str]:
             # v0.12: 「ほのおのかべ」はワザ 1 回につき 1 回まで（ダメージを受ける相手のポケモンは 1 匹。W25）。そのダメージの要素も 1 回まで
             if window["retaliation"] + window["retaliation_skipped"] > 1 or window["damage:retaliation"] > window["retaliation"]:
                 problems.append(f"1 回のワザで「ほのおのかべ」・「こうらがえし」が {window['retaliation'] + window['retaliation_skipped']} 回・そのダメージが {window['damage:retaliation']} 回")
-            if window["post_knockout_power_declined"] + window["post_knockout_power_declared"] > 1:
+            if window["post_knockout_power_declined"] + window["post_knockout_power_declared"] > 1 + window["tr35:cards"]:
+                # v0.284: 順番を持ち主が選ぶ規約（TR35）の記録があれば、そのカードの数まで（記録の形は s2a_problems の 36）
                 problems.append("1 回のワザのあとで「ふしちょう」を使うかの答えが 2 回以上")
             window = None
             continue
@@ -2012,6 +2013,8 @@ def log_problems(state) -> list[str]:
                 window[f"prevented:{e['target']}"] += 1
         else:
             window[kind] += 1
+            if kind == "convention_applied" and e.get("convention") in TR35_RULES:
+                window["tr35:cards"] += len(e.get("cards") or ()) - 1
             if kind == "attack_failed" and e.get("reason") == "attack_check":
                 window["attack_failed:attack_check"] += 1  # v0.36
             if kind == "attack_failed" and e.get("reason") == "baby_rule":
@@ -6925,7 +6928,8 @@ def log_problems(state) -> list[str]:
                 problems.append(f"{e['turn']} 番の discard_protected（カード {e['card']}）が、直前のきぜつの使える「ふしちょう」の機会ではない")
             else:
                 rebirth_pending.remove(match)
-        elif rebirth_pending and kind not in ("knock_out", "persistent_effect_removed", "take_prize"):
+        elif rebirth_pending and kind not in ("knock_out", "persistent_effect_removed", "take_prize") and not (
+                kind == "return_to_hand" or (kind == "convention_applied" and e.get("convention") in TR35_RULES)):  # v0.284: 2 つめからの答えの前（TR35）
             if kind != "game_end":
                 for r in rebirth_pending:
                     if r["blocked"] is None:
@@ -10406,7 +10410,7 @@ def log_problems(state) -> list[str]:
         problems.append(f"「ふしちょう」の宣言（カード {rebirth_answered['card']}）のあとに、手札に加えた記録がない（ログの最後）")
     d = state.decision
     for r in rebirth_pending:
-        waiting = d is not None and d.resume == "post_knockout" and d.options == (r["card"],)
+        waiting = d is not None and d.resume == "post_knockout" and r["card"] in d.options  # v0.284: 順番の決定は 2 枚以上
         waiting_prize = d is not None and d.kind == "take_prize" and (r["player"], r["card"]) in [
             (c[0], c[1]) for c in d.context_value("post_knockout", ())
         ]
@@ -10710,6 +10714,10 @@ TR33_RULES = {
 TR34_RULES = {
     "PC-TRANSPARENCY-COIN-BOARD-ORDER": (1, {"UNRESOLVED_TRANSPARENCY_COIN_ORDER"}, {"player", "source", "target_owner", "target", "pokemon_ids"}),
 }
+# v0.284（docs/play-convention-tr35-v0.284.md）: きぜつしたときに使える特殊能力（ふしちょう）の候補が 2 つ以上あるとき、持ち主が順番を選ぶ続行規約（P32）の記録
+TR35_RULES = {
+    "PC-POST-KNOCKOUT-POWERS-OWNER-ORDER": (1, {"UNRESOLVED_POST_KNOCKOUT_POWERS_ORDER"}, {"player", "cards"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10789,9 +10797,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11120,6 +11128,50 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {i} 番のトラッシュするエネルギーカードの変更効果を当てはめる規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"
                                 f"相手 {target!r}・カード {card!r}・数 {amount!r}）が、ワザの宣言・すぐあとのトラッシュ・そのあとのダメージの記録と合わない")
+        # 36. v0.284: きぜつしたときに使える特殊能力（ふしちょう）の候補が 2 つ以上あるとき、持ち主が順番を選ぶ規約の記録（TR35）。持ち主・候補のカード（2 枚以上・重なりなし）。
+        # 記録の前は、同じ番のきぜつ（どのカードも、その持ち主のきぜつ）・取ったサイド・きぜつの片づけの記録だけで、記録のあとは、どのカードにもちょうど 1 つ、その持ち主の
+        # 答え（使った・使わなかった。使ったらすぐあとに手札に加えた記録）が、続けて並ぶ（対戦が終わるか、答えを待つ決定のときは、残りがあってよい）。
+        # 逆向き: 同じきぜつの処理で 2 つめからの答えの前には、この規約の記録がある
+        answers_kinds = ("post_knockout_power_declined", "post_knockout_power_declared")
+        for i, e in enumerate(log):
+            if e["kind"] in answers_kinds:
+                start = max((j for j in range(i) if log[j]["kind"] == "knock_out"), default=-1)
+                earlier = [x for x in log[start + 1:i] if x["kind"] in answers_kinds]
+                if earlier and not any(x["kind"] == "convention_applied" and x.get("convention") in TR35_RULES and e.get("card") in (x.get("cards") or ())
+                                       for x in log[start + 1:i]):
+                    problems.append(f"{where} の {i} 番の 2 つめからの「ふしちょう」の答え（カード {e.get('card')!r}）の前に、順番を持ち主が選ぶ規約の記録がない")
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR35_RULES:
+                continue
+            player, cards = e.get("player"), e.get("cards")
+            ok = (player in (0, 1) and isinstance(cards, (list, tuple)) and len(cards) >= 2 and all(type(c) is int for c in cards) and len(set(cards)) == len(cards))
+            if ok:
+                j = i - 1
+                knocked = set()
+                while j >= 0 and log[j]["kind"] in ("knock_out", "take_prize", "persistent_effect_removed", "persistent_effect_source_left", "energy_returned_to_hand",
+                                                    "color_effect_removed", "poison_mist_interrupted"):
+                    if log[j]["kind"] == "knock_out" and log[j].get("player") == player:
+                        knocked.add(log[j].get("pokemon"))
+                    j -= 1
+                ok = set(cards) <= knocked and all(log[k].get("turn") == e.get("turn") for k in range(j + 1, i))
+            if ok:
+                rest, k = list(cards), i + 1
+                while k < len(log) and log[k]["kind"] in answers_kinds and rest:
+                    x = log[k]
+                    if x.get("card") not in rest or x.get("player") != player:
+                        ok = False
+                        break
+                    rest.remove(x["card"])
+                    k += 1
+                    if x["kind"] == "post_knockout_power_declared":
+                        ok = k < len(log) and log[k]["kind"] == "return_to_hand" and log[k].get("card") == x["card"]
+                        k += 1
+                        if not ok:
+                            break
+                waiting = state.decision is not None and state.decision.resume == "post_knockout" and set(state.decision.options) == set(rest) and k == len(log)
+                ok = ok and (not rest or waiting or state.phase in TERMINAL)
+            if not ok:
+                problems.append(f"{where} の {i} 番のきぜつしたときの特殊能力の順番を持ち主が選ぶ規約の記録（プレイヤー {player!r}・カード {cards!r}）が、直前のきぜつ・"
+                                f"すぐあとの答えの記録と合わない")
         # 35. v0.283: 2 匹以上の「とうめい」のコインを、バトル場 → ベンチの並びの順に投げる規約の記録（TR34）。ワザを使ったプレイヤー・ワザ（「版#位置」）・受けるポケモンの
         # 持ち主と場の番号・このワザで先にコインを投げたポケモンの場の番号（1 つ以上・重なりなし・受けるポケモンを含まない）。同じ番に、そのプレイヤーのそのワザの宣言があり、
         # 宣言から記録までに、先に投げたポケモンのどれにも、そのワザ・その持ち主の「とうめい」の判定の記録（evade_check）がちょうど 1 つあり、受けるポケモンの判定・同じ

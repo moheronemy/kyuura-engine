@@ -1,0 +1,141 @@
+{
+ "format": "kyuura-play-convention-tr35/1",
+ "date": "2026-12-20",
+ "document": "docs/play-convention-tr35-v0.284.md",
+ "branch": "claude/p32-v0284",
+ "base_commit": "04f0625",
+ "engine_version": "0.284.0",
+ "decision": {
+  "date": "2026-12-20",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F10（P32）",
+  "statements": [
+   "案 A のうち P32: きぜつしたときの力は、持ち主のプレイヤーが順番を選ぶ"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "残りのカードから次に使うものを 1 枚選ぶ決定（post_knockout_power・0〜1 枚）。残りが 1 枚なら今までの決定",
+   "何も選ばなければ残りのどれも使わない",
+   "持ち主の違う候補の場面は入れない（止める）"
+  ]
+ },
+ "convention": {
+  "id": "PC-POST-KNOCKOUT-POWERS-OWNER-ORDER",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f99fd9e6113842cf7ec17bdb9bba4ee8e4c4458b36c77b30c32ac06edaf5b33c",
+  "scenes": [
+   "UNRESOLVED_POST_KNOCKOUT_POWERS_ORDER"
+  ],
+  "rulings": {
+   "UNRESOLVED_POST_KNOCKOUT_POWERS_ORDER": "P32"
+  },
+  "record_fields": [
+   "player",
+   "cards"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR35",
+  "version": 1,
+  "digest": "sha256:b48af277b525bfb47cd6ef8f4e8740ae958c58e70c15dfff3823dbcfa8f90bb6",
+  "members": 54,
+  "based_on": "CS-KYUURA-PLAY-TR34@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "decision_shape": {
+  "kind": "post_knockout_power",
+  "resume": "post_knockout",
+  "choices": "0..1",
+  "context": "post_knockout_order = [[持ち主, カード, カード id, パワーの位置], ...]"
+ },
+ "scenes": [
+  {
+   "answer": "decline_all",
+   "board": "カスミのニョロボンの「ウォーターリング」。相手のバトル場とベンチの R団のファイヤーが同時にきぜつ",
+   "default_set": "P32",
+   "tr34": "P32",
+   "tr35": "2 枚ともトラッシュ"
+  },
+  {
+   "answer": "first_only",
+   "board": "カスミのニョロボンの「ウォーターリング」。相手のバトル場とベンチの R団のファイヤーが同時にきぜつ",
+   "default_set": "P32",
+   "tr34": "P32",
+   "tr35": "バトル場のカードを手札に"
+  },
+  {
+   "answer": "second_only",
+   "board": "カスミのニョロボンの「ウォーターリング」。相手のバトル場とベンチの R団のファイヤーが同時にきぜつ",
+   "default_set": "P32",
+   "tr34": "P32",
+   "tr35": "ベンチのカードを手札に"
+  },
+  {
+   "answer": "both_first",
+   "board": "カスミのニョロボンの「ウォーターリング」。相手のバトル場とベンチの R団のファイヤーが同時にきぜつ",
+   "default_set": "P32",
+   "tr34": "P32",
+   "tr35": "バトル場 → ベンチの順に手札に"
+  },
+  {
+   "answer": "both_second",
+   "board": "カスミのニョロボンの「ウォーターリング」。相手のバトル場とベンチの R団のファイヤーが同時にきぜつ",
+   "default_set": "P32",
+   "tr34": "P32",
+   "tr35": "ベンチ → バトル場の順に手札に"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "other_owner",
+   "where": "持ち主の違う候補が 2 つ以上（ワザを使ったプレイヤーのファイヤーもいっしょにきぜつ）",
+   "tr35": "P32 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 2,
+   "games": 1,
+   "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_284": {
+   "commit": "5cd41d6",
+   "set": "CS-KYUURA-PLAY-TR35@1",
+   "games": 1,
+   "rejections_before": 2,
+   "rejections_after": 0,
+   "other_rejections": 0,
+   "game_over": 1,
+   "convention_applied": 1,
+   "answer": "最初の順番の決定で何も選ばなかった（2 枚とも使わない）",
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR34@1",
+    "rejections": 2,
+    "convention_applied": 0
+   },
+   "replayed_log_audit": {
+    "games": 2,
+    "log_problems": 0,
+    "s2a_problems": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.284/tr35-p32-rerun/（1 つ前の集合は tr35-p32-probe/。道具は scripts/rerun_tr35_p32.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr35_v0_284.py",
+  "new_tests": 17,
+  "full": {
+   "commit": "5cd41d6",
+   "modules": 458,
+   "tests": 10474,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ }
+}
