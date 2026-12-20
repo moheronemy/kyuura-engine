@@ -105,6 +105,35 @@
    "count": 3,
    "games": 2,
    "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_285": {
+   "commit": "e49e538",
+   "set": "CS-KYUURA-PLAY-TR36@1",
+   "games": 2,
+   "rejections_before": 3,
+   "rejections_after": 0,
+   "other_rejections": 0,
+   "game_over": 2,
+   "convention_applied": {
+    "sparks_game": 1,
+    "blizzard_game": 0
+   },
+   "blizzard_game_note": "「ふぶき」3 回ともコインが「うら」で、相手の控えはダメージを受けず、効果は 1 つ以下",
+   "other_conventions_applied": {
+    "PC-ENERGY-DRAIN-NO-ENERGY-COIN": 1
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR35@1",
+    "rejections": 3,
+    "convention_applied": 0
+   },
+   "replayed_log_audit": {
+    "games": 4,
+    "log_problems": 0,
+    "s2a_problems": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.285/tr36-c34-rerun/（1 つ前の集合は tr36-c34-probe/。道具は scripts/rerun_tr36_c34.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない。実際の対局で「ふぶき」の場面（3 つの効果）は再現していない（盤面のテストだけ）"
   }
  },
  "tests": {
@@ -112,6 +141,14 @@
   "new_tests": 19,
   "changed_modules": [
    "tests/test_mid_window_decisions_v0_18d.py"
-  ]
+  ],
+  "full": {
+   "commit": "e49e538",
+   "modules": 459,
+   "tests": 10493,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
