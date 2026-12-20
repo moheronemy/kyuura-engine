@@ -1008,6 +1008,17 @@ def dark_pulse_modifier(res: Resolution, fs: FrameState, attacker: PokemonInPlay
         raise stop("6 段階の足し算でない効果との順番")
     if _evasion_possible(res, fs, receiver_player, receiver):
         raise stop("受けないことになりうる")
+    slot, amount = _dark_pulse_coins(res, fs, attacker, receiver, holders, copies_lookup)
+    if not amount:
+        return None
+    return DamageModifier(step=6, amount=amount, label="［わるいはどう］", source=slot.card)
+
+
+def _dark_pulse_coins(res: Resolution, fs: FrameState, attacker: PokemonInPlay, receiver: PokemonInPlay, holders, copies_lookup):
+    """［わるいはどう］のコインを投げ、結果を ``res.dark_pulse`` とログ ``dark_pulse`` に書く（v0.124 の ``dark_pulse_modifier`` の後半。v0.281 で、ダメージの要素を無効にした
+    ときの続行規約（``dark_pulse_voided``）と共有するために分けた。動作は変えていない）。(力のスロット, 追加の量) を返す。"""
+    state = res.state
+    frame = fs.frame
     _, holder, key, effect = holders[0]
     slot = next(s for s in E.powers_of(state, holder) if s.key == key)
     if copies_lookup is not None:
@@ -1027,9 +1038,40 @@ def dark_pulse_modifier(res: Resolution, fs: FrameState, attacker: PokemonInPlay
     res.dark_pulse = (holder.pokemon_id, amount)
     state.add_event("dark_pulse", player=frame.player, pokemon=slot.card, pokemon_id=holder.pokemon_id, power=str(key), attacker_pokemon_id=attacker.pokemon_id,
                     target_pokemon_id=receiver.pokemon_id, effect=str(frame.attack_key), coins=tuple(results), amount=amount)
-    if not amount:
-        return None
-    return DamageModifier(step=6, amount=amount, label="［わるいはどう］", source=slot.card)
+    return slot, amount
+
+
+DARK_PULSE_VOIDED_PATH = "voided_damage_element"
+
+
+def dark_pulse_voided(res: Resolution, fs: FrameState, attacker: PokemonInPlay, receiver_player: int, receiver: PokemonInPlay, target: str) -> None:
+    """v0.281（docs/play-convention-tr32-v0.281.md。決定用の一覧の F1）: ［わるいはどう］がはたらきうるワザのダメージの要素を無効にした（「かくれる」の効果・
+    ［ニュートラルシールド］など。ログ ``damage_prevented`` のあと）。コインを投げるかは決まらない（DP1）ので、今までどおり止める。
+
+    状態の規約集合にこの経路の続行規約があれば、止めずに、コインは説明どおり投げ、結果は使わない（追加するダメージがない。記録 ``dark_pulse`` の ``amount`` はコインの面から
+    求めた量のまま書く）。当てるのは、``dark_pulse_modifier`` がコインを投げる場面と同じ形（ワザの枠・このワザでまだコインを投げていない・相手のポケモンへのダメージ）だけで、
+    ほかは規約があっても止める。持ち主が 2 匹以上なら、v0.272 の規約（1 つだけはたらく。追加の量が同じ）も要る。結果は ``res.dark_pulse`` に残すので、同じワザのあとのダメージは、
+    今までどおり「同じワザの 2 つめのダメージ」で止まる。"""
+    state = res.state
+    frame = fs.frame
+    where = f"ポケモン {attacker.pokemon_id} → ポケモン {receiver.pokemon_id}"
+    stop = res.question("dark_pulse_timing", f"{where}（ダメージの要素を無効にした）", UnsupportedError(E.DARK_PULSE_TIMING_CODE, f"{where}（無効）: {E.DARK_PULSE_TIMING_REASON}"))
+    from ..conventions import continuation_for, continuation_for_path, record_application
+    from .questions import QUESTIONS
+
+    lookup = continuation_for_path(state, E.DARK_PULSE_TIMING_CODE, DARK_PULSE_VOIDED_PATH)
+    if (lookup is None or frame.kind is not FrameKind.ATTACK or res.dark_pulse is not None or receiver_player == frame.player
+            or target not in (OPPONENT_ACTIVE, OPPONENT_BENCH)):
+        raise stop
+    holders = E.dark_pulse_holders(state, frame.player)
+    copies_lookup = None
+    if len(holders) > 1:
+        copies_lookup = continuation_for(state, QUESTIONS["self_excluding_power_copies"].code)
+        if copies_lookup is None or len({(h[3].per_heads, h[3].per_tails) for h in holders}) > 1:
+            raise stop
+    record_application(state, lookup, player=frame.player, source=str(frame.attack_key), pokemon_id=holders[0][1].pokemon_id, target_owner=receiver_player,
+                       target=receiver.pokemon_id)
+    _dark_pulse_coins(res, fs, attacker, receiver, holders, copies_lookup)
 
 
 def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_extra: dict | None = None, pokemon_id: int | None = None,
@@ -1130,9 +1172,8 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
         res.trace.record(DamageVoided(frame.id, receiver.pokemon_id, void.name))
         note_receipt(res, fs, receiver_player, receiver, voided=(DAMAGE_ELEMENT, _void_reason(res, incoming, receiver_player, receiver)))
         if dark_pulse_applies(res, fs, attacker):
-            # v0.124（DP1）: ダメージを与えない（無効にした）ときに［わるいはどう］のコインを投げるかは決まらない
-            raise res.question("dark_pulse_timing", f"ポケモン {attacker.pokemon_id} → ポケモン {receiver.pokemon_id}（ダメージの要素を無効にした）",
-                               UnsupportedError(E.DARK_PULSE_TIMING_CODE, f"ポケモン {attacker.pokemon_id} → ポケモン {receiver.pokemon_id}（無効）: {E.DARK_PULSE_TIMING_REASON}"))
+            # v0.124（DP1）: ダメージを与えない（無効にした）ときに［わるいはどう］のコインを投げるかは決まらない。v0.281: 続行規約があれば、コインを投げて結果を使わない
+            dark_pulse_voided(res, fs, attacker, receiver_player, receiver, target)
         return DamageResult(target, receiver_player, receiver.pokemon_id, True, None, receiver.damage >= hp_of(state, receiver))
     if target in BENCH_TARGETS:
         cry = reduced_damage_to_source(state, attacker)

@@ -360,6 +360,15 @@ SPEC_ADOPTIONS.update({
                                    "scenes": ["UNRESOLVED_MIRROR_MOVE_NON_ATTACK"],
                                    "note": "OM2 の規約（相手のワザで受けたダメージ・効果だけを与える）。族のほかのコードは入っていない"},
 })
+# v0.281（docs/play-convention-tr32-v0.281.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F1 の採用（候補ではない。族 PF-EFFECT-TIMING の DP1 の 1 つの経路の規約）
+_TR32_ADOPTION = {"on": "2026-12-20", "by": "user", "version": "0.281.0", "set": ["CS-KYUURA-PLAY-TR32", 1], "document": "docs/play-convention-tr32-v0.281.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-DARK-PULSE-VOIDED-COIN-FLIPPED": {**_TR32_ADOPTION, "convention": ["PC-DARK-PULSE-VOIDED-COIN-FLIPPED", 1],
+                                          "scenes": ["UNRESOLVED_DARK_PULSE_TIMING"],
+                                          "note": ("DP1 の 1 つの経路の規約（ダメージの要素を無効にしたときも、［わるいはどう］のコインを説明どおり投げ、結果は使わない）。"
+                                                   "DP1 のほかの場面・族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

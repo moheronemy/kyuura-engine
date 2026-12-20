@@ -5545,6 +5545,9 @@ def log_problems(state) -> list[str]:
         if kind == "coin_flip" and e.get("source") == "power":
             st["coins"].append(e.get("result"))
             return found
+        if kind == "convention_applied" and e.get("convention") in TR32_RULES:
+            st["voided"] = True  # v0.281: ダメージの要素を無効にしたあとのコイン（続行規約）。結果は使わない（規約の記録の並びは s2a_problems の 33 が確かめる）
+            return found
         if kind == "dark_pulse":
             coins = list(e.get("coins") or ())
             expected = 0 if coins[:1] == ["tails"] else (20 if coins[1:2] == ["heads"] else 10) if coins[:1] == ["heads"] else None
@@ -5552,7 +5555,7 @@ def log_problems(state) -> list[str]:
                 found.append(f"{e['turn']} 番の［わるいはどう］のコイン {coins} が、直前の特殊能力のコインと合わない・枚数が文面と違う")
             if expected != e.get("amount"):
                 found.append(f"{e['turn']} 番の［わるいはどう］の量 {e.get('amount')} が、コインの面 {coins} から求めた {expected} と違う")
-            st["pending"] = e.get("amount")
+            st["pending"] = None if st.pop("voided", False) else e.get("amount")
             st["coins"] = []
             return found
         if kind == "damage" and not e.get("retaliation"):
@@ -10695,6 +10698,10 @@ TR31_RULES = {
     "PC-MIRROR-MOVE-REFLECT-ONCE": (1, {"UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"}, {"player", "source", "pokemon_id", "element"}),
     "PC-MIRROR-MOVE-ATTACK-ONLY": (1, {"UNRESOLVED_MIRROR_MOVE_NON_ATTACK"}, {"player", "source", "pokemon_id"}),
 }
+# v0.281（docs/play-convention-tr32-v0.281.md）: ［わるいはどう］がはたらきうるワザのダメージの要素を無効にしたときにコインを投げて結果を使わない（DP1 の 1 つの経路）続行規約の記録
+TR32_RULES = {
+    "PC-DARK-PULSE-VOIDED-COIN-FLIPPED": (1, {"UNRESOLVED_DARK_PULSE_TIMING"}, {"player", "source", "pokemon_id", "target_owner", "target"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10774,9 +10781,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11105,6 +11112,47 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {i} 番のトラッシュするエネルギーカードの変更効果を当てはめる規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"
                                 f"相手 {target!r}・カード {card!r}・数 {amount!r}）が、ワザの宣言・すぐあとのトラッシュ・そのあとのダメージの記録と合わない")
+        # 33. v0.281: ［わるいはどう］がはたらきうるワザのダメージの要素を無効にしたときにコインを投げて結果を使わない規約の記録（TR32）。ワザを使ったプレイヤー・ワザ
+        # （「版#位置」）・力の持ち主のポケモンの場の番号・ダメージを受けなかったポケモンの持ち主（相手）と場の番号。すぐ前が、同じ番の、そのワザ・そのポケモンのダメージを
+        # 無効にした記録（damage_prevented）。同じ番に、そのプレイヤーのワザの宣言が前にあり、宣言から記録までに同じ規約の記録がない。すぐあとが、そのプレイヤーの特殊能力の
+        # コイン（持ち主のポケモン。同じ力が 1 つだけはたらく規約の記録（TR25）をはさんでもよい）で、次のワザの宣言・番の終わりまでに、その持ち主・そのワザ・そのポケモンへの
+        # ［わるいはどう］の結果の記録（dark_pulse）がちょうど 1 つあり、6 段階に「［わるいはどう］」のあるダメージの記録がない（結果を使わない）
+        for i, e in enumerate(log):
+            if e["kind"] == "dark_pulse":
+                # 逆向き: ダメージを無効にした記録のすぐあとの［わるいはどう］の結果の記録（コインと TR25 の記録をはさむ）には、この規約の記録がある
+                j = i - 1
+                while j >= 0 and (log[j]["kind"] == "coin_flip" or (log[j]["kind"] == "convention_applied" and log[j].get("convention") in TR25_RULES)):
+                    j -= 1
+                if j >= 0 and log[j]["kind"] == "damage_prevented":
+                    problems.append(f"{where} の {i} 番の［わるいはどう］の結果の記録が、ダメージを無効にした記録のすぐあとにあり、コインを投げて結果を使わない規約の記録がない")
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR32_RULES:
+                continue
+            player, source, pid, owner, target = (e.get(k) for k in ("player", "source", "pokemon_id", "target_owner", "target"))
+            ok = (player in (0, 1) and owner in (0, 1) and owner != player and type(source) is str and "#" in source and type(pid) is int and type(target) is int
+                  and pid != target)
+            if ok:
+                prior = log[i - 1] if i else {}
+                ok = (prior.get("kind") == "damage_prevented" and prior.get("turn") == e.get("turn") and prior.get("pokemon_id") == target
+                      and prior.get("player") == owner and prior.get("effect") == source and not prior.get("retaliation"))
+            if ok:
+                declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn") and log[j].get("player") == player), default=None)
+                ok = declared is not None and not any(x["kind"] == "convention_applied" and x.get("convention") in TR32_RULES for x in log[declared + 1:i])
+            if ok:
+                k = i + 1
+                if k < len(log) and log[k]["kind"] == "convention_applied" and log[k].get("convention") in TR25_RULES:
+                    k += 1
+                coin = log[k] if k < len(log) else {}
+                ok = (coin.get("kind") == "coin_flip" and coin.get("source") == "power" and coin.get("player") == player and coin.get("pokemon_id") == pid
+                      and coin.get("turn") == e.get("turn"))
+            if ok:
+                end = next((j for j in range(i + 1, len(log)) if log[j]["kind"] in ("attack", "turn_end")), len(log))
+                pulses = [x for x in log[i + 1:end] if x["kind"] == "dark_pulse"]
+                ok = (len(pulses) == 1 and pulses[0].get("pokemon_id") == pid and pulses[0].get("player") == player and pulses[0].get("effect") == source
+                      and pulses[0].get("target_pokemon_id") == target
+                      and not any(x["kind"] == "damage" and any(str(step[0]) == "6 ［わるいはどう］" for step in (x.get("steps") or ())) for x in log[i + 1:end]))
+            if not ok:
+                problems.append(f"{where} の {i} 番の無効になったダメージの［わるいはどう］のコインを投げる規約の記録（プレイヤー {player!r}・ワザ {source!r}・持ち主 {pid!r}・"
+                                f"受けなかったポケモン {owner!r}/{target!r}）が、無効の記録・ワザの宣言・すぐあとのコイン・結果の記録と合わない")
         # 32. v0.278: 受けたダメージと効果を与えるワザの続行規約の記録（TR31）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ワザを使ったポケモンの場の番号（受けた続く効果を
         # 与える規約は、与える特殊状態 element（ねむり・こんらん）も）。同じ番に、そのプレイヤーのワザの宣言が前にあり、同じ番に同じ規約の記録が前にない。
         # 受けた続く効果を与える規約（OM1）: すぐあとが、そのワザ・そのポケモンの与えるものの記録（reflect_received）で、その効果の種類に element が入っている。
