@@ -1,0 +1,153 @@
+{
+ "format": "kyuura-play-convention-tr32/1",
+ "date": "2026-12-20",
+ "document": "docs/play-convention-tr32-v0.281.md",
+ "branch": "claude/f1-v0281",
+ "base_commit": "3b05711",
+ "base_note": "main の b3a7dbd（0.280.0）に、決定用の一覧の 2 コミットをのせたもの",
+ "engine_version": "0.281.0",
+ "decision": {
+  "date": "2026-12-20",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F1",
+  "statements": [
+   "相手がダメージを受けない場面でも、［わるいはどう］のコインは投げ、結果は使わない"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "当てるのは、ワザの枠の・相手のポケモンへの・このワザでまだコインを投げていないダメージ",
+   "結果はそのワザの終わりまで持つ（同じワザのあとのダメージは今までどおり止まる。投げ直さない）",
+   "同じ力が 2 匹以上なら v0.272 の規約 PC-SELF-EXCLUDING-POWER-ONE-WORKS@1 をいっしょに当てる（ない集合・追加の量が違う候補は止める）",
+   "ダメージがあるときと同じ結果の記録（dark_pulse）を書く。ダメージの計算には入れない"
+  ]
+ },
+ "convention": {
+  "id": "PC-DARK-PULSE-VOIDED-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:62e439dacd9992835d726a5e3e7033f99e3db5c34bb088beb51f5793f717d370",
+  "scenes": [
+   "UNRESOLVED_DARK_PULSE_TIMING"
+  ],
+  "rulings": {
+   "UNRESOLVED_DARK_PULSE_TIMING": "DP1"
+  },
+  "paths": [
+   "voided_damage_element"
+  ],
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "target"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR32",
+  "version": 1,
+  "digest": "sha256:8a4e23646a8394452b36224517d7c400783609690369180e8fa21d8b92fb1202",
+  "members": 51,
+  "based_on": "CS-KYUURA-PLAY-TR31@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied",
+  "order": [
+   "damage_prevented",
+   "convention_applied",
+   "coin_flip",
+   "dark_pulse"
+  ],
+  "with_two_holders": [
+   "damage_prevented",
+   "convention_applied",
+   "convention_applied",
+   "coin_flip",
+   "dark_pulse"
+  ]
+ },
+ "scenes": [
+  {
+   "coins": [
+    "heads",
+    "heads"
+   ],
+   "board": "わるいギャロップが、ワザのダメージを受けない相手の対戦ポケモン（［ニュートラルシールド］のミュウ・「かくれる」の効果のナゾノクサ）にワザを使う。自分のベンチに GR団のミュウツー",
+   "default_set": "DP1",
+   "tr31": "DP1",
+   "tr32": "コインを 2 回投げる。結果の記録の量は 20。ダメージは与えない"
+  },
+  {
+   "coins": [
+    "heads",
+    "tails"
+   ],
+   "board": "同じ",
+   "default_set": "DP1",
+   "tr31": "DP1",
+   "tr32": "コインを 2 回投げる。結果の記録の量は 10。ダメージは与えない"
+  },
+  {
+   "coins": [
+    "tails"
+   ],
+   "board": "同じ",
+   "default_set": "DP1",
+   "tr31": "DP1",
+   "tr32": "コインを 1 回投げる。結果の記録の量は 0"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "second_damage",
+   "where": "同じワザの 2 つめのダメージ",
+   "tr32": "DP1 のまま"
+  },
+  {
+   "site": "own_side",
+   "where": "自分・自分の場へのダメージ",
+   "tr32": "DP1 のまま"
+  },
+  {
+   "site": "nonpositive_before_step_3",
+   "where": "2 段階までに 0 以下のダメージ",
+   "tr32": "DP1 のまま"
+  },
+  {
+   "site": "possible_evasion",
+   "where": "受けるときのコインで受けないことになりうるダメージ（［とうめい］など）",
+   "tr32": "DP1 のまま"
+  },
+  {
+   "site": "step_6_non_additive",
+   "where": "6 段階の足し算でない効果との順番",
+   "tr32": "DP1 のまま"
+  },
+  {
+   "site": "non_attack_frame",
+   "where": "ワザの枠でないダメージ",
+   "tr32": "DP1 のまま"
+  },
+  {
+   "site": "copies_without_convention",
+   "where": "同じ力が 2 匹以上で、1 つだけはたらく規約がない・追加の量が違う候補がある",
+   "tr32": "DP1 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 7,
+   "games": 2,
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "all_in_this_scene": true
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr32_v0_281.py",
+  "new_tests": 23
+ }
+}
