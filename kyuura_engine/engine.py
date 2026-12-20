@@ -4894,10 +4894,16 @@ def _post_knockout_candidate_problems(state: GameState, candidates) -> list[str]
     （``ReturnToHandOnKnockOut``）が登録され、直前のきぜつ（ログ ``knock_out``。サイドを取る決定の前の、きぜつ・取ったサイドの並び）の
     ポケモンのカードであること。特殊状態・かがくへんかガスはきぜつしたあとの状態からは確かめられない（ログの監査が組み立て直して確かめる）。
     """
-    if not (isinstance(candidates, tuple) and len(candidates) == 1 and isinstance(candidates[0], tuple) and len(candidates[0]) == 4):
+    if not (isinstance(candidates, tuple) and candidates and all(isinstance(c, tuple) and len(c) == 4 for c in candidates)):
         return [f"「ふしちょう」の候補 {candidates!r} の形が正しくない（(持ち主, カード, カード id, パワーの位置) が 1 つ）"]
-    owner, card, card_id, power_index = candidates[0]
-    problems = _post_knockout_card_problems(state, owner, card, card_id, power_index)
+    if len(candidates) > 1:
+        # v0.284: 2 つ以上は、順番を持ち主が選ぶ続行規約（P32）の集合で、同じ持ち主の候補だけ（docs/play-convention-tr35-v0.284.md）
+        problem = _post_knockout_order_problem(state, candidates)
+        if problem is not None:
+            return [problem]
+    problems = []
+    for owner, card, card_id, power_index in candidates:
+        problems.extend(_post_knockout_card_problems(state, owner, card, card_id, power_index))
     knocked = []
     for event in reversed(state.log):
         kind = event["kind"]
@@ -4909,9 +4915,20 @@ def _post_knockout_candidate_problems(state: GameState, candidates) -> list[str]
             continue
         else:
             break
-    if card not in knocked:
-        problems.append(f"「ふしちょう」の候補のカード {card} が、直前にきぜつしたポケモン {tuple(knocked)} のカードではない")
+    for _, card, _, _ in candidates:
+        if card not in knocked:
+            problems.append(f"「ふしちょう」の候補のカード {card} が、直前にきぜつしたポケモン {tuple(knocked)} のカードではない")
     return problems
+
+
+def _post_knockout_order_problem(state: GameState, candidates) -> str | None:
+    """v0.284: 「ふしちょう」の候補が 2 つ以上でよいか（順番を持ち主が選ぶ続行規約 P32 の集合で、同じ持ち主の、重ならないカード）。よければ None。"""
+    from .resolution.kernel import post_knockout_order_lookup
+    if len({c[1] for c in candidates}) != len(candidates):
+        return f"「ふしちょう」の候補 {candidates!r} のカードが重なっている"
+    if post_knockout_order_lookup(state, candidates) is None:
+        return f"「ふしちょう」の候補 {candidates!r} が 2 つ以上（順番を持ち主が選ぶ続行規約の集合で、同じ持ち主の候補のときだけ）"
+    return None
 
 
 def _post_knockout_card_problems(state: GameState, owner, card, card_id, power_index) -> list[str]:
@@ -4943,6 +4960,9 @@ def _post_knockout_decision_problems(state: GameState, d) -> list[str]:
     if d.kind != POST_KNOCKOUT_POWER or d.resume != "post_knockout":
         return [f"決定 {d.kind} の再開先 {d.resume!r} が合わない（「ふしちょう」の決定は post_knockout_power・post_knockout の組）"]
     problems = []
+    order = d.context_value("post_knockout_order")
+    if order is not None:
+        return _post_knockout_order_decision_problems(state, d, order)  # v0.284
     if (d.min_choices, d.max_choices) != (0, 1) or len(d.options) != 1:
         return [f"「ふしちょう」の決定の選ぶ数 {d.min_choices}〜{d.max_choices}・選べるもの {d.options} が正しくない（0〜1 個・カード 1 枚）"]
     power = d.context_value("power")
@@ -4956,10 +4976,22 @@ def _post_knockout_decision_problems(state: GameState, d) -> list[str]:
     definition = state.card_def(card)
     if power_suppressed(state, definition.powers[power_index], owner=d.player):
         problems.append(f"「ふしちょう」の決定のカード {card} の特殊能力が、かがくへんかガスに消されている（P18）")
+    knocked = _post_knockout_knocked(state)
+    if card not in knocked:
+        problems.append(f"「ふしちょう」の決定のカード {card} が、直前にきぜつしたポケモン {tuple(knocked)} のカードではない（ログ）")
+    return problems
+
+
+def _post_knockout_knocked(state: GameState) -> list:
+    """「ふしちょう」の決定の前の、直前のきぜつ（ログ ``knock_out``）のカード。きぜつのあとは、取ったサイドと、v0.284 の順番を持ち主が選ぶ続行規約（P32）の集合では、
+    その記録と、同じきぜつの処理の「ふしちょう」の答え（使った・使わなかった・手札に加えた）を読み飛ばす。"""
+    from .resolution.kernel import post_knockout_order_lookup
+    ordered = post_knockout_order_lookup(state, ((state.decision.player, None, None, None),)) is not None
+    skipped = {"take_prize"} | ({"convention_applied", "post_knockout_power_declined", "post_knockout_power_declared", "return_to_hand"} if ordered else set())
     knocked = []
     for event in reversed(state.log):
         kind = event["kind"]
-        if kind == "take_prize" and not knocked:
+        if kind in skipped and not knocked:
             continue
         if kind == "knock_out":
             knocked.append(event.get("pokemon"))
@@ -4967,8 +4999,30 @@ def _post_knockout_decision_problems(state: GameState, d) -> list[str]:
             continue
         else:
             break
-    if card not in knocked:
-        problems.append(f"「ふしちょう」の決定のカード {card} が、直前にきぜつしたポケモン {tuple(knocked)} のカードではない（ログ）")
+    return knocked
+
+
+def _post_knockout_order_decision_problems(state: GameState, d, order) -> list[str]:
+    """v0.284（docs/play-convention-tr35-v0.284.md）: 次に使う「ふしちょう」を持ち主が選ぶ決定（P32 の続行規約）の整合性。選ぶ数 0〜1、``post_knockout_order`` は 2 つ以上の同じ持ち主
+    （決定するプレイヤー）の候補で、選べるものはその並びのカード。どのカードも持ち主のトラッシュにあり、かがくへんかガスに消されず、直前のきぜつのカード。"""
+    if (d.min_choices, d.max_choices) != (0, 1) or not (isinstance(order, tuple) and len(order) >= 2 and all(isinstance(c, tuple) and len(c) == 4 for c in order)):
+        return [f"「ふしちょう」の順番の決定の選ぶ数 {d.min_choices}〜{d.max_choices}・候補 {order!r} が正しくない（0〜1 個・2 つ以上の候補）"]
+    if d.options != tuple(c[1] for c in order) or any(c[0] != d.player for c in order):
+        return [f"「ふしちょう」の順番の決定の選べるもの {d.options}・候補 {order!r} が、決定するプレイヤー {d.player} のカードの並びと合わない"]
+    problem = _post_knockout_order_problem(state, order)
+    if problem is not None:
+        return [problem]
+    problems = []
+    knocked = _post_knockout_knocked(state)
+    for owner, card, card_id, power_index in order:
+        card_problems = _post_knockout_card_problems(state, owner, card, card_id, power_index)
+        problems.extend(card_problems)
+        if card_problems:
+            continue
+        if power_suppressed(state, state.card_def(card).powers[power_index], owner=owner):
+            problems.append(f"「ふしちょう」の決定のカード {card} の特殊能力が、かがくへんかガスに消されている（P18）")
+        if card not in knocked:
+            problems.append(f"「ふしちょう」の決定のカード {card} が、直前にきぜつしたポケモン {tuple(knocked)} のカードではない（ログ）")
     return problems
 
 

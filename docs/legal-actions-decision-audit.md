@@ -94,7 +94,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `optional_heal` | 1 | public 1 | confirmed | single |
 | `optional_shuffle` | 1 | public 1 | confirmed | single |
 | `peek_card` | 1 | own_cards 1 | confirmed | single |
-| `post_knockout_power` | 2 | public 2 | confirmed | single |
+| `post_knockout_power` | 5 | public 5 | confirmed | single |
 | `prize_first` | 2 | public 2 | confirmed | single |
 | `promote_active` | 2 | public 2 | confirmed | single |
 | `quiz_answer` | 3 | public 3 | confirmed | single |
@@ -297,7 +297,10 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `optional_shuffle` | `effects.py` CoinPeekOpponentDeckTopMayShuffle.resolve | `use.player` | `(opponent,)` | `1` | public | single |
 | `peek_card` | `effects.py` PeekCard.resolve | `use.player` | `range(len(targets))` | `1` | own_cards | single |
 | `post_knockout_power` | `resolution/codec.py` .post_knockout_decision | `owner` | `(card,)` | `1` | public | single |
+| `post_knockout_power` | `resolution/codec.py` .post_knockout_order_decision | `owner` | `tuple((c[1] for c in candidates))` | `1` | public | single |
 | `post_knockout_power` | `resolution/flow.py` ._offer_post_knockout |  |  | `1` | public | single |
+| `post_knockout_power` | `resolution/flow.py` ._offer_post_knockout_order |  |  | `1` | public | single |
+| `post_knockout_power` | `resolution/flow.py` ._resume_post_knockout |  |  | `1` | public | single |
 | `prize_first` | `resolution/codec.py` .prize_first_decision | `state.current_player` | `sorted(set(cont.remaining))` | `1` | public | single |
 | `prize_first` | `resolution/flow.py` ._next_prize_or_judge |  |  | `1` | public | single |
 | `promote_active` | `resolution/codec.py` .promote_decision | `player` | `[p.pokemon_id for p in state.players[player].bench]` | `1` | public | single |

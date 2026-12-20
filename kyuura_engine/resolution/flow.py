@@ -43,7 +43,7 @@ from .contract import is_contract, program_for
 from .events import FrameKind, Suspended, Trace, Window, WindowOpened
 from ..persistent import RETURN_IN_PLAY_TO_DECK, attack_coin_checks, destiny_bond, leave_lock, remove_on_damage, remove_persistent_effects
 from .kernel import effect_ko_entries, restore_effect_ko
-from .kernel import (DryRunComplete, Resolution, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
+from .kernel import (DryRunComplete, Resolution, post_knockout_order_lookup, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
                      focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
                      knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, time_travel_due, track_ko)
 from .programs import (
@@ -1003,7 +1003,8 @@ def _offer_post_knockout(res: Resolution, post_knockout: tuple, then) -> None:
     state = res.state
     res.trace.record(WindowOpened(Window.AFTER_JUDGE, None))
     if len(post_knockout) != 1:
-        raise RuntimeError(f"勝ち負けのあとの任意の効果の候補 {post_knockout!r} が 1 つではない（エンジンの不具合）")
+        _offer_post_knockout_order(res, post_knockout, then, record=True)
+        return
     owner, card, card_id, power_index = post_knockout[0]
     if card not in state.players[owner].discard:
         raise RuntimeError(f"候補のカード {card} が持ち主 {owner} のトラッシュにない（エンジンの不具合）")
@@ -1015,6 +1016,32 @@ def _offer_post_knockout(res: Resolution, post_knockout: tuple, then) -> None:
         _promotions_after_judge(res, then)
         return
     codec.post_knockout_decision(state, owner, card, codec.AftermathContinuation(codec.POST_KNOCKOUT, (), then, (), (card_id, power_index)))
+    res.trace.record(Suspended(codec.POST_KNOCKOUT, state.decision.kind, owner))
+
+
+def _offer_post_knockout_order(res: Resolution, post_knockout: tuple, then, *, record: bool) -> None:
+    """v0.284（docs/play-convention-tr35-v0.284.md）: 続行規約 ``PC-POST-KNOCKOUT-POWERS-OWNER-ORDER@1``（P32）。同じ持ち主の「ふしちょう」の候補が 2 つ以上なら、持ち主が
+    次に使うカードを 1 枚選ぶ決定（``POST_KNOCKOUT_POWER``。選べるものは残りのカード、0〜1 枚。選ばなければ残りのどれも使わない）を出す。``record`` なら、出す前に規約の記録
+    （持ち主・候補のカード）を書く（最初の 1 回だけ）。残りが 1 枚なら今までの形の決定。"""
+    from ..conventions import record_application
+    state = res.state
+    lookup = post_knockout_order_lookup(state, post_knockout)
+    if lookup is None:
+        raise RuntimeError(f"勝ち負けのあとの任意の効果の候補 {post_knockout!r} に、順番の続行規約がない（エンジンの不具合）")
+    owner = post_knockout[0][0]
+    for _, card, card_id, power_index in post_knockout:
+        if card not in state.players[owner].discard:
+            raise RuntimeError(f"候補のカード {card} が持ち主 {owner} のトラッシュにない（エンジンの不具合）")
+    implementations = [_offer_effect(res, card_id, power_index)[0] for _, _, card_id, power_index in post_knockout]
+    if any(getattr(impl, "discard_cards_effect", None) == E.DISCARD_EFFECT_WHOLE for impl in implementations) and E.discard_protection(state):
+        # v0.119 と同じ: ［アレルギーほうし］で、トラッシュのカードが効果を受けない（機会を出さない）
+        for _, card, card_id, power_index in post_knockout:
+            E.log_discard_protected(state, owner, power=str(PowerKey(card_id, power_index)), card=card)
+        _promotions_after_judge(res, then)
+        return
+    if record:
+        record_application(state, lookup, player=owner, cards=tuple(card for _, card, _, _ in post_knockout))
+    codec.post_knockout_order_decision(state, owner, tuple(post_knockout), then)
     res.trace.record(Suspended(codec.POST_KNOCKOUT, state.decision.kind, owner))
 
 
@@ -1580,6 +1607,30 @@ def _resume_post_knockout(res: Resolution, decision, cont: codec.AftermathContin
     """勝ち負けのあとの任意の効果（ふしちょう）の答えのあと: 宣言と効果の中身（v0.13 の実装の ``recover``）→ 交代。"""
     state = res.state
     owner = decision.player
+    if cont.post_knockout:
+        # v0.284: 順番を選ぶ決定（P32 の続行規約）。選んだカードを使い、残りを次の決定に。選ばなければ残りのどれも使わない
+        for candidate in cont.post_knockout:
+            if choices and candidate[1] != choices[0]:
+                continue
+            _, card, card_id, power_index = candidate
+            key = PowerKey(card_id, power_index)
+            implementation, effect_definition = _offer_effect(res, card_id, power_index)
+            base = {"player": owner, "card": card, "card_id": card_id, "power": str(key)}
+            if not choices:
+                state.add_event("post_knockout_power_declined", **base)
+            else:
+                state.add_event("post_knockout_power_declared", **base)
+                OFFER_ACTIONS[effect_definition.action](state, owner, card, key, implementation)
+        rest = tuple(c for c in cont.post_knockout if choices and c[1] != choices[0])
+        if len(rest) > 1:
+            _offer_post_knockout_order(res, rest, cont.then, record=False)
+        elif rest:
+            _, card, card_id, power_index = rest[0]
+            codec.post_knockout_decision(state, owner, card, codec.AftermathContinuation(codec.POST_KNOCKOUT, (), cont.then, (), (card_id, power_index)))
+            res.trace.record(Suspended(codec.POST_KNOCKOUT, state.decision.kind, owner))
+        else:
+            _promotions_after_judge(res, cont.then)
+        return
     card = decision.options[0]
     card_id, power_index = cont.power
     key = PowerKey(card_id, power_index)

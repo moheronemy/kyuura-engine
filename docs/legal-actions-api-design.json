@@ -3370,9 +3370,50 @@
   },
   {
    "kind": "post_knockout_power",
+   "file": "kyuura_engine/resolution/codec.py",
+   "class": null,
+   "func": "post_knockout_order_decision",
+   "player": "owner",
+   "options": [
+    "tuple((c[1] for c in candidates))"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
+   "kind": "post_knockout_power",
    "file": "kyuura_engine/resolution/flow.py",
    "class": null,
    "func": "_offer_post_knockout",
+   "player": null,
+   "options": [],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
+   "kind": "post_knockout_power",
+   "file": "kyuura_engine/resolution/flow.py",
+   "class": null,
+   "func": "_offer_post_knockout_order",
+   "player": null,
+   "options": [],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
+   "kind": "post_knockout_power",
+   "file": "kyuura_engine/resolution/flow.py",
+   "class": null,
+   "func": "_resume_post_knockout",
    "player": null,
    "options": [],
    "max": [

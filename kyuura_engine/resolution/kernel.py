@@ -2897,9 +2897,20 @@ def capture_post_knockout(res: Resolution, knocked: list[tuple[int, PokemonInPla
             if record:
                 res.trace.record(CandidateFound(Window.KO_PROCESS, instance.name, pokemon.pokemon_id, None))
             break
-    if len(candidates) > 1:
+    if len(candidates) > 1 and post_knockout_order_lookup(state, candidates) is None:
         raise res.question("multiple_post_knockout", f"{candidates}")
     return tuple(candidates)
+
+
+def post_knockout_order_lookup(state: GameState, candidates):
+    """v0.284（docs/play-convention-tr35-v0.284.md）: 同じきぜつの処理で、きぜつしたときに使える効果（ふしちょう）の候補が 2 つ以上のとき（P32）、続行規約
+    ``PC-POST-KNOCKOUT-POWERS-OWNER-ORDER@1``（持ち主のプレイヤーが順番を選ぶ）を引く。候補がどれも同じ持ち主のときだけ当てる（持ち主の違う候補は止める）。
+    なければ None。状態を変えない。"""
+    from ..conventions import continuation_for
+    from .questions import QUESTIONS
+    if len({owner for owner, *_ in candidates}) != 1:
+        return None
+    return continuation_for(state, QUESTIONS["multiple_post_knockout"].code)
 
 
 # ---------------------------------------------------------------- v0.117: おいうちのダメージ（docs/retreat-return-active-powers-v0.117.md 3 章）
