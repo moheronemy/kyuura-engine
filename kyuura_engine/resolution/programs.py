@@ -4649,6 +4649,7 @@ class CopyOpponentAttack(Element):
     gate: tuple | None = None
     phase: ClassVar[Phase] = Phase.EFFECT
     decision_kind: ClassVar[str] = SELECT_ATTACK
+    copy_unsupported_question: ClassVar[str] = "copied_attack_unsupported"  # v0.282: 写すワザがエンジンの未対応のときの問い（``copied_attack_unsupported_code``）
 
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
         return UNRESOLVED, "相手のワザを自分のワザとして使うワザを、さらに自分のワザとして使う"
@@ -4732,11 +4733,48 @@ def copy_status(run: AttackRun, definition, attack, clause: str | None) -> tuple
     if builder is None:
         return UNSUPPORTED, f"実装 {type(effect).__name__} に解決の基盤の要素の並びがない"
     copier = run.attacker()
-    for element in builder(effect):
+    elements = builder(effect)
+    for element in elements:
         problem = element.copy_problem(run, copier, clause)
         if problem is not None:
             return problem
+    if any(isinstance(element, SelfAttackLock) for element in elements):
+        # v0.282（docs/play-convention-tr33-v0.282.md）: 写したワザの「次の自分の番、このカードは「（このワザ）」を使えない」の効果は、写したポケモンが持つ（規約があるときだけ
+        # ここに来る）。その効果がはたらく番は、同じワザ（印刷したカードの同じ位置）を写して使うこともできない（説明が「使えない」とする）
+        from ..persistent import attack_locked
+
+        index = next(i for i, a in enumerate(definition.attacks) if a is attack)
+        if isinstance(attack_locked(run.state, copier, E.AttackKey(definition.id, index)), CannotUseOwnAttack):
+            return ILLEGAL, f"このポケモンは、この番「{attack.name_ja}」を使えない（写したワザの効果）"
     return None
+
+
+# v0.282（docs/play-convention-tr33-v0.282.md）: 写したワザの「次の自分の番、このカードは「（このワザ）」を使えない」（``SelfAttackLock``）を、写したポケモンが持つ続行規約の経路
+COPIED_SELF_ATTACK_LOCK_PATH = "copied_self_attack_lock"
+
+
+def copied_attack_unsupported_code(run: AttackRun) -> str | None:
+    """宣言したワザ（``run.declared``）の、ほかのワザを自分のワザとして使う要素が、写すワザがエンジンの未対応のときに使う停止コード（要素の ``copy_unsupported_question``）。
+    なければ None。カード ID では分けない（宣言したワザの要素の型が持つ問いの鍵から引く）。状態を変えない。"""
+    from .questions import QUESTIONS
+
+    definition = run.state.definitions[run.declared.card_id]
+    attack = definition.attacks[run.declared.attack_index]
+    effect = run.state.effects.attack_effect(definition.id, attack, definition.attacks)
+    builder = BUILDERS.get(type(effect)) if effect is not None else None
+    for element in builder(effect) if builder is not None else ():
+        question = getattr(type(element), "copy_unsupported_question", None)
+        if question is not None:
+            return QUESTIONS[question].code
+    return None
+
+
+def copied_self_attack_lock_lookup(run: AttackRun):
+    """v0.282: 写したワザの ``SelfAttackLock`` を、写したポケモンが持つ続行規約の照会（宣言したワザの停止コードと経路 ``COPIED_SELF_ATTACK_LOCK_PATH``）。なければ None。"""
+    from ..conventions import continuation_for_path
+
+    code = copied_attack_unsupported_code(run)
+    return None if code is None else continuation_for_path(run.state, code, COPIED_SELF_ATTACK_LOCK_PATH)
 
 
 @dataclass(frozen=True)
@@ -5498,13 +5536,25 @@ class SelfAttackLock(Element):
 
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
         # 番をまたぐ効果を、効果を持つポケモンのカードのワザの位置で記録する（v0.31 の SelfNextTurnAttackDamage と同じ）。相手のワザとして使ったときの
-        # 「このカードは「あわあわ」を使えない」は、使ったポケモンのワザの位置で表せないので、エンジンの未対応
+        # 「このカードは「あわあわ」を使えない」は、写したポケモンが同じワザを写して使えるかが決まらないので、エンジンの未対応のまま止める。
+        # v0.282（docs/play-convention-tr33-v0.282.md）: 状態の規約集合に続行規約があれば、効果を写したポケモンが持ち（v0.49 の ``attack_card`` で記録する）、その番は同じワザを
+        # 写して使えない（``copy_status``）。使えなくなるワザが別のワザ（``target_attack_index``。ワンリキーの「きあいいっぱつ」）なら、規約があっても今までどおり止める
+        if self.target_attack_index is None and copied_self_attack_lock_lookup(run) is not None:
+            return None
         return UNSUPPORTED, "番をまたぐ効果を、効果を持つポケモンのカードのワザの位置で記録するので、相手のワザとして使った効果を表せない"
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
         attacker = run.attacker()
+        if run.key != run.declared:
+            # v0.282: 写したワザの要素（規約があるときだけ選べる）。規約を当てた記録を、この要素の処理（コイン・効果）の前に書く
+            from ..conventions import record_application
+
+            lookup = copied_self_attack_lock_lookup(run)
+            if lookup is None:
+                raise RuntimeError(f"写したワザ {run.key} の「次の自分の番、使えない」の効果を、続行規約なしで処理しようとした（エンジンの不具合）")
+            record_application(run.state, lookup, player=run.player, source=str(run.declared), pokemon_id=attacker.pokemon_id, copied=str(run.key))
         if run.knocked_out(attacker):
             run.state.add_event("persistent_effect_skipped", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id,
                                 persistent_effect=CannotUseOwnAttack.kind, effect=str(run.key), reason=E.EFFECT_TARGET_KNOCKED_OUT)
@@ -9164,6 +9214,7 @@ class RepeatReceivedAttack(Element):
     """
 
     phase: ClassVar[Phase] = Phase.EFFECT
+    copy_unsupported_question: ClassVar[str] = "mirror_move_unsupported_attack"  # v0.282: 写すワザがエンジンの未対応のときの問い（``copied_attack_unsupported_code``）
 
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
         return UNRESOLVED, "受けたワザと同じワザをだすワザを、さらに自分のワザとして使う"
@@ -13815,6 +13866,7 @@ class UseLastOpponentAttack(Element):
     """
 
     phase: ClassVar[Phase] = Phase.EFFECT
+    copy_unsupported_question: ClassVar[str] = "copied_attack_unsupported"  # v0.282: 写すワザがエンジンの未対応のときの問い（``copied_attack_unsupported_code``）
 
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
         return UNRESOLVED, "相手のワザを自分のワザとして使うワザを、さらに自分のワザとして使う"

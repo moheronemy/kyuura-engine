@@ -1,0 +1,155 @@
+{
+ "format": "kyuura-play-convention-tr33/1",
+ "date": "2026-12-20",
+ "document": "docs/play-convention-tr33-v0.282.md",
+ "branch": "claude/g1-v0282",
+ "base_commit": "1fe69a8",
+ "engine_version": "0.282.0",
+ "decision": {
+  "date": "2026-12-20",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "G1",
+  "statements": [
+   "案 A: 使えない。効果はワザを使ったポケモンが持ち、次の自分の番、どの方法でもそのワザを使えない（写して使うこともできない）"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "効果は、写したワザを印刷したカードの id とワザの位置で持つ（v0.49 の attack_card）",
+   "使えない番は、そのワザを写すときに選べないものにする",
+   "使えなくなるのがそのワザ自身の要素だけに当てる（「きあいいっぱつ」は入れない）",
+   "停止コードは、宣言したワザの写す要素の型が持つ問いの鍵から引く（カード ID で分けない）"
+  ]
+ },
+ "convention": {
+  "id": "PC-COPIED-SELF-ATTACK-LOCK-HELD",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:c967eff5b1dfd2a1bff340531cd32cabcac53f7485d84f2aa088f213b11604d9",
+  "scenes": [
+   "UNSUPPORTED_COPIED_ATTACK",
+   "UNSUPPORTED_MIRROR_MOVE_ATTACK"
+  ],
+  "paths": [
+   "copied_self_attack_lock"
+  ],
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "copied"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR33",
+  "version": 1,
+  "digest": "sha256:54fc6062a1c7b62bd16f0bee5cf16c3705b900b3a1b1c707996e4d38fe4c870f",
+  "members": 52,
+  "based_on": "CS-KYUURA-PLAY-TR32@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "log": {
+  "record": "convention_applied",
+  "order": [
+   "copy_attack",
+   "damage",
+   "convention_applied",
+   "coin_flip",
+   "persistent_effect_added"
+  ]
+ },
+ "scenes": [
+  {
+   "copied": "あわあわ",
+   "coin": "tails",
+   "default_set": "UNSUPPORTED_COPIED_ATTACK",
+   "tr32": "UNSUPPORTED_COPIED_ATTACK",
+   "tr33": "20 ダメージ。ピッピが「あわあわ」を使えない効果を持つ（9 番）"
+  },
+  {
+   "copied": "あわあわ",
+   "coin": "heads",
+   "default_set": "UNSUPPORTED_COPIED_ATTACK",
+   "tr32": "UNSUPPORTED_COPIED_ATTACK",
+   "tr33": "20 ダメージ。効果はない"
+  },
+  {
+   "copied": "メガバーン",
+   "coin": null,
+   "default_set": "UNSUPPORTED_COPIED_ATTACK",
+   "tr32": "UNSUPPORTED_COPIED_ATTACK",
+   "tr33": "60 ダメージ。ピッピが「メガバーン」を使えない効果を持つ（9 番）"
+  },
+  {
+   "copied": "あわあわ（オウムがえし）",
+   "coin": "tails",
+   "default_set": "UNSUPPORTED_MIRROR_MOVE_ATTACK",
+   "tr32": "UNSUPPORTED_MIRROR_MOVE_ATTACK",
+   "tr33": "ピジョンが「あわあわ」を使えない効果を持つ"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "lock_on_another_attack",
+   "where": "使えなくなるのが別のワザ（ワンリキーの「きあいいっぱつ」）",
+   "tr33": "UNSUPPORTED_COPIED_ATTACK のまま"
+  },
+  {
+   "site": "other_unsupported_elements",
+   "where": "写すワザのほかの要素が未対応（「つるぎのまい」・「ロックオン」など）",
+   "tr33": "UNSUPPORTED_COPIED_ATTACK のまま"
+  },
+  {
+   "site": "no_other_attack",
+   "where": "使えない番に、相手のワザがそのワザだけ",
+   "tr33": "UNRESOLVED_COPIED_ATTACK（HC9）のまま"
+  },
+  {
+   "site": "mirror_move_locked",
+   "where": "「オウムがえし」で、使えない番にまた同じワザを受けていた",
+   "tr33": "UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_279_rerun": {
+   "count": 6,
+   "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_282": {
+   "commit": "115563b",
+   "set": "CS-KYUURA-PLAY-TR33@1",
+   "games": 2,
+   "g1_rejections_before": 6,
+   "g1_rejections_after": 0,
+   "game_over": 2,
+   "convention_applied": 2,
+   "remaining": {
+    "UNRESOLVED_COPIED_ATTACK": 1
+   },
+   "no_longer_reached": {
+    "UNSUPPORTED_TRANSFORM_COPIED_POWER": 1
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR32@1",
+    "rejections": 8,
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.282/tr33-g1-rerun/（1 つ前の集合は tr33-g1-probe/。道具は scripts/rerun_tr33_g1.py。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr33_v0_282.py",
+  "new_tests": 21,
+  "full": {
+   "commit": "115563b",
+   "modules": 456,
+   "tests": 10440,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ }
+}
