@@ -62,6 +62,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `damage_reduction` | 1 | public 1 | confirmed | single |
 | `damage_step_order` | 1 | public 1 | confirmed | single |
 | `deck_top_from_hand` | 1 | own_cards 1 | confirmed | single |
+| `deferred_order` | 1 | public 1 | confirmed | single |
 | `discard_energy` | 6 | public 6 | confirmed | significant |
 | `discard_from_hand` | 10 | own_cards 10 | confirmed | unconfirmed |
 | `discard_opponent_energy` | 6 | public 6 | confirmed | not_significant |
@@ -218,6 +219,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `damage_reduction` | `resolution/programs.py` .suspend_damage_reduction | `run.player` | `tuple(need.choices)` | `1` | public | single |
 | `damage_step_order` | `resolution/programs.py` .suspend_step_order | `chooser` | `tuple(range(len(permutations)))` | `1` | public | single |
 | `deck_top_from_hand` | `effects.py` DrawThenPutHandCardOnDeckTop.resolve | `use.player` | `tuple(side.hand)` | `1` | own_cards | single |
+| `deferred_order` | `resolution/programs.py` .fire_ordered | `owner` | `list(holders)` | `1` | public | single |
 | `discard_energy` | `effects.py` DiscardAttachedEnergyTrainer.resolve | `use.player` | `_attached_cards(state.players[use.player].in_play())` | `self.own_cost` | public | not_significant |
 | `discard_energy` | `effects.py` DiscardEnergyThenHealTrainer.resume | `use.player` | `tuple(target.energy)` | `1` | public | single |
 | `discard_energy` | `resolution/programs.py` DiscardEachType._ask | `run.player` | `self.options(run, index)` | `1` | public | single |

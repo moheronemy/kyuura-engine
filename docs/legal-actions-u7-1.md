@@ -79,6 +79,7 @@
 | `damage_reduction` | number | confirmed | v0.162 の監査で、生成箇所ごとに選べるもの・選ぶと止める選択・選ぶ数の式の情報源をたどった（docs/legal-actions-decision-audit.md。公開の値・本人のカード・始まった検索・持ち主の知識の関数だけ） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人・選ぶ数・選べるものの数 |
 | `damage_step_order` | number | confirmed | 選べるものの式が公開の値だけから決まる（場のポケモンの番号・公開の枚数の範囲・決まった語彙・(1,) などの決まった値） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人・選ぶ数・選べるものの数 |
 | `deck_top_from_hand` | card | confirmed | 選べるものの式が本人の手札・トラッシュ・場のスタジアムだけ（どれも本人に見えるカード） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人だけ |
+| `deferred_order` | pokemon | confirmed | 選べるものの式が公開の値だけから決まる（場のポケモンの番号・公開の枚数の範囲・決まった語彙・(1,) などの決まった値） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人・選ぶ数・選べるものの数 |
 | `discard_energy` | card | confirmed | v0.162 の監査で、生成箇所ごとに選べるもの・選ぶと止める選択・選ぶ数の式の情報源をたどった（docs/legal-actions-decision-audit.md。公開の値・本人のカード・始まった検索・持ち主の知識の関数だけ） | significant | 種類・決める人・選ぶ数・選べるものの数 |
 | `discard_from_hand` | card | confirmed | 選べるものの式が本人の手札・トラッシュ・場のスタジアムだけ（どれも本人に見えるカード） | unconfirmed（選ぶ数が 1 以下なら not_applicable） | 種類・決める人だけ |
 | `discard_opponent_energy` | card | confirmed | v0.162 の監査で、生成箇所ごとに選べるもの・選ぶと止める選択・選ぶ数の式の情報源をたどった（docs/legal-actions-decision-audit.md。公開の値・本人のカード・始まった検索・持ち主の知識の関数だけ） | not_significant | 種類・決める人・選ぶ数・選べるものの数 |

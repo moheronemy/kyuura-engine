@@ -1057,6 +1057,10 @@
    "status": "confirmed",
    "basis": "選べるものの式が本人の手札・トラッシュ・場のスタジアムだけ（どれも本人に見えるカード）"
   },
+  "deferred_order": {
+   "status": "confirmed",
+   "basis": "選べるものの式が公開の値だけから決まる（場のポケモンの番号・公開の枚数の範囲・決まった語彙・(1,) などの決まった値）"
+  },
   "discard_energy": {
    "status": "confirmed",
    "basis": "v0.162 の監査で、生成箇所ごとに選べるもの・選ぶと止める選択・選ぶ数の式の情報源をたどった（docs/legal-actions-decision-audit.md。公開の値・本人のカード・始まった検索・持ち主の知識の関数だけ）"
@@ -2186,6 +2190,21 @@
     "1"
    ],
    "category": "own_cards",
+   "order": "single"
+  },
+  {
+   "kind": "deferred_order",
+   "file": "kyuura_engine/resolution/programs.py",
+   "class": null,
+   "func": "fire_ordered",
+   "player": "owner",
+   "options": [
+    "list(holders)"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
    "order": "single"
   },
   {

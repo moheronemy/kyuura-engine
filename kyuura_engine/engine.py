@@ -65,6 +65,7 @@ from .decisions import (
     REACTION_SWITCH,
     ENERGY_DRAIN_DISCARD,
     SPLIT_FROM_DECK,
+    DEFERRED_ORDER,
     MAGMA_POOL_ENERGY,
     REACTION_ORDER,
     DISCARD_FROM_HAND,
@@ -6341,6 +6342,8 @@ def _attack_decision_problems(state: GameState, d) -> list[str]:
     if card_id != expected:
         return [f"ワザの決定の続きのカード id {card_id} が、ワザを使ったポケモン {pokemon_id} の使ったワザのカード {expected} と違う"]
     problems = _carried_deferred_problems(state, d, player) + _carried_flee_problems(state, d)
+    if d.kind == DEFERRED_ORDER:
+        return problems + _deferred_order_decision_problems(state, d)  # v0.285: どのワザでも出しうる（C34・C35 の続行規約）
     if d.kind in (NINJA_TRICK, REACTION_SWITCH, BENCH_GUARD, ENERGY_DRAIN_DISCARD, SPLIT_FROM_DECK) or (
             d.kind in (REACTION_ORDER, MAGMA_POOL_ENERGY) and (d.context_value("move_order") is not None or d.context_value("move_magma") is not None)):
         # v0.87: ［ぶんれつ］の決定（SPLIT_FROM_DECK）・ワザの途中の場の移動への反応の決定（同じ時点の反応の順番・［やけのこり］のカード）も、どのワザでも出しうる
@@ -6778,6 +6781,26 @@ def _damage_order_decision_problems(state: GameState, d, player: int, attacker: 
     except ValueError as error:
         return [f"順番の決定の前に選んだ順番 {orders!r} が正しくない（{error}）"]
     return [f"{step} 段階の順番は、どの順番でも計算の結果が同じ（決定は要らない）"]
+
+
+def _deferred_order_decision_problems(state: GameState, d) -> list[str]:
+    """v0.285（docs/play-convention-tr36-v0.285.md）: 次に処理する送る効果の決定（``DEFERRED_ORDER``。C34・C35 の続行規約）の整合性。状態の規約集合に続行規約があり、続ける要素の
+    位置があり、枠の値が選んだ順に処理している途中（``ordering``）で、運んだ送る効果（``pending``）が 2 つ以上・どれも決めるプレイヤーの効果・効果を持つポケモンが重ならず、
+    選べるものがその並びのポケモンの番号、選ぶ数はちょうど 1。"""
+    from .resolution.questions import QUESTIONS
+    if continuation_for(state, QUESTIONS["multiple_deferred_effects"].code) is None:
+        return [f"次に処理する送る効果の決定 {d.id} が、順番を持ち主が選ぶ続行規約のない集合にある"]
+    frame = dict(d.context_value("frame") or ())
+    pending = tuple(frame.get("pending", ()))
+    problems = []
+    if not isinstance(d.context_value("boundary"), int) or frame.get("ordering") != 1:
+        problems.append(f"次に処理する送る効果の決定 {d.id} に、続ける要素の位置・選んだ順に処理している印がない")
+    if len(pending) < 2 or any(not (isinstance(e, tuple) and len(e) == 4) or e[0] != d.player for e in pending):
+        return problems + [f"次に処理する送る効果の決定 {d.id} の運んだ効果 {pending!r} が、決めるプレイヤー {d.player} の 2 つ以上の効果ではない"]
+    holders = tuple(e[1] for e in pending)
+    if len(set(holders)) != len(holders) or d.options != holders or (d.min_choices, d.max_choices) != (1, 1):
+        problems.append(f"次に処理する送る効果の決定 {d.id} の選べるもの {d.options}（{d.min_choices}〜{d.max_choices}）が、効果を持つポケモン {holders} のちょうど 1 つではない")
+    return problems
 
 
 def _carried_deferred_problems(state: GameState, d, player: int) -> list[str]:

@@ -118,6 +118,8 @@ class FrameState:
     applied: dict[int, int] = field(default_factory=dict)  # この枠でのせたダメージ（受けたポケモンの番号 → 最終ダメージ）
     evaded: dict[int, int] = field(default_factory=dict)  # 「とうめい」で受けなかったダメージの要素（ポケモンの番号 → 最終ダメージ）
     fired: int = 0  # v0.31: この枠（決定をまたいだ前の枠を含む）ですでに処理した送る効果の数（2 つ目は C34・C35 の問い）
+    # v0.285: 送る効果を、持ち主が選んだ順に処理している途中（C34・C35 の続行規約。``programs.fire_ordered``。窓の残りを処理し終えたら False）
+    ordering: bool = False
 
 
 # ---------------------------------------------------------------- 内部のイベント（記録用）

@@ -358,6 +358,10 @@ REACTION_ORDER = "reaction_order"
 MAGMA_POOL_ENERGY = "magma_pool_energy"
 # v0.87: ［ぶんれつ］でベンチに出す山札の「ドガース」（決めるのは持ち主。0〜1 枚。選べるものの数は山札の中身を漏らすので、決めるプレイヤーだけに見せる）
 SPLIT_FROM_DECK = "split_from_deck"
+# v0.285（docs/play-convention-tr36-v0.285.md）: 続行規約 PC-DAMAGE-TRIGGERS-OWNER-ORDER@1（C34・C35）の集合で、1 つのワザのダメージの要素のあとの窓に、同じ持ち主の「ダメージを
+# 受けたとき」の効果（送る効果）が 2 つ以上あるとき、次に処理する効果を持つポケモン（決めるのは持ち主。選べるものはまだ処理していない効果を持つポケモンの番号。ちょうど 1 つ）。
+# ワザの途中の決定（再開先 "attack"。``context`` の "boundary" と、枠の値 "frame" の "pending"・"ordering"）。段階は Phase.DECISION
+DEFERRED_ORDER = "deferred_order"
 # 決められた事実（手札からエネルギーカードをつけた・ほかのポケモンが進化した）のときに使える特殊能力（［エナジーしんか］・［れんさしんか］）の使う機会。決めるのは持ち主。
 # 選べるものはそのポケモンの番号 1 つ。0 個（使わない）か 1 個（使う）
 REACTION_POWER = "reaction_power"
