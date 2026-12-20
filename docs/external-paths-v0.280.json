@@ -47,6 +47,23 @@
   "リポジトリの外の証跡のフォルダの中のスクリプト"
  ],
  "tests": {
-  "new_module": "tests/test_external_paths_v0_280.py"
+  "new_module": "tests/test_external_paths_v0_280.py",
+  "new_tests": 8,
+  "missing_evidence_check": {
+   "skipped_tests": 2,
+   "ledger_checks_passed": [
+    "build_stop_policy_classification",
+    "build_play_policy_family_plan"
+   ]
+  },
+  "full": {
+   "commit": "c3ab6c0",
+   "platform": "Windows",
+   "modules": 454,
+   "tests": 10396,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
