@@ -830,6 +830,25 @@ CONTINUATION_AGREEMENTS += [
                  "effects.shift_duration_continuation で引く）。いちばん上のカードが使ったときと違う記録・［せんすい］の色・色マーカーといっしょの場面（CE1・CE2・CM1）は"
                  "今のまま。色を読むたびに当てるので、規約を当てた記録は書かない（実装の読み方）。厳密側の停止（VS1）は active のまま")},
 ]
+# v0.287（docs/play-convention-tr38-v0.287.md）: 「いしなだれ」で相手の対戦ポケモンも選べ、別のダメージとして受ける続行規約の採用（2026-12-21 の利用者の決定。決定用の一覧
+# docs/play-stop-decision-sheet-v0.280.md の F4 の案 A）。開発用の部分的な集合 CS-KYUURA-PLAY-TR38@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR38_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-21",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F4 の案 A: 「いしなだれ」は、相手の対戦ポケモンも選べる。別の 10 ダメージ"
+                                   "として受ける。入れ方は続行規約。規約 PC-CHOSEN-ACTIVE-EXTRA-DAMAGE@1・集合 CS-KYUURA-PLAY-TR38@1（TR37@1 の 56 規約 + 1）・TR38 を明示選択した"
+                                   "対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR38-SET", "source": TR38_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR38@1（CS-KYUURA-PLAY-TR37@1 の 56 規約と TR38 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR38@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1〜TR37@1 は同じ ID・版・"
+                 "中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR38-CHOSEN-ACTIVE-EXTRA-DAMAGE", "source": TR38_AGREEMENT_SOURCE,
+     "statement": ("PC-CHOSEN-ACTIVE-EXTRA-DAMAGE@1: 「相手のポケモンを1匹選び、そのポケモンにも、…ダメージ」（「いしなだれ」）は、相手の対戦ポケモンも選べる。選んだら、"
+                   "目安のダメージと別のダメージとして受ける。"),
+     "reading": ("停止コード UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE（SLD1）で止める 1 か所（resolution.programs.AlsoTargetDamage.choice_problem。規約は "
+                 "chosen_active_extra_damage_lookup で引く）。選んだ対戦ポケモンへのダメージは対戦ポケモンへのダメージの経路（弱点・抵抗力に関係なく。受ける側の効果は"
+                 "別のダメージとしてもう一度はたらく）で、選んだときだけ規約の記録を書く（実装の読み方）。厳密側の停止（SLD1）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -899,14 +918,16 @@ DECISION_STATUS = {
                                        "TK1 のほかの箇所・ほかのきぜつの読み方・厳密側は未決のまま")},
     "DEC-DAMAGE-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-AMOUNT-ORDER", "AGR-PLAY-TR16-CONFUSION-DAMAGE-AS-ATTACK",
                                                                       "AGR-PLAY-TR20-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED",
-                                                                      "AGR-PLAY-TR30-DISCARDED-ENERGY-BONUS-APPLIES"],
+                                                                      "AGR-PLAY-TR30-DISCARDED-ENERGY-BONUS-APPLIES", "AGR-PLAY-TR38-CHOSEN-ACTIVE-EXTRA-DAMAGE"],
                             "note": ("v0.145: PO1（どくの量を変える効果の順番）だけを続行側の規約 PC-POISON-AMOUNT-ORDER@1 として採用。ほかのダメージの読み方・KA1・厳密側は未決のまま。"
                                      "v0.263: A11（こんらんの 20 ダメージが「ワザによるダメージ」か）を、続行側の集合 CS-KYUURA-PLAY-TR16@1 の規約 PC-CONFUSION-DAMAGE-AS-ATTACK@1"
                                      "（ワザによるダメージとして、ダメージを変える効果を当てはめる）として採用。ほかのダメージの読み方・厳密側は未決のまま。"
                                      "v0.267: JS1（説明が弱点・抵抗力について書いていない控えへのダメージ）を、続行側の集合 CS-KYUURA-PLAY-TR20@1 の規約 "
                                      "PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED@1（弱点・抵抗力を計算しない）として採用。ほかのダメージの読み方・厳密側は未決のまま。"
                                      "v0.277: DK1（ワザの効果でトラッシュする悪エネルギーの「+10」）を、続行側の集合 CS-KYUURA-PLAY-TR30@1 の規約 "
-                                     "PC-DISCARDED-ENERGY-BONUS-APPLIES@1（そのワザのダメージに当てはめる）として採用。ほかのダメージの読み方・厳密側は未決のまま")},
+                                     "PC-DISCARDED-ENERGY-BONUS-APPLIES@1（そのワザのダメージに当てはめる）として採用。ほかのダメージの読み方・厳密側は未決のまま。"
+                                     "v0.287: SLD1（「いしなだれ」で、目安のダメージを受けた相手の対戦ポケモンを選べるか）を、続行側の集合 CS-KYUURA-PLAY-TR38@1 の規約 "
+                                     "PC-CHOSEN-ACTIVE-EXTRA-DAMAGE@1（選べる。別のダメージとして受ける）として採用。ほかのダメージの読み方・厳密側は未決のまま")},
     "DEC-TEXT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-TARGETS", "AGR-PLAY-TR13-LEGEND-BODY-TRAINER-TARGET",
                                                                     "AGR-PLAY-TR17-HYPER-TEXTURE-UNMARKED", "AGR-PLAY-TR18-OPPONENT-POKEMON-COUNTERS-ACTIVE",
                                                                     "AGR-PLAY-TR19-MIRROR-MOVE-ENERGY-NOT-REQUIRED",
@@ -2499,6 +2520,16 @@ UPDATES = [
                          "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
      "new_entries": ["continuation_agreements（AGR-PLAY-TR37-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR36 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"},
+    {"version": "0.287.0", "work": "「いしなだれ」で相手の対戦ポケモンも選べ、別のダメージとして受ける続行規約 1 件（SLD1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR38@1）",
+     "document": "docs/play-convention-tr38-v0.287.md",
+     "base": {"commit": "007d92b", "branch_of_base": "main（0.286.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR38-* の 2 項目（2026-12-21。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-DAMAGE-READINGS は partly_agreed のまま（合意 5 項目）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-DAMAGE-READINGS の合意・注記）",
+                         "UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR38-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR37 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}

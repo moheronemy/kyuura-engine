@@ -15197,9 +15197,31 @@ class AlsoTargetDamage(TargetDamage):
       合算と同じとみなさない"""
 
     def choice_problem(self, run: AttackRun, owner: int, pokemon: PokemonInPlay) -> tuple[str, str] | None:
-        if owner != run.player and run.state.players[owner].active is pokemon:
+        if owner != run.player and run.state.players[owner].active is pokemon and chosen_active_extra_damage_lookup(run) is None:
             return "chosen_active_extra_damage", f"相手の対戦ポケモン {pokemon.pokemon_id}（ワザ {run.key} の目安のダメージを受けたポケモン）"
         return super().choice_problem(run, owner, pokemon)
+
+    def run(self, run: AttackRun) -> bool:
+        located = self.locate(run)
+        if located is not None and located[1] != run.player and run.state.players[located[1]].active is located[2]:
+            # v0.287（docs/play-convention-tr38-v0.287.md）: 規約のある集合だけ、相手の対戦ポケモンを選べる（選ぶ確かめが止めない）。選んだら、目安のダメージと別のダメージ
+            # （p.320 の (1) の経路。弱点・抵抗力に関係なく）。ダメージを与える前に、規約を当てた記録を 1 回だけ書く（このあとの決定は ``resume`` で続くので、ここは 1 回）
+            lookup = chosen_active_extra_damage_lookup(run)
+            if lookup is None:
+                # 規約のない集合の決定で選ばれた（集合だけを替えた状態など）: 選ぶ確かめと同じ問いで止める
+                raise run.res.question("chosen_active_extra_damage", f"相手の対戦ポケモン {located[2].pokemon_id}（ワザ {run.key} の目安のダメージを受けたポケモン）")
+            from ..conventions import record_application
+
+            record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_id=located[2].pokemon_id)
+        return super().run(run)
+
+
+def chosen_active_extra_damage_lookup(run: AttackRun):
+    """v0.287（docs/play-convention-tr38-v0.287.md）: 続行規約 ``PC-CHOSEN-ACTIVE-EXTRA-DAMAGE@1``（SLD1）を引く。この規約の集合では、「いしなだれ」で相手の対戦ポケモンも選べ、
+    選んだら目安のダメージと別のダメージとして受ける。なければ None。状態を変えない。"""
+    from ..conventions import continuation_for
+
+    return continuation_for(run.state, E.CHOSEN_ACTIVE_EXTRA_DAMAGE_CODE)
 
 
 BUILDERS |= {

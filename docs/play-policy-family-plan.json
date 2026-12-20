@@ -6527,7 +6527,11 @@
     "docs/spread-damage-allocation-v0.115.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有のダメージの範囲・計算の読み方（ダメージの量を変える効果の当てはめの問いではない）"
+   "individual_reason": "カード固有のダメージの範囲・計算の読み方（ダメージの量を変える効果の当てはめの問いではない）",
+   "adopted_convention": [
+    "PC-CHOSEN-ACTIVE-EXTRA-DAMAGE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_CLAMPING_JAW_SOURCE_DEVOLVED",

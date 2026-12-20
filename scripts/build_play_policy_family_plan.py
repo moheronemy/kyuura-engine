@@ -414,6 +414,15 @@ SPEC_ADOPTIONS.update({
                              "note": ("VS1 の規約（［へんしょく］で変えた色は、場をはなれる・進化する・もう一度変えるまで続く。ベンチにもどったあと・力が消えているあいだも）。"
                                       "族のほかのコード（CE1・CE2・CM1 など）は入っていない")},
 })
+# v0.287（docs/play-convention-tr38-v0.287.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F4 の採用（候補ではない）
+_TR38_ADOPTION = {"on": "2026-12-21", "by": "user", "version": "0.287.0", "set": ["CS-KYUURA-PLAY-TR38", 1], "document": "docs/play-convention-tr38-v0.287.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-CHOSEN-ACTIVE-EXTRA-DAMAGE": {**_TR38_ADOPTION, "convention": ["PC-CHOSEN-ACTIVE-EXTRA-DAMAGE", 1],
+                                      "scenes": ["UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE"],
+                                      "note": ("SLD1 の規約（「いしなだれ」で相手の対戦ポケモンも選べる。選んだら、目安のダメージと別のダメージとして受ける）。"
+                                               "族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
