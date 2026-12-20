@@ -868,6 +868,21 @@
    ],
    "new_entries": [],
    "unchanged": "研究の停止コードは active のまま。UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK は、写したポケモンのカードにないワザを指す効果・場に出てから 1 回しか使えないワザでは今のまま止まる。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.280.0",
+   "work": "リポジトリの外の検証の証跡の場所を、固定の C:/dev/... から、環境変数 KYUURA_EXTERNAL_ROOT（なければリポジトリの親のフォルダ）の下にする（Linux への移行の準備）",
+   "document": "docs/external-paths-v0.280.md",
+   "base": {
+    "commit": "3ae957a",
+    "branch_of_base": "main（0.279.0）"
+   },
+   "approval": "利用者の依頼（2026-12-20。固定パスの直し）。エンジンの動作・ルールの読み方・規約・規約の集合・decision_status・continuation_agreements は変えていない",
+   "changed_entries": [
+    "evidence.tool_evidence_root を、場所によらない書き方 $KYUURA_EXTERNAL_ROOT/kyuura-engine-verification にした（証跡の中身・sha256 は変えていない）"
+   ],
+   "new_entries": [],
+   "unchanged": "停止コード・事例・族・安全境界・方針の案は変えていない。過去の記録の中の C:/dev/... の文は、記録した時点の場所としてそのまま残す"
   }
  ],
  "counts_at_classification": {
@@ -4349,7 +4364,7 @@
     "sha256": "879c2268d8c6cd514a1cdb2682cd011084a0549b9f544f11629d94bcdb573cb2"
    }
   ],
-  "tool_evidence_root": "C:/dev/kyuura-engine-verification",
+  "tool_evidence_root": "$KYUURA_EXTERNAL_ROOT/kyuura-engine-verification",
   "probes": [
    "PSP-ST1-DECK-ORACLE",
    "PSP-FC1-ENERGY-ARK-ORACLE"
@@ -30896,7 +30911,7 @@
    "reachability": {
     "status": "test_only_mutation",
     "evidence": [
-     "tests/test_verification_ai_er9_evidence.py:65"
+     "tests/test_verification_ai_er9_evidence.py:67"
     ],
     "basis": "エンジンに定義・参照がない（静的）"
    },
