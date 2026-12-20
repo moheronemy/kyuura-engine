@@ -116,10 +116,40 @@
   "rejections_in_0_279_rerun": {
    "count": 6,
    "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_282": {
+   "commit": "115563b",
+   "set": "CS-KYUURA-PLAY-TR33@1",
+   "games": 2,
+   "g1_rejections_before": 6,
+   "g1_rejections_after": 0,
+   "game_over": 2,
+   "convention_applied": 2,
+   "remaining": {
+    "UNRESOLVED_COPIED_ATTACK": 1
+   },
+   "no_longer_reached": {
+    "UNSUPPORTED_TRANSFORM_COPIED_POWER": 1
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR32@1",
+    "rejections": 8,
+    "convention_applied": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.282/tr33-g1-rerun/（1 つ前の集合は tr33-g1-probe/。道具は scripts/rerun_tr33_g1.py。リポジトリの外）",
+   "limits": "件数を比べるための簡易の実行。終局後の検査はしていない。297 局の全体はやり直していない"
   }
  },
  "tests": {
   "new_module": "tests/test_play_convention_tr33_v0_282.py",
-  "new_tests": 21
+  "new_tests": 21,
+  "full": {
+   "commit": "115563b",
+   "modules": 456,
+   "tests": 10440,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
  }
 }
