@@ -26,7 +26,9 @@ from tests.helpers import KOGAS_MUK, MACHOP, PONYTA, RATTATA, build_test_state
 # またいで使う値（「とうめい」の結果・``fired``・こんじょうの写し）は、``AttackRun.suspend(carry=True)`` が決定の ``context`` の ``"frame"`` に明示的な
 # データで運ぶ（4 章の案 B と同じ持ち方。``PendingDecision`` に項目を加えない）。窓の途中の決定は v0.31 でも加えていない（下の 2 つのテスト。
 # docs/held-cards-v0.31.md）
-FRAME_STATE_FIELDS = ("frame", "pending", "reception", "results", "coins", "origin", "applied", "evaded", "fired")
+# v0.285 で ``ordering``（送る効果を持ち主が選んだ順に処理している途中。C34・C35 の続行規約）を加えた。``fired`` と同じく、見直して決定の ``context`` の ``"frame"`` で
+# 運ぶ値にした（真のときだけ ``("ordering", 1)``。docs/play-convention-tr36-v0.285.md）
+FRAME_STATE_FIELDS = ("frame", "pending", "reception", "results", "coins", "origin", "applied", "evaded", "fired", "ordering")
 # 1 つのコマンドの解決の値のうち、きぜつの判定が使う記録（決定をまたぐと失われる）
 RESOLUTION_RECORDS = ("ko_prevention_able", "knocked_by")
 

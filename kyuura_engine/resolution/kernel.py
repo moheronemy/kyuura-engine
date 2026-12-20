@@ -2009,6 +2009,27 @@ def fire_pending(res: Resolution, fs: FrameState) -> None:
         ACTIONS[deferred.instance.definition.action](res, fs, deferred)
 
 
+def deferred_order_lookup(res: Resolution, fs: FrameState):
+    """v0.285（docs/play-convention-tr36-v0.285.md）: ワザの枠のダメージの要素のあとの窓で、送る効果を持ち主が選んだ順に処理する続行規約 ``PC-DAMAGE-TRIGGERS-OWNER-ORDER@1``
+    （C34・C35）を引く。当てるのは、選んだ順に処理している途中（``fs.ordering``）か、窓を開くときに、送る効果が 2 つ以上で、この枠でまだ送る効果を処理しておらず、どれも同じ
+    持ち主で、効果を持つポケモンが重ならないとき。ほかは None（呼ぶ側は今までどおり ``fire_pending`` で、2 つ以上なら止める）。状態を変えない。"""
+    from ..conventions import continuation_for
+    from .questions import QUESTIONS
+
+    lookup = continuation_for(res.state, QUESTIONS["multiple_deferred_effects"].code)
+    if fs.ordering:
+        if lookup is None or not fs.pending:
+            raise RuntimeError("送る効果を選んだ順に処理している途中なのに、続行規約・残りの効果がない（エンジンの不具合）")
+        return lookup
+    pending = fs.pending
+    if len(pending) < 2 or fs.fired or lookup is None:
+        return None
+    holders = [d.instance.pokemon_id for d in pending]
+    if len({d.instance.owner for d in pending}) != 1 or len(set(holders)) != len(holders):
+        return None
+    return lookup
+
+
 def _damage_source(res: Resolution, fs: FrameState, what: str) -> PokemonInPlay:
     found = res.state.find_pokemon(fs.frame.source_pid)
     if found is None or found[0] != fs.frame.player:

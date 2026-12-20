@@ -1712,9 +1712,47 @@ SETS = MappingProxyType({
                                                  "持ち主が順番を選ぶ続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.285（docs/play-convention-tr36-v0.285.md）: 1 つのワザのダメージの要素のあとの窓で、2 つ以上の「ダメージを受けたとき」の効果がはたらくとき（C34・C35）、持ち主のプレイヤーが
+# 順番を選ぶ（2026-12-20 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F10 のうち C34・C35）。プレイ用の取り決めで、公式の裁定ではない（C34・C35 の
+# 停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR36@1 だけに入れる。当てるのは ``resolution.kernel.deferred_order_lookup`` を引く箇所
+TR36_SET_ID = "CS-KYUURA-PLAY-TR36"
+TR36_ADOPTION = ("利用者の決定（2026-12-20。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F10 の案 A のうち C34・C35: 「ダメージを受けたとき」の力は、持ち主のプレイヤーが"
+                 "順番を選ぶ。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR36_REFERENCES = ("docs/play-convention-tr36-v0.285.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+DAMAGE_TRIGGERS_OWNER_ORDER_ID = "PC-DAMAGE-TRIGGERS-OWNER-ORDER"
+
+_TR36_CONVENTIONS = (
+    Convention(DAMAGE_TRIGGERS_OWNER_ORDER_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "1 つのワザのダメージの要素のあとに、2 つ以上の「ダメージを受けたとき」の効果がはたらくとき、持ち主のプレイヤーが、処理する順番を選ぶ",
+               content={"adoption": TR36_ADOPTION,
+                        "applies_when": ("C34・C35 の停止コードで止める箇所のうち、ワザの枠のダメージの要素のあとの窓で、まだ送る効果を処理していない枠に、2 つ以上の送る効果があり、"
+                                         "どれも同じ持ち主で、効果を持つポケモンが重ならないとき"),
+                        "identification": "停止コード UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS。カード ID では分けない",
+                        "on_apply": {"log": "規約を当てた記録（持ち主 player・ワザ source・効果を持つポケモンの場の番号 pokemon_ids）",
+                                     "effect": ("持ち主が、まだ処理していない効果を持つポケモンから次に処理するものを 1 匹選ぶ（決定 deferred_order。ちょうど 1 つ）。選んだ効果を処理し、"
+                                                "残りが 2 つ以上ならまた選ぶ。残りが 1 つならそれを処理する。効果が決定を出すなら、その答えのあとに続ける"),
+                                     "order": "窓を開いたときに 1 回だけ、最初の決定の前に記録する"},
+                        "record": ["player", "source", "pokemon_ids"],
+                        "unchanged": ["持ち主の違う効果が同じ窓にある場面（止める）", "1 匹のポケモンに 2 つ以上の効果がある場面（止める）",
+                                      "同じワザで、前の窓ですでに送る効果を処理したあとの窓の場面（止める）",
+                                      "返すダメージ・特殊能力のダメージの枠の中の場面（止める）",
+                                      "ワザの実装が処理の途中で開く窓（resolution.contract の finish_damage_elements）の場面（止める）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS",), references=TR36_REFERENCES),
+)
+TR36_MEMBERS = tuple((c.id, c.version) for c in _TR36_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR36_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR36_SET_ID, 1): ConventionSet(TR36_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR35_SET_ID, 1)].members + TR36_MEMBERS,
+                                    description=("v0.285 の開発用の部分的な集合: CS-KYUURA-PLAY-TR35@1 の 54 規約と、1 つのワザで 2 つ以上の「ダメージを受けたとき」の効果がはたらくとき、"
+                                                 "持ち主が順番を選ぶ続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1787,6 +1825,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COPIED-SELF-ATTACK-LOCK-HELD", 1): "sha256:c967eff5b1dfd2a1bff340531cd32cabcac53f7485d84f2aa088f213b11604d9",  # v0.282: 写したワザの「次の自分の番、使えない」を写したポケモンが持つ
     ("PC-TRANSPARENCY-COIN-BOARD-ORDER", 1): "sha256:b2cff1b753f4c80eec4202051d3f2f85861271c8786acd43e6bb7ba2c04cb743",  # v0.283: 2 匹以上の「とうめい」のコインを並びの順に投げる
     ("PC-POST-KNOCKOUT-POWERS-OWNER-ORDER", 1): "sha256:f99fd9e6113842cf7ec17bdb9bba4ee8e4c4458b36c77b30c32ac06edaf5b33c",  # v0.284: きぜつしたときの特殊能力の順番を持ち主が選ぶ
+    ("PC-DAMAGE-TRIGGERS-OWNER-ORDER", 1): "sha256:2c4f3c37661e21062786d98ec9181f69ad1c9faee8d8cdc7ac77e1c357522b4b",  # v0.285: 「ダメージを受けたとき」の効果の順番を持ち主が選ぶ
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1825,6 +1864,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR33", 1): "sha256:54fc6062a1c7b62bd16f0bee5cf16c3705b900b3a1b1c707996e4d38fe4c870f",  # v0.282: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR34", 1): "sha256:26c2dea453d24d58932be0dab775f61b8bf55565e3da9f22b15a4d72cd70b99a",  # v0.283: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR35", 1): "sha256:b48af277b525bfb47cd6ef8f4e8740ae958c58e70c15dfff3823dbcfa8f90bb6",  # v0.284: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR36", 1): "sha256:b3762b3d53af01d34f3d64d8f9f5ef1882a87e2339881de2c85c993a1c140369",  # v0.285: 開発用の部分的な集合
 })
 
 

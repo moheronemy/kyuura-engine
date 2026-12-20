@@ -73,7 +73,7 @@ _AUDITED = ("v0.162 の監査で、生成箇所ごとに選べるもの・選ぶ
 DISCLOSURE = {
     **{k: ("confirmed", _PUBLIC_VALUES) for k in (
         "accept_request", "allocate_damage", "damage_option", "damage_step_order", "entry_power", "esp_redo", "evolution_heal", "exp_all_order", "heal_allocation",
-        "janken_hand",
+        "janken_hand", "deferred_order",
         "optional_coin", "optional_discard_all", "optional_drain", "optional_heal", "optional_shuffle", "peek_card", "prize_first", "promote_active", "quiz_answer",
         "quiz_attack", "quiz_height_answer", "reaction_order", "remove_counters", "select_counter_count", "select_devolve_count", "select_hand_card",
         "select_opponent_attack", "select_prize_card", "stadium_return_bench", "take_prize")},

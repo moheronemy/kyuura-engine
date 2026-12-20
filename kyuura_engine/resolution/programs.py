@@ -84,8 +84,8 @@ from ..zones import return_attached_cards_to_hand
 
 from . import catalog as C
 from . import codec
-from .events import ElementStarted, FrameKind, Incoming, KnockedOutRecorded, Suspended, Window
-from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, EnergyDrainRequest, Resolution, SplitRequest, check_simultaneous, knocked_out, deal_damage, fire_pending, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
+from .events import Activated, ElementStarted, FrameKind, Incoming, KnockedOutRecorded, Suspended, Window, WindowOpened
+from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, EnergyDrainRequest, Resolution, SplitRequest, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_pending, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
 from .kernel import effect_ko_entries, knock_out_by_effect, note_source_form, restore_effect_ko
 from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DAMAGE_REDUCTION, ESP_REDO, KO_PREVENTION, NINJA_TRICK, REACTION_SWITCH
 from ..decisions import MAGMA_POOL_ENERGY, REACTION_ORDER, SPLIT_FROM_DECK
@@ -202,6 +202,7 @@ class AttackRun:
         self.index = 0  # v0.65: 処理している要素の位置（``run_elements``。ダメージの要素の中の決定（［ベンチガード］）の続きの情報の "element"）
         # v0.66: ナツメのESPのやり直しの決定のあとに、もう一度処理する要素が使うコインの結果（(枚数, 採った結果)）。``flip`` が投げずに返す
         self.esp_preset: tuple[int, tuple] | None = None
+        self.deferred_choice: int | None = None  # v0.285: 次に処理する送る効果を持つポケモン（決定 DEFERRED_ORDER の答え。C34・C35 の続行規約）
         # v0.120（docs/fossil-basic-virtual-attacks-v0.120.md 2 章）: このワザで、ナツメのESPのやり直しを聞いた（説明文のコイントスを投げた）要素の並びのワザ（``key``）。v0.66〜v0.119 は
         # 真偽値（``esp_done``）で、どのワザの説明文のコインかを区別せず、決定をまたいで運ばなかった。続きの情報 ``esp_asked`` で運ぶ（``suspend``・``restore``）
         self.esp_asked: tuple[E.AttackKey, ...] = ()
@@ -496,6 +497,7 @@ class AttackRun:
         for pid, value in frame.get("reception", ()):
             self.fs.reception[pid] = bool(value)
         self.fs.fired = frame.get("fired", 0)
+        self.fs.ordering = bool(frame.get("ordering", 0))  # v0.285
         pending = frame.get("pending", ())
         if pending:
             from .kernel import restore_deferred
@@ -690,6 +692,8 @@ class AttackRun:
                 ("fired", self.fs.fired),
                 ("guts", tuple(sorted((pid, int(value)) for pid, value in self.res.ko_prevention_able.items()))),
             )
+            if self.fs.ordering:
+                frame += (("ordering", 1),)  # v0.285: 送る効果を持ち主が選んだ順に処理している途中（なければ書かない。v0.284 までの決定の形は変えない）
             if ko_by:
                 frame += (("ko_by", ko_by),)
             frame += flee
@@ -791,7 +795,11 @@ def fire_or_suspend(run: AttackRun, index: int) -> bool:
     （``EnergyDrainRequest``。実際の処理だけ。先読みは答えを選んで続ける）、決定 ``ENERGY_DRAIN_DISCARD`` を出して True。続きの情報の "boundary" は次に処理する要素の位置
     （送る効果はもう処理したので、再開では窓を開き直しても何もしない）、"drain" は (持ち主, ポケモンの番号, カード id, 特殊能力の位置, ダメージを与えたポケモンの番号)。"""
     try:
-        fire_pending(run.res, run.fs)
+        if deferred_order_lookup(run.res, run.fs) is not None:
+            if fire_ordered(run, index):
+                return True  # v0.285: 次に処理する送る効果の決定（C34・C35 の続行規約）
+        else:
+            fire_pending(run.res, run.fs)
     except EnergyDrainRequest as request:
         run.suspend(kind=ENERGY_DRAIN_DISCARD, player=request.entry[0], options=list(request.options), min_choices=1, max_choices=1, carry=True,
                     extra=(("boundary", index), ("drain", request.entry)) + _unresolved_extra(*request.unresolved))
@@ -802,6 +810,43 @@ def fire_or_suspend(run: AttackRun, index: int) -> bool:
         run.suspend(kind=SPLIT_FROM_DECK, player=request.entry[0], options=list(request.options), min_choices=0, max_choices=1 if request.options else 0,
                     carry=True, extra=(("boundary", index), ("split", request.entry)) + _unresolved_extra(*request.unresolved))
         return True
+    return False
+
+
+def fire_ordered(run: AttackRun, index: int) -> bool:
+    """v0.285（docs/play-convention-tr36-v0.285.md）: 続行規約 ``PC-DAMAGE-TRIGGERS-OWNER-ORDER@1``（C34・C35）。ダメージの要素のあとの窓の送る効果（同じ持ち主の 2 つ以上）を、
+    持ち主が選んだ順に 1 つずつ処理する。窓を開いたときに 1 回だけ規約の記録（持ち主・ワザ・効果を持つポケモンの番号）を書く。残りが 2 つ以上なら、次に処理する効果を持つ
+    ポケモンを持ち主に聞き（決定 ``DEFERRED_ORDER``。先読みは答えを選んで続ける）、True。残りが 1 つならそれを処理する。処理した効果が決定を出す（［ぶんれつ］・［だつりょくえき］）
+    なら、残りを運んで止まり、答えのあとに同じ位置で窓を開き直して続ける。"""
+    from ..conventions import record_application
+    from ..decisions import DEFERRED_ORDER
+    from .kernel import ACTIONS, deferred_order_lookup
+
+    res, fs = run.res, run.fs
+    lookup = deferred_order_lookup(res, fs)
+    owner = fs.pending[0].instance.owner
+    if not fs.ordering:
+        res.trace.record(WindowOpened(Window.AFTER_DAMAGE_ELEMENTS, fs.frame.id))
+        record_application(res.state, lookup, player=owner, source=str(fs.frame.attack_key), pokemon_ids=tuple(d.instance.pokemon_id for d in fs.pending))
+        fs.ordering = True
+    while fs.pending:
+        deferred = fs.pending[0]
+        if len(fs.pending) > 1:
+            holders = tuple(d.instance.pokemon_id for d in fs.pending)
+            choice, run.deferred_choice = run.deferred_choice, None
+            if choice is None:
+                if not res.dry_run:
+                    run.suspend(kind=DEFERRED_ORDER, player=owner, options=list(holders), min_choices=1, max_choices=1, carry=True, extra=(("boundary", index),))
+                    return True
+                choice = res.oracle.choose(list(holders))
+            if choice not in holders:
+                raise RuntimeError(f"次に処理する送る効果の答え {choice!r} が、残りの効果を持つポケモン {holders} にない（エンジンの不具合）")
+            deferred = fs.pending[holders.index(choice)]
+        fs.pending.remove(deferred)
+        fs.fired += 1
+        fs.ordering = bool(fs.pending)
+        res.trace.record(Activated(Window.AFTER_DAMAGE_ELEMENTS, deferred.instance.name, deferred.instance.pokemon_id, fs.frame.id))
+        ACTIONS[deferred.instance.definition.action](res, fs, deferred)
     return False
 
 

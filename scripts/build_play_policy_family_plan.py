@@ -396,6 +396,15 @@ SPEC_ADOPTIONS.update({
                                             "note": ("P32 の規約（きぜつしたときに使える特殊能力の候補が 2 つ以上のとき、持ち主が順番を選ぶ。同じ持ち主の候補だけ）。"
                                                      "F10 のほかのコード（C34・C35）・族のほかのコードは入っていない")},
 })
+# v0.285（docs/play-convention-tr36-v0.285.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F10 のうち C34・C35 の採用（候補ではない）
+_TR36_ADOPTION = {"on": "2026-12-20", "by": "user", "version": "0.285.0", "set": ["CS-KYUURA-PLAY-TR36", 1], "document": "docs/play-convention-tr36-v0.285.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-DAMAGE-TRIGGERS-OWNER-ORDER": {**_TR36_ADOPTION, "convention": ["PC-DAMAGE-TRIGGERS-OWNER-ORDER", 1],
+                                       "scenes": ["UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS"],
+                                       "note": ("C34・C35 の規約（1 つのワザで 2 つ以上の「ダメージを受けたとき」の効果がはたらくとき、持ち主が順番を選ぶ。ワザの枠の 1 つの窓の、同じ持ち主の効果だけ）。"
+                                                "族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

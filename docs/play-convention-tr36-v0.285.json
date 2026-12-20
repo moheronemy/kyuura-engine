@@ -1,0 +1,117 @@
+{
+ "format": "kyuura-play-convention-tr36/1",
+ "date": "2026-12-20",
+ "document": "docs/play-convention-tr36-v0.285.md",
+ "branch": "claude/c34-v0285",
+ "base_commit": "79f365c",
+ "engine_version": "0.285.0",
+ "decision": {
+  "date": "2026-12-20",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F10（C34・C35）",
+  "statements": [
+   "案 A のうち C34・C35: 「ダメージを受けたとき」の力は、持ち主のプレイヤーが順番を選ぶ"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "次に処理する効果を持つポケモンを 1 匹選ぶ決定（新しい deferred_order・ちょうど 1 つ）。残りが 1 つならそのまま処理",
+   "効果の決定をまたぐときは、残りの効果を運んで続ける（枠の値 ordering）",
+   "持ち主の違う効果・1 匹に 2 つ以上の効果・前の窓のあとの窓・返すダメージの枠・ワザの実装の途中の窓は入れない（止める）"
+  ]
+ },
+ "convention": {
+  "id": "PC-DAMAGE-TRIGGERS-OWNER-ORDER",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:2c4f3c37661e21062786d98ec9181f69ad1c9faee8d8cdc7ac77e1c357522b4b",
+  "scenes": [
+   "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS"
+  ],
+  "rulings": {
+   "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS": [
+    "C34",
+    "C35"
+   ]
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR36",
+  "version": 1,
+  "digest": "sha256:b3762b3d53af01d34f3d64d8f9f5ef1882a87e2339881de2c85c993a1c140369",
+  "members": 55,
+  "based_on": "CS-KYUURA-PLAY-TR35@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "decision_shape": {
+  "kind": "deferred_order",
+  "resume": "attack",
+  "choices": "1",
+  "options": "まだ処理していない効果を持つポケモンの番号",
+  "context": "boundary・frame（pending・ordering）"
+ },
+ "scenes": [
+  {
+   "board": "エリカのハクリューの「ふぶき」（おもて）。相手のコクーン（どくのたいえき）とドガース 2 匹（ぶんれつ）",
+   "effects": 3,
+   "default_set": "C34",
+   "tr35": "C34",
+   "tr36": "6 通りの順で処理"
+  },
+  {
+   "board": "ピチューの「パチパチ」。相手のキョウのベトベトン 2 匹（だつりょくえき）",
+   "effects": 2,
+   "default_set": "C34",
+   "tr35": "C34",
+   "tr36": "4 通りのコイン × 2 通りの順で処理"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "other_owner",
+   "where": "持ち主の違う効果が同じ窓にある（「両方にあるときは、番のプレイヤーの側から」）",
+   "tr36": "C34 のまま"
+  },
+  {
+   "site": "same_holder",
+   "where": "1 匹のポケモンに 2 つ以上の効果がある",
+   "tr36": "C34 のまま"
+  },
+  {
+   "site": "earlier_window",
+   "where": "同じワザの前の窓ですでに効果を処理したあとの窓",
+   "tr36": "C34 のまま"
+  },
+  {
+   "site": "child_frame",
+   "where": "返すダメージ・特殊能力のダメージの枠の中の窓",
+   "tr36": "C34 のまま"
+  },
+  {
+   "site": "contract_window",
+   "where": "ワザの実装が処理の途中で開く窓（resolution.contract の finish_damage_elements）",
+   "tr36": "C34 のまま"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 3,
+   "games": 2,
+   "set": "CS-KYUURA-PLAY-TR31@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr36_v0_285.py",
+  "new_tests": 19,
+  "changed_modules": [
+   "tests/test_mid_window_decisions_v0_18d.py"
+  ]
+ }
+}
