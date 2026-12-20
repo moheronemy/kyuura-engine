@@ -1,0 +1,94 @@
+{
+ "format": "kyuura-play-convention-tr37/1",
+ "date": "2026-12-20",
+ "document": "docs/play-convention-tr37-v0.286.md",
+ "branch": "claude/f3-v0286",
+ "base_commit": "4941038",
+ "engine_version": "0.286.0",
+ "decision": {
+  "date": "2026-12-20",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F3",
+  "statements": [
+   "案 A: ［へんしょく］で変えた色は、場をはなれる・進化する・もう一度変えるまで続く（ベンチにもどったあと・力が消えているあいだも）"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "色の読み方（effects.type_shift_determined）だけを変える。色を読むほかの処理はそのまま使う",
+   "色を読むたびに当てるので、規約を当てた記録は書かない（観測の type_shift.determined が真）",
+   "［せんすい］・色マーカーといっしょの場面（CE1・CE2・CM1）は今のまま"
+  ]
+ },
+ "convention": {
+  "id": "PC-SHIFT-COLOR-KEEPS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:3bce51cad72f94cc23140602c00e40260d2edbeee8fbea50172f10f8a2bf2619",
+  "scenes": [
+   "UNRESOLVED_SHIFT_COLOR_DURATION"
+  ],
+  "rulings": {
+   "UNRESOLVED_SHIFT_COLOR_DURATION": [
+    "VS1"
+   ]
+  },
+  "record_fields": []
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR37",
+  "version": 1,
+  "digest": "sha256:68a77b4382abde998765fe704f7011c3f6165ce622a40760dd988a2529da335f",
+  "members": 56,
+  "based_on": "CS-KYUURA-PLAY-TR36@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "scenes": [
+  {
+   "board": "前の番に超にしたモルフォンの「りんぷん」（相手はエビワラー。弱点 超）",
+   "default_set": "VS1",
+   "tr36": "VS1",
+   "tr37": "20 ダメージ"
+  },
+  {
+   "board": "使った番のうちに、にげてベンチにもどったモルフォン",
+   "default_set": "読み方 2 つ",
+   "tr36": "読み方 2 つ",
+   "tr37": "超だけ"
+  },
+  {
+   "board": "前の番に超にしたモルフォンがねむり",
+   "default_set": "読み方 2 つ",
+   "tr36": "読み方 2 つ",
+   "tr37": "超だけ"
+  }
+ ],
+ "not_covered": [
+  {
+   "site": "other_top_card",
+   "where": "いちばん上のカードが使ったときと違う記録",
+   "tr37": "今のまま"
+  },
+  {
+   "site": "color_effects",
+   "where": "［せんすい］の色・色マーカーといっしょ（CE1・CE2・CM1）",
+   "tr37": "今のまま止まる"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 5,
+   "games": 1,
+   "set": "CS-KYUURA-PLAY-TR31@1"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr37_v0_286.py",
+  "new_tests": 14,
+  "changed_modules": [
+   "tests/log_audit.py"
+  ]
+ }
+}

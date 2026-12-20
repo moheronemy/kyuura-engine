@@ -405,6 +405,15 @@ SPEC_ADOPTIONS.update({
                                        "note": ("C34・C35 の規約（1 つのワザで 2 つ以上の「ダメージを受けたとき」の効果がはたらくとき、持ち主が順番を選ぶ。ワザの枠の 1 つの窓の、同じ持ち主の効果だけ）。"
                                                 "族のほかのコードは入っていない")},
 })
+# v0.286（docs/play-convention-tr37-v0.286.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F3 の採用（候補ではない）
+_TR37_ADOPTION = {"on": "2026-12-20", "by": "user", "version": "0.286.0", "set": ["CS-KYUURA-PLAY-TR37", 1], "document": "docs/play-convention-tr37-v0.286.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-SHIFT-COLOR-KEEPS": {**_TR37_ADOPTION, "convention": ["PC-SHIFT-COLOR-KEEPS", 1],
+                             "scenes": ["UNRESOLVED_SHIFT_COLOR_DURATION"],
+                             "note": ("VS1 の規約（［へんしょく］で変えた色は、場をはなれる・進化する・もう一度変えるまで続く。ベンチにもどったあと・力が消えているあいだも）。"
+                                      "族のほかのコード（CE1・CE2・CM1 など）は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

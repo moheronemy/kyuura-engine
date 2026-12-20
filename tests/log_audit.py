@@ -12048,6 +12048,14 @@ def _sees_private(event: dict, viewer) -> bool:
     return viewer is not None and viewer == event.get("player")
 
 
+def _shift_color_keeps(state) -> bool:
+    """v0.286（docs/play-convention-tr37-v0.286.md）: 状態の規約集合が、［へんしょく］で変えた色が続く続行規約 PC-SHIFT-COLOR-KEEPS@1 を持つか（エンジンの
+    ``effects.shift_duration_continuation`` とは別に、状態の規約集合の中身から求める）。持つなら、いちばん上のカードが使ったときと同じ記録の色は、使った番のあと・ベンチに
+    もどったあと・この力が消えているあいだも、1 つの読み方。"""
+    identity = getattr(state, "conventions", None)
+    return ("PC-SHIFT-COLOR-KEEPS", 1) in {(m, v) for m, v, _ in getattr(identity, "members", ())}
+
+
 def _effective_from_state(state, pokemon) -> dict:
     """v0.48: 観測と照らす、場のポケモンの今有効な最大HP・色・弱点・抵抗力（エンジンの問い合わせ ``effects.max_hp`` などとは別に、状態の持続する効果・いちばん上の
     カードの特殊能力・特殊状態・かがくへんかガス・［へんしょく］の記録から求める。観測の形の値）。"""
@@ -12077,7 +12085,7 @@ def _effective_from_state(state, pokemon) -> dict:
     if shift is None:
         readings = [definition.pokemon_type]
     elif (shift.turn == state.turn_number and not shift.returned_to_bench and shift.source_card == pokemon.card and shift_works) \
-            or shift.color is definition.pokemon_type:
+            or shift.color is definition.pokemon_type or (shift.source_card == pokemon.card and _shift_color_keeps(state)):
         readings = [shift.color]
     else:
         readings = [shift.color, definition.pokemon_type]
