@@ -44264,6 +44264,16 @@ def attack_check_confusion_continuation(state):
     return continuation_for(state, ATTACK_CHECK_CONFUSION_CODE)
 
 
+DISCARD_ENERGY_TIMING_CODE = "UNRESOLVED_DISCARD_ENERGY_TIMING"
+
+
+def discard_energy_timing_continuation(state):
+    """v0.290: ワザを失敗させうるコインのあるポケモンが、時点の決まらない「はがしてすてる」・「はがして手札にもどす」ワザを使うとき、はがすのをワザの効果として扱う続行規約
+    （PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT。HC1）。状態の規約集合が持たなければ None"""
+    from .conventions import continuation_for
+    return continuation_for(state, DISCARD_ENERGY_TIMING_CODE)
+
+
 def damage_allocations(units: int, slots: int) -> tuple[tuple[int, ...], ...]:
     """v0.115（docs 4.3 節）: ``units`` 単位を ``slots`` 匹に配るすべての配分（各ポケモンの単位の数の組。合計はちょうど ``units``。並びは、はじめのポケモンに多い組から（辞書順の大きい順））。
     配分だけの数は C(units + slots − 1, slots − 1)（5 単位を 6 匹なら 252 通り。0〜5 単位の配分全体では 462 通り。1 単位ずつ選ぶ並びの 6 の 5 乗 = 7,776 通りではない）。配分の決定

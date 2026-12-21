@@ -7291,7 +7291,11 @@
     "docs/held-cards-v0.31.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）"
+   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）",
+   "adopted_convention": [
+    "PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DISCARD_PROTECTED_COIN",

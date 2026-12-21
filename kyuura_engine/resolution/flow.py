@@ -47,7 +47,7 @@ from .kernel import (DryRunComplete, Resolution, post_knockout_order_lookup, app
                      focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
                      knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, time_travel_due, track_ko)
 from .programs import (
-    resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ninja_trick, decision_index, declare, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
+    resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ninja_trick, decision_index, declare, discard_timing_convention, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
                        with_stadium_self_damage)
 from .questions import OpenQuestion, to_error
 
@@ -373,10 +373,15 @@ def _attack_body(res: Resolution, player: int, attacker, key: AttackKey, attack,
         # v0.65（NT1）: 変わり身の術の「相手がワザを使う時」の入れ替えと、ワザの要素より先に投げるコイン（手順 4・5・クチバシティジム）の順番が決まらない（コインの前）。v0.114: ベイビィ
         # ポケモンのルールのコインも、ワザの要素より先に投げるコイン（入れ替えで控えのベイビィポケモンがバトル場に出うるなら、コインがあるかも順番で変わる）
         raise res.question("ninja_trick_attack_order", f"ポケモン {attacker.pokemon_id} のワザ・変わり身の術 {list(usable_ninja_tricks(state, 1 - player))}")
+    # v0.290（docs/play-convention-tr40-v0.290.md）: 時点の決まらない「はがす」要素（HC1）を、続行規約でワザの効果として扱うとき、その規約（なければ None）。コインでワザが失敗したら
+    # はがさない（要素を処理しない）ので、失敗のあとに規約の記録を書く
+    removal_lookup = discard_timing_convention(program, state)
     if baby is not None and _baby_rule_failed(res, player, attacker, key, baby, coin_stadium):  # v0.114: GR-2000-P314-BABY-RULE
+        _removal_not_done(res, removal_lookup, player, attacker, key)
         _finish_attack(res, use)
         return
     if _attack_check_failed(res, player, attacker, key):  # v0.36: p.309 の手順 4（「すなかけ」・「えんまく」など）
+        _removal_not_done(res, removal_lookup, player, attacker, key)
         _finish_attack(res, use)
         return
     if attacker.conditions.confused and not PR.confusion_check(state, player, attacker, action="attack", effect=str(key)):
@@ -390,6 +395,7 @@ def _attack_body(res: Resolution, player: int, attacker, key: AttackKey, attack,
         track_ko(res, fs, attacker, before)
         if lookup is not None:
             _confusion_as_attack_applied(res, lookup, player, attacker, key, before, calc)
+        _removal_not_done(res, removal_lookup, player, attacker, key)
         _finish_attack(res, use)
         return
     if coin_stadium is not None:
@@ -546,6 +552,16 @@ def _attack_check_failed(res: Resolution, player: int, attacker, key: AttackKey)
         from ..conventions import record_application
         record_application(state, confusion_lookup, player=player, source=str(key), pokemon_id=attacker.pokemon_id)
     return True
+
+
+def _removal_not_done(res: Resolution, lookup, player: int, attacker, key: AttackKey) -> None:
+    """v0.290（docs/play-convention-tr40-v0.290.md）: 時点の決まらない「はがしてすてる」・「はがして手札にもどす」要素（HC1）を持つワザが、ワザの要素の前のコイン（ベイビィポケモンの
+    ルール・p.309 の手順 4・こんらん）で失敗したとき、続行規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT（``lookup``）の記録を 1 回書く（はがす要素はワザの効果なので処理しない）。
+    ``lookup`` が None（規約がない・はがす要素がない）なら何もしない。ポケモンの場の番号は、宣言したポケモンのもの（［はんこう］で山札にもどしたあとも同じ番号）"""
+    if lookup is None:
+        return
+    from ..conventions import record_application
+    record_application(res.state, lookup, player=player, source=str(key), pokemon_id=attacker.pokemon_id)
 
 
 REBELLION_FAILED = "power"  # v0.60: ［はんこう］のコインで失敗したワザ（ログ attack_failed の reason）

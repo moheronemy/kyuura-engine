@@ -3246,6 +3246,39 @@ def attack_step4_coin(state: GameState, attacker: PokemonInPlay) -> str | None:
     return None
 
 
+def discard_timing_check(element, res: Resolution, player: int, attacker: PokemonInPlay, note: str) -> None:
+    """HC1（v0.31・v0.114・v0.139）: 時点の決まらない（``TIMING_UNRESOLVED``）「はがす」要素 ``element`` を持つワザを、宣言のあとにワザを失敗させうるコイン（こんらん・相手のバトル場の
+    ベイビィポケモンのルール・p.309 の手順 4）があるポケモン ``attacker`` が使うとき、はがすのがワザを使うための条件（宣言のとき）か効果（コインのあと）かで「うら」の結果が変わるので、
+    コインの前に問い ``discard_energy_timing`` で止める（``note`` は問いの文に書き足す説明）。
+
+    - v0.114: ベイビィポケモンのルールのコイン（宣言のあと・説明の処理の前。CR-BABY-RULE-COIN-STEP の notes の「トラッシュしないと使えない」とベイビィのコインの前後）
+    - v0.139: 手順 4 のコイン（v0.36 のすなかけ・v0.60 の［はんこう］）も、宣言のあと・ワザの効果の前に投げ、「うら」でワザが失敗する（こんらんでなくても。docs/prize-order-hc1-fix-v0.139.md 3 章）
+    - v0.290（docs/play-convention-tr40-v0.290.md）: 状態の規約集合が続行規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT を持てば止めない。はがす要素は、ほかの要素と同じくワザの効果として
+      コインのあとに処理する（コインでワザが失敗したら、はがさない。規約の記録は ``resolution.flow`` が失敗のときに書く）"""
+    if element.timing != TIMING_UNRESOLVED:
+        return
+    if attacker.conditions.confused:
+        detail = f"ポケモン {attacker.pokemon_id}{note}"
+    elif E.baby_rule_applies(res.state, player):
+        detail = f"ポケモン {attacker.pokemon_id}（相手のバトル場のベイビィポケモンのルールのコイン）{note}"
+    else:
+        step4 = attack_step4_coin(res.state, attacker)
+        if step4 is None:
+            return  # ワザを失敗させうるコインがなければ、どちらの読み方でも結果は同じ（v0.31）
+        detail = f"ポケモン {attacker.pokemon_id}（{step4}）{note}"
+    if E.discard_energy_timing_continuation(res.state) is not None:
+        return
+    raise res.question("discard_energy_timing", detail)
+
+
+def discard_timing_convention(program: tuple, state: GameState):
+    """v0.290: ワザの要素の並び ``program`` に時点の決まらない「はがす」要素（HC1）があり、状態の規約集合が続行規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT を持てば、その規約の参照
+    （コインでワザが失敗したときに規約の記録を書くため）。なければ None。状態を変えない。"""
+    if not any(isinstance(element, DiscardOwnEnergy) and element.timing == TIMING_UNRESOLVED for element in program):
+        return None
+    return E.discard_energy_timing_continuation(state)
+
+
 @dataclass(frozen=True)
 class Discarded:
     """トラッシュの要素の結果（v0.31）: トラッシュしたカード（ついている順）と、``outcome``（``"done"``・トラッシュできなかったときの扱い）。"""
@@ -3318,17 +3351,7 @@ class DiscardOwnEnergy(Element):
         return self.count
 
     def on_declare(self, res: Resolution, player: int, attacker: PokemonInPlay) -> None:
-        if self.timing == TIMING_UNRESOLVED and attacker.conditions.confused:
-            raise res.question("discard_energy_timing", f"ポケモン {attacker.pokemon_id}")
-        if self.timing == TIMING_UNRESOLVED and E.baby_rule_applies(res.state, player):
-            # v0.114: 相手のバトル場のベイビィポケモンのルールのコイン（宣言のあと・説明の処理の前）。トラッシュがワザを使うための条件（宣言のとき）か効果（コインのあと）かで、
-            # 「うら」でトラッシュするかが変わる（HC1 と同じ問い。CR-BABY-RULE-COIN-STEP の notes の「トラッシュしないと使えない」とベイビィのコインの前後）
-            raise res.question("discard_energy_timing", f"ポケモン {attacker.pokemon_id}（相手のバトル場のベイビィポケモンのルールのコイン）")
-        step4 = attack_step4_coin(res.state, attacker) if self.timing == TIMING_UNRESOLVED else None
-        if step4 is not None:
-            # v0.139: 手順 4 のコイン（v0.36 のすなかけ・v0.60 の［はんこう］）も、宣言のあと・ワザの効果の前に投げ、「うら」でワザが失敗する（こんらんでなくても）。v0.31 の
-            # 「こんらんでなければ、どちらの読み方でも結果は同じ」は、このコインがあると成り立たない（HC1 と同じ問い。コインの前に止める。docs/prize-order-hc1-fix-v0.139.md 3 章）
-            raise res.question("discard_energy_timing", f"ポケモン {attacker.pokemon_id}（{step4}）")
+        discard_timing_check(self, res, player, attacker, "")
 
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
         need = self.copy_need if self.copy_need is not None else (1 if self.any_number else self.count)
@@ -7476,14 +7499,8 @@ class ReturnOwnEnergyToHand(DiscardOwnEnergy):
     decision_kind: ClassVar[str] = RETURN_ENERGY
 
     def on_declare(self, res: Resolution, player: int, attacker: PokemonInPlay) -> None:
-        if self.timing == TIMING_UNRESOLVED and attacker.conditions.confused:
-            # 問いの文は v0.31 の「はがしてすてる」のもの（変えない）。手札にもどすワザでも同じ問いであることを、ここで書き足す
-            raise res.question("discard_energy_timing", f"ポケモン {attacker.pokemon_id}。「はがして手札にもどす」と書かれたワザも同じ問い")
-        if self.timing == TIMING_UNRESOLVED and E.baby_rule_applies(res.state, player):
-            raise res.question("discard_energy_timing", f"ポケモン {attacker.pokemon_id}（相手のバトル場のベイビィポケモンのルールのコイン）。「はがして手札にもどす」と書かれたワザも同じ問い")
-        step4 = attack_step4_coin(res.state, attacker) if self.timing == TIMING_UNRESOLVED else None
-        if step4 is not None:
-            raise res.question("discard_energy_timing", f"ポケモン {attacker.pokemon_id}（{step4}）。「はがして手札にもどす」と書かれたワザも同じ問い")
+        # 問いの文は v0.31 の「はがしてすてる」のもの（変えない）。手札にもどすワザでも同じ問いであることを、ここで書き足す
+        discard_timing_check(self, res, player, attacker, "。「はがして手札にもどす」と書かれたワザも同じ問い")
 
     def _discard(self, run: AttackRun, cards: tuple[int, ...]) -> None:
         state = run.state
