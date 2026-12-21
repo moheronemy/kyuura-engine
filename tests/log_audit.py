@@ -6532,7 +6532,12 @@ def log_problems(state) -> list[str]:
             color = next(t for t in EnergyType if t.ja == matched.group(2))
             attached = [(x["pokemon_id"], x["card"]) for k, x in events if k in ("attach_energy_from_deck", "deck_energy_evaded") and x["player"] == player]
             reasons = [x["reason"] for k, x in events if k == "attach_energy_from_deck_none"]
-            if not opponent or first_coin is not None and damages[0][0] > first_coin:
+            # v0.300（docs/audit-prevented-guide-damage-v0.300.md）: 目安のダメージの処理は、相手のバトルポケモンへのダメージ（damage）か、それを防いだ・受けなかった出来事
+            # （damage_prevented・ダメージの attack_evaded）。どれかが 1 つ、コインより前にある（直す前は damage だけを数え、防がれた場面を指摘した）
+            guide = [i for i, (k, x) in enumerate(events)
+                     if ((k == "damage" and not x.get("retaliation")) or k == "damage_prevented" or (k == "attack_evaded" and x.get("element") == "damage"))
+                     and (x.get("target") or "opponent_active") == "opponent_active"]
+            if len(guide) != 1 or first_coin is not None and guide[0] > first_coin:
                 found.append(f"{key} で、目安のダメージがコインの前にない")
             if reasons == ["no_target"]:
                 if w["coins"]:
