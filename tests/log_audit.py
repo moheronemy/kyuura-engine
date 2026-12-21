@@ -2154,6 +2154,7 @@ def log_problems(state) -> list[str]:
     trainer_discarded: dict[int, tuple[int, ...]] = {0: (), 1: ()}
     using_trainer: dict[int, int | None] = {0: None, 1: None}  # v0.25: 使っている最中のトレーナー（play_trainer から discard_trainer まで）
     egg_looked: dict[int, bool] = {}  # v0.120: たまごの化石を使っている最中に、使ったプレイヤーが山札を見たか（見た場合だけ山札を切る）
+    empty_decks: dict[int, int] = {}  # v0.318: あたためるで山札を切らなかったので、山札が 0 枚のはずのプレイヤー → その番
     howl_milled: dict[int, tuple[str, set[int]]] = {}  # v0.86: ［おたけび］で今トラッシュしたカード（プレイヤーごと。power_attach_from_discard で確かめる）
     outer_trainers: dict[int, list] = {}  # v0.58: 内側のカードを使っている間の外側のトレーナー（サイキックコントロール。プレイヤーごとに積む）
     attached_this_turn = 0  # この番の、手札からつける通常の操作（attach_energy）でつけた枚数（v0.6。v0.59 からカツラの 2 枚を 2 と数える）
@@ -6991,8 +6992,18 @@ def log_problems(state) -> list[str]:
             and isinstance(_effect_of_event(state, shuffle_due), E.SelfCountersThenAttachBasicEnergyFromDeck)
         ) and shuffle_due is not e:
             due_event, shuffle_due = shuffle_due, None
-            if kind != "shuffle" or e["player"] != due_event["player"]:
+            if kind != "shuffle" and due_event["kind"] == "attach_energy_from_deck_none" and due_event.get("reason") == "no_candidates" \
+                    and isinstance(_effect_of_event(state, due_event), ChooseBenchThenAttachFromDeck):
+                # v0.318（docs/audit-warm-up-empty-deck-v0.318.md）: あたためるは「山札を見た場合は」切る（山札が 0 枚なら見ないので切らない。v0.82）。ログは山札の枚数を持たないので、切らなかった
+                # なら山札は 0 枚のはずとして覚え、そのあと山札にカードがもどらないのに引いたら指摘する
+                empty_decks[due_event["player"]] = due_event["turn"]
+            elif kind != "shuffle" or e["player"] != due_event["player"]:
                 problems.append(f"{due_event['turn']} 番の {due_event['kind']} のすぐあとに、プレイヤー {due_event['player']} の山札を切る処理（shuffle）がない")
+        if empty_decks:  # v0.318: 山札が 0 枚のはずのプレイヤー
+            if kind == "draw" and e["cards"] and e["player"] in empty_decks:
+                problems.append(f"{empty_decks.pop(e['player'])} 番のあたためるで山札を切らなかった（山札が 0 枚のはずの）プレイヤー {e['player']} が、{e['turn']} 番に山札から引いた")
+            elif kind == "shuffle" or "to_deck" in kind or "deck_top" in kind or kind == "sudden_death_started":
+                empty_decks.clear()  # 山札にカードがもどりうる・新しい対戦（どちらの山札かは分けない）
         if check_due is not None and kind == "convention_applied" and e.get("convention") in TR41_RULES:
             # v0.291（TR41）: 変わり身の術の入れ替えをコインの前に聞いた。規約の記録から手順 4 のコインまでの入れ替えの答え・入れ替えのログは、宣言とコインのあいだにある
             # （記録と答えの形は規則 41 が確かめる）
