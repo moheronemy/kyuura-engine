@@ -336,11 +336,29 @@ def focus_band_now(res: Resolution, pokemon: PokemonInPlay) -> bool:
     return True
 
 
-def focus_band_timing(res: Resolution, pokemon: PokemonInPlay, what: str) -> None:
+# v0.294（FB1 の続行規約。docs/play-convention-tr44-v0.294.md）: 止める箇所のうち、HP を変える前に止める経路。ダメージカウンター（のせたあとに確かめる）は入れない
+FOCUS_BAND_ELEMENT_PATH = "attack_element_target"
+FOCUS_BAND_LATER_DAMAGE_PATH = "later_damage"
+FOCUS_BAND_DAMAGE_SOURCE_PATH = "damage_source_effect"
+
+
+def focus_band_timing(res: Resolution, pokemon: PokemonInPlay, what: str, path: str | None = None) -> bool:
     """v0.81（FB1）: きあいのハチマキのコインを残りHPがなくなったすぐあとに投げるか、きぜつの判定の時に投げるかで結果が変わる場面（HP 以上になったあとに、同じワザの処理が
-    このポケモンにダメージ・効果を与える・与えないを決める）なら止める。"""
-    if focus_band_of(res, pokemon) is not None:
+    このポケモンにダメージ・効果を与える・与えないを決める）なら止める。
+
+    v0.294: 経路 ``path`` の FB1 の続行規約（残りHPがなくなった時点で投げる）があれば止めず、規約の記録を書いて、その時点できあいのハチマキのコインを投げる（``focus_band_now``。
+    v0.203 と同じ処理。このワザのきぜつの判定の窓では投げ直さない）。投げたら True（呼ぶ側は、HP 以上かを確かめ直す）。ハチマキが当たらなければ False。"""
+    if focus_band_of(res, pokemon) is None:
+        return False
+    from ..conventions import continuation_for_path, record_application
+
+    lookup = None if path is None else continuation_for_path(res.state, E.FOCUS_BAND_TIMING_CODE, path)
+    if lookup is None:
         raise res.question("focus_band_timing", f"ポケモン {pokemon.pokemon_id}・{what}")
+    located = res.state.find_pokemon(pokemon.pokemon_id)
+    record_application(res.state, lookup, player=located[0], pokemon_id=pokemon.pokemon_id)
+    focus_band_now(res, pokemon)
+    return True
 
 
 # ---------------------------------------------------------------- 残りHPがなくなっても「きぜつ」しない効果（v0.110。docs/endure-armor-up-v0.110.md 5 章）
@@ -1292,8 +1310,10 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
         res.trace.record(WindowOpened(Window.DAMAGE_RECEIVING, frame.id))
         deferred = receiving(res, fs, receiver_player, receiver, final)
     if final > 0 and receiver.damage >= hp_of(state, receiver):
-        focus_band_timing(res, receiver, "HP 以上になったあとにさらにダメージを受ける")  # v0.81（FB1）
-        knockout_survival_after_damage(res, fs, receiver)  # v0.110（KS1。HP 以上にした「きぜつ」しない効果の範囲の外のダメージのときだけ）
+        # v0.81（FB1）。v0.294: 続行規約があれば、ここでハチマキのコインを投げる（「おもて」なら残りHP 10 で、このダメージを受ける）
+        focus_band_timing(res, receiver, "HP 以上になったあとにさらにダメージを受ける", FOCUS_BAND_LATER_DAMAGE_PATH)
+        if receiver.damage >= hp_of(state, receiver):
+            knockout_survival_after_damage(res, fs, receiver)  # v0.110（KS1。HP 以上にした「きぜつ」しない効果の範囲の外のダメージのときだけ）
     before = receiver.damage
     receiver.damage += final
     fs.applied[receiver.pokemon_id] = final
@@ -2035,8 +2055,9 @@ def _damage_source(res: Resolution, fs: FrameState, what: str) -> PokemonInPlay:
     if found is None or found[0] != fs.frame.player:
         raise RuntimeError(f"{what}を与える相手（ダメージを与えたポケモン {fs.frame.source_pid}）が場にいない（エンジンの不具合）")
     if found[1].damage >= hp_of(res.state, found[1]):
-        focus_band_timing(res, found[1], f"HP 以上になったあとの{what}")  # v0.81（FB1）
-        knockout_survival_timing(res, found[1], f"HP 以上になったあとの{what}")  # v0.110（KS1）
+        focus_band_timing(res, found[1], f"HP 以上になったあとの{what}", FOCUS_BAND_DAMAGE_SOURCE_PATH)  # v0.81（FB1）。v0.294: 続行規約があれば、ここで投げる
+        if found[1].damage >= hp_of(res.state, found[1]):
+            knockout_survival_timing(res, found[1], f"HP 以上になったあとの{what}")  # v0.110（KS1）
     return found[1]
 
 

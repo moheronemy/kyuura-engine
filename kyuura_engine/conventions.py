@@ -2005,9 +2005,48 @@ SETS = MappingProxyType({
                                                  "相手にも見えるものとして進める続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.294（docs/play-convention-tr44-v0.294.md）: きあいのハチマキのコインは、相手のワザのダメージで残りHPがなくなった時点で投げる（v0.203 の読み方を、同じワザのあとの処理の全体に
+# 広げる。FB1。2026-12-21 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F2 のうち、きあいのハチマキの部分）。プレイ用の取り決めで、公式の裁定ではない
+# （FB1 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR44@1 だけに入れる。当てるのは ``resolution.kernel.focus_band_timing`` の 3 つの経路
+TR44_SET_ID = "CS-KYUURA-PLAY-TR44"
+TR44_ADOPTION = ("利用者の決定（2026-12-21。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F2 の案 1: ［ときわたり］・きあいのハチマキのコインは、残りHPがなくなった時点で"
+                 "投げる。この集合はきあいのハチマキの部分。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR44_REFERENCES = ("docs/play-convention-tr44-v0.294.md", "docs/play-stop-decision-sheet-v0.280.md", "docs/focus-band-paralysis-coin-v0.203.md")
+
+FOCUS_BAND_AT_HP_ZERO_ID = "PC-FOCUS-BAND-COIN-AT-HP-ZERO"
+
+_TR44_CONVENTIONS = (
+    Convention(FOCUS_BAND_AT_HP_ZERO_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "きあいのハチマキの「相手のワザによるダメージで、…残りHPがなくなったとき、コインを投げる」は、残りHPがなくなった時点で投げる。「おもて」なら残りHP 10 で、同じワザの"
+               "あとの処理を受ける。「うら」なら HP 以上のままで、あとの効果は与えない",
+               content={"adoption": TR44_ADOPTION,
+                        "applies_when": ("FB1 の停止コードで止める箇所のうち、HP を変える前に止める 3 つの経路（HP 以上になったポケモンが同じワザの要素の対象になる・さらにダメージを受ける・"
+                                         "ダメージを与えたポケモンとして効果を受ける）"),
+                        "identification": "停止コード UNRESOLVED_FOCUS_BAND_TIMING の経路 attack_element_target・later_damage・damage_source_effect。カード ID では分けない",
+                        "paths": ["attack_element_target", "later_damage", "damage_source_effect"],
+                        "on_apply": {"log": "規約を当てた記録（ハチマキのポケモンの持ち主・場の番号）。すぐあとにハチマキのコイン（v0.203 と同じ focus_band のログ）",
+                                     "effect": ("止めずに、その時点できあいのハチマキのコインを投げる（v0.203 の kernel.focus_band_now と同じ処理）。「おもて」なら残りHP 10 にして"
+                                                "ハチマキをトラッシュし、同じワザのあとの処理（要素・ダメージ・効果）を受ける。「うら」なら HP 以上のままで、あとの効果は与えない"
+                                                "（処理の対象がなくなった扱い）。このワザのきぜつの判定の窓では投げ直さない"),
+                                     "order": "コインは、同じワザのあとの処理がこのポケモンに当たる直前（今までの停止の位置）に投げる"},
+                        "record": ["player", "pokemon_id"],
+                        "unchanged": ["HP 以上になったあとのダメージカウンター（のせたあとに確かめるので止める）", "［ときわたり］（TW1・TW2）・こらえる・こうてつか（KS1）",
+                                      "v0.203 のマヒのコインの場面（どの集合でも同じ）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_FOCUS_BAND_TIMING",), references=TR44_REFERENCES),
+)
+TR44_MEMBERS = tuple((c.id, c.version) for c in _TR44_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR44_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR44_SET_ID, 1): ConventionSet(TR44_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR43_SET_ID, 1)].members + TR44_MEMBERS,
+                                    description=("v0.294 の開発用の部分的な集合: CS-KYUURA-PLAY-TR43@1 の 62 規約と、きあいのハチマキのコインを残りHPがなくなった時点で投げる続行規約 1 件。"
+                                                 "続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2088,6 +2127,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-NINJA-TRICK-BEFORE-ATTACK-COINS", 1): "sha256:72fd7c0ff639dc413e823353400dca7536fb6750dd74e492868ce631ac34ec7d",  # v0.291: 変わり身の術の入れ替えが先（NT1）
     ("PC-NINJA-TRICK-RETURNS-WITH-POKEMON", 1): "sha256:1f0078582016746a221a4d87d26cfc74199a964b0f2e7d96097d24941701fc1b",  # v0.292: 変わり身の術もいっしょにもどす（NT2）
     ("PC-FACE-UP-DECK-TAKE-SHOWN", 1): "sha256:1e9470f6839068fe092fb9e9190eefda916523616d5499858d336ae467ecc4e6",  # v0.293: 見えないまま手札へ移すおもてのカードを公開する（FU3）
+    ("PC-FOCUS-BAND-COIN-AT-HP-ZERO", 1): "sha256:de916da175318b8073e3ef1db84e571988b74d85b3a699a72b0726ca57b7230d",  # v0.294: きあいのハチマキのコインを残りHPがなくなった時点で投げる（FB1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2134,6 +2174,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR41", 1): "sha256:6959666331237999ac581aad72ef8a754043472147e85f005d3dd666a5b469a6",  # v0.291: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR42", 1): "sha256:bde7b2fcfc34d5c6b05ed60291a4c792062036b362af59f629aad6a3c548784d",  # v0.292: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR43", 1): "sha256:d7832d25efa861184ae4ec97f3ec6b2ec01d42b9e5e5076a83a7e20e540c59c1",  # v0.293: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR44", 1): "sha256:7ebcfb66f7da04629f3954d0da75e08de60d4650a9d9196c3d9c8d2eda786080",  # v0.294: 開発用の部分的な集合
 })
 
 

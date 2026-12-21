@@ -944,6 +944,26 @@ CONTINUATION_AGREEMENTS += [
                  "faceup.hidden_take_continuation で引く）。止めずに手札へ移し、コマンドの終わりに、持ち主・事例ごとに規約の記録と face_up_deck_taken（全員に公開。移したカードの "
                  "uid・カードの id）を書く（faceup.settle。実装の読み方）。FU1・FU2・FU4〜FU6・厳密側の停止（FU3）は active のまま")},
 ]
+# v0.294（docs/play-convention-tr44-v0.294.md）: きあいのハチマキのコインを、相手のワザのダメージで残りHPがなくなった時点で投げる続行規約の採用（2026-12-21 の利用者の決定。
+# 決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F2 の案 1 のうち、きあいのハチマキの部分）。開発用の部分的な集合 CS-KYUURA-PLAY-TR44@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR44_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-21",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F2 の案 1: ［ときわたり］・きあいのハチマキのコインは、残りHPがなくなった時点で"
+                                   "投げる。入れ方は続行規約。F2 を 2 つの版に分け、この版はきあいのハチマキ。規約 PC-FOCUS-BAND-COIN-AT-HP-ZERO@1・集合 CS-KYUURA-PLAY-TR44@1"
+                                   "（TR43@1 の 62 規約 + 1）・TR44 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR44-SET", "source": TR44_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR44@1（CS-KYUURA-PLAY-TR43@1 の 62 規約と TR44 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR44@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1〜TR43@1 は同じ ID・版・"
+                 "中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR44-FOCUS-BAND-COIN-AT-HP-ZERO", "source": TR44_AGREEMENT_SOURCE,
+     "statement": ("PC-FOCUS-BAND-COIN-AT-HP-ZERO@1: きあいのハチマキの「相手のワザによるダメージで、…残りHPがなくなったとき、コインを投げる」は、残りHPがなくなった時点で投げる。"
+                   "「おもて」なら残りHP 10 で同じワザのあとの処理を受け、「うら」なら HP 以上のままで、あとの効果は与えない。"),
+     "reading": ("停止コード UNRESOLVED_FOCUS_BAND_TIMING（FB1）で止める 4 か所のうち、HP を変える前に止める 3 つの経路（attack_element_target: ワザの要素の対象 "
+                 "resolution.programs の knocked_out、later_damage: さらにダメージを受ける kernel のダメージの処理、damage_source_effect: ダメージを与えたポケモンとして効果を受ける "
+                 "kernel._damage_source。規約は continuation_for_path で引く）。止めずに規約の記録を書き、その時点でハチマキのコインを投げる（kernel.focus_band_now。v0.203 と同じ処理。"
+                 "実装の読み方）。ダメージカウンターの経路（のせたあとに確かめる）・TW1・KS1・厳密側の停止（FB1）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1004,13 +1024,15 @@ DECISION_STATUS = {
                                 "続行側の集合 CS-KYUURA-PLAY-TR33@1 の規約 PC-COPIED-SELF-ATTACK-LOCK-HELD@1（写したポケモンが持ち、その番は同じワザを写せない）として採用。"
                                 "使えなくなるのが別のワザの場面・ほかの未対応の要素・厳密側は未決のまま")},
     "DEC-KNOCKOUT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-KO-POINT", "AGR-PLAY-TR14-LEAVE-KNOCKOUT-ORDER",
-                                                                        "AGR-PLAY-TR26-TRANSFORM-REVERT-KNOCKOUT-TOGETHER"],
+                                                                        "AGR-PLAY-TR26-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", "AGR-PLAY-TR44-FOCUS-BAND-COIN-AT-HP-ZERO"],
                               "note": ("v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま。"
                                        "v0.261: RD9（ワザの効果でバトル場のポケモンをもどすときのきぜつの順番）を、続行側の集合 CS-KYUURA-PLAY-TR14@1 の規約 PC-LEAVE-KNOCKOUT-ORDER@1"
                                        "（きぜつの処理を先に行い、次の番のプレイヤーからバトル場に出す。6 つの型のワザの要素）として採用。ほかのきぜつの読み方・厳密側は未決のまま。"
                                        "v0.273: TK1（変身がもどって HP がダメージ以下になったポケモンのきぜつの時点）のうち、ワザの終わりの解除の箇所を、続行側の集合 "
                                        "CS-KYUURA-PLAY-TR26@1 の規約 PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER@1（そのワザのきぜつといっしょに判定する）として採用。"
-                                       "TK1 のほかの箇所・ほかのきぜつの読み方・厳密側は未決のまま")},
+                                       "TK1 のほかの箇所・ほかのきぜつの読み方・厳密側は未決のまま。v0.294: FB1（きあいのハチマキのコインの時点）のうち、HP を変える前に止める 3 つの"
+                                       "経路を、続行側の集合 CS-KYUURA-PLAY-TR44@1 の規約 PC-FOCUS-BAND-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で投げる）として採用。FB1 の"
+                                       "ダメージカウンターの経路・TW1（［ときわたり］）・ほかのきぜつの読み方・厳密側は未決のまま")},
     "DEC-DAMAGE-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-AMOUNT-ORDER", "AGR-PLAY-TR16-CONFUSION-DAMAGE-AS-ATTACK",
                                                                       "AGR-PLAY-TR20-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED",
                                                                       "AGR-PLAY-TR30-DISCARDED-ENERGY-BONUS-APPLIES", "AGR-PLAY-TR38-CHOSEN-ACTIVE-EXTRA-DAMAGE"],
@@ -2698,6 +2720,16 @@ UPDATES = [
                          "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
      "new_entries": ["continuation_agreements（AGR-PLAY-TR43-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR42 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"},
+    {"version": "0.294.0", "work": "きあいのハチマキのコインを、残りHPがなくなった時点で投げる続行規約 1 件（FB1。F2 のうちきあいのハチマキの部分）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR44@1）",
+     "document": "docs/play-convention-tr44-v0.294.md",
+     "base": {"commit": "3c342f1", "branch_of_base": "main（0.293.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR44-* の 2 項目（2026-12-21。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-KNOCKOUT-READINGS は partly_agreed のまま（合意 4 項目）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-KNOCKOUT-READINGS の合意・注記）",
+                         "UNRESOLVED_FOCUS_BAND_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR44-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR43 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}
