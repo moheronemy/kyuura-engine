@@ -2106,6 +2106,7 @@ def log_problems(state) -> list[str]:
     # あれば、宣言のすぐあとに coin_flip（source attack_check）→ attack_check が続くはず。「うら」なら、そのあと（1回で消える効果は消したログのあと）に
     # attack_failed（reason attack_check）が続き、ワザの要素はない
     check_due: tuple | None = None
+    ninja_first = False  # v0.291: TR41 の規約の記録のあと、手順 4 のコインの前（入れ替えの答え・入れ替えのログ）
     check_failed: dict | None = None
     used_due: tuple | None = None
     # v0.42: 直前の宣言の特殊能力（PowerKey の文字列）。手札をトラッシュした・相手のポケモンのカウンターをとりのぞいたあとに続くはずの引く処理
@@ -6379,6 +6380,20 @@ def log_problems(state) -> list[str]:
             return found
         if due is None:
             return found
+        if kind == "convention_applied" and e.get("convention") in TR41_RULES and due["stage"] in ("coin", "none"):
+            # v0.291（TR41）: 変わり身の術の入れ替えをコインの前に聞いた。すぐあとの入れ替えで出たポケモンで、ルールのコインがあるかを決め直す
+            due["ninja_first"] = True
+            return found
+        if due.pop("ninja_first", False) and kind == "ninja_trick" and due["stage"] in ("coin", "none"):
+            new = e.get("new_pokemon_id")
+            card = top.get(new)
+            if card is not None and new not in face_down_pids and form_def(new).is_baby_pokemon:
+                due.update(stage="coin", baby=new, baby_card=card)
+            else:
+                due.update(stage="none")
+                for k in ("baby", "baby_card"):
+                    due.pop(k, None)
+            return found
         if kind == "coin_flip" and e.get("source") == "baby_rule":
             if due["stage"] != "coin" or e["player"] != due["player"] or e.get("pokemon_id") != due["baby"]:
                 found.append(f"{e['turn']} 番のベイビィポケモンのルールのコインが、相手のバトル場のベイビィポケモンへのワザの宣言のあとの 1 枚ではない")
@@ -6826,7 +6841,13 @@ def log_problems(state) -> list[str]:
             due_event, shuffle_due = shuffle_due, None
             if kind != "shuffle" or e["player"] != due_event["player"]:
                 problems.append(f"{due_event['turn']} 番の {due_event['kind']} のすぐあとに、プレイヤー {due_event['player']} の山札を切る処理（shuffle）がない")
-        if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check"):
+        if check_due is not None and kind == "convention_applied" and e.get("convention") in TR41_RULES:
+            # v0.291（TR41）: 変わり身の術の入れ替えをコインの前に聞いた。規約の記録から手順 4 のコインまでの入れ替えの答え・入れ替えのログは、宣言とコインのあいだにある
+            # （記録と答えの形は規則 41 が確かめる）
+            ninja_first = True
+        if kind == "coin_flip" and e.get("source") == "attack_check":
+            ninja_first = False
+        if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check") and not ninja_first:
             due_check, check_due = check_due, None
             if kind != "attack_check" or (e["pokemon_id"], e["created_turn"]) != due_check[:2] or prior is None \
                     or prior["kind"] != "coin_flip" or prior["source"] != "attack_check" or prior["result"] != e["result"] \
@@ -10740,6 +10761,10 @@ TR39_RULES = {
 TR40_RULES = {
     "PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT": (1, {"UNRESOLVED_DISCARD_ENERGY_TIMING"}, {"player", "source", "pokemon_id"}),
 }
+# v0.291（docs/play-convention-tr41-v0.291.md）: 変わり身の術の入れ替えを、ワザの要素より先に投げるコインの前に聞く続行規約（TR41）
+TR41_RULES = {
+    "PC-NINJA-TRICK-BEFORE-ATTACK-COINS": (1, {"UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER"}, {"player", "source", "pokemon_id"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10819,9 +10844,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11150,6 +11175,40 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {i} 番のトラッシュするエネルギーカードの変更効果を当てはめる規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"
                                 f"相手 {target!r}・カード {card!r}・数 {amount!r}）が、ワザの宣言・すぐあとのトラッシュ・そのあとのダメージの記録と合わない")
+        # 41. v0.291: 変わり身の術の入れ替えをコインの前に聞いた規約の記録（TR41）。変わり身の術の持ち主・ワザ（「版#位置」）・持ち主のバトル場のポケモンの場の番号。同じ番に、相手の
+        # プレイヤーの同じワザの宣言があり、宣言から記録までに、コイン・番の終わり・同じワザの同じ規約の記録がない。すぐあとの出来事は（あれば）同じ持ち主・同じポケモン・同じワザの
+        # 入れ替えの答え（ninja_trick・ninja_trick_declined）で、そのあと番の終わりまでに、同じワザの入れ替えの答えはもうない。記録が最後なら、待っている決定が変わり身の術の決定
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR41_RULES:
+                continue
+            player, source, pid = e.get("player"), e.get("source"), e.get("pokemon_id")
+            ok = player in (0, 1) and type(source) is str and "#" in source and type(pid) is int
+            declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn")), default=None) if ok else None
+            if declared is None:
+                ok = False
+            else:
+                a = log[declared]
+                card = a.get("card_id") or (state.cards[a["pokemon"]].card_id if a.get("pokemon") in state.cards else None)
+                answer = lambda x: x["kind"] in ("ninja_trick", "ninja_trick_declined") and x.get("effect") == source
+                ok = (a.get("player") == 1 - player and f"{card}#{a.get('attack_index')}" == source
+                      and not any(x["kind"] in ("coin_flip", "turn_end") or (x["kind"] == "convention_applied" and x.get("convention") in TR41_RULES)
+                                  for x in log[declared + 1:i]))
+                if ok and i + 1 < len(log):
+                    nxt = log[i + 1]
+                    ok = answer(nxt) and nxt.get("player") == player and nxt.get("pokemon_id") == pid
+                    if ok:
+                        for x in log[i + 2:]:
+                            if x["kind"] == "turn_end":
+                                break
+                            if answer(x):
+                                ok = False
+                                break
+                elif ok:
+                    d = state.decision
+                    ok = d is not None and d.kind == "ninja_trick" and d.player == player and d.context_value("before_coins") == 1
+            if not ok:
+                problems.append(f"{where} の {i} 番の変わり身の術の入れ替えをコインの前に聞いた規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}）が、"
+                                f"ワザの宣言・入れ替えの答えと合わない")
         # 40. v0.290: 時点の決まらない「はがす」ワザが、ワザの要素の前のコインで失敗した規約の記録（TR40）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ポケモンの場の番号。同じ番に、
         # 同じプレイヤーの同じワザの宣言があり、宣言から記録までに、同じポケモンのワザの失敗（attack_failed の reason baby_rule・attack_check・power、またはこんらんの「うら」の
         # confusion_check）があり、番の終わり・同じワザの同じ規約の記録・このワザではがした記録（discard_energy・return_energy_to_hand）がない。記録のあとから番の終わりまでに、

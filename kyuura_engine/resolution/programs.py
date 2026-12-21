@@ -1037,9 +1037,13 @@ def _boundary_answer(run: AttackRun, kind: str, owner: int, options: tuple[int, 
     return None
 
 
-def offer_ninja_trick(run: AttackRun) -> bool:
+def offer_ninja_trick(run: AttackRun, before_coins: bool = False, coin_stadium: int | None = None) -> bool:
     """相手がワザを使う時（宣言が受け付けられ、ワザの要素の前）に、ワザを受ける側のバトル場のポケモンについている「キョウ秘伝,変わり身の術」で入れ替えるかを、その持ち主に
-    聞く（決定 ``NINJA_TRICK``。再開すると要素の並びの最初から処理する）。使えなければ何もしない。決定で止まったら True。"""
+    聞く（決定 ``NINJA_TRICK``。再開すると要素の並びの最初から処理する）。使えなければ何もしない。決定で止まったら True。
+
+    v0.291（docs/play-convention-tr41-v0.291.md）: ``before_coins`` なら、ワザの要素より先に投げるコイン（ベイビィポケモンのルール・p.309 の手順 4・5・クチバシティジム）の前に聞く
+    （続行規約 PC-NINJA-TRICK-BEFORE-ATTACK-COINS。NT1）。続きの情報に ``before_coins``（と、投げるクチバシティジムのカード ``coin_stadium``）を書き、再開するとコインから続ける
+    （``resolution.flow._after_declaration``）。なければ書かない（v0.290 までの決定の形は変えない）"""
     state = run.state
     owner = 1 - run.player
     tricks = E.usable_ninja_tricks(state, owner)
@@ -1051,7 +1055,10 @@ def offer_ninja_trick(run: AttackRun) -> bool:
     else:
         unresolved = tuple(o for o in options if _switch_changes_attacker(run, owner, o))
         code, reason = (E.REACTIVE_SWITCH_TRANSFORM_CODE, E.REACTIVE_SWITCH_TRANSFORM_REASON) if unresolved else (None, None)
-    answer = _boundary_answer(run, NINJA_TRICK, owner, options, unresolved, code, reason, (("boundary", 0), ("tricks", tricks)))
+    extra: tuple = (("boundary", 0), ("tricks", tricks))
+    if before_coins:
+        extra += (("before_coins", 1),) + ((("coin_stadium", coin_stadium),) if coin_stadium is not None else ())
+    answer = _boundary_answer(run, NINJA_TRICK, owner, options, unresolved, code, reason, extra)
     if answer is None:
         return True
     apply_ninja_trick(run, tricks, answer)

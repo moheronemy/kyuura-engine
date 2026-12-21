@@ -371,8 +371,29 @@ def _attack_body(res: Resolution, player: int, attacker, key: AttackKey, attack,
                                                    or attacker.conditions.confused or coin_stadium is not None or baby is not None
                                                    or power_coins or E.ninja_trick_baby_candidates(state, 1 - player)):
         # v0.65（NT1）: 変わり身の術の「相手がワザを使う時」の入れ替えと、ワザの要素より先に投げるコイン（手順 4・5・クチバシティジム）の順番が決まらない（コインの前）。v0.114: ベイビィ
-        # ポケモンのルールのコインも、ワザの要素より先に投げるコイン（入れ替えで控えのベイビィポケモンがバトル場に出うるなら、コインがあるかも順番で変わる）
-        raise res.question("ninja_trick_attack_order", f"ポケモン {attacker.pokemon_id} のワザ・変わり身の術 {list(usable_ninja_tricks(state, 1 - player))}")
+        # ポケモンのルールのコインも、ワザの要素より先に投げるコイン（入れ替えで控えのベイビィポケモンがバトル場に出うるなら、コインがあるかも順番で変わる）。
+        # v0.291（docs/play-convention-tr41-v0.291.md）: 状態の規約集合が続行規約 PC-NINJA-TRICK-BEFORE-ATTACK-COINS を持てば止めずに、入れ替えをコインの前に聞く（規約の記録を
+        # 1 回書き、そのあとにコイン。``_after_declaration``）
+        ninja_first = E.ninja_trick_order_continuation(state)
+        if ninja_first is None:
+            raise res.question("ninja_trick_attack_order", f"ポケモン {attacker.pokemon_id} のワザ・変わり身の術 {list(usable_ninja_tricks(state, 1 - player))}")
+        from ..conventions import record_application
+        owner = 1 - player
+        record_application(state, ninja_first, player=owner, source=str(key), pokemon_id=state.players[owner].active.pokemon_id)
+        fs = res.open_frame(FrameKind.ATTACK, parent=None, player=player, source_pid=attacker.pokemon_id, attack_key=key)
+        run = AttackRun(res, fs, program, attack)
+        if offer_ninja_trick(run, before_coins=True, coin_stadium=coin_stadium):
+            return
+        _after_declaration(res, player, attacker, key, attack, program, coin_stadium, use, run)
+        return
+    _after_declaration(res, player, attacker, key, attack, program, coin_stadium, use)
+
+
+def _after_declaration(res: Resolution, player: int, attacker, key: AttackKey, attack, program, coin_stadium: int | None, use, run: AttackRun | None = None) -> None:
+    """ワザの宣言のあと: ワザの要素より先に投げるコイン（ベイビィポケモンのルール・p.309 の手順 4・5・クチバシティジム）と、ワザの要素。``run`` は、v0.291 の続行規約
+    （PC-NINJA-TRICK-BEFORE-ATTACK-COINS）で、コインの前に変わり身の術の入れ替えを聞いたときの枠（入れ替えのあと。ワザの要素の前に、もう一度聞かない）。なければ v0.290 までと同じ。"""
+    state = res.state
+    baby = baby_rule_holder(res, player)  # v0.291: 入れ替えのあとの相手のバトル場で求め直す（状態を変えない。入れ替えなければ宣言のときと同じ）
     # v0.290（docs/play-convention-tr40-v0.290.md）: 時点の決まらない「はがす」要素（HC1）を、続行規約でワザの効果として扱うとき、その規約（なければ None）。コインでワザが失敗したら
     # はがさない（要素を処理しない）ので、失敗のあとに規約の記録を書く
     removal_lookup = discard_timing_convention(program, state)
@@ -400,6 +421,13 @@ def _attack_body(res: Resolution, player: int, attacker, key: AttackKey, attack,
         return
     if coin_stadium is not None:
         program = _stadium_attack_coin(res, player, attacker, key, program, coin_stadium)
+    if run is not None:
+        # v0.291: コインの前に入れ替えを聞いた。クチバシティジムの「うら」の要素を入れた並びで、ワザの要素を処理する（入れ替えは聞き直さない）
+        run.program = program
+        if run_elements(run, 0):
+            return
+        _finish_attack(res, use)
+        return
     fs = res.open_frame(FrameKind.ATTACK, parent=None, player=player, source_pid=attacker.pokemon_id, attack_key=key)
     run = AttackRun(res, fs, program, attack)
     # v0.65: 相手がワザを使う時（宣言が受け付けられ、ワザの要素の前）の変わり身の術。入れ替えたら、ワザのダメージや効果は入れ替えのあとでおこる（宣言・コインはやり直さない）
@@ -1515,6 +1543,10 @@ def _resume_attack(res: Resolution, decision, cont: codec.AttackContinuation, ch
                 return
         elif decision.kind == NINJA_TRICK:
             apply_ninja_trick(run, tuple(carried["tricks"]), choices)
+            if carried.get("before_coins"):
+                # v0.291: コインの前に聞いた入れ替え（続行規約 PC-NINJA-TRICK-BEFORE-ATTACK-COINS）。答えのあと、ワザの要素より先に投げるコインから続ける
+                _after_declaration(res, player, state.find_pokemon(pokemon_id)[1], declared, attack, program, carried.get("coin_stadium"), cont.use, run)
+                return
         elif decision.kind == REACTION_SWITCH:
             apply_flee(run, tuple(carried["flee"]), choices)
         elif decision.kind == ENERGY_DRAIN_DISCARD:

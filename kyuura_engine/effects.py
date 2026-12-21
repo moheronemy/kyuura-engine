@@ -44274,6 +44274,13 @@ def discard_energy_timing_continuation(state):
     return continuation_for(state, DISCARD_ENERGY_TIMING_CODE)
 
 
+def ninja_trick_order_continuation(state):
+    """v0.291: 変わり身の術の「相手がワザを使う時」の入れ替えを、ワザの要素より先に投げるコインの前に聞く続行規約（PC-NINJA-TRICK-BEFORE-ATTACK-COINS。NT1）。状態の規約集合が
+    持たなければ None"""
+    from .conventions import continuation_for
+    return continuation_for(state, NINJA_TRICK_ORDER_CODE)
+
+
 def damage_allocations(units: int, slots: int) -> tuple[tuple[int, ...], ...]:
     """v0.115（docs 4.3 節）: ``units`` 単位を ``slots`` 匹に配るすべての配分（各ポケモンの単位の数の組。合計はちょうど ``units``。並びは、はじめのポケモンに多い組から（辞書順の大きい順））。
     配分だけの数は C(units + slots − 1, slots − 1)（5 単位を 6 匹なら 252 通り。0〜5 単位の配分全体では 462 通り。1 単位ずつ選ぶ並びの 6 の 5 乗 = 7,776 通りではない）。配分の決定

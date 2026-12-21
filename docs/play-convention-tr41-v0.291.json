@@ -1,0 +1,161 @@
+{
+ "format": "kyuura-play-convention-tr41/1",
+ "date": "2026-12-21",
+ "document": "docs/play-convention-tr41-v0.291.md",
+ "branch": "claude/f8-v0291",
+ "base_commit": "9298f87",
+ "engine_version": "0.291.0",
+ "decision": {
+  "date": "2026-12-20",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F8",
+  "statements": [
+   "案 A: 入れ替えが先。コインはそのあと"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "決定は今までと同じ ninja_trick。続きの情報に before_coins（と coin_stadium）を加え、答えのあとはコインから続ける",
+   "ベイビィポケモンのルールのコインがあるかは、入れ替えたあとの相手のバトル場で決める。入れ替えは聞き直さない",
+   "規約の記録は、入れ替えの決定の前に書く（答えによらない）",
+   "ワザがコインで失敗しても、先に答えた入れ替えは取り消さない"
+  ]
+ },
+ "convention": {
+  "id": "PC-NINJA-TRICK-BEFORE-ATTACK-COINS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:72fd7c0ff639dc413e823353400dca7536fb6750dd74e492868ce631ac34ec7d",
+  "scenes": [
+   "UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER"
+  ],
+  "rulings": {
+   "UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER": [
+    "NT1"
+   ]
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR41",
+  "version": 1,
+  "digest": "sha256:6959666331237999ac581aad72ef8a754043472147e85f005d3dd666a5b469a6",
+  "members": 60,
+  "based_on": "CS-KYUURA-PLAY-TR40@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "scenes": [
+  {
+   "board": "こんらん",
+   "default_set": "NT1",
+   "tr40": "NT1",
+   "tr41": "記録 → 入れ替えの決定 → こんらんのコイン"
+  },
+  {
+   "board": "手順 4 のコイン",
+   "default_set": "NT1",
+   "tr40": "NT1",
+   "tr41": "記録 → 入れ替えの決定 → 手順 4 のコイン"
+  },
+  {
+   "board": "手順 4 の「うら」でワザが失敗",
+   "default_set": "NT1",
+   "tr40": "NT1",
+   "tr41": "入れ替えはそのまま"
+  },
+  {
+   "board": "控えにベイビィポケモン",
+   "default_set": "NT1",
+   "tr40": "NT1",
+   "tr41": "入れ替えて出たら、ベイビィポケモンのルールのコイン"
+  },
+  {
+   "board": "コインがない",
+   "default_set": "ワザの要素の前に聞く",
+   "tr40": "ワザの要素の前に聞く",
+   "tr41": "同じログ"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 3,
+   "games": 1,
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "same_game_nt2": 3
+  },
+  "rerun_0_291": {
+   "commit": "a015b1e",
+   "set": "CS-KYUURA-PLAY-TR41@1",
+   "games": 1,
+   "rejections_before": 3,
+   "rejections_after": 0,
+   "other_rejections": {
+    "UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON": 3
+   },
+   "game_over": 1,
+   "convention_applied": {
+    "total": 1,
+    "by_game": [
+     1
+    ],
+    "detail": "タケシのイワーク（PMCG5-048）の「うなりごえ」（手順 4 のコイン）。入れ替えを選び、手順 4 の「うら」でワザは失敗"
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR40@1",
+    "rejections": 3,
+    "convention_applied": 0
+   },
+   "log_audit_fix": {
+    "commit": "38178a0",
+    "found_by": "再生した局の log_problems（v0.36 の手順 4 のコインの位置）",
+    "changes": [
+     "v0.36: TR41 の規約の記録のあと、入れ替えの答え・入れ替えのログのあとに手順 4 のコインがあってよい",
+     "v0.114: コインの前に入れ替えて出たポケモンで、ベイビィポケモンのルールのコインを決め直す"
+    ]
+   },
+   "replayed_log_audit": {
+    "games": 2,
+    "audit_commit": "38178a0",
+    "log_problems": 0,
+    "s2a_problems": 0,
+    "observation_problems": 0
+   },
+   "not_covered": "こんらん・ベイビィポケモンのルールの場面の log_problems（実際の局で出ていない。盤面のテストだけ）",
+   "evidence": "kyuura-engine-verification-v0.291/tr41-nt1-rerun/（1 つ前の集合は tr41-nt1-probe/。道具は scripts/rerun_tr41_nt1.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr41_v0_291.py",
+  "new_tests": 17,
+  "changed_modules": [
+   "tests/log_audit.py"
+  ],
+  "full": [
+   {
+    "commit": "a015b1e",
+    "modules": 465,
+    "tests": 10585,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "runner": "tools/test_runner.py --jobs 0（24 プロセス・147 秒）"
+   },
+   {
+    "commit": "38178a0",
+    "modules": 465,
+    "tests": 10585,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "runner": "tools/test_runner.py --jobs 0（24 プロセス・158 秒）"
+   }
+  ]
+ }
+}

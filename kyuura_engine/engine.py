@@ -6591,6 +6591,8 @@ def _reaction_decision_problems(state: GameState, d, player: int) -> list[str]:
         tricks = d.context_value("tricks")
         if owner != 1 - player or d.context_value("boundary") != 0:
             problems.append(f"変わり身の術の決定 {d.id} の決めるプレイヤー・位置が正しくない")
+        if d.context_value("before_coins") not in (None, 1):
+            problems.append(f"変わり身の術の決定 {d.id} のコインの前の印 {d.context_value('before_coins')!r} が正しくない")  # v0.291（NT1 の続行規約）
         if active is None or not tricks or tuple(tricks) != ninja_tricks(state, active):
             problems.append(f"変わり身の術の決定 {d.id} の変わり身の術 {tricks} が、プレイヤー {owner} のバトル場のポケモンについているものと違う")
         if d.options != bench or (d.min_choices, d.max_choices) != (0, 1):
