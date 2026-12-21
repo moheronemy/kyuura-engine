@@ -7509,7 +7509,10 @@ def log_problems(state) -> list[str]:
                 effect = _effect_of_event(state, e) if attack_window is not None and _same_attack(attack_window, e) else None
                 source_ok = isinstance(effect, BenchBasicFromEitherDiscard) and e["by_player"] == attack_window["player"] and "counters" not in e \
                     or isinstance(effect, E.BenchBabyOrBasicFromOpponentDiscardOrFail) and e["by_player"] == attack_window["player"] \
-                    and e["player"] == 1 - e["by_player"] and "counters" in e  # v0.116: よびもどす
+                    and e["player"] == 1 - e["by_player"] and "counters" in e \
+                    or isinstance(effect, BenchBabyOrBasicFromOwnDiscardAttack) and e["by_player"] == attack_window["player"] \
+                    and e["player"] == e["by_player"] and "counters" not in e
+                # v0.116: よびもどす。v0.301（docs/audit-welcome-fire-v0.301.md）: むかえび（v0.84。自分のトラッシュから自分のベンチへ、カウンターをのせない）
             else:
                 trainer_entry = state.effects.trainer_entry(state.cards[via].card_id) if via in state.cards else None
                 effect = None if trainer_entry is None else trainer_entry.effect
@@ -7522,8 +7525,9 @@ def log_problems(state) -> list[str]:
                     or (isinstance(effect, DiscardEnergyThenBenchBasicFromDiscard) and e["player"] == e["by_player"] and "counters" not in e))
             bench_count = sum(1 for pid in in_play if pokemon_owner.get(pid) == e["player"]) - (1 if active_of.get(e["player"]) in in_play else 0)
             call_back = isinstance(effect, E.BenchBabyOrBasicFromOpponentDiscardOrFail)  # v0.116: よびもどすはベイビィポケモンのカードも選べる
+            baby_ok = call_back or isinstance(effect, BenchBabyOrBasicFromOwnDiscardAttack)  # v0.301: むかえびも
             if not source_ok or owner.get(uid) != e["player"] or uid not in discard[e["player"]] \
-                    or not (state.printed_def(uid).is_basic_pokemon or call_back and state.printed_def(uid).is_baby_pokemon) \
+                    or not (state.printed_def(uid).is_basic_pokemon or baby_ok and state.printed_def(uid).is_baby_pokemon) \
                     or bench_count >= bench_limit_now() or (e["from_zone"], e["to_zone"]) != ("discard", "bench"):
                 problems.append(f"{e['turn']} 番にトラッシュからベンチに出したカード {uid}（持ち主 {e['player']}）が、持ち主のトラッシュのたねポケモン・その効果の処理と合わない")
             if uid in discard[e["player"]]:
@@ -7580,7 +7584,8 @@ def log_problems(state) -> list[str]:
                 source_ok = source_ok or (attack_window is not None and _same_attack(attack_window, e)
                                           and isinstance(_effect_of_event(state, e), BenchBabyOrBasicFromOwnDiscardAttack)
                                           and e["player"] == attack_window["player"]
-                                          and not any(state.printed_def(uid).is_basic_pokemon for uid in discard[e["player"]]))
+                                          and not any(state.printed_def(uid).is_basic_pokemon or state.printed_def(uid).is_baby_pokemon  # v0.301: ベイビィも出せる
+                                                      for uid in discard[e["player"]]))
             else:
                 via = e.get("trainer_card")
                 trainer_entry = state.effects.trainer_entry(state.cards[via].card_id) if via in state.cards else None

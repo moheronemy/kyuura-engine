@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.300.0。2026-12-21）
+### 現在の状態（0.301.0。2026-12-21）
 
-- **エンジン 0.300.0:** ログの監査（テストの側）の、デンリュウ（neo3-028）の「ゆうでん」の確かめで、防がれた目安のダメージ（`damage_prevented`・ダメージの `attack_evaded`）も、コインの前の目安のダメージとして数えるようにしました。0.296.0 の 297 局の全体のやり直しで出た指摘 2 件の直しで、エンジンの動作は変わりません。詳しくは [audit-prevented-guide-damage-v0.300.md](docs/audit-prevented-guide-damage-v0.300.md)。
+- **エンジン 0.301.0:** ログの監査（テストの側）に、やさしいキュウコン（neo4-018）の「むかえび」でトラッシュからベンチに出す確かめを足しました（出せるカードがない場面では、ベイビィポケモンも出せるカードとして数える）。0.296.0 の 297 局の全体のやり直しで出た指摘 2 件の直しで、エンジンの動作は変わりません。詳しくは [audit-welcome-fire-v0.301.md](docs/audit-welcome-fire-v0.301.md)。
+- **0.300.0:** ログの監査（テストの側）の、デンリュウ（neo3-028）の「ゆうでん」の確かめで、防がれた目安のダメージ（`damage_prevented`・ダメージの `attack_evaded`）も、コインの前の目安のダメージとして数えるようにしました。0.296.0 の 297 局の全体のやり直しで出た指摘 2 件の直しで、エンジンの動作は変わりません。詳しくは [audit-prevented-guide-damage-v0.300.md](docs/audit-prevented-guide-damage-v0.300.md)。
 - **0.299.0:** 観測の監査（テストの側）で、山札からつけなかった理由（`attach_energy_from_deck_none` の `reason`）の見え方を、エンジンの v0.150 の区別と同じに読むようにしました（公開の情報で決まる理由は全員、山札の中身の情報は本人だけ）。0.296.0 の 297 局の全体のやり直しで出た観測の監査の指摘 4 件の直しで、エンジンの動作は変わりません。詳しくは [audit-deck-none-reason-v0.299.md](docs/audit-deck-none-reason-v0.299.md)。
 - **0.298.0:** ログの監査（テストの側）の、タケシのイワーク（GD1-010）の「ちていいどう」の確かめで、0 匹を選んだ続行規約 PC-UP-TO-ZERO-CHOICE（v0.258）の記録を読むようにしました。0.296.0 の 297 局の全体のやり直しで出た指摘 5 件の直しで、エンジンの動作は変わりません。詳しくは [audit-zero-bench-choice-v0.298.md](docs/audit-zero-bench-choice-v0.298.md)。
 - **0.297.0:** ログの監査（テストの側）の［ふしぎなバリアー］の確かめで、「たねポケモン」をエンジンと同じく説明の版で読むようにしました（v0.114。ネオより前の説明では場のベイビィポケモンもたねポケモン、ベイビィから進化したたねポケモンは進化ポケモン）。0.296.0 の 297 局の全体のやり直しで出た指摘 17 件の直しで、エンジンの動作は変わりません。詳しくは [audit-barrier-baby-v0.297.md](docs/audit-barrier-baby-v0.297.md)。
@@ -268,7 +269,8 @@
 - v0.297: ログの監査の［ふしぎなバリアー］で、「たねポケモン」を説明の版で読む（テストの側の直し。0.296.0 の 297 局の監査の指摘 17 件）。 文書: [audit-barrier-baby-v0.297.md](docs/audit-barrier-baby-v0.297.md)
 - v0.298: ログの監査の「ちていいどう」で、0 匹を選んだ続行規約の記録を読む（テストの側の直し。0.296.0 の 297 局の監査の指摘 5 件）。 文書: [audit-zero-bench-choice-v0.298.md](docs/audit-zero-bench-choice-v0.298.md)
 - v0.299: 観測の監査で、山札からつけなかった理由の見え方を v0.150 の区別で読む（テストの側の直し。0.296.0 の 297 局の観測の監査の指摘 4 件）。 文書: [audit-deck-none-reason-v0.299.md](docs/audit-deck-none-reason-v0.299.md)
-- v0.300（今のエンジンの版。`kyuura_engine` の版は 0.300.0）: ログの監査の「ゆうでん」で、防がれた目安のダメージも数える（テストの側の直し。0.296.0 の 297 局の監査の指摘 2 件）。 文書: [audit-prevented-guide-damage-v0.300.md](docs/audit-prevented-guide-damage-v0.300.md)
+- v0.300: ログの監査の「ゆうでん」で、防がれた目安のダメージも数える（テストの側の直し。0.296.0 の 297 局の監査の指摘 2 件）。 文書: [audit-prevented-guide-damage-v0.300.md](docs/audit-prevented-guide-damage-v0.300.md)
+- v0.301（今のエンジンの版。`kyuura_engine` の版は 0.301.0）: ログの監査に、「むかえび」でトラッシュからベンチに出す確かめを足す（テストの側の直し。0.296.0 の 297 局の監査の指摘 2 件）。 文書: [audit-welcome-fire-v0.301.md](docs/audit-welcome-fire-v0.301.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
