@@ -137,9 +137,22 @@ def require_look_without_face_up(state: GameState, owner: int, count: int, detai
         raise stop(FACE_UP_DECK_LOOK_RETURN_CODE, detail)
 
 
+# v0.293（FU3 の続行規約。docs/play-convention-tr43-v0.293.md）: FU3 の事例。上からまとめて移す（引く・取る）と、山札の途中から取る（決定への答え。どの答えでも当たれば HALTED）
+HIDDEN_TAKE_DRAW_CASE = "draw"
+HIDDEN_TAKE_MIDDLE_CASE = "decision-halt"
+
+
+def hidden_take_continuation(state: GameState, case: str):
+    """v0.293: FU3 の続行規約（移すおもてのカードは、相手にも見えるものとして進める）の照会。規約がなければ None（呼ぶ側は今までどおり止める）。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, FACE_UP_DECK_HIDDEN_TAKE_CODE, case)
+
+
 def require_draw_through_face_up(state: GameState, owner: int, count: int, detail: str = "") -> None:
-    """山札の上から ``count`` 枚をまとめて手札など見えない場所へ移す処理の前（FU3）。2 枚目より下におもてのカードがあれば止める（いちばん上のおもては見えているので止めない）。"""
-    if count >= 2 and face_up_below_top(state, owner, count):
+    """山札の上から ``count`` 枚をまとめて手札など見えない場所へ移す処理の前（FU3）。2 枚目より下におもてのカードがあれば止める（いちばん上のおもては見えているので止めない）。
+    v0.293: FU3 の続行規約があれば止めない（移したおもてのカードは、コマンドの終わりに ``settle`` が公開する）。"""
+    if count >= 2 and face_up_below_top(state, owner, count) and hidden_take_continuation(state, HIDDEN_TAKE_DRAW_CASE) is None:
         raise stop(FACE_UP_DECK_HIDDEN_TAKE_CODE, detail or f"プレイヤー {owner} の山札の上から {count} 枚")
 
 
@@ -223,6 +236,42 @@ def _first_moves(events, gone: set[int]) -> dict[int, int]:
     return found
 
 
+def _hidden_take_case(d0, remaining, moved_at, events, uid) -> str | None:
+    """手札に移った（見せていない）おもてのカード ``uid`` が FU3 の事例か。いちばん上だったカード（同じコマンドで上のカードが先に 1 枚ずつ別のログで動いた
+    （てつだうふりのあとの番の最初のドローなど）なら、そのときのいちばん上）は None（見えているカード）。上のカードがすべて同じコマンドで山札をはなれたなら上からまとめて移した
+    （``HIDDEN_TAKE_DRAW_CASE``）、残っていれば山札の途中から取った（``HIDDEN_TAKE_MIDDLE_CASE``）。"""
+    position = d0.index(uid)
+    above = d0[:position]
+    if position == 0 or (uid in moved_at and all(moved_at.get(card, len(events)) < moved_at[uid] for card in above)
+                         and sum(1 for card in moved_at if moved_at[card] == moved_at[uid]) == 1):
+        return None
+    return HIDDEN_TAKE_MIDDLE_CASE if any(card in remaining for card in above) else HIDDEN_TAKE_DRAW_CASE
+
+
+def hidden_takes(before: GameState, after: GameState) -> list[tuple[int, str, int]]:
+    """1 つのコマンドで、いちばん上として見えないまま見せずに手札へ移ったおもてのカード（FU3 の事例）の (持ち主, 事例, uid)。持ち主・山札の上からの順。フラッシュの並べ替えをした
+    山札は見ない（``command_problem`` と同じ）。v0.293: FU3 の続行規約で受け付けたコマンドの公開のログ（``settle``）に使う。"""
+    if not before.face_up_deck:
+        return []
+    events = after.log[len(before.log):]
+    shown = {e.get("card") for e in events if e["kind"] in SHOWN_EVENTS}
+    found = []
+    for owner in (0, 1):
+        marked = face_up_in_deck(before, owner)
+        if not marked or any(e["kind"] == "flash_face_up" and e.get("owner") == owner for e in events):
+            continue
+        d0 = before.players[owner].deck
+        remaining = set(after.players[owner].deck)
+        moved_at = _first_moves(events, set(d0) - remaining)
+        for uid in marked:
+            if uid in remaining or uid in shown or place_of(after, uid) != HAND:
+                continue
+            case = _hidden_take_case(d0, remaining, moved_at, events, uid)
+            if case is not None:
+                found.append((owner, case, uid))
+    return found
+
+
 def command_problem(before: GameState, after: GameState) -> tuple[str, str] | None:
     """1 つのコマンドの前（``before``）・あと（``after``）と、そのコマンドのログで、おもてのカードのある山札が、読み方で結果・要る情報が分かれる変わり方をしたら (コード, 理由)。
 
@@ -255,11 +304,9 @@ def command_problem(before: GameState, after: GameState) -> tuple[str, str] | No
             if place in PUBLIC_PLACES or (place == HAND and uid in shown):
                 continue
             if place == HAND:
-                # いちばん上だったカード。同じコマンドで上のカードが先に 1 枚ずつ別のログで動いた（てつだうふりのあとの番の最初のドローなど）なら、そのときのいちばん上
-                above = d0[:position]
-                if position == 0 or (uid in moved_at and all(moved_at.get(card, len(events)) < moved_at[uid] for card in above)
-                                     and sum(1 for card in moved_at if moved_at[card] == moved_at[uid]) == 1):
-                    continue
+                case = _hidden_take_case(d0, remaining, moved_at, events, uid)
+                if case is None or hidden_take_continuation(before, case) is not None:
+                    continue  # v0.293: FU3 の続行規約があれば受け付ける（``settle`` が公開のログを書く）
                 return FACE_UP_DECK_HIDDEN_TAKE_CODE, f"プレイヤー {owner} の山札の上から {position + 1} 枚目のおもてのカード: " + FACE_UP_DECK_HIDDEN_TAKE_REASON
             return FACE_UP_DECK_MOVE_CODE, f"プレイヤー {owner} の山札の上から {position + 1} 枚目のおもてのカード（行き先 {place}）: " + FACE_UP_DECK_MOVE_REASON
         if any(e["kind"] == "shuffle" and e.get("player") == owner for e in events):
@@ -289,10 +336,12 @@ def command_problem(before: GameState, after: GameState) -> tuple[str, str] | No
 
 def settle(before: GameState, after: GameState) -> None:
     """コマンドの終わり: 山札をはなれたカードの印を消し、いちばん上のおもてのカード（公開）が変わった山札にログ ``face_up_deck_top``（公開。カードの id とおもての枚数だけで、
-    uid は書かない）を書く。フラッシュの並べ替え（``flash_face_up`` が新しいいちばん上を書く）・山札を切って印を消した（``shuffle`` の ``face_up_cleared``）山札には書かない。"""
+    uid は書かない）を書く。フラッシュの並べ替え（``flash_face_up`` が新しいいちばん上を書く）・山札を切って印を消した（``shuffle`` の ``face_up_cleared``）山札には書かない。
+    v0.293: その前に、FU3 の続行規約で受け付けた、見せずに手札へ移したおもてのカードを公開する（``_show_hidden_takes``）。"""
     if not before.face_up_deck and not after.face_up_deck:
         return
     tops = [visible_top(before, owner) for owner in (0, 1)]
+    _show_hidden_takes(before, after)
     drop_left_marks(after)
     events = after.log[len(before.log):]
     for owner in (0, 1):
@@ -304,6 +353,23 @@ def settle(before: GameState, after: GameState) -> None:
         if now is None and any(e["kind"] == "shuffle" and e.get("player") == owner and e.get("face_up_cleared") for e in events):
             continue
         after.add_event("face_up_deck_top", player=owner, card_id=None if now is None else after.cards[now].card_id, face_up_count=face_up_count(after, owner))
+
+
+def _show_hidden_takes(before: GameState, after: GameState) -> None:
+    """v0.293（FU3 の続行規約）: いちばん上として見えないまま手札へ移ったおもてのカードを、持ち主・事例ごとに、規約の記録（``convention_applied``。持ち主と移したカードの uid）と
+    ログ ``face_up_deck_taken``（全員に公開。持ち主・移したカードの uid・カードの id。山札の上からの順）で公開する。続行規約がなければ ``command_problem`` が止めているので、
+    ここに来るのはエンジンの不具合。"""
+    from .conventions import record_application
+
+    groups: dict[tuple[int, str], list[int]] = {}
+    for owner, case, uid in hidden_takes(before, after):
+        groups.setdefault((owner, case), []).append(uid)
+    for (owner, case), cards in groups.items():
+        lookup = hidden_take_continuation(before, case)
+        if lookup is None:
+            raise RuntimeError(f"FU3 の続行規約のないまま、プレイヤー {owner} の山札のおもてのカード {cards} を見せずに手札へ移した（エンジンの不具合）")
+        record_application(after, lookup, player=owner, cards=tuple(cards))
+        after.add_event("face_up_deck_taken", player=owner, cards=tuple(cards), card_ids=tuple(after.cards[uid].card_id for uid in cards))
 
 
 def prefix_problems(state: GameState) -> list[str]:

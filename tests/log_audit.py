@@ -2212,6 +2212,7 @@ def log_problems(state) -> list[str]:
     v125: dict = {"window": None, "used": set()}
     # v0.126: フラッシュ。使っている最中のカード → 並べ終えた側の並び。おもての山札の印（ログから。持ち主 → 上からの uid の並び）
     v126: dict = {"flash": {}, "marks": {0: [], 1: []}, "pending_look": None}
+    tr43_members = any(m in TR43_RULES for m, _, _ in getattr(getattr(state, "conventions", None), "members", ()))  # v0.293: FU3 の続行規約のある集合
     color_types: dict[int, dict] = {}  # v0.88: ［せんすい］の記録（対象のポケモンの番号 → 色・発生源のカード・特殊能力の位置）
     # v0.90: ログから組み立てた、場のポケモンのマーカー・カウンター（番号 → のせた順の {"marker", "color", "turn"}）と、進化・退化で取りのぞくはずのポケモン（番号 → 理由）
     marks: dict[int, list[dict]] = {}
@@ -5540,7 +5541,8 @@ def log_problems(state) -> list[str]:
             for player in (0, 1):
                 gone = [uid for uid in marks[player] if uid in named]
                 if gone:
-                    if kind == "draw" and (gone != marks[player][:len(gone)] or (len(gone) > 1)):
+                    # v0.293: FU3 の続行規約（TR43）の集合では止めずに引く（見えなかったカードの公開の記録は s2a_problems の 43 が確かめる）
+                    if kind == "draw" and (gone != marks[player][:len(gone)] or (len(gone) > 1)) and not tr43_members:
                         found.append(f"{e['turn']} 番に引いたおもてのカード {gone} が、いちばん上の 1 枚ではない（FU3 で止めるはず）")
                     marks[player] = [uid for uid in marks[player] if uid not in named]
         return found
@@ -10769,6 +10771,11 @@ TR41_RULES = {
 TR42_RULES = {
     "PC-NINJA-TRICK-RETURNS-WITH-POKEMON": (1, {"UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON"}, {"player", "pokemon_id", "cards"}),
 }
+# v0.293（docs/play-convention-tr43-v0.293.md）: フラッシュでおもてにした山札のカードを見えないまま手札へ移すとき、相手にも見えるものとして進める続行規約（TR43）
+TR43_RULES = {
+    "PC-FACE-UP-DECK-TAKE-SHOWN": (1, {"UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#draw", "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#decision-halt",
+                                       "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#quiz-precheck"}, {"player", "cards"}),
+}
 NINJA_TRICK_CARDS = frozenset({"PMCG6-083"})  # キョウ秘伝,変わり身の術（バトル場をはなれた時にトラッシュするトレーナー。印刷の文面から。エンジンの登録を読まない）
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
@@ -10849,9 +10856,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")))  # v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -10859,7 +10866,8 @@ def s2a_problems(state) -> list[str]:
             if extra:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録に、決めていない項目 {sorted(extra)} がある（秘密の情報を書かない）")
             if "#" in str(e.get("scene")) and e.get("convention") not in PO_RULES and e.get("convention") not in TR8_RULES and e.get("convention") not in TR10_RULES \
-                    and not str(e["scene"]).endswith(("#" + case, "#setup-placement")):  # v0.198: TR8・v0.257: TR10 の事例は区間の事例ではない（RS1・FC1 の事例）
+                    and e.get("convention") not in TR43_RULES \
+                    and not str(e["scene"]).endswith(("#" + case, "#setup-placement")):  # v0.198: TR8・v0.257: TR10・v0.293: TR43 の事例は区間の事例ではない（RS1・FC1・FU3 の事例）
                 problems.append(f"{where} の規約の記録の場面 {e['scene']} が、この区間の事例 {case} ではない")
         # 2. 準備
         placed = next((i for i, e in enumerate(log) if e["kind"] == "place_starting_pokemon"), len(log))
@@ -11214,6 +11222,57 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {i} 番の変わり身の術の入れ替えをコインの前に聞いた規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}）が、"
                                 f"ワザの宣言・入れ替えの答えと合わない")
+        # 43. v0.293: 見えないまま手札へ移したおもてのカードを公開した規約の記録（TR43）。山札の持ち主・移したカードの uid。すぐあとの出来事が、同じ番・同じ持ち主の
+        # face_up_deck_taken で、カード・カードの id（印刷の版）が同じ。記録のカードは、ログから組み立てたおもての山札のカード（arrange_deck_top のすぐあとの flash_face_up で置き、
+        # 山札を切ったら消す）のうち、そのとき上におもてのカードが残ったまま山札をはなれた（いちばん上として見えていなかった）カードで、まだ記録していないもの。
+        # 逆向き: 引く（draw）・山札から選んで手札に加える（search_deck）ログで、そうして山札をはなれたおもてのカードは、あとにこの規約の記録がある（規約の集合にこの規約がなければ、
+        # エンジンは FU3 で止める）。face_up_deck_taken は、すぐ前にこの規約の記録がある
+        marks43: dict[int, list[int]] = {0: [], 1: []}
+        hidden43: dict[int, dict[int, str]] = {0: {}, 1: {}}  # 持ち主 → 見えないまま山札をはなれたカード → 動かしたログの種類
+        soft43: dict[int, set[int]] = {0: set(), 1: set()}  # 記録にあってもよいが、なくてもよいカード
+        prior43 = None
+        for i, e in enumerate(log):
+            kind = e["kind"]
+            if kind == "flash_face_up" and prior43 is not None and prior43["kind"] == "arrange_deck_top" and prior43.get("owner") == e.get("owner") and e.get("owner") in (0, 1):
+                marks43[e["owner"]] = list(prior43["cards"])
+            elif kind == "shuffle" and e.get("player") in (0, 1):
+                marks43[e["player"]] = []
+            elif kind == "convention_applied" and e.get("convention") in TR43_RULES:
+                player, cards = e.get("player"), e.get("cards")
+                nxt = log[i + 1] if i + 1 < len(log) else None
+                ok = (player in (0, 1) and isinstance(cards, (list, tuple)) and len(cards) > 0 and all(type(c) is int and c in state.cards for c in cards)
+                      and len(set(cards)) == len(cards) and all(c in hidden43[player] or c in soft43[player] for c in cards)
+                      and nxt is not None and nxt["kind"] == "face_up_deck_taken" and nxt.get("player") == player and nxt.get("turn") == e.get("turn")
+                      and tuple(nxt.get("cards") or ()) == tuple(cards) and tuple(nxt.get("card_ids") or ()) == tuple(state.cards[c].card_id for c in cards)
+                      and set(nxt) == {"kind", "turn", "player", "cards", "card_ids"})
+                if not ok:
+                    problems.append(f"{where} の {i} 番の見えないまま手札へ移したおもてのカードを公開する規約の記録（プレイヤー {player!r}・カード {cards!r}）が、"
+                                    f"ログから組み立てた見えないまま山札をはなれたおもてのカード・すぐあとの face_up_deck_taken と合わない")
+                else:
+                    for c in cards:
+                        hidden43[player].pop(c, None)
+                        soft43[player].discard(c)
+            elif kind == "face_up_deck_taken":
+                if prior43 is None or prior43["kind"] != "convention_applied" or prior43.get("convention") not in TR43_RULES:
+                    problems.append(f"{where} の {i} 番の face_up_deck_taken の前に、見えないまま手札へ移したおもてのカードを公開する規約の記録がない")
+            elif kind not in _FACE_UP_STILL and (marks43[0] or marks43[1]):
+                named = _card_values(dict(e), set()) | {uid for name in ("cards", "discarded", "energy") if isinstance(e.get(name), (list, tuple)) for uid in e[name] if isinstance(uid, int)}
+                for owner43 in (0, 1):
+                    gone = [uid for uid in marks43[owner43] if uid in named]
+                    if not gone:
+                        continue
+                    top = marks43[owner43][0]
+                    for uid in gone:
+                        if uid != top:
+                            hidden43[owner43][uid] = kind
+                        elif len(gone) > 1:
+                            soft43[owner43].add(uid)  # いちばん上でも、同じログで下のおもてのカードといっしょに動いた（エンジンはコマンドの始めのいちばん上だけを見えていたとする）
+                    marks43[owner43] = [uid for uid in marks43[owner43] if uid not in named]
+            prior43 = e
+        for owner43 in (0, 1):
+            missed = sorted(uid for uid, kind in hidden43[owner43].items() if kind in ("draw", "search_deck"))
+            if missed:
+                problems.append(f"{where} のプレイヤー {owner43} の山札の、見えないまま引いた・取ったおもてのカード {missed} に、公開する規約の記録がない")
         # 42. v0.292: 変わり身の術をポケモンといっしょにもどした規約の記録（TR42）。ポケモンの持ち主・場の番号・いっしょにもどす変わり身の術のカード。すぐあとの出来事が、同じ持ち主の
         # 同じポケモンを山札・手札にもどす記録（return_in_play_to_deck・return_in_play_to_hand）で、そのついていたトレーナーカードのうちの変わり身の術が、記録のカードとちょうど同じ。
         # 逆向き: 変わり身の術がついたまま山札・手札にもどす記録は、すぐ前にこの規約の記録がある（規約の集合にこの規約がなければ、そもそも起こらない）
