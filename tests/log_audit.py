@@ -1364,6 +1364,22 @@ def _effect_of_key(state, key: str | None):
     return state.effects.attack_effect(card_id, definition.attacks[int(index)], definition.attacks)
 
 
+_EITHER_CONDITION = re.compile(r"コインを投げて「おもて」なら、相手を「(どく|マヒ|こんらん|ねむり)」状態に、「うら」なら「(どく|マヒ|こんらん|ねむり)」状態にする。")
+_CONDITION_ELEMENT = {"どく": "poison", "マヒ": "paralysis", "こんらん": "confusion", "ねむり": "sleep"}
+
+
+def _prevented_side_matches(state, source: str, result, element) -> bool:
+    """v0.315（docs/audit-prevented-tails-v0.315.md）: ワザ ``source`` のコインの結果 ``result`` で、相手が受けなかった効果 ``element`` が起こるか。印刷の文面が「おもて」と「うら」で別の
+    特殊状態を書くワザは、その面の特殊状態。ほかのワザは「おもて」だけ（v0.268 から）。"""
+    card_id, _, index = source.rpartition("#")
+    definition = state.definitions.get(card_id)
+    text = definition.attacks[int(index)].text_ja if definition is not None and index.isdigit() and int(index) < len(definition.attacks) else None
+    either = _EITHER_CONDITION.search(text or "")
+    if either is None:
+        return result == "heads"
+    return result in ("heads", "tails") and element == _CONDITION_ELEMENT[either.group(1 if result == "heads" else 2)]
+
+
 def _heal_allocations(caps: list[int], total: int) -> int:
     """v0.312: ポケモンごとに ``caps`` 個まで・合計 ``total`` 個までダメージカウンターをとりのぞく組の数（0 個の組を除く）。"""
     ways = [1] + [0] * total  # 合計ごとの組の数
@@ -11279,7 +11295,8 @@ def s2a_problems(state) -> list[str]:
             if ok:
                 rest = log[i + 2] if i + 2 < len(log) else None
                 if rest is not None and rest["kind"] == "effect_prevented" and rest.get("effect") == source:
-                    ok = coin.get("result") == "heads" and rest.get("pokemon_id") == pid and rest.get("player") == owner
+                    # v0.315（docs/audit-prevented-tails-v0.315.md）: 「うら」なら別の特殊状態にするワザ（きけんなはりなど）は、「うら」のその特殊状態も防がれる
+                    ok = _prevented_side_matches(state, source, coin.get("result"), rest.get("element")) and rest.get("pokemon_id") == pid and rest.get("player") == owner
                 for x in log[i + 2:]:
                     if x.get("turn") != e.get("turn"):
                         break
