@@ -1364,6 +1364,22 @@ def _effect_of_key(state, key: str | None):
     return state.effects.attack_effect(card_id, definition.attacks[int(index)], definition.attacks)
 
 
+def _transform_any_color(events: list[dict], e: dict, types: set) -> bool:
+    """v0.307（docs/audit-transform-discard-v0.307.md）: 同じワザの宣言からワザのトラッシュ ``e`` までのログ ``events`` に、続行規約 PC-TRANSFORM-ENERGY-ANY-COLOR@1
+    （v0.275。TR28 からの集合。［へんしん］のメタモンについている基本エネルギーカードを、トラッシュするときもどの色としても扱う）の記録があるか。記録のプレイヤー・ポケモンの番号・
+    ワザ（``effect``）がトラッシュと同じで、要素が自分のエネルギーカードのトラッシュ、色が登録のタイプのもの。規約は基本エネルギーカードだけに当たる（特殊エネルギーがあれば
+    エンジンは止まる）ので、呼ぶ側が基本エネルギーカードかを先に確かめる。記録の形そのものは ``s2a_problems`` が確かめる。"""
+    colors = {getattr(t, "value", None) for t in types}
+    for x in reversed(events):
+        if x["kind"] == "turn_end":
+            return False
+        if (x["kind"] == "convention_applied" and x.get("convention") in TR28_RULES and x.get("element") == "discard_own_energy"
+                and x.get("player") == e["player"] and x.get("pokemon_id") == e.get("pokemon_id") and x.get("source") == e.get("effect")
+                and x.get("energy_type") in colors):
+            return True
+    return False
+
+
 def _power_zero_record(e: dict, player: int, pid) -> bool:
     """v0.304（docs/audit-power-zero-cards-v0.304.md）: ログ ``e`` が、プレイヤー ``player`` のポケモン ``pid`` の特殊能力で選ぶカードが 0 枚になり、0 枚で続けた続行規約
     PC-POWER-ZERO-CARDS@1（v0.259。TR12 からの集合）の記録か。規約の記録そのもの（集合にあるか・項目・すぐあとにカードを処理した出来事がないか）は ``s2a_problems`` が確かめる。"""
@@ -1855,9 +1871,12 @@ def log_problems(state) -> list[str]:
     attack_event: dict | None = None
     window_effect = None  # v0.31: 今のワザの登録の実装（相手のワザを自分のワザとして使ったら、そのワザの実装）
     regressed_cards: set[int] = set()  # v0.116: 今のワザで退化したあとの、ワザを使ったポケモンのいちばん上のカード（さいせい）
+    attack_events: list[dict] = []  # v0.307: 今のワザの宣言からのログ（_transform_any_color。今の出来事もふくむ）
     for e in log + [{"kind": "turn_end", "turn": None}]:
         kind = e["kind"]
+        attack_events.append(e)
         if kind == "attack":
+            attack_events = []
             window = Counter()
             attack_event = e
             window_effect = _attack_effect_of(state, e)
@@ -2014,7 +2033,7 @@ def log_problems(state) -> list[str]:
                     unit == frozenset({effect.energy_type}) for unit in state.effects.energy_effect(definition).units())
                 if not typed:
                     problems.append(f"{e['turn']} 番のじごくのほのおでトラッシュしたカード {e['energy']} が、カードとしてのタイプが {effect.energy_type.ja} のエネルギーカードでない")
-            elif not definition.is_basic_energy or definition.provides not in types:
+            elif not definition.is_basic_energy or definition.provides not in types and not _transform_any_color(attack_events, e, types):
                 problems.append(f"{e['turn']} 番のワザでトラッシュしたカード {e['energy']} が、登録のタイプ {types} の基本エネルギーカードでない")
         if kind == "damage":
             if e.get("target") in ("opponent_bench", "self_bench"):
