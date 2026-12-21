@@ -1143,6 +1143,25 @@
     "continuation_agreements（AGR-PLAY-TR44-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR43 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.295.0",
+   "work": "［ときわたり］のコインを、残りHPがなくなった時点で投げる続行規約 1 件（TW1。F2 のうち［ときわたり］の部分）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR45@1）",
+   "document": "docs/play-convention-tr45-v0.295.md",
+   "base": {
+    "commit": "49ceb2a",
+    "branch_of_base": "main（0.294.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR45-* の 2 項目（2026-12-21。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。DEC-TIMING-READINGS は partly_agreed のまま（合意 3 項目）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-TIMING-READINGS の合意・注記）",
+    "UNRESOLVED_TIME_TRAVEL_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR45-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR44 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -2390,6 +2409,28 @@
     },
     "statement": "PC-FOCUS-BAND-COIN-AT-HP-ZERO@1: きあいのハチマキの「相手のワザによるダメージで、…残りHPがなくなったとき、コインを投げる」は、残りHPがなくなった時点で投げる。「おもて」なら残りHP 10 で同じワザのあとの処理を受け、「うら」なら HP 以上のままで、あとの効果は与えない。",
     "reading": "停止コード UNRESOLVED_FOCUS_BAND_TIMING（FB1）で止める 4 か所のうち、HP を変える前に止める 3 つの経路（attack_element_target: ワザの要素の対象 resolution.programs の knocked_out、later_damage: さらにダメージを受ける kernel のダメージの処理、damage_source_effect: ダメージを与えたポケモンとして効果を受ける kernel._damage_source。規約は continuation_for_path で引く）。止めずに規約の記録を書き、その時点でハチマキのコインを投げる（kernel.focus_band_now。v0.203 と同じ処理。実装の読み方）。ダメージカウンターの経路（のせたあとに確かめる）・TW1・KS1・厳密側の停止（FB1）は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR45-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-21",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F2 の案 1: ［ときわたり］・きあいのハチマキのコインは、残りHPがなくなった時点で投げる。入れ方は続行規約。F2 を 2 つの版に分け、この版は［ときわたり］。規約 PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1・集合 CS-KYUURA-PLAY-TR45@1（TR44@1 の 63 規約 + 1）・TR45 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR45@1（CS-KYUURA-PLAY-TR44@1 の 63 規約と TR45 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR45@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1〜TR44@1 は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR45-TIME-TRAVEL-COIN-AT-HP-ZERO",
+    "source": {
+     "by": "user",
+     "on": "2026-12-21",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F2 の案 1: ［ときわたり］・きあいのハチマキのコインは、残りHPがなくなった時点で投げる。入れ方は続行規約。F2 を 2 つの版に分け、この版は［ときわたり］。規約 PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1・集合 CS-KYUURA-PLAY-TR45@1（TR44@1 の 63 規約 + 1）・TR45 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1: ［ときわたり］の「相手のワザのダメージで残りHPがなくなったとき、コインを投げる」は、残りHPがなくなった時点で投げる。「おもて」ならその時点で山札にもどり、同じワザのあとの効果は与えない。「うら」なら HP 以上のままで、あとの効果は与えない。",
+    "reading": "停止コード UNRESOLVED_TIME_TRAVEL_TIMING（TW1）で止める箇所のうち、HP 以上になったポケモンが同じワザの要素の対象になる経路（attack_element_target。resolution.programs の knocked_out。規約は continuation_for_path で引く）。きぜつの判定の窓と同じ確かめ（TW2・持ち主の番・［ずらかる］は止める。このワザでもうきあいのハチマキのコインを投げたポケモンも TW2）のあと、止めずに規約の記録を書き、その時点で［ときわたり］のコインを投げる（flow.time_travel_flip。v0.117 と同じ処理。実装の読み方）。この番のきぜつの判定の窓では投げ直さない。ほかの経路・厳密側の停止（TW1）は active のまま"
    }
   ]
  },
@@ -3454,14 +3495,14 @@
     "remediation-plan R10"
    ],
    "guards": {
-    "current_sites": 628,
+    "current_sites": 629,
     "inventory_refs": 591,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:2553",
-     "kyuura_engine/conventions.py:2570",
-     "kyuura_engine/conventions.py:2609",
-     "kyuura_engine/conventions.py:2612",
-     "kyuura_engine/conventions.py:2589",
+     "kyuura_engine/conventions.py:2593",
+     "kyuura_engine/conventions.py:2610",
+     "kyuura_engine/conventions.py:2649",
+     "kyuura_engine/conventions.py:2652",
+     "kyuura_engine/conventions.py:2629",
      "kyuura_engine/effects.py:9245",
      "kyuura_engine/effects.py:35698",
      "kyuura_engine/effects.py:35738",
@@ -3472,28 +3513,29 @@
      "kyuura_engine/engine.py:2389",
      "kyuura_engine/faceup.py:370",
      "kyuura_engine/resolution/flow.py:754",
-     "kyuura_engine/resolution/flow.py:1083",
-     "kyuura_engine/resolution/flow.py:1107",
-     "kyuura_engine/resolution/flow.py:1087",
-     "kyuura_engine/resolution/kernel.py:2042",
-     "kyuura_engine/resolution/kernel.py:2269",
-     "kyuura_engine/resolution/programs.py:12013",
-     "kyuura_engine/resolution/programs.py:4504",
-     "kyuura_engine/resolution/programs.py:6201",
-     "kyuura_engine/resolution/programs.py:7687",
-     "kyuura_engine/resolution/programs.py:8073",
-     "kyuura_engine/resolution/programs.py:8241",
-     "kyuura_engine/resolution/programs.py:8332",
-     "kyuura_engine/resolution/programs.py:14612",
-     "kyuura_engine/resolution/programs.py:15477",
-     "kyuura_engine/resolution/programs.py:16342",
-     "kyuura_engine/resolution/programs.py:846",
-     "kyuura_engine/resolution/programs.py:5635",
-     "kyuura_engine/resolution/programs.py:6140",
-     "kyuura_engine/resolution/programs.py:7223",
-     "kyuura_engine/resolution/programs.py:5440",
-     "kyuura_engine/resolution/programs.py:7353",
-     "kyuura_engine/resolution/programs.py:7705"
+     "kyuura_engine/resolution/flow.py:1105",
+     "kyuura_engine/resolution/flow.py:1129",
+     "kyuura_engine/resolution/flow.py:1109",
+     "kyuura_engine/resolution/kernel.py:453",
+     "kyuura_engine/resolution/kernel.py:2077",
+     "kyuura_engine/resolution/kernel.py:2304",
+     "kyuura_engine/resolution/programs.py:12016",
+     "kyuura_engine/resolution/programs.py:4507",
+     "kyuura_engine/resolution/programs.py:6204",
+     "kyuura_engine/resolution/programs.py:7690",
+     "kyuura_engine/resolution/programs.py:8076",
+     "kyuura_engine/resolution/programs.py:8244",
+     "kyuura_engine/resolution/programs.py:8335",
+     "kyuura_engine/resolution/programs.py:14615",
+     "kyuura_engine/resolution/programs.py:15480",
+     "kyuura_engine/resolution/programs.py:16345",
+     "kyuura_engine/resolution/programs.py:849",
+     "kyuura_engine/resolution/programs.py:5638",
+     "kyuura_engine/resolution/programs.py:6143",
+     "kyuura_engine/resolution/programs.py:7226",
+     "kyuura_engine/resolution/programs.py:5443",
+     "kyuura_engine/resolution/programs.py:7356",
+     "kyuura_engine/resolution/programs.py:7708"
     ],
     "per_file": {
      "kyuura_engine/coins.py": 3,
@@ -3515,7 +3557,7 @@
      "kyuura_engine/reactions.py": 7,
      "kyuura_engine/resolution/contract.py": 5,
      "kyuura_engine/resolution/flow.py": 20,
-     "kyuura_engine/resolution/kernel.py": 35,
+     "kyuura_engine/resolution/kernel.py": 36,
      "kyuura_engine/resolution/preflight.py": 5,
      "kyuura_engine/resolution/programs.py": 234,
      "kyuura_engine/resolution/questions.py": 1,
@@ -4595,9 +4637,10 @@
    "status": "partly_agreed",
    "agreements": [
     "AGR-PLAY-TR32-DARK-PULSE-VOIDED-COIN-FLIPPED",
-    "AGR-PLAY-TR40-ENERGY-REMOVAL-AS-ATTACK-EFFECT"
+    "AGR-PLAY-TR40-ENERGY-REMOVAL-AS-ATTACK-EFFECT",
+    "AGR-PLAY-TR45-TIME-TRAVEL-COIN-AT-HP-ZERO"
    ],
-   "note": "v0.281: UNRESOLVED_DARK_PULSE_TIMING（DP1）の、ダメージの要素を無効にしたあとの 1 か所を、続行側の集合 CS-KYUURA-PLAY-TR32@1 の規約 PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま。v0.290: UNRESOLVED_DISCARD_ENERGY_TIMING（HC1。「はがしてすてる」・「はがして手札にもどす」の時点）を、CS-KYUURA-PLAY-TR40@1 の規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT@1（はがすのはワザの効果。コインでワザが失敗したら、はがさない）として採用。相手のワザとして使うときの不足の読み・厳密側は未決のまま",
+   "note": "v0.281: UNRESOLVED_DARK_PULSE_TIMING（DP1）の、ダメージの要素を無効にしたあとの 1 か所を、続行側の集合 CS-KYUURA-PLAY-TR32@1 の規約 PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま。v0.290: UNRESOLVED_DISCARD_ENERGY_TIMING（HC1。「はがしてすてる」・「はがして手札にもどす」の時点）を、CS-KYUURA-PLAY-TR40@1 の規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT@1（はがすのはワザの効果。コインでワザが失敗したら、はがさない）として採用。相手のワザとして使うときの不足の読み・厳密側は未決のまま。v0.295: UNRESOLVED_TIME_TRAVEL_TIMING（TW1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR45@1 の規約 PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-NULLIFIED-COINS": {
@@ -4965,7 +5008,7 @@
   "nonprefix_unsupported_literals": [],
   "halt_sites": 48,
   "guard_sites_by_type": {
-   "RuntimeError": 617,
+   "RuntimeError": 618,
    "NotImplementedError": 10,
    "AssertionError": 0,
    "StateIntegrityError": 4,
@@ -4994,14 +5037,14 @@
    "implementation_assumption": 3,
    "card_data_correction": 1
   },
-  "internal_guard_sites_current": 632,
+  "internal_guard_sites_current": 633,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:2553",
-   "kyuura_engine/conventions.py:2570",
-   "kyuura_engine/conventions.py:2609",
-   "kyuura_engine/conventions.py:2612",
-   "kyuura_engine/conventions.py:2589",
+   "kyuura_engine/conventions.py:2593",
+   "kyuura_engine/conventions.py:2610",
+   "kyuura_engine/conventions.py:2649",
+   "kyuura_engine/conventions.py:2652",
+   "kyuura_engine/conventions.py:2629",
    "kyuura_engine/effects.py:9245",
    "kyuura_engine/effects.py:35698",
    "kyuura_engine/effects.py:35738",
@@ -5014,28 +5057,29 @@
    "kyuura_engine/engine.py:2389",
    "kyuura_engine/faceup.py:370",
    "kyuura_engine/resolution/flow.py:754",
-   "kyuura_engine/resolution/flow.py:1083",
-   "kyuura_engine/resolution/flow.py:1107",
-   "kyuura_engine/resolution/flow.py:1087",
-   "kyuura_engine/resolution/kernel.py:2042",
-   "kyuura_engine/resolution/kernel.py:2269",
-   "kyuura_engine/resolution/programs.py:12013",
-   "kyuura_engine/resolution/programs.py:4504",
-   "kyuura_engine/resolution/programs.py:6201",
-   "kyuura_engine/resolution/programs.py:7687",
-   "kyuura_engine/resolution/programs.py:8073",
-   "kyuura_engine/resolution/programs.py:8241",
-   "kyuura_engine/resolution/programs.py:8332",
-   "kyuura_engine/resolution/programs.py:14612",
-   "kyuura_engine/resolution/programs.py:15477",
-   "kyuura_engine/resolution/programs.py:16342",
-   "kyuura_engine/resolution/programs.py:846",
-   "kyuura_engine/resolution/programs.py:5635",
-   "kyuura_engine/resolution/programs.py:6140",
-   "kyuura_engine/resolution/programs.py:7223",
-   "kyuura_engine/resolution/programs.py:5440",
-   "kyuura_engine/resolution/programs.py:7353",
-   "kyuura_engine/resolution/programs.py:7705"
+   "kyuura_engine/resolution/flow.py:1105",
+   "kyuura_engine/resolution/flow.py:1129",
+   "kyuura_engine/resolution/flow.py:1109",
+   "kyuura_engine/resolution/kernel.py:453",
+   "kyuura_engine/resolution/kernel.py:2077",
+   "kyuura_engine/resolution/kernel.py:2304",
+   "kyuura_engine/resolution/programs.py:12016",
+   "kyuura_engine/resolution/programs.py:4507",
+   "kyuura_engine/resolution/programs.py:6204",
+   "kyuura_engine/resolution/programs.py:7690",
+   "kyuura_engine/resolution/programs.py:8076",
+   "kyuura_engine/resolution/programs.py:8244",
+   "kyuura_engine/resolution/programs.py:8335",
+   "kyuura_engine/resolution/programs.py:14615",
+   "kyuura_engine/resolution/programs.py:15480",
+   "kyuura_engine/resolution/programs.py:16345",
+   "kyuura_engine/resolution/programs.py:849",
+   "kyuura_engine/resolution/programs.py:5638",
+   "kyuura_engine/resolution/programs.py:6143",
+   "kyuura_engine/resolution/programs.py:7226",
+   "kyuura_engine/resolution/programs.py:5443",
+   "kyuura_engine/resolution/programs.py:7356",
+   "kyuura_engine/resolution/programs.py:7708"
   ],
   "safety_boundaries": 8,
   "families": 23,
@@ -5556,11 +5600,11 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:669",
-    "kyuura_engine/resolution/programs.py:10578",
-    "kyuura_engine/resolution/programs.py:4508",
-    "kyuura_engine/resolution/programs.py:4514",
-    "kyuura_engine/resolution/programs.py:7122",
-    "kyuura_engine/resolution/programs.py:8637"
+    "kyuura_engine/resolution/programs.py:10581",
+    "kyuura_engine/resolution/programs.py:4511",
+    "kyuura_engine/resolution/programs.py:4517",
+    "kyuura_engine/resolution/programs.py:7125",
+    "kyuura_engine/resolution/programs.py:8640"
    ],
    "implementation_sites_total": 6,
    "current_stop": [
@@ -5568,11 +5612,11 @@
      "mechanism": "answer_rejection",
      "sites": [
       "kyuura_engine/conventions.py:669",
-      "kyuura_engine/resolution/programs.py:10578",
-      "kyuura_engine/resolution/programs.py:4508",
-      "kyuura_engine/resolution/programs.py:4514",
-      "kyuura_engine/resolution/programs.py:7122",
-      "kyuura_engine/resolution/programs.py:8637"
+      "kyuura_engine/resolution/programs.py:10581",
+      "kyuura_engine/resolution/programs.py:4511",
+      "kyuura_engine/resolution/programs.py:4517",
+      "kyuura_engine/resolution/programs.py:7125",
+      "kyuura_engine/resolution/programs.py:8640"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -6497,10 +6541,10 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:669",
     "kyuura_engine/effects.py:5009",
-    "kyuura_engine/resolution/programs.py:6162",
-    "kyuura_engine/resolution/programs.py:6204",
-    "kyuura_engine/resolution/programs.py:8296",
-    "kyuura_engine/resolution/programs.py:8769"
+    "kyuura_engine/resolution/programs.py:6165",
+    "kyuura_engine/resolution/programs.py:6207",
+    "kyuura_engine/resolution/programs.py:8299",
+    "kyuura_engine/resolution/programs.py:8772"
    ],
    "implementation_sites_total": 6,
    "current_stop": [
@@ -6509,10 +6553,10 @@
      "sites": [
       "kyuura_engine/conventions.py:669",
       "kyuura_engine/effects.py:5009",
-      "kyuura_engine/resolution/programs.py:6162",
-      "kyuura_engine/resolution/programs.py:6204",
-      "kyuura_engine/resolution/programs.py:8296",
-      "kyuura_engine/resolution/programs.py:8769"
+      "kyuura_engine/resolution/programs.py:6165",
+      "kyuura_engine/resolution/programs.py:6207",
+      "kyuura_engine/resolution/programs.py:8299",
+      "kyuura_engine/resolution/programs.py:8772"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -8286,12 +8330,12 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/programs.py:11423",
-    "kyuura_engine/resolution/programs.py:4768",
-    "kyuura_engine/resolution/programs.py:4787",
-    "kyuura_engine/resolution/programs.py:4876",
-    "kyuura_engine/resolution/programs.py:4936",
-    "kyuura_engine/resolution/programs.py:4957",
+    "kyuura_engine/resolution/programs.py:11426",
+    "kyuura_engine/resolution/programs.py:4771",
+    "kyuura_engine/resolution/programs.py:4790",
+    "kyuura_engine/resolution/programs.py:4879",
+    "kyuura_engine/resolution/programs.py:4939",
+    "kyuura_engine/resolution/programs.py:4960",
     "kyuura_engine/resolution/questions.py:98"
    ],
    "implementation_sites_total": 7,
@@ -8299,12 +8343,12 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/programs.py:11423",
-      "kyuura_engine/resolution/programs.py:4768",
-      "kyuura_engine/resolution/programs.py:4787",
-      "kyuura_engine/resolution/programs.py:4876",
-      "kyuura_engine/resolution/programs.py:4936",
-      "kyuura_engine/resolution/programs.py:4957",
+      "kyuura_engine/resolution/programs.py:11426",
+      "kyuura_engine/resolution/programs.py:4771",
+      "kyuura_engine/resolution/programs.py:4790",
+      "kyuura_engine/resolution/programs.py:4879",
+      "kyuura_engine/resolution/programs.py:4939",
+      "kyuura_engine/resolution/programs.py:4960",
       "kyuura_engine/resolution/questions.py:98"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -8390,7 +8434,7 @@
    "implementation_sites": [
     "kyuura_engine/effects.py:1028",
     "kyuura_engine/effects.py:1032",
-    "kyuura_engine/resolution/kernel.py:2349",
+    "kyuura_engine/resolution/kernel.py:2384",
     "kyuura_engine/resolution/questions.py:51"
    ],
    "implementation_sites_total": 4,
@@ -8400,7 +8444,7 @@
      "sites": [
       "kyuura_engine/effects.py:1028",
       "kyuura_engine/effects.py:1032",
-      "kyuura_engine/resolution/kernel.py:2349",
+      "kyuura_engine/resolution/kernel.py:2384",
       "kyuura_engine/resolution/questions.py:51"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -8553,7 +8597,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/kernel.py:1472",
+    "kyuura_engine/resolution/kernel.py:1507",
     "kyuura_engine/resolution/questions.py:512"
    ],
    "implementation_sites_total": 2,
@@ -8561,7 +8605,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/kernel.py:1472",
+      "kyuura_engine/resolution/kernel.py:1507",
       "kyuura_engine/resolution/questions.py:512"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -9547,13 +9591,13 @@
     "kyuura_engine/conventions.py:669",
     "kyuura_engine/effects.py:18069",
     "kyuura_engine/effects.py:7598",
-    "kyuura_engine/resolution/programs.py:14704",
-    "kyuura_engine/resolution/programs.py:3447",
-    "kyuura_engine/resolution/programs.py:5249",
-    "kyuura_engine/resolution/programs.py:7430",
-    "kyuura_engine/resolution/programs.py:7469",
-    "kyuura_engine/resolution/programs.py:7478",
-    "kyuura_engine/resolution/programs.py:7787"
+    "kyuura_engine/resolution/programs.py:14707",
+    "kyuura_engine/resolution/programs.py:3450",
+    "kyuura_engine/resolution/programs.py:5252",
+    "kyuura_engine/resolution/programs.py:7433",
+    "kyuura_engine/resolution/programs.py:7472",
+    "kyuura_engine/resolution/programs.py:7481",
+    "kyuura_engine/resolution/programs.py:7790"
    ],
    "implementation_sites_total": 10,
    "current_stop": [
@@ -9563,13 +9607,13 @@
       "kyuura_engine/conventions.py:669",
       "kyuura_engine/effects.py:18069",
       "kyuura_engine/effects.py:7598",
-      "kyuura_engine/resolution/programs.py:14704",
-      "kyuura_engine/resolution/programs.py:3447",
-      "kyuura_engine/resolution/programs.py:5249",
-      "kyuura_engine/resolution/programs.py:7430",
-      "kyuura_engine/resolution/programs.py:7469",
-      "kyuura_engine/resolution/programs.py:7478",
-      "kyuura_engine/resolution/programs.py:7787"
+      "kyuura_engine/resolution/programs.py:14707",
+      "kyuura_engine/resolution/programs.py:3450",
+      "kyuura_engine/resolution/programs.py:5252",
+      "kyuura_engine/resolution/programs.py:7433",
+      "kyuura_engine/resolution/programs.py:7472",
+      "kyuura_engine/resolution/programs.py:7481",
+      "kyuura_engine/resolution/programs.py:7790"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -9645,7 +9689,7 @@
     "kyuura_engine/effects.py:29783",
     "kyuura_engine/effects.py:29809",
     "kyuura_engine/effects.py:35673",
-    "kyuura_engine/resolution/programs.py:3452",
+    "kyuura_engine/resolution/programs.py:3455",
     "kyuura_engine/resolution/questions.py:96"
    ],
    "implementation_sites_total": 6,
@@ -9657,7 +9701,7 @@
       "kyuura_engine/effects.py:29783",
       "kyuura_engine/effects.py:29809",
       "kyuura_engine/effects.py:35673",
-      "kyuura_engine/resolution/programs.py:3452",
+      "kyuura_engine/resolution/programs.py:3455",
       "kyuura_engine/resolution/questions.py:96"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -9948,7 +9992,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:669",
-    "kyuura_engine/resolution/programs.py:15182"
+    "kyuura_engine/resolution/programs.py:15185"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -9956,7 +10000,7 @@
      "mechanism": "answer_rejection",
      "sites": [
       "kyuura_engine/conventions.py:669",
-      "kyuura_engine/resolution/programs.py:15182"
+      "kyuura_engine/resolution/programs.py:15185"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -9991,7 +10035,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:669",
-     "kyuura_engine/resolution/programs.py:15182"
+     "kyuura_engine/resolution/programs.py:15185"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -10095,7 +10139,7 @@
     {
      "mechanism": "deferred_interruption",
      "sites": [
-      "kyuura_engine/resolution/programs.py:17132"
+      "kyuura_engine/resolution/programs.py:17135"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -11302,7 +11346,7 @@
     "kyuura_engine/conventions.py:518",
     "kyuura_engine/effects.py:909",
     "kyuura_engine/effects.py:911",
-    "kyuura_engine/resolution/programs.py:2700",
+    "kyuura_engine/resolution/programs.py:2703",
     "kyuura_engine/resolution/questions.py:36"
    ],
    "implementation_sites_total": 6,
@@ -11314,7 +11358,7 @@
       "kyuura_engine/conventions.py:518",
       "kyuura_engine/effects.py:909",
       "kyuura_engine/effects.py:911",
-      "kyuura_engine/resolution/programs.py:2700",
+      "kyuura_engine/resolution/programs.py:2703",
       "kyuura_engine/resolution/questions.py:36"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -12456,16 +12500,17 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 7,
+    "mention_lines": 9,
     "files": [
      "tests/log_audit.py",
      "tests/test_focus_band_paralysis_coin_v0_203.py",
      "tests/test_play_convention_tr44_v0_294.py",
+     "tests/test_play_convention_tr45_v0_295.py",
      "tests/test_pokemon_tools_stadiums_v0_81.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 6,
+    "files_total": 7,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -14782,7 +14827,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/kernel.py:446",
+    "kyuura_engine/resolution/kernel.py:481",
     "kyuura_engine/resolution/questions.py:521"
    ],
    "implementation_sites_total": 2,
@@ -14790,7 +14835,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/kernel.py:446",
+      "kyuura_engine/resolution/kernel.py:481",
       "kyuura_engine/resolution/questions.py:521"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -22735,7 +22780,7 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:472",
     "kyuura_engine/effects.py:2122",
-    "kyuura_engine/resolution/programs.py:3589"
+    "kyuura_engine/resolution/programs.py:3592"
    ],
    "implementation_sites_total": 3,
    "current_stop": [
@@ -22744,7 +22789,7 @@
      "sites": [
       "kyuura_engine/conventions.py:472",
       "kyuura_engine/effects.py:2122",
-      "kyuura_engine/resolution/programs.py:3589"
+      "kyuura_engine/resolution/programs.py:3592"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -23026,7 +23071,7 @@
     "kyuura_engine/effects.py:4116",
     "kyuura_engine/effects.py:5805",
     "kyuura_engine/effects.py:5845",
-    "kyuura_engine/resolution/programs.py:6965",
+    "kyuura_engine/resolution/programs.py:6968",
     "kyuura_engine/resolution/questions.py:66"
    ],
    "implementation_sites_total": 7,
@@ -23039,7 +23084,7 @@
       "kyuura_engine/effects.py:4116",
       "kyuura_engine/effects.py:5805",
       "kyuura_engine/effects.py:5845",
-      "kyuura_engine/resolution/programs.py:6965",
+      "kyuura_engine/resolution/programs.py:6968",
       "kyuura_engine/resolution/questions.py:66"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -25679,7 +25724,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/kernel.py:1672",
+    "kyuura_engine/resolution/kernel.py:1707",
     "kyuura_engine/resolution/questions.py:315"
    ],
    "implementation_sites_total": 2,
@@ -25687,7 +25732,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/kernel.py:1672",
+      "kyuura_engine/resolution/kernel.py:1707",
       "kyuura_engine/resolution/questions.py:315"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -25973,7 +26018,7 @@
     "kyuura_engine/conventions.py:648",
     "kyuura_engine/effects.py:11276",
     "kyuura_engine/effects.py:17819",
-    "kyuura_engine/resolution/programs.py:10793",
+    "kyuura_engine/resolution/programs.py:10796",
     "kyuura_engine/resolution/questions.py:160"
    ],
    "implementation_sites_total": 5,
@@ -25981,7 +26026,7 @@
     {
      "mechanism": "deferred_interruption",
      "sites": [
-      "kyuura_engine/resolution/programs.py:8315"
+      "kyuura_engine/resolution/programs.py:8318"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -25991,7 +26036,7 @@
       "kyuura_engine/conventions.py:648",
       "kyuura_engine/effects.py:11276",
       "kyuura_engine/effects.py:17819",
-      "kyuura_engine/resolution/programs.py:10793",
+      "kyuura_engine/resolution/programs.py:10796",
       "kyuura_engine/resolution/questions.py:160"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -27217,14 +27262,15 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 6,
+    "mention_lines": 7,
     "files": [
+     "tests/test_play_convention_tr45_v0_295.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_retreat_return_active_powers_v0_117.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/v017_games.py"
     ],
-    "files_total": 4,
+    "files_total": 5,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -27272,14 +27318,16 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
+    "kyuura_engine/conventions.py:2073",
     "kyuura_engine/effects.py:45292",
     "kyuura_engine/resolution/questions.py:418"
    ],
-   "implementation_sites_total": 2,
+   "implementation_sites_total": 3,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
+      "kyuura_engine/conventions.py:2073",
       "kyuura_engine/effects.py:45292",
       "kyuura_engine/resolution/questions.py:418"
      ],
@@ -27288,14 +27336,16 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 6,
+    "mention_lines": 8,
     "files": [
+     "tests/log_audit.py",
+     "tests/test_play_convention_tr45_v0_295.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_retreat_return_active_powers_v0_117.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/v017_games.py"
     ],
-    "files_total": 4,
+    "files_total": 6,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -27313,6 +27363,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
+     "kyuura_engine/conventions.py:2073",
      "kyuura_engine/effects.py:45292",
      "kyuura_engine/resolution/questions.py:418"
     ],
@@ -29264,14 +29315,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/kernel.py:588"
+    "kyuura_engine/resolution/kernel.py:623"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/kernel.py:588"
+      "kyuura_engine/resolution/kernel.py:623"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -29541,8 +29592,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:2494",
-    "kyuura_engine/conventions.py:2558",
+    "kyuura_engine/conventions.py:2534",
+    "kyuura_engine/conventions.py:2598",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -29550,8 +29601,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:2494",
-      "kyuura_engine/conventions.py:2558",
+      "kyuura_engine/conventions.py:2534",
+      "kyuura_engine/conventions.py:2598",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -29604,8 +29655,8 @@
     "kyuura_engine/effects.py:12440",
     "kyuura_engine/effects.py:41614",
     "kyuura_engine/effects.py:48041",
-    "kyuura_engine/resolution/programs.py:4787",
-    "kyuura_engine/resolution/programs.py:4957",
+    "kyuura_engine/resolution/programs.py:4790",
+    "kyuura_engine/resolution/programs.py:4960",
     "kyuura_engine/resolution/questions.py:105"
    ],
    "implementation_sites_total": 8,
@@ -29618,8 +29669,8 @@
       "kyuura_engine/effects.py:12440",
       "kyuura_engine/effects.py:41614",
       "kyuura_engine/effects.py:48041",
-      "kyuura_engine/resolution/programs.py:4787",
-      "kyuura_engine/resolution/programs.py:4957",
+      "kyuura_engine/resolution/programs.py:4790",
+      "kyuura_engine/resolution/programs.py:4960",
       "kyuura_engine/resolution/questions.py:105"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -29791,7 +29842,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/damage.py:170",
-    "kyuura_engine/resolution/kernel.py:1101",
+    "kyuura_engine/resolution/kernel.py:1136",
     "kyuura_engine/resolution/questions.py:116"
    ],
    "implementation_sites_total": 3,
@@ -29800,7 +29851,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/damage.py:170",
-      "kyuura_engine/resolution/kernel.py:1101",
+      "kyuura_engine/resolution/kernel.py:1136",
       "kyuura_engine/resolution/questions.py:116"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -29830,7 +29881,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/damage.py:170",
-     "kyuura_engine/resolution/kernel.py:1101",
+     "kyuura_engine/resolution/kernel.py:1136",
      "kyuura_engine/resolution/questions.py:116"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -29913,8 +29964,8 @@
    },
    "implementation_sites": [
     "kyuura_engine/effects.py:3435",
-    "kyuura_engine/resolution/programs.py:3944",
-    "kyuura_engine/resolution/programs.py:592"
+    "kyuura_engine/resolution/programs.py:3947",
+    "kyuura_engine/resolution/programs.py:595"
    ],
    "implementation_sites_total": 3,
    "current_stop": [
@@ -29922,8 +29973,8 @@
      "mechanism": "not_raised",
      "sites": [
       "kyuura_engine/effects.py:3435",
-      "kyuura_engine/resolution/programs.py:3944",
-      "kyuura_engine/resolution/programs.py:592"
+      "kyuura_engine/resolution/programs.py:3947",
+      "kyuura_engine/resolution/programs.py:595"
      ],
      "basis": "static: コメントだけ（v0.34 で解消）"
     }
@@ -30352,7 +30403,7 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/programs.py:13929",
+    "kyuura_engine/resolution/programs.py:13932",
     "kyuura_engine/resolution/questions.py:500"
    ],
    "implementation_sites_total": 2,
@@ -30360,7 +30411,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/programs.py:13929",
+      "kyuura_engine/resolution/programs.py:13932",
       "kyuura_engine/resolution/questions.py:500"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -30388,7 +30439,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/resolution/programs.py:13929",
+     "kyuura_engine/resolution/programs.py:13932",
      "kyuura_engine/resolution/questions.py:500"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -30679,7 +30730,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/effects.py:20856",
-    "kyuura_engine/resolution/programs.py:9344",
+    "kyuura_engine/resolution/programs.py:9347",
     "kyuura_engine/resolution/questions.py:352"
    ],
    "implementation_sites_total": 3,
@@ -30688,7 +30739,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/effects.py:20856",
-      "kyuura_engine/resolution/programs.py:9344",
+      "kyuura_engine/resolution/programs.py:9347",
       "kyuura_engine/resolution/questions.py:352"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -30861,8 +30912,8 @@
     "kyuura_engine/effects.py:3686",
     "kyuura_engine/resolution/flow.py:185",
     "kyuura_engine/resolution/preflight.py:1",
-    "kyuura_engine/resolution/programs.py:17153",
-    "kyuura_engine/resolution/programs.py:3063",
+    "kyuura_engine/resolution/programs.py:17156",
+    "kyuura_engine/resolution/programs.py:3066",
     "kyuura_engine/resolution/v013_checks.py:1"
    ],
    "implementation_sites_total": 6,
@@ -30873,8 +30924,8 @@
       "kyuura_engine/effects.py:3686",
       "kyuura_engine/resolution/flow.py:185",
       "kyuura_engine/resolution/preflight.py:1",
-      "kyuura_engine/resolution/programs.py:17153",
-      "kyuura_engine/resolution/programs.py:3063",
+      "kyuura_engine/resolution/programs.py:17156",
+      "kyuura_engine/resolution/programs.py:3066",
       "kyuura_engine/resolution/v013_checks.py:1"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -31883,9 +31934,9 @@
    "condition": "選べる数が山札の中身で決まる: エネルギーアークで、山札の基本エネルギーカードがコインの枚数以上あると、配分を読まない下限（effects.deck_target_lower_bound）で確かめられない。ワザの要素（てじな・「おもて」の数ぶん山札からつける・はらだいこ）で、山札の選べるカードが決まった数より少ない（かもしれない）",
    "sites": [
     "kyuura_engine/effects.py:31760",
-    "kyuura_engine/resolution/programs.py:8316",
-    "kyuura_engine/resolution/programs.py:14610",
-    "kyuura_engine/resolution/programs.py:15475"
+    "kyuura_engine/resolution/programs.py:8319",
+    "kyuura_engine/resolution/programs.py:14613",
+    "kyuura_engine/resolution/programs.py:15478"
    ],
    "secret_dependency": "owner_known_pool",
    "note": "v0.137 で修正（PSP-FC1-ENERGY-ARK-ORACLE）。分類の時点（基点 3e25ac5。effects.py:31101）は実際の山札の枚数を読み、理由の文にも枚数を書いていた（depends_on_hidden）。v0.137 の記録の site は effects.py:31143（v0.138 の編集で行がずれた）。v0.257: sites を今のコードの行にし、ワザの要素の場面（v0.151 で配分を読まない確かめにした。てじなは v0.252 で途中停止）を加えた"
@@ -31904,8 +31955,8 @@
     "kyuura_engine/effects.py:32541",
     "kyuura_engine/effects.py:32610",
     "kyuura_engine/effects.py:32672",
-    "kyuura_engine/resolution/programs.py:5047",
-    "kyuura_engine/resolution/programs.py:10828"
+    "kyuura_engine/resolution/programs.py:5050",
+    "kyuura_engine/resolution/programs.py:10831"
    ],
    "secret_dependency": "unchecked_per_site",
    "note": "数を読む領域は静的に公開（枚数）と読んだが、行ごとの比較プローブはしていない。v0.137・v0.138 で変えていない（v0.137 の記録の sites は 17440・18370・31207・31309・31895・31964・32026。v0.138 の編集で行がずれた）。v0.257: sites を今のコードの行にし、ワザの要素の共通の停止（programs.stated_choice_count）とバブルジャンプを加えた。超エネルギーリムーブの段階 2 の選ぶと止める選択（決定の unresolved_code）は行に数えていない"
