@@ -1519,6 +1519,10 @@ def _follows_declaration(state, key: str, player: int, pid: int, e: dict) -> boo
     if isinstance(effect, EvolveFromDeckOnOtherEvolution):
         return kind in ("evolve", "evolve_from_deck_none") and e.get("power") == key and e["pokemon_id"] == pid
     if isinstance(effect, DiscardDeckTopAttachTypeEnergyThenEndTurn):
+        # v0.317（docs/audit-howl-deck-short-v0.317.md）: 山札が 5 枚より少なければ、続行規約 PC-DISCARD-DECK-SHORT@1（v0.256。TR9 からの集合）の記録が先（そのすぐあとのトラッシュは
+        # s2a_problems と tr9_mill_count が確かめる）
+        if kind == "convention_applied" and e.get("convention") in TR9_RULES:
+            return e.get("source") == key and e.get("player") == player and e.get("target_owner") == player and e.get("required") == effect.count
         return kind == "deck_top_to_discard" and e.get("power") == key and e["player"] == player
     if isinstance(effect, (SwitchOpponentOnTypeEnergyAttach, E.SwitchOpponentOnRetreat)):
         # v0.93: 相手の対戦ポケモンが「バトル場をはなれられない」なら、入れ替えずに leave_prevented。v0.122: ［つるでひっぱる］も同じ形（相手プレイヤーが選んだ控えとの入れ替え）
