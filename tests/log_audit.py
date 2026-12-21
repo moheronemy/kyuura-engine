@@ -2308,7 +2308,7 @@ def log_problems(state) -> list[str]:
     # v0.125: ［てだすけ］の宣言（使ったプレイヤー・ポケモン・特殊能力・回復しうる状態・コインの面）と、番ごとに使ったポケモン
     v125: dict = {"window": None, "used": set()}
     # v0.126: フラッシュ。使っている最中のカード → 並べ終えた側の並び。おもての山札の印（ログから。持ち主 → 上からの uid の並び）
-    v126: dict = {"flash": {}, "marks": {0: [], 1: []}, "pending_look": None}
+    v126: dict = {"flash": {}, "flash_user": {}, "marks": {0: [], 1: []}, "pending_look": None}
     tr43_members = any(m in TR43_RULES for m, _, _ in getattr(getattr(state, "conventions", None), "members", ()))  # v0.293: FU3 の続行規約のある集合
     color_types: dict[int, dict] = {}  # v0.88: ［せんすい］の記録（対象のポケモンの番号 → 色・発生源のカード・特殊能力の位置）
     # v0.90: ログから組み立てた、場のポケモンのマーカー・カウンター（番号 → のせた順の {"marker", "color", "turn"}）と、進化・退化で取りのぞくはずのポケモン（番号 → 理由）
@@ -5671,7 +5671,8 @@ def log_problems(state) -> list[str]:
             if (e.get("card_id"), e.get("face_up_count")) != expected or set(e) - {"kind", "turn", "player", "card_id", "face_up_count"}:
                 found.append(f"{e['turn']} 番の face_up_deck_top（プレイヤー {e['player']}）{(e.get('card_id'), e.get('face_up_count'))} が、ログから組み立てたいちばん上のおもてのカード {expected} と違う")
         elif kind == "discard_trainer" and e.get("card") in v126["flash"]:
-            user = e["player"]
+            # v0.320（docs/audit-flash-chaos-gym-v0.320.md）: 使ったプレイヤーは、錯乱ジムで相手が借りて使ったなら借りたプレイヤー（discard_trainer の player は、カードの持ち主）
+            user = v126["flash_user"].pop(e["card"], e["player"])
             if v126["flash"].pop(e["card"]) != [1 - user, user]:
                 found.append(f"{e['turn']} 番のフラッシュ（カード {e['card']}）を、相手 → 使ったプレイヤーの順の 2 回の並べかえを終えずに使い終えた")
         elif kind not in _FACE_UP_STILL and (marks[0] or marks[1]):
@@ -8650,6 +8651,7 @@ def log_problems(state) -> list[str]:
             # v0.126: フラッシュ。先に相手プレイヤー、そのあと使ったプレイヤーが、それぞれ自分の山札の上からちょうど 5 枚を見る（見るのは自分の山札だけ）
             user = trainer_user(e["trainer_card"])
             done = v126["flash"].setdefault(e["trainer_card"], [])
+            v126["flash_user"][e["trainer_card"]] = user  # v0.320
             arranger = (1 - user) if not done else user
             if using_trainer.get(user) != e["trainer_card"] or len(done) >= 2 or e["player"] != arranger or e["owner"] != arranger or e["count"] != 5 \
                     or len(e["cards"]) != 5 or len(set(e["cards"])) != 5 \
