@@ -51,11 +51,36 @@
   "default_set_changed": false
  },
  "scenes": [
-  {"board": "こんらん", "default_set": "NT1", "tr40": "NT1", "tr41": "記録 → 入れ替えの決定 → こんらんのコイン"},
-  {"board": "手順 4 のコイン", "default_set": "NT1", "tr40": "NT1", "tr41": "記録 → 入れ替えの決定 → 手順 4 のコイン"},
-  {"board": "手順 4 の「うら」でワザが失敗", "default_set": "NT1", "tr40": "NT1", "tr41": "入れ替えはそのまま"},
-  {"board": "控えにベイビィポケモン", "default_set": "NT1", "tr40": "NT1", "tr41": "入れ替えて出たら、ベイビィポケモンのルールのコイン"},
-  {"board": "コインがない", "default_set": "ワザの要素の前に聞く", "tr40": "ワザの要素の前に聞く", "tr41": "同じログ"}
+  {
+   "board": "こんらん",
+   "default_set": "NT1",
+   "tr40": "NT1",
+   "tr41": "記録 → 入れ替えの決定 → こんらんのコイン"
+  },
+  {
+   "board": "手順 4 のコイン",
+   "default_set": "NT1",
+   "tr40": "NT1",
+   "tr41": "記録 → 入れ替えの決定 → 手順 4 のコイン"
+  },
+  {
+   "board": "手順 4 の「うら」でワザが失敗",
+   "default_set": "NT1",
+   "tr40": "NT1",
+   "tr41": "入れ替えはそのまま"
+  },
+  {
+   "board": "控えにベイビィポケモン",
+   "default_set": "NT1",
+   "tr40": "NT1",
+   "tr41": "入れ替えて出たら、ベイビィポケモンのルールのコイン"
+  },
+  {
+   "board": "コインがない",
+   "default_set": "ワザの要素の前に聞く",
+   "tr40": "ワザの要素の前に聞く",
+   "tr41": "同じログ"
+  }
  ],
  "audit": {
   "rejections_in_0_278_tr31_rerun": {
@@ -63,6 +88,47 @@
    "games": 1,
    "set": "CS-KYUURA-PLAY-TR31@1",
    "same_game_nt2": 3
+  },
+  "rerun_0_291": {
+   "commit": "a015b1e",
+   "set": "CS-KYUURA-PLAY-TR41@1",
+   "games": 1,
+   "rejections_before": 3,
+   "rejections_after": 0,
+   "other_rejections": {
+    "UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON": 3
+   },
+   "game_over": 1,
+   "convention_applied": {
+    "total": 1,
+    "by_game": [
+     1
+    ],
+    "detail": "PMCG5-048 の「うなりごえ」（手順 4 のコイン）。入れ替えを選び、手順 4 の「うら」でワザは失敗"
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR40@1",
+    "rejections": 3,
+    "convention_applied": 0
+   },
+   "log_audit_fix": {
+    "commit": "38178a0",
+    "found_by": "再生した局の log_problems（v0.36 の手順 4 のコインの位置）",
+    "changes": [
+     "v0.36: TR41 の規約の記録のあと、入れ替えの答え・入れ替えのログのあとに手順 4 のコインがあってよい",
+     "v0.114: コインの前に入れ替えて出たポケモンで、ベイビィポケモンのルールのコインを決め直す"
+    ]
+   },
+   "replayed_log_audit": {
+    "games": 2,
+    "audit_commit": "38178a0",
+    "log_problems": 0,
+    "s2a_problems": 0,
+    "observation_problems": 0
+   },
+   "not_covered": "こんらん・ベイビィポケモンのルールの場面の log_problems（実際の局で出ていない。盤面のテストだけ）",
+   "evidence": "kyuura-engine-verification-v0.291/tr41-nt1-rerun/（1 つ前の集合は tr41-nt1-probe/。道具は scripts/rerun_tr41_nt1.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
   }
  },
  "tests": {
@@ -70,6 +136,26 @@
   "new_tests": 17,
   "changed_modules": [
    "tests/log_audit.py"
+  ],
+  "full": [
+   {
+    "commit": "a015b1e",
+    "modules": 465,
+    "tests": 10585,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "runner": "tools/test_runner.py --jobs 0（24 プロセス・147 秒）"
+   },
+   {
+    "commit": "38178a0",
+    "modules": 465,
+    "tests": 10585,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "runner": "tools/test_runner.py --jobs 0（24 プロセス・158 秒）"
+   }
   ]
  }
 }
