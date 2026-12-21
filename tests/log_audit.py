@@ -1364,12 +1364,20 @@ def _effect_of_key(state, key: str | None):
     return state.effects.attack_effect(card_id, definition.attacks[int(index)], definition.attacks)
 
 
+def _power_zero_record(e: dict, player: int, pid) -> bool:
+    """v0.304（docs/audit-power-zero-cards-v0.304.md）: ログ ``e`` が、プレイヤー ``player`` のポケモン ``pid`` の特殊能力で選ぶカードが 0 枚になり、0 枚で続けた続行規約
+    PC-POWER-ZERO-CARDS@1（v0.259。TR12 からの集合）の記録か。規約の記録そのもの（集合にあるか・項目・すぐあとにカードを処理した出来事がないか）は ``s2a_problems`` が確かめる。"""
+    return e["kind"] == "convention_applied" and e.get("convention") in TR12_RULES and e.get("player") == player and e.get("pokemon_id") == pid
+
+
 def _follows_declaration(state, key: str, player: int, pid: int, e: dict) -> bool:
     """v0.42: 特殊能力 ``key``（プレイヤー ``player`` のポケモン ``pid`` が宣言した）の宣言のすぐあとのログ ``e`` が、その処理の最初のログか。コインを投げる
     特殊能力（ヒーリング・かおりのわな）は持ち主のそのコイン、かけつけるは自分の場の入れ替え（``switch`` の ``effect``）、ぶっしつこうかんは手札のトラッシュ
     （``discard_from_hand`` の ``power``。そのあいだに決定がある）、おくびょうはダメージカウンターをすべてとりのぞく処理（``remove_all_damage_counters`` の ``power``）。"""
     effect = _power_effect(state, key)
     kind = e["kind"]
+    if _power_zero_record(e, player, pid):
+        return True  # v0.304: 選ぶカードが 0 枚で続けた規約の記録が、処理の最初のログ
     if isinstance(effect, (E.CoinFossilAttackBonusThisTurn, E.CoinRecoverTrainerWithBenchLetters, E.CoinRecoverNamedFromDiscard)):
         # v0.122: ［げんしのゆめ］・［WANT］・［かせきのみちびき］は持ち主のコイン（「おもて」の結果は _power_coin_follows・v122_problems が確かめる）
         return kind == "coin_flip" and e["source"] == "power" and e.get("effect") == key and e["player"] == player and e.get("pokemon_id") == pid
@@ -1514,6 +1522,8 @@ def _power_coin_follows(state, coin: dict, e: dict) -> bool:
     「おもて」なら処理（power_heal・switch。そのあいだに決定がある）、「うら」なら何もしない（そのあとに処理がない）。"""
     effect = _power_effect(state, coin.get("effect"))
     kind = e["kind"]
+    if _power_zero_record(e, coin["player"], coin.get("pokemon_id")):
+        return True  # v0.304: コインの結果で選ぶカードが 0 枚になり、0 枚で続けた規約の記録
     if isinstance(effect, E.BlockOpponentHandTrainerOnHeads):
         # v0.132: ［ちえくらべ］。持ち主のコインのすぐあとに判定（trainer_reaction_check。中身と「おもて」のあとは v132_problems）
         return kind == "trainer_reaction_check" and e["power"] == coin["effect"] and e["player"] == coin["player"] and e["result"] == coin["result"] \
