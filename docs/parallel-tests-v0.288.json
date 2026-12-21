@@ -16,27 +16,96 @@
   "zero_means": "os.cpu_count()",
   "unit": "収集した順で同じモジュールのテストが続く一まとまり（unittest のモジュールの準備の単位）",
   "start_method": "fork",
-  "other_options": ["--timings", "--progress"]
+  "other_options": [
+   "--timings",
+   "--progress"
+  ]
  },
  "card_sources_check": {
   "file": "scripts/check_card_sources.py",
-  "functions": ["play_text_targets", "registered_cards"],
+  "functions": [
+   "play_text_targets",
+   "registered_cards"
+  ],
   "index": "_registry_index",
   "cause": "カード 1 枚ごとに登録表の全部のワザ・特殊能力を並べ直して探していた（カードの数の 2 乗）",
   "output_changed": false,
   "cards_compared": 1374,
-  "check_seconds": {"before": 3.1, "after": 0.39},
-  "module_seconds": {"module": "tests.test_card_sources", "before": 338, "after": 33}
+  "check_seconds": {
+   "before": 3.1,
+   "after": 0.39
+  },
+  "module_seconds": {
+   "module": "tests.test_card_sources",
+   "before": 338,
+   "after": 33
+  }
  },
  "measurements": {
   "cpus": 24,
   "runs": [
-   {"jobs": 1, "commit": "7ee8470", "tests": 10525, "failures": 0, "errors": 0, "skipped": 1, "seconds_approx": 2700},
-   {"jobs": 24, "card_sources_fixed": false, "tests": 10525, "failures": 0, "errors": 0, "skipped": 1, "seconds": 339},
-   {"jobs": 24, "card_sources_fixed": true, "timings": true, "tests": 10530, "failures": 0, "errors": 0, "skipped": 1, "seconds": 128}
+   {
+    "jobs": 1,
+    "commit": "7ee8470",
+    "tests": 10525,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "seconds_approx": 2700
+   },
+   {
+    "jobs": 24,
+    "card_sources_fixed": false,
+    "tests": 10525,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "seconds": 339
+   },
+   {
+    "jobs": 24,
+    "card_sources_fixed": true,
+    "timings": true,
+    "tests": 10530,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "seconds": 128
+   },
+   {
+    "jobs": 24,
+    "commit": "4745e4f",
+    "card_sources_fixed": true,
+    "timings": true,
+    "tests": 10534,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "seconds": 134
+   }
   ],
   "skipped_test": "tests.test_cross_version_compatibility.FullComparisonTest.test_no_differences",
-  "longest_module_after": {"module": "tests.test_effect_preflight_v0_3d", "seconds": 106}
+  "longest_module_after": {
+   "module": "tests.test_effect_preflight_v0_3d",
+   "seconds": 106
+  },
+  "serial_comparison": {
+   "jobs": 1,
+   "tests": 10530,
+   "seconds": 2345,
+   "skipped": 1,
+   "same_test_ids_as_parallel": true,
+   "same_skipped_as_parallel": true,
+   "failures": 3,
+   "errors": 0,
+   "failed": [
+    "tests.test_preset_decks_v0_20.StartGameTest.test_version",
+    "tests.test_replay_record_v0_153.IdentityTest.test_same_content_same_identity",
+    "tests.test_replay_run_v0_154.HashSeedTest.test_records_and_replay_do_not_depend_on_hash_seed"
+   ],
+   "cause": "実行の途中で同じ作業フォルダの版を 0.288.0 に上げた（ディスクの版と、実行の初めに読み込んだ 0.287.0 を比べるテスト）",
+   "rechecked": "版を上げたあとの状態で 3 件を実行し直して通った。24 プロセスの全体の実行（4745e4f）でも通った"
+  }
  },
  "new_tests": {
   "tests/test_test_runner.py": 5,

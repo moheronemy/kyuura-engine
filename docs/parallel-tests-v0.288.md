@@ -48,9 +48,15 @@ python3 tools/test_runner.py -j 8 --progress tests.test_catalog_contract tests.t
 | 1 プロセス（v0.287 の全体のテスト） | 10,525 件 | 失敗・エラーなし（スキップ 1） | 約 45 分 |
 | 24 プロセス、検査の直しの前 | 10,525 件 | 失敗・エラーなし（スキップ 1） | 339 秒 |
 | 24 プロセス、直しのあと、長いモジュールから | 10,530 件 | 失敗・エラーなし（スキップ 1） | 128 秒 |
+| 24 プロセス、`4745e4f`（版 0.288.0）、長いモジュールから | 10,534 件 | 失敗・エラーなし（スキップ 1） | 134 秒 |
 
 - **スキップの 1 件:** どの実行でも、`tests.test_cross_version_compatibility.FullComparisonTest.test_no_differences`（大きな比較。`KYUURA_COMPAT_BASE=4bd97bf` を設定したときだけ）です。
 - **直しのあとの件数:** 10,530 件で、この版の新しいテスト 5 件（`tests/test_test_runner.py`）が増えた分です。新しいテストのファイル `tests/test_parallel_tests_v0_288.py` も、このあとの全体のテストに入ります。
+- **1 プロセスとの比べ:** 直しのあとの作業中の状態（10,530 件。新しいテストのファイル `tests/test_parallel_tests_v0_288.py` を作る前）を、`--jobs` を付けずに 1 プロセスでも実行しました（2,345 秒。約 39 分）。
+  - **同じだったもの:** 収集したテストの id（10,530 件）とスキップの 1 件は、24 プロセスの実行と同じでした。
+  - **失敗した 3 件:** `tests.test_preset_decks_v0_20.StartGameTest.test_version`・`tests.test_replay_record_v0_153.IdentityTest.test_same_content_same_identity`・`tests.test_replay_run_v0_154.HashSeedTest.test_records_and_replay_do_not_depend_on_hash_seed` が失敗しました。
+  - **失敗の原因:** 実行の途中で、同じ作業フォルダで版を 0.288.0 に上げたためです。この 3 件は、ディスクの版（`pyproject.toml`、または新しいプロセスが読み込むエンジン）と、実行の初めに読み込んだ版（0.287.0）を比べます。
+  - **確かめ:** 版を上げたあとの状態で 3 件を実行し直すと通りました。24 プロセスの全体の実行（`4745e4f`）でも通っています。ほかの 10,527 件は通りました。
 - **いちばん長いモジュール:** 直しのあとは `tests.test_effect_preflight_v0_3d`（約 106 秒）で、全体の時間はこれでほぼ決まります。
 
 ## 5. 検査
