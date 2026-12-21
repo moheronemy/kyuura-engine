@@ -1018,6 +1018,19 @@
    "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR37 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   },
   {
+   "version": "0.288.0",
+   "work": "全体のテストを複数のプロセスで並べて実行する道具（tools/test_runner.py --jobs）と、カードデータの採用の記録の検査（scripts/check_card_sources.py）の 2 乗の時間の直し",
+   "document": "docs/parallel-tests-v0.288.md",
+   "base": {
+    "commit": "1f0f21b",
+    "branch_of_base": "main（0.287.0）"
+   },
+   "approval": "利用者の依頼（2026-12-21。テストの並列化）。エンジンの動作・ルールの読み方・規約・規約の集合・decision_status・continuation_agreements は変えていない",
+   "changed_entries": [],
+   "new_entries": [],
+   "unchanged": "停止コード・事例・族・安全境界・方針の案・停止箇所の行番号は変えていない"
+  },
+  {
    "version": "0.289.0",
    "work": "こんらん状態のポケモンが手順 4 でワザを失敗したら、こんらんのコインは投げない続行規約 1 件（AC6）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR39@1）",
    "document": "docs/play-convention-tr39-v0.289.md",
