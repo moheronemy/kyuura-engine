@@ -5218,7 +5218,13 @@ def log_problems(state) -> list[str]:
                 found.append(f"{w['turn']} 番のしんかのほうしの選んだポケモン {targets} が、自分の場の「{'」「'.join(sorted(names))}」（{sorted(w['spore_candidates'])}）から重ならずに選んだものではない")
             if len({e["pokemon_id"] for e in evolved}) != len(evolved) or any(e["pokemon_id"] not in (targets or ()) or e.get("source_zone") != "deck" for e in evolved):
                 found.append(f"{w['turn']} 番のしんかのほうしの進化 {[e['pokemon_id'] for e in evolved]} が、選んだポケモン {targets} それぞれに山札から 1 回ずつではない")
-            if shuffles > 1 or (evolved and shuffles != 1) or (not targets and shuffles) or ("shuffle" in order and "evolve" in order[order.index("shuffle"):]):
+            # v0.308（docs/audit-spore-zero-v0.308.md）: 選べるポケモンがいるのに 0 匹を選び、続行規約 PC-UP-TO-ZERO-CHOICE@1（v0.258。TR11 からの集合。「進化させずに、山札を
+            # 切る」）で続けたなら、山札を切る 1 回がある。記録はそのプレイヤーのもので、選べた数が場の候補の数（1 以上）、山札を切るログより前
+            zero = [i for i, (kind, e) in enumerate(w["events"]) if kind == "convention_applied" and e.get("convention") in TR11_RULES
+                    and e.get("player") == w["player"] and e.get("available") == len(w["spore_candidates"]) >= 1]
+            zero_ok = (not targets and not evolved and shuffles == 1 and len(zero) == 1
+                       and zero[0] < next(i for i, (kind, e) in enumerate(w["events"]) if kind == "shuffle" and e.get("effect") == w["key"]))
+            if shuffles > 1 or (evolved and shuffles != 1) or (not targets and shuffles and not zero_ok) or ("shuffle" in order and "evolve" in order[order.index("shuffle"):]):
                 found.append(f"{w['turn']} 番のしんかのほうしの山札を切ったログ {order} が、山札を見たあと・すべての進化のあとの 1 回ではない")
         return found
 
