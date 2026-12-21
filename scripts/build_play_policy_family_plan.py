@@ -450,6 +450,15 @@ SPEC_ADOPTIONS.update({
                                            "note": ("NT1 の規約（変わり身の術の入れ替えが先。ワザの要素より先に投げるコインはそのあと）。"
                                                     "族のほかのコード（XP1 など）は入っていない")},
 })
+# v0.292（docs/play-convention-tr42-v0.292.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F9 の採用（候補ではない）
+_TR42_ADOPTION = {"on": "2026-12-21", "by": "user", "version": "0.292.0", "set": ["CS-KYUURA-PLAY-TR42", 1], "document": "docs/play-convention-tr42-v0.292.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-NINJA-TRICK-RETURNS-WITH-POKEMON": {**_TR42_ADOPTION, "convention": ["PC-NINJA-TRICK-RETURNS-WITH-POKEMON", 1],
+                                            "scenes": ["UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON"],
+                                            "note": ("NT2 の規約（変わり身の術も、ポケモンといっしょに山札・手札にもどす）。"
+                                                     "族のほかのコード（NT3 など）は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

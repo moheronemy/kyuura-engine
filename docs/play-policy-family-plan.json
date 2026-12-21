@@ -10421,7 +10421,11 @@
     "docs/reactive-decisions-v0.65.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の説明の読み方（同じ言い回しの別のカードに広げない）"
+   "individual_reason": "カード固有の説明の読み方（同じ言い回しの別のカードに広げない）",
+   "adopted_convention": [
+    "PC-NINJA-TRICK-RETURNS-WITH-POKEMON",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_NINJA_TRICK_UNDER_TRAINER_BAN",

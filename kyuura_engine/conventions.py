@@ -1929,9 +1929,46 @@ SETS = MappingProxyType({
                                                  "続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.292（docs/play-convention-tr42-v0.292.md）: キョウ秘伝,変わり身の術がついたポケモンを、ついているすべてのカードといっしょに山札・手札にもどす効果では、変わり身の術も
+# いっしょにもどす（「バトル場をはなれた時、このカードをトラッシュする」ははたらかせない。NT2。2026-12-21 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の
+# F9）。プレイ用の取り決めで、公式の裁定ではない（NT2 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR42@1 だけに入れる。
+# 当てるのは ``zones._ninja_trick_guard``・``zones._ninja_trick_record``・``resolution.programs.ninja_trick_leave_question``・セキチクシティジムの選べるもの
+TR42_SET_ID = "CS-KYUURA-PLAY-TR42"
+TR42_ADOPTION = ("利用者の決定（2026-12-21。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F9 の案 A: 変わり身の術も、ポケモンといっしょにもどす。明示的に選んだ新しい"
+                 "プレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR42_REFERENCES = ("docs/play-convention-tr42-v0.292.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+NINJA_TRICK_RETURNS_WITH_POKEMON_ID = "PC-NINJA-TRICK-RETURNS-WITH-POKEMON"
+
+_TR42_CONVENTIONS = (
+    Convention(NINJA_TRICK_RETURNS_WITH_POKEMON_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "キョウ秘伝,変わり身の術がついたポケモンを、ついているすべてのカードといっしょに山札・手札にもどす効果では、変わり身の術も、ほかのついているカードと同じく"
+               "いっしょにもどす（「バトル場をはなれた時、このカードをトラッシュする」ははたらかせない）",
+               content={"adoption": TR42_ADOPTION,
+                        "applies_when": ("NT2 の停止コードで止める、変わり身の術がついたポケモンを、ついているすべてのカードといっしょに山札・手札にもどすとき（ワザ・特殊能力・トレーナー・"
+                                         "スタジアムの効果。zones.return_in_play_to_deck・return_in_play_to_hand）"),
+                        "identification": "停止コード UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON。カード ID では分けない",
+                        "on_apply": {"log": "もどすログ（return_in_play_to_deck・return_in_play_to_hand）の直前に convention_applied を 1 回（全員に公開）",
+                                     "effect": ("止めずに、変わり身の術を、ポケモン・ほかのついているカードといっしょに、ポケモンの持ち主の山札・手札にもどす（ログの trainers に入る）。"
+                                                "変わり身の術をトラッシュしない（discard_attached_trainer のログはない）。セキチクシティジムでは、変わり身の術がついたポケモンも選べる")},
+                        "record": ["player", "pokemon_id", "cards"],
+                        "unchanged": ["バトル場からベンチにもどる（にげる・入れ替え）ときのトラッシュ（今の処理）", "きぜつのときのトラッシュ（今の処理）",
+                                      "「バトル場をはなれられない」の停止（AL2）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON",), references=TR42_REFERENCES),
+)
+TR42_MEMBERS = tuple((c.id, c.version) for c in _TR42_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR42_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR42_SET_ID, 1): ConventionSet(TR42_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR41_SET_ID, 1)].members + TR42_MEMBERS,
+                                    description=("v0.292 の開発用の部分的な集合: CS-KYUURA-PLAY-TR41@1 の 60 規約と、変わり身の術がついたポケモンを山札・手札にもどすとき、変わり身の術も"
+                                                 "いっしょにもどす続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2010,6 +2047,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN", 1): "sha256:4d738d1d84f45f9cec7016b4d2a3371c3f7ff70e3a6954148cc1d54b9a0fc8b9",  # v0.289: 手順 4 で失敗したら、こんらんのコインは投げない
     ("PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT", 1): "sha256:931802f5094529661cd63b467fa17011679262ba6a1d40dfaa9b40ef07a84a71",  # v0.290: はがすのはワザの効果（HC1）
     ("PC-NINJA-TRICK-BEFORE-ATTACK-COINS", 1): "sha256:72fd7c0ff639dc413e823353400dca7536fb6750dd74e492868ce631ac34ec7d",  # v0.291: 変わり身の術の入れ替えが先（NT1）
+    ("PC-NINJA-TRICK-RETURNS-WITH-POKEMON", 1): "sha256:1f0078582016746a221a4d87d26cfc74199a964b0f2e7d96097d24941701fc1b",  # v0.292: 変わり身の術もいっしょにもどす（NT2）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2054,6 +2092,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR39", 1): "sha256:8ae741cc10625c9bb6d5b920980e468e18527c4658dfd1368c59e43b08f6bdcb",  # v0.289: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR40", 1): "sha256:ea47bc6498b4ca57e14052471606283a66aab8c41de8d1aa7faec06f790b93c5",  # v0.290: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR41", 1): "sha256:6959666331237999ac581aad72ef8a754043472147e85f005d3dd666a5b469a6",  # v0.291: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR42", 1): "sha256:bde7b2fcfc34d5c6b05ed60291a4c792062036b362af59f629aad6a3c548784d",  # v0.292: 開発用の部分的な集合
 })
 
 

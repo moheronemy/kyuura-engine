@@ -266,7 +266,7 @@ def return_in_play_to_deck(state: GameState, player: int, pokemon: PokemonInPlay
     ``power``）を渡す（``effect``・``trainer``・``stadium``・``power`` のちょうど一つ）。
     """
     p = state.players[player]
-    _ninja_trick_guard(state, pokemon)  # v0.65（NT2）
+    ninja = _ninja_trick_guard(state, pokemon)  # v0.65（NT2）
     trainers = tuple(t.card for t in pokemon.trainers)
     cards = (*pokemon.cards(), *pokemon.energy, *trainers)
     on_bench = any(b is pokemon for b in p.bench)
@@ -282,6 +282,7 @@ def return_in_play_to_deck(state: GameState, player: int, pokemon: PokemonInPlay
     source = ({"effect": effect} if effect is not None else {"trainer_card": trainer} if trainer is not None
               else {"stadium_card": stadium} if stadium is not None else {"power": power})
     disguise = {} if pokemon.disguise is None else {"disguise": pokemon.disguise}  # v0.49: 「ばける」でのせていた進化カード（いっしょにもどす）
+    _ninja_trick_record(state, ninja, player, pokemon)  # v0.292（NT2 の続行規約）
     state.add_event("return_in_play_to_deck", player=player, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, **source, cards=cards,
                     evolution_stack=pokemon.evolution_stack, energy=tuple(pokemon.energy), trainers=trainers, damage=pokemon.damage, **disguise)
     _left_active(state, player, pokemon, not on_bench)
@@ -377,7 +378,7 @@ def return_in_play_to_hand(state: GameState, player: int, pokemon: PokemonInPlay
     """
     p = state.players[player]
     trainers = tuple(t.card for t in pokemon.trainers)
-    _ninja_trick_guard(state, pokemon)  # v0.65（NT2）
+    ninja = _ninja_trick_guard(state, pokemon)  # v0.65（NT2）
     cards = (*pokemon.cards(), *pokemon.energy, *trainers)
     on_bench = any(b is pokemon for b in p.bench)
     sources = [value for value in (effect, power, trainer, stadium) if value is not None]
@@ -394,6 +395,7 @@ def return_in_play_to_hand(state: GameState, player: int, pokemon: PokemonInPlay
     disguise = {} if pokemon.disguise is None else {"disguise": pokemon.disguise}  # v0.49: 「ばける」でのせていた進化カード（いっしょにもどす）
     if log_zone:
         source["zone"] = "bench" if on_bench else "active"
+    _ninja_trick_record(state, ninja, player, pokemon)  # v0.292（NT2 の続行規約）
     state.add_event("return_in_play_to_hand", player=player, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, **source, cards=cards,
                     evolution_stack=pokemon.evolution_stack, energy=tuple(pokemon.energy), trainers=trainers, damage=pokemon.damage, **disguise)
     _left_active(state, player, pokemon, not on_bench)
@@ -1582,17 +1584,34 @@ def return_expired_set_aside(state: GameState) -> None:
             return_set_aside(state, group, reason="expired")
 
 
-def _ninja_trick_guard(state: GameState, pokemon: PokemonInPlay) -> None:
+def _ninja_trick_guard(state: GameState, pokemon: PokemonInPlay):
     """v0.65（NT2。docs/reactive-decisions-v0.65.md 6 章）: 「バトル場をはなれた時、このカードをトラッシュする」カード（キョウ秘伝,変わり身の術。効果の登録表の
     ``discard_on_leaving_active``）がついているポケモンを、ついているカードといっしょに山札・手札にもどすなら、このカードをもどすかトラッシュするかが決まらないので止める
     （状態を変える前）。ワザの要素は、ここに来る前に問い ``ninja_trick_leaves_play`` で止める（先読みが宣言の前に見つける）。ここは特殊能力・トレーナー・スタジアムの経路の
-    最後の確かめ。"""
+    最後の確かめ。v0.292: NT2 の続行規約があれば止めず、(照会の結果, 変わり身の術) を返す（ついていなければ None）。"""
     tricks = [t.card for t in pokemon.trainers if (entry := state.effects.trainer_entry(state.cards[t.card].card_id)) is not None
               and entry.effect.discard_on_leaving_active]
-    if tricks:
-        raise UnsupportedError(
-            "UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON",
-            f"ポケモン {pokemon.pokemon_id}（変わり身の術 {tricks}）: キョウ秘伝,変わり身の術がついているポケモンを、ついているすべてのカードといっしょに山札・手札にもどす"
-            "効果で、このカードもいっしょにもどすか、「そのポケモンがバトル場をはなれた時、このカードをトラッシュする」にしたがってトラッシュするかは、印刷の文面・kyuura の"
-            "記録から決められないので扱わない（NT2）",
-        )
+    if not tricks:
+        return None
+    from .effects import ninja_trick_returns_continuation
+
+    lookup = ninja_trick_returns_continuation(state)  # v0.292: NT2 の続行規約（いっしょにもどす）。記録は ``_ninja_trick_record``（もどすログの直前）
+    if lookup is not None:
+        return lookup, tuple(tricks)
+    raise UnsupportedError(
+        "UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON",
+        f"ポケモン {pokemon.pokemon_id}（変わり身の術 {tricks}）: キョウ秘伝,変わり身の術がついているポケモンを、ついているすべてのカードといっしょに山札・手札にもどす"
+        "効果で、このカードもいっしょにもどすか、「そのポケモンがバトル場をはなれた時、このカードをトラッシュする」にしたがってトラッシュするかは、印刷の文面・kyuura の"
+        "記録から決められないので扱わない（NT2）",
+    )
+
+
+def _ninja_trick_record(state: GameState, ninja, player: int, pokemon: PokemonInPlay) -> None:
+    """v0.292（docs/play-convention-tr42-v0.292.md）: NT2 の続行規約で、変わり身の術をポケモンといっしょにもどすときの記録 ``convention_applied``（もどすログの直前。
+    ``player`` はポケモンの持ち主、``cards`` はいっしょにもどす変わり身の術。どれも場のカードで公開）。「バトル場をはなれた時、このカードをトラッシュする」ははたらかせない。"""
+    if ninja is None:
+        return
+    from .conventions import record_application
+
+    lookup, tricks = ninja
+    record_application(state, lookup, player=player, pokemon_id=pokemon.pokemon_id, cards=tricks)
