@@ -2155,6 +2155,7 @@ def log_problems(state) -> list[str]:
     using_trainer: dict[int, int | None] = {0: None, 1: None}  # v0.25: 使っている最中のトレーナー（play_trainer から discard_trainer まで）
     egg_looked: dict[int, bool] = {}  # v0.120: たまごの化石を使っている最中に、使ったプレイヤーが山札を見たか（見た場合だけ山札を切る）
     empty_decks: dict[int, int] = {}  # v0.318: あたためるで山札を切らなかったので、山札が 0 枚のはずのプレイヤー → その番
+    promoted_now: int | None = None  # v0.319: きぜつのあとの交代で今出たポケモンの番号
     howl_milled: dict[int, tuple[str, set[int]]] = {}  # v0.86: ［おたけび］で今トラッシュしたカード（プレイヤーごと。power_attach_from_discard で確かめる）
     outer_trainers: dict[int, list] = {}  # v0.58: 内側のカードを使っている間の外側のトレーナー（サイキックコントロール。プレイヤーごとに積む）
     attached_this_turn = 0  # この番の、手札からつける通常の操作（attach_energy）でつけた枚数（v0.6。v0.59 からカツラの 2 枚を 2 と数える）
@@ -7072,6 +7073,10 @@ def log_problems(state) -> list[str]:
                 and isinstance(_power_effect(state, previous.get("effect")), CoinConditionOnEitherActive):
             condition_due = (previous, e["pokemon_id"])
         power_knock_out = False
+        if kind == "promote_active":
+            promoted_now = ids.get(e["pokemon"])  # v0.319: 今、交代で出たポケモン（続く［まきびし］のあいだだけ覚える）
+        elif kind not in ("spikes_damage", "knock_out"):
+            promoted_now = None
         if power_ko_due is not None:
             due_pid, power_ko_due = power_ko_due, None
             if kind == "knock_out" and ids.get(e["pokemon"]) == due_pid and e.get("timing") == "power":
@@ -10360,11 +10365,14 @@ def log_problems(state) -> list[str]:
                 discard[e["player"]].extend((*e["energy"], *e["trainers"]))
         elif kind == "knock_out":
             pid = ids[e["pokemon"]]
+            # v0.319（docs/audit-promotion-spikes-ko-v0.319.md）: きぜつのあとの交代で出たポケモンが、［まきびし］で HP 以上になったきぜつ（timing power。v0.87）
+            promotion_spikes = e.get("timing") == "power" and prior is not None and prior["kind"] == "spikes_damage" and prior.get("knocked_out") is True \
+                and prior.get("target_pokemon_id") == pid and promoted_now == pid
             tools_on.pop(pid, None)  # v0.81: ついていたどうぐもトラッシュした
             if pid not in in_play:
                 problems.append(f"場にいないポケモン {pid} がきぜつした")
             # v0.59: ［エネエネ］のきぜつは HP によらない。v0.122: ［かせきか］で退化して最大HPが下がったポケモンも、特殊能力の処理のあとのきぜつ
-            if (e.get("timing") == "power") != (power_knock_out or "to_energy" in e or ((pid, e["turn"]) in power_devolved and e.get("timing") == "power")):
+            if (e.get("timing") == "power") != (power_knock_out or "to_energy" in e or promotion_spikes or ((pid, e["turn"]) in power_devolved and e.get("timing") == "power")):
                 problems.append(f"{e['turn']} 番のきぜつ（ポケモン {pid}・timing {e.get('timing')}）が、特殊能力の処理のすぐあとのきぜつと合わない")
             # v0.61: バトル場は穴だらけ!（使い終えたあと）でダメージを受けたポケモン（どちらのプレイヤーのポケモンでもよい）のきぜつも
             devolved_ko = (pid, e["turn"]) in trainer_devolved and e["player"] == turn_player
