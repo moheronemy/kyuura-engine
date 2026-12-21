@@ -1380,6 +1380,16 @@ def _prevented_side_matches(state, source: str, result, element) -> bool:
     return result in ("heads", "tails") and element == _CONDITION_ELEMENT[either.group(1 if result == "heads" else 2)]
 
 
+def _stated_short_processed(events, key: str, player: int, required: int) -> int | None:
+    """v0.316（docs/audit-attack-stated-short-v0.316.md）: ワザ ``key`` の出来事 ``events``（種類, ログ）の中の、続行規約 PC-STATED-CARDS-SHORT@1（v0.257。TR10 からの集合）の記録の処理した数。
+    ちょうど 1 つで、使ったプレイヤー・発生元・必要な数（``required``）が合い、選べる数 = 処理した数 < 必要な数のとき。なければ None（記録の形は ``s2a_problems`` が確かめる）。"""
+    found = [x for k, x in events if k == "convention_applied" and x.get("convention") in TR10_RULES and x.get("source") == key]
+    if len(found) != 1 or found[0].get("player") != player or found[0].get("required") != required:
+        return None
+    available, processed = found[0].get("available"), found[0].get("processed")
+    return processed if type(processed) is int and available == processed and 0 <= processed < required else None
+
+
 def _heal_allocations(caps: list[int], total: int) -> int:
     """v0.312: ポケモンごとに ``caps`` 個まで・合計 ``total`` 個までダメージカウンターをとりのぞく組の数（0 個の組を除く）。"""
     ways = [1] + [0] * total  # 合計ごとの組の数
@@ -5252,7 +5262,9 @@ def log_problems(state) -> list[str]:
             if coins and not heads and (hit or not failed or discarded):
                 found.append(f"{w['turn']} 番のたつまき（{w['key']}）がすべて「うら」なのに、失敗していない・ダメージ・トラッシュがある")
             skipped = any(kind in ("knock_out", "effect_prevented", "damage_prevented", "energy_discard_voided", "attack_evaded") for kind, _ in w["events"])
-            if heads and discarded not in (heads, 0) or (heads and not discarded and not skipped and w["opp_energy"] >= heads):
+            wanted = _stated_short_processed(w["events"], w["key"], w["player"], heads)  # v0.316: ついているカードが足りず、続行規約であるだけをトラッシュした
+            wanted = heads if wanted is None else wanted
+            if heads and discarded not in (wanted, 0) or (heads and not discarded and not skipped and w["opp_energy"] >= heads):
                 found.append(f"{w['turn']} 番のたつまき（{w['key']}）でトラッシュした相手のエネルギーカード {discarded} 枚が、「おもて」の数 {heads} ではない")
         spore = V120_SPORE.fullmatch(v111_printed_text(w["key"]) or "")
         if spore is not None and not w["confused_failed"]:
@@ -6646,6 +6658,8 @@ def log_problems(state) -> list[str]:
             elif len(w["coins"]) != int(matched.group(1)):
                 found.append(f"{key} のコイン {len(w['coins'])} 枚が、説明の {matched.group(1)} 枚と違う")
             expected = 0 if reasons and reasons[0] in ("no_candidates", "no_target", "no_heads") else heads
+            short = _stated_short_processed(events, key, player, heads)  # v0.316: 山札に足りず、続行規約であるだけをつけた
+            expected = expected if short is None else short
             if not log_ended and (len(attached) != expected or (reasons == ["no_heads"] and heads)):
                 found.append(f"{key} でつけたカード {len(attached)} 枚（理由 {reasons}）が、「おもて」の数 {heads} と合わない")
             for pid, uid in attached:
