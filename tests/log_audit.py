@@ -2494,6 +2494,8 @@ def log_problems(state) -> list[str]:
             found.append(f"{where} が、そのポケモンのワザの処理の中にない")
         return found
 
+    shift_keeps = _shift_color_keeps(state)  # v0.303
+
     def type_readings_now(pid: int) -> tuple:
         """v0.48: ログから組み立てた、ポケモン ``pid`` の色の読み方（``effects.type_readings`` と同じ求め方。［へんしょく］の記録が、使った番のうちで、ベンチに
         もどっておらず、いちばん上のカードが同じで、この力が消えていない（ねむり・マヒ・こんらん・かがくへんかガス）なら変えた色だけ。記録があって決まらなければ
@@ -2518,6 +2520,9 @@ def log_problems(state) -> list[str]:
                 if isinstance(state.effects.power_effect(definition.id, power), ShiftColor):
                     works = pid not in exclusive and not [g for _, g in working_gases() if g.suppresses(power)]
             determined = shift["turn"] == current_turn and not shift["returned"] and shift["source_card"] == top[pid] and works
+            # v0.303（docs/audit-shift-color-keeps-v0.303.md）: 続行規約 PC-SHIFT-COLOR-KEEPS@1（v0.286。TR37 からの集合）があれば、いちばん上のカードが使ったときと同じ記録の色は、
+            # 使った番のあと・ベンチにもどったあと・この力が消えているあいだも 1 つの読み方（観測の確かめの _effective_from_state と同じ条件）
+            determined = determined or (shift["source_card"] == top[pid] and shift_keeps)
             base = (shift["color"],) if determined or shift["color"] is printed else (shift["color"], printed)
         record = color_types.get(pid)
         if record is None or pid not in top or record["source_card"] not in (top[pid], disguised.get(pid)):
