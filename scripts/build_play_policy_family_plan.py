@@ -459,6 +459,16 @@ SPEC_ADOPTIONS.update({
                                             "note": ("NT2 の規約（変わり身の術も、ポケモンといっしょに山札・手札にもどす）。"
                                                      "族のほかのコード（NT3 など）は入っていない")},
 })
+# v0.293（docs/play-convention-tr43-v0.293.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F11 の採用（候補ではない）
+_TR43_ADOPTION = {"on": "2026-12-21", "by": "user", "version": "0.293.0", "set": ["CS-KYUURA-PLAY-TR43", 1], "document": "docs/play-convention-tr43-v0.293.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-FACE-UP-DECK-TAKE-SHOWN": {**_TR43_ADOPTION, "convention": ["PC-FACE-UP-DECK-TAKE-SHOWN", 1],
+                                   "scenes": ["UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#draw", "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#decision-halt",
+                                              "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#quiz-precheck"],
+                                   "note": ("FU3 の規約（見えないまま手札へ移すおもてのカードは、相手にも見えるものとして進める）。"
+                                            "族の案 PC-FACE-UP-DECK のほかのコード（FU2・FU4〜FU6）は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

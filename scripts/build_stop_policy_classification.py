@@ -925,6 +925,25 @@ CONTINUATION_AGREEMENTS += [
                  "もどすログの直前に規約の記録を書き、変わり身の術をいっしょに持ち主の山札・手札にもどす（実装の読み方）。バトル場からベンチにもどるときのトラッシュ・"
                  "厳密側の停止（NT2）は active のまま")},
 ]
+# v0.293（docs/play-convention-tr43-v0.293.md）: フラッシュでおもてにした山札のカードを見えないまま手札へ移すとき、相手にも見えるものとして進める続行規約の採用（2026-12-21 の
+# 利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F11 の案 A）。開発用の部分的な集合 CS-KYUURA-PLAY-TR43@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR43_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-21",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F11 の案 A: 山札から移すおもてのカードは、相手にも見えるものとして進める。"
+                                   "入れ方は続行規約。規約 PC-FACE-UP-DECK-TAKE-SHOWN@1・集合 CS-KYUURA-PLAY-TR43@1（TR42@1 の 61 規約 + 1）・TR43 を明示選択した対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR43-SET", "source": TR43_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR43@1（CS-KYUURA-PLAY-TR42@1 の 61 規約と TR43 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR43@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1〜TR42@1 は同じ ID・版・"
+                 "中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR43-FACE-UP-DECK-TAKE-SHOWN", "source": TR43_AGREEMENT_SOURCE,
+     "statement": ("PC-FACE-UP-DECK-TAKE-SHOWN@1: フラッシュでおもてにした山札のカードを、いちばん上として見えないまま手札へ移す処理（上から 2 枚以上をまとめて引く・取る、"
+                   "山札の途中から取る）では、移すおもてのカードは相手にも見えるものとして進める。"),
+     "reading": ("停止コード UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE（FU3）の 3 つの事例（#draw: 引く前の確かめ faceup.require_draw_through_face_up、#decision-halt: コマンドのあとの"
+                 "確かめ faceup.command_problem と、決定への答えのどれでも当たるときの HALTED、#quiz-precheck: クイズ・カードめくりゲームの使う前の確かめ。規約は "
+                 "faceup.hidden_take_continuation で引く）。止めずに手札へ移し、コマンドの終わりに、持ち主・事例ごとに規約の記録と face_up_deck_taken（全員に公開。移したカードの "
+                 "uid・カードの id）を書く（faceup.settle。実装の読み方）。FU1・FU2・FU4〜FU6・厳密側の停止（FU3）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1030,6 +1049,10 @@ DECISION_STATUS = {
                                    "ほかの文面の読み方・厳密側は未決のまま。v0.292: NT2（変わり身の術がついたポケモンを、ついているすべてのカードといっしょに山札・手札に"
                                    "もどすとき）を、続行側の集合 CS-KYUURA-PLAY-TR42@1 の規約 PC-NINJA-TRICK-RETURNS-WITH-POKEMON@1（変わり身の術もいっしょにもどす）として採用。"
                                    "ほかの文面の読み方・厳密側は未決のまま")},
+    "DEC-FACE-UP-DECK": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR43-FACE-UP-DECK-TAKE-SHOWN"],
+                         "note": ("v0.293: FU3（いちばん上として見えないまま、おもてのカードを手札へ移す）を、続行側の集合 CS-KYUURA-PLAY-TR43@1 の規約 "
+                                  "PC-FACE-UP-DECK-TAKE-SHOWN@1（移すおもてのカードは相手にも見えるものとして進める）として採用。FU1・FU2・FU4〜FU6・PC-FACE-UP-DECK の案の"
+                                  "ほかの部分・厳密側は未決のまま")},
     "DEC-LASTING-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-SOURCE-LEFT", "AGR-PLAY-TR8-LUCKY-STADIUM-REPLACEMENT"],
                              "note": ("v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・"
                                       "ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」の"
@@ -2665,6 +2688,16 @@ UPDATES = [
                          "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
      "new_entries": ["continuation_agreements（AGR-PLAY-TR42-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR41 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"},
+    {"version": "0.293.0", "work": "フラッシュでおもてにした山札のカードを見えないまま手札へ移すとき、相手にも見えるものとして進める続行規約 1 件（FU3）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR43@1）",
+     "document": "docs/play-convention-tr43-v0.293.md",
+     "base": {"commit": "fc28037", "branch_of_base": "main（0.292.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR43-* の 2 項目（2026-12-21。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-FACE-UP-DECK を decision_required から partly_agreed にした（合意 1 項目）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-FACE-UP-DECK の状態・合意・注記）",
+                         "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR43-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR42 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}

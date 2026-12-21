@@ -1,0 +1,112 @@
+{
+ "format": "kyuura-play-convention-tr43/1",
+ "date": "2026-12-21",
+ "document": "docs/play-convention-tr43-v0.293.md",
+ "branch": "claude/f11-v0293",
+ "base_commit": "fc28037",
+ "engine_version": "0.293.0",
+ "decision": {
+  "date": "2026-12-21",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F11",
+  "statements": [
+   "案 A: 山札から移すおもてのカードは、相手にも見えるものとして進める"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "停止の方針の台帳の FU3 の 3 つの事例（draw・decision-halt・quiz-precheck）を、同じ規約で続ける",
+   "移したおもてのカードは、コマンドの終わり（faceup.settle）に、規約の記録と face_up_deck_taken（全員に公開）で公開する",
+   "記録の事例は、上のカードもすべて同じコマンドで山札をはなれたなら draw、上のカードが山札に残るなら decision-halt。quiz-precheck の記録は書かない",
+   "いちばん上だったカード・見せてから手札に加えたカード・公開の場所へ移したカードは、今までどおりで記録しない"
+  ]
+ },
+ "convention": {
+  "id": "PC-FACE-UP-DECK-TAKE-SHOWN",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:1e9470f6839068fe092fb9e9190eefda916523616d5499858d336ae467ecc4e6",
+  "scenes": [
+   "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#draw",
+   "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#decision-halt",
+   "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE#quiz-precheck"
+  ],
+  "rulings": {
+   "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE": [
+    "FU3"
+   ]
+  },
+  "record_fields": [
+   "player",
+   "cards"
+  ],
+  "shown_event": {
+   "kind": "face_up_deck_taken",
+   "fields": [
+    "player",
+    "cards",
+    "card_ids"
+   ],
+   "public": true
+  }
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR43",
+  "version": 1,
+  "digest": "sha256:d7832d25efa861184ae4ec97f3ec6b2ec01d42b9e5e5076a83a7e20e540c59c1",
+  "members": 62,
+  "based_on": "CS-KYUURA-PLAY-TR42@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "scenes": [
+  {
+   "board": "フラッシュのあと、マサキで 2 枚引く",
+   "default_set": "FU3（使う前）",
+   "tr42": "FU3（使う前）",
+   "tr43": "引く → 記録 → face_up_deck_taken（2 枚目）"
+  },
+  {
+   "board": "フラッシュのあと、パソコン通信で山札の途中のおもてのカード",
+   "default_set": "FU3（答えを拒否）",
+   "tr42": "FU3（答えを拒否）",
+   "tr43": "手札に加えて切る → 記録 → face_up_deck_taken"
+  },
+  {
+   "board": "フラッシュのあと、カツラのクイズ その2",
+   "default_set": "FU3（使う前の確かめ）",
+   "tr42": "FU3（使う前の確かめ）",
+   "tr43": "使える。引く → 記録 → face_up_deck_taken"
+  },
+  {
+   "board": "いちばん上を取る・いちばん上だけがおもて",
+   "default_set": "受け付ける",
+   "tr42": "受け付ける",
+   "tr43": "同じログ"
+  },
+  {
+   "board": "FU2・FU4・FU5",
+   "default_set": "止まる",
+   "tr42": "止まる",
+   "tr43": "止まる"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 2,
+   "games": 2,
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "scene": "search_deck で闘エネルギーを選んだ答え"
+  },
+  "rerun_0_293": null
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr43_v0_293.py",
+  "new_tests": 20,
+  "changed_modules": [
+   "tests/log_audit.py"
+  ],
+  "full": []
+ }
+}

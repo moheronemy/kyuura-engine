@@ -1105,6 +1105,25 @@
     "continuation_agreements（AGR-PLAY-TR42-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR41 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.293.0",
+   "work": "フラッシュでおもてにした山札のカードを見えないまま手札へ移すとき、相手にも見えるものとして進める続行規約 1 件（FU3）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR43@1）",
+   "document": "docs/play-convention-tr43-v0.293.md",
+   "base": {
+    "commit": "fc28037",
+    "branch_of_base": "main（0.292.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR43-* の 2 項目（2026-12-21。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。DEC-FACE-UP-DECK を decision_required から partly_agreed にした（合意 1 項目）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-FACE-UP-DECK の状態・合意・注記）",
+    "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR43-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR42 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -2308,6 +2327,28 @@
     },
     "statement": "PC-NINJA-TRICK-RETURNS-WITH-POKEMON@1: キョウ秘伝,変わり身の術がついたポケモンを、ついているすべてのカードといっしょに山札・手札にもどす効果では、変わり身の術も、ほかのついているカードと同じくいっしょにもどす（「バトル場をはなれた時、このカードをトラッシュする」ははたらかせない）。",
     "reading": "停止コード UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON（NT2）で止める 3 か所（ワザの要素の問い resolution.programs.ninja_trick_leave_question・もどす処理の最後の確かめ zones._ninja_trick_guard・セキチクシティジムの選べるもの。規約は effects.ninja_trick_returns_continuation で引く）。止めずに、もどすログの直前に規約の記録を書き、変わり身の術をいっしょに持ち主の山札・手札にもどす（実装の読み方）。バトル場からベンチにもどるときのトラッシュ・厳密側の停止（NT2）は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR43-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-21",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F11 の案 A: 山札から移すおもてのカードは、相手にも見えるものとして進める。入れ方は続行規約。規約 PC-FACE-UP-DECK-TAKE-SHOWN@1・集合 CS-KYUURA-PLAY-TR43@1（TR42@1 の 61 規約 + 1）・TR43 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR43@1（CS-KYUURA-PLAY-TR42@1 の 61 規約と TR43 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR43@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1〜TR42@1 は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR43-FACE-UP-DECK-TAKE-SHOWN",
+    "source": {
+     "by": "user",
+     "on": "2026-12-21",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F11 の案 A: 山札から移すおもてのカードは、相手にも見えるものとして進める。入れ方は続行規約。規約 PC-FACE-UP-DECK-TAKE-SHOWN@1・集合 CS-KYUURA-PLAY-TR43@1（TR42@1 の 61 規約 + 1）・TR43 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-FACE-UP-DECK-TAKE-SHOWN@1: フラッシュでおもてにした山札のカードを、いちばん上として見えないまま手札へ移す処理（上から 2 枚以上をまとめて引く・取る、山札の途中から取る）では、移すおもてのカードは相手にも見えるものとして進める。",
+    "reading": "停止コード UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE（FU3）の 3 つの事例（#draw: 引く前の確かめ faceup.require_draw_through_face_up、#decision-halt: コマンドのあとの確かめ faceup.command_problem と、決定への答えのどれでも当たるときの HALTED、#quiz-precheck: クイズ・カードめくりゲームの使う前の確かめ。規約は faceup.hidden_take_continuation で引く）。止めずに手札へ移し、コマンドの終わりに、持ち主・事例ごとに規約の記録と face_up_deck_taken（全員に公開。移したカードの uid・カードの id）を書く（faceup.settle。実装の読み方）。FU1・FU2・FU4〜FU6・厳密側の停止（FU3）は active のまま"
    }
   ]
  },
@@ -3372,14 +3413,14 @@
     "remediation-plan R10"
    ],
    "guards": {
-    "current_sites": 627,
+    "current_sites": 628,
     "inventory_refs": 591,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:2471",
-     "kyuura_engine/conventions.py:2488",
-     "kyuura_engine/conventions.py:2527",
-     "kyuura_engine/conventions.py:2530",
-     "kyuura_engine/conventions.py:2507",
+     "kyuura_engine/conventions.py:2512",
+     "kyuura_engine/conventions.py:2529",
+     "kyuura_engine/conventions.py:2568",
+     "kyuura_engine/conventions.py:2571",
+     "kyuura_engine/conventions.py:2548",
      "kyuura_engine/effects.py:9245",
      "kyuura_engine/effects.py:35698",
      "kyuura_engine/effects.py:35738",
@@ -3388,6 +3429,7 @@
      "kyuura_engine/effects.py:47141",
      "kyuura_engine/engine.py:2154",
      "kyuura_engine/engine.py:2389",
+     "kyuura_engine/faceup.py:370",
      "kyuura_engine/resolution/flow.py:754",
      "kyuura_engine/resolution/flow.py:1083",
      "kyuura_engine/resolution/flow.py:1107",
@@ -3422,7 +3464,7 @@
      "kyuura_engine/effects.py": 177,
      "kyuura_engine/engine.py": 25,
      "kyuura_engine/evolution.py": 3,
-     "kyuura_engine/faceup.py": 1,
+     "kyuura_engine/faceup.py": 2,
      "kyuura_engine/history.py": 5,
      "kyuura_engine/interruption.py": 3,
      "kyuura_engine/markers.py": 2,
@@ -4465,7 +4507,11 @@
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-FACE-UP-DECK": {
-   "status": "decision_required",
+   "status": "partly_agreed",
+   "agreements": [
+    "AGR-PLAY-TR43-FACE-UP-DECK-TAKE-SHOWN"
+   ],
+   "note": "v0.293: FU3（いちばん上として見えないまま、おもてのカードを手札へ移す）を、続行側の集合 CS-KYUURA-PLAY-TR43@1 の規約 PC-FACE-UP-DECK-TAKE-SHOWN@1（移すおもてのカードは相手にも見えるものとして進める）として採用。FU1・FU2・FU4〜FU6・PC-FACE-UP-DECK の案のほかの部分・厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-MODE-CHANGE-DURING-GAME": {
@@ -4877,7 +4923,7 @@
   "nonprefix_unsupported_literals": [],
   "halt_sites": 48,
   "guard_sites_by_type": {
-   "RuntimeError": 616,
+   "RuntimeError": 617,
    "NotImplementedError": 10,
    "AssertionError": 0,
    "StateIntegrityError": 4,
@@ -4906,14 +4952,14 @@
    "implementation_assumption": 3,
    "card_data_correction": 1
   },
-  "internal_guard_sites_current": 631,
+  "internal_guard_sites_current": 632,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:2471",
-   "kyuura_engine/conventions.py:2488",
-   "kyuura_engine/conventions.py:2527",
-   "kyuura_engine/conventions.py:2530",
-   "kyuura_engine/conventions.py:2507",
+   "kyuura_engine/conventions.py:2512",
+   "kyuura_engine/conventions.py:2529",
+   "kyuura_engine/conventions.py:2568",
+   "kyuura_engine/conventions.py:2571",
+   "kyuura_engine/conventions.py:2548",
    "kyuura_engine/effects.py:9245",
    "kyuura_engine/effects.py:35698",
    "kyuura_engine/effects.py:35738",
@@ -4924,6 +4970,7 @@
    "kyuura_engine/engine.py:892",
    "kyuura_engine/engine.py:2154",
    "kyuura_engine/engine.py:2389",
+   "kyuura_engine/faceup.py:370",
    "kyuura_engine/resolution/flow.py:754",
    "kyuura_engine/resolution/flow.py:1083",
    "kyuura_engine/resolution/flow.py:1107",
@@ -11784,13 +11831,15 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
+    "kyuura_engine/conventions.py:1995",
     "kyuura_engine/faceup.py:40"
    ],
-   "implementation_sites_total": 1,
+   "implementation_sites_total": 2,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
+      "kyuura_engine/conventions.py:1995",
       "kyuura_engine/faceup.py:40"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -11798,12 +11847,14 @@
    ],
    "tests": {
     "assert_like_lines": 1,
-    "mention_lines": 11,
+    "mention_lines": 14,
     "files": [
+     "tests/log_audit.py",
      "tests/test_blaines_quiz_heights_v0_129.py",
      "tests/test_card_flip_answer_rejection_v0_136.py",
      "tests/test_flash_faceup_deck_v0_126.py",
      "tests/test_legal_actions_pt5e_v0_176.py",
+     "tests/test_play_convention_tr43_v0_293.py",
      "tests/test_quiz_answer_rejection_v0_135.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_slowking_mind_games_v0_132.py",
@@ -11811,7 +11862,7 @@
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/v017_games.py"
     ],
-    "files_total": 10,
+    "files_total": 12,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -25165,7 +25216,7 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 12,
+    "mention_lines": 13,
     "files": [
      "tests/helpers.py",
      "tests/test_effective_pokemon_properties_v0_48.py",
@@ -25175,11 +25226,12 @@
      "tests/test_play_convention_tr40_v0_290.py",
      "tests/test_play_convention_tr41_v0_291.py",
      "tests/test_play_convention_tr42_v0_292.py",
+     "tests/test_play_convention_tr43_v0_293.py",
      "tests/test_type_energy_colors_v0_88.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/test_virtual_attacks_transformation_v0_49.py"
     ],
-    "files_total": 11,
+    "files_total": 12,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -29442,8 +29494,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:2412",
-    "kyuura_engine/conventions.py:2476",
+    "kyuura_engine/conventions.py:2453",
+    "kyuura_engine/conventions.py:2517",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -29451,8 +29503,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:2412",
-      "kyuura_engine/conventions.py:2476",
+      "kyuura_engine/conventions.py:2453",
+      "kyuura_engine/conventions.py:2517",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
