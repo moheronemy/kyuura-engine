@@ -1,0 +1,250 @@
+{
+ "format": "kyuura-play-stop-rerun/1",
+ "date": "2026-12-21",
+ "engine_version": "0.296.0",
+ "engine_commit": "9552bf0",
+ "conventions": "CS-KYUURA-PLAY-TR45@1",
+ "policy": "rules-v12",
+ "games": 297,
+ "compared_with": {
+  "engine_version": "0.278.0",
+  "conventions": "CS-KYUURA-PLAY-TR31@1",
+  "document": "docs/play-stop-decision-sheet-v0.280.md"
+ },
+ "result": {
+  "rejections": {
+   "before": 95,
+   "after": 16
+  },
+  "games_with_rejection": {
+   "before": 35,
+   "after": 11
+  },
+  "termination": {
+   "before": {
+    "game_over": 293,
+    "limit_accepted": 1,
+    "no_progress": 3
+   },
+   "after": {
+    "game_over": 294,
+    "limit_accepted": 1,
+    "no_progress": 2
+   }
+  },
+  "rejected_by_code": {
+   "before": {
+    "UNSUPPORTED_COPIED_ATTACK|unsupported": 27,
+    "UNRESOLVED_DARK_PULSE_TIMING|unresolved_ruling": 7,
+    "UNRESOLVED_TIME_TRAVEL_TIMING|unresolved_ruling": 7,
+    "UNRESOLVED_ATTACK_CHECK_CONFUSION|unresolved_ruling": 5,
+    "UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE|unresolved_ruling": 5,
+    "UNRESOLVED_FOCUS_BAND_TIMING|unresolved_ruling": 5,
+    "UNRESOLVED_SHIFT_COLOR_DURATION|unresolved_ruling": 5,
+    "UNRESOLVED_DISCARD_ENERGY_TIMING|unresolved_ruling": 3,
+    "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS|unresolved_ruling": 3,
+    "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING|unresolved_ruling": 3,
+    "UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON|unresolved_ruling": 3,
+    "UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER|unresolved_ruling": 3,
+    "UNRESOLVED_TRANSFORM_COPIED_POWER|unresolved_ruling": 2,
+    "UNRESOLVED_FACE_UP_DECK_HIDDEN_TAKE|unresolved_ruling": 2,
+    "UNRESOLVED_TRANSFORM_MODIFIED_DEFENDER|unresolved_ruling": 2,
+    "UNRESOLVED_POST_KNOCKOUT_POWERS_ORDER|unresolved_ruling": 2,
+    "UNSUPPORTED_MIRROR_MOVE_ATTACK|unsupported": 2,
+    "UNRESOLVED_TRANSPARENCY_COIN_ORDER|unresolved_ruling": 1,
+    "UNRESOLVED_EVADED_EFFECT_COIN|unresolved_ruling": 1,
+    "UNRESOLVED_COPIED_ATTACK|unresolved_ruling": 1,
+    "UNSUPPORTED_TRANSFORM_COPIED_POWER|unsupported": 1,
+    "UNRESOLVED_RAINBOW_ENERGY_TYPE|unresolved_ruling": 1,
+    "NO_BENCH|invalid_input": 1,
+    "NO_DAMAGE_COUNTERS|invalid_input": 1,
+    "UNRESOLVED_GROUP_POWER_COIN_ORDER|unresolved_ruling": 1,
+    "INSUFFICIENT_CARDS_IN_HAND|invalid_input": 1
+   },
+   "after": {
+    "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING|unresolved_ruling": 3,
+    "UNRESOLVED_EVADED_EFFECT_COIN|unresolved_ruling": 2,
+    "UNRESOLVED_TRANSFORM_COPIED_POWER|unresolved_ruling": 2,
+    "UNRESOLVED_TRANSFORM_MODIFIED_DEFENDER|unresolved_ruling": 2,
+    "UNRESOLVED_COPIED_ATTACK|unresolved_ruling": 1,
+    "UNRESOLVED_RAINBOW_ENERGY_TYPE|unresolved_ruling": 1,
+    "NO_BENCH|invalid_input": 1,
+    "NO_DAMAGE_COUNTERS|invalid_input": 1,
+    "UNRESOLVED_GROUP_POWER_COIN_ORDER|unresolved_ruling": 1,
+    "INSUFFICIENT_CARDS_IN_HAND|invalid_input": 1,
+    "UNSUPPORTED_COPIED_ATTACK|unsupported": 1
+   }
+  },
+  "games_by_code_after": {
+   "UNRESOLVED_EVADED_EFFECT_COIN|unresolved_ruling": 1,
+   "UNRESOLVED_TRANSFORM_COPIED_POWER|unresolved_ruling": 2,
+   "UNRESOLVED_COPIED_ATTACK|unresolved_ruling": 1,
+   "UNRESOLVED_RAINBOW_ENERGY_TYPE|unresolved_ruling": 1,
+   "NO_BENCH|invalid_input": 1,
+   "NO_DAMAGE_COUNTERS|invalid_input": 1,
+   "UNRESOLVED_GROUP_POWER_COIN_ORDER|unresolved_ruling": 1,
+   "INSUFFICIENT_CARDS_IN_HAND|invalid_input": 1,
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING|unresolved_ruling": 1,
+   "UNRESOLVED_TRANSFORM_MODIFIED_DEFENDER|unresolved_ruling": 1,
+   "UNSUPPORTED_COPIED_ATTACK|unsupported": 1
+  },
+  "non_game_over_after": {
+   "call 628: {\"accepted\": 1000}": 1,
+   "call 812: {\"actor\": 1, \"draws\": 64, \"reason\": \"draws_per_position\", \"rejections\": 1}": 1,
+   "call 1336: {\"actor\": 1, \"draws\": 64, \"reason\": \"draws_per_position\", \"rejections\": 1}": 1
+  },
+  "games_changed": 26,
+  "convention_applied": {
+   "total": 604,
+   "by_convention": {
+    "PC-ABSENT-WEAKNESS-RESISTANCE-UNCHANGED": 21,
+    "PC-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED": 28,
+    "PC-CHECK-SIDE-ORDER": 9,
+    "PC-CHOSEN-ACTIVE-EXTRA-DAMAGE": 4,
+    "PC-CONFUSION-DAMAGE-AS-ATTACK": 40,
+    "PC-COPIED-SELF-ATTACK-LOCK-HELD": 2,
+    "PC-DAMAGE-TRIGGERS-OWNER-ORDER": 1,
+    "PC-DARK-PULSE-VOIDED-COIN-FLIPPED": 2,
+    "PC-DISCARD-DECK-SHORT": 11,
+    "PC-DISCARDED-ENERGY-BONUS-APPLIES": 4,
+    "PC-EFFECT-AFTER-NO-DAMAGE-APPLIES": 17,
+    "PC-ENERGY-DRAIN-NO-ENERGY-COIN": 2,
+    "PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT": 1,
+    "PC-ENERGY-RETRIEVAL-ZERO": 1,
+    "PC-EVADED-EFFECT-COIN-FLIPPED": 1,
+    "PC-EXTRA-ENERGY-COLORLESS": 65,
+    "PC-FACE-UP-DECK-TAKE-SHOWN": 7,
+    "PC-FOCUS-BAND-COIN-AT-HP-ZERO": 2,
+    "PC-HYPER-TEXTURE-UNMARKED": 52,
+    "PC-LEAVE-KNOCKOUT-ORDER": 32,
+    "PC-LEGEND-BODY-TRAINER-TARGET": 37,
+    "PC-LUCKY-STADIUM-REPLACEMENT": 1,
+    "PC-MIRROR-MOVE-ATTACK-ONLY": 3,
+    "PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED": 24,
+    "PC-MIRROR-MOVE-REFLECT-ONCE": 8,
+    "PC-NINJA-TRICK-RETURNS-WITH-POKEMON": 1,
+    "PC-OPPONENT-POKEMON-COUNTERS-ACTIVE": 33,
+    "PC-POST-KNOCKOUT-POWERS-OWNER-ORDER": 1,
+    "PC-POWER-ZERO-CARDS": 39,
+    "PC-PREVENTED-COIN-DAMAGE-FLIPPED": 9,
+    "PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED": 16,
+    "PC-SELF-EXCLUDING-POWER-ONE-WORKS": 12,
+    "PC-SETUP-MULLIGAN-COUNT": 9,
+    "PC-SETUP-PLAY-AS-POKEMON": 5,
+    "PC-STATED-CARDS-SHORT": 21,
+    "PC-TIME-TRAVEL-COIN-AT-HP-ZERO": 3,
+    "PC-TRANSFORM-ENERGY-ANY-COLOR": 8,
+    "PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER": 4,
+    "PC-TRANSPARENCY-COIN-BOARD-ORDER": 1,
+    "PC-UP-TO-ZERO-CHOICE": 67
+   }
+  }
+ },
+ "replayed_audit": {
+  "games": 297,
+  "replayed": 297,
+  "games_with_log_problems": 35,
+  "games_with_observation_problems": 1,
+  "games_with_convention_record_problems": 0,
+  "problems": 91,
+  "categories": [
+   {
+    "category": "power_no_effect",
+    "problems": 38,
+    "games": 17,
+    "conventions_same_turn": {
+     "PC-POWER-ZERO-CARDS": 38
+    },
+    "example": "49 番の特殊能力の宣言（ポケモン 4）のすぐあとに、その処理（move_energy・power_attach_energy・move_damage_counter・v0.42 の特殊能力の処理）がない"
+   },
+   {
+    "category": "barrier_record",
+    "problems": 17,
+    "games": 2,
+    "conventions_same_turn": {},
+    "example": "1 番のポケモン 2 → 1 のワザのダメージ の記録 ['8 エリカのミニリュウ［ふしぎなバリアー］'] が、当てはまる効果 [] と合わない"
+   },
+   {
+    "category": "lucky_egg",
+    "problems": 11,
+    "games": 5,
+    "conventions_same_turn": {
+     "PC-STATED-CARDS-SHORT": 11
+    },
+    "example": "9 番のラッキーたまごで山札にもどしたカードが 1 枚（説明は 2 枚）"
+   },
+   {
+    "category": "discard_type",
+    "problems": 8,
+    "games": 5,
+    "conventions_same_turn": {
+     "PC-DISCARDED-ENERGY-BONUS-APPLIES": 4,
+     "PC-TRANSFORM-ENERGY-ANY-COLOR": 4
+    },
+    "example": "50 番のワザでトラッシュしたカード 17 が、登録のタイプ {<EnergyType.DARKNESS: 'darkness'>} の基本エネルギーカードでない"
+   },
+   {
+    "category": "gd1_010",
+    "problems": 5,
+    "games": 2,
+    "conventions_same_turn": {},
+    "example": "GD1-010#1 のダメージを受けたポケモン [] が、相手の控えの 1〜2 匹ではない"
+   },
+   {
+    "category": "deck_none_reason",
+    "problems": 4,
+    "games": 1,
+    "conventions_same_turn": {},
+    "example": "ログの写し（0）の attach_energy_from_deck_none（21 番）に、見えない項目 ['reason'] がある・hidden がない"
+   },
+   {
+    "category": "guide_damage",
+    "problems": 2,
+    "games": 1,
+    "conventions_same_turn": {},
+    "example": "neo3-028#0 で、目安のダメージがコインの前にない"
+   },
+   {
+    "category": "discard_to_bench",
+    "problems": 2,
+    "games": 1,
+    "conventions_same_turn": {},
+    "example": "59 番にトラッシュからベンチに出したカード 93（持ち主 1）が、持ち主のトラッシュのたねポケモン・その効果の処理と合わない"
+   },
+   {
+    "category": "spore_shuffle",
+    "problems": 1,
+    "games": 1,
+    "conventions_same_turn": {
+     "PC-UP-TO-ZERO-CHOICE": 1
+    },
+    "example": "55 番のしんかのほうしの山札を切ったログ ['shuffle'] が、山札を見たあと・すべての進化のあとの 1 回ではない"
+   },
+   {
+    "category": "retreat_cost",
+    "problems": 1,
+    "games": 1,
+    "conventions_same_turn": {},
+    "example": "14 番のretreat（ポケモン 2）でトラッシュした 2 個が、にげるエネルギーの範囲 3〜3（印刷 3・増やす []・少なくできる []。CP2 の下限 3）にない"
+   },
+   {
+    "category": "power_coin_result",
+    "problems": 1,
+    "games": 1,
+    "conventions_same_turn": {
+     "PC-POWER-ZERO-CARDS": 1
+    },
+    "example": "30 番の特殊能力のコイン（PF1-006@power0）のすぐあとに、その結果（「とうめい」の判定 evade_check・「こんじょう」の ko_prevented・ko_prevention_failed・v0.42 の特殊能力の結果）がない"
+   },
+   {
+    "category": "color",
+    "problems": 1,
+    "games": 1,
+    "conventions_same_turn": {},
+    "example": "場のポケモン 3 の色の読み方 (<EnergyType.FIGHTING: 'fighting'>,) が、ログから組み立てた (<EnergyType.FIGHTING: 'fighting'>, <EnergyType.GRASS: 'grass'>) と違う"
+   }
+  ],
+  "note": "全体のやり直しで、局のあとにログの監査までかけたのは初めて（0.278.0 までの全体のやり直しは件数を比べる簡易の実行）。同じ番の規約の記録は手がかりで、原因は確かめていない"
+ },
+ "evidence": "kyuura-engine-verification-v0.297/（tr45-full-rerun/・audit-all.jsonl・audit-problems.jsonl・scripts/rerun_tr45_full.py。リポジトリの外）"
+}
