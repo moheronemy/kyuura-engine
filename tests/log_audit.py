@@ -8666,7 +8666,12 @@ def log_problems(state) -> list[str]:
                     problems.append(f"{e['turn']} 番のサイコエクスチェンジで山札にもどしたカード {e['cards']} が、ログから組み立てた手札 {hand_before} と違う（すべてもどす）")
                 shuffle_due, exchange_due = e, (e["player"], effect.count, e["turn"])
             if isinstance(effect, CoinDrawOrReturnHandToDeck):
-                if len(e["cards"]) != effect.count:
+                # v0.305（docs/audit-lucky-egg-short-v0.305.md）: 手札が説明の枚数より少なく、続行規約 PC-STATED-CARDS-SHORT@1（v0.257。TR10 からの集合）の記録がすぐ前に
+                # あれば、もどすのは手札のあるだけ（記録のプレイヤー・発生元・必要な数が説明と、選べる数・処理する数がログから組み立てた手札の枚数ともどした枚数と同じ）
+                short = prior is not None and prior["kind"] == "convention_applied" and prior.get("convention") in TR10_RULES \
+                    and prior.get("player") == e["player"] and prior.get("target_owner") == e["player"] and prior.get("source") == e.get("effect") \
+                    and prior.get("required") == effect.count and prior.get("available") == len(hand_before) == prior.get("processed") == len(e["cards"])
+                if len(e["cards"]) != effect.count and not short:
                     problems.append(f"{e['turn']} 番のラッキーたまごで山札にもどしたカードが {len(e['cards'])} 枚（説明は {effect.count} 枚）")
                 shuffle_due = e
         elif kind == "move_opponent_energy":
