@@ -1364,6 +1364,21 @@ def _effect_of_key(state, key: str | None):
     return state.effects.attack_effect(card_id, definition.attacks[int(index)], definition.attacks)
 
 
+def _heal_allocations(caps: list[int], total: int) -> int:
+    """v0.312: ポケモンごとに ``caps`` 個まで・合計 ``total`` 個までダメージカウンターをとりのぞく組の数（0 個の組を除く）。"""
+    ways = [1] + [0] * total  # 合計ごとの組の数
+    for cap in caps:
+        ways = [sum(ways[n - k] for k in range(min(cap, n) + 1)) for n in range(total + 1)]
+    return sum(ways) - 1
+
+
+def _other_players_heal(record: dict, following: dict) -> bool:
+    """v0.312（docs/audit-aroma-zero-v0.312.md）: 「ふしぎなかおり」で、ワザを使ったプレイヤーが 0 個を選んだ記録 ``record`` のすぐあとの ``following`` が、続く相手プレイヤーのぶんの
+    とりのぞきか（記録のプレイヤーの処理ではない）。"""
+    return (record.get("scene") == "UNRESOLVED_HEAL_UP_TO_ZERO" and following["kind"] == "attack_heal" and record.get("player") in (0, 1)
+            and following.get("player") == 1 - record["player"] and following.get("attacker") == record["player"])
+
+
 def _transform_any_color(events: list[dict], e: dict, types: set) -> bool:
     """v0.307（docs/audit-transform-discard-v0.307.md）: 同じワザの宣言からワザのトラッシュ ``e`` までのログ ``events`` に、続行規約 PC-TRANSFORM-ENERGY-ANY-COLOR@1
     （v0.275。TR28 からの集合。［へんしん］のメタモンについている基本エネルギーカードを、トラッシュするときもどの色としても扱う）の記録があるか。記録のプレイヤー・ポケモンの番号・
@@ -6276,7 +6291,14 @@ def log_problems(state) -> list[str]:
                         or len({ev["pokemon_id"] for ev in mine}) != len(mine):
                     found.append(f"{key} でプレイヤー {player} の場からとりのぞいた {[(ev['pokemon_id'], ev['counters']) for ev in mine]} が、合計 {limit} つまで・のっている数まで"
                                  "・自分の場のポケモンごとに 1 回ではない")
-                if result.get(player) == "heads" and not mine and player not in prevented:
+                # v0.312（docs/audit-aroma-zero-v0.312.md）: 続行規約 PC-UP-TO-ZERO-CHOICE@1（v0.258。TR11 からの集合）で 0 個の組を選んだ記録。選べた数は、0 個でない組の数
+                zero = [ev for k, ev in events if k == "convention_applied" and ev.get("convention") in TR11_RULES and ev.get("scene") == "UNRESOLVED_HEAL_UP_TO_ZERO"
+                        and ev.get("player") == player]
+                caps = [d // per for pid, d in w["damage"].items() if w["owners"][pid] == player]
+                if zero and (len(zero) != 1 or mine or result.get(player) != "heads" or zero[0].get("available") != _heal_allocations(caps, limit)):
+                    found.append(f"{key} でプレイヤー {player} が 0 個を選んだ規約の記録（選べた数 {[ev.get('available') for ev in zero]}）が、コイン・とりのぞいたダメージカウンター・"
+                                 f"0 個でない組の数 {_heal_allocations(caps, limit)} と合わない")
+                if result.get(player) == "heads" and not mine and player not in prevented and not zero:
                     found.append(f"{key} で「おもて」を出したプレイヤー {player} が、とりのぞけるのに 1 つもとりのぞいていない（HZ1 の 0 個の組を選んだ）")
         matched = V118_BLISS.fullmatch(text)
         if matched is not None and not ended:
@@ -11202,7 +11224,7 @@ def s2a_problems(state) -> list[str]:
                 continue
             following = log[i + 1] if i + 1 < len(log) else None
             if e.get("player") not in (0, 1) or ("available" in e and (type(e["available"]) is not int or e["available"] < 0)) \
-                    or (following is not None and following["kind"] in TR11_PROCESSING_KINDS):
+                    or (following is not None and following["kind"] in TR11_PROCESSING_KINDS and not _other_players_heal(e, following)):
                 problems.append(f"{where} の {i} 番の 0 を選んだ規約の記録 {e.get('code')}（プレイヤー {e.get('player')!r}・選べた数 {e.get('available')!r}）が、決定の形・あとの処理と合わない")
         # 13. v0.259: 特殊能力で選ぶカードが 0 枚になるときの規約の記録（TR12）。使ったプレイヤー・場のポケモンの番号と、公開の決定なら選べたものの数。同じ番に、そのポケモンの
         # 特殊能力の宣言がある。すぐあとに、選んだカードを処理した出来事が来ない
