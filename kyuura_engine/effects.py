@@ -37473,7 +37473,10 @@ class CoinBenchNamedFromDeck(PowerEffect):
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         _, user = state.find_pokemon(use.pokemon_id)
         if not choices:
-            state.add_event("bench_from_deck_declined", player=use.player, pokemon=user.card, pokemon_id=user.pokemon_id, power=str(use.key))
+            # v0.296（docs/bench-declined-reason-v0.296.md）: 出さなかった理由（選ばなかった・選べるものがなかった。山札の中身の情報なので本人だけ。v0.150 の
+            # ``reason`` と同じ。``observation.PRIVATE_FIELDS``）
+            state.add_event("bench_from_deck_declined", player=use.player, pokemon=user.card, pokemon_id=user.pokemon_id, power=str(use.key),
+                            reason="declined" if self._options(state, use) else "no_target")
             return
         if choices[0] not in self._options(state, use):
             raise RuntimeError(f"マグネットで選んだカード {choices} が、山札の「{self.name}」ではない（エンジンの不具合）")
