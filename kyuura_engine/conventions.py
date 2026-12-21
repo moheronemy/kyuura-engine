@@ -1891,9 +1891,47 @@ SETS = MappingProxyType({
                                                  "はがすのをワザの効果として扱う続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.291（docs/play-convention-tr41-v0.291.md）: キョウ秘伝,変わり身の術の「相手がワザを使う時」の入れ替えと、ワザの要素より先に投げるコイン（ベイビィポケモンのルール・p.309 の
+# 手順 4・5・クチバシティジム）では、入れ替えが先で、コインはそのあと（NT1。2026-12-20 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F8）。プレイ用の
+# 取り決めで、公式の裁定ではない（NT1 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR41@1 だけに入れる。当てるのは
+# ``resolution.flow._attack_body`` と ``resolution.flow._after_declaration``
+TR41_SET_ID = "CS-KYUURA-PLAY-TR41"
+TR41_ADOPTION = ("利用者の決定（2026-12-20。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F8 の案 A: 入れ替えが先。コインはそのあと。明示的に選んだ新しいプレイ用の"
+                 "集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR41_REFERENCES = ("docs/play-convention-tr41-v0.291.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+NINJA_TRICK_BEFORE_ATTACK_COINS_ID = "PC-NINJA-TRICK-BEFORE-ATTACK-COINS"
+
+_TR41_CONVENTIONS = (
+    Convention(NINJA_TRICK_BEFORE_ATTACK_COINS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "キョウ秘伝,変わり身の術の「相手がワザを使う時」の入れ替えは、ワザの要素より先に投げるコイン（ベイビィポケモンのルール・p.309 の手順 4・5・クチバシティジム）より先に"
+               "聞き、コインはそのあとに投げる",
+               content={"adoption": TR41_ADOPTION,
+                        "applies_when": ("NT1 の停止コードで止める、ワザの宣言のあと（flow._attack_body）で、ワザを受ける側のバトル場のポケモンに使える変わり身の術があり、ワザの要素より"
+                                         "先に投げるコイン・［XXXXX］のコイン・入れ替えでバトル場に出うるベイビィポケモンのどれかがあるとき"),
+                        "identification": "停止コード UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER。カード ID では分けない",
+                        "on_apply": {"log": "ワザの宣言のあと、入れ替えの決定の前に convention_applied を 1 回（全員に公開）",
+                                     "effect": ("止めずに、変わり身の術の持ち主に入れ替えるかを聞く（決定 NINJA_TRICK。続きの情報の before_coins）。答えのあと、入れ替えたあとの相手の"
+                                                "バトル場で、ベイビィポケモンのルールのコイン・手順 4・5・クチバシティジムのコインを投げ、ワザの要素を処理する（入れ替えは聞き直さない）。"
+                                                "ワザがコインで失敗しても、入れ替えは取り消さない")},
+                        "record": ["player", "source", "pokemon_id"],
+                        "unchanged": ["［XXXXX］のコインとワザの要素より先に投げるコインの順番（XP1。止める）", "コインのないときの入れ替え（ワザの要素の前。今の処理）",
+                                      "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER",), references=TR41_REFERENCES),
+)
+TR41_MEMBERS = tuple((c.id, c.version) for c in _TR41_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR41_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR41_SET_ID, 1): ConventionSet(TR41_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR40_SET_ID, 1)].members + TR41_MEMBERS,
+                                    description=("v0.291 の開発用の部分的な集合: CS-KYUURA-PLAY-TR40@1 の 59 規約と、変わり身の術の入れ替えを、ワザの要素より先に投げるコインの前に聞く"
+                                                 "続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1971,6 +2009,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-CHOSEN-ACTIVE-EXTRA-DAMAGE", 1): "sha256:bfcc8648717371bb8dc7504c8db47d2610526e1bd0a0e5614578d03046d6619e",  # v0.287: 「いしなだれ」で相手の対戦ポケモンも選べる
     ("PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN", 1): "sha256:4d738d1d84f45f9cec7016b4d2a3371c3f7ff70e3a6954148cc1d54b9a0fc8b9",  # v0.289: 手順 4 で失敗したら、こんらんのコインは投げない
     ("PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT", 1): "sha256:931802f5094529661cd63b467fa17011679262ba6a1d40dfaa9b40ef07a84a71",  # v0.290: はがすのはワザの効果（HC1）
+    ("PC-NINJA-TRICK-BEFORE-ATTACK-COINS", 1): "sha256:72fd7c0ff639dc413e823353400dca7536fb6750dd74e492868ce631ac34ec7d",  # v0.291: 変わり身の術の入れ替えが先（NT1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2014,6 +2053,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR38", 1): "sha256:28800f5b6f92b1a4c1b208fe91741bbb4aae727a5e9b74bf96224914fc9c391a",  # v0.287: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR39", 1): "sha256:8ae741cc10625c9bb6d5b920980e468e18527c4658dfd1368c59e43b08f6bdcb",  # v0.289: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR40", 1): "sha256:ea47bc6498b4ca57e14052471606283a66aab8c41de8d1aa7faec06f790b93c5",  # v0.290: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR41", 1): "sha256:6959666331237999ac581aad72ef8a754043472147e85f005d3dd666a5b469a6",  # v0.291: 開発用の部分的な集合
 })
 
 

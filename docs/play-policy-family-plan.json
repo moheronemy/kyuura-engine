@@ -10391,7 +10391,11 @@
     "docs/reactive-decisions-v0.65.md"
    ],
    "candidate": "PC-ORDER-ATTACK-PRECHECK",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-NINJA-TRICK-BEFORE-ATTACK-COINS",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON",

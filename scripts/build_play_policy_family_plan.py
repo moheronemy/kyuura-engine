@@ -441,6 +441,15 @@ SPEC_ADOPTIONS.update({
                                            "note": ("HC1 の規約（時点の決まらない「はがしてすてる」・「はがして手札にもどす」は、ワザの効果。コインでワザが失敗したら、はがさない）。"
                                                     "族のほかのコードは入っていない")},
 })
+# v0.291（docs/play-convention-tr41-v0.291.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F8 の採用（候補ではない）
+_TR41_ADOPTION = {"on": "2026-12-20", "by": "user", "version": "0.291.0", "set": ["CS-KYUURA-PLAY-TR41", 1], "document": "docs/play-convention-tr41-v0.291.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-NINJA-TRICK-BEFORE-ATTACK-COINS": {**_TR41_ADOPTION, "convention": ["PC-NINJA-TRICK-BEFORE-ATTACK-COINS", 1],
+                                           "scenes": ["UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER"],
+                                           "note": ("NT1 の規約（変わり身の術の入れ替えが先。ワザの要素より先に投げるコインはそのあと）。"
+                                                    "族のほかのコード（XP1 など）は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
