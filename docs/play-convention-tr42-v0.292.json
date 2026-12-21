@@ -81,6 +81,40 @@
    "games": 1,
    "set": "CS-KYUURA-PLAY-TR31@1",
    "same_game_nt1": 3
+  },
+  "rerun_0_292": {
+   "commit": "5d6300a",
+   "set": "CS-KYUURA-PLAY-TR42@1",
+   "games": 1,
+   "rejections_before": 3,
+   "rejections_after": 0,
+   "other_rejections": {},
+   "game_over": 1,
+   "convention_applied": {
+    "total": 1,
+    "by_game": [
+     1
+    ],
+    "detail": "4 番に、変わり身の術を 2 枚つけたキョウのドガースの「くもがくれガス」（「おもて」）。2 枚とも山札にもどった。ほかにポケモンがなく、そのプレイヤーの負け"
+   },
+   "game_path_changed": "1 つ前の集合では「くもがくれガス」を使えなかったので、局の流れが変わった。0.291.0 の NT1 の規約の場面はこの局に出ない",
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR41@1",
+    "rejections": 3,
+    "convention_applied": {
+     "PC-NINJA-TRICK-BEFORE-ATTACK-COINS": 1,
+     "PC-LEAVE-KNOCKOUT-ORDER": 2
+    }
+   },
+   "replayed_log_audit": {
+    "games": 2,
+    "log_problems": 0,
+    "s2a_problems": 0,
+    "observation_problems": 0
+   },
+   "not_covered": "手札にもどすワザ・セキチクシティジムの場面（実際の局で出ていない。盤面のテストだけ）",
+   "evidence": "kyuura-engine-verification-v0.292/tr42-nt2-rerun/（1 つ前の集合は tr42-nt2-probe/。道具は scripts/rerun_tr42_nt2.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
   }
  },
  "tests": {
@@ -88,6 +122,26 @@
   "new_tests": 18,
   "changed_modules": [
    "tests/log_audit.py"
+  ],
+  "full": [
+   {
+    "commit": "757563a",
+    "modules": 466,
+    "tests": 10603,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "runner": "tools/test_runner.py --jobs 0（24 プロセス・158 秒）"
+   },
+   {
+    "commit": "5d6300a",
+    "modules": 466,
+    "tests": 10603,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "runner": "tools/test_runner.py --jobs 0（24 プロセス・160 秒）"
+   }
   ]
  }
 }
