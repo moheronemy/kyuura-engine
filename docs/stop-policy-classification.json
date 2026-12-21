@@ -6562,11 +6562,12 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 5,
-    "mention_lines": 15,
+    "assert_like_lines": 6,
+    "mention_lines": 17,
     "files": [
      "tests/helpers.py",
      "tests/log_audit.py",
+     "tests/test_audit_zero_bench_choice_v0_298.py",
      "tests/test_fossil_hidden_info_v0_47.py",
      "tests/test_play_convention_tr10_v0_257.py",
      "tests/test_play_convention_tr11_v0_258.py",
@@ -6579,7 +6580,7 @@
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/test_verification_ai_er9_evidence.py"
     ],
-    "files_total": 13,
+    "files_total": 14,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -6600,9 +6601,9 @@
     "evidence": [
      "tests/helpers.py",
      "tests/log_audit.py",
+     "tests/test_audit_zero_bench_choice_v0_298.py",
      "tests/test_fossil_hidden_info_v0_47.py",
-     "tests/test_play_convention_tr10_v0_257.py",
-     "tests/test_play_convention_tr11_v0_258.py"
+     "tests/test_play_convention_tr10_v0_257.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }

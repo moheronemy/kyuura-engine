@@ -4502,7 +4502,14 @@ def log_problems(state) -> list[str]:
         matched = V115_EARTH_MOVE.fullmatch(text)
         if matched is not None:
             locks = [x for k, x, _ in events if k == "persistent_effect_added" and x.get("pokemon_id") == w["pokemon_id"]]
-            if active_damages or not touched <= w["opp_bench"] or (w["opp_bench"] and not log_ended and not 1 <= len(touched) <= int(matched.group(1))):
+            # v0.298（docs/audit-zero-bench-choice-v0.298.md）: 続行規約 PC-UP-TO-ZERO-CHOICE（v0.258。TR11 からの集合）の 0 匹の記録（相手の控えの数、ワザを使ったプレイヤー）が
+            # あれば、ダメージを受けた控えは 0 匹。記録がなければ、控えがいるときは今までどおり 1〜最大の数（規約の記録そのものは s2a_problems が集合と照らす）
+            zero = [x for k, x, _ in events if k == "convention_applied" and x.get("convention") in TR11_RULES and x.get("code") == "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE"]
+            if zero:
+                if len(zero) != 1 or zero[0].get("player") != w["player"] or zero[0].get("available") != len(w["opp_bench"]) or touched or active_damages:
+                    found.append(f"{key} の 0 匹を選んだ記録 {[(x.get('player'), x.get('available')) for x in zero]} が、ワザを使ったプレイヤー・相手の控え {len(w['opp_bench'])} 匹と合わないか、"
+                                 f"ダメージを受けたポケモン {sorted(touched)} がある")
+            elif active_damages or not touched <= w["opp_bench"] or (w["opp_bench"] and not log_ended and not 1 <= len(touched) <= int(matched.group(1))):
                 found.append(f"{key} のダメージを受けたポケモン {sorted(touched)} が、相手の控えの 1〜{matched.group(1)} 匹ではない")
             if any(base(x) != int(matched.group(2)) or not x.get("ignore_weakness_resistance") for x, _ in damages):
                 found.append(f"{key} の控えへの基本となるダメージが {matched.group(2)}（弱点・抵抗力に関係なく）ではない")
