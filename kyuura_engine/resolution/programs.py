@@ -6315,8 +6315,9 @@ class BenchFromDeckAny(Element):
         state = run.state
         attacker = run.attacker()
         if not choices:
+            # v0.296（docs/bench-declined-reason-v0.296.md）: 出さなかった理由（v0.150 の ``reason``。本人だけ）。決定は選べるものがあるときだけ出すので、いつも ``declined``
             state.add_event("bench_from_deck_declined", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
-                            names=self.names)
+                            names=self.names, reason="declined")
             return
         candidates = self.candidates(run)
         if len(set(choices)) != len(choices) or any(card not in candidates for card in choices) or len(choices) > self.space(run):
