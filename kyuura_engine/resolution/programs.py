@@ -86,7 +86,7 @@ from . import catalog as C
 from . import codec
 from .events import Activated, ElementStarted, FrameKind, Incoming, KnockedOutRecorded, Suspended, Window, WindowOpened
 from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, EnergyDrainRequest, Resolution, SplitRequest, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_pending, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
-from .kernel import effect_ko_entries, knock_out_by_effect, note_source_form, restore_effect_ko
+from .kernel import effect_ko_entries, knock_out_by_effect, note_source_form, restore_effect_ko, time_travel_flipped
 from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DAMAGE_REDUCTION, ESP_REDO, KO_PREVENTION, NINJA_TRICK, REACTION_SWITCH
 from ..decisions import MAGMA_POOL_ENERGY, REACTION_ORDER, SPLIT_FROM_DECK
 from .. import movement as M
@@ -541,20 +541,23 @@ class AttackRun:
             return True
         if pokemon.pokemon_id in self.res.secret_lost:
             return True
+        if self.state.find_pokemon(pokemon.pokemon_id) is None and time_travel_flipped(self.state, pokemon.pokemon_id):
+            return True  # v0.295: このワザの途中で［ときわたり］で山札にもどった（TW1 の続行規約）。処理の対象がない
         if self.state.is_face_down(pokemon):
             return False
         knocked = E.knocked_by_hp(self.state, pokemon)  # v0.48: 今有効な最大HP
         if knocked:
             # v0.81（FB1）: きあいのハチマキのついたポケモンが、相手のワザのダメージで HP 以上になったあとに、同じワザの要素の対象になる（すぐあとにコインを投げる読み方では
             # 残りHP 10 で対象になりうる）
-            from .kernel import FOCUS_BAND_ELEMENT_PATH, focus_band_timing, knockout_survival_timing
+            from .kernel import FOCUS_BAND_ELEMENT_PATH, TIME_TRAVEL_ELEMENT_PATH, focus_band_timing, knockout_survival_timing
 
             # v0.294: FB1 の続行規約があれば、ここで（要素がこのポケモンに当たる前に）ハチマキのコインを投げる。「おもて」なら残りHP 10 で、要素の対象になる
             if focus_band_timing(self.res, pokemon, f"HP 以上になったあとのワザ {self.key} の要素", FOCUS_BAND_ELEMENT_PATH):
                 knocked = E.knocked_by_hp(self.state, pokemon)
             if knocked:
                 # v0.110（KS1）: 残りHPがなくなっても「きぜつ」しない効果のポケモンが、HP 以上になったあとに同じワザの要素の対象になる（すぐあとに残りHP 10 にする読み方では対象になりうる）
-                knockout_survival_timing(self.res, pokemon, f"HP 以上になったあとのワザ {self.key} の要素")
+                # v0.295: TW1 の続行規約があれば、ここで［ときわたり］のコインを投げる。「おもて」なら山札にもどり、「うら」なら HP 以上のまま（どちらも処理の対象がない）
+                knockout_survival_timing(self.res, pokemon, f"HP 以上になったあとのワザ {self.key} の要素", TIME_TRAVEL_ELEMENT_PATH)
         return knocked
 
     def ko_prevention_conflict(self, target: PokemonInPlay, owner: int | None = None) -> None:

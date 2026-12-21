@@ -1,0 +1,104 @@
+{
+ "format": "kyuura-play-convention-tr45/1",
+ "date": "2026-12-21",
+ "document": "docs/play-convention-tr45-v0.295.md",
+ "branch": "claude/f2-tw1-v0295",
+ "base_commit": "49ceb2a",
+ "engine_version": "0.295.0",
+ "decision": {
+  "date": "2026-12-21",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F2（［ときわたり］の部分。きあいのハチマキは v0.294）",
+  "statements": [
+   "案 1: ［ときわたり］・きあいのハチマキのコインは、残りHPがなくなった時点で投げる"
+  ],
+  "split": "F2 を 2 つの版に分けた（FB1 を v0.294、TW1 を v0.295。利用者の了承 2026-12-21）",
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "TW1 で止める所のうち、ワザの要素の対象の経路（attack_element_target）だけで続ける",
+   "さらにダメージを受ける・ダメージを与えたポケモンとして効果を受ける・トレーナーのどく・［にげこむ］・ダメージカウンターの経路は止めたまま",
+   "きぜつの判定の窓と同じ確かめ（TW2・持ち主の番・［ずらかる］）を通す。このワザでもうきあいのハチマキのコインを投げたポケモンは TW2",
+   "コインは、同じワザのあとの要素がそのポケモンに当たる直前に投げる",
+   "処理は v0.117 の flow.time_travel_flip と同じ。この番のきぜつの判定の窓では投げ直さない（ログで確かめる）"
+  ]
+ },
+ "convention": {
+  "id": "PC-TIME-TRAVEL-COIN-AT-HP-ZERO",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:66805742fa7517ee6499342354c2c711ecbd8e47404432e914a73afd9b6d7ebe",
+  "scenes": [
+   "UNRESOLVED_TIME_TRAVEL_TIMING"
+  ],
+  "paths": [
+   "attack_element_target"
+  ],
+  "rulings": {
+   "UNRESOLVED_TIME_TRAVEL_TIMING": [
+    "TW1"
+   ]
+  },
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR45",
+  "version": 1,
+  "digest": "sha256:4e84163b99e2392395f6565332a91686ff30ace4ea01979a14f62735020450c7",
+  "members": 64,
+  "based_on": "CS-KYUURA-PLAY-TR44@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "scenes": [
+  {
+   "board": "ゴースの「したでなめる」・ゼニガメの「あわ」",
+   "default_set": "TW1",
+   "tr43": "TW1",
+   "tr44": "TW1",
+   "tr45": "記録 → ［ときわたり］のコイン。「おもて」なら山札にもどる、「うら」ならマヒのコインを投げずにきぜつ"
+  },
+  {
+   "board": "ポッポ（PMCG1-059）の「かぜおこし」",
+   "default_set": "TW1",
+   "tr43": "TW1",
+   "tr44": "TW1",
+   "tr45": "同じ。入れ替えは飛ばす。控えがいなければ「おもて」でその時点で勝ち負け"
+  },
+  {
+   "board": "ダメージだけのワザ・残りHPが残る",
+   "default_set": "受け付ける",
+   "tr43": "受け付ける",
+   "tr44": "受け付ける",
+   "tr45": "同じログ"
+  },
+  {
+   "board": "きあいのハチマキもついたセレビィ",
+   "default_set": "TW1 か FB1",
+   "tr43": "TW1 か FB1",
+   "tr44": "TW1",
+   "tr45": "TW2"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 7,
+   "games": 3,
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "scene": "残り HP 10 のセレビィが 10 ダメージとあとの効果のあるワザを受ける（したでなめる・あわ 6 件、かぜおこし 1 件）"
+  },
+  "rerun_0_295": null
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr45_v0_295.py",
+  "new_tests": 18,
+  "changed_modules": [
+   "tests/log_audit.py"
+  ],
+  "full": []
+ }
+}

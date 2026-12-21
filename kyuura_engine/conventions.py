@@ -2044,9 +2044,47 @@ SETS = MappingProxyType({
                                                  "続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.295（docs/play-convention-tr45-v0.295.md）: ［ときわたり］のコインは、相手のワザのダメージで残りHPがなくなった時点で投げる（TW1。2026-12-21 の利用者の決定。決定用の一覧
+# docs/play-stop-decision-sheet-v0.280.md の F2 のうち、［ときわたり］の部分）。プレイ用の取り決めで、公式の裁定ではない（TW1 の停止コードは厳密側・既存の集合で active のまま）。
+# 新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR45@1 だけに入れる。当てるのは ``resolution.kernel.time_travel_timing`` のワザの要素の対象の経路
+TR45_SET_ID = "CS-KYUURA-PLAY-TR45"
+TR45_ADOPTION = ("利用者の決定（2026-12-21。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F2 の案 1: ［ときわたり］・きあいのハチマキのコインは、残りHPがなくなった時点で"
+                 "投げる。この集合は［ときわたり］の部分。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR45_REFERENCES = ("docs/play-convention-tr45-v0.295.md", "docs/play-stop-decision-sheet-v0.280.md", "docs/retreat-return-active-powers-v0.117.md")
+
+TIME_TRAVEL_AT_HP_ZERO_ID = "PC-TIME-TRAVEL-COIN-AT-HP-ZERO"
+
+_TR45_CONVENTIONS = (
+    Convention(TIME_TRAVEL_AT_HP_ZERO_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［ときわたり］の「相手のワザのダメージで残りHPがなくなったとき、コインを投げる」は、残りHPがなくなった時点で投げる。「おもて」ならその時点で山札にもどり、同じワザの"
+               "あとの効果は（対象がいないので）与えない。「うら」なら HP 以上のままで、あとの効果は与えない",
+               content={"adoption": TR45_ADOPTION,
+                        "applies_when": "TW1 の停止コードで止める箇所のうち、HP 以上になったポケモンが同じワザの要素の対象になる経路",
+                        "identification": "停止コード UNRESOLVED_TIME_TRAVEL_TIMING の経路 attack_element_target。カード ID では分けない",
+                        "paths": ["attack_element_target"],
+                        "on_apply": {"log": "規約を当てた記録（［ときわたり］のポケモンの持ち主・場の番号）。すぐあとに［ときわたり］のコイン（v0.117 と同じ time_travel のログ）",
+                                     "effect": ("止めずに、きぜつの判定の窓と同じ確かめ（TW2・持ち主の番・［ずらかる］は止める）のあと、その時点で［ときわたり］のコインを投げる"
+                                                "（v0.117 と同じ処理）。「おもて」なら山札にもどして山札を切り、このワザの残りの要素の対象はいない。「うら」なら HP 以上のままで、"
+                                                "その要素は与えない（処理の対象がなくなった扱い）。この番のきぜつの判定の窓では投げ直さない"),
+                                     "order": "コインは、同じワザのあとの要素がこのポケモンに当たる直前（今までの停止の位置）に投げる"},
+                        "record": ["player", "pokemon_id"],
+                        "unchanged": ["さらにダメージを受ける・ダメージを与えたポケモンとして効果を受ける・ダメージカウンター・トレーナーのどく・［にげこむ］の経路（止める）",
+                                      "持ち主の番の返す効果のダメージ・［ずらかる］（TW1）・ほかのきぜつの判定の効果と重なる場面（TW2）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_TIME_TRAVEL_TIMING",), references=TR45_REFERENCES),
+)
+TR45_MEMBERS = tuple((c.id, c.version) for c in _TR45_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR45_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR45_SET_ID, 1): ConventionSet(TR45_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR44_SET_ID, 1)].members + TR45_MEMBERS,
+                                    description=("v0.295 の開発用の部分的な集合: CS-KYUURA-PLAY-TR44@1 の 63 規約と、［ときわたり］のコインを残りHPがなくなった時点で投げる続行規約 1 件。"
+                                                 "続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2128,6 +2166,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-NINJA-TRICK-RETURNS-WITH-POKEMON", 1): "sha256:1f0078582016746a221a4d87d26cfc74199a964b0f2e7d96097d24941701fc1b",  # v0.292: 変わり身の術もいっしょにもどす（NT2）
     ("PC-FACE-UP-DECK-TAKE-SHOWN", 1): "sha256:1e9470f6839068fe092fb9e9190eefda916523616d5499858d336ae467ecc4e6",  # v0.293: 見えないまま手札へ移すおもてのカードを公開する（FU3）
     ("PC-FOCUS-BAND-COIN-AT-HP-ZERO", 1): "sha256:de916da175318b8073e3ef1db84e571988b74d85b3a699a72b0726ca57b7230d",  # v0.294: きあいのハチマキのコインを残りHPがなくなった時点で投げる（FB1）
+    ("PC-TIME-TRAVEL-COIN-AT-HP-ZERO", 1): "sha256:66805742fa7517ee6499342354c2c711ecbd8e47404432e914a73afd9b6d7ebe",  # v0.295: ［ときわたり］のコインを残りHPがなくなった時点で投げる（TW1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2175,6 +2214,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR42", 1): "sha256:bde7b2fcfc34d5c6b05ed60291a4c792062036b362af59f629aad6a3c548784d",  # v0.292: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR43", 1): "sha256:d7832d25efa861184ae4ec97f3ec6b2ec01d42b9e5e5076a83a7e20e540c59c1",  # v0.293: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR44", 1): "sha256:7ebcfb66f7da04629f3954d0da75e08de60d4650a9d9196c3d9c8d2eda786080",  # v0.294: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR45", 1): "sha256:4e84163b99e2392395f6565332a91686ff30ace4ea01979a14f62735020450c7",  # v0.295: 開発用の部分的な集合
 })
 
 

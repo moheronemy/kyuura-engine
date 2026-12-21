@@ -382,13 +382,14 @@ def knockout_survivals_of(res: Resolution, pokemon: PokemonInPlay, incoming: Inc
     return tuple(e for e in knockout_survivals(res.state, pokemon) if e.scope == GUARD_SCOPE_ATTACK or player != owner)
 
 
-def knockout_survival_timing(res: Resolution, pokemon: PokemonInPlay, what: str) -> None:
+def knockout_survival_timing(res: Resolution, pokemon: PokemonInPlay, what: str, path: str | None = None) -> bool:
     """v0.110（KS1。``UNRESOLVED_KO_SURVIVAL_TIMING``）: 残りHPを「10」にする時点（残りHPがなくなったすぐあとか、ワザのあとのきぜつの判定か）は記録で決まらない。HP 以上になったあとに、
     同じワザの処理がこのポケモンにダメージ・ダメージカウンター・効果を与える（HP 以上なので与えない）・HP 以上かで選べるものが変わる場面では結果が変わるので、状態・乱数・ログを変える前に
     止める（先読みが宣言の前に見つける）。そのような処理のないワザでは、どちらの時点でも同じなので、きぜつの判定の窓で処理する（``flow._survive_knockouts``）。"""
     if knockout_survivals_of(res, pokemon):
         raise res.question("knockout_survival_timing", f"ポケモン {pokemon.pokemon_id}・{what}")
-    time_travel_timing(res, pokemon, what)  # v0.117（TW1）: 同じ場面で［ときわたり］がはたらく候補なら、山札にもどる時点が同じく決まらない
+    # v0.117（TW1）: 同じ場面で［ときわたり］がはたらく候補なら、山札にもどる時点が同じく決まらない。v0.295: 経路 ``path`` に TW1 の続行規約があれば、ここでコインを投げて True
+    return time_travel_timing(res, pokemon, what, path)
 
 
 def time_travel_instance(res: Resolution, owner: int, pokemon: PokemonInPlay) -> C.EffectInstance | None:
@@ -399,6 +400,20 @@ def time_travel_instance(res: Resolution, owner: int, pokemon: PokemonInPlay) ->
     return None
 
 
+TIME_TRAVEL_ELEMENT_PATH = "attack_element_target"
+
+
+def time_travel_flipped(state, pokemon_id: int) -> bool:
+    """v0.295: この番に、ポケモン ``pokemon_id`` の［ときわたり］のコインをもう投げたか（ログ ``time_travel``）。ワザの途中で投げて「うら」だったポケモンに、きぜつの判定の窓で
+    投げ直さない。厳密側では、ワザの途中で投げないので、きぜつの判定の窓の 1 回だけ（今までと同じ）。"""
+    for event in reversed(state.log):
+        if event["turn"] != state.turn_number:
+            return False
+        if event["kind"] == "time_travel" and event["pokemon_id"] == pokemon_id:
+            return True
+    return False
+
+
 def time_travel_due(res: Resolution, owner: int, pokemon: PokemonInPlay) -> C.EffectInstance | None:
     """v0.117: ``pokemon``（持ち主 ``owner``）の［ときわたり］が、このワザの処理ではたらく候補か: 相手のワザの分類の枠のダメージで HP 以上になった（``res.damage_ko`` の原因の枠の
     プレイヤーが持ち主でない。どく・ダメージカウンター・特殊能力のダメージ・ワザの効果の「きぜつ」は当たらない）・ダメージを受けたときにねむり・マヒ・こんらんでなかった（受けたときの写し
@@ -407,18 +422,38 @@ def time_travel_due(res: Resolution, owner: int, pokemon: PokemonInPlay) -> C.Ef
     cause = res.damage_ko.get(pid)
     if cause is None or cause[0] == owner or pid in res.forced or pid in res.effect_ko or not knocked_by_hp(res.state, pokemon):
         return None
+    if time_travel_flipped(res.state, pid):
+        return None  # v0.295: ワザの途中（TW1 の続行規約）で、もう投げた
     instance = time_travel_instance(res, owner, pokemon)
     if instance is None or not res.ko_prevention_able.get(pid) or C.stopped(res.state, instance):
         return None
     return instance
 
 
-def time_travel_timing(res: Resolution, pokemon: PokemonInPlay, what: str) -> None:
+def time_travel_timing(res: Resolution, pokemon: PokemonInPlay, what: str, path: str | None = None) -> bool:
     """v0.117（TW1）: ［ときわたり］で山札にもどるのが、残りHPがなくなったすぐあとか、きぜつの判定の時かは決まらない。HP 以上になったあとに同じワザの処理がこのポケモンにかかわる場面
-    （KS1 と同じ呼ぶところ）では結果が変わるので止める。"""
+    （KS1 と同じ呼ぶところ）では結果が変わるので止める。
+
+    v0.295（docs/play-convention-tr45-v0.295.md）: 経路 ``path`` に TW1 の続行規約（``conventions.TIME_TRAVEL_AT_HP_ZERO_ID``）があれば止めず、きぜつの判定の窓と同じ確かめ
+    （``flow.time_travel_checked``。TW2・持ち主の番・［ずらかる］は止める）のあと、規約の記録を書いて、ここでコインを投げる（``flow.time_travel_flip``）。「おもて」なら山札に
+    もどり（このワザの残りの効果の対象はいない）、「うら」なら HP 以上のまま（きぜつの判定の窓で投げ直さない）。候補なら True、候補でなければ False。"""
     found = res.state.find_pokemon(pokemon.pokemon_id)
-    if found is not None and time_travel_due(res, found[0], pokemon) is not None:
+    if found is None or time_travel_due(res, found[0], pokemon) is None:
+        return False
+    from ..conventions import continuation_for_path, record_application
+    lookup = None if path is None else continuation_for_path(res.state, E.TIME_TRAVEL_TIMING_CODE, path)
+    if lookup is None:
         raise res.question("time_travel_timing", f"ポケモン {pokemon.pokemon_id}・{what}")
+    if pokemon.pokemon_id in res.focus_band_settled:
+        # このワザの中で、もうきあいのハチマキのコインを投げた（v0.203 のマヒのコインの場面・TR44 の規約）。どちらを先に処理するかが決まらない（きぜつの判定の窓の TW2 と同じ）
+        raise res.question("time_travel_overlap", f"ポケモン {pokemon.pokemon_id}（きあいのハチマキ {pokemon.pokemon_id}）")
+    from .flow import time_travel_candidates, time_travel_checked, time_travel_flip
+    owner, checked, instance = time_travel_checked(res, time_travel_candidates(res))
+    if checked is not pokemon:
+        raise RuntimeError("［ときわたり］の候補が、確かめたポケモンと違う（候補が 1 つのときだけ続ける。エンジンの不具合）")
+    record_application(res.state, lookup, player=owner, pokemon_id=pokemon.pokemon_id)
+    time_travel_flip(res, owner, pokemon, instance)
+    return True
 
 
 def knockout_survival_after_damage(res: Resolution, fs: FrameState, pokemon: PokemonInPlay) -> None:

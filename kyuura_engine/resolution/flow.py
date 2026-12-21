@@ -807,14 +807,27 @@ def _time_travel(res: Resolution) -> None:
     - 止める場面（状態・乱数・ログを変える前）: 候補が 2 匹以上（コインと山札を切る順番。TW2）・同じポケモンが同じきぜつの判定の効果（こらえる・こうてつか・こんじょう・［ファイナル
       ビーム］・きあいのハチマキ・学習装置・みちづれ）にかかわる（TW2）・持ち主の番（自分のワザの中の返す効果のダメージ。すぐあとの読み方ではワザの途中で場をはなれる。TW1）・
       ［ずらかる］を持つ（TW1）。HP 以上になったあとに同じワザの処理がかかわる場面は、その処理の前に TW1 で止めている（``kernel.time_travel_timing``）"""
-    state = res.state
+    found = time_travel_candidates(res)
+    if not found:
+        return
+    owner, pokemon, instance = time_travel_checked(res, found)
+    time_travel_flip(res, owner, pokemon, instance)
+
+
+def time_travel_candidates(res: Resolution) -> list:
+    """v0.117: この解決で「きぜつ」するポケモンのうち、［ときわたり］がはたらく候補（持ち主・ポケモン・効果）。v0.295 でワザの途中の続行規約からも使う。"""
     found = []
     for owner, pokemon in knocked(res):
         instance = time_travel_due(res, owner, pokemon)
         if instance is not None:
             found.append((owner, pokemon, instance))
-    if not found:
-        return
+    return found
+
+
+def time_travel_checked(res: Resolution, found: list):
+    """v0.117: ［ときわたり］の候補 ``found``（1 つ以上）で止める場面（TW2・TW1）を確かめ、止めなければ (持ち主, ポケモン, 効果) を返す。状態を変えない。v0.295 で
+    ワザの途中の続行規約（``kernel.time_travel_timing``）も、同じ確かめを通す。"""
+    state = res.state
     if len(found) > 1:
         raise res.question("time_travel_overlap", f"［ときわたり］のポケモン {[p.pokemon_id for _, p, _ in found]}")
     owner, pokemon, instance = found[0]
@@ -834,6 +847,14 @@ def _time_travel(res: Resolution) -> None:
         involved.append(f"みちづれ {[p.pokemon_id for p in bonds]}")
     if involved:
         raise res.question("time_travel_overlap", f"ポケモン {pid}（{' / '.join(involved)}）")
+    return owner, pokemon, instance
+
+
+def time_travel_flip(res: Resolution, owner: int, pokemon, instance) -> bool:
+    """v0.117: ［ときわたり］のコインを投げ（ログ ``time_travel``）、「おもて」なら山札にもどす（山札を切る。先読みでは切らない）。「おもて」なら True。v0.295 で
+    ワザの途中の続行規約（``kernel.time_travel_timing``）も同じ処理を使う。"""
+    state = res.state
+    pid = pokemon.pokemon_id
     key = str(instance.power_key)
     attacker, attacker_pid = res.damage_ko[pid]
     flips = flip_coins(state, owner, 1, source="power", effect=key, card=pokemon.card, pokemon_id=pid)
@@ -841,13 +862,14 @@ def _time_travel(res: Resolution) -> None:
     state.add_event("time_travel", player=owner, pokemon=pokemon.card, pokemon_id=pid, power=key, result=flips.results[0].value, attacker=attacker,
                     attacker_pokemon_id=attacker_pid)
     if not heads:
-        return
+        return False
     return_in_play_to_deck(state, owner, pokemon, power=key)
     remove_persistent_effects(state, owner, pokemon, RETURN_IN_PLAY_TO_DECK)
     if not res.dry_run:
         shuffle_deck(state, owner, power=key)
     for record in (res.knocked_by, res.damage_ko, res.ko_carried, res.ko_prevention_able):
         record.pop(pid, None)
+    return True
 
 
 def _focus_band(res: Resolution, owner: int, pokemon, attached, effect) -> None:
