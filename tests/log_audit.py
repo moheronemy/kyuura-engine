@@ -2007,6 +2007,13 @@ def log_problems(state) -> list[str]:
             if None in types:
                 if definition.category != "energy":
                     problems.append(f"{e['turn']} 番のワザでトラッシュしたカード {e['energy']} が、エネルギーカードでない")
+            elif isinstance(effect, E.DiscardTypeEnergyCardForBonus):
+                # v0.306（docs/audit-dark-fire-card-v0.306.md）: じごくのほのお（v0.121）の「「悪」エネルギーカード」は、カードとしての種類・タイプで読む。基本エネルギーカードは
+                # 印刷のタイプ、特殊エネルギーカードは出すエネルギーがどれもその 1 色のもの（悪エネルギー）。カードの名前では決めない
+                typed = definition.is_basic_energy and definition.provides in types or definition.is_special_energy and all(
+                    unit == frozenset({effect.energy_type}) for unit in state.effects.energy_effect(definition).units())
+                if not typed:
+                    problems.append(f"{e['turn']} 番のじごくのほのおでトラッシュしたカード {e['energy']} が、カードとしてのタイプが {effect.energy_type.ja} のエネルギーカードでない")
             elif not definition.is_basic_energy or definition.provides not in types:
                 problems.append(f"{e['turn']} 番のワザでトラッシュしたカード {e['energy']} が、登録のタイプ {types} の基本エネルギーカードでない")
         if kind == "damage":
