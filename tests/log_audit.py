@@ -12355,9 +12355,17 @@ def face_up_deck_from_log(state) -> set[int]:
     return {uid for uid in marks if uid in in_decks}
 
 
+# v0.299（docs/audit-deck-none-reason-v0.299.md）: 山札からつけなかった理由（attach_energy_from_deck_none の reason）のうち、公開の情報で決まるもの（v0.150。つけることを防ぐ効果・
+# 控えがいない・「おもて」がない・つけられるポケモンがいない・数が 0）。監査が独立に持つ表（エンジンの観測の表を読まない）。ここにない理由（選ばなかった
+# declined・山札に選べるカードがない no_candidates など。山札の中身の情報）は本人だけ
+PUBLIC_DECK_NONE_REASONS = frozenset({"attach_prevented", "no_bench", "no_heads", "no_target", "no_count"})
+
+
 def _sees_private(event: dict, viewer) -> bool:
     """v0.47: 見えない項目のあるログのイベントで、その項目が ``viewer`` に見えてよいか（observation.PRIVATE_FIELDS とは別に、イベントの意味から書き直した規則）。"""
     kind = event["kind"]
+    if kind == "attach_energy_from_deck_none" and event.get("reason") in PUBLIC_DECK_NONE_REASONS:
+        return True
     if kind == "game_created":
         return False  # seed から山札の並び・コインがわかる
     if kind == "look_at_card":
