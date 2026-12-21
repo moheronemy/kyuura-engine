@@ -2248,6 +2248,23 @@ def log_problems(state) -> list[str]:
         たねポケモン。GR-2000-P315-EVOLVED-BABY）。"""
         return form_def(pid).is_evolution_pokemon or (pid in baby_evolved and pid not in disguised and copied_card(pid) is None)
 
+    def basic_in_text(pid: int, era: str) -> bool | None:
+        """v0.297（docs/audit-barrier-baby-v0.297.md）: ログから組み立てた、ポケモン ``pid`` が、版 ``era`` のカードの説明の「たねポケモン」に当たるか（v0.114 のエンジンの
+        ``effects.field_is_basic_in_text`` と同じ読み方を、ログから組み立てた場で持つ）。たねポケモン（ベイビィから進化していない）は True、進化ポケモン（ベイビィから進化した
+        たねポケモンをふくむ。GR-2000-P315-EVOLVED-BABY）は False。ベイビィポケモンは、ネオより前の説明では True（GR-2000-P325-PRE-NEO-BABY）、neo の説明では None（決まらない。
+        エンジンは NB1 で止める）。変身したポケモンは、変身の後の種類と、変身の前の種類（自分のいちばん上のカード）のどちらかが当たれば当たる（v0.124）。"""
+        def kind(definition, evolved: bool) -> str:
+            return "evolved" if evolved else "baby" if definition.is_baby_pokemon else "basic"
+        kinds = {kind(form_def(pid), evolved_in_play(pid))}
+        if copied_card(pid) is not None:
+            own = state.in_play_def(top[pid])
+            kinds.add(kind(own, own.is_evolution_pokemon))
+        if "basic" in kinds:
+            return True
+        if "baby" in kinds:
+            return True if era == E.TEXT_PRE_NEO else None
+        return False
+
     def form_def(pid: int):
         """v0.49: ログから組み立てた、ポケモン ``pid`` の今の姿のカードの定義（「ばける」でのせたカード・変身して同じカードとしてあつかうカード・いちばん上のカード）。"""
         if pid in disguised:
@@ -2716,7 +2733,9 @@ def log_problems(state) -> list[str]:
                 label, source = f"{state.definitions[key.partition('@')[0]].name_ja}［{power.name_ja}］", top[pid]  # v0.49: 特殊能力を印刷したカードの名前
                 if isinstance(effect, ZeroLargeDamageReceived) and pid == receiver_pid:
                     expected.append((8, label, ZERO_IF_AT_LEAST, None, effect.threshold, source))
-                elif isinstance(effect, CapDamageFromBasic) and pid == receiver_pid and form_def(attacker_pid).is_basic_pokemon:
+                elif isinstance(effect, CapDamageFromBasic) and pid == receiver_pid and basic_in_text(attacker_pid, E.text_era(form_def(receiver_pid).id)):
+                    # v0.297: 「たねポケモン」は説明の版で読む（v0.114。ネオより前の説明のエリカのミニリュウでは、場のベイビィポケモンもたねポケモン。ベイビィから進化したたねポケモンは
+                    # 進化ポケモン）。版はエンジンの登録（effects.TEXT_ERAS。カードの説明の版の写し）を使う
                     expected.append((8, label, SET_IF_AT_LEAST, effect.threshold, effect.amount, source))
                 elif isinstance(effect, HalveActiveAttackDamage) and attacker_active:
                     expected.append((2 if pid == attacker_pid else 8 if pid == receiver_pid else 6, label, HALVE_UP, None, 2, source))
