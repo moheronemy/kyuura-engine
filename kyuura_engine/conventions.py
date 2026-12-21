@@ -1786,9 +1786,42 @@ SETS = MappingProxyType({
                                                  "続く続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.287（docs/play-convention-tr38-v0.287.md）: 「いしなだれ」（SLD1）は、相手の対戦ポケモンも選べる。選んだら、目安のダメージと別の 10 ダメージとして受ける（2026-12-21 の
+# 利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F4）。プレイ用の取り決めで、公式の裁定ではない（SLD1 の停止コードは厳密側・既存の集合で active のまま）。
+# 新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR38@1 だけに入れる。当てるのは ``resolution.programs.AlsoTargetDamage``
+TR38_SET_ID = "CS-KYUURA-PLAY-TR38"
+TR38_ADOPTION = ("利用者の決定（2026-12-21。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F4 の案 A: 「いしなだれ」は、相手の対戦ポケモンも選べる。別の 10 ダメージとして受ける。"
+                 "明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR38_REFERENCES = ("docs/play-convention-tr38-v0.287.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+CHOSEN_ACTIVE_EXTRA_DAMAGE_ID = "PC-CHOSEN-ACTIVE-EXTRA-DAMAGE"
+
+_TR38_CONVENTIONS = (
+    Convention(CHOSEN_ACTIVE_EXTRA_DAMAGE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「相手のポケモンを1匹選び、そのポケモンにも、…ダメージ」（「いしなだれ」）は、相手の対戦ポケモンも選べる。選んだら、目安のダメージと別のダメージとして受ける",
+               content={"adoption": TR38_ADOPTION,
+                        "applies_when": "SLD1 の停止コードで止める、選ぶ要素の確かめ（AlsoTargetDamage.choice_problem）で、相手の対戦ポケモンを選べるかを決めるとき",
+                        "identification": "停止コード UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE。カード ID では分けない",
+                        "on_apply": {"log": "相手の対戦ポケモンを選んだときだけ、そのダメージの前に convention_applied を 1 回（全員に公開）",
+                                     "effect": ("相手の対戦ポケモンを選べる（控えがいなくても）。選んだら、目安のダメージのあとに、別のダメージとして与える（対戦ポケモンへのダメージの経路。"
+                                                "弱点・抵抗力に関係なく。受ける側の効果は、別のダメージとしてもう一度はたらく）")},
+                        "record": ["player", "source", "pokemon_id"],
+                        "unchanged": ["控えを選んだときのダメージ", "選んだ対戦ポケモンへのダメージの、ほかの理由の停止（コインの問いなど）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE",), references=TR38_REFERENCES),
+)
+TR38_MEMBERS = tuple((c.id, c.version) for c in _TR38_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR38_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR38_SET_ID, 1): ConventionSet(TR38_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR37_SET_ID, 1)].members + TR38_MEMBERS,
+                                    description=("v0.287 の開発用の部分的な集合: CS-KYUURA-PLAY-TR37@1 の 56 規約と、「いしなだれ」で相手の対戦ポケモンも選べ、別のダメージとして受ける"
+                                                 "続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1863,6 +1896,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-POST-KNOCKOUT-POWERS-OWNER-ORDER", 1): "sha256:f99fd9e6113842cf7ec17bdb9bba4ee8e4c4458b36c77b30c32ac06edaf5b33c",  # v0.284: きぜつしたときの特殊能力の順番を持ち主が選ぶ
     ("PC-DAMAGE-TRIGGERS-OWNER-ORDER", 1): "sha256:2c4f3c37661e21062786d98ec9181f69ad1c9faee8d8cdc7ac77e1c357522b4b",  # v0.285: 「ダメージを受けたとき」の効果の順番を持ち主が選ぶ
     ("PC-SHIFT-COLOR-KEEPS", 1): "sha256:3bce51cad72f94cc23140602c00e40260d2edbeee8fbea50172f10f8a2bf2619",  # v0.286: ［へんしょく］で変えた色が続く
+    ("PC-CHOSEN-ACTIVE-EXTRA-DAMAGE", 1): "sha256:bfcc8648717371bb8dc7504c8db47d2610526e1bd0a0e5614578d03046d6619e",  # v0.287: 「いしなだれ」で相手の対戦ポケモンも選べる
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1903,6 +1937,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR35", 1): "sha256:b48af277b525bfb47cd6ef8f4e8740ae958c58e70c15dfff3823dbcfa8f90bb6",  # v0.284: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR36", 1): "sha256:b3762b3d53af01d34f3d64d8f9f5ef1882a87e2339881de2c85c993a1c140369",  # v0.285: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR37", 1): "sha256:68a77b4382abde998765fe704f7011c3f6165ce622a40760dd988a2529da335f",  # v0.286: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR38", 1): "sha256:28800f5b6f92b1a4c1b208fe91741bbb4aae727a5e9b74bf96224914fc9c391a",  # v0.287: 開発用の部分的な集合
 })
 
 

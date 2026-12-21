@@ -1,0 +1,130 @@
+{
+ "format": "kyuura-play-convention-tr38/1",
+ "date": "2026-12-21",
+ "document": "docs/play-convention-tr38-v0.287.md",
+ "branch": "claude/f4-v0287",
+ "base_commit": "007d92b",
+ "engine_version": "0.287.0",
+ "decision": {
+  "date": "2026-12-21",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F4",
+  "statements": [
+   "案 A: 「いしなだれ」は、相手の対戦ポケモンも選べる。別の 10 ダメージとして受ける"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "選んだ対戦ポケモンへのダメージは対戦ポケモンへのダメージの経路（弱点・抵抗力に関係なく。受ける側の効果は別のダメージとしてもう一度はたらく）",
+   "選んだ対戦ポケモンへのダメージのほかの理由の停止は今のまま",
+   "規約のない集合の決定で選ばれたら SLD1 で止める"
+  ]
+ },
+ "convention": {
+  "id": "PC-CHOSEN-ACTIVE-EXTRA-DAMAGE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:bfcc8648717371bb8dc7504c8db47d2610526e1bd0a0e5614578d03046d6619e",
+  "scenes": [
+   "UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE"
+  ],
+  "rulings": {
+   "UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE": [
+    "SLD1"
+   ]
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR38",
+  "version": 1,
+  "digest": "sha256:28800f5b6f92b1a4c1b208fe91741bbb4aae727a5e9b74bf96224914fc9c391a",
+  "members": 57,
+  "based_on": "CS-KYUURA-PLAY-TR37@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "scenes": [
+  {
+   "board": "相手に控えがいない（ワンリキー）",
+   "default_set": "SLD1",
+   "tr37": "SLD1",
+   "tr38": "10 と別の 10"
+  },
+  {
+   "board": "相手に控えがいて、相手の対戦ポケモンを選ぶ",
+   "default_set": "SLD1",
+   "tr37": "SLD1",
+   "tr38": "10 と別の 10"
+  },
+  {
+   "board": "相手の対戦ポケモンが弱点 闘のプリン",
+   "default_set": "SLD1",
+   "tr37": "SLD1",
+   "tr38": "20 と別の 10"
+  },
+  {
+   "board": "控えを選ぶ",
+   "default_set": "控えに 10",
+   "tr37": "控えに 10",
+   "tr38": "同じログ"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 5,
+   "games": 2,
+   "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_287": {
+   "commit": "ed313a4",
+   "set": "CS-KYUURA-PLAY-TR38@1",
+   "games": 2,
+   "rejections_before": 5,
+   "rejections_after": 0,
+   "other_rejections": 0,
+   "game_over": 2,
+   "convention_applied": {
+    "total": 4,
+    "by_game": [
+     1,
+     3
+    ]
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR37@1",
+    "rejections": 5,
+    "convention_applied": 0
+   },
+   "replayed_log_audit": {
+    "games": 4,
+    "log_problems": 0,
+    "s2a_problems": 0,
+    "observation_problems": 0,
+    "found_and_fixed": "v0.115 からの「いしなだれ」のログの確かめ（相手の対戦ポケモンに 2 回のダメージ）を、TR38 の記録があるときは目安と別の 10 を確かめるように直した（7ee8470）"
+   },
+   "evidence": "kyuura-engine-verification-v0.287/tr38-sld1-rerun/（1 つ前の集合は tr38-sld1-probe/。道具は scripts/rerun_tr38_sld1.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr38_v0_287.py",
+  "new_tests": 18,
+  "changed_modules": [
+   "tests/log_audit.py"
+  ],
+  "full": {
+   "commit": "7ee8470",
+   "modules": 461,
+   "tests": 10525,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  }
+ }
+}
