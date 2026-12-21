@@ -1920,7 +1920,7 @@ def log_problems(state) -> list[str]:
                          # v0.41（v0.48 のダメージぞうふくは、相手の場のポケモンごとに 1 回。下で確かめる）
                          *(() if isinstance(window_effect, PlaceCountersOnDamagedOpponentPokemon) else ("place_damage_counters",)), "swap_damage_counters",
                          # v0.42（v0.120 のしんかのほうしは、選んだポケモンごとに 1 回。v120_problems で確かめる）
-                         "return_energy_to_hand", *(() if isinstance(window_effect, E.EvolveChosenNamedFromDeck) else ("evolve", "evolve_from_deck_none")),
+                         "return_energy_to_hand", *(() if isinstance(window_effect, (E.EvolveChosenNamedFromDeck, EachPlayerEvolutionSong)) else ("evolve", "evolve_from_deck_none")),
                          "switch_declined", "power_confusion",
                          "power_confusion_skipped",
                          # v0.46
@@ -1929,6 +1929,12 @@ def log_problems(state) -> list[str]:
                          "bench_from_discard", "bench_from_discard_none"):
                 if window[once] > 1:
                     problems.append(f"1 回のワザで {once} が {window[once]} 回")
+            if isinstance(window_effect, EachPlayerEvolutionSong):
+                # v0.311（docs/audit-evolution-song-v0.311.md）: しんかのうたは、おたがいのプレイヤーが 1 回ずつ（ワザを使ったプレイヤー → 相手。v0.84）。進化させた・進化カードが
+                # なかった・選ばなかったのどれか 1 つ（決定を待ったまま終わったときは、途中まで）
+                song = [x["player"] for x in attack_events if x["kind"] in ("evolve", "evolve_from_deck_none", "each_player_declined") and x.get("effect")]
+                if song != [attack_event["player"], 1 - attack_event["player"]][:len(song)]:
+                    problems.append(f"1 回のしんかのうたで進化の処理をしたプレイヤー {song} が、ワザを使ったプレイヤー → 相手の 1 回ずつではない")
             if any(count > 1 for key, count in window.items() if key.startswith("place_damage_counters:")):
                 problems.append(f"1 回のワザで同じポケモンにダメージカウンターをのせる処理が 2 回以上 {dict(window)}")  # v0.48: ダメージぞうふく
             if any(count > 1 for key, count in window.items() if key.startswith("attack_heal:")):
