@@ -2106,6 +2106,7 @@ def log_problems(state) -> list[str]:
     # あれば、宣言のすぐあとに coin_flip（source attack_check）→ attack_check が続くはず。「うら」なら、そのあと（1回で消える効果は消したログのあと）に
     # attack_failed（reason attack_check）が続き、ワザの要素はない
     check_due: tuple | None = None
+    ninja_first = False  # v0.291: TR41 の規約の記録のあと、手順 4 のコインの前（入れ替えの答え・入れ替えのログ）
     check_failed: dict | None = None
     used_due: tuple | None = None
     # v0.42: 直前の宣言の特殊能力（PowerKey の文字列）。手札をトラッシュした・相手のポケモンのカウンターをとりのぞいたあとに続くはずの引く処理
@@ -6379,6 +6380,20 @@ def log_problems(state) -> list[str]:
             return found
         if due is None:
             return found
+        if kind == "convention_applied" and e.get("convention") in TR41_RULES and due["stage"] in ("coin", "none"):
+            # v0.291（TR41）: 変わり身の術の入れ替えをコインの前に聞いた。すぐあとの入れ替えで出たポケモンで、ルールのコインがあるかを決め直す
+            due["ninja_first"] = True
+            return found
+        if due.pop("ninja_first", False) and kind == "ninja_trick" and due["stage"] in ("coin", "none"):
+            new = e.get("new_pokemon_id")
+            card = top.get(new)
+            if card is not None and new not in face_down_pids and form_def(new).is_baby_pokemon:
+                due.update(stage="coin", baby=new, baby_card=card)
+            else:
+                due.update(stage="none")
+                for k in ("baby", "baby_card"):
+                    due.pop(k, None)
+            return found
         if kind == "coin_flip" and e.get("source") == "baby_rule":
             if due["stage"] != "coin" or e["player"] != due["player"] or e.get("pokemon_id") != due["baby"]:
                 found.append(f"{e['turn']} 番のベイビィポケモンのルールのコインが、相手のバトル場のベイビィポケモンへのワザの宣言のあとの 1 枚ではない")
@@ -6826,7 +6841,13 @@ def log_problems(state) -> list[str]:
             due_event, shuffle_due = shuffle_due, None
             if kind != "shuffle" or e["player"] != due_event["player"]:
                 problems.append(f"{due_event['turn']} 番の {due_event['kind']} のすぐあとに、プレイヤー {due_event['player']} の山札を切る処理（shuffle）がない")
-        if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check"):
+        if check_due is not None and kind == "convention_applied" and e.get("convention") in TR41_RULES:
+            # v0.291（TR41）: 変わり身の術の入れ替えをコインの前に聞いた。規約の記録から手順 4 のコインまでの入れ替えの答え・入れ替えのログは、宣言とコインのあいだにある
+            # （記録と答えの形は規則 41 が確かめる）
+            ninja_first = True
+        if kind == "coin_flip" and e.get("source") == "attack_check":
+            ninja_first = False
+        if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check") and not ninja_first:
             due_check, check_due = check_due, None
             if kind != "attack_check" or (e["pokemon_id"], e["created_turn"]) != due_check[:2] or prior is None \
                     or prior["kind"] != "coin_flip" or prior["source"] != "attack_check" or prior["result"] != e["result"] \
