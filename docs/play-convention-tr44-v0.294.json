@@ -1,0 +1,155 @@
+{
+ "format": "kyuura-play-convention-tr44/1",
+ "date": "2026-12-21",
+ "document": "docs/play-convention-tr44-v0.294.md",
+ "branch": "claude/f2-fb1-v0294",
+ "base_commit": "3c342f1",
+ "engine_version": "0.294.0",
+ "decision": {
+  "date": "2026-12-21",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F2（きあいのハチマキの部分。［ときわたり］は次の版）",
+  "statements": [
+   "案 1: ［ときわたり］・きあいのハチマキのコインは、残りHPがなくなった時点で投げる（v0.203 の読み方を、あとの効果の全体に広げる）"
+  ],
+  "split": "F2 を 2 つの版に分けた（FB1 を v0.294、TW1 を次の版。利用者の了承 2026-12-21）",
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "FB1 の 4 か所のうち、HP を変える前に止める 3 つの経路（attack_element_target・later_damage・damage_source_effect）で続ける",
+   "ダメージカウンターの経路（のせたあとに確かめる）は止めたまま",
+   "コインは、同じワザのあとの処理がそのポケモンに当たる直前に投げる",
+   "処理は v0.203 の kernel.focus_band_now と同じ"
+  ]
+ },
+ "convention": {
+  "id": "PC-FOCUS-BAND-COIN-AT-HP-ZERO",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:de916da175318b8073e3ef1db84e571988b74d85b3a699a72b0726ca57b7230d",
+  "scenes": [
+   "UNRESOLVED_FOCUS_BAND_TIMING"
+  ],
+  "paths": [
+   "attack_element_target",
+   "later_damage",
+   "damage_source_effect"
+  ],
+  "rulings": {
+   "UNRESOLVED_FOCUS_BAND_TIMING": [
+    "FB1"
+   ]
+  },
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR44",
+  "version": 1,
+  "digest": "sha256:7ebcfb66f7da04629f3954d0da75e08de60d4650a9d9196c3d9c8d2eda786080",
+  "members": 63,
+  "based_on": "CS-KYUURA-PLAY-TR43@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "scenes": [
+  {
+   "board": "ゴースの「あくむ」",
+   "default_set": "FB1",
+   "tr43": "FB1",
+   "tr44": "記録 → ハチマキのコイン。「おもて」なら残りHP 10 でねむり、「うら」ならきぜつ"
+  },
+  {
+   "board": "ビードルの「どくばり」",
+   "default_set": "FB1",
+   "tr43": "FB1",
+   "tr44": "記録 → ハチマキのコイン → 「おもて」ならどくのコイン"
+  },
+  {
+   "board": "ゼニガメの「あわ」（v0.203）",
+   "default_set": "v0.203 の処理",
+   "tr43": "v0.203 の処理",
+   "tr44": "同じログ"
+  },
+  {
+   "board": "ハチマキなし・残りHPが残る",
+   "default_set": "受け付ける",
+   "tr43": "受け付ける",
+   "tr44": "同じログ"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 5,
+   "games": 2,
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "scene": "ダメージで残りHPがなくなり、同じワザでねむり（あくむ 2 件・ねむりごな 3 件）"
+  },
+  "rerun_0_294": {
+   "commit": "bf22f06",
+   "set": "CS-KYUURA-PLAY-TR44@1",
+   "games": 2,
+   "rejections_before": 5,
+   "rejections_after": 0,
+   "other_rejections": {},
+   "game_over": 2,
+   "convention_applied": {
+    "total": 2,
+    "by_game": [
+     1,
+     1
+    ],
+    "by_path": {
+     "attack_element_target": 2
+    },
+    "detail": [
+     "1 局目 7 番: ゴースの「あくむ」でヤドキング（HP 80）のダメージ 80。ハチマキ「おもて」で残りHP 10、ねむり",
+     "2 局目 25 番: タマタマの「ねむりごな」でマダツボミ（HP 40）のダメージ 40。ハチマキ「うら」で、ねむりにせずにきぜつ"
+    ]
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR43@1",
+    "rejections": 5
+   },
+   "replayed_log_audit": {
+    "games": 4,
+    "log_problems": 0,
+    "s2a_problems": 0,
+    "observation_problems": 0
+   },
+   "not_covered": "later_damage・damage_source_effect の経路（実際の局・盤面のテストのどちらでも出ていない）",
+   "evidence": "kyuura-engine-verification-v0.294/tr44-fb1-rerun/（1 つ前の集合は tr44-fb1-probe/。道具は scripts/rerun_tr44_fb1.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr44_v0_294.py",
+  "new_tests": 18,
+  "changed_modules": [
+   "tests/log_audit.py"
+  ],
+  "full": [
+   {
+    "commit": "f35d68a",
+    "modules": 468,
+    "tests": 10641,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "runner": "tools/test_runner.py --jobs 0（24 プロセス・129 秒）"
+   },
+   {
+    "commit": "bf22f06",
+    "modules": 468,
+    "tests": 10641,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "runner": "tools/test_runner.py --jobs 0（24 プロセス・129 秒）"
+   }
+  ]
+ }
+}

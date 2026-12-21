@@ -8292,7 +8292,11 @@
     "docs/pokemon-tools-stadiums-v0.81.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）"
+   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）",
+   "adopted_convention": [
+    "PC-FOCUS-BAND-COIN-AT-HP-ZERO",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_FOSSILIZE_WITHOUT_TARGET",

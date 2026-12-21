@@ -469,6 +469,15 @@ SPEC_ADOPTIONS.update({
                                    "note": ("FU3 の規約（見えないまま手札へ移すおもてのカードは、相手にも見えるものとして進める）。"
                                             "族の案 PC-FACE-UP-DECK のほかのコード（FU2・FU4〜FU6）は入っていない")},
 })
+# v0.294（docs/play-convention-tr44-v0.294.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F2 のうち、きあいのハチマキの部分の採用（候補ではない）
+_TR44_ADOPTION = {"on": "2026-12-21", "by": "user", "version": "0.294.0", "set": ["CS-KYUURA-PLAY-TR44", 1], "document": "docs/play-convention-tr44-v0.294.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-FOCUS-BAND-COIN-AT-HP-ZERO": {**_TR44_ADOPTION, "convention": ["PC-FOCUS-BAND-COIN-AT-HP-ZERO", 1],
+                                      "scenes": ["UNRESOLVED_FOCUS_BAND_TIMING"],
+                                      "note": ("FB1 の規約（きあいのハチマキのコインは、残りHPがなくなった時点で投げる。HP を変える前に止める 3 つの経路）。"
+                                               "ダメージカウンターの経路・族のほかのコード（TW1 など）は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
