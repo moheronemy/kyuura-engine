@@ -1,0 +1,45 @@
+{
+ "version": "0.288.0",
+ "date": "2026-12-21",
+ "base": {
+  "commit": "1f0f21b",
+  "branch_of_base": "main（0.287.0）"
+ },
+ "engine_behavior_changed": false,
+ "conventions_changed": false,
+ "export_format_changed": false,
+ "tests_removed": 0,
+ "runner": {
+  "file": "tools/test_runner.py",
+  "option": "--jobs",
+  "default_jobs": 1,
+  "zero_means": "os.cpu_count()",
+  "unit": "収集した順で同じモジュールのテストが続く一まとまり（unittest のモジュールの準備の単位）",
+  "start_method": "fork",
+  "other_options": ["--timings", "--progress"]
+ },
+ "card_sources_check": {
+  "file": "scripts/check_card_sources.py",
+  "functions": ["play_text_targets", "registered_cards"],
+  "index": "_registry_index",
+  "cause": "カード 1 枚ごとに登録表の全部のワザ・特殊能力を並べ直して探していた（カードの数の 2 乗）",
+  "output_changed": false,
+  "cards_compared": 1374,
+  "check_seconds": {"before": 3.1, "after": 0.39},
+  "module_seconds": {"module": "tests.test_card_sources", "before": 338, "after": 33}
+ },
+ "measurements": {
+  "cpus": 24,
+  "runs": [
+   {"jobs": 1, "commit": "7ee8470", "tests": 10525, "failures": 0, "errors": 0, "skipped": 1, "seconds_approx": 2700},
+   {"jobs": 24, "card_sources_fixed": false, "tests": 10525, "failures": 0, "errors": 0, "skipped": 1, "seconds": 339},
+   {"jobs": 24, "card_sources_fixed": true, "timings": true, "tests": 10530, "failures": 0, "errors": 0, "skipped": 1, "seconds": 128}
+  ],
+  "skipped_test": "tests.test_cross_version_compatibility.FullComparisonTest.test_no_differences",
+  "longest_module_after": {"module": "tests.test_effect_preflight_v0_3d", "seconds": 106}
+ },
+ "new_tests": {
+  "tests/test_test_runner.py": 5,
+  "tests/test_parallel_tests_v0_288.py": "このファイルの全部"
+ }
+}
