@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.312.0。2026-12-22）
+### 現在の状態（0.313.0。2026-12-22）
 
-- **エンジン 0.312.0:** 監査（テストの側）で、「ふしぎなかおり」で 0 個を選んだ続行規約 PC-UP-TO-ZERO-CHOICE（v0.258）の記録を読むようにしました。0.308.0 の全デッキの対戦（2,144 局）の監査で出た指摘の直しで、エンジンの動作は変わりません。詳しくは [audit-aroma-zero-v0.312.md](docs/audit-aroma-zero-v0.312.md)。
+- **エンジン 0.313.0:** ログの監査（テストの側）で、「テクスチャーマジック」の続く効果を、相手の弱点と自分の抵抗力の 1 回ずつまでとして確かめるようにしました。0.308.0 の全デッキの対戦（2,144 局）の監査で出た指摘 3 件の直しで、エンジンの動作は変わりません。詳しくは [audit-texture-magic-v0.313.md](docs/audit-texture-magic-v0.313.md)。
+- **0.312.0:** 監査（テストの側）で、「ふしぎなかおり」で 0 個を選んだ続行規約 PC-UP-TO-ZERO-CHOICE（v0.258）の記録を読むようにしました。0.308.0 の全デッキの対戦（2,144 局）の監査で出た指摘の直しで、エンジンの動作は変わりません。詳しくは [audit-aroma-zero-v0.312.md](docs/audit-aroma-zero-v0.312.md)。
 - **0.311.0:** ログの監査（テストの側）で、「しんかのうた」の進化の処理を、おたがいのプレイヤーが 1 回ずつとして確かめるようにしました。0.308.0 の全デッキの対戦（2,144 局）の監査で出た指摘 11 件の直しで、エンジンの動作は変わりません。詳しくは [audit-evolution-song-v0.311.md](docs/audit-evolution-song-v0.311.md)。
 - **0.310.0:** デンリュウの「ゆうでん」で、続行規約 PC-STATED-CARDS-SHORT のある対戦で山札の「雷」エネルギーカードが 0 枚のとき、エンジンの状態の確かめが 0〜0 枚の決定を誤りとして止めていた（`STATE_INTEGRITY`）のを直しました。0.308.0 の全デッキの対戦（2,144 局）の 2 局で見つかりました。詳しくは [attract-current-zero-v0.310.md](docs/attract-current-zero-v0.310.md)。
 - **0.309.0:** ワープポイント（PMCG6-080）で、相手の対戦ポケモンが［でんせつのからだ］で入れ替わらないとき、エンジンの状態の確かめが使ったプレイヤーの入れ替えの決定を誤りとして止めていた（`STATE_INTEGRITY`）のを直しました。0.308.0 の全デッキの対戦（2,144 局）の 2 局で見つかりました。詳しくは [warp-point-legend-body-v0.309.md](docs/warp-point-legend-body-v0.309.md)。
@@ -292,7 +293,8 @@
 - v0.309: ワープポイントで、相手の対戦ポケモンが［でんせつのからだ］で入れ替わらないとき、エンジンが止まる誤りを直す（0.308.0 の全デッキの対戦の 2 局）。 文書: [warp-point-legend-body-v0.309.md](docs/warp-point-legend-body-v0.309.md)
 - v0.310: 「ゆうでん」で、続行規約のある対戦で山札の「雷」エネルギーカードが 0 枚のとき、エンジンが止まる誤りを直す（0.308.0 の全デッキの対戦の 2 局）。 文書: [attract-current-zero-v0.310.md](docs/attract-current-zero-v0.310.md)
 - v0.311: ログの監査で、「しんかのうた」の進化の処理を、おたがいのプレイヤーが 1 回ずつとして確かめる（テストの側の直し。0.308.0 の全デッキの対戦の監査の指摘 11 件）。 文書: [audit-evolution-song-v0.311.md](docs/audit-evolution-song-v0.311.md)
-- v0.312（今のエンジンの版。`kyuura_engine` の版は 0.312.0）: 監査で、「ふしぎなかおり」の 0 個を選んだ続行規約の記録を読む（テストの側の直し。0.308.0 の全デッキの対戦の監査の指摘 6 件と 1 件）。 文書: [audit-aroma-zero-v0.312.md](docs/audit-aroma-zero-v0.312.md)
+- v0.312: 監査で、「ふしぎなかおり」の 0 個を選んだ続行規約の記録を読む（テストの側の直し。0.308.0 の全デッキの対戦の監査の指摘 6 件と 1 件）。 文書: [audit-aroma-zero-v0.312.md](docs/audit-aroma-zero-v0.312.md)
+- v0.313（今のエンジンの版。`kyuura_engine` の版は 0.313.0）: ログの監査で、「テクスチャーマジック」の続く効果を、相手の弱点と自分の抵抗力の 1 回ずつまでとして確かめる（テストの側の直し。0.308.0 の全デッキの対戦の監査の指摘 3 件）。 文書: [audit-texture-magic-v0.313.md](docs/audit-texture-magic-v0.313.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

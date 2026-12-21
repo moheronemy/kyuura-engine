@@ -1918,11 +1918,19 @@ def log_problems(state) -> list[str]:
             # v0.93: かぶりつく（DamageThenRetreatLockAndAttackCoinCheck）も、にげられなくなる効果と手順 4 のコインの効果の 2 つ（受けないなら 0）
             # v0.122: ドリルダイブ（DamageThenSelfCannotAttackOrRetreat）も、自分の次の自分の番のワザとにげるの禁止の 2 つ（このワザで HP 以上なら 0）
             two_locks = isinstance(window_effect, (CoinAttackAndRetreatLock, DamageThenRetreatLockAndAttackCoinCheck, E.DamageThenSelfCannotAttackOrRetreat))
+            # v0.313（docs/audit-texture-magic-v0.313.md）: テクスチャーマジック（ChangeWeaknessAndResistanceOptional。v0.88）は、相手の弱点 → 自分の抵抗力の 2 つまで（どちらも
+            # 「変えてよい」なので、0〜2 つ。種類ごとに 1 回）
+            changes_both = isinstance(window_effect, E.ChangeWeaknessAndResistanceOptional)
+            if changes_both:
+                added = [(x.get("persistent_effect"), x["player"]) for x in attack_events if x["kind"] == "persistent_effect_added"]
+                full = [("weakness_change", 1 - attack_event["player"]), ("resistance_change", attack_event["player"])]
+                if added not in ([], full[:1], full[1:], full):
+                    problems.append(f"1 回のテクスチャーマジックの効果 {added} が、相手の弱点 → 自分の抵抗力の 1 回ずつまでではない")
             if two_locks and window["persistent_effect_added"] not in (0, 2):
                 problems.append(f"1 回のワザで 2 つの禁止を与えるワザの効果が {window['persistent_effect_added']} 回（与えるなら 2 つ、与えないなら 0）")
             if protects_bench and window["persistent_effect_added"] > 5:
                 problems.append(f"1 回のワザでほのおのまもりの効果が {window['persistent_effect_added']} 回（控えポケモンの数より多い）")
-            for once in ("forced_switch", "drain_heal", "confusion_check", "confusion_damage", *(() if protects_bench or two_locks else ("persistent_effect_added",)),
+            for once in ("forced_switch", "drain_heal", "confusion_check", "confusion_damage", *(() if protects_bench or two_locks or changes_both else ("persistent_effect_added",)),
                          "remove_all_damage_counters", "recover_energy", "drain_heal_skipped",
                          # v0.31
                          "copy_attack", "attack_failed", "recover_trainer", "attach_energy_from_discard", "destiny_bond",
