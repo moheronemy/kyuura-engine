@@ -19410,7 +19410,8 @@ class SwitchBothActivesTrainer(TrainerEffect):
         if tuple(decision.context_value("unresolved_choices", ())) != tuple(blocked):
             problems.append(f"{what}の選ぶと止める選択 {decision.context_value('unresolved_choices', ())} が {blocked} ではない")
         events = _last_trainer_events(state, use)
-        if stage == 1 and not any(e["kind"] in ("switch", "trainer_switch_skipped", "leave_prevented") and e["player"] == 1 - use.player for e in events):
+        # v0.309（docs/warp-point-legend-body-v0.309.md）: 相手の対戦ポケモンが［でんせつのからだ］で入れ替わらない（``legend_body_skip`` のログ ``trainer_effect_blocked``）のも、相手の側を終えた印
+        if stage == 1 and not any(e["kind"] in ("switch", "trainer_switch_skipped", "leave_prevented", "trainer_effect_blocked") and e["player"] == 1 - use.player for e in events):
             problems.append(f"{what}の使ったプレイヤーの決定が、相手プレイヤーの入れ替えのまえに出ている")
         return problems
 
