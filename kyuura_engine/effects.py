@@ -43603,7 +43603,9 @@ class DamageThenCoinsAttachTypedEnergyFromDeck(AttackEffect):
         if decision.kind == ATTACH_FROM_DECK and decision.context_value("stage") == "card":
             expected = tuple(sorted(deck_energy_candidates(state, use.player, self.energy_type)))
             usable = len(expected)
-            follows = 0 < usable < heads and stated_short_continuation(state, STATED_DECK_CASE) is not None  # v0.257: 続行規約があって足りなければ、あるだけ
+            # v0.257: 続行規約があって足りなければ、あるだけ。v0.310（docs/attract-current-zero-v0.310.md）: 0 枚も同じ（決定を出す側 ``programs.AttachFromDeckByHeads`` は
+            # 0〜0 枚を出す。はらだいこと同じ形）。v0.309 までは 0 < 選べる数 のときだけで、0 枚の決定を STATE_INTEGRITY で止めていた
+            follows = usable < heads and stated_short_continuation(state, STATED_DECK_CASE) is not None
             if follows:
                 if decision.options != expected or (decision.min_choices, decision.max_choices) != (usable, usable):
                     problems.append(f"「{label}」のカードの決定（{decision.options}・{decision.min_choices}〜{decision.max_choices}）が、山札の選べるカード {expected} のあるだけではない")
