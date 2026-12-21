@@ -423,6 +423,15 @@ SPEC_ADOPTIONS.update({
                                       "note": ("SLD1 の規約（「いしなだれ」で相手の対戦ポケモンも選べる。選んだら、目安のダメージと別のダメージとして受ける）。"
                                                "族のほかのコードは入っていない")},
 })
+# v0.289（docs/play-convention-tr39-v0.289.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F5 の採用（候補ではない）
+_TR39_ADOPTION = {"on": "2026-12-20", "by": "user", "version": "0.289.0", "set": ["CS-KYUURA-PLAY-TR39", 1], "document": "docs/play-convention-tr39-v0.289.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN": {**_TR39_ADOPTION, "convention": ["PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN", 1],
+                                                 "scenes": ["UNRESOLVED_ATTACK_CHECK_CONFUSION"],
+                                                 "note": ("AC6 の規約（こんらん状態のポケモンが手順 4 でワザを失敗したら、こんらんのコインは投げない）。"
+                                                          "族のほかのコード（AC13 など）は入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

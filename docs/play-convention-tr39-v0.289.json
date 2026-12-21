@@ -1,0 +1,148 @@
+{
+ "format": "kyuura-play-convention-tr39/1",
+ "date": "2026-12-21",
+ "document": "docs/play-convention-tr39-v0.289.md",
+ "branch": "claude/f5-v0289",
+ "base_commit": "1f0f21b",
+ "engine_version": "0.289.0",
+ "decision": {
+  "date": "2026-12-20",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F5",
+  "statements": [
+   "案 A: 手順 4 でワザが失敗したら、こんらんのコインは投げない"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "手順 4 が「おもて」なら今までの手順 5 に進み、規約の記録は書かない",
+   "規約の記録は attack_failed のあとに書く（手順 4 のコインのログの位置を変えない）",
+   "失敗したワザは使ったことになり、番は終わる（今までの手順 4 の失敗と同じ）"
+  ]
+ },
+ "convention": {
+  "id": "PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:4d738d1d84f45f9cec7016b4d2a3371c3f7ff70e3a6954148cc1d54b9a0fc8b9",
+  "scenes": [
+   "UNRESOLVED_ATTACK_CHECK_CONFUSION"
+  ],
+  "rulings": {
+   "UNRESOLVED_ATTACK_CHECK_CONFUSION": [
+    "AC6"
+   ]
+  },
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR39",
+  "version": 1,
+  "digest": "sha256:8ae741cc10625c9bb6d5b920980e468e18527c4658dfd1368c59e43b08f6bdcb",
+  "members": 58,
+  "based_on": "CS-KYUURA-PLAY-TR38@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "scenes": [
+  {
+   "board": "手順 4 のコインが「うら」",
+   "default_set": "AC6",
+   "tr38": "AC6",
+   "tr39": "失敗。こんらんのコインなし。記録 1 回"
+  },
+  {
+   "board": "手順 4 が「おもて」・こんらんのコインが「おもて」",
+   "default_set": "AC6",
+   "tr38": "AC6",
+   "tr39": "ワザを使う"
+  },
+  {
+   "board": "手順 4 が「おもて」・こんらんのコインが「うら」",
+   "default_set": "AC6",
+   "tr38": "AC6",
+   "tr39": "自分に 20"
+  },
+  {
+   "board": "手順 4 の効果が 2 つ",
+   "default_set": "AC13",
+   "tr38": "AC13",
+   "tr39": "AC13"
+  },
+  {
+   "board": "こんらんでない",
+   "default_set": "手順 4 のコイン",
+   "tr38": "手順 4 のコイン",
+   "tr39": "同じログ"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 5,
+   "games": 3,
+   "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_289": {
+   "commit": "a7ed78b",
+   "set": "CS-KYUURA-PLAY-TR39@1",
+   "games": 3,
+   "rejections_before": 5,
+   "rejections_after": 0,
+   "other_rejections": 0,
+   "game_over": 3,
+   "convention_applied": {
+    "total": 0,
+    "by_game": [
+     0,
+     0,
+     0
+    ]
+   },
+   "confused_attack_checks": {
+    "total": 4,
+    "by_game": [
+     1,
+     2,
+     1
+    ],
+    "heads": 4,
+    "tails": 0,
+    "note": "4 回とも手順 4 が「おもて」で、今までの手順 5 に進んだ（規約は使っていない）。「うら」の場面は盤面のテストで確かめた"
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR38@1",
+    "rejections": 5,
+    "convention_applied": 0
+   },
+   "replayed_log_audit": {
+    "games": 6,
+    "log_problems": 0,
+    "s2a_problems": 0,
+    "observation_problems": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.289/tr39-ac6-rerun/（1 つ前の集合は tr39-ac6-probe/。道具は scripts/rerun_tr39_ac6.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr39_v0_289.py",
+  "new_tests": 15,
+  "changed_modules": [
+   "tests/log_audit.py"
+  ],
+  "full": {
+   "commit": "a7ed78b",
+   "modules": 462,
+   "tests": 10540,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1,
+   "runner": "v0.288 の tools/test_runner.py --jobs 0 の写し（24 プロセス）"
+  }
+ }
+}
