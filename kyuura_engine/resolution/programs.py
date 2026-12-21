@@ -1132,9 +1132,10 @@ def apply_flee(run: AttackRun, entry: tuple, choices: tuple[int, ...]) -> None:
 
 
 def ninja_trick_leave_question(run: AttackRun, pokemon: PokemonInPlay) -> None:
-    """v0.65（NT2）: 変わり身の術がついているポケモンを、ワザの効果で、ついているカードといっしょに山札・手札にもどすなら止める（問い。先読みが宣言の前に見つける）。"""
+    """v0.65（NT2）: 変わり身の術がついているポケモンを、ワザの効果で、ついているカードといっしょに山札・手札にもどすなら止める（問い。先読みが宣言の前に見つける）。
+    v0.292: NT2 の続行規約があれば止めない（いっしょにもどす。規約の記録は、もどすときに ``zones`` が書く）。"""
     tricks = E.ninja_tricks(run.state, pokemon)
-    if tricks:
+    if tricks and E.ninja_trick_returns_continuation(run.state) is None:
         raise run.res.question("ninja_trick_leaves_play", f"ポケモン {pokemon.pokemon_id}（変わり身の術 {list(tricks)}）")
 
 

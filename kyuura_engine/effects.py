@@ -21471,7 +21471,9 @@ class CoinReturnOwnerPokemonStadium(StadiumEffect):
             raise leave_no_effect_error(state.find_pokemon(pid)[1], "セキチクシティジムを使う（コインの前）")
 
     def _tricked(self, state: GameState, player: int) -> tuple[int, ...]:
-        """v0.65: 選べるポケモンのうち、変わり身の術がついているもの（選ぶと NT2 で止める）。"""
+        """v0.65: 選べるポケモンのうち、変わり身の術がついているもの（選ぶと NT2 で止める）。v0.292: NT2 の続行規約があれば、止めない（いっしょにもどす）ので空"""
+        if ninja_trick_returns_continuation(state) is not None:
+            return ()
         return tuple(pid for pid in self.targets(state, player) if ninja_tricks(state, state.find_pokemon(pid)[1]))
 
     def _stops(self, state: GameState, player: int) -> tuple[tuple[int, str, str], ...]:
@@ -44279,6 +44281,13 @@ def ninja_trick_order_continuation(state):
     持たなければ None"""
     from .conventions import continuation_for
     return continuation_for(state, NINJA_TRICK_ORDER_CODE)
+
+
+def ninja_trick_returns_continuation(state):
+    """v0.292: 変わり身の術がついたポケモンを、ついているすべてのカードといっしょに山札・手札にもどすとき、変わり身の術もいっしょにもどす続行規約
+    （PC-NINJA-TRICK-RETURNS-WITH-POKEMON。NT2）。状態の規約集合が持たなければ None"""
+    from .conventions import continuation_for
+    return continuation_for(state, NINJA_TRICK_LEAVES_CODE)
 
 
 def damage_allocations(units: int, slots: int) -> tuple[tuple[int, ...], ...]:

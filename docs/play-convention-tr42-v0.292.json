@@ -1,0 +1,93 @@
+{
+ "format": "kyuura-play-convention-tr42/1",
+ "date": "2026-12-21",
+ "document": "docs/play-convention-tr42-v0.292.md",
+ "branch": "claude/f9-v0292",
+ "base_commit": "d40382d",
+ "engine_version": "0.292.0",
+ "decision": {
+  "date": "2026-12-21",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.280.md",
+  "item": "F9",
+  "statements": [
+   "案 A: 変わり身の術も、ポケモンといっしょにもどす"
+  ],
+  "vehicle": "continuation_convention",
+  "implementation_readings": [
+   "止めていた 3 か所（ワザの要素の問い・もどす処理の最後の確かめ・セキチクシティジムの選べるもの）を、同じ規約で続ける",
+   "規約の記録は、もどすログの直前に、実際にもどす処理が書く",
+   "変わり身の術は、ほかのついているカードと同じく、ポケモンの持ち主の山札・手札にもどる"
+  ]
+ },
+ "convention": {
+  "id": "PC-NINJA-TRICK-RETURNS-WITH-POKEMON",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:1f0078582016746a221a4d87d26cfc74199a964b0f2e7d96097d24941701fc1b",
+  "scenes": [
+   "UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON"
+  ],
+  "rulings": {
+   "UNRESOLVED_NINJA_TRICK_LEAVES_WITH_POKEMON": [
+    "NT2"
+   ]
+  },
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "cards"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR42",
+  "version": 1,
+  "digest": "sha256:bde7b2fcfc34d5c6b05ed60291a4c792062036b362af59f629aad6a3c548784d",
+  "members": 61,
+  "based_on": "CS-KYUURA-PLAY-TR41@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "scenes": [
+  {
+   "board": "自分の「くもがくれガス」（山札）",
+   "default_set": "NT2",
+   "tr41": "NT2",
+   "tr42": "記録 → いっしょに山札"
+  },
+  {
+   "board": "わるいドンファンで手札",
+   "default_set": "NT2",
+   "tr41": "NT2",
+   "tr42": "入れ替えの決定 → コイン → 記録 → いっしょに持ち主の手札"
+  },
+  {
+   "board": "セキチクシティジム",
+   "default_set": "NT2（コインの前）",
+   "tr41": "NT2（コインの前）",
+   "tr42": "選べる。記録 → いっしょに山札"
+  },
+  {
+   "board": "入れ替えでベンチにもどる",
+   "default_set": "トラッシュ",
+   "tr41": "トラッシュ",
+   "tr42": "同じログ"
+  }
+ ],
+ "audit": {
+  "rejections_in_0_278_tr31_rerun": {
+   "count": 3,
+   "games": 1,
+   "set": "CS-KYUURA-PLAY-TR31@1",
+   "same_game_nt1": 3
+  }
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr42_v0_292.py",
+  "new_tests": 18,
+  "changed_modules": [
+   "tests/log_audit.py"
+  ]
+ }
+}
