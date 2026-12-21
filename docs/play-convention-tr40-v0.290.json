@@ -51,20 +51,101 @@
   "default_set_changed": false
  },
  "scenes": [
-  {"board": "こんらんのコインが「うら」", "default_set": "HC1", "tr39": "HC1", "tr40": "こんらんのダメージ。はがさない。記録 1 回"},
-  {"board": "こんらんのコインが「おもて」", "default_set": "HC1", "tr39": "HC1", "tr40": "コインのあとにはがす"},
-  {"board": "手順 4 のコインが「うら」", "default_set": "HC1", "tr39": "HC1", "tr40": "失敗。はがさない。記録 1 回"},
-  {"board": "手順 4 のコインが「おもて」", "default_set": "HC1", "tr39": "HC1", "tr40": "コインのあとにはがす"},
-  {"board": "ベイビィポケモンのルールのコインが「うら」", "default_set": "HC1", "tr39": "HC1", "tr40": "失敗。はがさない。記録 1 回"},
-  {"board": "こんらんで手順 4 のコインもあり、手順 4 が「うら」", "default_set": "HC1", "tr39": "HC1", "tr40": "失敗。TR39・TR40 の記録 1 回ずつ"},
-  {"board": "ワザを失敗させうるコインがない", "default_set": "止めない", "tr39": "止めない", "tr40": "同じログ"},
-  {"board": "時点の決まっている要素（ゴースの「みちづれ」）", "default_set": "止めない", "tr39": "止めない", "tr40": "同じログ"}
+  {
+   "board": "こんらんのコインが「うら」",
+   "default_set": "HC1",
+   "tr39": "HC1",
+   "tr40": "こんらんのダメージ。はがさない。記録 1 回"
+  },
+  {
+   "board": "こんらんのコインが「おもて」",
+   "default_set": "HC1",
+   "tr39": "HC1",
+   "tr40": "コインのあとにはがす"
+  },
+  {
+   "board": "手順 4 のコインが「うら」",
+   "default_set": "HC1",
+   "tr39": "HC1",
+   "tr40": "失敗。はがさない。記録 1 回"
+  },
+  {
+   "board": "手順 4 のコインが「おもて」",
+   "default_set": "HC1",
+   "tr39": "HC1",
+   "tr40": "コインのあとにはがす"
+  },
+  {
+   "board": "ベイビィポケモンのルールのコインが「うら」",
+   "default_set": "HC1",
+   "tr39": "HC1",
+   "tr40": "失敗。はがさない。記録 1 回"
+  },
+  {
+   "board": "こんらんで手順 4 のコインもあり、手順 4 が「うら」",
+   "default_set": "HC1",
+   "tr39": "HC1",
+   "tr40": "失敗。TR39・TR40 の記録 1 回ずつ"
+  },
+  {
+   "board": "ワザを失敗させうるコインがない",
+   "default_set": "止めない",
+   "tr39": "止めない",
+   "tr40": "同じログ"
+  },
+  {
+   "board": "時点の決まっている要素（ゴースの「みちづれ」）",
+   "default_set": "止めない",
+   "tr39": "止めない",
+   "tr40": "同じログ"
+  }
  ],
  "audit": {
   "rejections_in_0_278_tr31_rerun": {
    "count": 3,
    "games": 2,
    "set": "CS-KYUURA-PLAY-TR31@1"
+  },
+  "rerun_0_290": {
+   "commit": "5212faa",
+   "set": "CS-KYUURA-PLAY-TR40@1",
+   "games": 2,
+   "rejections_before": 3,
+   "rejections_after": 0,
+   "other_rejections": 0,
+   "game_over": 2,
+   "convention_applied": {
+    "total": 1,
+    "by_game": [
+     0,
+     1
+    ]
+   },
+   "hc1_attacks_with_a_coin": {
+    "total": 3,
+    "by_game": [
+     1,
+     2
+    ],
+    "detail": [
+     "1 局目: こんらんのヤドンの「ゴミあさり」。こんらんのコインが「おもて」で、コインのあとにトラッシュ（記録なし）",
+     "2 局目: ナツメのケーシィの「エネループ」。手順 4 のコインが「うら」でワザは失敗し、手札にもどさない（記録 1 回）",
+     "2 局目: ナツメのケーシィの「エネループ」。手順 4 のコインが「おもて」で、コインのあとに手札にもどす（記録なし）"
+    ]
+   },
+   "same_commit_with_previous_set": {
+    "set": "CS-KYUURA-PLAY-TR39@1",
+    "rejections": 3,
+    "convention_applied": 0
+   },
+   "replayed_log_audit": {
+    "games": 4,
+    "log_problems": 0,
+    "s2a_problems": 0,
+    "observation_problems": 0
+   },
+   "evidence": "kyuura-engine-verification-v0.290/tr40-hc1-rerun/（1 つ前の集合は tr40-hc1-probe/。道具は scripts/rerun_tr40_hc1.py。リポジトリの外）",
+   "limits": "297 局の全体はやり直していない"
   }
  },
  "tests": {
@@ -72,6 +153,15 @@
   "new_tests": 19,
   "changed_modules": [
    "tests/log_audit.py"
-  ]
+  ],
+  "full": {
+   "commit": "5212faa",
+   "modules": 464,
+   "tests": 10568,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1,
+   "runner": "tools/test_runner.py --jobs 0（24 プロセス・150 秒）"
+  }
  }
 }
