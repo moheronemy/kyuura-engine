@@ -8231,7 +8231,20 @@ def log_problems(state) -> list[str]:
             count = sum(converted_units[u] if u in converted_units else
                         (1 if wind else len(state.effects.energy_effect(state.printed_def(u)).units())) if state.printed_def(u).is_special_energy else 1
                         for u in e["discarded"])
+            # v0.302（docs/audit-retreat-wild-growth-v0.302.md）: ログから組み立てた場で、にげるプレイヤーの場の［おいしげる］（v0.85。DoubleTypeEnergyCards）がはたらいていて、
+            # にげるポケモンの今の色がその色なら、その色の基本エネルギーカードは 1 枚で 2 個。色が決まらない（VS1・CE1・CE2）・特殊エネルギー（レインボー RB1・ミラクル MEC1）・
+            # ［エネエネ］のカード（BZ2）がからめば、エンジンは数が変わるときに止めるので、ここでは確かめない（v0.105 の v105_units と同じ扱い）
+            growth = {eff.energy_type for holder in in_play if pokemon_owner.get(holder) == e["player"]
+                      for _, eff, _ in working_continuous(holder, E.DoubleTypeEnergyCards)}
+            growth_unsure = False
+            if growth:
+                readings_now = type_readings_now(pid)
+                growth_unsure = len(readings_now) != 1 or any(state.printed_def(u).is_special_energy or u in converted_units for u in e["discarded"])
+                if not growth_unsure:
+                    count += sum(1 for u in e["discarded"] if state.printed_def(u).provides in growth and state.printed_def(u).provides in readings_now)
             last_ok, first_ok = minimum <= count <= maximum, first_min <= count <= first_max
+            if growth_unsure:
+                last_ok = first_ok = True
             # v0.81: ふうせんのみ（ログから組み立てたついているどうぐ）。「すべてなくなる」を当てはめる読み方（エンジンの ``RetreatCost.readings``）のどれでも正しい数（CP2 で
             # 止める数は宣言しない）
             zeroed = tuple(c for c in tools_on.get(pid, ()) if isinstance(_trainer_effect_of(state, c), BalloonBerry))
