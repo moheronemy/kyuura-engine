@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import functools
 import json
 import re
 import sys
@@ -183,19 +184,31 @@ def registration_basis(card_id: str, verification: dict, sources: dict) -> str |
     return KYUURA_DATA if adopted else GUIDEBOOK_RECORD
 
 
-def play_text_targets(registry, card_id: str) -> dict[str, object]:
-    """登録の中で、処理に使う文面（``play_text_ja``）を持つもの: 対象（``attack/0``・``power/0``・``trainer``）→ 登録。"""
-    found = {}
+@functools.lru_cache(maxsize=8)
+def _registry_index(registry):
+    """登録表のカードごとの索引（v0.288）。登録表は変えられない（``with_*``・``without_*`` は新しい登録表を返す）ので、登録表ごとに 1 回だけ作る。
+    カードごとに全部の登録を並べ直すと、検査がカードの数の 2 乗に比例して遅くなっていた。"""
+    attacks, powers = {}, {}
     for key in registry.attack_keys():
         entry = registry.attack_entry(key.card_id, key.attack_index)
-        if key.card_id == card_id and entry.play_text_ja is not None:
-            found[f"attack/{key.attack_index}"] = entry
+        if entry.play_text_ja is not None:
+            attacks.setdefault(key.card_id, []).append((f"attack/{key.attack_index}", entry))
     for key in registry.power_keys():
-        if key.card_id == card_id:
-            found[f"power/{key.power_index}"] = registry.power_entry(key.card_id, key.power_index)
-    if card_id in registry.trainer_ids():
+        powers.setdefault(key.card_id, []).append((f"power/{key.power_index}", registry.power_entry(key.card_id, key.power_index)))
+    trainers, energies = frozenset(registry.trainer_ids()), frozenset(registry.energy_ids())
+    registered = (frozenset(k.card_id for k in registry.attack_keys()) | frozenset(k.card_id for k in registry.power_keys())
+                  | trainers | energies)  # v0.58: 特殊エネルギー
+    return attacks, powers, trainers, energies, registered
+
+
+def play_text_targets(registry, card_id: str) -> dict[str, object]:
+    """登録の中で、処理に使う文面（``play_text_ja``）を持つもの: 対象（``attack/0``・``power/0``・``trainer``）→ 登録。"""
+    attacks, powers, trainers, energies, _ = _registry_index(registry)
+    found = dict(attacks.get(card_id, ()))
+    found.update(powers.get(card_id, ()))
+    if card_id in trainers:
         found["trainer"] = registry.trainer_entry(card_id)
-    if card_id in registry.energy_ids():
+    if card_id in energies:
         found["energy"] = registry.energy_entry(card_id)  # v0.58: 特殊エネルギー（日本語の説明のないものも根拠を書く）
     return found
 
@@ -224,8 +237,7 @@ def uncovered_play_text_targets(card_id: str, verification: dict, registry) -> s
 
 
 def registered_cards(registry) -> set[str]:
-    return ({k.card_id for k in registry.attack_keys()} | {k.card_id for k in registry.power_keys()} | set(registry.trainer_ids())
-            | set(registry.energy_ids()))  # v0.58: 特殊エネルギー
+    return set(_registry_index(registry)[4])  # v0.288: 索引から（v0.58: 特殊エネルギーを含む）
 
 
 def printed_text(card: dict, target: str) -> str | None:
