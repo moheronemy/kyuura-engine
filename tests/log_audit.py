@@ -2378,7 +2378,9 @@ def log_problems(state) -> list[str]:
                 if effect.discard_to_hand_only and v119_protectors():
                     return None  # v0.119: ［アレルギーほうし］でトラッシュのカードが効果を受けない（使っても同じなので、使う機会を出さない。ログ discard_protected）
                 holder = pokemon_owner.get(ids.get(uid))
-                if isinstance(effect, E.BenchNameGroupFromDeckOnEntry) \
+                # v0.314（docs/audit-entry-bench-full-v0.314.md）: ［てしたをよぶ］も、続行規約 PC-POWER-ZERO-CARDS@1（v0.259。TR12 からの集合）があれば、ベンチに空きがないときは機会を出さない
+                if (isinstance(effect, E.BenchNameGroupFromDeckOnEntry)
+                    or isinstance(effect, E.BenchBasicsFromDeckOnEntry) and E.power_zero_continuation(state) is not None) \
                         and sum(1 for q in in_play if pokemon_owner.get(q) == holder) - (1 if active_of.get(holder) in in_play else 0) >= bench_limit_now():
                     return None  # v0.97: ［INCREASE］の「自分のベンチに空きがないとき、この力は使えない」（場に出したあとのログから組み立てた場。機会を出さない）
                 return f"{definition.id}@power{index}"
