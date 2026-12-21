@@ -1853,9 +1853,47 @@ SETS = MappingProxyType({
                                                  "投げない続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.290（docs/play-convention-tr40-v0.290.md）: ワザを失敗させうるコイン（こんらん・相手のバトル場のベイビィポケモンのルール・p.309 の手順 4）のあるポケモンが、時点の決まらない
+# 「はがしてすてる」・「はがして手札にもどす」ワザを使うとき、はがすのをワザの効果として扱う（コインのあと。コインでワザが失敗したら、はがさない。HC1。2026-12-20 の利用者の決定。
+# 決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F7）。プレイ用の取り決めで、公式の裁定ではない（HC1 の停止コードは厳密側・既存の集合で active のまま）。新しい開発用の
+# 部分的な集合 CS-KYUURA-PLAY-TR40@1 だけに入れる。当てるのは ``resolution.programs.discard_timing_check`` と ``resolution.flow._removal_not_done``
+TR40_SET_ID = "CS-KYUURA-PLAY-TR40"
+TR40_ADOPTION = ("利用者の決定（2026-12-20。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F7 の案 A: はがすのはワザの効果で、どのコインでもワザが失敗したら、トラッシュしない・"
+                 "手札にもどさない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR40_REFERENCES = ("docs/play-convention-tr40-v0.290.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+ENERGY_REMOVAL_AS_ATTACK_EFFECT_ID = "PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT"
+
+_TR40_CONVENTIONS = (
+    Convention(ENERGY_REMOVAL_AS_ATTACK_EFFECT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザを失敗させうるコインのあるポケモンが使う、時点の決まらない「はがしてすてる」・「はがして手札にもどす」ワザは、はがすのをワザの効果として扱い、コインでワザが失敗したら"
+               "はがさない",
+               content={"adoption": TR40_ADOPTION,
+                        "applies_when": ("HC1 の停止コードで止める、ワザの宣言のあと・コインの前（programs.discard_timing_check）で、時点の決まらない（TIMING_UNRESOLVED）はがす要素を持つ"
+                                         "ワザを使うポケモンに、こんらん・相手のバトル場のベイビィポケモンのルール・p.309 の手順 4（すなかけなどの効果・［はんこう］）のコインがあるとき"),
+                        "identification": "停止コード UNRESOLVED_DISCARD_ENERGY_TIMING と、要素の時点 TIMING_UNRESOLVED。カード ID では分けない",
+                        "on_apply": {"log": ("コインでワザが失敗したとき（attack_failed の reason baby_rule・attack_check・power、こんらんの「うら」のダメージのあと）だけ、"
+                                             "convention_applied を 1 回（全員に公開）"),
+                                     "effect": ("止めずにコインを投げる。ワザが失敗したら、はがす要素を処理しない（トラッシュしない・手札にもどさない）。失敗しなければ、はがす要素は"
+                                                "ほかの要素と同じくワザの効果として処理する（規約の記録はない）")},
+                        "record": ["player", "source", "pokemon_id"],
+                        "unchanged": ["相手のワザとして使うときのはがす要素の不足（copy_problem の HC1 の読み）", "時点の決まっている（TIMING_EFFECT）はがす要素",
+                                      "ワザを失敗させうるコインのないとき（今までどおり止めない）", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_DISCARD_ENERGY_TIMING",), references=TR40_REFERENCES),
+)
+TR40_MEMBERS = tuple((c.id, c.version) for c in _TR40_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR40_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR40_SET_ID, 1): ConventionSet(TR40_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR39_SET_ID, 1)].members + TR40_MEMBERS,
+                                    description=("v0.290 の開発用の部分的な集合: CS-KYUURA-PLAY-TR39@1 の 58 規約と、時点の決まらない「はがしてすてる」・「はがして手札にもどす」ワザで、"
+                                                 "はがすのをワザの効果として扱う続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1932,6 +1970,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-SHIFT-COLOR-KEEPS", 1): "sha256:3bce51cad72f94cc23140602c00e40260d2edbeee8fbea50172f10f8a2bf2619",  # v0.286: ［へんしょく］で変えた色が続く
     ("PC-CHOSEN-ACTIVE-EXTRA-DAMAGE", 1): "sha256:bfcc8648717371bb8dc7504c8db47d2610526e1bd0a0e5614578d03046d6619e",  # v0.287: 「いしなだれ」で相手の対戦ポケモンも選べる
     ("PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN", 1): "sha256:4d738d1d84f45f9cec7016b4d2a3371c3f7ff70e3a6954148cc1d54b9a0fc8b9",  # v0.289: 手順 4 で失敗したら、こんらんのコインは投げない
+    ("PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT", 1): "sha256:931802f5094529661cd63b467fa17011679262ba6a1d40dfaa9b40ef07a84a71",  # v0.290: はがすのはワザの効果（HC1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1974,6 +2013,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR37", 1): "sha256:68a77b4382abde998765fe704f7011c3f6165ce622a40760dd988a2529da335f",  # v0.286: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR38", 1): "sha256:28800f5b6f92b1a4c1b208fe91741bbb4aae727a5e9b74bf96224914fc9c391a",  # v0.287: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR39", 1): "sha256:8ae741cc10625c9bb6d5b920980e468e18527c4658dfd1368c59e43b08f6bdcb",  # v0.289: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR40", 1): "sha256:ea47bc6498b4ca57e14052471606283a66aab8c41de8d1aa7faec06f790b93c5",  # v0.290: 開発用の部分的な集合
 })
 
 

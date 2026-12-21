@@ -432,6 +432,15 @@ SPEC_ADOPTIONS.update({
                                                  "note": ("AC6 の規約（こんらん状態のポケモンが手順 4 でワザを失敗したら、こんらんのコインは投げない）。"
                                                           "族のほかのコード（AC13 など）は入っていない")},
 })
+# v0.290（docs/play-convention-tr40-v0.290.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.280.md）の F7 の採用（候補ではない）
+_TR40_ADOPTION = {"on": "2026-12-20", "by": "user", "version": "0.290.0", "set": ["CS-KYUURA-PLAY-TR40", 1], "document": "docs/play-convention-tr40-v0.290.md",
+                  "spec": "docs/play-stop-decision-sheet-v0.280.md", "not_recorded_as": "公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）"}
+SPEC_ADOPTIONS.update({
+    "PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT": {**_TR40_ADOPTION, "convention": ["PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT", 1],
+                                           "scenes": ["UNRESOLVED_DISCARD_ENERGY_TIMING"],
+                                           "note": ("HC1 の規約（時点の決まらない「はがしてすてる」・「はがして手札にもどす」は、ワザの効果。コインでワザが失敗したら、はがさない）。"
+                                                    "族のほかのコードは入っていない")},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
