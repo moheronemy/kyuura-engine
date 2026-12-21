@@ -44254,6 +44254,14 @@ ROCK_SLIDE_TEXT = "相手のポケモンを1匹選び、そのポケモンにも
 
 # RKB1・SLD1（新しい停止コード。kyuura の未解決の一覧に同じ形の論点がある RKB1 と、kyuura に対応する記録がない SLD1。docs 10 章）
 CHOSEN_ACTIVE_EXTRA_DAMAGE_CODE = "UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE"
+# v0.289（docs/play-convention-tr39-v0.289.md）: こんらん状態のポケモンの手順 4 の失敗と、こんらんのコイン（AC6）の停止コード。続行規約の場面の宣言（conventions.py）と同じ値
+ATTACK_CHECK_CONFUSION_CODE = "UNRESOLVED_ATTACK_CHECK_CONFUSION"
+
+
+def attack_check_confusion_continuation(state):
+    """v0.289: こんらん状態のポケモンが手順 4 でワザを失敗したら、こんらんのコインは投げない続行規約（PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN）。状態の規約集合が持たなければ None"""
+    from .conventions import continuation_for
+    return continuation_for(state, ATTACK_CHECK_CONFUSION_CODE)
 
 
 def damage_allocations(units: int, slots: int) -> tuple[tuple[int, ...], ...]:

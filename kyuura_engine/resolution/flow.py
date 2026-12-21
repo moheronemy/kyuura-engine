@@ -516,6 +516,8 @@ def _attack_check_failed(res: Resolution, player: int, attacker, key: AttackKey)
     - こんらん状態のポケモン: 手順 4 でワザが失敗したとき、手順 5 のこんらんのコイン（「うら」なら自分に 20）をするかは原典から決められない（AC6）ので、
       コインの前に問い ``attack_check_confusion`` で止める（コインの結果によらず止まる。「おもて」なら手順 5 に進むことは決まっているが、宣言の前に
       分からない）
+      v0.289（docs/play-convention-tr39-v0.289.md）: 状態の規約集合が続行規約 PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN を持てば止めずにコインを投げ、「うら」なら
+      ワザは手順 4 で失敗し、こんらんのコインは投げない（ログ ``attack_failed`` のあとに規約の記録を 1 回）。「おもて」なら今までどおり手順 5 に進む（規約の記録はない）
     - 2 つ以上の効果（AC13）: v0.36 では起こらなかった（効果を与えるワザは前の番の 1 回だけで、効果は次の番の終わりまで）。v0.45 の期限のない効果
       （カスミのタッツーの「スミをかける」の「それ以後」）を受けたポケモンが、もう 1 つの効果（もう一度の「スミをかける」・「えんまく」など）を受けると起こる。
       効果ごとにコインを投げるのか、その順番、1 枚で両方を決めるのかが原典（p.309 の手順 4）から決められないので、コインの前に問い
@@ -530,12 +532,19 @@ def _attack_check_failed(res: Resolution, player: int, attacker, key: AttackKey)
         raise res.question("multiple_attack_checks", f"ポケモン {attacker.pokemon_id}（{len(checks) + len(rebellions)} つの効果）")
     if rebellions:
         return _rebellion_failed(res, player, attacker, key, rebellions[0])
+    confusion_lookup = None
     if attacker.conditions.confused:
-        raise res.question("attack_check_confusion", f"ポケモン {attacker.pokemon_id}")
+        confusion_lookup = E.attack_check_confusion_continuation(state)  # v0.289: AC6 の続行規約
+        if confusion_lookup is None:
+            raise res.question("attack_check_confusion", f"ポケモン {attacker.pokemon_id}")
     if PR.attack_coin_check(state, player, attacker, checks[0], effect=str(key)):
         return False
     state.add_event("attack_failed", player=player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(key),
                     reason=PR.ATTACK_CHECK_FAILED)
+    if confusion_lookup is not None:
+        # v0.289: ワザは手順 4 で失敗し、こんらんのコイン（手順 5）は投げない。呼ぶ側はこのあとワザの終わりの処理に進む
+        from ..conventions import record_application
+        record_application(state, confusion_lookup, player=player, source=str(key), pokemon_id=attacker.pokemon_id)
     return True
 
 

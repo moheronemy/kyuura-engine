@@ -1819,9 +1819,43 @@ SETS = MappingProxyType({
                                                  "続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.289（docs/play-convention-tr39-v0.289.md）: こんらん状態のポケモンが、ワザを失敗させる効果（p.309 の手順 4）のコインでワザを失敗したら、こんらんのコイン（手順 5）は
+# 投げない（AC6。2026-12-20 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F5）。プレイ用の取り決めで、公式の裁定ではない（AC6 の停止コードは厳密側・
+# 既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR39@1 だけに入れる。当てるのは ``resolution.flow._attack_check_failed``
+TR39_SET_ID = "CS-KYUURA-PLAY-TR39"
+TR39_ADOPTION = ("利用者の決定（2026-12-20。決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F5 の案 A: 手順 4 でワザが失敗したら、こんらんのコインは投げない。"
+                 "明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない")
+TR39_REFERENCES = ("docs/play-convention-tr39-v0.289.md", "docs/play-stop-decision-sheet-v0.280.md")
+
+ATTACK_CHECK_FAILED_NO_CONFUSION_COIN_ID = "PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN"
+
+_TR39_CONVENTIONS = (
+    Convention(ATTACK_CHECK_FAILED_NO_CONFUSION_COIN_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "こんらん状態のポケモンが、ワザを失敗させる効果（p.309 の手順 4）のコインでワザを失敗したら、こんらんのコイン（手順 5）は投げない",
+               content={"adoption": TR39_ADOPTION,
+                        "applies_when": "AC6 の停止コードで止める、手順 4 のコインの前（flow._attack_check_failed）で、ワザを使うポケモンがこんらん状態のとき",
+                        "identification": "停止コード UNRESOLVED_ATTACK_CHECK_CONFUSION。カード ID では分けない",
+                        "on_apply": {"log": "手順 4 のコインが「うら」でワザが失敗したときだけ、attack_failed のあとに convention_applied を 1 回（全員に公開）",
+                                     "effect": ("止めずに手順 4 のコインを投げる。「うら」ならワザは失敗し、こんらんのコインは投げない（自分へのダメージもない。ワザは使ったことになり、番は終わる）。"
+                                                "「おもて」なら今までどおり手順 5（こんらんのコイン）に進む")},
+                        "record": ["player", "source", "pokemon_id"],
+                        "unchanged": ["2 つ以上の手順 4 の効果（AC13。止める）", "［はんこう］の手順 4（v0.60。こんらんで止めない今の処理）",
+                                      "ベイビィポケモンのルールのコインとこんらん（今の処理）", "手順 4 の効果のないこんらんのコイン", "厳密側・既存の集合の停止"]},
+               scenes=("UNRESOLVED_ATTACK_CHECK_CONFUSION",), references=TR39_REFERENCES),
+)
+TR39_MEMBERS = tuple((c.id, c.version) for c in _TR39_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR39_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR39_SET_ID, 1): ConventionSet(TR39_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR38_SET_ID, 1)].members + TR39_MEMBERS,
+                                    description=("v0.289 の開発用の部分的な集合: CS-KYUURA-PLAY-TR38@1 の 57 規約と、こんらん状態のポケモンが手順 4 でワザを失敗したら、こんらんのコインは"
+                                                 "投げない続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -1897,6 +1931,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-DAMAGE-TRIGGERS-OWNER-ORDER", 1): "sha256:2c4f3c37661e21062786d98ec9181f69ad1c9faee8d8cdc7ac77e1c357522b4b",  # v0.285: 「ダメージを受けたとき」の効果の順番を持ち主が選ぶ
     ("PC-SHIFT-COLOR-KEEPS", 1): "sha256:3bce51cad72f94cc23140602c00e40260d2edbeee8fbea50172f10f8a2bf2619",  # v0.286: ［へんしょく］で変えた色が続く
     ("PC-CHOSEN-ACTIVE-EXTRA-DAMAGE", 1): "sha256:bfcc8648717371bb8dc7504c8db47d2610526e1bd0a0e5614578d03046d6619e",  # v0.287: 「いしなだれ」で相手の対戦ポケモンも選べる
+    ("PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN", 1): "sha256:4d738d1d84f45f9cec7016b4d2a3371c3f7ff70e3a6954148cc1d54b9a0fc8b9",  # v0.289: 手順 4 で失敗したら、こんらんのコインは投げない
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -1938,6 +1973,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR36", 1): "sha256:b3762b3d53af01d34f3d64d8f9f5ef1882a87e2339881de2c85c993a1c140369",  # v0.285: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR37", 1): "sha256:68a77b4382abde998765fe704f7011c3f6165ce622a40760dd988a2529da335f",  # v0.286: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR38", 1): "sha256:28800f5b6f92b1a4c1b208fe91741bbb4aae727a5e9b74bf96224914fc9c391a",  # v0.287: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR39", 1): "sha256:8ae741cc10625c9bb6d5b920980e468e18527c4658dfd1368c59e43b08f6bdcb",  # v0.289: 開発用の部分的な集合
 })
 
 

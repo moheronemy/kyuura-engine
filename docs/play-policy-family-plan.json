@@ -5887,7 +5887,11 @@
     "docs/sand-attack-retreat-lock-v0.36.md"
    ],
    "candidate": "PC-ORDER-ATTACK-PRECHECK",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_ATTACK_DECK_TOP_SHORT",

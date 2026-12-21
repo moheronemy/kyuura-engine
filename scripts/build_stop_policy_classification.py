@@ -849,6 +849,25 @@ CONTINUATION_AGREEMENTS += [
                  "chosen_active_extra_damage_lookup で引く）。選んだ対戦ポケモンへのダメージは対戦ポケモンへのダメージの経路（弱点・抵抗力に関係なく。受ける側の効果は"
                  "別のダメージとしてもう一度はたらく）で、選んだときだけ規約の記録を書く（実装の読み方）。厳密側の停止（SLD1）は active のまま")},
 ]
+# v0.289（docs/play-convention-tr39-v0.289.md）: こんらん状態のポケモンが手順 4 でワザを失敗したら、こんらんのコインは投げない続行規約の採用（2026-12-20 の利用者の決定。決定用の
+# 一覧 docs/play-stop-decision-sheet-v0.280.md の F5 の案 A）。開発用の部分的な集合 CS-KYUURA-PLAY-TR39@1 の 1 規約。この記録は実装と同じ単位で入力へ
+TR39_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-20",
+                         "where": ("本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.280.md の F5 の案 A: 手順 4 でワザが失敗したら、こんらんのコインは投げない。"
+                                   "入れ方は続行規約。規約 PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN@1・集合 CS-KYUURA-PLAY-TR39@1（TR38@1 の 57 規約 + 1）・TR39 を明示選択した"
+                                   "対戦だけで有効）"),
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR39-SET", "source": TR39_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR39@1（CS-KYUURA-PLAY-TR38@1 の 57 規約と TR39 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": ("conventions.SETS の CS-KYUURA-PLAY-TR39@1（usage development・completeness halts_at_undecided）。CS-KYUURA-CURRENT@1・S2A@1・PO@1・TR3@1〜TR38@1 は同じ ID・版・"
+                 "中身のまま。既定の集合は変えない")},
+    {"id": "AGR-PLAY-TR39-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN", "source": TR39_AGREEMENT_SOURCE,
+     "statement": ("PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN@1: こんらん状態のポケモンが、ワザを失敗させる効果（p.309 の手順 4）のコインでワザを失敗したら、"
+                   "こんらんのコイン（手順 5）は投げない。"),
+     "reading": ("停止コード UNRESOLVED_ATTACK_CHECK_CONFUSION（AC6）で止める 1 か所（resolution.flow._attack_check_failed。規約は "
+                 "effects.attack_check_confusion_continuation で引く）。止めずに手順 4 のコインを投げ、「うら」ならワザは失敗し（attack_failed のあとに規約の記録）、"
+                 "「おもて」なら今までどおり手順 5 に進む（実装の読み方）。2 つ以上の手順 4 の効果（AC13）・厳密側の停止（AC6）は active のまま")},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -976,12 +995,14 @@ DECISION_STATUS = {
                                      "PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・"
                                      "自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま")},
     "DEC-ORDER-RULE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR34-TRANSPARENCY-COIN-BOARD-ORDER", "AGR-PLAY-TR35-POST-KNOCKOUT-POWERS-OWNER-ORDER",
-                                                       "AGR-PLAY-TR36-DAMAGE-TRIGGERS-OWNER-ORDER"],
+                                                       "AGR-PLAY-TR36-DAMAGE-TRIGGERS-OWNER-ORDER", "AGR-PLAY-TR39-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN"],
                        "note": ("v0.283: UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）を、続行側の集合 CS-KYUURA-PLAY-TR34@1 の規約 PC-TRANSPARENCY-COIN-BOARD-ORDER@1"
                                 "（バトル場 → ベンチの並びの順にコインを投げる。処理の順が並びの順と同じときだけ）として採用。v0.284: UNRESOLVED_POST_KNOCKOUT_POWERS_ORDER（P32）を、"
                                 "CS-KYUURA-PLAY-TR35@1 の規約 PC-POST-KNOCKOUT-POWERS-OWNER-ORDER@1（持ち主が順番を選ぶ。同じ持ち主の候補だけ）として採用。v0.285: "
                                 "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）を、CS-KYUURA-PLAY-TR36@1 の規約 PC-DAMAGE-TRIGGERS-OWNER-ORDER@1（持ち主が順番を選ぶ。ワザの枠の"
-                                "1 つの窓の、同じ持ち主の効果だけ）として採用。F10 の決定の「両方にあるときは、番のプレイヤーの側から」の場面は、まだ規約にしていない。厳密側は未決のまま")},
+                                "1 つの窓の、同じ持ち主の効果だけ）として採用。F10 の決定の「両方にあるときは、番のプレイヤーの側から」の場面は、まだ規約にしていない。"
+                                "v0.289: UNRESOLVED_ATTACK_CHECK_CONFUSION（AC6。手順 4 の失敗と、こんらんのコイン）を、CS-KYUURA-PLAY-TR39@1 の規約 "
+                                "PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN@1（手順 4 でワザが失敗したら、こんらんのコインは投げない）として採用。AC13 は止まるまま。厳密側は未決のまま")},
     "DEC-NULLIFIED-COINS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR7-NULLIFIED-STATUS-COIN", "AGR-PLAY-TR21-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED",
                                                                             "AGR-PLAY-TR22-PREVENTED-COIN-DAMAGE-FLIPPED", "AGR-PLAY-TR23-EVADED-EFFECT-COIN-FLIPPED",
                                                                             "AGR-PLAY-TR27-EFFECT-AFTER-NO-DAMAGE-APPLIES"],
@@ -2530,6 +2551,16 @@ UPDATES = [
                          "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
      "new_entries": ["continuation_agreements（AGR-PLAY-TR38-* の 2 項目。項目ごとの出典 source）"],
      "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR37 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"},
+    {"version": "0.289.0", "work": "こんらん状態のポケモンが手順 4 でワザを失敗したら、こんらんのコインは投げない続行規約 1 件（AC6）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR39@1）",
+     "document": "docs/play-convention-tr39-v0.289.md",
+     "base": {"commit": "1f0f21b", "branch_of_base": "main（0.287.0）"},
+     "approval": ("利用者の採用は continuation_agreements の AGR-PLAY-TR39-* の 2 項目（2026-12-20。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。"
+                  "DEC-ORDER-RULE は partly_agreed のまま（合意 4 項目）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた"),
+     "changed_entries": ["decision_status（DEC-ORDER-RULE の合意・注記）",
+                         "UNRESOLVED_ATTACK_CHECK_CONFUSION の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+                         "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"],
+     "new_entries": ["continuation_agreements（AGR-PLAY-TR39-* の 2 項目。項目ごとの出典 source）"],
+     "unchanged": "研究の停止コードは active のまま（厳密側・S2a・PO・TR3〜TR38 の集合では今のまま止まる）。族・安全境界・方針の案は変えていない"},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
 COUNTS_AT_CLASSIFICATION = {"research_stop_codes": 316, "runtime_codes_outside_table": 40, "runtime_codes_outside_table_active": 39, "test_tool_only_codes": 8, "cases": 15, "codes_with_cases": 7, "problems_new": 4, "problems_from_inventory": 28, "conventions": 18, "internal_guard_sites_current": 602, "internal_guard_sites_matched_to_inventory": 600, "internal_guard_sites_new_since_inventory": ["kyuura_engine/engine.py:445", "kyuura_engine/resolution/programs.py:10739"], "safety_boundaries": 8, "families": 23, "decisions": 29, "by_reachability": {"constructed_board": 145, "legal_sequence": 25, "static_only": 185}, "by_family": {"PF-COPY-TRANSFORM": 34, "PF-DAMAGE-SCOPE": 22, "PF-EFFECT-TIMING": 13, "PF-ENERGY-TYPE": 21, "PF-ESP-REDO": 4, "PF-HIDDEN-INFORMATION": 8, "PF-HISTORY-LASTING": 20, "PF-KNOCKOUT-TIMING": 15, "PF-POWER-SUPPRESSION": 11, "PF-PROTECTED-TARGET-EFFECT": 12, "PF-REACTION-DURING-PROCESS": 10, "PF-RUNTIME-CONTINUATION": 15, "PF-RUNTIME-COPY-GAPS": 5, "PF-RUNTIME-DATA": 5, "PF-RUNTIME-GENERIC": 1, "PF-RUNTIME-REGISTRY": 7, "PF-RUNTIME-SEARCH-LIMIT": 6, "PF-SETUP-PLAY-AS-POKEMON": 5, "PF-SIMULTANEOUS-ORDER": 26, "PF-STATED-COUNT-SHORT": 11, "PF-TEXT-READING": 34, "PF-UP-TO-ZERO": 13, "PF-USE-WITHOUT-EFFECT": 57}, "by_play_group": {"1": 316, "2": 39, "3": 89, "4": 6, "5": 20, "6": 1}, "by_mechanism": {"answer_rejection": 13, "command_rejection": 339, "deck_validation": 1, "deferred_interruption": 2, "pokemon_check_halt": 10, "setup_halt": 2}, "by_status": {"active": 402, "fixed": 5, "historical": 2, "unverified": 1}, "note": "停止コード・事例・規約・内部ガードは別の数。事例はコードの下位で、コードの数に足さない。棚卸しと同じ項目は独立した不足として数えない"}

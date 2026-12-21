@@ -10732,6 +10732,10 @@ TR36_RULES = {
 TR38_RULES = {
     "PC-CHOSEN-ACTIVE-EXTRA-DAMAGE": (1, {"UNRESOLVED_CHOSEN_ACTIVE_EXTRA_DAMAGE"}, {"player", "source", "pokemon_id"}),
 }
+# v0.289（docs/play-convention-tr39-v0.289.md）: こんらん状態のポケモンが手順 4 でワザを失敗したら、こんらんのコインは投げない続行規約（TR39）
+TR39_RULES = {
+    "PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN": (1, {"UNRESOLVED_ATTACK_CHECK_CONFUSION"}, {"player", "source", "pokemon_id"}),
+}
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
 
@@ -10811,9 +10815,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")))  # v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11142,6 +11146,35 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {i} 番のトラッシュするエネルギーカードの変更効果を当てはめる規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"
                                 f"相手 {target!r}・カード {card!r}・数 {amount!r}）が、ワザの宣言・すぐあとのトラッシュ・そのあとのダメージの記録と合わない")
+        # 39. v0.289: こんらん状態のポケモンが手順 4 でワザを失敗した規約の記録（TR39）。ワザを使ったプレイヤー・ワザ（「版#位置」）・ポケモンの場の番号。すぐ前が、同じポケモンの
+        # 手順 4 の失敗（attack_failed の reason attack_check）で、その前の同じ番に、同じプレイヤーの同じワザの宣言がある。記録のあとから番の終わりまでに、こんらんのコイン・
+        # こんらんのダメージがない（ワザの要素がないことは、1 回のワザの窓の確かめ（v0.36）が見る）。逆向き（記録のないこんらんのポケモンの手順 4 の失敗）は、エンジンの止める処理と盤面のテストが見る
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR39_RULES:
+                continue
+            player, source, pid = e.get("player"), e.get("source"), e.get("pokemon_id")
+            prior = log[i - 1] if i > 0 else None
+            ok = (player in (0, 1) and type(source) is str and "#" in source and type(pid) is int and prior is not None
+                  and prior["kind"] == "attack_failed" and prior.get("reason") == "attack_check" and prior.get("pokemon_id") == pid
+                  and prior.get("player") == player and prior.get("effect") == source and prior.get("turn") == e.get("turn"))
+            if ok:
+                declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn")), default=None)
+                if declared is None:
+                    ok = False
+                else:
+                    a = log[declared]
+                    card = a.get("card_id") or (state.cards[a["pokemon"]].card_id if a.get("pokemon") in state.cards else None)
+                    ok = a.get("player", player) == player and f"{card}#{a.get('attack_index')}" == source
+            if ok:
+                for x in log[i + 1:]:
+                    if x["kind"] == "turn_end":
+                        break
+                    if x["kind"] in ("confusion_check", "confusion_damage") or (x["kind"] == "coin_flip" and x.get("source") == "confusion"):
+                        ok = False
+                        break
+            if not ok:
+                problems.append(f"{where} の {i} 番のこんらんのポケモンの手順 4 の失敗の規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}）が、"
+                                f"手順 4 の失敗・ワザの宣言・そのあとのこんらんのコインの記録と合わない")
         # 38. v0.287: 「いしなだれ」で相手の対戦ポケモンを選んだ規約の記録（TR38）。ワザを使ったプレイヤー・ワザ（「版#位置」）・選んだポケモンの場の番号。同じ番にワザの宣言があり、
         # 宣言のワザ（写したワザなら写す記録のワザ）が記録のワザで、宣言から記録までに、番の終わり・同じワザの同じ規約の記録がない。記録のすぐあとから次の番の終わりまでに、相手の
         # 番号のないダメージ（バトル場）の記録か、効果を受けなかった記録（effect_prevented）がある。逆向き（記録のない選択）は、選ぶ要素の確かめと盤面のテストが見る
