@@ -1414,7 +1414,7 @@ def _transform_any_color(events: list[dict], e: dict, types: set) -> bool:
     for x in reversed(events):
         if x["kind"] == "turn_end":
             return False
-        if (x["kind"] == "convention_applied" and x.get("convention") in TR28_RULES and x.get("element") == "discard_own_energy"
+        if (x["kind"] == "convention_applied" and (x.get("convention") in TR28_RULES or x.get("convention") in TR51_RULES) and x.get("element") == "discard_own_energy"
                 and x.get("player") == e["player"] and x.get("pokemon_id") == e.get("pokemon_id") and x.get("source") == e.get("effect")
                 and x.get("energy_type") in colors):
             return True
@@ -11012,6 +11012,10 @@ TR49_RULES = {
 TR50_RULES = {
     "PC-ATTACK-CHECKS-ONE-COIN-EACH": (1, {"UNRESOLVED_MULTIPLE_ATTACK_CHECKS"}, {"player", "source", "pokemon_id", "available"}),
 }
+# v0.330（docs/play-convention-tr51-v0.330.md）: ［へんしん］のメタモンのエネルギーは、必要なエネルギーに無色がまじるワザの「多いエネルギー」でも、どの色としても数える続行規約（TR51）
+TR51_RULES = {
+    "PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED": (1, {"UNRESOLVED_TRANSFORM_ENERGY_COUNT"}, {"player", "source", "pokemon_id", "target_owner", "element", "energy_type"}),
+}
 NINJA_TRICK_CARDS = frozenset({"PMCG6-083"})  # キョウ秘伝,変わり身の術（バトル場をはなれた時にトラッシュするトレーナー。印刷の文面から。エンジンの登録を読まない）
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
@@ -11097,9 +11101,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")) or TR44_RULES.get(e.get("convention")) or TR45_RULES.get(e.get("convention")) or TR46_RULES.get(e.get("convention")) or TR47_RULES.get(e.get("convention")) or TR48_RULES.get(e.get("convention")) or TR49_RULES.get(e.get("convention")) or TR50_RULES.get(e.get("convention")))  # v0.295: TR45。v0.294: TR44。v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")) or TR44_RULES.get(e.get("convention")) or TR45_RULES.get(e.get("convention")) or TR46_RULES.get(e.get("convention")) or TR47_RULES.get(e.get("convention")) or TR48_RULES.get(e.get("convention")) or TR49_RULES.get(e.get("convention")) or TR50_RULES.get(e.get("convention")) or TR51_RULES.get(e.get("convention")))  # v0.295: TR45。v0.294: TR44。v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43・TR44・TR45・TR46・TR47・TR48・TR49・TR50 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43・TR44・TR45・TR46・TR47・TR48・TR49・TR50・TR51 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11889,10 +11893,10 @@ def s2a_problems(state) -> list[str]:
         # （ワザの位置が同じか、宣言から記録までに相手のワザを自分のワザとして使う記録 copy_attack がある）、宣言から記録までに、番の終わり・同じ内容の同じ規約の記録が
         # ない（同じワザの同じ要素は 1 回）。数えた数・選べるものは、この規則では確かめない（決定の形はエンジンの状態の確かめが見る）
         for i, e in enumerate(log):
-            if e["kind"] != "convention_applied" or e.get("convention") not in TR28_RULES:
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR28_RULES and e.get("convention") not in TR51_RULES:  # v0.330: 入れかえた規約も同じ形
                 continue
             player, source, pid, owner, element, color = (e.get(k) for k in ("player", "source", "pokemon_id", "target_owner", "element", "energy_type"))
-            ok = (player in (0, 1) and owner == player and type(source) is str and "#" in source and type(pid) is int and element in TR28_ELEMENTS
+            ok = (player in (0, 1) and owner == player and type(source) is str and "#" in source and type(pid) is int and (element in TR28_ELEMENTS or element == "extra_energy_damage_mixed" and e.get("convention") in TR51_RULES)
                   and color in TR28_COLORS)
             if ok:
                 declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn") and log[j].get("player") == player), default=None)
@@ -11900,7 +11904,7 @@ def s2a_problems(state) -> list[str]:
                 ok = (declared is not None
                       and (str(log[declared].get("attack_index")) == source.rsplit("#", 1)[1] or any(x["kind"] == "copy_attack" for x in between))
                       and not any(x["kind"] == "turn_end"
-                                  or (x["kind"] == "convention_applied" and x.get("convention") in TR28_RULES
+                                  or (x["kind"] == "convention_applied" and x.get("convention") == e.get("convention")
                                       and all(x.get(k) == e.get(k) for k in ("source", "pokemon_id", "element", "energy_type")))
                                   for x in between))
             if not ok:

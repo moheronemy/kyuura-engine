@@ -1044,6 +1044,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-ATTACK-CHECKS-ONE-COIN-EACH@1: 「ワザを使うときにコインを投げ、「うら」ならワザは失敗する」という効果（p.309 の手順 4）を、ワザで 2 つ以上受けているポケモンは、効果ごとに 1 枚ずつ、受けた順に投げる。どれかが「うら」なら、そこでワザは失敗し、残りの効果のコインは投げない。すべて「おもて」なら次の手順に進む。",
      "reading": "停止コード UNRESOLVED_MULTIPLE_ATTACK_CHECKS（AC13）で止める箇所（flow._attack_check_failed）のうち、［はんこう］のない場面。最初の「うら」で失敗する。［はんこう］と重なる場面・厳密側の停止（AC13）は active のまま"},
 ]
+# v0.330（docs/play-convention-tr51-v0.330.md）: ［へんしん］のメタモンのエネルギーは、必要なエネルギーに無色がまじるワザの「多いエネルギー」でも、どの色としても数える続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H3 の案 A）。この記録は実装と同じ単位で入力へ
+TR51_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H3 の案 A: この要素にも広げる（ついているエネルギーを、どの色としても数える）。入れ方は続行規約・1 項目 1 版。規約 PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1・集合 CS-KYUURA-PLAY-TR51@1・TR51 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR51-SET", "source": TR51_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR51@1（CS-KYUURA-PLAY-TR50@1 の 67 規約のうち、PC-TRANSFORM-ENERGY-ANY-COLOR@1 を PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1 に入れかえた 67 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR51@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR51-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED", "source": TR51_AGREEMENT_SOURCE,
+     "statement": "PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1: ［へんしん］のメタモンについている基本エネルギーカードは、ワザの説明が「○」エネルギー（カード）を数える・トラッシュするときも、どの色としても扱う。必要なエネルギーに無色がまじるワザの、多い「○」エネルギーの数も同じ。",
+     "reading": "停止コード UNRESOLVED_TRANSFORM_ENERGY_COUNT（TE1）で止める箇所のうち、v0.275 の 2 つの要素と、programs.ExtraEnergyMixed。新しい経路は continuation_for_path で引く。ほかの箇所・厳密側の停止（TE1）は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1096,13 +1108,13 @@ DECISION_STATUS = {
                                      "ほかの色のエネルギーから先に払ったものとして数える）として採用。v0.286: UNRESOLVED_SHIFT_COLOR_DURATION（VS1）を、CS-KYUURA-PLAY-TR37@1 の規約 "
                                      "PC-SHIFT-COLOR-KEEPS@1（［へんしょく］で変えた色は、場をはなれる・進化する・もう一度変えるまで続く）として採用。ほかのエネルギーの色の読み方・"
                                      "［せんすい］・色マーカーの読み方（CE1・CE2・CM1）・厳密側は未決のまま")},
-    "DEC-COPY-SCOPE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR28-TRANSFORM-ENERGY-ANY-COLOR", "AGR-PLAY-TR33-COPIED-SELF-ATTACK-LOCK-HELD"],
+    "DEC-COPY-SCOPE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR28-TRANSFORM-ENERGY-ANY-COLOR", "AGR-PLAY-TR33-COPIED-SELF-ATTACK-LOCK-HELD", "AGR-PLAY-TR51-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED"],
                        "note": ("v0.275: TE1（［へんしん］のメタモンのワザの説明が、ついている「○」エネルギー（カード）を数える・トラッシュするとき）のうち、監査の対局で止まった "
                                 "2 つの要素を、続行側の集合 CS-KYUURA-PLAY-TR28@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR@1（どの色としても扱う）として採用。TE1 のほかの箇所・"
                                 "特殊エネルギーがついているとき（TE2）・写す範囲のほかの問い・厳密側は未決のまま。"
                                 "v0.282: 写したワザの「次の自分の番、このカードは「（このワザ）」を使えない」（UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK の 1 つの経路）を、"
                                 "続行側の集合 CS-KYUURA-PLAY-TR33@1 の規約 PC-COPIED-SELF-ATTACK-LOCK-HELD@1（写したポケモンが持ち、その番は同じワザを写せない）として採用。"
-                                "使えなくなるのが別のワザの場面・ほかの未対応の要素・厳密側は未決のまま")},
+                                "使えなくなるのが別のワザの場面・ほかの未対応の要素・厳密側は未決のまま。v0.330: TE1 のうち、必要なエネルギーに無色がまじるワザの多いエネルギーを数える要素を、CS-KYUURA-PLAY-TR51@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1（v0.275 の規約と入れかえ）として採用。TE1 のほかの箇所・厳密側は未決のまま")},
     "DEC-KNOCKOUT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-KO-POINT", "AGR-PLAY-TR14-LEAVE-KNOCKOUT-ORDER",
                                                                         "AGR-PLAY-TR26-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", "AGR-PLAY-TR44-FOCUS-BAND-COIN-AT-HP-ZERO", "AGR-PLAY-TR46-TRANSFORM-CHANGE-KNOCKOUT"],
                               "note": ("v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま。"
@@ -2877,6 +2889,17 @@ UPDATES = [
                          'UNRESOLVED_MULTIPLE_ATTACK_CHECKS の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR50-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.330.0',
+     'work': '［へんしん］のメタモンのエネルギーは、必要なエネルギーに無色がまじるワザの「多いエネルギー」でも、どの色としても数える続行規約 1 件（TE1。決定用の一覧の H3）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR51@1）',
+     'document': 'docs/play-convention-tr51-v0.330.md',
+     'base': {'commit': 'ac28378', 'branch_of_base': 'main（0.329.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR51-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNRESOLVED_TRANSFORM_ENERGY_COUNT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR51-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

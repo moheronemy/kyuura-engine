@@ -14112,6 +14112,12 @@
    "adopted_convention": [
     "PC-TRANSFORM-ENERGY-ANY-COLOR",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED",
+     1
+    ]
    ]
   },
   {
