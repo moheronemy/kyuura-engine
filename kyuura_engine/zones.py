@@ -34,9 +34,10 @@ def enter_play(state: GameState, uid: int) -> PokemonInPlay:
     ベンチに出す（``bench_from_discard``）も共通。
     """
     # effects.py は zones.py を読み込むので、使うときに読み込む
-    from .effects import goop_gas_entry_check
+    from .effects import goop_gas_entry_check, note_field_suppression_entry
 
     goop_gas_entry_check(state, uid, how="enter")  # v0.59: GG1（場に出す前。番号を付ける前）
+    note_field_suppression_entry(state, uid, "enter")  # v0.324: DW1 の続行規約の記録
     pokemon = PokemonInPlay(uid, pokemon_id=state.next_pokemon_id, played_turn=state.turn_number)
     state.next_pokemon_id += 1
     # v0.100（docs/sketch-perish-song-history-v0.100.md 3 章）: 番でないプレイヤーのポケモンがその番に場に出たら、プレイヤーの記録（``TurnField``）に加える（「スケッチ」の

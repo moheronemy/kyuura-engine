@@ -2123,9 +2123,40 @@ SETS = MappingProxyType({
                                     description="v0.323 の開発用の部分的な集合: CS-KYUURA-PLAY-TR45@1 の 64 規約のうち、PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-CHANGE-KNOCKOUT@1 に入れかえた 64 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.324（docs/play-convention-tr47-v0.324.md）: 「やみのはどう」・「モクモク」の効果の間に場に出た・進化したポケモンの特殊能力も止まる（DW1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H6）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR47@1 だけに入れる。
+TR47_SET_ID = "CS-KYUURA-PLAY-TR47"
+TR47_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H6 の案 A: あとから場に出た・進化したポケモンの特殊能力も止まる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR47_REFERENCES = ('docs/play-convention-tr47-v0.324.md', 'docs/play-stop-decision-sheet-v0.322.md', 'docs/power-suppression-lasting-locks-v0.92.md')
+
+FIELD_SUPPRESSION_NEW_POKEMON_ID = "PC-FIELD-SUPPRESSION-NEW-POKEMON"
+
+_TR47_CONVENTIONS = (
+    Convention(FIELD_SUPPRESSION_NEW_POKEMON_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「おたがいの場にいるすべてのポケモンは、特殊能力を使うことができず、その力も消える」という、期間のあるワザの効果（やみのはどう・モクモク）は、その期間に場に出た・進化したポケモンにも当たる",
+               content={'adoption': TR47_ADOPTION,
+                        'applies_when': 'DW1 の停止コードで止める場面のうち、効果の間に、特殊能力を持つポケモンを場に出す・特殊能力を持つカードに進化させる経路',
+                        'paths': ['enter', 'evolve'],
+                        'path_meanings': {'enter': '手札・山札・トラッシュなどから、特殊能力を持つポケモンを場に出す', 'evolve': '特殊能力を持つカードに進化させる（手札・山札から重ねる）'},
+                        'identification': '停止コード UNRESOLVED_DARK_WAVE_NEW_POKEMON の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに、場に出す・進化させる。そのポケモンの特殊能力は、効果が終わるまで使えず、力も消えている（場に出たときに使う特殊能力の機会もない）。効果が終われば、もどる',
+                                     'log': '規約を当てた記録（カードの持ち主・カード・経路）のあとに、場に出す・進化のログ'},
+                        'record': ['player', 'card', 'element'],
+                        'unchanged': ['退化して特殊能力を持つカードがいちばん上になる場面', 'まきちらせ!ベトベトガス（GG1）・ふしぎなガス（MG1）', '相手のワザの効果を受けないポケモン（DW2）・このワザできぜつするポケモン（DW3）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_DARK_WAVE_NEW_POKEMON',), references=TR47_REFERENCES),
+)
+TR47_MEMBERS = tuple((c.id, c.version) for c in _TR47_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR47_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR47_SET_ID, 1): ConventionSet(TR47_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR46_SET_ID, 1)].members + TR47_MEMBERS,
+                                    description="v0.324 の開発用の部分的な集合: CS-KYUURA-PLAY-TR46@1 の 64 規約と、場の特殊能力を止めるワザの効果の間に場に出た・進化したポケモンの特殊能力も止まる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2209,6 +2240,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-FOCUS-BAND-COIN-AT-HP-ZERO", 1): "sha256:de916da175318b8073e3ef1db84e571988b74d85b3a699a72b0726ca57b7230d",  # v0.294: きあいのハチマキのコインを残りHPがなくなった時点で投げる（FB1）
     ("PC-TIME-TRAVEL-COIN-AT-HP-ZERO", 1): "sha256:66805742fa7517ee6499342354c2c711ecbd8e47404432e914a73afd9b6d7ebe",  # v0.295: ［ときわたり］のコインを残りHPがなくなった時点で投げる（TW1）
     ("PC-TRANSFORM-CHANGE-KNOCKOUT", 1): "sha256:99fed8daacdd7627f7c029c44dbf9c411163ba3412da757198be36e76bb072f2",  # v0.323: 写したワザで相手をきぜつさせて変身がもどったポケモンのきぜつは、相手のきぜつと同時に判定する。きぜつのあとの交代で出して変身したポケモンのきぜつは、出したすぐあとに判定する（TK1）
+    ("PC-FIELD-SUPPRESSION-NEW-POKEMON", 1): "sha256:090c9ea0089dc04adc3a349b1b8e5d6340a818f357c174a49f09af378c8fc07f",  # v0.324: 「やみのはどう」・「モクモク」の効果の間に場に出た・進化したポケモンの特殊能力も止まる（DW1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2258,6 +2290,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR44", 1): "sha256:7ebcfb66f7da04629f3954d0da75e08de60d4650a9d9196c3d9c8d2eda786080",  # v0.294: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR45", 1): "sha256:4e84163b99e2392395f6565332a91686ff30ace4ea01979a14f62735020450c7",  # v0.295: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR46", 1): "sha256:7453c93ed8d37a02963a180969ea2151cca70c0a6ed407ae44fea1909435a318",  # v0.323: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR47", 1): "sha256:7082b4e736338453aeb231b15ed6ee17432b52b5a4cafd71aba3859d95cd119f",  # v0.324: 開発用の部分的な集合
 })
 
 

@@ -200,9 +200,10 @@ def place_evolution_card(state: GameState, player: int, target: PokemonInPlay, c
     if effect is not None and power is not None:
         raise RuntimeError("ワザと特殊能力の両方の効果で進化させることはない（エンジンの不具合）")
     # effects.py は evolution.py を読み込むので、使うときに読み込む
-    from .effects import goop_gas_entry_check, lock_source_form_check
+    from .effects import goop_gas_entry_check, lock_source_form_check, note_field_suppression_entry
 
     goop_gas_entry_check(state, card, how="evolve")  # v0.59: GG1（状態を変える前）
+    note_field_suppression_entry(state, card, "evolve")  # v0.324: DW1 の続行規約の記録
     lock_source_form_check(state, player, target, how="evolve")  # v0.92: ML2（状態を変える前）
     if effect is None and power is None:
         p.hand.remove(card)

@@ -500,6 +500,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
      'note': 'TK1 の規約（変身のもとが写したワザできぜつした場面は同時、交代で出した場面は出したすぐあとに判定する）。TR46 では v0.273 の規約と入れかえている。TK1 のほかの箇所・族のほかのコードは入っていない'},
 })
+# v0.324（docs/play-convention-tr47-v0.324.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H6 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-FIELD-SUPPRESSION-NEW-POKEMON": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.324.0',
+     'set': ['CS-KYUURA-PLAY-TR47', 1],
+     'document': 'docs/play-convention-tr47-v0.324.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-FIELD-SUPPRESSION-NEW-POKEMON', 1],
+     'scenes': ['UNRESOLVED_DARK_WAVE_NEW_POKEMON'],
+     'note': 'DW1 の規約（やみのはどう・モクモクの効果の間に場に出た・進化したポケモンの特殊能力も止まる）。退化の経路・GG1・MG1 は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

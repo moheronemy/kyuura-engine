@@ -39505,6 +39505,27 @@ class CoinsUntilTailsBonusDamage(AttackEffect):
         raise NotImplementedError(f"{self.implementation_id}: 「おもて」の数に上限がないので、基本となるダメージの候補を並べられない（先読みは resolution.unbounded の組を使う）")
 
 
+def field_suppression_entry_lookup(state: GameState, how: str):
+    """v0.324（docs/play-convention-tr47-v0.324.md。DW1。決定用の一覧の H6）: やみのはどう・モクモクの効果の間に、特殊能力を持つポケモンを場に出す（``enter``）・進化させる（``evolve``）
+    経路の続行規約（なければ None）。退化（``devolve``）の経路はない。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, DARK_WAVE_SCOPE_CODE, how)
+
+
+def note_field_suppression_entry(state: GameState, card: int, how: str) -> None:
+    """v0.324: ``goop_gas_entry_check`` を通ったあと、本当に場に出す・進化させる直前（``zones``・``evolution``）に呼ぶ。DW1 の場面なら、規約を当てた記録（カードの持ち主・カード・経路）を書く。
+    特殊能力が止まることそのものは ``continuous.power_suppressed``（場のすべてのポケモン）が決める。"""
+    from .continuous import attack_field_power_suppressions, goop_gas_effects
+    from .conventions import record_application
+
+    if goop_gas_effects(state) or not attack_field_power_suppressions(state) or not state.in_play_def(card).powers:
+        return
+    lookup = field_suppression_entry_lookup(state, how)
+    if lookup is not None:
+        record_application(state, lookup, player=state.cards[card].owner, card=card, element=how)
+
+
 def attack_field_power_suppression_entry_check(state: GameState, card: int, how: str) -> None:
     """v0.92（DW1）: やみのはどうの効果がはたらいている間に、特殊能力を持つカード ``card`` のポケモンを場に出す・進化させる・退化させるなら止める（``goop_gas_entry_check`` が呼ぶ。
     状態を変える前）。"""
@@ -39513,6 +39534,8 @@ def attack_field_power_suppression_entry_check(state: GameState, card: int, how:
     records = attack_field_power_suppressions(state)
     definition = state.in_play_def(card)
     if records and definition.powers:
+        if field_suppression_entry_lookup(state, how) is not None:
+            return  # v0.324: 続行規約があれば止めない（あとから出た・進化したポケモンの特殊能力も止まる）
         raise UnsupportedError(DARK_WAVE_SCOPE_CODE, f"特殊能力「{definition.powers[0].name_ja}」を持つカード {card}（{definition.name_ja}）を{_GOOP_GAS_HOW[how]}"
                                f"（ワザ {records[0].card_id} の効果がはたらいている）: {DARK_WAVE_SCOPE_REASON}")
 

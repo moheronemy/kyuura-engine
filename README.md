@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.323.0。2026-12-22）
+### 現在の状態（0.324.0。2026-12-22）
 
-- **エンジン 0.323.0:** 写したワザで相手をきぜつさせて変身がもどったメタモンのきぜつを相手のきぜつと同時に、きぜつのあとの交代で出して変身したメタモンのきぜつを出したすぐあとに判定する（決定用の一覧の H1）プレイ用の続行規約 `PC-TRANSFORM-CHANGE-KNOCKOUT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR46@1` に入れました（2026-12-22 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr46-v0.323.md](docs/play-convention-tr46-v0.323.md)。
+- **エンジン 0.324.0:** 「やみのはどう」・「モクモク」の効果の間に、場に出た・進化したポケモンの特殊能力も止まる（決定用の一覧の H6）プレイ用の続行規約 `PC-FIELD-SUPPRESSION-NEW-POKEMON@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR47@1` に入れました（2026-12-22 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr47-v0.324.md](docs/play-convention-tr47-v0.324.md)。
+- **0.323.0:** 写したワザで相手をきぜつさせて変身がもどったメタモンのきぜつを相手のきぜつと同時に、きぜつのあとの交代で出して変身したメタモンのきぜつを出したすぐあとに判定する（決定用の一覧の H1）プレイ用の続行規約 `PC-TRANSFORM-CHANGE-KNOCKOUT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR46@1` に入れました（2026-12-22 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr46-v0.323.md](docs/play-convention-tr46-v0.323.md)。
 - **0.322.0:** 続行規約 PC-STATED-CARDS-SHORT（v0.257）の文書は、山札から選び出す効果で 0 枚のときも規約の記録を書くとしていましたが、ワザ（てじな・ゆうでん・はらだいこ）では書きません。文書を直し、今の動作をテストにしました。エンジンの動作は変わりません。詳しくは [stated-short-zero-record-v0.322.md](docs/stated-short-zero-record-v0.322.md)。
 - **0.321.0:** ログの監査（テストの側）で、同じ番に 2 枚のサカキを使い、同じポケモンを選んだ場面を受け入れるようにしました。これで、この対戦の監査の指摘はすべてなくなりました。0.308.0 の全デッキの対戦（2,144 局）の監査で出た指摘 1 件・1 局の直しで、エンジンの動作は変わりません。詳しくは [audit-giovanni-twice-v0.321.md](docs/audit-giovanni-twice-v0.321.md)。
 - **0.320.0:** ログの監査（テストの側）で、錯乱ジムで相手がかわりに使ったフラッシュの並べかえの順を、借りて使ったプレイヤーで確かめるようにしました。0.308.0 の全デッキの対戦（2,144 局）の監査で出た指摘 1 件・1 局の直しで、エンジンの動作は変わりません。詳しくは [audit-flash-chaos-gym-v0.320.md](docs/audit-flash-chaos-gym-v0.320.md)。
@@ -314,7 +315,8 @@
 - v0.320: ログの監査で、錯乱ジムで借りて使ったフラッシュの、使ったプレイヤーを正しく読む（テストの側の直し。0.308.0 の全デッキの対戦の監査の指摘 1 件・1 局）。 文書: [audit-flash-chaos-gym-v0.320.md](docs/audit-flash-chaos-gym-v0.320.md)
 - v0.321: ログの監査で、同じ番に 2 枚のサカキで同じポケモンを選んだ場面を受け入れる（テストの側の直し。0.308.0 の全デッキの対戦の監査の指摘 1 件・1 局）。 文書: [audit-giovanni-twice-v0.321.md](docs/audit-giovanni-twice-v0.321.md)
 - v0.322: 続行規約 PC-STATED-CARDS-SHORT の文書の、山札に選べるカードが 0 枚のときの記録の説明を、今の動作に合わせて直す（文書の訂正とテスト。エンジンの動作は変えない）。 文書: [stated-short-zero-record-v0.322.md](docs/stated-short-zero-record-v0.322.md)
-- v0.323（今のエンジンの版。`kyuura_engine` の版は 0.323.0）: 写したワザで相手をきぜつさせて変身がもどったポケモンのきぜつは、相手のきぜつと同時に判定する。きぜつのあとの交代で出して変身したポケモンのきぜつは、出したすぐあとに判定する（TK1）続行規約 `PC-TRANSFORM-CHANGE-KNOCKOUT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR46@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr46-v0.323.md](docs/play-convention-tr46-v0.323.md)
+- v0.323: 写したワザで相手をきぜつさせて変身がもどったポケモンのきぜつは、相手のきぜつと同時に判定する。きぜつのあとの交代で出して変身したポケモンのきぜつは、出したすぐあとに判定する（TK1）続行規約 `PC-TRANSFORM-CHANGE-KNOCKOUT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR46@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr46-v0.323.md](docs/play-convention-tr46-v0.323.md)
+- v0.324（今のエンジンの版。`kyuura_engine` の版は 0.324.0）: 「やみのはどう」・「モクモク」の効果の間に場に出た・進化したポケモンの特殊能力も止まる（DW1）続行規約 `PC-FIELD-SUPPRESSION-NEW-POKEMON@1` と、開発用の集合 `CS-KYUURA-PLAY-TR47@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr47-v0.324.md](docs/play-convention-tr47-v0.324.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
