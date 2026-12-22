@@ -2020,8 +2020,11 @@ def log_problems(state) -> list[str]:
             if isinstance(window_effect, ReturnHandThenRevealBasicEnergy):
                 # v0.44: てじなは、もどした枚数と同じ枚数を 1 枚ずつ見せる（山札の基本エネルギーカードがなければ reveal_from_deck_none が 1 回。もどさなければどちらもない）
                 # （決定を待ったまま対戦が終わったときは、見せる前のことがあるので 0 も許す）
+                # v0.341（docs/audit-stated-short-from-deck-v0.341.md）: 山札の基本エネルギーカードが足りず、続行規約であるだけを処理したなら、その数
+                short = _stated_short_processed([(x["kind"], x) for x in attack_events], str(next((x["effect"] for x in attack_events if x["kind"] == "hand_to_deck"), None)),
+                                                attack_event["player"], window["hand_to_deck_cards"])
                 if window["hand_to_deck"] > 1 or (window["reveal_from_deck_none"] and window["reveal_from_deck"]) or window["reveal_from_deck_none"] > 1 \
-                        or window["reveal_from_deck"] not in (0, window["hand_to_deck_cards"]) \
+                        or window["reveal_from_deck"] not in (0, window["hand_to_deck_cards"] if short is None else short) \
                         or (window["reveal_from_deck"] or window["reveal_from_deck_none"]) and not window["hand_to_deck"]:
                     problems.append(f"てじなで、山札にもどした枚数と見せて手札に加えた枚数・回数が合わない {dict(window)}")
             elif isinstance(window_effect, RevealNamedPokemonFromDeckAny):
@@ -6440,7 +6443,9 @@ def log_problems(state) -> list[str]:
             none = [x for k, x in events if k in ("attach_energy_from_deck_none", "effect_skipped")]
             if len(placed) != 1 or placed[0]["pokemon_id"] != pid or placed[0]["counters"] != int(matched.group(1)):
                 found.append(f"{key} で自分にのせたダメージカウンター {[(x['pokemon_id'], x['counters']) for x in placed]} が、使い手に {matched.group(1)} 個ではない")
-            if not log_ended and (len(attaches) not in (0, int(matched.group(2))) or any(x["pokemon_id"] != pid for x in attaches) or not attaches and not none):
+            short = _stated_short_processed(mine, key, player, int(matched.group(2)))  # v0.341: 山札の基本エネルギーカードが足りず、続行規約であるだけをつけた
+            if not log_ended and (len(attaches) not in (0, int(matched.group(2)) if short is None else short) or any(x["pokemon_id"] != pid for x in attaches)
+                                  or not attaches and not none):
                 found.append(f"{key} で山札からつけた {len(attaches)} 枚が、使い手に {matched.group(2)} 枚（つけないならそのログ）ではない")
             if not log_ended and attaches and len([x for x in shuffles if x["player"] == player]) != 1:
                 found.append(f"{key} で山札からつけたあとに、山札を切ったのが 1 回ではない")
