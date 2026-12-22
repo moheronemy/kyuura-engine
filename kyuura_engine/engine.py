@@ -202,6 +202,7 @@ from .effects import (
     type_shift_power,
     SCRAM_TIMING_CODE,
     SCRAM_TIMING_REASON,
+    LEAVE_LOCK_KNOCKOUT_CODE,
     SINKHOLE_BENCH_GUARD_PATH,
     SINKHOLE_TIMING_CODE,
     SINKHOLE_TIMING_REASON,
@@ -6274,7 +6275,8 @@ def _knockout_bookkeeping(event) -> bool:
         or kind == "persistent_effect_source_left" \
         or (kind == "energy_returned_to_hand" and event.get("cause") == "knock_out") \
         or (kind == "color_effect_removed" and event.get("reason") == "target_gone") \
-        or kind == "poison_mist_interrupted"  # v0.119: きぜつで場をはなれた［ポイズンミスト］の発生源の中断を、コマンドの終わり（effects.poison_mist_upkeep）に書いた
+        or (kind == "convention_applied" and event.get("code") == LEAVE_LOCK_KNOCKOUT_CODE) \
+        or kind == "poison_mist_interrupted"  # v0.377: 同時のきぜつのあいだの、AL1 の続行規約の記録。v0.119: きぜつで場をはなれた［ポイズンミスト］の発生源の中断を、コマンドの終わり（effects.poison_mist_upkeep）に書いた
 
 
 def _pokemon_check_knocked_both(state: GameState) -> bool:

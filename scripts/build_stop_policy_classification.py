@@ -1428,6 +1428,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT@1: 「ほかに必要な条件がたりないときには使えない」と書く写すワザで、「自分のベンチに空きがないとき、このワザは失敗する」と書くワザを、ベンチに空きがないときも写せる。写したワザは、説明どおり失敗する。ほかの場面は、PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1 と同じ。",
      "reading": "停止コード UNRESOLVED_COPIED_ATTACK（HC9）で止める箇所のうち、v0.360 の経路と、programs.BenchFromDeck.copy_problem の、失敗と書くワザでベンチに空きがないとき。ほかの箇所・厳密側の停止は active のまま"},
 ]
+# v0.377（docs/play-convention-tr83-v0.377.md）: 「バトル場をはなれられない」効果を受けたポケモンも、残りHPがなくなればきぜつする続行規約の採用（2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K6 の案 A）。この記録は実装と同じ単位で入力へ
+TR83_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-23",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K6 の案 A: きぜつして、トラッシュに置く。入れ方は続行規約・1 項目 1 版。規約 PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT@1・集合 CS-KYUURA-PLAY-TR83@1・TR83 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR83-SET", "source": TR83_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR83@1（CS-KYUURA-PLAY-TR82@1 の 85 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR83@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR83-LEAVE-LOCKED-POKEMON-KNOCKED-OUT", "source": TR83_AGREEMENT_SOURCE,
+     "statement": "PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT@1: きぜつの例外を書いていない「バトル場をはなれられない」効果を受けたポケモンも、残りHPがなくなれば、「きぜつ」してトラッシュに置く。",
+     "reading": "停止コード UNRESOLVED_LEAVE_LOCK_KNOCKOUT（AL1）で止める箇所（flow.leave_lock_knockout_question・flow._leave_lock_knockout_error・procedures のポケモンチェック）。どれも persistent.leave_lock の knock_out を読み、記録は procedures.knock_out が書く。AL3・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1611,6 +1623,8 @@ DECISION_STATUS["DEC-NULLIFIED-COINS"]["agreements"].append("AGR-PLAY-TR81-DISCA
 DECISION_STATUS["DEC-NULLIFIED-COINS"]["note"] += "。v0.375: UNRESOLVED_DISCARD_PROTECTED_COIN（AP1）のうち、トラッシュのカードを動かすことだけを決めるワザのコインを、CS-KYUURA-PLAY-TR81@1 の規約 PC-DISCARD-PROTECTED-COIN-FLIPPED@1（コインは説明どおり投げ、結果は使わない）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR82-COPIED-ATTACK-FAILS-BY-ITS-TEXT")  # v0.376
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.376: UNRESOLVED_COPIED_ATTACK（HC9）のうち、ベンチに空きがないと失敗するワザを写す場面を、CS-KYUURA-PLAY-TR82@1 の規約 PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT@1（写せる。ベンチに空きがないので、ワザは失敗する。v0.360 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-LASTING-READINGS"]["agreements"].append("AGR-PLAY-TR83-LEAVE-LOCKED-POKEMON-KNOCKED-OUT")  # v0.377
+DECISION_STATUS["DEC-LASTING-READINGS"]["note"] += "。v0.377: UNRESOLVED_LEAVE_LOCK_KNOCKOUT（AL1）のうち、例外を書いていない効果を受けたポケモンのきぜつを、CS-KYUURA-PLAY-TR83@1 の規約 PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT@1（きぜつして、トラッシュに置く）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -3625,6 +3639,17 @@ UPDATES = [
                          'UNRESOLVED_COPIED_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR82-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.377.0',
+     'work': '「バトル場をはなれられない」効果を受けたポケモンも、残りHPがなくなればきぜつする続行規約 1 件（AL1。決定用の一覧の K6）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR83@1）',
+     'document': 'docs/play-convention-tr83-v0.377.md',
+     'base': {'commit': 'b162b05', 'branch_of_base': 'main（0.376.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR83-* の 2 項目（2026-12-23。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-LASTING-READINGS の合意・注記）',
+                         'UNRESOLVED_LEAVE_LOCK_KNOCKOUT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR83-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
