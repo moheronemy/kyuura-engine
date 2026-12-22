@@ -771,7 +771,7 @@ def run_elements(run: AttackRun, start: int) -> bool:
         if element.phase is not Phase.DAMAGE and res.flee_offers and offer_flee(run, index):
             return True  # v0.65: ［にげこむ］（ダメージの要素のあと・ダメージ以外の効果の前。送る効果のあと）
         if boundary and not run.fs.pending:
-            settle_scram(res, rest=run.program[index:])
+            settle_scram(res, rest=run.program[index:], attack=(run.player, str(run.key)))
         res.trace.record(ElementStarted(run.fs.frame.id, index, type(element).__name__, element.phase.value))
         note_source_form(res, run.fs.frame)  # v0.103: 要素の中でワザを使ったポケモンが場をはなれても、続く無効の判定に要る今の姿を残す
         run.index = index
