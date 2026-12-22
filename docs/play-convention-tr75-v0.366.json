@@ -1,0 +1,83 @@
+{
+ "format": "kyuura-play-convention-tr75/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr75-v0.366.md",
+ "branch": "claude/j16-sh1-v0366",
+ "base_commit": "b11b7a2",
+ "engine_version": "0.366.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J16",
+  "statements": [
+   "案 A: 使える（入れ替えのあと、ベンチで受ける）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:0fb3f60592c1240a3f79cc65a3e5fd61c3950af8cca84a8476e73a54b418dcf8",
+  "scenes": [
+   "UNRESOLVED_SINKHOLE_TIMING"
+  ],
+  "paths": [
+   "bench_guard_after_switch"
+  ],
+  "rulings": "SH1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "pokemon_ids"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR75",
+  "version": 1,
+  "digest": "sha256:855dcbbe39b2abf6d4f16d13aedc05daa6b51cc331386c869941d7af3b488120",
+  "members": 83,
+  "based_on": "CS-KYUURA-PLAY-TR74@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "66b11fb",
+  "set": "CS-KYUURA-PLAY-TR75@1",
+  "games": 2,
+  "rejections_before": 0,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 2
+  },
+  "convention_applied": 5,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr75_v0_366.py",
+  "new_tests": 15,
+  "full": [
+   {
+    "commit": "66b11fb",
+    "modules": 540,
+    "tests": 11199,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "5a3880b",
+    "modules": 540,
+    "tests": 11199,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

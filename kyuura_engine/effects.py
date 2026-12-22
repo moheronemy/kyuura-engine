@@ -20538,6 +20538,7 @@ POWER_DAMAGE_WR_REASON = (
 )
 # SH1: ［おとしあな］のダメージの時点（にげる手順のどこか）
 SINKHOLE_TIMING_CODE = "UNRESOLVED_SINKHOLE_TIMING"
+SINKHOLE_BENCH_GUARD_PATH = "bench_guard_after_switch"  # v0.366: SH1 の続行規約の経路（［おとしあな］のダメージに、控えの［ベンチガード］を使えるか）
 SINKHOLE_TIMING_REASON = (
     "［おとしあな］の「相手がにげる時」が、p.311 の「にげる」の手順（宣言 → エネルギーのトラッシュ → こんらんのコイン → 入れ替え）のどの時点か（こんらんで「にげる」に失敗した"
     "ときにもはたらくか、ダメージを受けるのが入れ替える前のバトル場か入れ替えたあとのベンチか）は、印刷の文面・kyuura の記録から決められない（SH1）。こんらん状態のポケモンの"

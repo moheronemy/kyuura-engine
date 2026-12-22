@@ -3119,9 +3119,43 @@ SETS = MappingProxyType({
                                     description="v0.365 の開発用の部分的な集合: CS-KYUURA-PLAY-TR73@1 の 81 規約と、［へんしん］のメタモンが、［ばける］を持つカードの姿になるのを止めず、写した［ばける］は使えないとする続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.366（docs/play-convention-tr75-v0.366.md）: ［おとしあな］のダメージは、入れ替えのあとにベンチで受けるので、控えのタケシのサイドンの［ベンチガード］を使える（SH1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J16）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR75@1 だけに入れる。
+TR75_SET_ID = "CS-KYUURA-PLAY-TR75"
+TR75_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J16 の案 A: 使える（入れ替えのあと、ベンチで受ける）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR75_REFERENCES = ('docs/play-convention-tr75-v0.366.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/reactive-powers-trainer-damage-v0.61.md',
+ 'docs/reactive-decisions-v0.65.md')
+
+SINKHOLE_BENCH_GUARD_AFTER_SWITCH_ID = "PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH"
+
+_TR75_CONVENTIONS = (
+    Convention(SINKHOLE_BENCH_GUARD_AFTER_SWITCH_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "わるいダグトリオの［おとしあな］のダメージは、入れ替えのあと、ベンチにもどったポケモンが受ける。自分の控えポケモンが受けるダメージなので、控えのタケシのサイドンの［ベンチガード］を使うかを、にげたプレイヤーが決める",
+               content={'adoption': TR75_ADOPTION,
+                        'applies_when': 'SH1 の停止コードで止める場面のうち、にげるポケモンがこんらん状態でなく、受けるダメージが入れ替えの前と後で同じで、にげたプレイヤーの控えに使える［ベンチガード］があるとき',
+                        'paths': ['bench_guard_after_switch'],
+                        'path_meanings': {'bench_guard_after_switch': 'こんらん状態でないポケモンの「にげる」での、［おとしあな］のダメージの［ベンチガード］'},
+                        'identification': '停止コード UNRESOLVED_SINKHOLE_TIMING の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': 'コインが「うら」なら、ダメージをのせる前に、使うサイドンを 0 匹から選ぶ決定（bench_guard）を出す。選んだ 1 匹につき 10 を、かわりに受ける',
+                                     'log': '規約を当てた記録（にげたプレイヤー・特殊能力・にげたポケモンの場の番号・使えるサイドンの場の番号）を、判定のあと、決定の前に書く'},
+                        'record': ['player', 'source', 'pokemon_id', 'pokemon_ids'],
+                        'unchanged': ['こんらん状態のポケモンの「にげる」', '受けるダメージが入れ替えの前と後で違う場面', 'ほかの、ワザでないダメージの［ベンチガード］（エンジンの未対応）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_SINKHOLE_TIMING',), references=TR75_REFERENCES),
+)
+TR75_MEMBERS = tuple((c.id, c.version) for c in _TR75_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR75_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR75_SET_ID, 1): ConventionSet(TR75_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR74_SET_ID, 1)].members + TR75_MEMBERS,
+                                    description="v0.366 の開発用の部分的な集合: CS-KYUURA-PLAY-TR74@1 の 82 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3233,6 +3267,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-GOOP-GAS-IN-PLAY-AT-USE", 1): "sha256:07fc5e7033728e4df02a942a194fe884deffeea6754f64d80c744473eef5b7d8",  # v0.363: まきちらせ!ベトベトガスは、使った時に場にいたポケモンの特殊能力だけを止める。あとから進化した・場に出たポケモンの特殊能力は止まらない（GG1）
     ("PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED", 1): "sha256:4364fe45ed946bd4c5e49aa76e80a38ad8a8a83437dbfa01cc33bf448e6dba9d",  # v0.364: ピジョンの「オウムがえし」は、出すワザの説明が書く「…の時だけ、使える」の条件をみたしていなくても、そのワザを出せる（MM2）
     ("PC-COPIED-SHAPESHIFT-NOT-USABLE", 1): "sha256:81fd0cb3ea25318622f7f86c09551bef831a04345b34db9a81cb89b5fd01829f",  # v0.365: ［へんしん］のメタモンは、タケシのキュウコンの姿になっても、写した［ばける］を使えない（TF1）
+    ("PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH", 1): "sha256:0fb3f60592c1240a3f79cc65a3e5fd61c3950af8cca84a8476e73a54b418dcf8",  # v0.366: ［おとしあな］のダメージは、入れ替えのあとにベンチで受けるので、控えのタケシのサイドンの［ベンチガード］を使える（SH1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3310,6 +3345,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR72", 1): "sha256:0d2b2e925d27e4f0e9ee9dbb28eeeface6539c4478560d2f6b425192b7e3193e",  # v0.363: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR73", 1): "sha256:25ca1f96ca69dd09c76574f1ff5cfd43459dc8a3d02a15f6b2000030642b4395",  # v0.364: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR74", 1): "sha256:8fd32ab565af5496406cd6533ffb3f14de0287fc0e80075a34d60f416aff5bd8",  # v0.365: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR75", 1): "sha256:855dcbbe39b2abf6d4f16d13aedc05daa6b51cc331386c869941d7af3b488120",  # v0.366: 開発用の部分的な集合
 })
 
 

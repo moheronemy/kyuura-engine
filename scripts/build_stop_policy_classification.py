@@ -1332,6 +1332,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COPIED-SHAPESHIFT-NOT-USABLE@1: ［へんしん］のメタモンの相手の対戦ポケモンが、進化カードののっていない「ばける」を持つカードのとき、メタモンはその姿になる。［へんしん］の「このカードに進化カードをつけることはできない」により、写した「ばける」は使えない。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_COPIED_POWER（TF1）で止める箇所のうち、effects.copied_form_problems の、写した「ばける」。continuation_for_path で引く。ほかの場面・厳密側の停止は active のまま"},
 ]
+# v0.366（docs/play-convention-tr75-v0.366.md）: ［おとしあな］のダメージは、入れ替えのあとにベンチで受けるので、控えのタケシのサイドンの［ベンチガード］を使える続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J16 の案 A）。この記録は実装と同じ単位で入力へ
+TR75_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J16 の案 A: 使える（入れ替えのあと、ベンチで受ける）。入れ方は続行規約・1 項目 1 版。規約 PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH@1・集合 CS-KYUURA-PLAY-TR75@1・TR75 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR75-SET", "source": TR75_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR75@1（CS-KYUURA-PLAY-TR74@1 の 82 規約と TR75 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR75@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR75-SINKHOLE-BENCH-GUARD-AFTER-SWITCH", "source": TR75_AGREEMENT_SOURCE,
+     "statement": "PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH@1: わるいダグトリオの［おとしあな］のダメージは、入れ替えのあと、ベンチにもどったポケモンが受ける。自分の控えポケモンが受けるダメージなので、控えのタケシのサイドンの［ベンチガード］を使うかを、にげたプレイヤーが決める。",
+     "reading": "停止コード UNRESOLVED_SINKHOLE_TIMING（SH1）で止める箇所のうち、engine._sinkhole_check の、控えに使える［ベンチガード］がある分岐。continuation_for_path で引く。こんらん状態・受ける量が違う場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1464,14 +1476,14 @@ DECISION_STATUS = {
                                 "規約 PC-UP-TO-ZERO-CHOICE@1 として実装。v0.259: 特殊能力の PW3 を、続行側の集合 CS-KYUURA-PLAY-TR12@1 の規約 PC-POWER-ZERO-CARDS@1（場所で分ける）として"
                                 "実装。残りは、採用済みの ER9・H4 の規約の経路の外。PC-UP-TO-ZERO の案・厳密側は未決のまま")},
     "DEC-TIMING-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR32-DARK-PULSE-VOIDED-COIN-FLIPPED", "AGR-PLAY-TR40-ENERGY-REMOVAL-AS-ATTACK-EFFECT",
-                                                                      "AGR-PLAY-TR45-TIME-TRAVEL-COIN-AT-HP-ZERO", "AGR-PLAY-TR48-SCRAM-AT-REMAINING-HP", "AGR-PLAY-TR62-PURSUIT-AFTER-SWITCH", "AGR-PLAY-TR63-SCRAM-NOT-ON-POWER-RETURN", "AGR-PLAY-TR68-ENERGY-DRAIN-KNOCKED-OUT-SOURCE"],
+                                                                      "AGR-PLAY-TR45-TIME-TRAVEL-COIN-AT-HP-ZERO", "AGR-PLAY-TR48-SCRAM-AT-REMAINING-HP", "AGR-PLAY-TR62-PURSUIT-AFTER-SWITCH", "AGR-PLAY-TR63-SCRAM-NOT-ON-POWER-RETURN", "AGR-PLAY-TR68-ENERGY-DRAIN-KNOCKED-OUT-SOURCE", "AGR-PLAY-TR75-SINKHOLE-BENCH-GUARD-AFTER-SWITCH"],
                             "note": ("v0.281: UNRESOLVED_DARK_PULSE_TIMING（DP1）の、ダメージの要素を無効にしたあとの 1 か所を、続行側の集合 CS-KYUURA-PLAY-TR32@1 の規約 "
                                      "PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・"
                                      "自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま。"
                                      "v0.290: UNRESOLVED_DISCARD_ENERGY_TIMING（HC1。「はがしてすてる」・「はがして手札にもどす」の時点）を、CS-KYUURA-PLAY-TR40@1 の規約 "
                                      "PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT@1（はがすのはワザの効果。コインでワザが失敗したら、はがさない）として採用。相手のワザとして使うときの不足の読み・"
                                      "厳密側は未決のまま。v0.295: UNRESOLVED_TIME_TRAVEL_TIMING（TW1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR45@1 の規約 "
-                                     "PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま。v0.353: UNRESOLVED_RETREAT_REACTION_TIMING（RR1）のうち、「おいうち」のダメージの場所を、CS-KYUURA-PLAY-TR62@1 の規約 PC-PURSUIT-AFTER-SWITCH@1（入れ替えのあと、ベンチで受ける）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.354: UNRESOLVED_SCRAM_POWER_RESTORED（SC2）を、CS-KYUURA-PLAY-TR63@1 の規約 PC-SCRAM-NOT-ON-POWER-RETURN@1（力がもどっても、はたらかない）として採用。厳密側は未決のまま。v0.359: UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT（DR8）を、CS-KYUURA-PLAY-TR68@1 の規約 PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1（説明どおりコインを投げ、トラッシュする）として採用。厳密側は未決のまま")},
+                                     "PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま。v0.353: UNRESOLVED_RETREAT_REACTION_TIMING（RR1）のうち、「おいうち」のダメージの場所を、CS-KYUURA-PLAY-TR62@1 の規約 PC-PURSUIT-AFTER-SWITCH@1（入れ替えのあと、ベンチで受ける）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.354: UNRESOLVED_SCRAM_POWER_RESTORED（SC2）を、CS-KYUURA-PLAY-TR63@1 の規約 PC-SCRAM-NOT-ON-POWER-RETURN@1（力がもどっても、はたらかない）として採用。厳密側は未決のまま。v0.359: UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT（DR8）を、CS-KYUURA-PLAY-TR68@1 の規約 PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1（説明どおりコインを投げ、トラッシュする）として採用。厳密側は未決のまま。v0.366: UNRESOLVED_SINKHOLE_TIMING（SH1）のうち、［ベンチガード］を使えるかを、CS-KYUURA-PLAY-TR75@1 の規約 PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH@1（入れ替えのあとなので、使える）として採用。こんらん状態の「にげる」・厳密側は未決のまま")},
     "DEC-ORDER-RULE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR34-TRANSPARENCY-COIN-BOARD-ORDER", "AGR-PLAY-TR35-POST-KNOCKOUT-POWERS-OWNER-ORDER",
                                                        "AGR-PLAY-TR36-DAMAGE-TRIGGERS-OWNER-ORDER", "AGR-PLAY-TR39-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN",
                                                        "AGR-PLAY-TR41-NINJA-TRICK-BEFORE-ATTACK-COINS", "AGR-PLAY-TR50-ATTACK-CHECKS-ONE-COIN-EACH", "AGR-PLAY-TR58-FOCUS-BAND-BEFORE-EXP-ALL", "AGR-PLAY-TR71-TRANSPARENCY-COIN-RECEIVING-ORDER"],
@@ -3431,6 +3443,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_COPIED_POWER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR74-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.366.0',
+     'work': '［おとしあな］のダメージは、入れ替えのあとにベンチで受けるので、控えのタケシのサイドンの［ベンチガード］を使える続行規約 1 件（SH1。決定用の一覧の J16）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR75@1）',
+     'document': 'docs/play-convention-tr75-v0.366.md',
+     'base': {'commit': 'b11b7a2', 'branch_of_base': 'main（0.365.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR75-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-TIMING-READINGS の合意・注記）',
+                         'UNRESOLVED_SINKHOLE_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR75-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

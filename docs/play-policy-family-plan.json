@@ -13140,7 +13140,11 @@
     "docs/reactive-powers-trainer-damage-v0.61.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）"
+   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）",
+   "adopted_convention": [
+    "PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SKETCH_COPIED_ATTACK",
@@ -15984,7 +15988,7 @@
    "mode_policy_status": "decision_required"
   }
  ],
- "internal_guard_sites": 633,
+ "internal_guard_sites": 634,
  "counts": {
   "scenes": 389,
   "stop_code_scenes": 366,
@@ -16050,7 +16054,7 @@
   "whole_game_dynamic_channel_scenes": 12,
   "whole_game_a_scenes_with_candidate": 15,
   "new_findings": 1,
-  "internal_guard_sites_not_listed_as_scenes": 633,
+  "internal_guard_sites_not_listed_as_scenes": 634,
   "note": "場面は台帳の項目（事例のあるコードは事例）。重複を含む数は規約案ごとの対象の合計、重複を除いた数は場面・コードの集合の大きさ。内部ガードは場面に数えない（D。個数だけ）"
  }
 }
