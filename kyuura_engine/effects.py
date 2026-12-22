@@ -10858,8 +10858,12 @@ def require_color_card_determined(state: GameState, pokemon: PokemonInPlay, ener
 
 
 def typed_unit_count(state: GameState, pokemon: PokemonInPlay, energy_type: EnergyType) -> int:
-    """``pokemon`` についている「``energy_type``」エネルギーの個数（説明の「「X」エネルギー」。エネルギーの今の色で数える。カードの枚数ではない。最初の読み方の値）。"""
-    return sum(1 for unit in attached_units(state, pokemon) if unit == frozenset({energy_type}))
+    """``pokemon`` についている「``energy_type``」エネルギーの個数（説明の「「X」エネルギー」。エネルギーの今の色で数える。カードの枚数ではない。最初の読み方の値）。
+    v0.357（docs/play-convention-tr66-v0.357.md。決定用の一覧の J3）: 今のワザで、ワザを使ったポケモンのレインボーエネルギーを数える続行規約を当てた記録があれば、その個数も足す。"""
+    count = sum(1 for unit in attached_units(state, pokemon) if unit == frozenset({energy_type}))
+    if any(not state.card_def(uid).is_basic_energy for uid in pokemon.energy) and rainbow_as_typed_recorded(state, pokemon, energy_type):
+        count += rainbow_typed_unit_count(state, pokemon, energy_type)
+    return count
 
 
 def typed_unit_count_problem(state: GameState, pokemon: PokemonInPlay, energy_type: EnergyType, detail: str = "") -> UnsupportedError | None:
