@@ -6775,7 +6775,11 @@
     "docs/held-cards-v0.31.md"
    ],
    "candidate": "PC-COPIED-ATTACK-AS-OWN",
-   "coverage": "needs_implementation"
+   "coverage": "needs_implementation",
+   "adopted_convention": [
+    "PC-COPIED-RETURN-WITHOUT-CARD-FAILS",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",

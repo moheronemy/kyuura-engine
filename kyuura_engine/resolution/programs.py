@@ -7616,6 +7616,10 @@ class ChosenOpponentHealThenDraw(Element):
         return [answer for answer in all_answers(decision) if not blocked & set(answer)]
 
 
+COPIED_ATTACK_CODE = "UNRESOLVED_COPIED_ATTACK"
+COPIED_RETURN_WITHOUT_CARD_PATH = "return_to_hand_without_card"  # v0.360: HC9 の続行規約の経路
+
+
 @dataclass(frozen=True)
 class ReturnOwnEnergyToHand(DiscardOwnEnergy):
     """ワザを使ったポケモン自身についている ``energy_type`` のエネルギーカードを選び、はがして手札にもどす（v0.42。ナツメのケーシィの「エネループ」の「自分に
@@ -7630,6 +7634,32 @@ class ReturnOwnEnergyToHand(DiscardOwnEnergy):
     """
 
     decision_kind: ClassVar[str] = RETURN_ENERGY
+
+    def _lacking_lookup(self, run: AttackRun):
+        """v0.360（docs/play-convention-tr69-v0.360.md。HC9。決定用の一覧の J10）: 相手のワザを自分のワザとして使っていて（宣言したワザに ``CopyOpponentAttack`` がある）、もどすカードがない
+        ときに、ワザを失敗にする続行規約（なければ None）。状態を変えない。"""
+        from ..conventions import continuation_for_path
+
+        entry = run.state.effects.attack_effect(run.declared.card_id, (attacks := run.state.definitions[run.declared.card_id].attacks)[run.declared.attack_index], attacks)
+        builder = None if entry is None else BUILDERS.get(type(entry))
+        if self.when_lacking != LACKING_CONDITION or builder is None or not any(
+                isinstance(x, CopyOpponentAttack) and getattr(x, "condition_code", COPIED_ATTACK_CODE) == COPIED_ATTACK_CODE and x.clause != CANNOT_USE for x in builder(entry)):
+            return None
+        return continuation_for_path(run.state, COPIED_ATTACK_CODE, COPIED_RETURN_WITHOUT_CARD_PATH)
+
+    def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
+        problem = super().copy_problem(run, copier, clause)
+        return None if problem is not None and problem[0] == UNRESOLVED and self._lacking_lookup(run) is not None else problem
+
+    def run(self, run: AttackRun) -> bool:
+        if (self.gate is None and self.local_coin is None and run.key != run.declared and not run.knocked_out(run.attacker()) and not self._candidates(run)
+                and (lookup := self._lacking_lookup(run)) is not None):
+            from ..conventions import record_application
+
+            record_application(run.state, lookup, player=run.player, source=str(run.declared), copied=str(run.key), pokemon_id=run.attacker().pokemon_id)
+            run.fail("discard")  # トラッシュできないときに失敗するワザ（``LACKING_FAIL``）と同じ失敗。このあとのダメージは与えない
+            return False
+        return super().run(run)
 
     def on_declare(self, res: Resolution, player: int, attacker: PokemonInPlay) -> None:
         # 問いの文は v0.31 の「はがしてすてる」のもの（変えない）。手札にもどすワザでも同じ問いであることを、ここで書き足す

@@ -2910,9 +2910,46 @@ SETS = MappingProxyType({
                                     description="v0.359 の開発用の部分的な集合: CS-KYUURA-PLAY-TR67@1 の 78 規約と、残りHPのないポケモンへの［だつりょくえき］も、説明どおり処理する続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.360（docs/play-convention-tr69-v0.360.md）: 相手のワザを自分のワザとして使い、「はがして手札にもどす」エネルギーカードがついていなければ、ワザは失敗する（HC9。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J10）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR69@1 だけに入れる。
+TR69_SET_ID = "CS-KYUURA-PLAY-TR69"
+TR69_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J10 の選び直した案: 「ゆびをふる」は使えるが、もどすカードがないので、ワザは失敗する。ダメージは与えない（範囲は、条件を書かない写すワザと、「手札にもどす」ワザ）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR69_REFERENCES = ('docs/play-convention-tr69-v0.360.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/play-convention-tr40-v0.290.md',
+ 'docs/power-decisions-v0.42.md')
+
+COPIED_RETURN_WITHOUT_CARD_FAILS_ID = "PC-COPIED-RETURN-WITHOUT-CARD-FAILS"
+
+_TR69_CONVENTIONS = (
+    Convention(COPIED_RETURN_WITHOUT_CARD_FAILS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「相手の対戦ポケモンの「ワザ」の中から1つを選び、それを自分の「ワザ」としてつかう」のように、ほかに必要な条件を書かないワザで、「自分についている「○」エネルギーカードを1枚選び、はがして手札にもどす」ワザを選んだとき、もどすカードがついていなければ、ワザは失敗する。ダメージなど、ワザのほかの部分も行わない",
+               content={'adoption': TR69_ADOPTION,
+                        'applies_when': 'HC9 の停止コードで止める場面のうち、ほかに必要な条件を書かない、相手のワザを自分のワザとして使うワザで、写すワザの「はがして手札にもどす」エネルギーカードがついていないとき',
+                        'paths': ['return_to_hand_without_card'],
+                        'path_meanings': {'return_to_hand_without_card': '写したワザの、自分のエネルギーカードを手札にもどす処理で、選べるカードがない'},
+                        'identification': '停止コード UNRESOLVED_COPIED_ATTACK の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'choice': 'そのワザを選べる', 'effect': '写したあと、ワザを失敗にする（番は終わる）', 'log': '規約を当てた記録（ワザを使ったプレイヤー・宣言したワザ・写したワザ・ポケモンの場の番号）を、写した記録のあと、失敗の前に書く'},
+                        'record': ['player', 'source', 'copied', 'pokemon_id'],
+                        'unchanged': ['「ほかに必要な条件（エネルギーカードをはがしてすてるなど）がたりないときには使えない」と書くワザ（選べない）',
+                                      '「はがしてすてる」ワザ（HC9）',
+                                      '「オウムがえし」（MM2）・自分の進化前のワザ（PE2）',
+                                      '写すワザをさらに写す場面など、HC9 のほかの場面',
+                                      '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_COPIED_ATTACK',), references=TR69_REFERENCES),
+)
+TR69_MEMBERS = tuple((c.id, c.version) for c in _TR69_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR69_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR69_SET_ID, 1): ConventionSet(TR69_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR68_SET_ID, 1)].members + TR69_MEMBERS,
+                                    description="v0.360 の開発用の部分的な集合: CS-KYUURA-PLAY-TR68@1 の 79 規約と、写したワザで手札にもどすエネルギーカードがなければ、ワザを失敗にする続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3018,6 +3055,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-RAINBOW-AS-TYPED-OWN-ENERGY", 1): "sha256:0f836c0493e596e92a929de87c0bbb930ba921ab43c4634010755c63adaff0d5",  # v0.357: ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーの数にも入れる（RB1）
     ("PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES", 1): "sha256:e49dc5961a132f025b8a0b8bc4e041c6a5375ad0bd5b61b70cdc33ba21ad9e2c",  # v0.358: ［とうめい］で受けないと決まったあとの、2 つの特殊状態や、ダメージの決まった「どく」を決めるコインも、説明どおり投げる（T19b）
     ("PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE", 1): "sha256:e7e1416d55917d13316bf7b6dbec3b2bb8c3f5136aefe00d6239cd21279bfb04",  # v0.359: ［だつりょくえき］は、ダメージを与えたポケモンの残りHPがなくなっていても、説明どおりコインを投げ、「おもて」ならエネルギーカードをトラッシュする（DR8）
+    ("PC-COPIED-RETURN-WITHOUT-CARD-FAILS", 1): "sha256:43845c8633a797443515ff1023803ea66a8c15935836b2598a4c776ddae94d02",  # v0.360: 相手のワザを自分のワザとして使い、「はがして手札にもどす」エネルギーカードがついていなければ、ワザは失敗する（HC9）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3089,6 +3127,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR66", 1): "sha256:babe64c42cf01ab142ab8dd5d69f7e963ea4dffbc3e63354112896634efca3f4",  # v0.357: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR67", 1): "sha256:384ba57b6e25909b0eb78409a834a2142299fcd9650ae759bf1f2d06db3e7ee0",  # v0.358: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR68", 1): "sha256:aecd4a02869b93fe2c050462bac17fe7721ca6465b73a77ffdfcc05c7a03abdc",  # v0.359: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR69", 1): "sha256:73552c3ff3c94620f29005098873cb3b26a325f0f3d53295d03030cbf405939c",  # v0.360: 開発用の部分的な集合
 })
 
 
