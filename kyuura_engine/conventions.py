@@ -2829,9 +2829,55 @@ SETS = MappingProxyType({
                                     description="v0.357 の開発用の部分的な集合: CS-KYUURA-PLAY-TR65@1 の 78 規約のうち、PC-RAINBOW-AS-TYPED-OWN-CARD@1 を、その箇所と新しい経路を持つ PC-RAINBOW-AS-TYPED-OWN-ENERGY@1 に入れかえた 78 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.358（docs/play-convention-tr67-v0.358.md）: ［とうめい］で受けないと決まったあとの、2 つの特殊状態や、ダメージの決まった「どく」を決めるコインも、説明どおり投げる（T19b。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J2）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR67@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.334 の PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 を、その経路と新しい 2 つの経路を持つこの規約に入れかえる
+TR67_SET_ID = "CS-KYUURA-PLAY-TR67"
+TR67_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J2 の案 A: 説明どおりの枚数を投げる。結果は使わない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR67_REFERENCES = ('docs/play-convention-tr67-v0.358.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/play-convention-tr55-v0.334.md',
+ 'docs/play-convention-tr23-v0.270.md')
+
+EVADED_EFFECT_COIN_FLIPPED_STATUSES_ID = "PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES"
+
+_TR67_CONVENTIONS = (
+    Convention(EVADED_EFFECT_COIN_FLIPPED_STATUSES_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "相手の対戦ポケモンが「とうめい」でそのワザのダメージと効果を受けないと決まったあとの、特殊状態を決めるコインは、説明どおりの枚数を投げる。2 つ以上の特殊状態を決めるコインも、受けるダメージの決まった「どく」を決めるコインも同じ。結果は使わない（効果は無効のまま）。ほかは PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 と同じ",
+               content={'adoption': TR67_ADOPTION,
+                        'applies_when': '相手の対戦ポケモンが、そのワザのダメージの要素で「とうめい」の「おもて」になり、そのワザのダメージと効果を受けないと決まっていて、PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 と同じコインか、paths '
+                                        'の経路のコインの前のとき',
+                        'status_element_coin': 'PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 と同じ経路・同じ処理',
+                        'paths': ['either_side_status_coin',
+                                  'retreat_lock_element_coin',
+                                  'whole_attack_status_coin',
+                                  'whole_attack_statuses_coin',
+                                  'special_poison_element_coin'],
+                        'path_meanings': {'either_side_status_coin': 'v0.334 と同じ',
+                                          'retreat_lock_element_coin': 'v0.270 と同じ',
+                                          'whole_attack_status_coin': 'v0.270 と同じ',
+                                          'whole_attack_statuses_coin': '相手の対戦ポケモンを 2 つ以上の特殊状態にすることだけを決める、ワザ全体のコイン（枚数は説明どおり）',
+                                          'special_poison_element_coin': 'ポケモンチェックで受けるダメージの決まった「どく」状態にすることだけを決める、その要素のコイン 1 枚'},
+                        'identification': '停止コード UNRESOLVED_EVADED_EFFECT_COIN の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'coin': 'ワザを使ったプレイヤーが、説明どおりの枚数',
+                                     'result': '使わない（受けないと決まっているので、どの面でも効果は無効）',
+                                     'log': '規約を当てた記録（ワザを使ったプレイヤー・受ける側のプレイヤー・相手の対戦ポケモンの場の番号・はじめの効果の要素）のあとにコイン'},
+                        'record': ['player', 'target_owner', 'pokemon_id', 'element'],
+                        'unchanged': ['入れ替え・ワザやエネルギーをつける禁止・エネルギーやトレーナーのトラッシュ・ダメージの量などを決めるコイン', '「とうめい」の「うら」（受ける）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", 1),),
+               scenes=('UNRESOLVED_EVADED_EFFECT_COIN',), references=TR67_REFERENCES),
+)
+TR67_MEMBERS = tuple((c.id, c.version) for c in _TR67_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR67_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR67_SET_ID, 1): ConventionSet(TR67_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR66_SET_ID, 1)].members if m != ("PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", 1)) + TR67_MEMBERS,
+                                    description="v0.358 の開発用の部分的な集合: CS-KYUURA-PLAY-TR66@1 の 78 規約のうち、PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 を、その箇所と新しい経路を持つ PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1 に入れかえた 78 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2935,6 +2981,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-MIRACLE-ENERGY-KEPT-UNDER-WIND", 1): "sha256:44e08c18824ce32318f13fc07126d4d2a2152148c9b03dcea7617dc8682d9a0f",  # v0.355: ［きせきのかぜ］がはたらいているあいだは、ミラクルエネルギーのトラッシュする効果も消え、場に残る（MEW1）
     ("PC-MARKED-DEFENDER-DAMAGES-SEPARATE", 1): "sha256:24947c09f75f1a3f408b26752e6b714d8b95aedd91f23d007acc37973e0f6e48",  # v0.356: 「かみなりショック」で、ひらいしんマーカーのある相手の対戦ポケモンは、10 ダメージと 20 ダメージを、別々のダメージとして受ける（HR1）
     ("PC-RAINBOW-AS-TYPED-OWN-ENERGY", 1): "sha256:0f836c0493e596e92a929de87c0bbb930ba921ab43c4634010755c63adaff0d5",  # v0.357: ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーの数にも入れる（RB1）
+    ("PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES", 1): "sha256:e49dc5961a132f025b8a0b8bc4e041c6a5375ad0bd5b61b70cdc33ba21ad9e2c",  # v0.358: ［とうめい］で受けないと決まったあとの、2 つの特殊状態や、ダメージの決まった「どく」を決めるコインも、説明どおり投げる（T19b）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3004,6 +3051,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR64", 1): "sha256:c9dbaa952a862b6ec928743497882980b63d3aafe37de04d64aea1c0f8b8e1e8",  # v0.355: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR65", 1): "sha256:9375eaa37b00895f66a071483c460c05dcbbc2945e8954b0ceef3359b5c273ac",  # v0.356: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR66", 1): "sha256:babe64c42cf01ab142ab8dd5d69f7e963ea4dffbc3e63354112896634efca3f4",  # v0.357: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR67", 1): "sha256:384ba57b6e25909b0eb78409a834a2142299fcd9650ae759bf1f2d06db3e7ee0",  # v0.358: 開発用の部分的な集合
 })
 
 

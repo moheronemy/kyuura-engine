@@ -1833,8 +1833,10 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
     owner, target = 1 - run.player, run.opponent_active()
     if run.fs.reception.get(target.pokemon_id) is False:
         # v0.270: コインが決める要素が、相手の対戦ポケモンを特殊状態にする要素（``Status``）1 つだけなら、続行規約の経路（コインを説明どおり投げ、受けるかの評価が効果を無効にする）
-        status_only = len(decided) == 1 and isinstance(decided[0], Status) and decided[0].target == OPP and isinstance(decided[0].condition, str)
-        evaded_effect_coin_stop(run, target, "whole_attack_status_coin" if status_only else None, decided[0].condition if status_only else None)
+        # v0.358（docs/play-convention-tr67-v0.358.md。決定用の一覧の J2）: 2 つ以上の特殊状態だけを決めるなら、別の経路（どの要素も、受けるかの評価が無効にする）
+        status_only = bool(decided) and all(isinstance(x, Status) and x.target == OPP and isinstance(x.condition, str) for x in decided)
+        path = None if not status_only else "whole_attack_status_coin" if len(decided) == 1 else "whole_attack_statuses_coin"
+        evaded_effect_coin_stop(run, target, path, decided[0].condition if status_only else None)
         return
     # v0.80（docs/neo-trainer-components-v0.80.md 6 章）: ダメージの要素と効果の要素は、それぞれを無効にする効果で別々に確かめる（v0.79 までは「効果の要素を無効にするなら
     # ダメージの要素も無効」として、効果の要素があれば効果の窓だけを見ていた。エフェクトガードは効果の要素だけを無効にする）。どれかの要素が有効なら投げる
@@ -2577,6 +2579,11 @@ class Status(Element):
     # v0.197（docs/play-convention-tr7-v0.197.md）: 続行規約 PC-T19B-NULLIFIED-STATUS-COIN@1 を当てる効果の登録の型（ダメージ → この要素のコイン → 特殊状態）
     NULLIFIED_COIN_EFFECTS: ClassVar[tuple[type, ...]] = (E.ConfuseOnHeads, E.PoisonOnHeads, E.ParalyzeOnHeads)
 
+    def _special_poison_coin_path(self) -> bool:
+        """v0.358: 相手の対戦ポケモンを、受けるダメージの決まった「どく」状態にするかを決めるこの要素のコイン（「うら」の効果なし）で、ほかの条件がないか。要素の値だけで決める。"""
+        return (self.target == OPP and self.condition == POISON and self.poison_damage is not None and self.local_coin is not None and self.otherwise is None and self.gate is None
+                and self.if_result is None and self.after_switch is None and self.after_damage is None)
+
     def _either_side_coin_path(self) -> bool:
         """v0.334: 相手の対戦ポケモンを、この要素のコインの「おもて」と「うら」で別の特殊状態にする要素（「くさいガス」・「へんなこな」など）で、ほかの条件（ワザ全体のコイン・前の結果・
         入れ替え・ダメージのあとの条件）がないか。要素の値だけで決める。"""
@@ -2750,6 +2757,12 @@ class Status(Element):
                 # 説明どおり 1 回投げ、結果は使わない（どちらの面でも、受けないと決まっている。ログ attack_evaded）。なければ今までどおり止める
                 evaded_effect_coin_stop(run, target, "either_side_status_coin", self.condition)
                 reaches(run.res, run.fs, owner, target, self.condition if run.flip(1).results[0] is self.local_coin else self.otherwise)
+                return False
+            if run.fs.reception.get(target.pokemon_id) is False and self._special_poison_coin_path():
+                # v0.358（決定用の一覧の J2）: ダメージの量の決まった「どく」を決めるコインも、その経路を持つ続行規約（TR67 からの集合）があれば、説明どおり 1 回投げ、結果は使わない
+                evaded_effect_coin_stop(run, target, "special_poison_element_coin", self.condition)
+                if run.flip(1).results[0] is self.local_coin:
+                    reaches(run.res, run.fs, owner, target, self.condition)
                 return False
             if run.fs.reception.get(target.pokemon_id) is False:
                 # v0.197: 状態の規約集合にこの場面（停止コード）の続行規約があり、対象の経路なら、ワザを使った側がコインを 1 回投げ、結果を使わずに戻る（特殊状態にしない。

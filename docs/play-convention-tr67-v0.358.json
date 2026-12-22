@@ -1,0 +1,52 @@
+{
+ "format": "kyuura-play-convention-tr67/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr67-v0.358.md",
+ "branch": "claude/j2-t19b-v0358",
+ "base_commit": "44aee83",
+ "engine_version": "0.358.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J2",
+  "statements": [
+   "案 A: 説明どおりの枚数を投げる。結果は使わない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:e49dc5961a132f025b8a0b8bc4e041c6a5375ad0bd5b61b70cdc33ba21ad9e2c",
+  "scenes": [
+   "UNRESOLVED_EVADED_EFFECT_COIN"
+  ],
+  "paths": [
+   "either_side_status_coin",
+   "retreat_lock_element_coin",
+   "whole_attack_status_coin",
+   "whole_attack_statuses_coin",
+   "special_poison_element_coin"
+  ],
+  "rulings": "T19b",
+  "record_fields": [
+   "player",
+   "target_owner",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR67",
+  "version": 1,
+  "digest": "sha256:384ba57b6e25909b0eb78409a834a2142299fcd9650ae759bf1f2d06db3e7ee0",
+  "members": 78,
+  "based_on": "CS-KYUURA-PLAY-TR66@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

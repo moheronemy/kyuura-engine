@@ -760,6 +760,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_RAINBOW_ENERGY_TYPE'],
      'note': 'RB1 の規約（v0.333 の経路と、「○」エネルギーの数を数えるワザ）。TR66 では v0.333 の規約と入れかえている。相手・控えのポケモン、特殊能力などは入っていない'},
 })
+# v0.358（docs/play-convention-tr67-v0.358.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.358.0',
+     'set': ['CS-KYUURA-PLAY-TR67', 1],
+     'document': 'docs/play-convention-tr67-v0.358.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES', 1],
+     'scenes': ['UNRESOLVED_EVADED_EFFECT_COIN'],
+     'note': 'T19b の規約（v0.334 の経路と、2 つ以上の特殊状態を決めるワザ全体のコイン、ダメージの決まった「どく」のコイン）。TR67 では v0.334 の規約と入れかえている。T19b のほかの箇所は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

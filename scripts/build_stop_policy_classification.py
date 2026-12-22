@@ -1236,6 +1236,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-RAINBOW-AS-TYPED-OWN-ENERGY@1: ワザの説明が、ワザを使うポケモンについている「○」エネルギーの数を数えるとき、「どの色の基本エネルギーカードとして使ってもよい」レインボーエネルギーも、「○」エネルギー 1 個として数える。「○」エネルギーカードを数える・選ぶワザは、PC-RAINBOW-AS-TYPED-OWN-CARD@1 と同じ。",
      "reading": "停止コード UNRESOLVED_RAINBOW_ENERGY_TYPE（RB1）で止める箇所のうち、v0.333 の経路と、programs.transform_energy_question の cards=False（ワザを使ったポケモン）。continuation_for_path で引く。ほかの箇所・厳密側の停止（RB1）は active のまま"},
 ]
+# v0.358（docs/play-convention-tr67-v0.358.md）: ［とうめい］で受けないと決まったあとの、2 つの特殊状態や、ダメージの決まった「どく」を決めるコインも、説明どおり投げる続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J2 の案 A）。この記録は実装と同じ単位で入力へ
+TR67_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J2 の案 A: 説明どおりの枚数を投げる。結果は使わない。入れ方は続行規約・1 項目 1 版。規約 PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1・集合 CS-KYUURA-PLAY-TR67@1・TR67 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR67-SET", "source": TR67_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR67@1（CS-KYUURA-PLAY-TR66@1 の 78 規約のうち、PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 を PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1 に入れかえた 78 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR67@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR67-EVADED-EFFECT-COIN-FLIPPED-STATUSES", "source": TR67_AGREEMENT_SOURCE,
+     "statement": "PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1: 相手の対戦ポケモンが「とうめい」でそのワザのダメージと効果を受けないと決まったあとの、特殊状態を決めるコインは、説明どおりの枚数を投げる。2 つ以上の特殊状態を決めるコインも、受けるダメージの決まった「どく」を決めるコインも同じ。結果は使わない（効果は無効のまま）。ほかは PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_EVADED_EFFECT_COIN（T19b）で止める箇所のうち、v0.334 の経路と、programs.void_coin_question の特殊状態だけのコイン・programs.Status の受けるダメージの決まった「どく」のコイン。continuation_for_path で引く。ほかの箇所・厳密側の停止（T19b）は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1390,7 +1402,7 @@ DECISION_STATUS = {
                                 "PC-NINJA-TRICK-BEFORE-ATTACK-COINS@1（入れ替えが先。コインはそのあと）として採用。厳密側は未決のまま。v0.329: UNRESOLVED_MULTIPLE_ATTACK_CHECKS（AC13）のうち、ワザで受けた効果だけの場面を、CS-KYUURA-PLAY-TR50@1 の規約 PC-ATTACK-CHECKS-ONE-COIN-EACH@1（効果ごとに 1 枚ずつ、受けた順）として採用。［はんこう］と重なる場面・厳密側は未決のまま。v0.337: UNRESOLVED_KO_PREVENTION_ORDER（G40・G16）のうち、同じ対戦ポケモンのきあいのハチマキと学習装置の順番を、CS-KYUURA-PLAY-TR58@1 の規約 PC-FOCUS-BAND-BEFORE-EXP-ALL@1（きあいのハチマキが先）として採用。ほかの組み合わせ・厳密側は未決のまま")},
     "DEC-NULLIFIED-COINS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR7-NULLIFIED-STATUS-COIN", "AGR-PLAY-TR21-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED",
                                                                             "AGR-PLAY-TR22-PREVENTED-COIN-DAMAGE-FLIPPED", "AGR-PLAY-TR23-EVADED-EFFECT-COIN-FLIPPED",
-                                                                            "AGR-PLAY-TR27-EFFECT-AFTER-NO-DAMAGE-APPLIES", "AGR-PLAY-TR49-NULLIFIED-DAMAGE-COIN-FLIPPED", "AGR-PLAY-TR55-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", "AGR-PLAY-TR59-COUNTER-SHIFT-OWN-SIDE-ONLY"],
+                                                                            "AGR-PLAY-TR27-EFFECT-AFTER-NO-DAMAGE-APPLIES", "AGR-PLAY-TR49-NULLIFIED-DAMAGE-COIN-FLIPPED", "AGR-PLAY-TR55-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", "AGR-PLAY-TR59-COUNTER-SHIFT-OWN-SIDE-ONLY", "AGR-PLAY-TR67-EVADED-EFFECT-COIN-FLIPPED-STATUSES"],
                             "note": ("v0.197: UNRESOLVED_EVADED_EFFECT_COIN（T19b）の 1 場面の、特殊状態の要素の経路（ConfuseOnHeads・PoisonOnHeads・ParalyzeOnHeads の元のワザ）だけを、"
                                      "続行側の集合 CS-KYUURA-PLAY-TR7@1 の規約（ワザのコインを 1 回投げ、結果を使わずに続ける）として採用。T19b のほかの箇所・ほかのコード"
                                      "（UNRESOLVED_PREVENTED_COIN_DAMAGE・UNRESOLVED_PREVENTED_EFFECT_COIN など）・PC-NULLIFIED-ELEMENT-COIN の案・厳密側は未決のまま。"
@@ -1405,7 +1417,7 @@ DECISION_STATUS = {
                                      "この規約に入れかえた）。HC3・v0.4b・T19b のほかの箇所は、利用者の決定（2026-12-18。E2）はあるが、規約としては未実装のまま。"
                                      "v0.274: UNRESOLVED_EFFECT_AFTER_NO_DAMAGE（Z23。台帳がこの決定に結んでいるコード）を、続行側の集合 CS-KYUURA-PLAY-TR27@1 の規約 "
                                      "PC-EFFECT-AFTER-NO-DAMAGE-APPLIES@1（ダメージを与えなくても、あとの効果は与える）として採用。受けるポケモンがいなくなった場面（Z23-d）・"
-                                     "厳密側は未決のまま。v0.328: UNRESOLVED_PREVENTED_COIN_DAMAGE（v0.4b）のうち、先に選んだ 1 匹へのダメージだけを決めるコインの経路を、CS-KYUURA-PLAY-TR49@1 の規約 PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1（v0.269 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま。v0.334: UNRESOLVED_EVADED_EFFECT_COIN（T19b）のうち、「おもて」と「うら」で別の特殊状態にするコインの経路を、CS-KYUURA-PLAY-TR55@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1（v0.270 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま。v0.338: UNRESOLVED_COUNTER_TRANSFER_PROTECTED（CX1）のうち、自分の側からとりのぞいて相手にのせるワザを、CS-KYUURA-PLAY-TR59@1 の規約 PC-COUNTER-SHIFT-OWN-SIDE-ONLY@1（自分の側だけとりのぞく）として採用。取り替える・のせかえるワザ・厳密側は未決のまま")},
+                                     "厳密側は未決のまま。v0.328: UNRESOLVED_PREVENTED_COIN_DAMAGE（v0.4b）のうち、先に選んだ 1 匹へのダメージだけを決めるコインの経路を、CS-KYUURA-PLAY-TR49@1 の規約 PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1（v0.269 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま。v0.334: UNRESOLVED_EVADED_EFFECT_COIN（T19b）のうち、「おもて」と「うら」で別の特殊状態にするコインの経路を、CS-KYUURA-PLAY-TR55@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1（v0.270 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま。v0.338: UNRESOLVED_COUNTER_TRANSFER_PROTECTED（CX1）のうち、自分の側からとりのぞいて相手にのせるワザを、CS-KYUURA-PLAY-TR59@1 の規約 PC-COUNTER-SHIFT-OWN-SIDE-ONLY@1（自分の側だけとりのぞく）として採用。取り替える・のせかえるワザ・厳密側は未決のまま。v0.358: UNRESOLVED_EVADED_EFFECT_COIN（T19b）のうち、2 つ以上の特殊状態を決めるワザ全体のコインと、ダメージの決まった「どく」のコインの経路を、CS-KYUURA-PLAY-TR67@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1（v0.334 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま")},
     "DEC-EXISTING-USER-SPECS": {"status": "partly_agreed", "agreements": ["AGR-MODE-BASELINE-USER"],
                                 "note": "利用者指定（12 件・USER-ID 9 つ）は基礎集合に入れる。エンジンの簡略化・実装上の仮定・データの訂正の扱いは DEC-BASELINE-NONUSER・DEC-CARD-DATA-CORRECTIONS で未決"},
 }
@@ -3247,6 +3259,17 @@ UPDATES = [
                          'UNRESOLVED_RAINBOW_ENERGY_TYPE の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR66-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.358.0',
+     'work': '［とうめい］で受けないと決まったあとの、2 つの特殊状態や、ダメージの決まった「どく」を決めるコインも、説明どおり投げる続行規約 1 件（T19b。決定用の一覧の J2）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR67@1）',
+     'document': 'docs/play-convention-tr67-v0.358.md',
+     'base': {'commit': '44aee83', 'branch_of_base': 'main（0.357.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR67-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-NULLIFIED-COINS の合意・注記）',
+                         'UNRESOLVED_EVADED_EFFECT_COIN の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR67-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
