@@ -549,8 +549,10 @@ class AttackRun:
         if knocked:
             # v0.81（FB1）: きあいのハチマキのついたポケモンが、相手のワザのダメージで HP 以上になったあとに、同じワザの要素の対象になる（すぐあとにコインを投げる読み方では
             # 残りHP 10 で対象になりうる）
-            from .kernel import FOCUS_BAND_ELEMENT_PATH, TIME_TRAVEL_ELEMENT_PATH, focus_band_timing, knockout_survival_timing
+            from .kernel import FOCUS_BAND_ELEMENT_PATH, TIME_TRAVEL_ELEMENT_PATH, focus_band_timing, knockout_survival_now, knockout_survival_timing
 
+            if knockout_survival_now(self.res, pokemon):
+                return E.knocked_by_hp(self.state, pokemon)  # v0.332: KS1 の続行規約。その時点で残りHP 10 になり、要素の対象になる
             # v0.294: FB1 の続行規約があれば、ここで（要素がこのポケモンに当たる前に）ハチマキのコインを投げる。「おもて」なら残りHP 10 で、要素の対象になる
             if focus_band_timing(self.res, pokemon, f"HP 以上になったあとのワザ {self.key} の要素", FOCUS_BAND_ELEMENT_PATH):
                 knocked = E.knocked_by_hp(self.state, pokemon)

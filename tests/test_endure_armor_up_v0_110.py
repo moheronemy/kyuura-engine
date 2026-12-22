@@ -717,7 +717,7 @@ class AuditTest(unittest.TestCase):
     def test_audit_finds_a_missing_or_wrong_survival(self):
         """生き残らせなかった・今有効な最大HP と違う数から 10 を残した。"""
         self.assertTrue(self.problems_for(mock.patch.object(F, "_survive_knockouts", lambda res: None), "knockout_survived なし"))
-        self.assertTrue(self.problems_for(mock.patch.object(F, "max_hp", lambda state, pokemon, **kw: E.max_hp(state, pokemon, **kw) - 10), "knockout_survived"))
+        self.assertTrue(self.problems_for(mock.patch.object(K, "survived_damage", lambda state, pokemon, remaining: E.max_hp(state, pokemon) - 10 - remaining), "knockout_survived"))
 
     def test_audit_finds_a_wrong_period_or_a_tails_effect(self):
         """期間を取り違えた（こうてつかを次の相手の番だけ）・「うら」でも与えた。"""

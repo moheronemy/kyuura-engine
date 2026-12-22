@@ -1,0 +1,81 @@
+{
+ "format": "kyuura-play-convention-tr53/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr53-v0.332.md",
+ "branch": "claude/h9-ks1-v0332",
+ "base_commit": "de11160",
+ "engine_version": "0.332.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H9",
+  "statements": [
+   "案 A: 残りHPがなくなった時点で「10」にする。ワザの残りの効果は、残りHP「10」のポケモンが受ける"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-KO-SURVIVAL-AT-HP-ZERO",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:12d9488a8d3e636b023a1d13e332cca12f106d895369904caa32140fad99e40b",
+  "scenes": [
+   "UNRESOLVED_KO_SURVIVAL_TIMING"
+  ],
+  "paths": [
+   "attack_element_target"
+  ],
+  "rulings": "KS1",
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR53",
+  "version": 1,
+  "digest": "sha256:f52b526ae95e660d97b3bab66e54661d8a31218cc3205228cda3e0c80037ca61",
+  "members": 68,
+  "based_on": "CS-KYUURA-PLAY-TR52@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "a806793",
+  "set": "CS-KYUURA-PLAY-TR53@1",
+  "games": 2,
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 2
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr53_v0_332.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "a806793",
+    "modules": 506,
+    "tests": 10890,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "d2adfe9",
+    "modules": 506,
+    "tests": 10890,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
