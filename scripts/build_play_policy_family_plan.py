@@ -721,6 +721,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SCRAM_POWER_RESTORED'],
      'note': 'SC2 の規約（残りHPが「10」のまま力がもどっても、［ずらかる］ははたらかない）'},
 })
+# v0.355（docs/play-convention-tr64-v0.355.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J15 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRACLE-ENERGY-KEPT-UNDER-WIND": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.355.0',
+     'set': ['CS-KYUURA-PLAY-TR64', 1],
+     'document': 'docs/play-convention-tr64-v0.355.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRACLE-ENERGY-KEPT-UNDER-WIND', 1],
+     'scenes': ['UNRESOLVED_MIRACLE_ENERGY_UNDER_WIND'],
+     'note': 'MEW1 の規約（［きせきのかぜ］のあいだ、ミラクルエネルギーをトラッシュしない）'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

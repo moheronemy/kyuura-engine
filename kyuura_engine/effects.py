@@ -35556,13 +35556,32 @@ def energy_attach_target_check(state: GameState, card: int, target: PokemonInPla
     if not shining_or_light(state, target):
         raise IllegalActionError("ENERGY_TARGET_NOT_ALLOWED",
                                  f"ミラクルエネルギー {card} は「ひかるポケモン」または「やさしいポケモン」にだけつけられる（ポケモン {target.pokemon_id} はどちらでもない）")
-    if miraculous_wind_sources(state):
+    if miraculous_wind_sources(state) and miracle_wind_lookup(state) is None:  # v0.355: 続行規約があれば、つけられる
         raise UnsupportedError(MIRACLE_WIND_CODE, f"ミラクルエネルギー {card} を［きせきのかぜ］がはたらいている間につける: {MIRACLE_WIND_REASON}")
 
 
 def energy_attach_target_allowed(state: GameState, card: int, target: PokemonInPlay) -> bool:
     """``energy_attach_target_check`` を例外にせず答える（選べるカードを決めるとき。MEW1 は選べるとして、つけるときに止める）。"""
     return not _miracle_effect(state, card) or shining_or_light(state, target)
+
+
+def miracle_wind_lookup(state: GameState):
+    """v0.355（docs/play-convention-tr64-v0.355.md。MEW1。決定用の一覧の J15）: ［きせきのかぜ］がはたらいているあいだ、ミラクルエネルギーのトラッシュする効果も消える続行規約（なければ None）。
+    状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, MIRACLE_WIND_CODE)
+
+
+def miracle_kept(state: GameState, uid: int) -> bool:
+    """v0.355: 場のミラクルエネルギー ``uid`` が、つけた番の終わりに［きせきのかぜ］で効果が消えていて、トラッシュしなかったものか（規約を当てた記録があり、そのあとにつけ直していない）。
+    つけた番の終わりは過ぎたので、風が止んだあとの番の終わりにもトラッシュしない。状態を変えない。"""
+    for event in reversed(state.log):
+        if event["kind"] == "convention_applied" and event.get("code") == MIRACLE_WIND_CODE and uid in event["cards"]:
+            return True
+        if event["kind"].startswith("attach") and (uid in (event.get("energy"), event.get("card")) or uid in (event.get("cards") or ())):
+            return False
+    return False
 
 
 def miracle_cards_in_play(state: GameState) -> list[tuple[int, PokemonInPlay, int]]:
@@ -35573,8 +35592,8 @@ def miracle_cards_in_play(state: GameState) -> list[tuple[int, PokemonInPlay, in
 def miracle_energy_problems(state: GameState) -> list[tuple[str, str]]:
     """v0.85（MEW1）: ［きせきのかぜ］がはたらいていて、「ひかるポケモン」「やさしいポケモン」でないポケモンにミラクルエネルギーがついている（トラッシュする効果が消えるかが
     決まらない）なら (コード, 理由)。決められない状態として ``form_problems`` に入れる（その状態になる操作を受け付けない）。"""
-    if not miraculous_wind_sources(state):
-        return []
+    if not miraculous_wind_sources(state) or not miracle_cards_in_play(state) or miracle_wind_lookup(state) is not None:
+        return []  # v0.355: 続行規約があれば、トラッシュする効果も消えているので、そのまま場に残る（風が止めば ``settle_miracle_energy``）
     return [(MIRACLE_WIND_CODE, f"ポケモン {pokemon.pokemon_id} のミラクルエネルギー {uid}（つけているポケモンが「ひかる」「やさしい」でない）: {MIRACLE_WIND_REASON}")
             for _, pokemon, uid in miracle_cards_in_play(state) if not _face_down_safe_light(state, pokemon)]
 
@@ -35612,8 +35631,15 @@ def miracle_pending_problem(state: GameState) -> tuple[str, str] | None:
 def discard_expiring_energy(state: GameState) -> None:
     """v0.85: 番の終わりの窓で、場のミラクルエネルギーをすべてトラッシュする（「つけた番の終わりにトラッシュする」。番の終わりを越えて場に残るカードはないので、場にあるカードは
     どれもこの番につけたもの）。原因はこのカード自身の効果（``DISCARD_BY_ENERGY``）。ログ ``miracle_energy_discarded``（``reason`` ``end_of_turn``）。［きせきのかぜ］がはたらいて
-    いるときは呼ぶ前に止める（``procedures.expire_at_turn_end``。MEW1）。"""
-    for owner, pokemon, uid in miracle_cards_in_play(state):
+    いるときは呼ぶ前に止める（``procedures.expire_at_turn_end``。MEW1）。v0.355: 続行規約があれば止めずに、場に残すカードの記録を書く。前の番の終わりに残したカード（``miracle_kept``）は、
+    つけた番の終わりを過ぎているのでトラッシュしない。"""
+    cards = [(owner, pokemon, uid) for owner, pokemon, uid in miracle_cards_in_play(state) if not miracle_kept(state, uid)]
+    if cards and miraculous_wind_sources(state):
+        from .conventions import record_application
+
+        record_application(state, miracle_wind_lookup(state), player=state.current_player, cards=tuple(uid for _, _, uid in cards))
+        return
+    for owner, pokemon, uid in cards:
         discard_energy_from_play(state, pokemon, (uid,), cause=DISCARD_BY_ENERGY, log=lambda p=pokemon, u=uid, o=owner: state.add_event(
             "miracle_energy_discarded", player=o, card=u, pokemon=p.card, pokemon_id=p.pokemon_id, reason="end_of_turn"))
 
@@ -35623,7 +35649,7 @@ def miracle_turn_end_problem(state: GameState) -> tuple[str, str] | None:
     if not miraculous_wind_sources(state):
         return None
     cards = [uid for _, _, uid in miracle_cards_in_play(state)]
-    if not cards:
+    if not cards or miracle_wind_lookup(state) is not None:  # v0.355: 続行規約があれば止めない（``discard_expiring_energy``）
         return None
     return MIRACLE_WIND_CODE, f"番の終わりの場のミラクルエネルギー {cards}: {MIRACLE_WIND_REASON}"
 
