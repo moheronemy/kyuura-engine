@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr51/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr51-v0.330.md",
+ "branch": "claude/h3-te1-v0330",
+ "base_commit": "ac28378",
+ "engine_version": "0.330.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H3",
+  "statements": [
+   "案 A: この要素にも広げる（ついているエネルギーを、どの色としても数える）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:afbfeef7b45a0156f33669286b8829cfe09fd5aa943ebae5804d01330a66fe31",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_ENERGY_COUNT"
+  ],
+  "paths": [
+   "extra_energy_damage_mixed"
+  ],
+  "rulings": "TE1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element",
+   "energy_type"
+  ],
+  "replaces": "PC-TRANSFORM-ENERGY-ANY-COLOR"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR51",
+  "version": 1,
+  "digest": "sha256:e4ab8160049d7c70554dc27c02a511d8eecd4d0f592ae6c0913eeff5fbcdb251",
+  "members": 67,
+  "based_on": "CS-KYUURA-PLAY-TR50@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "5f834d6",
+  "set": "CS-KYUURA-PLAY-TR51@1",
+  "games": 1,
+  "rejections_before": 4,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr51_v0_330.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "5f834d6",
+    "modules": 504,
+    "tests": 10864,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "d32ba2a",
+    "modules": 504,
+    "tests": 10864,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

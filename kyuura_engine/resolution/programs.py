@@ -1344,14 +1344,20 @@ class HeadsOwnCounters:
         return counters * self.per if flips.results[0] is HEADS else 0
 
 
+TRANSFORM_MIXED_COST_PATH = "extra_energy_damage_mixed"  # v0.330: TE1 の続行規約の経路（必要なエネルギーに無色がまじるワザの、多いエネルギーの数）
+
+
 def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, site: str) -> bool:
     """v0.275（docs/play-convention-tr28-v0.275.md）: TE1 の場面で、状態の規約集合に続行規約があり、この箇所 ``site`` の条件に合えば、規約を当てた記録を書いて真を返す
     （呼ぶ側が、ついているエネルギーカードをすべて ``energy_type`` として数える・選ぶ）。条件: ついているカードがすべて基本エネルギーカード（特殊エネルギーに当てはまるかは
     TE2 で、この規約に入れない）で、``energy_type`` が色の範囲のどの読み方（TC1。8 色・6 色）にも入っている。同じワザの同じ要素は、何度聞かれても記録は 1 回
-    （ワザの宣言のログのあとに同じ記録があれば書かない。決定をまたいでも同じ）。"""
-    from ..conventions import continuation_for, record_application
+    （ワザの宣言のログのあとに同じ記録があれば書かない。決定をまたいでも同じ）。
 
-    lookup = continuation_for(run.state, QUESTIONS["transform_energy_count"].code)
+    v0.330（docs/play-convention-tr51-v0.330.md。決定用の一覧の H3）: 箇所 ``TRANSFORM_MIXED_COST_PATH`` は、その経路を持つ続行規約（TR51 からの集合）だけが当たる。"""
+    from ..conventions import continuation_for, continuation_for_path, record_application
+
+    code = QUESTIONS["transform_energy_count"].code
+    lookup = continuation_for_path(run.state, code, site) if site == TRANSFORM_MIXED_COST_PATH else continuation_for(run.state, code)
     if lookup is None:
         return False
     if not all(run.state.card_def(uid).is_basic_energy for uid in pokemon.energy):
@@ -3803,9 +3809,10 @@ class ExtraEnergyMixed:
     local_coins: ClassVar[int] = 0
 
     def value(self, run: AttackRun, flips: CoinFlips | None) -> int:
-        transform_energy_question(run, run.attacker(), self.energy_type, cards=False)  # v0.49: TE1。v0.58: RB1（レインボーエネルギー）
+        # v0.49: TE1。v0.58: RB1（レインボーエネルギー）。v0.330: TE1 の続行規約（TR51 からの集合）があれば、ついているエネルギーをすべてその色として数える
+        any_color = transform_energy_question(run, run.attacker(), self.energy_type, cards=False, any_color_site=TRANSFORM_MIXED_COST_PATH)
         units = E.attached_units(run.state, run.attacker())  # v0.58: 出すエネルギーの個数（無色2個エネルギーは 2 個）
-        have = sum(1 for unit in units if unit == frozenset({self.energy_type}))
+        have = len(units) if any_color else sum(1 for unit in units if unit == frozenset({self.energy_type}))
         others = len(units) - have
         symbols = sum(1 for t in run.attack.cost if t is self.energy_type)
         colorless = sum(1 for t in run.attack.cost if t is EnergyType.COLORLESS)
