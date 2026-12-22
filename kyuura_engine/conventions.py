@@ -3191,9 +3191,47 @@ SETS = MappingProxyType({
                                     description="v0.367 の開発用の部分的な集合: CS-KYUURA-PLAY-TR75@1 の 83 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED@1 を、その箇所と新しい経路を持つ PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN@1 に入れかえた 83 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.368（docs/play-convention-tr77-v0.368.md）: コクーンの「どくをだす」などの返すダメージで、2 つ以上の「ダメージを受けたとき」の効果がはたらくときも、持ち主が順番を選ぶ（C34・C35。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J18）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR77@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.285 の PC-DAMAGE-TRIGGERS-OWNER-ORDER@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR77_SET_ID = "CS-KYUURA-PLAY-TR77"
+TR77_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J18 の案 A: 返すダメージの場面でも、持ち主が順番を選ぶ。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR77_REFERENCES = ('docs/play-convention-tr77-v0.368.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/play-convention-tr36-v0.285.md',
+ 'docs/damage-reactions-poison-sleep-v0.119.md')
+
+DAMAGE_TRIGGERS_OWNER_ORDER_RETURNED_ID = "PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED"
+
+_TR77_CONVENTIONS = (
+    Convention(DAMAGE_TRIGGERS_OWNER_ORDER_RETURNED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "1 つのワザのダメージ、または返すダメージの要素のあとに、2 つ以上の「ダメージを受けたとき」の効果がはたらくとき、持ち主のプレイヤーが、処理する順番を選ぶ",
+               content={'adoption': TR77_ADOPTION,
+                        'applies_when': 'C34・C35 の停止コードで止める箇所で、PC-DAMAGE-TRIGGERS-OWNER-ORDER@1 と同じときと、返すダメージの枠の窓に、同じ持ち主の 2 つ以上の送る効果があり、効果を持つポケモンが重ならないとき',
+                        'earlier_sites': 'PC-DAMAGE-TRIGGERS-OWNER-ORDER@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['returned_damage'],
+                        'path_meanings': {'returned_damage': '前の番のワザの効果で返すダメージ（「どくをだす」など）の要素のあとの窓'},
+                        'identification': '停止コード UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.285 と同じ項目（返すダメージの窓では、source は返す効果を与えたワザ）',
+                                     'effect': 'v0.285 と同じ決定（deferred_order）で、持ち主が次に処理する効果を持つポケモンを 1 匹ずつ選ぶ。返すダメージの窓の効果をすべて処理してから、もとのワザの残りの効果にもどる',
+                                     'order': '窓を開いたときに 1 回だけ、最初の決定の前に記録する'},
+                        'record': ['player', 'source', 'pokemon_ids'],
+                        'unchanged': ['持ち主の違う効果が同じ窓にある場面（止める）', '1 匹のポケモンに 2 つ以上の効果がある場面（止める）', '同じワザで、前の窓ですでに送る効果を処理したあとの窓の場面（止める）',
+                                      'ワザの実装が処理の途中で開く窓の場面（止める）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-DAMAGE-TRIGGERS-OWNER-ORDER", 1),),
+               scenes=('UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS',), references=TR77_REFERENCES),
+)
+TR77_MEMBERS = tuple((c.id, c.version) for c in _TR77_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR77_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR77_SET_ID, 1): ConventionSet(TR77_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR76_SET_ID, 1)].members if m != ("PC-DAMAGE-TRIGGERS-OWNER-ORDER", 1)) + TR77_MEMBERS,
+                                    description="v0.368 の開発用の部分的な集合: CS-KYUURA-PLAY-TR76@1 の 83 規約のうち、PC-DAMAGE-TRIGGERS-OWNER-ORDER@1 を、その箇所と新しい経路を持つ PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED@1 に入れかえた 83 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3307,6 +3345,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COPIED-SHAPESHIFT-NOT-USABLE", 1): "sha256:81fd0cb3ea25318622f7f86c09551bef831a04345b34db9a81cb89b5fd01829f",  # v0.365: ［へんしん］のメタモンは、タケシのキュウコンの姿になっても、写した［ばける］を使えない（TF1）
     ("PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH", 1): "sha256:0fb3f60592c1240a3f79cc65a3e5fd61c3950af8cca84a8476e73a54b418dcf8",  # v0.366: ［おとしあな］のダメージは、入れ替えのあとにベンチで受けるので、控えのタケシのサイドンの［ベンチガード］を使える（SH1）
     ("PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN", 1): "sha256:74dfffc946eb6d207d8ae2aeb621f8b7b6a8c3f7268941cde6b414c254b71d7b",  # v0.367: オニスズメの「オウムがえし」で、受けた「いやなおと」の「+20」の効果も、1 度だけ与える（OM1）
+    ("PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED", 1): "sha256:b9ea804e59f9197218118524a43ab608c79ee7a088fdde3be3278469dc4ee75b",  # v0.368: 返すダメージの窓でも、「ダメージを受けたとき」の効果の順番を持ち主が選ぶ（C34・C35）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3386,6 +3425,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR74", 1): "sha256:8fd32ab565af5496406cd6533ffb3f14de0287fc0e80075a34d60f416aff5bd8",  # v0.365: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR75", 1): "sha256:855dcbbe39b2abf6d4f16d13aedc05daa6b51cc331386c869941d7af3b488120",  # v0.366: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR76", 1): "sha256:d10055d6e531306aedc2b6051d994c24b3eab941d227416557e9342c830594b5",  # v0.367: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR77", 1): "sha256:e84fbc4d3808a8dfb71dfdbca9306ab9e747056984c0344c3091b2c8b17ad42c",  # v0.368: 開発用の部分的な集合
 })
 
 

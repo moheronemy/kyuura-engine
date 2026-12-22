@@ -224,9 +224,10 @@ MUTANTS: tuple[Mutant, ...] = (
            '    fs.pending.extend(deferred)\n    if target == OPPONENT_ACTIVE and final > 0:\n',
            '    fs.pending.extend(deferred)\n    fire_pending(res, fs)\n    if target == OPPONENT_ACTIVE and final > 0:\n',
            origin='v0.17d'),
+    # S08: v0.368 で同じ行を fire_ordered（持ち主が順番を選ぶ処理）にも置いたので、置きかえる前の文字列を fire_pending の側の 1 か所に絞った（同じ誤りを入れる）
     Mutant('S08', '同じ効果を二重に発動する', R + 'kernel.py',
-           '        ACTIONS[deferred.instance.definition.action](res, fs, deferred)\n',
-           '        ACTIONS[deferred.instance.definition.action](res, fs, deferred)\n        ACTIONS[deferred.instance.definition.action](res, fs, deferred)\n',
+           '        ACTIONS[deferred.instance.definition.action](res, fs, deferred)\n\n\ndef deferred_order_lookup(',
+           '        ACTIONS[deferred.instance.definition.action](res, fs, deferred)\n        ACTIONS[deferred.instance.definition.action](res, fs, deferred)\n\n\ndef deferred_order_lookup(',
            origin='v0.17d'),
     # S09: v0.36 でくもがくれガスにも同じ確かめを置いたので、置きかえる前の文字列を Status の 1 か所に絞った（同じ誤りを入れる）。v0.46 で、対象が［めんえき］で
     # 特殊状態にならないときの条件を加えたので、置きかえる前の文字列をその条件に合わせた（同じ誤りを入れる）。v0.274 で、止める行を effect_after_no_damage の呼び出しに

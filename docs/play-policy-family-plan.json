@@ -10350,6 +10350,12 @@
    "adopted_convention": [
     "PC-DAMAGE-TRIGGERS-OWNER-ORDER",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED",
+     1
+    ]
    ]
   },
   {

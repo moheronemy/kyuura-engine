@@ -1,0 +1,47 @@
+{
+ "format": "kyuura-play-convention-tr77/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr77-v0.368.md",
+ "branch": "claude/c34-returned-damage-order-v0368",
+ "base_commit": "53de809",
+ "engine_version": "0.368.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J18",
+  "statements": [
+   "案 A: 返すダメージの場面でも、持ち主が順番を選ぶ"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:b9ea804e59f9197218118524a43ab608c79ee7a088fdde3be3278469dc4ee75b",
+  "scenes": [
+   "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS"
+  ],
+  "paths": [
+   "returned_damage"
+  ],
+  "rulings": "C34・C35",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ],
+  "replaces": "PC-DAMAGE-TRIGGERS-OWNER-ORDER"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR77",
+  "version": 1,
+  "digest": "sha256:e84fbc4d3808a8dfb71dfdbca9306ab9e747056984c0344c3091b2c8b17ad42c",
+  "members": 83,
+  "based_on": "CS-KYUURA-PLAY-TR76@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

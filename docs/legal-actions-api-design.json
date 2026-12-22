@@ -2211,10 +2211,10 @@
    "kind": "deferred_order",
    "file": "kyuura_engine/resolution/programs.py",
    "class": null,
-   "func": "fire_ordered",
-   "player": "owner",
+   "func": "fire_or_suspend",
+   "player": "request.owner",
    "options": [
-    "list(holders)"
+    "list(request.holders)"
    ],
    "max": [
     "1"

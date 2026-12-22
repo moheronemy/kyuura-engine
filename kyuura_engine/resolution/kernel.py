@@ -145,6 +145,11 @@ class Resolution:
         # v0.57: このワザでクチバシティジムのコインを投げた結果（(スタジアムカード, 「おもて」か)。投げていなければ None）。ワザの宣言のあとに投げ（``flow._attack_body``）、
         # 決定をまたぐときは続きの情報の ``stadium_coin`` で運ぶ（投げ直さない）。「おもて」なら相手の対戦ポケモンへのダメージの要素に 6 段階の +10（``deal_damage``）
         self.stadium_coin: tuple[int, bool] | None = None
+        # v0.368（docs/play-convention-tr77-v0.368.md）: 返すダメージの枠の窓で、送る効果を持ち主が選んだ順に処理している途中の枠（なければ None。決定をまたぐときは続きの情報の
+        # 枠の値 ``returned`` で運ぶ）と、窓の途中で決定を出せるか（``programs.fire_or_suspend`` の中だけ真。v0.13 の約束の実装が処理の途中で開く窓では偽）
+        self.returned: FrameState | None = None
+        self.window_decisions = False
+        self.deferred_choice: int | None = None  # v0.285: 次に処理する送る効果を持つポケモン（決定 ``DEFERRED_ORDER`` の答え）
         # v0.124: このワザで［わるいはどう］のコインを投げた結果（(持ち主のポケモンの番号, 追加の量 0・10・20)。投げていなければ None）。ダメージの要素で投げ（``dark_pulse_modifier``）、決定を
         # またぐときは続きの情報の ``dark_pulse`` で運ぶ（投げ直さない。同じワザの 2 つめのダメージは DP1 で止める）
         self.dark_pulse: tuple[int, int] | None = None
@@ -1713,7 +1718,7 @@ def reflect_damage_to_damage_source(res: Resolution, fs: FrameState, deferred: D
     child = res.open_frame(FrameKind.RETALIATION, parent=fs.frame.id, player=instance.owner, source_pid=instance.pokemon_id, attack_key=key)
     child.origin = instance
     deal_damage(res, child, OPPONENT_ACTIVE, shield.amount, log_extra={"retaliation": True, "effect": str(key), "pokemon_id": attacker.pokemon_id})
-    fire_pending(res, child)
+    fire_returned(res, child)
 
 
 def _damage_outcome(compute, orders, reduction, optional=None):
@@ -2161,6 +2166,8 @@ def fire_pending(res: Resolution, fs: FrameState) -> None:
         # 対戦ポケモンと控えポケモンの両方の「はんげき」など）も、同じ問い（C34・C35）。``fs.fired`` は決定をまたいで運ぶ
         raise res.question("multiple_deferred_effects", f"{[d.instance.name for d in pending]}（この枠ですでに {fs.fired}）")
     fs.fired += len(pending)
+    if len(pending) > 1:
+        res.window_decisions = False  # v0.368: 同じ効果の 2 回目は続きの情報で運べないので、この中の返すダメージの窓では順番の決定を出さない（今までどおり C34・C35 で止める）
     for index, deferred in enumerate(pending):
         if index and res.state.decision is not None:  # 同じ効果の 2 回目の前に決定を待つ場面は、続きを持てないので止める
             raise res.question("multiple_deferred_effects", f"{[d.instance.name for d in pending]}（1 回目の効果の決定のあと）")
@@ -2187,6 +2194,71 @@ def deferred_order_lookup(res: Resolution, fs: FrameState):
     if len({d.instance.owner for d in pending}) != 1 or len(set(holders)) != len(holders):
         return None
     return lookup
+
+
+RETURNED_DAMAGE_PATH = "returned_damage"  # v0.368: 返すダメージの枠の窓（C34・C35 の続行規約の経路）
+
+
+def returned_order_lookup(res: Resolution, fs: FrameState):
+    """v0.368（docs/play-convention-tr77-v0.368.md）: 返すダメージの枠 ``fs`` の窓で、送る効果を持ち主が選んだ順に処理する続行規約（C34・C35 の、経路 ``returned_damage`` を持つもの）を引く。
+    条件はワザの枠（``deferred_order_lookup``）と同じ。窓の途中で決定を出せない処理（``res.window_decisions`` が偽）では None。状態を変えない。"""
+    from ..conventions import continuation_for_path
+    from .questions import QUESTIONS
+
+    if not res.window_decisions or deferred_order_lookup(res, fs) is None:
+        return None
+    return continuation_for_path(res.state, QUESTIONS["multiple_deferred_effects"].code, RETURNED_DAMAGE_PATH)
+
+
+class DeferredOrderRequest(Exception):
+    """v0.285・v0.368: 次に処理する送る効果を、持ち主に選ばせる（窓を開いた ``programs.fire_or_suspend`` が決定 ``DEFERRED_ORDER`` を出し、答えのあとに同じ窓を続ける）。"""
+
+    def __init__(self, owner: int, holders: tuple[int, ...]):
+        super().__init__(owner, holders)
+        self.owner = owner
+        self.holders = holders
+
+
+def fire_ordered(res: Resolution, fs: FrameState, lookup) -> None:
+    """v0.285（docs/play-convention-tr36-v0.285.md）: C34・C35 の続行規約 ``lookup``。ダメージの要素のあとの窓の送る効果（同じ持ち主の 2 つ以上）を、持ち主が選んだ順に 1 つずつ
+    処理する。窓を開いたときに 1 回だけ規約の記録（持ち主・枠のワザ・効果を持つポケモンの番号）を書く。残りが 2 つ以上なら、次に処理する効果を持つポケモンを持ち主に聞く
+    （``DeferredOrderRequest``。先読みは答えを選んで続ける）。残りが 1 つならそれを処理する。処理した効果が決定を出す（［ぶんれつ］・［だつりょくえき］）なら、残りを運んで止まり、
+    答えのあとに同じ位置で窓を開き直して続ける。v0.368: 返すダメージの枠でも同じ処理を使う。"""
+    from ..conventions import record_application
+
+    owner = fs.pending[0].instance.owner
+    if not fs.ordering:
+        res.trace.record(WindowOpened(Window.AFTER_DAMAGE_ELEMENTS, fs.frame.id))
+        record_application(res.state, lookup, player=owner, source=str(fs.frame.attack_key), pokemon_ids=tuple(d.instance.pokemon_id for d in fs.pending))
+        fs.ordering = True
+    while fs.pending:
+        deferred = fs.pending[0]
+        if len(fs.pending) > 1:
+            holders = tuple(d.instance.pokemon_id for d in fs.pending)
+            choice, res.deferred_choice = res.deferred_choice, None
+            if choice is None:
+                if not res.dry_run:
+                    raise DeferredOrderRequest(owner, holders)
+                choice = res.oracle.choose(list(holders))
+            if choice not in holders:
+                raise RuntimeError(f"次に処理する送る効果の答え {choice!r} が、残りの効果を持つポケモン {holders} にない（エンジンの不具合）")
+            deferred = fs.pending[holders.index(choice)]
+        fs.pending.remove(deferred)
+        fs.fired += 1
+        fs.ordering = bool(fs.pending)
+        res.trace.record(Activated(Window.AFTER_DAMAGE_ELEMENTS, deferred.instance.name, deferred.instance.pokemon_id, fs.frame.id))
+        ACTIONS[deferred.instance.definition.action](res, fs, deferred)
+
+
+def fire_returned(res: Resolution, child: FrameState) -> None:
+    """v0.368: 返すダメージの枠 ``child`` の「ダメージの要素のあと」の窓。続行規約があれば持ち主が選んだ順に処理し（途中の枠は ``res.returned``）、なければ今までどおり ``fire_pending``。"""
+    lookup = returned_order_lookup(res, child)
+    if lookup is None:
+        fire_pending(res, child)
+        return
+    res.returned = child
+    fire_ordered(res, child, lookup)
+    res.returned = None
 
 
 def _damage_source(res: Resolution, fs: FrameState, what: str) -> PokemonInPlay:
@@ -2304,7 +2376,7 @@ def attack_damage_to_damage_source(res: Resolution, fs: FrameState, deferred: De
     child = res.open_frame(FrameKind.RETALIATION, parent=fs.frame.id, player=instance.owner, source_pid=instance.pokemon_id, attack_key=key)
     child.origin = instance
     deal_damage(res, child, OPPONENT_ACTIVE, amount, log_extra={"retaliation": True, "effect": str(key), "pokemon_id": attacker.pokemon_id})
-    fire_pending(res, child)
+    fire_returned(res, child)
 
 
 def power_confusion_to_damage_source(res: Resolution, fs: FrameState, deferred: Deferred) -> None:
@@ -2736,7 +2808,7 @@ def poison_and_bench_damage_to_opponent(res: Resolution, fs: FrameState, deferre
     for pokemon in tuple(state.players[opponent].bench):
         deal_damage(res, child, OPPONENT_BENCH, effect.amount, pokemon_id=pokemon.pokemon_id, weakness_resistance=False,
                     log_extra={"secrete_poison": True, "effect": str(key)})
-    fire_pending(res, child)
+    fire_returned(res, child)
 
 
 ACTIONS: dict[str, Callable[[Resolution, FrameState, Deferred], None]] = {
