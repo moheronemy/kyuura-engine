@@ -786,6 +786,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT'],
      'note': 'DR8 の規約（残りHPのないポケモンへの［だつりょくえき］も、説明どおり処理する）'},
 })
+# v0.360（docs/play-convention-tr69-v0.360.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J10 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-RETURN-WITHOUT-CARD-FAILS": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.360.0',
+     'set': ['CS-KYUURA-PLAY-TR69', 1],
+     'document': 'docs/play-convention-tr69-v0.360.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-RETURN-WITHOUT-CARD-FAILS', 1],
+     'scenes': ['UNRESOLVED_COPIED_ATTACK'],
+     'note': 'HC9 の規約（写したワザで手札にもどすカードがなければ失敗する）。「はがしてすてる」ワザ・HC9 のほかの場面は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

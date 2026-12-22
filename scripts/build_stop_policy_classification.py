@@ -1260,6 +1260,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1: ［だつりょくえき］で、ダメージを与えたポケモンが、同じワザの処理ですでに HP 以上のダメージを受けていても、きぜつの処理の前なので、説明どおりコインを投げ、「おもて」なら、そのポケモンについているエネルギーカードを 1 枚選んでトラッシュする。",
      "reading": "停止コード UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT（DR8）で止める箇所（resolution.kernel.drain_energy_from_damage_source）。continuation_for で引く。厳密側の停止は active のまま"},
 ]
+# v0.360（docs/play-convention-tr69-v0.360.md）: 相手のワザを自分のワザとして使い、「はがして手札にもどす」エネルギーカードがついていなければ、ワザは失敗する続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J10 の選び直した案）。この記録は実装と同じ単位で入力へ
+TR69_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J10 の選び直した案: 「ゆびをふる」は使えるが、もどすカードがないので、ワザは失敗する。ダメージは与えない（範囲は、条件を書かない写すワザと、「手札にもどす」ワザ）。入れ方は続行規約・1 項目 1 版。規約 PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1・集合 CS-KYUURA-PLAY-TR69@1・TR69 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR69-SET", "source": TR69_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR69@1（CS-KYUURA-PLAY-TR68@1 の 79 規約と TR69 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR69@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR69-COPIED-RETURN-WITHOUT-CARD-FAILS", "source": TR69_AGREEMENT_SOURCE,
+     "statement": "PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1: 「相手の対戦ポケモンの「ワザ」の中から1つを選び、それを自分の「ワザ」としてつかう」のように、ほかに必要な条件を書かないワザで、「自分についている「○」エネルギーカードを1枚選び、はがして手札にもどす」ワザを選んだとき、もどすカードがついていなければ、ワザは失敗する。ダメージなど、ワザのほかの部分も行わない。",
+     "reading": "停止コード UNRESOLVED_COPIED_ATTACK（HC9）で止める箇所のうち、programs.ReturnOwnEnergyToHand の copy_problem（条件を書かない写すワザ）。continuation_for_path で引く。ほかの場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1312,13 +1324,13 @@ DECISION_STATUS = {
                                      "ほかの色のエネルギーから先に払ったものとして数える）として採用。v0.286: UNRESOLVED_SHIFT_COLOR_DURATION（VS1）を、CS-KYUURA-PLAY-TR37@1 の規約 "
                                      "PC-SHIFT-COLOR-KEEPS@1（［へんしょく］で変えた色は、場をはなれる・進化する・もう一度変えるまで続く）として採用。ほかのエネルギーの色の読み方・"
                                      "［せんすい］・色マーカーの読み方（CE1・CE2・CM1）・厳密側は未決のまま。v0.333: UNRESOLVED_RAINBOW_ENERGY_TYPE（RB1）のうち、ワザを使ったポケモンについているカードを数える・選ぶ経路を、CS-KYUURA-PLAY-TR54@1 の規約 PC-RAINBOW-AS-TYPED-OWN-CARD@1（「○」エネルギーカードとして数える・選べる）として採用。ほかの経路・厳密側は未決のまま。v0.357: UNRESOLVED_RAINBOW_ENERGY_TYPE（RB1）のうち、「○」エネルギーの数を数えるワザの経路を、CS-KYUURA-PLAY-TR66@1 の規約 PC-RAINBOW-AS-TYPED-OWN-ENERGY@1（v0.333 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま")},
-    "DEC-COPY-SCOPE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR28-TRANSFORM-ENERGY-ANY-COLOR", "AGR-PLAY-TR33-COPIED-SELF-ATTACK-LOCK-HELD", "AGR-PLAY-TR51-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED", "AGR-PLAY-TR52-MIRROR-MOVE-REFLECT-ONCE-EXTENDED"],
+    "DEC-COPY-SCOPE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR28-TRANSFORM-ENERGY-ANY-COLOR", "AGR-PLAY-TR33-COPIED-SELF-ATTACK-LOCK-HELD", "AGR-PLAY-TR51-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED", "AGR-PLAY-TR52-MIRROR-MOVE-REFLECT-ONCE-EXTENDED", "AGR-PLAY-TR69-COPIED-RETURN-WITHOUT-CARD-FAILS"],
                        "note": ("v0.275: TE1（［へんしん］のメタモンのワザの説明が、ついている「○」エネルギー（カード）を数える・トラッシュするとき）のうち、監査の対局で止まった "
                                 "2 つの要素を、続行側の集合 CS-KYUURA-PLAY-TR28@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR@1（どの色としても扱う）として採用。TE1 のほかの箇所・"
                                 "特殊エネルギーがついているとき（TE2）・写す範囲のほかの問い・厳密側は未決のまま。"
                                 "v0.282: 写したワザの「次の自分の番、このカードは「（このワザ）」を使えない」（UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK の 1 つの経路）を、"
                                 "続行側の集合 CS-KYUURA-PLAY-TR33@1 の規約 PC-COPIED-SELF-ATTACK-LOCK-HELD@1（写したポケモンが持ち、その番は同じワザを写せない）として採用。"
-                                "使えなくなるのが別のワザの場面・ほかの未対応の要素・厳密側は未決のまま。v0.330: TE1 のうち、必要なエネルギーに無色がまじるワザの多いエネルギーを数える要素を、CS-KYUURA-PLAY-TR51@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1（v0.275 の規約と入れかえ）として採用。TE1 のほかの箇所・厳密側は未決のまま。v0.331: OM1 のうち、どく・「にげる」の禁止・手順 4 のコインの効果を受けた場面を、CS-KYUURA-PLAY-TR52@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED@1（v0.278 の規約と入れかえ）として採用。ほかの続く効果・厳密側は未決のまま")},
+                                "使えなくなるのが別のワザの場面・ほかの未対応の要素・厳密側は未決のまま。v0.330: TE1 のうち、必要なエネルギーに無色がまじるワザの多いエネルギーを数える要素を、CS-KYUURA-PLAY-TR51@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1（v0.275 の規約と入れかえ）として採用。TE1 のほかの箇所・厳密側は未決のまま。v0.331: OM1 のうち、どく・「にげる」の禁止・手順 4 のコインの効果を受けた場面を、CS-KYUURA-PLAY-TR52@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED@1（v0.278 の規約と入れかえ）として採用。ほかの続く効果・厳密側は未決のまま。v0.360: UNRESOLVED_COPIED_ATTACK（HC9）のうち、写したワザで手札にもどすエネルギーカードがない場面を、CS-KYUURA-PLAY-TR69@1 の規約 PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1（ワザは失敗する）として採用。ほかの場面・厳密側は未決のまま")},
     "DEC-KNOCKOUT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-KO-POINT", "AGR-PLAY-TR14-LEAVE-KNOCKOUT-ORDER",
                                                                         "AGR-PLAY-TR26-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", "AGR-PLAY-TR44-FOCUS-BAND-COIN-AT-HP-ZERO", "AGR-PLAY-TR46-TRANSFORM-CHANGE-KNOCKOUT", "AGR-PLAY-TR53-KO-SURVIVAL-AT-HP-ZERO", "AGR-PLAY-TR60-CHECK-DOUBLE-KNOCKOUT-AT-END", "AGR-PLAY-TR61-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED"],
                               "note": ("v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま。"
@@ -3293,6 +3305,17 @@ UPDATES = [
                          'UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR68-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.360.0',
+     'work': '相手のワザを自分のワザとして使い、「はがして手札にもどす」エネルギーカードがついていなければ、ワザは失敗する続行規約 1 件（HC9。決定用の一覧の J10）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR69@1）',
+     'document': 'docs/play-convention-tr69-v0.360.md',
+     'base': {'commit': 'a85a94a', 'branch_of_base': 'main（0.359.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR69-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNRESOLVED_COPIED_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR69-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

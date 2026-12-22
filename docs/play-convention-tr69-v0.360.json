@@ -1,0 +1,83 @@
+{
+ "format": "kyuura-play-convention-tr69/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr69-v0.360.md",
+ "branch": "claude/j10-hc9-v0360",
+ "base_commit": "a85a94a",
+ "engine_version": "0.360.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J10",
+  "statements": [
+   "選び直した案: 「ゆびをふる」は使えるが、もどすカードがないので、ワザは失敗する。ダメージは与えない（範囲は、条件を書かない写すワザと、「手札にもどす」ワザ）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-RETURN-WITHOUT-CARD-FAILS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:43845c8633a797443515ff1023803ea66a8c15935836b2598a4c776ddae94d02",
+  "scenes": [
+   "UNRESOLVED_COPIED_ATTACK"
+  ],
+  "paths": [
+   "return_to_hand_without_card"
+  ],
+  "rulings": "HC9",
+  "record_fields": [
+   "player",
+   "source",
+   "copied",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR69",
+  "version": 1,
+  "digest": "sha256:73552c3ff3c94620f29005098873cb3b26a325f0f3d53295d03030cbf405939c",
+  "members": 80,
+  "based_on": "CS-KYUURA-PLAY-TR68@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "d0ba315",
+  "set": "CS-KYUURA-PLAY-TR69@1",
+  "games": 1,
+  "rejections_before": 3,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr69_v0_360.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "d0ba315",
+    "modules": 534,
+    "tests": 11122,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "51e1309",
+    "modules": 534,
+    "tests": 11122,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
