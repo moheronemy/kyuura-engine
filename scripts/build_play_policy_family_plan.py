@@ -669,6 +669,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_COUNTER_TRANSFER_PROTECTED'],
      'note': 'CX1 の規約（「ダメージシフト」の形のワザで、相手が受けないとき、自分の側だけとりのぞく）。取り替える・のせかえるワザ・族のほかのコードは入っていない'},
 })
+# v0.351（docs/play-convention-tr60-v0.351.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J7 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-CHECK-DOUBLE-KNOCKOUT-AT-END": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.351.0',
+     'set': ['CS-KYUURA-PLAY-TR60', 1],
+     'document': 'docs/play-convention-tr60-v0.351.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-CHECK-DOUBLE-KNOCKOUT-AT-END', 1],
+     'scenes': ['UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT'],
+     'note': 'ポケモンチェックの両方のきぜつの規約（1 の「指示されたこと」が悪エネルギーの効果だけの場面）。くろこげマーカー・きのみの場面は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

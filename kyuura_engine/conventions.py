@@ -2581,9 +2581,43 @@ SETS = MappingProxyType({
                                     description="v0.338 の開発用の部分的な集合: CS-KYUURA-PLAY-TR58@1 の 72 規約と、「ダメージシフト」で相手が効果を受けないとき、自分の側だけを処理する続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.351（docs/play-convention-tr60-v0.351.md）: ポケモンチェックで、悪エネルギーのダメージもふくめて両方のプレイヤーのポケモンがきぜつするとき、どくまで終えてから、同時のきぜつとして判定する（ポケモンチェックの両方のきぜつ。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J7）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR60@1 だけに入れる。
+TR60_SET_ID = "CS-KYUURA-PLAY-TR60"
+TR60_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J7 の案 A: 悪エネルギーと「どく」のダメージをすべて終えてから 1 回だけ判定し、同時のきぜつとして扱う。サイドを取る順番と、バトル場に出す順番は v0.253 と同じ。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR60_REFERENCES = ('docs/play-convention-tr60-v0.351.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/pokemon-check-double-knockout-v0.253.md',
+ 'docs/play-policy-s2a-v0.143.md',
+ 'docs/darkness-metal-energy-v0.78.md')
+
+CHECK_DOUBLE_KNOCKOUT_AT_END_ID = "PC-CHECK-DOUBLE-KNOCKOUT-AT-END"
+
+_TR60_CONVENTIONS = (
+    Convention(CHECK_DOUBLE_KNOCKOUT_AT_END_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ポケモンチェックの悪エネルギーの効果と「どく」のダメージで、両方のプレイヤーのポケモンがきぜつするとき、「どく」のダメージまで終えてから 1 回だけ判定し、同時の「きぜつ」として扱う。サイドを先に取るプレイヤーは番を終えたプレイヤーが選び、バトル場には次の番のプレイヤーから出す",
+               content={'adoption': TR60_ADOPTION,
+                        'applies_when': 'ポケモンチェックの両方のきぜつの停止コードで止める場面のうち、1 の「指示されたこと」が悪エネルギーの効果だけで（くろこげマーカーのダメージ・きのみがない）、1 と 2 のあとに両方のプレイヤーの場に HP 以上のダメージのポケモンがいるとき',
+                        'paths': ['darkness_and_poison'],
+                        'path_meanings': {'darkness_and_poison': '1 の「指示されたこと」が悪エネルギーの効果だけのポケモンチェック'},
+                        'identification': '停止コード UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに、悪エネルギーの効果 → 「どく」のダメージ → きぜつの判定に進む。きぜつの処理は、「どく」だけで両方がきぜつする場合（v0.253）と同じ', 'log': '規約を当てた記録（きぜつするポケモンの場の番号）を、ダメージの前に書く'},
+                        'record': ['pokemon_ids'],
+                        'unchanged': ['くろこげマーカーのダメージ・きのみがあるポケモンチェック', 'きぜつの処理の窓で答えの決まらない問い（ふしちょう）に当たる場面', '「どく」だけで両方がきぜつする場面（v0.253 のまま。記録なし）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT',), references=TR60_REFERENCES),
+)
+TR60_MEMBERS = tuple((c.id, c.version) for c in _TR60_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR60_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR60_SET_ID, 1): ConventionSet(TR60_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR59_SET_ID, 1)].members + TR60_MEMBERS,
+                                    description="v0.351 の開発用の部分的な集合: CS-KYUURA-PLAY-TR59@1 の 73 規約と、ポケモンチェックの悪エネルギーのダメージをふくむ両方のきぜつを、どくまで終えてから同時のきぜつとして判定する続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2680,6 +2714,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-LEAVE-LOCKED-COIN-FLIPPED", 1): "sha256:a6f7649cf2f73e68774953fdd1f80ff93136ee197f980a152631b286f04d238a",  # v0.336: バトル場をはなれられないポケモンをもどす・入れ替えるかを決めるワザのコインは、説明どおり投げる。はなれない（AL2）
     ("PC-FOCUS-BAND-BEFORE-EXP-ALL", 1): "sha256:5628abf80df5d83892d366ba4388909741e748cc8e7ff287c40f9fb8d91b3e16",  # v0.337: きあいのハチマキのコインを先に投げ、「うら」で「きぜつ」するときだけ学習装置を使える（G40・G16）
     ("PC-COUNTER-SHIFT-OWN-SIDE-ONLY", 1): "sha256:e3a20e027ae84ee9e03f932fcbfa7ece3302e8fe9944e889d04c1bc1803ffa3f",  # v0.338: 「ダメージシフト」で相手が効果を受けないとき、自分の側のダメージカウンターはとりのぞき、相手にはのせない（CX1）
+    ("PC-CHECK-DOUBLE-KNOCKOUT-AT-END", 1): "sha256:788964e4f3c26bb4d939c2915ca78f7b50c911ef34f389493933676dfd01a05d",  # v0.351: ポケモンチェックで、悪エネルギーのダメージもふくめて両方のプレイヤーのポケモンがきぜつするとき、どくまで終えてから、同時のきぜつとして判定する（ポケモンチェックの両方のきぜつ）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2742,6 +2777,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR57", 1): "sha256:feaa9a2eb01a784cc55051724aa8e7fa6bbf389d0863d5db12288945056470c9",  # v0.336: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR58", 1): "sha256:8c16411e176baa466388afa0dece8a4251ee5a55dca57ad9634a6f5183b53f89",  # v0.337: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR59", 1): "sha256:bf3e75709e3f4c3efd7dbce98bf8640e4fcf1df28bc259bd5c7722b2ea23a83f",  # v0.338: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR60", 1): "sha256:c2bb51dc63d316f8009e424db5832455dd810049acf11b2f3ec8d61943077057",  # v0.351: 開発用の部分的な集合
 })
 
 
@@ -3119,6 +3155,14 @@ def stop_without_continuation(state, code: str, case: str | None = None) -> Cont
     if lookup.convention is not None:
         raise RuntimeError(f"続行規約 {lookup.convention[0]}@{lookup.convention[1]} のある場面 {lookup.scene} で止めようとした（続ける分岐を通っていない。エンジンの不具合）")
     return lookup
+
+
+def path_limited(state, code: str) -> bool:
+    """v0.351: 状態の規約集合のこの停止コードの続行規約が、当てる経路を ``paths`` に書いた規約（``continuation_for_path`` で引く）か。その規約は書いた経路だけを続けるので、ほかの経路で対戦を
+    止めるのは規約どおり（``procedures.halt``）。状態を変えない。"""
+    identity, _ = state_conventions(state)
+    lookup = None if identity is None else continuation_lookup(identity, code, None)
+    return lookup is not None and lookup.convention is not None and "path_meanings" in (DEFAULT_REGISTRY.conventions[lookup.convention].content or {})
 
 
 def continuation_for(state, code: str, case: str | None = None) -> ContinuationLookup | None:
