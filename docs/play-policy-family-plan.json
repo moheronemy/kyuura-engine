@@ -9980,6 +9980,10 @@
     [
      "PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED",
      1
+    ],
+    [
+     "PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN",
+     1
     ]
    ]
   },

@@ -4052,6 +4052,8 @@ def _period_effect_problems(state: GameState, pokemon: PokemonInPlay, effect, wh
         return problems
     card_id, _, index = str(added.get("effect", "")).partition("#")
     entry = state.effects.attack_entry(card_id, int(index)) if index.isdigit() else None
+    if entry is not None and isinstance(entry.effect, ReflectReceivedDamageAndEffects):
+        entry = _reflected_entry(state, added)  # v0.367: 「オウムがえし」で与えた効果は、受けたワザの登録と照らす
     options = period_terms_options(entry.effect) if entry is not None else ()
     actual = (type(effect), effect.active_turn - effect.created_turn, None if effect.end_turn is None else effect.end_turn - effect.created_turn,
               effect.while_source_active, effect.ends_on)

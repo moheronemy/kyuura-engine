@@ -1,0 +1,86 @@
+{
+ "format": "kyuura-play-convention-tr76/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr76-v0.367.md",
+ "branch": "claude/j17-om1-v0367",
+ "base_commit": "1471a18",
+ "engine_version": "0.367.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J17",
+  "statements": [
+   "案 A: 1 度だけ与える。与えた「+20」は、もとの説明と同じ長さだけ続く"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:74dfffc946eb6d207d8ae2aeb621f8b7b6a8c3f7268941cde6b414c254b71d7b",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"
+  ],
+  "paths": [
+   "poison",
+   "retreat_lock",
+   "attack_check",
+   "damage_taken"
+  ],
+  "rulings": "OM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR76",
+  "version": 1,
+  "digest": "sha256:d10055d6e531306aedc2b6051d994c24b3eab941d227416557e9342c830594b5",
+  "members": 83,
+  "based_on": "CS-KYUURA-PLAY-TR75@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "863e519",
+  "set": "CS-KYUURA-PLAY-TR76@1",
+  "games": 1,
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr76_v0_367.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "863e519",
+    "modules": 541,
+    "tests": 11211,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "cfbf7e8",
+    "modules": 541,
+    "tests": 11211,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
