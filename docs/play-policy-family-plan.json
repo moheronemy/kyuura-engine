@@ -9315,7 +9315,11 @@
     "docs/active-leave-locks-v0.93.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の記録・持続する効果の読み方"
+   "individual_reason": "カード固有の記録・持続する効果の読み方",
+   "adopted_convention": [
+    "PC-LEAVE-LOCKED-COIN-FLIPPED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_LEAVE_LOCK_SCRAM",

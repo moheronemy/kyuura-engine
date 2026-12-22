@@ -2482,9 +2482,44 @@ SETS = MappingProxyType({
                                     description="v0.335 の開発用の部分的な集合: CS-KYUURA-PLAY-TR55@1 の 69 規約と、「みらいよち」で山札が足りないときに、あるだけ見て並べかえる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.336（docs/play-convention-tr57-v0.336.md）: バトル場をはなれられないポケモンをもどす・入れ替えるかを決めるワザのコインは、説明どおり投げる。はなれない（AL2。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H12）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR57@1 だけに入れる。
+TR57_SET_ID = "CS-KYUURA-PLAY-TR57"
+TR57_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H12 の案 A: コインは投げる。「おもて」でも、山札にもどらない。ダメージは与える（ワザのコインだけ）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR57_REFERENCES = ('docs/play-convention-tr57-v0.336.md',
+ 'docs/play-stop-decision-sheet-v0.322.md',
+ 'docs/active-leave-locks-v0.93.md',
+ 'docs/play-convention-tr21-v0.268.md')
+
+LEAVE_LOCKED_COIN_FLIPPED_ID = "PC-LEAVE-LOCKED-COIN-FLIPPED"
+
+_TR57_CONVENTIONS = (
+    Convention(LEAVE_LOCKED_COIN_FLIPPED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「バトル場をはなれられない」効果を受けているポケモンを、山札や手札にもどす・控えと入れ替えるかだけを決める、ワザのコインは、説明どおり投げる。はなれさせる面でも、はなれない。ワザのほかの部分は行う",
+               content={'adoption': TR57_ADOPTION,
+                        'applies_when': 'AL2 の停止コードで止める場面のうち、ワザの要素の、はなれさせる部分だけを決めるその要素のコインの前のとき',
+                        'paths': ['element_coin'],
+                        'path_meanings': {'element_coin': 'ワザを使ったポケモン自身か、相手の対戦ポケモンを、もどす・入れ替える要素の、その要素のコイン 1 枚'},
+                        'identification': '停止コード UNRESOLVED_LEAVE_LOCK_NO_EFFECT の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'coin': 'ワザを使ったプレイヤーが 1 枚',
+                                     'result': 'はなれさせる面なら、はなれられないことのログ（leave_prevented）。どちらの面でも、もどらない・入れ替わらない',
+                                     'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・はなれられないポケモンの持ち主・場の番号）のあとにコイン'},
+                        'record': ['player', 'source', 'target_owner', 'pokemon_id'],
+                        'unchanged': ['ワザ全体のコインが、はなれさせる部分だけを決める場面', 'トレーナー・特殊能力・スタジアムを使えるか、対象に選べるか、［はしりさる］のコイン（AL2 のほかの問い）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_LEAVE_LOCK_NO_EFFECT',), references=TR57_REFERENCES),
+)
+TR57_MEMBERS = tuple((c.id, c.version) for c in _TR57_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR57_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR57_SET_ID, 1): ConventionSet(TR57_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR56_SET_ID, 1)].members + TR57_MEMBERS,
+                                    description="v0.336 の開発用の部分的な集合: CS-KYUURA-PLAY-TR56@1 の 70 規約と、バトル場をはなれられないポケモンについての、ワザのコインを投げる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2578,6 +2613,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-RAINBOW-AS-TYPED-OWN-CARD", 1): "sha256:0cb02365764d603c09acd6459e83908324ba75be2dbc90f38088edaaad608a0f",  # v0.333: ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーカードとして数える・選べる（RB1）
     ("PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", 1): "sha256:eb9698da81f2c5418e884879cb4985f717654625d879ba5887b68f216bdd6b70",  # v0.334: ［とうめい］で受けないと決まったあとの、「おもて」と「うら」で別の特殊状態にするコインも、説明どおり投げる（T19b）
     ("PC-ARRANGE-DECK-TOP-SHORT", 1): "sha256:fdb9fc60058371fa79f510a7e40113332b640592d78f4e943a36a3042c4931f0",  # v0.335: 「みらいよち」で山札が 3 枚より少なければ、あるだけ見て並べかえる（LT1）
+    ("PC-LEAVE-LOCKED-COIN-FLIPPED", 1): "sha256:a6f7649cf2f73e68774953fdd1f80ff93136ee197f980a152631b286f04d238a",  # v0.336: バトル場をはなれられないポケモンをもどす・入れ替えるかを決めるワザのコインは、説明どおり投げる。はなれない（AL2）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2637,6 +2673,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR54", 1): "sha256:4dae2e48b6a93705bf87322615a6f7bb43dca2be1a762a5b3436ebf24f07150a",  # v0.333: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR55", 1): "sha256:b59a3fa5f3ce3fdf2191d83e9ee415451361e79bf507368d31148109ce5902e1",  # v0.334: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR56", 1): "sha256:fdf09f340791098187219b128c088c2bd54579308c7bd3e17d79dc2c4afb8597",  # v0.335: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR57", 1): "sha256:feaa9a2eb01a784cc55051724aa8e7fa6bbf389d0863d5db12288945056470c9",  # v0.336: 開発用の部分的な集合
 })
 
 

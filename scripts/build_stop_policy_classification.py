@@ -1116,6 +1116,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-ARRANGE-DECK-TOP-SHORT@1: 「自分または相手の山札の上から3枚のカードを見る。その後、その3枚を好きな順番に入れ替えて、もとの山札の上にもどす」というワザで、選んだ山札が 3 枚より少なければ、あるだけ見て並べかえる。0 枚なら何もしない。",
      "reading": "停止コード UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）で止める箇所のうち、programs.ArrangeDeckTop（ちょうどの枚数）。continuation_for_path で引く。ほかのワザ・厳密側の停止（LT1）は active のまま"},
 ]
+# v0.336（docs/play-convention-tr57-v0.336.md）: バトル場をはなれられないポケモンをもどす・入れ替えるかを決めるワザのコインは、説明どおり投げる。はなれない続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H12 の案 A）。この記録は実装と同じ単位で入力へ
+TR57_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H12 の案 A: コインは投げる。「おもて」でも、山札にもどらない。ダメージは与える（ワザのコインだけ）。入れ方は続行規約・1 項目 1 版。規約 PC-LEAVE-LOCKED-COIN-FLIPPED@1・集合 CS-KYUURA-PLAY-TR57@1・TR57 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR57-SET", "source": TR57_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR57@1（CS-KYUURA-PLAY-TR56@1 の 70 規約と TR57 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR57@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR57-LEAVE-LOCKED-COIN-FLIPPED", "source": TR57_AGREEMENT_SOURCE,
+     "statement": "PC-LEAVE-LOCKED-COIN-FLIPPED@1: 「バトル場をはなれられない」効果を受けているポケモンを、山札や手札にもどす・控えと入れ替えるかだけを決める、ワザのコインは、説明どおり投げる。はなれさせる面でも、はなれない。ワザのほかの部分は行う。",
+     "reading": "停止コード UNRESOLVED_LEAVE_LOCK_NO_EFFECT（AL2）で止める箇所のうち、programs._leave_prevented の、その要素のコイン。continuation_for_path で引く。ワザ全体のコイン・トレーナー・特殊能力・厳密側の停止（AL2）は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1227,11 +1239,11 @@ DECISION_STATUS = {
                          "note": ("v0.293: FU3（いちばん上として見えないまま、おもてのカードを手札へ移す）を、続行側の集合 CS-KYUURA-PLAY-TR43@1 の規約 "
                                   "PC-FACE-UP-DECK-TAKE-SHOWN@1（移すおもてのカードは相手にも見えるものとして進める）として採用。FU1・FU2・FU4〜FU6・PC-FACE-UP-DECK の案の"
                                   "ほかの部分・厳密側は未決のまま")},
-    "DEC-LASTING-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-SOURCE-LEFT", "AGR-PLAY-TR8-LUCKY-STADIUM-REPLACEMENT", "AGR-PLAY-TR47-FIELD-SUPPRESSION-NEW-POKEMON"],
+    "DEC-LASTING-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-MIST-SOURCE-LEFT", "AGR-PLAY-TR8-LUCKY-STADIUM-REPLACEMENT", "AGR-PLAY-TR47-FIELD-SUPPRESSION-NEW-POKEMON", "AGR-PLAY-TR57-LEAVE-LOCKED-COIN-FLIPPED"],
                              "note": ("v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・"
                                       "ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」の"
                                       "ラッキースタジアムの別の個体）だけを、続行側の集合 CS-KYUURA-PLAY-TR8@1 の規約（個体で数えて 1 回使える）として採用。RS1 の #other・SX2・FG1・"
-                                      "PC-ONCE-PER-TURN-IDENTITY の案・厳密側は未決のまま。v0.324: UNRESOLVED_DARK_WAVE_NEW_POKEMON（DW1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR47@1 の規約 PC-FIELD-SUPPRESSION-NEW-POKEMON@1（あとから出た・進化したポケモンの特殊能力も止まる）として採用。退化の経路・GG1・MG1・厳密側は未決のまま")},
+                                      "PC-ONCE-PER-TURN-IDENTITY の案・厳密側は未決のまま。v0.324: UNRESOLVED_DARK_WAVE_NEW_POKEMON（DW1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR47@1 の規約 PC-FIELD-SUPPRESSION-NEW-POKEMON@1（あとから出た・進化したポケモンの特殊能力も止まる）として採用。退化の経路・GG1・MG1・厳密側は未決のまま。v0.336: UNRESOLVED_LEAVE_LOCK_NO_EFFECT（AL2）のうち、ワザの要素のコインの経路を、CS-KYUURA-PLAY-TR57@1 の規約 PC-LEAVE-LOCKED-COIN-FLIPPED@1（コインは投げ、はなれない）として採用。AL2 のほかの問い・厳密側は未決のまま")},
     "DEC-USE-WITHOUT-EFFECT": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR3-GUST", "AGR-PLAY-TR3-SWITCH", "AGR-PLAY-TR3-POTION",
                                                                           "AGR-PLAY-TR29-ENERGY-DRAIN-NO-ENERGY-COIN"],
                                "note": ("v0.186: GW5・UNRESOLVED_SWITCH_WITHOUT_BENCH・UNRESOLVED_POTION_WITHOUT_DAMAGE の 3 場面だけを、続行側の集合 CS-KYUURA-PLAY-TR3@1 の規約（使えない。"
@@ -3015,6 +3027,17 @@ UPDATES = [
                          'UNRESOLVED_ATTACK_DECK_TOP_SHORT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR56-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.336.0',
+     'work': 'バトル場をはなれられないポケモンをもどす・入れ替えるかを決めるワザのコインは、説明どおり投げる。はなれない続行規約 1 件（AL2。決定用の一覧の H12）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR57@1）',
+     'document': 'docs/play-convention-tr57-v0.336.md',
+     'base': {'commit': 'dbdb245', 'branch_of_base': 'main（0.335.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR57-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-LASTING-READINGS の合意・注記）',
+                         'UNRESOLVED_LEAVE_LOCK_NO_EFFECT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR57-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

@@ -1,0 +1,83 @@
+{
+ "format": "kyuura-play-convention-tr57/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr57-v0.336.md",
+ "branch": "claude/h12-al2-v0336",
+ "base_commit": "dbdb245",
+ "engine_version": "0.336.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H12",
+  "statements": [
+   "案 A: コインは投げる。「おもて」でも、山札にもどらない。ダメージは与える（ワザのコインだけ）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-LEAVE-LOCKED-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:a6f7649cf2f73e68774953fdd1f80ff93136ee197f980a152631b286f04d238a",
+  "scenes": [
+   "UNRESOLVED_LEAVE_LOCK_NO_EFFECT"
+  ],
+  "paths": [
+   "element_coin"
+  ],
+  "rulings": "AL2",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR57",
+  "version": 1,
+  "digest": "sha256:feaa9a2eb01a784cc55051724aa8e7fa6bbf389d0863d5db12288945056470c9",
+  "members": 71,
+  "based_on": "CS-KYUURA-PLAY-TR56@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "f616eb6",
+  "set": "CS-KYUURA-PLAY-TR57@1",
+  "games": 1,
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr57_v0_336.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "f616eb6",
+    "modules": 510,
+    "tests": 10937,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "a5f3bf5",
+    "modules": 510,
+    "tests": 10937,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
