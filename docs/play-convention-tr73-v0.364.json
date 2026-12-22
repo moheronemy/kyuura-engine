@@ -1,0 +1,83 @@
+{
+ "format": "kyuura-play-convention-tr73/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr73-v0.364.md",
+ "branch": "claude/j6-mm2-v0364",
+ "base_commit": "3b2eb06",
+ "engine_version": "0.364.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J6",
+  "statements": [
+   "案 A: 条件を求めず、ワザを出す（範囲は、「…の時だけ、使える」の条件だけのワザ）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:4364fe45ed946bd4c5e49aa76e80a38ad8a8a83437dbfa01cc33bf448e6dba9d",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS"
+  ],
+  "paths": [
+   "usage_condition"
+  ],
+  "rulings": "MM2",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR73",
+  "version": 1,
+  "digest": "sha256:25ca1f96ca69dd09c76574f1ff5cfd43459dc8a3d02a15f6b2000030642b4395",
+  "members": 81,
+  "based_on": "CS-KYUURA-PLAY-TR72@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "810885e",
+  "set": "CS-KYUURA-PLAY-TR73@1",
+  "games": 1,
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr73_v0_364.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "810885e",
+    "modules": 538,
+    "tests": 11173,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "71e61d3",
+    "modules": 538,
+    "tests": 11173,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

@@ -3051,9 +3051,44 @@ SETS = MappingProxyType({
                                     description="v0.363 の開発用の部分的な集合: CS-KYUURA-PLAY-TR71@1 の 80 規約と、まきちらせ!ベトベトガスで止まるのを、使った時に場にいたポケモンの特殊能力だけにする続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.364（docs/play-convention-tr73-v0.364.md）: ピジョンの「オウムがえし」は、出すワザの説明が書く「…の時だけ、使える」の条件をみたしていなくても、そのワザを出せる（MM2。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J6）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR73@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.266 の PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR73_SET_ID = "CS-KYUURA-PLAY-TR73"
+TR73_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J6 の案 A: 条件を求めず、ワザを出す（範囲は、「…の時だけ、使える」の条件だけのワザ）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR73_REFERENCES = ('docs/play-convention-tr73-v0.364.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/play-convention-tr19-v0.266.md',
+ 'docs/play-stop-decision-sheet-v0.254.md')
+
+MIRROR_MOVE_REQUIREMENTS_NOT_REQUIRED_ID = "PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED"
+
+_TR73_CONVENTIONS = (
+    Convention(MIRROR_MOVE_REQUIREMENTS_NOT_REQUIRED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「前の相手の番で受けた「ワザ」と同じ「ワザ」をだす」ワザは、出すワザに必要なエネルギーがこのカードについていなくても、出すワザの説明が書く「…の時だけ、使える」の条件をみたしていなくても、出せる（必要なのは、宣言したワザそのものに必要なエネルギーだけ）",
+               content={'adoption': TR73_ADOPTION,
+                        'applies_when': 'MM2 の停止コードで止める箇所のうち、PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED@1 と同じとき（出すワザに必要なエネルギーを払えない）と、出すワザの説明の、みたさないものが「…の時だけ、使える」の条件だけのとき',
+                        'energy': 'PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED@1 と同じ箇所・同じ処理・同じ記録の項目（element を書かない）',
+                        'paths': ['usage_condition'],
+                        'path_meanings': {'usage_condition': '出すワザの説明が、使うための条件（前の番に使ったワザ・のっているダメージカウンターの数）だけを書き、それをみたしていない'},
+                        'identification': '停止コード UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに、受けたワザの要素の並びに切りかえて処理する（条件をみたすときと同じ処理）', 'log': '規約を当てた記録（ワザを使ったプレイヤー・宣言したワザ・ポケモンの場の番号・経路）を、受けたワザに切りかえる記録の前に書く'},
+                        'record': ['player', 'source', 'pokemon_id', 'element'],
+                        'unchanged': ['条件が処理もかねるワザ（はがしてすてるカードがない・相手に控えがいない・ベンチに空きがないなど）', '受けたワザが決まらないとき（MM1）・出すワザがエンジンの未対応のとき', '宣言したワザそのものに必要なエネルギー', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED", 1),),
+               scenes=('UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS',), references=TR73_REFERENCES),
+)
+TR73_MEMBERS = tuple((c.id, c.version) for c in _TR73_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR73_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR73_SET_ID, 1): ConventionSet(TR73_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR72_SET_ID, 1)].members if m != ("PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED", 1)) + TR73_MEMBERS,
+                                    description="v0.364 の開発用の部分的な集合: CS-KYUURA-PLAY-TR72@1 の 81 規約のうち、PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED@1 を、その箇所と新しい経路を持つ PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED@1 に入れかえた 81 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3163,6 +3198,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-ATTACK-DECK-TOP-SHORT", 1): "sha256:9c8369a628ceac57cabec96a220a2daee2881000c409d73b12be34d4e117f19f",  # v0.361: 「みずかき」で山札が 3 枚より少ないプレイヤーは、あるだけ見る（LT1）
     ("PC-TRANSPARENCY-COIN-RECEIVING-ORDER", 1): "sha256:ea5f90059361a2e36ca71ad3d75b9b81d56bca6c2ed12cb1cef58e94f1ae312f",  # v0.362: ［とうめい］のポケモンが、ワザの効果で［とうめい］のポケモンと入れ替わるとき、［とうめい］のコインは、ワザの処理で受ける順に投げる（T27）
     ("PC-GOOP-GAS-IN-PLAY-AT-USE", 1): "sha256:07fc5e7033728e4df02a942a194fe884deffeea6754f64d80c744473eef5b7d8",  # v0.363: まきちらせ!ベトベトガスは、使った時に場にいたポケモンの特殊能力だけを止める。あとから進化した・場に出たポケモンの特殊能力は止まらない（GG1）
+    ("PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED", 1): "sha256:4364fe45ed946bd4c5e49aa76e80a38ad8a8a83437dbfa01cc33bf448e6dba9d",  # v0.364: ピジョンの「オウムがえし」は、出すワザの説明が書く「…の時だけ、使える」の条件をみたしていなくても、そのワザを出せる（MM2）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3238,6 +3274,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR70", 1): "sha256:d3c97bf7366e86b234e00d8c0105ba95876f6a5ea5383a159ca5fb6fafd88ba3",  # v0.361: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR71", 1): "sha256:9d86158a5d33720887cb17323e98d0c05053fc27b72578a2c021e02275f55b50",  # v0.362: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR72", 1): "sha256:0d2b2e925d27e4f0e9ee9dbb28eeeface6539c4478560d2f6b425192b7e3193e",  # v0.363: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR73", 1): "sha256:25ca1f96ca69dd09c76574f1ff5cfd43459dc8a3d02a15f6b2000030642b4395",  # v0.364: 開発用の部分的な集合
 })
 
 

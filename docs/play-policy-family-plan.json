@@ -9939,6 +9939,12 @@
    "adopted_convention": [
     "PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED",
+     1
+    ]
    ]
   },
   {
