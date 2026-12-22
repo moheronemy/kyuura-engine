@@ -49,7 +49,7 @@ from .kernel import (DryRunComplete, Resolution, post_knockout_order_lookup, app
 from .programs import (
     resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ninja_trick, decision_index, declare, discard_timing_convention, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
                        with_stadium_self_damage)
-from .questions import OpenQuestion, to_error
+from .questions import QUESTIONS, OpenQuestion, to_error
 
 PREFLIGHT_MODES = P.PREFLIGHT_MODES
 NEXT_TURN = PR.NEXT_TURN
@@ -562,8 +562,14 @@ def _attack_check_failed(res: Resolution, player: int, attacker, key: AttackKey)
     rebellions = attack_rebellion_powers(state, attacker)  # v0.60: ［はんこう］（ワザを使う時にはたらく特殊能力。手順 4 の効果）
     if not checks and not rebellions:
         return False
+    several = None
     if len(checks) + len(rebellions) > 1:
-        raise res.question("multiple_attack_checks", f"ポケモン {attacker.pokemon_id}（{len(checks) + len(rebellions)} つの効果）")
+        from ..conventions import continuation_for
+
+        # v0.329（docs/play-convention-tr50-v0.329.md。決定用の一覧の H8）: ワザで受けた効果だけなら（［はんこう］がなければ）、AC13 の続行規約で、効果ごとに受けた順に投げる
+        several = continuation_for(state, QUESTIONS["multiple_attack_checks"].code) if not rebellions else None
+        if several is None:
+            raise res.question("multiple_attack_checks", f"ポケモン {attacker.pokemon_id}（{len(checks) + len(rebellions)} つの効果）")
     if rebellions:
         return _rebellion_failed(res, player, attacker, key, rebellions[0])
     confusion_lookup = None
@@ -571,8 +577,12 @@ def _attack_check_failed(res: Resolution, player: int, attacker, key: AttackKey)
         confusion_lookup = E.attack_check_confusion_continuation(state)  # v0.289: AC6 の続行規約
         if confusion_lookup is None:
             raise res.question("attack_check_confusion", f"ポケモン {attacker.pokemon_id}")
-    if PR.attack_coin_check(state, player, attacker, checks[0], effect=str(key)):
-        return False
+    if several is not None:
+        from ..conventions import record_application
+
+        record_application(state, several, player=player, source=str(key), pokemon_id=attacker.pokemon_id, available=len(checks))
+    if all(PR.attack_coin_check(state, player, attacker, check, effect=str(key)) for check in checks):
+        return False  # v0.329: 1 枚でも「うら」なら、そこでワザは失敗し、残りの効果のコインは投げない
     state.add_event("attack_failed", player=player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(key),
                     reason=PR.ATTACK_CHECK_FAILED)
     if confusion_lookup is not None:

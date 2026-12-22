@@ -10239,7 +10239,11 @@
     "docs/sand-attack-retreat-lock-v0.36.md"
    ],
    "candidate": "PC-ORDER-ATTACK-PRECHECK",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-ATTACK-CHECKS-ONE-COIN-EACH",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS",

@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.328.0。2026-12-22）
+### 現在の状態（0.329.0。2026-12-22）
 
-- **エンジン 0.328.0:** ダメージを受けない控えを選んだときも、ダメージを決めるコインは説明どおり投げ、結果は使わない（決定用の一覧の H2）プレイ用の続行規約 `PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR49@1` に入れました（2026-12-22 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr49-v0.328.md](docs/play-convention-tr49-v0.328.md)。
+- **エンジン 0.329.0:** ワザを使うときにコインを投げる効果を 2 つ以上受けていたら、効果ごとに 1 枚ずつ、受けた順に投げる（1 枚でも「うら」なら失敗。決定用の一覧の H8）プレイ用の続行規約 `PC-ATTACK-CHECKS-ONE-COIN-EACH@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR50@1` に入れました（2026-12-22 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr50-v0.329.md](docs/play-convention-tr50-v0.329.md)。
+- **0.328.0:** ダメージを受けない控えを選んだときも、ダメージを決めるコインは説明どおり投げ、結果は使わない（決定用の一覧の H2）プレイ用の続行規約 `PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR49@1` に入れました（2026-12-22 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr49-v0.328.md](docs/play-convention-tr49-v0.328.md)。
 - **0.327.0:** 続行規約 2 つの記録（v0.267・v0.269）と、［アレルギーほうし］のログを書いたあとの対戦の状態を、保存できない（`SnapshotSaveError`）誤りを直しました。詳しくは [log-list-snapshot-v0.327.md](docs/log-list-snapshot-v0.327.md)。
 - **0.326.0:** 相手のワザの途中で残りHPが「10」になったら、［ずらかる］をその時点ではたらかせる（決定用の一覧の H7）プレイ用の続行規約 `PC-SCRAM-AT-REMAINING-HP@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR48@1` に入れました（2026-12-22 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr48-v0.326.md](docs/play-convention-tr48-v0.326.md)。
 - **0.325.0:** ワザの途中で相手の対戦ポケモンが場をはなれたあと（エンテイの［はしりさる］で山札にもどったときなど）、ワザの残りの処理が相手のエネルギーのトラッシュ・入れ替えだったり、決定を待ったりすると、エンジンが失敗していたのを直しました。詳しくは [lost-target-decision-v0.325.md](docs/lost-target-decision-v0.325.md)。
@@ -324,7 +325,8 @@
 - v0.325: ワザの途中で相手の対戦ポケモンが場をはなれたあと、残りの処理でエンジンが失敗する誤りを直す（エンテイの［はしりさる］など。H7 の実装の準備で見つかった）。 文書: [lost-target-decision-v0.325.md](docs/lost-target-decision-v0.325.md)
 - v0.326: 相手のワザの途中で残りHPが「10」になったら、［ずらかる］はその時点ではたらく（SC1）続行規約 `PC-SCRAM-AT-REMAINING-HP@1` と、開発用の集合 `CS-KYUURA-PLAY-TR48@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr48-v0.326.md](docs/play-convention-tr48-v0.326.md)
 - v0.327: ログの項目の並びが list だと、そのあとの対戦の状態を保存できない誤りを直す（続行規約 2 つの記録と［アレルギーほうし］のログ。H2 の実装の準備で見つかった）。 文書: [log-list-snapshot-v0.327.md](docs/log-list-snapshot-v0.327.md)
-- v0.328（今のエンジンの版。`kyuura_engine` の版は 0.328.0）: ダメージを受けないポケモンを選んだときも、そのダメージを決めるコインは説明どおり投げる（v0.4b）続行規約 `PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1` と、開発用の集合 `CS-KYUURA-PLAY-TR49@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr49-v0.328.md](docs/play-convention-tr49-v0.328.md)
+- v0.328: ダメージを受けないポケモンを選んだときも、そのダメージを決めるコインは説明どおり投げる（v0.4b）続行規約 `PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1` と、開発用の集合 `CS-KYUURA-PLAY-TR49@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr49-v0.328.md](docs/play-convention-tr49-v0.328.md)
+- v0.329（今のエンジンの版。`kyuura_engine` の版は 0.329.0）: ワザを使うときにコインを投げる効果を 2 つ以上受けていたら、効果ごとに 1 枚ずつ、受けた順に投げる（AC13）続行規約 `PC-ATTACK-CHECKS-ONE-COIN-EACH@1` と、開発用の集合 `CS-KYUURA-PLAY-TR50@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr50-v0.329.md](docs/play-convention-tr50-v0.329.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
