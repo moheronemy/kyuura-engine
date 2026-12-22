@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr72/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr72-v0.363.md",
+ "branch": "claude/j11-gg1-v0363",
+ "base_commit": "391337f",
+ "engine_version": "0.363.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J11",
+  "statements": [
+   "案 B（書き落としていた記録を加えて聞き直した）: 使った時に場にいたポケモンだけが止まる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-GOOP-GAS-IN-PLAY-AT-USE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:07fc5e7033728e4df02a942a194fe884deffeea6754f64d80c744473eef5b7d8",
+  "scenes": [
+   "UNRESOLVED_GOOP_GAS_NEW_POKEMON"
+  ],
+  "paths": [
+   "enter",
+   "evolve"
+  ],
+  "rulings": "GG1",
+  "record_fields": [
+   "player",
+   "card",
+   "element"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR72",
+  "version": 1,
+  "digest": "sha256:0d2b2e925d27e4f0e9ee9dbb28eeeface6539c4478560d2f6b425192b7e3193e",
+  "members": 81,
+  "based_on": "CS-KYUURA-PLAY-TR71@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

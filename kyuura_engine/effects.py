@@ -19594,6 +19594,14 @@ GOOP_GAS_SCOPE_REASON = (
 _GOOP_GAS_HOW = {"enter": "場に出す", "evolve": "進化させる", "devolve": "退化させる"}
 
 
+def goop_gas_entry_lookup(state: GameState, how: str):
+    """v0.363（docs/play-convention-tr72-v0.363.md。GG1。決定用の一覧の J11 の案 B）: まきちらせ!ベトベトガスを使ったあとに場に出た・進化したポケモンの特殊能力は止まらない続行規約（なければ
+    None）。経路は ``how``（``"enter"``・``"evolve"``。退化は入っていない）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, GOOP_GAS_SCOPE_CODE, how)
+
+
 def goop_gas_entry_check(state: GameState, card: int, *, how: str) -> None:
     """v0.59（GG1）: まきちらせ!ベトベトガスの効果がはたらいている間に、特殊能力を持つカード ``card`` のポケモンを場に出す（``how`` が ``"enter"``）・``card`` に進化
     させる（``"evolve"``）・``card`` がいちばん上になるように退化させる（``"devolve"``）なら、``UnsupportedError``（``GOOP_GAS_SCOPE_CODE``。状態を変える前に呼ぶ）。
@@ -19602,7 +19610,7 @@ def goop_gas_entry_check(state: GameState, card: int, *, how: str) -> None:
     from .continuous import goop_gas_effects
 
     goop = goop_gas_effects(state)
-    if not goop:
+    if not goop or goop_gas_entry_lookup(state, how) is not None:  # v0.363: 続行規約があれば止めない（あとから出た・進化したポケモンの特殊能力は止まらない）。ほかの効果の確かめは続ける
         # v0.87（MG1）: ふしぎなガスがはたらいているプレイヤー（カードの持ち主）の場に、特殊能力を持つポケモンを出す・進化させる・退化させる
         strange = strange_gas_effects(state, state.cards[card].owner)
         if strange and state.in_play_def(card).powers:
@@ -39640,7 +39648,14 @@ def note_field_suppression_entry(state: GameState, card: int, how: str) -> None:
     from .continuous import attack_field_power_suppressions, goop_gas_effects
     from .conventions import record_application
 
-    if goop_gas_effects(state) or not attack_field_power_suppressions(state) or not state.in_play_def(card).powers:
+    if not state.in_play_def(card).powers:
+        return
+    if goop_gas_effects(state):
+        gas = goop_gas_entry_lookup(state, how)
+        if gas is None:
+            return
+        record_application(state, gas, player=state.cards[card].owner, card=card, element=how)  # v0.363: GG1 の規約の記録（同じ項目。``continuous.goop_gas_spared`` が読む）
+    if not attack_field_power_suppressions(state):
         return
     lookup = field_suppression_entry_lookup(state, how)
     if lookup is not None:
@@ -46038,7 +46053,7 @@ def legend_body_option_stops(state: GameState, kind: str, options: Iterable[int]
 
 def legend_body_goop_gas_problem(state: GameState) -> tuple[str, str] | None:
     """v0.117（LB2）: まきちらせ!ベトベトガスの効果がはたらいていて、バトル場のポケモンが［でんせつのからだ］を持っている（力がはたらいているかを問わない）なら (コード, 理由の文)。"""
-    from .continuous import goop_gas_effects
+    from .continuous import goop_gas_effects, goop_gas_stops
 
     if not goop_gas_effects(state):
         return None
@@ -46046,7 +46061,7 @@ def legend_body_goop_gas_problem(state: GameState) -> tuple[str, str] | None:
         active = side.active
         if active is None or state.is_face_down(active):
             continue
-        if any(isinstance(slot.effect, ImmuneToTrainersWhileActive) for slot in powers_of(state, active)):
+        if goop_gas_stops(state, active.card) and any(isinstance(slot.effect, ImmuneToTrainersWhileActive) for slot in powers_of(state, active)):
             return LEGEND_BODY_GOOP_GAS_CODE, f"バトル場のポケモン {active.pokemon_id}: {LEGEND_BODY_GOOP_GAS_REASON}"
     return None
 
