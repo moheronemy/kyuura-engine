@@ -12716,7 +12716,11 @@
     "docs/reactive-powers-trainer-damage-v0.61.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）"
+   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）",
+   "adopted_convention": [
+    "PC-SCRAM-NOT-ON-POWER-RETURN",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SCRAM_TIMING#pokemon-check",

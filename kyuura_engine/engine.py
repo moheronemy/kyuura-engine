@@ -205,7 +205,9 @@ from .effects import (
     received_power_damage,
     retreat_trap_powers,
     scram_restored,
+    scram_powers_back,
     scram_restored_error,
+    scram_restored_lookup,
     scram_slots,
     scram_unsettled,
     scram_working,
@@ -1012,6 +1014,9 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         restored = scram_restored(state, new)
         if restored:
             raise scram_restored_error(restored)
+        for owner, pokemon in scram_powers_back(state, new):
+            # v0.354（docs/play-convention-tr63-v0.354.md）: 続行規約があれば、力がもどった［ずらかる］をはたらかせず、記録を書く（``effects.scram_passed`` が読む）
+            record_application(new, scram_restored_lookup(new), player=owner, pokemon_id=pokemon.pokemon_id, amount=pokemon.damage)
         # 残りHPが「10」で力がはたらく［ずらかる］が残っていれば、決まった時点で確かめていない経路（エンジンの不具合）。ワザの途中の決定を待つ間は、決定のあとの時点で確かめる
         if not (new.decision is not None and new.decision.resume == "attack") and scram_unsettled(new):
             raise RuntimeError(f"残りHPが「10」で［ずらかる］の力がはたらくポケモン {scram_unsettled(new)} が残っている（確かめる時点がない経路。エンジンの不具合）")

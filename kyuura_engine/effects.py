@@ -20720,7 +20720,30 @@ def scram_working(state: GameState, pokemon: PokemonInPlay, slot: PowerSlot) -> 
     # continuous.py は effects.py を読み込むので、使うときに読み込む
     from .continuous import power_suppressed
 
-    return slot.effect.is_able(pokemon) and not power_suppressed(state, slot.power, pokemon)
+    return slot.effect.is_able(pokemon) and not power_suppressed(state, slot.power, pokemon) and not scram_passed(state, pokemon)
+
+
+DAMAGE_REWRITES = frozenset({"swap_damage_counters", "move_damage_counter", "move_damage_counters", "remove_all_damage_counters", "knockout_survived", "focus_band"})
+
+
+def scram_passed(state: GameState, pokemon: PokemonInPlay) -> bool:
+    """v0.354（docs/play-convention-tr63-v0.354.md。SC2。決定用の一覧の J14）: 残りHPが［ずらかる］の数になった時に力が消えていて、そのあと力がもどっても、はたらかせない続行規約を当てた記録が
+    あり、そのあと残りHPが変わっていない（のっているダメージが記録と同じで、ほかの数になった記録もない）か。変わってからもう一度その数になれば、また「なった時」に当たる。状態を変えない。"""
+    changed = False
+    for event in reversed(state.log):
+        if event["kind"] == "convention_applied" and event.get("code") == SCRAM_RESTORED_CODE and event.get("pokemon_id") == pokemon.pokemon_id:
+            return not changed and event["amount"] == pokemon.damage
+        if pokemon.pokemon_id in (event.get("pokemon_id"), event.get("target_pokemon_id")) and event.get("total_damage", pokemon.damage) != pokemon.damage \
+                or event["kind"] in DAMAGE_REWRITES and pokemon.pokemon_id in event.values():
+            changed = True
+    return False
+
+
+def scram_restored_lookup(state: GameState):
+    """v0.354: 残りHPが「10」のまま力がもどった［ずらかる］をはたらかせない続行規約（なければ None）。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, SCRAM_RESTORED_CODE)
 
 
 def scram_due(state: GameState, pokemon: PokemonInPlay, slot: PowerSlot) -> bool:
@@ -20739,9 +20762,15 @@ def dormant_scram(state: GameState) -> frozenset[int]:
 
 
 def scram_restored(before: GameState, after: GameState) -> list[int]:
-    """v0.61（SC2）: ``before`` で残りHPが［ずらかる］の数で力が消えていて、``after`` でも同じ残りHPで力がはたらいている場のポケモンの番号。"""
+    """v0.61（SC2）: ``before`` で残りHPが［ずらかる］の数で力が消えていて、``after`` でも同じ残りHPで力がはたらいている場のポケモンの番号。v0.354: 続行規約があれば止めないので空
+    （コマンドの終わりに ``scram_powers_back`` を記録する）。"""
+    return [] if not scram_slots(after) or scram_restored_lookup(after) is not None else [pokemon.pokemon_id for _, pokemon in scram_powers_back(before, after)]
+
+
+def scram_powers_back(before: GameState, after: GameState) -> list[tuple[int, PokemonInPlay]]:
+    """``scram_restored`` の (持ち主, ポケモン)（続行規約があるかを見ない）。"""
     dormant = dormant_scram(before)
-    return [pokemon.pokemon_id for _, pokemon, slot in scram_slots(after)
+    return [(owner, pokemon) for owner, pokemon, slot in scram_slots(after)
             if pokemon.pokemon_id in dormant and scram_due(after, pokemon, slot) and scram_working(after, pokemon, slot)]
 
 
@@ -20758,7 +20787,7 @@ def scram_restored_by_leaving(state: GameState, gone_ids) -> tuple[int, list[int
     from .continuous import field_powers_suppressed, suppressors_of
 
     gone_ids = set(gone_ids)
-    if field_powers_suppressed(state):
+    if field_powers_suppressed(state) or scram_restored_lookup(state) is not None:  # v0.354: 続行規約があれば止めない
         return None
     for _, pokemon, slot in scram_slots(state):
         if pokemon.pokemon_id in gone_ids or not scram_due(state, pokemon, slot) or scram_working(state, pokemon, slot):

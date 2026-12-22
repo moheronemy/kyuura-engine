@@ -587,6 +587,8 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[in
             continue
         if not E.scram_working(state, pokemon, slot):
             continue
+        if pokemon.pokemon_id in res.dormant and pokemon.pokemon_id not in touched and E.scram_restored_lookup(state) is not None:
+            continue  # v0.354（SC2 の続行規約）: 力がもどっても、はたらかせない（記録はコマンドの終わりに書く）
         if pokemon.pokemon_id in res.dormant:
             raise res.question("scram_power_restored", f"ポケモン {pokemon.pokemon_id}")
         from ..persistent import leave_lock

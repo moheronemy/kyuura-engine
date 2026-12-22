@@ -1,0 +1,45 @@
+{
+ "format": "kyuura-play-convention-tr63/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr63-v0.354.md",
+ "branch": "claude/j14-sc2-v0354",
+ "base_commit": "815db79",
+ "engine_version": "0.354.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J14",
+  "statements": [
+   "案 A: ねむりなどがさめて力がもどっても、はたらかない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SCRAM-NOT-ON-POWER-RETURN",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:6a8366972a2af73d5fdc802f6db4617d45a4b5c56f554f6eef04a351654bd8e5",
+  "scenes": [
+   "UNRESOLVED_SCRAM_POWER_RESTORED"
+  ],
+  "paths": [],
+  "rulings": "SC2",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "amount"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR63",
+  "version": 1,
+  "digest": "sha256:471e28535f35fbf8b7fbc9ddefaee55de4207d3158c0c61b3221997b3c105b6f",
+  "members": 76,
+  "based_on": "CS-KYUURA-PLAY-TR62@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
