@@ -1,0 +1,82 @@
+{
+ "format": "kyuura-play-convention-tr74/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr74-v0.365.md",
+ "branch": "claude/j12-tf1-v0365",
+ "base_commit": "693f3da",
+ "engine_version": "0.365.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J12",
+  "statements": [
+   "案 A: メタモンはタケシのキュウコンの姿になるが、写した［ばける］は使えない（範囲は、進化カードがのっていないタケシのキュウコン）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-SHAPESHIFT-NOT-USABLE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:81fd0cb3ea25318622f7f86c09551bef831a04345b34db9a81cb89b5fd01829f",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_shapeshift"
+  ],
+  "rulings": "TF1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR74",
+  "version": 1,
+  "digest": "sha256:8fd32ab565af5496406cd6533ffb3f14de0287fc0e80075a34d60f416aff5bd8",
+  "members": 82,
+  "based_on": "CS-KYUURA-PLAY-TR73@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "cfafe14",
+  "set": "CS-KYUURA-PLAY-TR74@1",
+  "games": 1,
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr74_v0_365.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "cfafe14",
+    "modules": 539,
+    "tests": 11184,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "833359b",
+    "modules": 539,
+    "tests": 11184,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

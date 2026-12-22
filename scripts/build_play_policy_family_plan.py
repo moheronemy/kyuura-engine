@@ -851,6 +851,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS'],
      'note': 'MM2 の規約（v0.266 のエネルギーと、「…の時だけ、使える」の条件）。TR73 では v0.266 の規約と入れかえている。条件が処理もかねるワザは入っていない'},
 })
+# v0.365（docs/play-convention-tr74-v0.365.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J12 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-SHAPESHIFT-NOT-USABLE": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.365.0',
+     'set': ['CS-KYUURA-PLAY-TR74', 1],
+     'document': 'docs/play-convention-tr74-v0.365.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-SHAPESHIFT-NOT-USABLE', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
+     'note': 'TF1 の規約（写した「ばける」は使えない）。TF1 のほかの場面・［すごいへんしん］は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

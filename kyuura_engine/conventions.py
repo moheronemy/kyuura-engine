@@ -3086,9 +3086,42 @@ SETS = MappingProxyType({
                                     description="v0.364 の開発用の部分的な集合: CS-KYUURA-PLAY-TR72@1 の 81 規約のうち、PC-MIRROR-MOVE-ENERGY-NOT-REQUIRED@1 を、その箇所と新しい経路を持つ PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED@1 に入れかえた 81 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.365（docs/play-convention-tr74-v0.365.md）: ［へんしん］のメタモンは、タケシのキュウコンの姿になっても、写した［ばける］を使えない（TF1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J12）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR74@1 だけに入れる。
+TR74_SET_ID = "CS-KYUURA-PLAY-TR74"
+TR74_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J12 の案 A: メタモンはタケシのキュウコンの姿になるが、写した［ばける］は使えない（範囲は、進化カードがのっていないタケシのキュウコン）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR74_REFERENCES = ('docs/play-convention-tr74-v0.365.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/virtual-attacks-transformation-v0.49.md',
+ 'docs/super-transform-dark-pulse-v0.124.md')
+
+COPIED_SHAPESHIFT_NOT_USABLE_ID = "PC-COPIED-SHAPESHIFT-NOT-USABLE"
+
+_TR74_CONVENTIONS = (
+    Convention(COPIED_SHAPESHIFT_NOT_USABLE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［へんしん］のメタモンの相手の対戦ポケモンが、進化カードののっていない「ばける」を持つカードのとき、メタモンはその姿になる。［へんしん］の「このカードに進化カードをつけることはできない」により、写した「ばける」は使えない",
+               content={'adoption': TR74_ADOPTION,
+                        'applies_when': 'TF1 の停止コードで止める場面のうち、［へんしん］のメタモンの相手の対戦ポケモンのいちばん上のカードが「ばける」を持ち、進化カードがのっていないとき',
+                        'paths': ['copied_shapeshift'],
+                        'path_meanings': {'copied_shapeshift': '［へんしん］で写した特殊能力が「ばける」'},
+                        'identification': '停止コード UNRESOLVED_TRANSFORM_COPIED_POWER の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに、その姿になる。写した「ばける」の使用の宣言は、使えない操作として受け付けない', 'log': '規約を当てた記録（メタモンの持ち主・場の番号・変身のもとの場の番号）を、その姿になった操作の終わりに書く（同じ組で続くあいだは書かない）'},
+                        'record': ['player', 'pokemon_id', 'target'],
+                        'unchanged': ['進化カードののっているタケシのキュウコン（TF2）', '特殊能力を消す力・きせきのかぜを写す場面、ベイビィの姿と［いあつ］の循環、変身のもとがこの番に使った力（TF1）', '［すごいへんしん］（SV3・SV4）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_TRANSFORM_COPIED_POWER',), references=TR74_REFERENCES),
+)
+TR74_MEMBERS = tuple((c.id, c.version) for c in _TR74_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR74_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR74_SET_ID, 1): ConventionSet(TR74_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR73_SET_ID, 1)].members + TR74_MEMBERS,
+                                    description="v0.365 の開発用の部分的な集合: CS-KYUURA-PLAY-TR73@1 の 81 規約と、［へんしん］のメタモンが、［ばける］を持つカードの姿になるのを止めず、写した［ばける］は使えないとする続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3199,6 +3232,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-TRANSPARENCY-COIN-RECEIVING-ORDER", 1): "sha256:ea5f90059361a2e36ca71ad3d75b9b81d56bca6c2ed12cb1cef58e94f1ae312f",  # v0.362: ［とうめい］のポケモンが、ワザの効果で［とうめい］のポケモンと入れ替わるとき、［とうめい］のコインは、ワザの処理で受ける順に投げる（T27）
     ("PC-GOOP-GAS-IN-PLAY-AT-USE", 1): "sha256:07fc5e7033728e4df02a942a194fe884deffeea6754f64d80c744473eef5b7d8",  # v0.363: まきちらせ!ベトベトガスは、使った時に場にいたポケモンの特殊能力だけを止める。あとから進化した・場に出たポケモンの特殊能力は止まらない（GG1）
     ("PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED", 1): "sha256:4364fe45ed946bd4c5e49aa76e80a38ad8a8a83437dbfa01cc33bf448e6dba9d",  # v0.364: ピジョンの「オウムがえし」は、出すワザの説明が書く「…の時だけ、使える」の条件をみたしていなくても、そのワザを出せる（MM2）
+    ("PC-COPIED-SHAPESHIFT-NOT-USABLE", 1): "sha256:81fd0cb3ea25318622f7f86c09551bef831a04345b34db9a81cb89b5fd01829f",  # v0.365: ［へんしん］のメタモンは、タケシのキュウコンの姿になっても、写した［ばける］を使えない（TF1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3275,6 +3309,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR71", 1): "sha256:9d86158a5d33720887cb17323e98d0c05053fc27b72578a2c021e02275f55b50",  # v0.362: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR72", 1): "sha256:0d2b2e925d27e4f0e9ee9dbb28eeeface6539c4478560d2f6b425192b7e3193e",  # v0.363: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR73", 1): "sha256:25ca1f96ca69dd09c76574f1ff5cfd43459dc8a3d02a15f6b2000030642b4395",  # v0.364: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR74", 1): "sha256:8fd32ab565af5496406cd6533ffb3f14de0287fc0e80075a34d60f416aff5bd8",  # v0.365: 開発用の部分的な集合
 })
 
 
