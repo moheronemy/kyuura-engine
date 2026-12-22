@@ -8607,7 +8607,11 @@
     "docs/unbounded-coins-heal-allocation-v0.118.md"
    ],
    "candidate": "PC-ORDER-OVERLAP",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_GROWL_NON_ATTACK_DAMAGE",

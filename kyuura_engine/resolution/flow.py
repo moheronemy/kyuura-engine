@@ -366,7 +366,15 @@ def _attack_body(res: Resolution, player: int, attacker, key: AttackKey, attack,
                         or coin_stadium is not None or baby is not None):
         # v0.118（XP1）: ［XXXXX］のコインと、ワザの要素より先に投げるコイン（手順 4・5・ベイビィポケモンのルール・クチバシティジム）の順番、ワザが失敗したときに使ったことになるかが
         # 決まらない（コインの前。使わない答え（with_power なしの同じワザ）は止めない）
-        raise res.question("group_power_coin_order", f"ポケモン {attacker.pokemon_id} のワザ {key}・［XXXXX］を持つポケモン {list(holders)}")
+        # v0.378（docs/play-convention-tr84-v0.378.md。決定用の一覧の K8）: 続行規約があれば、ワザの要素より先に投げるコインが先。失敗したら、［XXXXX］のコインはダメージの要素で投げるので、投げない
+        from ..conventions import continuation_for, record_application
+        from .questions import QUESTIONS
+
+        order_lookup = continuation_for(state, QUESTIONS["group_power_coin_order"].code)
+        if order_lookup is None:
+            raise res.question("group_power_coin_order", f"ポケモン {attacker.pokemon_id} のワザ {key}・［XXXXX］を持つポケモン {list(holders)}")
+        record_application(state, order_lookup, player=player, source=str(key), pokemon_id=attacker.pokemon_id,
+                           pokemon_ids=tuple(entry[0] for entry in res.group_powers if entry[4] is None and E.declared_power_effect(state, entry).uses_coins))
     if usable_ninja_tricks(state, 1 - player) and (attack_coin_checks(state, attacker) or attack_rebellion_powers(state, attacker)
                                                    or attacker.conditions.confused or coin_stadium is not None or baby is not None
                                                    or power_coins or E.ninja_trick_baby_candidates(state, 1 - player)):
