@@ -994,6 +994,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_GROUP_POWER_COIN_ORDER'],
      'note': 'XP1 の規約（ワザを使うときのコインが先）'},
 })
+# v0.379（docs/play-convention-tr85-v0.379.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K9 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-SKETCH-FAILS-ON-FIRST-TURN": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.379.0',
+     'set': ['CS-KYUURA-PLAY-TR85', 1],
+     'document': 'docs/play-convention-tr85-v0.379.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-SKETCH-FAILS-ON-FIRST-TURN', 1],
+     'scenes': ['UNRESOLVED_SKETCH_PRESENCE'],
+     'note': 'SK1 の規約のうち、先攻の最初の番だけ。前の相手の番の途中に場に出た・出し直した・うらのカードの場面は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
