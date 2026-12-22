@@ -3019,9 +3019,41 @@ SETS = MappingProxyType({
                                     description="v0.362 の開発用の部分的な集合: CS-KYUURA-PLAY-TR70@1 の 80 規約のうち、PC-TRANSPARENCY-COIN-BOARD-ORDER@1 を、その箇所と新しい経路を持つ PC-TRANSPARENCY-COIN-RECEIVING-ORDER@1 に入れかえた 80 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.363（docs/play-convention-tr72-v0.363.md）: まきちらせ!ベトベトガスは、使った時に場にいたポケモンの特殊能力だけを止める。あとから進化した・場に出たポケモンの特殊能力は止まらない（GG1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J11）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR72@1 だけに入れる。
+TR72_SET_ID = "CS-KYUURA-PLAY-TR72"
+TR72_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J11 の案 B（書き落としていた記録を加えて聞き直した）: 使った時に場にいたポケモンだけが止まる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR72_REFERENCES = ('docs/play-convention-tr72-v0.363.md', 'docs/play-stop-decision-sheet-v0.349.md', 'docs/energy-control-power-suppression-v0.59.md')
+
+GOOP_GAS_IN_PLAY_AT_USE_ID = "PC-GOOP-GAS-IN-PLAY-AT-USE"
+
+_TR72_CONVENTIONS = (
+    Convention(GOOP_GAS_IN_PLAY_AT_USE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "まきちらせ!ベトベトガスの「次の相手の番が終わるまで、おたがいの場のすべてのポケモンは特殊能力を使うことができず、その力も消える。」は、使った時に場にいたポケモンだけに当たる。そのあとに場に出た・進化したポケモンの特殊能力は、使うことができ、はたらく",
+               content={'adoption': TR72_ADOPTION,
+                        'applies_when': 'GG1 の停止コードで止める場面のうち、まきちらせ!ベトベトガスの効果の間に、特殊能力を持つポケモンを場に出す・特殊能力を持つカードに進化させるとき',
+                        'paths': ['enter', 'evolve'],
+                        'path_meanings': {'enter': '手札・山札・トラッシュから場に出す', 'evolve': '進化カードを重ねて進化させる'},
+                        'identification': '停止コード UNRESOLVED_GOOP_GAS_NEW_POKEMON の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに場に出す・進化させる。いちばん上がそのカードであるあいだ、その前に使われたまきちらせ!ベトベトガスは、そのポケモンの特殊能力を止めない。そのあとにもう 1 枚使われたら、そのカードの効果で止まる',
+                                     'suppressors': '止まっているポケモンの［かがくへんかガス］は、あとから出たポケモンの特殊能力も消さない（その力も消えているため）',
+                                     'log': '規約を当てた記録（カードの持ち主・カード・経路）を、場に出す・進化させる直前に書く'},
+                        'record': ['player', 'card', 'element'],
+                        'unchanged': ['退化させる場面（GG1）', 'ふしぎなガス（MG1）・やみのはどう・モクモク（DW1 の規約のまま。あとから出たポケモンも止まる）', '使った時に場にいたポケモン（止まる）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_GOOP_GAS_NEW_POKEMON',), references=TR72_REFERENCES),
+)
+TR72_MEMBERS = tuple((c.id, c.version) for c in _TR72_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR72_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR72_SET_ID, 1): ConventionSet(TR72_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR71_SET_ID, 1)].members + TR72_MEMBERS,
+                                    description="v0.363 の開発用の部分的な集合: CS-KYUURA-PLAY-TR71@1 の 80 規約と、まきちらせ!ベトベトガスで止まるのを、使った時に場にいたポケモンの特殊能力だけにする続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3130,6 +3162,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COPIED-RETURN-WITHOUT-CARD-FAILS", 1): "sha256:43845c8633a797443515ff1023803ea66a8c15935836b2598a4c776ddae94d02",  # v0.360: 相手のワザを自分のワザとして使い、「はがして手札にもどす」エネルギーカードがついていなければ、ワザは失敗する（HC9）
     ("PC-ATTACK-DECK-TOP-SHORT", 1): "sha256:9c8369a628ceac57cabec96a220a2daee2881000c409d73b12be34d4e117f19f",  # v0.361: 「みずかき」で山札が 3 枚より少ないプレイヤーは、あるだけ見る（LT1）
     ("PC-TRANSPARENCY-COIN-RECEIVING-ORDER", 1): "sha256:ea5f90059361a2e36ca71ad3d75b9b81d56bca6c2ed12cb1cef58e94f1ae312f",  # v0.362: ［とうめい］のポケモンが、ワザの効果で［とうめい］のポケモンと入れ替わるとき、［とうめい］のコインは、ワザの処理で受ける順に投げる（T27）
+    ("PC-GOOP-GAS-IN-PLAY-AT-USE", 1): "sha256:07fc5e7033728e4df02a942a194fe884deffeea6754f64d80c744473eef5b7d8",  # v0.363: まきちらせ!ベトベトガスは、使った時に場にいたポケモンの特殊能力だけを止める。あとから進化した・場に出たポケモンの特殊能力は止まらない（GG1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3204,6 +3237,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR69", 1): "sha256:73552c3ff3c94620f29005098873cb3b26a325f0f3d53295d03030cbf405939c",  # v0.360: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR70", 1): "sha256:d3c97bf7366e86b234e00d8c0105ba95876f6a5ea5383a159ca5fb6fafd88ba3",  # v0.361: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR71", 1): "sha256:9d86158a5d33720887cb17323e98d0c05053fc27b72578a2c021e02275f55b50",  # v0.362: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR72", 1): "sha256:0d2b2e925d27e4f0e9ee9dbb28eeeface6539c4478560d2f6b425192b7e3193e",  # v0.363: 開発用の部分的な集合
 })
 
 

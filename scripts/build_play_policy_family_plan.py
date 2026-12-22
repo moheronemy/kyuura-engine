@@ -825,6 +825,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSPARENCY_COIN_ORDER'],
      'note': 'T27 の規約（v0.283 の並びの順と、同じワザの効果で入れ替わったポケモン）。TR71 では v0.283 の規約と入れかえている。持ち主の違う場面などは入っていない'},
 })
+# v0.363（docs/play-convention-tr72-v0.363.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J11 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-GOOP-GAS-IN-PLAY-AT-USE": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.363.0',
+     'set': ['CS-KYUURA-PLAY-TR72', 1],
+     'document': 'docs/play-convention-tr72-v0.363.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-GOOP-GAS-IN-PLAY-AT-USE', 1],
+     'scenes': ['UNRESOLVED_GOOP_GAS_NEW_POKEMON'],
+     'note': 'GG1 の規約（使った時に場にいたポケモンだけが止まる）。退化は入っていない。DW1（やみのはどう・モクモク）の規約とは向きが違う（カードごとの記録に合わせた）'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

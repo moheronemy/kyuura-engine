@@ -236,7 +236,7 @@ from .effects import (
     settle_legend_body,
     trainer_card_effect,
 )
-from .continuous import goop_gas_effects, power_suppressed, suppressors_of
+from .continuous import goop_gas_effects, goop_gas_stops, power_suppressed, suppressors_of
 from .deck import deck_problems
 from .evolution import DEVOLVED_THIS_TURN_CODE, evolution_block, place_evolution_card, skipped_stage1_basic
 from .errors import DeckValidationError, HiddenPropertyRead, IllegalActionError, StateIntegrityError, UnsupportedError
@@ -2524,7 +2524,7 @@ def check_use_pokemon_power(state: GameState, cmd: UsePokemonPower, *, use_condi
             f"場のポケモン {names}の特殊能力がはたらいているので、特殊能力「{power.name_ja}」は使えず、その力も消えている（p.48・p.323）",
         )
     goop = goop_gas_effects(state)
-    if goop:
+    if goop and goop_gas_stops(state, user.card):
         # v0.59: まきちらせ!ベトベトガス（「おたがいの場のすべてのポケモンは特殊能力を使うことができず、その力も消える」）。かがくへんかガスと同じコード
         raise IllegalActionError(
             "POWER_SUPPRESSED",
@@ -5015,7 +5015,7 @@ def _post_knockout_decision_problems(state: GameState, d) -> list[str]:
     if problems:
         return problems
     definition = state.card_def(card)
-    if power_suppressed(state, definition.powers[power_index], owner=d.player):
+    if power_suppressed(state, definition.powers[power_index], owner=d.player, card=card):
         problems.append(f"「ふしちょう」の決定のカード {card} の特殊能力が、かがくへんかガスに消されている（P18）")
     knocked = _post_knockout_knocked(state)
     if card not in knocked:
@@ -5060,7 +5060,7 @@ def _post_knockout_order_decision_problems(state: GameState, d, order) -> list[s
         problems.extend(card_problems)
         if card_problems:
             continue
-        if power_suppressed(state, state.card_def(card).powers[power_index], owner=owner):
+        if power_suppressed(state, state.card_def(card).powers[power_index], owner=owner, card=card):
             problems.append(f"「ふしちょう」の決定のカード {card} の特殊能力が、かがくへんかガスに消されている（P18）")
         if card not in knocked:
             problems.append(f"「ふしちょう」の決定のカード {card} が、直前にきぜつしたポケモン {tuple(knocked)} のカードではない（ログ）")

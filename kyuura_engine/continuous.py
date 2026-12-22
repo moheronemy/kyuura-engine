@@ -43,6 +43,11 @@ def _suppressor(state: GameState, pokemon: PokemonInPlay) -> tuple[SuppressOther
     found = tuple(slot.effect for slot in printed_power_slots(state, pokemon) if isinstance(slot.effect, SuppressOtherPowers))
     if not found:
         return ()  # v0.119: 消す特殊能力を持たないポケモンの止まる効果は読まない（［いあつ］の問い合わせが、ほかのポケモンの［じっとみる］の発生源を読んで循環しない）
+    if goop_gas_stops(state, pokemon.card):
+        from .effects import goop_gas_entry_lookup
+
+        if goop_gas_entry_lookup(state, "enter") is not None:
+            return ()  # v0.363: あとから出たポケモンの特殊能力が止まらない規約では、止まっているかがくへんかガスが、それを消さない（規約がなければ、どの特殊能力も止まっている）
     if powers_stopped(state, pokemon) is not None:
         return ()  # v0.86: スタンウェーブを受けたポケモンの特殊能力（かがくへんかガスも）は「その効果も消える」
     return found
@@ -85,6 +90,24 @@ def goop_gas_effects(state: GameState) -> tuple[TrainerTurnEffect, ...]:
     return tuple(r for r in state.trainer_effects if r.kind == POWER_SUPPRESSION and r.created_turn <= turn <= r.expires_turn)
 
 
+def goop_gas_spared(state: GameState, card: int) -> bool:
+    """v0.363（docs/play-convention-tr72-v0.363.md。GG1。決定用の一覧の J11 の案 B）: ``card`` がいちばん上のポケモンが、今はたらいているどのまきちらせ!ベトベトガスを使ったあとにも、場に出た・進化した
+    もので、特殊能力が止まらないか。続行規約を当てた記録（``effects.note_field_suppression_entry``）と、最後に加わった効果のログの順で決める。規約がなければ偽。状態を変えない。"""
+    from .effects import GOOP_GAS_SCOPE_CODE
+
+    for event in reversed(state.log):
+        if event["kind"] == "trainer_effect_added" and event.get("effect_kind") == POWER_SUPPRESSION:
+            return False
+        if event["kind"] == "convention_applied" and event.get("code") == GOOP_GAS_SCOPE_CODE and event.get("card") == card:
+            return True
+    return False
+
+
+def goop_gas_stops(state: GameState, card: int | None) -> bool:
+    """v0.363: まきちらせ!ベトベトガスが、``card`` がいちばん上のポケモンの特殊能力を今止めているか。``card`` が None なら、効果がはたらいていれば真（どのポケモンか分からない問い合わせ）。"""
+    return bool(goop_gas_effects(state)) and (card is None or not goop_gas_spared(state, card))
+
+
 def attack_power_suppressions(state: GameState) -> tuple[TrainerTurnEffect, ...]:
     """今はたらいている、ワザを使っているあいだの特殊能力の抑止（v0.91。``TrainerTurnEffect`` の種類 ``ATTACK_POWER_SUPPRESSION``。ポリゴンの「オールクリア」の「このワザを使って
     いるあいだ、おたがいの場にいるすべてのポケモンは「特殊能力」を使うことができず、その力も消える」）。ワザの処理の始めに加え、ワザの処理のあと（きぜつの判定の前）に消すので、
@@ -107,7 +130,7 @@ def field_powers_suppressed(state: GameState) -> bool:
     return bool(goop_gas_effects(state) or attack_power_suppressions(state) or attack_field_power_suppressions(state))
 
 
-def power_suppressed(state: GameState, power: Power, holder: PokemonInPlay | None = None, *, owner: int | None = None) -> bool:
+def power_suppressed(state: GameState, power: Power, holder: PokemonInPlay | None = None, *, owner: int | None = None, card: int | None = None) -> bool:
     """特殊能力 ``power``（場のポケモンの特殊能力）が今「使えず、その力も消え」ているか（v0.59）: はたらいているかがくへんかガスに消されている（``suppressors_of``）か、
     まきちらせ!ベトベトガスの効果がはたらいている（``goop_gas_effects``）。宣言して使う特殊能力の使用・常にはたらく・自動的にはたらく特殊能力の力のどちらにも当てはまる
     （kyuura の CR-CHEMICAL-GAS-USE-VS-POWER・CR-CHEMICAL-GAS-ALL-POWERS）。わるいアーボックの「ショックアイ」（使うことだけができない）は含まない
@@ -121,11 +144,12 @@ def power_suppressed(state: GameState, power: Power, holder: PokemonInPlay | Non
     エンジンの不具合（RuntimeError。持ち主を推測しない）。
 
     v0.119: ``holder`` が相手の［いあつ］で「ワザ・特殊能力」を使えず、その効果も消えているベイビィポケモン（``effects.scared_by``）なら消えている。"""
-    return power_suppressed_except(state, power, holder, owner=owner)
+    # v0.363: ``card`` は、場をはなれたポケモンの特殊能力（ふしちょうなど）を聞くときの、そのカード（まきちらせ!ベトベトガスの止める範囲を決める）
+    return power_suppressed_except(state, power, holder, owner=owner, card=card)
 
 
 def power_suppressed_except(state: GameState, power: Power, holder: PokemonInPlay | None = None, *, owner: int | None = None,
-                            ignore: tuple[TrainerTurnEffect, ...] = ()) -> bool:
+                            ignore: tuple[TrainerTurnEffect, ...] = (), card: int | None = None) -> bool:
     """``power_suppressed`` の本体（v0.119）。``ignore`` の「おたがいの場の特殊能力を止める」ワザの効果（``ATTACK_FIELD_POWER_SUPPRESSION``）は数えない（［いあつ］の循環の確かめ IA1 だけが渡す。
     ``effects.scare_cycle_problem``）。"""
     if holder is not None:
@@ -138,7 +162,7 @@ def power_suppressed_except(state: GameState, power: Power, holder: PokemonInPla
         if found is not None and scared_by(state, found[0], holder):
             return True  # v0.119: ［いあつ］
     # v0.91: オールクリアのワザを使っているあいだ。v0.92: やみのはどう（``field_powers_suppressed``）
-    if goop_gas_effects(state) or attack_power_suppressions(state) or any(r not in ignore for r in attack_field_power_suppressions(state)) or suppressors_of(state, power):
+    if goop_gas_stops(state, card if holder is None else holder.card) or attack_power_suppressions(state) or any(r not in ignore for r in attack_field_power_suppressions(state)) or suppressors_of(state, power):
         return True
     if any(r.kind == OPPONENT_POWER_SUPPRESSION for r in state.trainer_effects):
         from .effects import strange_gas_effects
