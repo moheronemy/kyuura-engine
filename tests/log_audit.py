@@ -1364,7 +1364,8 @@ def _effect_of_key(state, key: str | None):
     return state.effects.attack_effect(card_id, definition.attacks[int(index)], definition.attacks)
 
 
-_EITHER_CONDITION = re.compile(r"コインを投げて「おもて」なら、相手を「(どく|マヒ|こんらん|ねむり)」状態に、「うら」なら「(どく|マヒ|こんらん|ねむり)」状態にする。")
+# v0.349（docs/audit-either-condition-texts-v0.349.md）: 書き方の違う文面（「…状態、「うら」なら」「…状態にする。「うら」なら、相手を…」など）も読む。「うら」で自分をその状態にするワザは入らない
+_EITHER_CONDITION = re.compile(r"「おもて」なら、?相手を「(どく|マヒ|こんらん|ねむり)」状態(?:に、|、|にする。)「うら」なら、?(?:相手を)?「?(どく|マヒ|こんらん|ねむり)」?状態にする。")
 _CONDITION_ELEMENT = {"どく": "poison", "マヒ": "paralysis", "こんらん": "confusion", "ねむり": "sleep"}
 
 
