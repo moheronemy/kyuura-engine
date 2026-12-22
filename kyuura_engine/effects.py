@@ -15531,15 +15531,23 @@ TRANSFORM_REVERT_KO_REASON = (
     "処理の前に止める（UQ-TRANSFORM-REVERT-KNOCKOUT-TIMING。TK1）")
 
 
+def revert_ko_drops(before: GameState, after: GameState, drops) -> list[tuple[int, PokemonInPlay]]:
+    """v0.124・v0.323: ``max_hp_drops`` の答え ``drops`` のうち、変身の姿の変化（同じカードとしてあつかうカードが変わった）で下がったポケモン（持ち主, ポケモン）。状態を変えない。"""
+    found = []
+    for owner, pokemon, _, _ in drops:
+        previous = before.find_pokemon(pokemon.pokemon_id)
+        if previous is None:
+            continue
+        old_form, new_form = current_form(before, previous[1]), current_form(after, pokemon)
+        if (old_form.kind in COPIED_FORMS or new_form.kind in COPIED_FORMS) and old_form.card != new_form.card:
+            found.append((owner, pokemon))
+    return found
+
+
 def revert_ko_drop_check(before: GameState, after: GameState, drops) -> None:
     """v0.124: ``max_hp_drops`` の答え ``drops`` のうち、変身の姿の変化（同じカードとしてあつかうカードが変わった）で下がったポケモンがあれば TK1（``UnsupportedError``）。なければ何もしない。"""
-    for _, pokemon, _, _ in drops:
-        found = before.find_pokemon(pokemon.pokemon_id)
-        if found is None:
-            continue
-        old_form, new_form = current_form(before, found[1]), current_form(after, pokemon)
-        if (old_form.kind in COPIED_FORMS or new_form.kind in COPIED_FORMS) and old_form.card != new_form.card:
-            raise UnsupportedError(TRANSFORM_REVERT_KO_CODE, f"ポケモン {pokemon.pokemon_id}: {TRANSFORM_REVERT_KO_REASON}")
+    for _, pokemon in revert_ko_drops(before, after, drops):
+        raise UnsupportedError(TRANSFORM_REVERT_KO_CODE, f"ポケモン {pokemon.pokemon_id}: {TRANSFORM_REVERT_KO_REASON}")
 
 
 def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None = None) -> None:

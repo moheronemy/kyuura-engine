@@ -10979,9 +10979,18 @@ FOCUS_BAND_CARDS = frozenset({"neo1-088"})  # きあいのハチマキ（印刷�
 TR45_RULES = {
     "PC-TIME-TRAVEL-COIN-AT-HP-ZERO": (1, {"UNRESOLVED_TIME_TRAVEL_TIMING"}, {"player", "pokemon_id"}),
 }
+# v0.323（docs/play-convention-tr46-v0.323.md）: 写したワザで相手をきぜつさせて変身がもどったポケモンのきぜつは、相手のきぜつと同時に判定する。きぜつのあとの交代で出して変身したポケモンのきぜつは、出したすぐあとに判定する続行規約（TR46）
+TR46_RULES = {
+    "PC-TRANSFORM-CHANGE-KNOCKOUT": (1, {"UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"}, {"player", "source", "pokemon_id", "target_owner", "element"}),
+}
 NINJA_TRICK_CARDS = frozenset({"PMCG6-083"})  # キョウ秘伝,変わり身の術（バトル場をはなれた時にトラッシュするトレーナー。印刷の文面から。エンジンの登録を読まない）
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
+
+
+def _attack_end_revert(e: dict) -> bool:
+    """v0.273・v0.323: ワザの処理の終わりに変身がもどったポケモンの規約の記録（TR26 の規約と、TR46 の規約の element を書かない記録）か。"""
+    return e["kind"] == "convention_applied" and (e.get("convention") in TR26_RULES or e.get("convention") in TR46_RULES and "element" not in e)
 
 
 def tr9_mill_count(prior, e, required):
@@ -11059,9 +11068,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")) or TR44_RULES.get(e.get("convention")) or TR45_RULES.get(e.get("convention")))  # v0.295: TR45。v0.294: TR44。v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")) or TR44_RULES.get(e.get("convention")) or TR45_RULES.get(e.get("convention")) or TR46_RULES.get(e.get("convention")))  # v0.295: TR45。v0.294: TR44。v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43・TR44・TR45 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43・TR44・TR45・TR46 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11886,18 +11895,59 @@ def s2a_problems(state) -> list[str]:
             if not ok:
                 problems.append(f"{where} の {i} 番の「ダメージを与えた後」の効果を与える規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"
                                 f"持ち主 {owner!r}・効果 {element!r}）が、ワザの宣言・そのあとの記録と合わない")
+        # 46. v0.323: 変身の姿が変わって HP がのっているダメージ以下になったポケモンのきぜつの規約の記録（TR46）のうち、element を書く 2 つの経路。
+        # source_knocked_out: 同じ番に、番のプレイヤー（記録の player）のワザの宣言があり、記録（続けて 2 つ以上のことがある）のすぐあとに、同時のきぜつ（simultaneous）が、記録の数より多く続き、
+        # 記録の持ち主のポケモンのきぜつをふくむ。promoted: 前の出来事（［まきびし］などの反応を除く）が、記録の持ち主の交代（promote_active）で、すぐあとが、そのポケモンだけの
+        # きぜつ（timing transform。同時ではない）。timing transform のきぜつは、この記録のすぐあとだけにある
+        for i, e in enumerate(log):
+            if e["kind"] == "knock_out" and e.get("timing") == "transform" and not (i and log[i - 1].get("element") == "promoted" and log[i - 1].get("convention") in TR46_RULES):
+                problems.append(f"{where} の {i} 番の、交代で出して変身したポケモンのきぜつが、その規約の記録のすぐあとにない")
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR46_RULES or "element" not in e:
+                continue
+            player, pid, owner, element = e.get("player"), e.get("pokemon_id"), e.get("target_owner"), e.get("element")
+            ok = player in (0, 1) and owner in (0, 1) and type(pid) is int and "source" not in e
+            if ok and element == "source_knocked_out":
+                same = lambda x: x["kind"] == "convention_applied" and x.get("convention") in TR46_RULES and x.get("element") == element
+                first = i
+                while first and same(log[first - 1]):
+                    first -= 1
+                end = i + 1
+                while end < len(log) and same(log[end]):
+                    end += 1
+                batch = log[first:end]
+                gone = []
+                for x in log[end:]:
+                    if x["kind"] != "knock_out" or not x.get("simultaneous"):
+                        break
+                    gone.append(x)
+                ok = (any(x["kind"] == "attack" and x.get("turn") == e.get("turn") and x.get("player") == player for x in log[:first])
+                      and len({x.get("pokemon_id") for x in batch}) == len(batch) < len(gone)
+                      and all(sum(k["player"] == side for k in gone) >= sum(x.get("target_owner") == side for x in batch) for side in (0, 1)))
+            elif ok and element == "promoted":
+                j = i - 1
+                while j >= 0 and log[j]["kind"] in ("spikes_damage", "special_condition", "replacement_poison_removed"):
+                    j -= 1
+                following = log[i + 1] if i + 1 < len(log) else {}
+                ok = (player == owner and j >= 0 and log[j]["kind"] == "promote_active" and log[j]["player"] == owner and following.get("kind") == "knock_out"
+                      and following.get("player") == owner and following.get("pokemon") == log[j]["pokemon"] and following.get("timing") == "transform"
+                      and not following.get("simultaneous"))
+            else:
+                ok = False
+            if not ok:
+                problems.append(f"{where} の {i} 番の変身の姿が変わったポケモンのきぜつの規約の記録（プレイヤー {player!r}・ポケモン {pid!r}・持ち主 {owner!r}・経路 {element!r}）が、"
+                                "ワザ・交代・きぜつの記録と合わない")
         # 27. v0.273: ワザの処理が終わって変身がもどったポケモンのきぜつを、そのワザのきぜつといっしょに判定する規約の記録（TR26）。ワザを使ったプレイヤー・ワザ（「版#位置」）・
         # もどったポケモンの場の番号とその持ち主。同じ番に、そのプレイヤーのそのワザ（位置）の宣言があり、宣言から記録までに、番の終わり・きぜつの記録・同じポケモンの同じ規約の
         # 記録がない（きぜつの判定の前に 1 匹につき 1 度）。きぜつの判定の結果（こんじょうなどで「きぜつ」しないこともある）は、この規則では確かめない
         for i, e in enumerate(log):
-            if e["kind"] != "convention_applied" or e.get("convention") not in TR26_RULES:
+            if not _attack_end_revert(e):  # v0.323: TR46 の規約の、同じ箇所の記録（element を書かない）も
                 continue
             player, source, pid, owner = e.get("player"), e.get("source"), e.get("pokemon_id"), e.get("target_owner")
             ok = player in (0, 1) and owner in (0, 1) and type(source) is str and "#" in source and type(pid) is int
             if ok:
                 declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn") and log[j].get("player") == player), default=None)
                 ok = (declared is not None and str(log[declared].get("attack_index")) == source.rsplit("#", 1)[1]
-                      and not any(x["kind"] in ("turn_end", "knock_out") or (x["kind"] == "convention_applied" and x.get("convention") in TR26_RULES and x.get("pokemon_id") == pid)
+                      and not any(x["kind"] in ("turn_end", "knock_out") or (_attack_end_revert(x) and x.get("pokemon_id") == pid)
                                   for x in log[declared + 1:i]))
             if not ok:
                 problems.append(f"{where} の {i} 番の変身がもどったポケモンのきぜつをいっしょに判定する規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・"

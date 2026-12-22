@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr46/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr46-v0.323.md",
+ "branch": "claude/h1-tk1-v0323",
+ "base_commit": "76682fd",
+ "engine_version": "0.323.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H1",
+  "statements": [
+   "案 A: 写したワザで相手をきぜつさせて姿がもどったメタモンのきぜつは、相手のきぜつと同時に判定する。交代で出したメタモンのきぜつは、バトル場に出たすぐあとに、別のきぜつとして判定する"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-CHANGE-KNOCKOUT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:99fed8daacdd7627f7c029c44dbf9c411163ba3412da757198be36e76bb072f2",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"
+  ],
+  "paths": [
+   "source_knocked_out",
+   "promoted"
+  ],
+  "rulings": "TK1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element"
+  ],
+  "replaces": "PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR46",
+  "version": 1,
+  "digest": "sha256:7453c93ed8d37a02963a180969ea2151cca70c0a6ed407ae44fea1909435a318",
+  "members": 64,
+  "based_on": "CS-KYUURA-PLAY-TR45@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "9115cce",
+  "set": "CS-KYUURA-PLAY-TR46@1",
+  "games": 6,
+  "rejections_before": 13,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 6
+  },
+  "convention_applied": 6,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr46_v0_323.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "9115cce",
+    "modules": 497,
+    "tests": 10799,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "7b2e427",
+    "modules": 497,
+    "tests": 10799,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

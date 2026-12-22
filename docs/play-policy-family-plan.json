@@ -14150,6 +14150,12 @@
    "adopted_convention": [
     "PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-TRANSFORM-CHANGE-KNOCKOUT",
+     1
+    ]
    ]
   },
   {

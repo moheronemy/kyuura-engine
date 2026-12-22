@@ -487,6 +487,19 @@ SPEC_ADOPTIONS.update({
                                        "note": ("TW1 の規約（［ときわたり］のコインは、残りHPがなくなった時点で投げる。ワザの要素の対象の経路）。"
                                                 "ほかの経路・TW2・族のほかのコードは入っていない")},
 })
+# v0.323（docs/play-convention-tr46-v0.323.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-CHANGE-KNOCKOUT": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.323.0',
+     'set': ['CS-KYUURA-PLAY-TR46', 1],
+     'document': 'docs/play-convention-tr46-v0.323.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-CHANGE-KNOCKOUT', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
+     'note': 'TK1 の規約（変身のもとが写したワザできぜつした場面は同時、交代で出した場面は出したすぐあとに判定する）。TR46 では v0.273 の規約と入れかえている。TK1 のほかの箇所・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
