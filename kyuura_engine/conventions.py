@@ -2661,9 +2661,43 @@ SETS = MappingProxyType({
                                     description="v0.352 の開発用の部分的な集合: CS-KYUURA-PLAY-TR60@1 の 74 規約のうち、PC-TRANSFORM-CHANGE-KNOCKOUT@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1 に入れかえた 74 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.353（docs/play-convention-tr62-v0.353.md）: 「おいうち」を受けたポケモンが「にげる」とき、入れ替えのあと、ベンチで受けるダメージにする（RR1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J13）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR62@1 だけに入れる。
+TR62_SET_ID = "CS-KYUURA-PLAY-TR62"
+TR62_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J13 の案 A: 入れ替えのあと、ベンチで受ける（10 ダメージ）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR62_REFERENCES = ('docs/play-convention-tr62-v0.353.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/retreat-return-active-powers-v0.117.md',
+ 'docs/reactive-powers-trainer-damage-v0.61.md')
+
+PURSUIT_AFTER_SWITCH_ID = "PC-PURSUIT-AFTER-SWITCH"
+
+_TR62_CONVENTIONS = (
+    Convention(PURSUIT_AFTER_SWITCH_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「次の相手の番、このワザを受けた相手が「にげる」とき、「弱点・抵抗力」に関係なく、10ダメージ」という効果のダメージは、入れ替えのあと、ベンチにもどったポケモンが受けるダメージとして計算する",
+               content={'adoption': TR62_ADOPTION,
+                        'applies_when': 'RR1 の停止コードで止める場面のうち、「おいうち」のダメージが、入れ替えの前（バトル場）と後（ベンチ）で違うとき。にげるポケモンがこんらん状態の場面は入らない',
+                        'paths': ['pursuit_after_switch'],
+                        'path_meanings': {'pursuit_after_switch': 'こんらん状態でないポケモンの「にげる」での、「おいうち」のダメージ'},
+                        'identification': '停止コード UNRESOLVED_RETREAT_REACTION_TIMING の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに「にげる」を続け、入れ替えのあとの反応で、ベンチにもどったポケモンにダメージを与える（場所で変わらないときと同じ処理）',
+                                     'log': '規約を当てた記録（にげたプレイヤー・効果を与えたワザ・ポケモンの場の番号・受けるダメージ）を、入れ替えのあと、反応の前に書く'},
+                        'record': ['player', 'source', 'pokemon_id', 'amount'],
+                        'unchanged': ['こんらん状態のポケモンの「にげる」（［CHASE］・「おいうち」）', '［おとしあな］の時点（SH1）', '「にげる」の中で扱えない、ダメージを受けたときの効果（エンジンの未対応）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_RETREAT_REACTION_TIMING',), references=TR62_REFERENCES),
+)
+TR62_MEMBERS = tuple((c.id, c.version) for c in _TR62_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR62_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR62_SET_ID, 1): ConventionSet(TR62_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR61_SET_ID, 1)].members + TR62_MEMBERS,
+                                    description="v0.353 の開発用の部分的な集合: CS-KYUURA-PLAY-TR61@1 の 74 規約と、「おいうち」のダメージを、入れ替えのあとにベンチで受ける続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2762,6 +2796,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COUNTER-SHIFT-OWN-SIDE-ONLY", 1): "sha256:e3a20e027ae84ee9e03f932fcbfa7ece3302e8fe9944e889d04c1bc1803ffa3f",  # v0.338: 「ダメージシフト」で相手が効果を受けないとき、自分の側のダメージカウンターはとりのぞき、相手にはのせない（CX1）
     ("PC-CHECK-DOUBLE-KNOCKOUT-AT-END", 1): "sha256:788964e4f3c26bb4d939c2915ca78f7b50c911ef34f389493933676dfd01a05d",  # v0.351: ポケモンチェックで、悪エネルギーのダメージもふくめて両方のプレイヤーのポケモンがきぜつするとき、どくまで終えてから、同時のきぜつとして判定する（ポケモンチェックの両方のきぜつ）
     ("PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED", 1): "sha256:5fe74f3c460b16a2b324b435b70b4ce12abbca96d346eb55eb18ca587789439f",  # v0.352: トレーナー・特殊能力の処理のあとや、ポケモンチェックで、変身の姿が変わって HP がのっているダメージ以下になったポケモンを、すぐあと（ポケモンチェックでは変身のもとと同時）に「きぜつ」させる（TK1）
+    ("PC-PURSUIT-AFTER-SWITCH", 1): "sha256:d3791c956082a99f5247ff38f1170bc75f171ea167d82c290385ab64f218adfc",  # v0.353: 「おいうち」を受けたポケモンが「にげる」とき、入れ替えのあと、ベンチで受けるダメージにする（RR1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2826,6 +2861,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR59", 1): "sha256:bf3e75709e3f4c3efd7dbce98bf8640e4fcf1df28bc259bd5c7722b2ea23a83f",  # v0.338: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR60", 1): "sha256:c2bb51dc63d316f8009e424db5832455dd810049acf11b2f3ec8d61943077057",  # v0.351: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR61", 1): "sha256:6caab41552a866deb72cfc790d6e0f861691f9d40cd532d1ef760fc0401fda39",  # v0.352: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR62", 1): "sha256:43e065a4a12aed7346512139e8f99d8ec566a299380a0aa877f6a11963207a9c",  # v0.353: 開発用の部分的な集合
 })
 
 

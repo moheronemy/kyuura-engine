@@ -1176,6 +1176,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1: 変身の姿がもどって（変わって）HP がのっているダメージ以下になったポケモンの「きぜつ」は、トレーナーカード・宣言する特殊能力の処理のためなら、その処理のすぐあとに判定する。ポケモンチェックで変身のもとが「きぜつ」したためなら、その「きぜつ」と同時に「きぜつ」する。ワザの処理の終わり・ワザによる変身のもとの「きぜつ」・「きぜつ」のあとの交代は、PC-TRANSFORM-CHANGE-KNOCKOUT@1 と同じ。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）で止める箇所のうち、v0.323 の経路と、effects.release_frozen_forms の effect_end（トレーナー・特殊能力の処理の終わり）・flow._pokemon_check のきぜつの処理。continuation_for_path で引く。ほかの箇所・厳密側の停止（TK1）は active のまま"},
 ]
+# v0.353（docs/play-convention-tr62-v0.353.md）: 「おいうち」を受けたポケモンが「にげる」とき、入れ替えのあと、ベンチで受けるダメージにする続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J13 の案 A）。この記録は実装と同じ単位で入力へ
+TR62_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J13 の案 A: 入れ替えのあと、ベンチで受ける（10 ダメージ）。入れ方は続行規約・1 項目 1 版。規約 PC-PURSUIT-AFTER-SWITCH@1・集合 CS-KYUURA-PLAY-TR62@1・TR62 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR62-SET", "source": TR62_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR62@1（CS-KYUURA-PLAY-TR61@1 の 74 規約と TR62 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR62@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR62-PURSUIT-AFTER-SWITCH", "source": TR62_AGREEMENT_SOURCE,
+     "statement": "PC-PURSUIT-AFTER-SWITCH@1: 「次の相手の番、このワザを受けた相手が「にげる」とき、「弱点・抵抗力」に関係なく、10ダメージ」という効果のダメージは、入れ替えのあと、ベンチにもどったポケモンが受けるダメージとして計算する。",
+     "reading": "停止コード UNRESOLVED_RETREAT_REACTION_TIMING（RR1）で止める箇所のうち、engine._retreat_reaction_check の、「おいうち」のダメージが場所で違う分岐。continuation_for_path で引く。こんらん状態・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1308,14 +1320,14 @@ DECISION_STATUS = {
                                 "規約 PC-UP-TO-ZERO-CHOICE@1 として実装。v0.259: 特殊能力の PW3 を、続行側の集合 CS-KYUURA-PLAY-TR12@1 の規約 PC-POWER-ZERO-CARDS@1（場所で分ける）として"
                                 "実装。残りは、採用済みの ER9・H4 の規約の経路の外。PC-UP-TO-ZERO の案・厳密側は未決のまま")},
     "DEC-TIMING-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR32-DARK-PULSE-VOIDED-COIN-FLIPPED", "AGR-PLAY-TR40-ENERGY-REMOVAL-AS-ATTACK-EFFECT",
-                                                                      "AGR-PLAY-TR45-TIME-TRAVEL-COIN-AT-HP-ZERO", "AGR-PLAY-TR48-SCRAM-AT-REMAINING-HP"],
+                                                                      "AGR-PLAY-TR45-TIME-TRAVEL-COIN-AT-HP-ZERO", "AGR-PLAY-TR48-SCRAM-AT-REMAINING-HP", "AGR-PLAY-TR62-PURSUIT-AFTER-SWITCH"],
                             "note": ("v0.281: UNRESOLVED_DARK_PULSE_TIMING（DP1）の、ダメージの要素を無効にしたあとの 1 か所を、続行側の集合 CS-KYUURA-PLAY-TR32@1 の規約 "
                                      "PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・"
                                      "自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま。"
                                      "v0.290: UNRESOLVED_DISCARD_ENERGY_TIMING（HC1。「はがしてすてる」・「はがして手札にもどす」の時点）を、CS-KYUURA-PLAY-TR40@1 の規約 "
                                      "PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT@1（はがすのはワザの効果。コインでワザが失敗したら、はがさない）として採用。相手のワザとして使うときの不足の読み・"
                                      "厳密側は未決のまま。v0.295: UNRESOLVED_TIME_TRAVEL_TIMING（TW1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR45@1 の規約 "
-                                     "PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま")},
+                                     "PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま。v0.353: UNRESOLVED_RETREAT_REACTION_TIMING（RR1）のうち、「おいうち」のダメージの場所を、CS-KYUURA-PLAY-TR62@1 の規約 PC-PURSUIT-AFTER-SWITCH@1（入れ替えのあと、ベンチで受ける）として採用。こんらん状態の「にげる」・厳密側は未決のまま")},
     "DEC-ORDER-RULE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR34-TRANSPARENCY-COIN-BOARD-ORDER", "AGR-PLAY-TR35-POST-KNOCKOUT-POWERS-OWNER-ORDER",
                                                        "AGR-PLAY-TR36-DAMAGE-TRIGGERS-OWNER-ORDER", "AGR-PLAY-TR39-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN",
                                                        "AGR-PLAY-TR41-NINJA-TRICK-BEFORE-ATTACK-COINS", "AGR-PLAY-TR50-ATTACK-CHECKS-ONE-COIN-EACH", "AGR-PLAY-TR58-FOCUS-BAND-BEFORE-EXP-ALL"],
@@ -3132,6 +3144,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR61-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.353.0',
+     'work': '「おいうち」を受けたポケモンが「にげる」とき、入れ替えのあと、ベンチで受けるダメージにする続行規約 1 件（RR1。決定用の一覧の J13）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR62@1）',
+     'document': 'docs/play-convention-tr62-v0.353.md',
+     'base': {'commit': '7453cb8', 'branch_of_base': 'main（0.352.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR62-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-TIMING-READINGS の合意・注記）',
+                         'UNRESOLVED_RETREAT_REACTION_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR62-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

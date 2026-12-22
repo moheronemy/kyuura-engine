@@ -334,7 +334,7 @@ from . import faceup  # v0.126: おもての山札（フラッシュ）
 from .interruption import DeferredShortage, interrupt, interruption_problems  # v0.127: 途中停止
 from . import cards as cards_module
 from . import sudden_death  # v0.134: サドン・デスの延長戦の開始
-from .conventions import continuation_for, record_application, require_state_conventions, resolve_for_new_game, stop_without_continuation  # v0.142: 規約集合（v0.143: 続行規約）
+from .conventions import continuation_for, continuation_for_path, record_application, require_state_conventions, resolve_for_new_game, stop_without_continuation  # v0.142: 規約集合（v0.143: 続行規約）
 from .coins import CoinSide, flip_coins
 from .rng import copy_rng
 
@@ -1788,6 +1788,7 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
     例外がない）。入れ替える控え（手順 4 で選ぶ）はコマンドで先に指定するが、コインの結果で選べるものは変わらない。
     """
     p, active, index, cost, discard, chases, pursuits = check_retreat(state, cmd)
+    after_switch = (_retreat_reaction_check(state, cmd.player, active, index, chases, pursuits) if pursuits else None) or ()  # v0.353: 続行規約で、入れ替えのあとに受ける「おいうち」
     returns = energy_discard_plan(state, active, discard, cause=DISCARD_BY_RETREAT)  # v0.82: リサイクルエネルギー（トラッシュに置いたあと、ログ retreat のあとにもどす）
     for uid in discard:
         active.energy.remove(uid)
@@ -1846,6 +1847,9 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
         # v0.122: ベンチにもどったこのカードの［つるでひっぱる］（相手に控えがいなければ、はたらかないので反応にしない）。同じ「にげる」の反応の段で、番のプレイヤーが順番を決める
         retreat_reactions += tuple((movement.VINE_PULL, cmd.player, active.pokemon_id, slot.card, slot.key.power_index, 1)
                                    for slot in retreat_vine_pulls(state, cmd.player, active))
+    for attack, amount in after_switch:
+        record_application(state, continuation_for_path(state, RETREAT_REACTION_TIMING_CODE, RETREAT_AFTER_SWITCH_PATH), player=cmd.player, source=attack,
+                           pokemon_id=active.pokemon_id, amount=amount)
     if moves or retreat_reactions:
         sinkhole = ((reactions.SINKHOLE, cmd.player, active.pokemon_id, 1),) if retreat_trap_powers(state, cmd.player) else ()
         if moves:
@@ -1892,20 +1896,26 @@ def _sinkhole_check(state: GameState, player: int, active: PokemonInPlay, index:
                 raise UnsupportedError(SCRAM_TIMING_CODE, f"ポケモン {active.pokemon_id}・［おとしあな］{len(traps)} つ: {SCRAM_TIMING_REASON}")
 
 
-def _retreat_reaction_check(state: GameState, player: int, active: PokemonInPlay, index: int, chases, pursuits) -> None:
+RETREAT_AFTER_SWITCH_PATH = "pursuit_after_switch"  # v0.353: RR1 の続行規約の経路（「おいうち」のダメージが、入れ替えの前と後で違う）
+
+
+def _retreat_reaction_check(state: GameState, player: int, active: PokemonInPlay, index: int, chases, pursuits) -> tuple:
     """v0.117（docs/retreat-return-active-powers-v0.117.md 3 章）: 「にげる」の前に、相手の［CHASE］・にげるポケモンが受けている「おいうち」で決められない場面・扱えない処理を確かめる
     （状態・乱数・ログを変えない）。
 
     - RR1: にげるポケモンがこんらん状態（コインの「うら」で失敗した「にげる」にも当たるかが決まらない）・おいうちのダメージが入れ替えの前（バトル場）と後（ベンチ）で違う
       （受ける効果・ダメージを変える効果の場所の条件）。［CHASE］のダメージカウンターは場所で変わらない
     - おいうちのダメージの処理のうち「にげる」の中で扱えないもの（受けるときのコイン・「ダメージを受けたとき」の効果・HP 以上になりうるときのきぜつの判定の効果・［ベンチガード］）は
-      ``kernel.pursuit_problems``（エンジンの未対応）。HP 以上になりうるかは、同じ時点の［CHASE］のカウンターがすべて先にのる場合で数える"""
+      ``kernel.pursuit_problems``（エンジンの未対応）。HP 以上になりうるかは、同じ時点の［CHASE］のカウンターがすべて先にのる場合で数える
+    - v0.353（docs/play-convention-tr62-v0.353.md。決定用の一覧の J13）: 入れ替えの前と後で違うとき、続行規約があれば止めずに、入れ替えのあと（ベンチ）で受ける。返すのは、規約を当てた記録に
+      書く (ワザ, ベンチで受けるダメージ) の並び（記録は呼ぶ側が、入れ替えのあと・反応の前に書く）。こんらん状態は今までどおり止める"""
     from .resolution.kernel import pursuit_amount, pursuit_problems
 
     if active.conditions.confused:
         raise UnsupportedError(RETREAT_REACTION_TIMING_CODE, f"こんらん状態のポケモン {active.pokemon_id} の「にげる」（［CHASE］・おいうち）: {RETREAT_REACTION_TIMING_REASON}")
     if not pursuits:
-        return
+        return ()
+    after_switch = []
     trial = state.clone()
     tp = trial.players[player]
     moved = tp.active
@@ -1918,10 +1928,13 @@ def _retreat_reaction_check(state: GameState, player: int, active: PokemonInPlay
     for effect in pursuits:
         before, _ = pursuit_amount(state, player, active, effect, bench=False)
         after, _ = pursuit_amount(trial, player, moved, effect, bench=True)
-        if before != after:
+        if before != after and continuation_for_path(state, RETREAT_REACTION_TIMING_CODE, RETREAT_AFTER_SWITCH_PATH) is not None:
+            after_switch.append((effect.attack, after))
+        elif before != after:
             raise UnsupportedError(RETREAT_REACTION_TIMING_CODE, f"ポケモン {active.pokemon_id} の「おいうち」のダメージ（バトル場 {before}・ベンチ {after}）: {RETREAT_REACTION_TIMING_REASON}")
         pursuit_problems(trial, player, moved, after, worst)
         worst += after
+    return tuple(after_switch)
 
 
 def _vine_pull_timing_check(state: GameState, player: int, active: PokemonInPlay, index: int, discard: tuple[int, ...]) -> None:
