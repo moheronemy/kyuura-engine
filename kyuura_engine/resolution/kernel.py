@@ -509,7 +509,10 @@ def note_scram(res: Resolution, pokemon: PokemonInPlay) -> None:
             res.scram_touched.add(pokemon.pokemon_id)
 
 
-def settle_scram(res: Resolution, *, rest: tuple | None = None) -> list[int]:
+SCRAM_COMMAND_CASE = "command"  # v0.326: SC1 の続行規約の事例（コマンドの処理の中。ポケモンチェックの中の事例ではない）
+
+
+def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[int, str] | None = None) -> list[int]:
     """［ずらかる］を確かめる決まった時点（v0.61）: 残りHPがちょうど「10」で力がはたらいている場のポケモンを、山札にもどす（``fire_scram``）。もどした番号を返す。
 
     呼ぶ時点: ワザの処理のダメージの要素のまとまりのあと・ダメージ以外の要素のあと（``programs.run_elements``）・きぜつの判定の窓の始め（``flow._finish_attack``）・
@@ -519,6 +522,9 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None) -> list[int]:
     - コマンドの始めに残りHPが「10」で力が消えていて、今もどった（``res.dormant``）なら SC2
     - ワザの途中（``rest`` がワザの残りの要素）なら、残りの要素がどれもポケモンによらないもの（``independent_of_pokemon``。スタジアムのトラッシュ）でなければ SC1。2 匹以上が
       同時にもどるなら、山札を切る順番が決まらないので SC1
+    - v0.326（docs/play-convention-tr48-v0.326.md。決定用の一覧の H7）: ワザの途中でもどるのが、ワザを使ったプレイヤーの相手のポケモン 1 匹だけで、事例 ``command`` の続行規約があれば、
+      規約を当てた記録を書いて、その時点でもどす。残りの要素では、そのポケモンは対象がいない扱い（``res.secret_lost``。効果を与えず、それを決めるコインも投げない。新しく出る
+      ポケモンにも当てない）。自分への要素は今までどおり処理する。``attack`` は（ワザを使ったプレイヤー, ワザ）
     """
     state = res.state
     touched, res.scram_touched = res.scram_touched, set()
@@ -543,7 +549,14 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None) -> list[int]:
     if len(due) > 1:
         raise res.question("scram_timing", f"ポケモン {[p.pokemon_id for _, p, _ in due]} が同時にもどる")
     if rest and not all(getattr(element, "independent_of_pokemon", False) for element in rest):
-        raise res.question("scram_timing", f"ポケモン {due[0][1].pokemon_id}・ワザの残りの要素 {[type(e).__name__ for e in rest]}")
+        from ..conventions import continuation_for, record_application
+
+        owner, pokemon, _ = due[0]
+        lookup = continuation_for(state, E.SCRAM_TIMING_CODE, SCRAM_COMMAND_CASE) if attack is not None and owner != attack[0] else None
+        if lookup is None:
+            raise res.question("scram_timing", f"ポケモン {pokemon.pokemon_id}・ワザの残りの要素 {[type(e).__name__ for e in rest]}")
+        record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id, source=attack[1])
+        res.secret_lost[pokemon.pokemon_id] = (owner, pokemon, state.players[owner].active is pokemon)
     for owner, pokemon, slot in due:
         fire_scram(res, owner, pokemon, slot)
     return [pokemon.pokemon_id for _, pokemon, _ in due]

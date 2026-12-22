@@ -513,6 +513,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_DARK_WAVE_NEW_POKEMON'],
      'note': 'DW1 の規約（やみのはどう・モクモクの効果の間に場に出た・進化したポケモンの特殊能力も止まる）。退化の経路・GG1・MG1 は入っていない'},
 })
+# v0.326（docs/play-convention-tr48-v0.326.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H7 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-SCRAM-AT-REMAINING-HP": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.326.0',
+     'set': ['CS-KYUURA-PLAY-TR48', 1],
+     'document': 'docs/play-convention-tr48-v0.326.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-SCRAM-AT-REMAINING-HP', 1],
+     'scenes': ['UNRESOLVED_SCRAM_TIMING#command'],
+     'note': 'SC1 の規約（相手のワザの途中で残りHPが「10」になった時点で［ずらかる］をはたらかせる）。「10」を通りすぎる場面・2 匹が同時の場面・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

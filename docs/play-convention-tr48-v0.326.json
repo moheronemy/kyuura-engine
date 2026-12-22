@@ -1,0 +1,80 @@
+{
+ "format": "kyuura-play-convention-tr48/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr48-v0.326.md",
+ "branch": "claude/h7-sc1-v0326",
+ "base_commit": "df55a6d",
+ "engine_version": "0.326.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H7",
+  "statements": [
+   "案 A: 残りHPが「10」になった時点（ダメージのすぐあと）ではたらく。相手がいなくなった処理は行わず、自分への処理は行う"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SCRAM-AT-REMAINING-HP",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:2016e8f262c63198941a00c2b7089c4401035a53fa1adbde87cbc2eeeb071cfd",
+  "scenes": [
+   "UNRESOLVED_SCRAM_TIMING#command"
+  ],
+  "paths": [],
+  "rulings": "SC1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "source"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR48",
+  "version": 1,
+  "digest": "sha256:d97188f1ad059d0febb920afadc80d5828d73e70a94f9c6498b174b4dfbb1cdb",
+  "members": 66,
+  "based_on": "CS-KYUURA-PLAY-TR47@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "b1fd882",
+  "set": "CS-KYUURA-PLAY-TR48@1",
+  "games": 2,
+  "rejections_before": 10,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 2
+  },
+  "convention_applied": 5,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr48_v0_326.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "b1fd882",
+    "modules": 500,
+    "tests": 10825,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "f1b4531",
+    "modules": 500,
+    "tests": 10825,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
