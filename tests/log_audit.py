@@ -10993,6 +10993,10 @@ TR47_RULES = {
 TR48_RULES = {
     "PC-SCRAM-AT-REMAINING-HP": (1, {"UNRESOLVED_SCRAM_TIMING#command"}, {"player", "pokemon_id", "source"}),
 }
+# v0.328（docs/play-convention-tr49-v0.328.md）: ダメージを受けないポケモンを選んだときも、そのダメージを決めるコインは説明どおり投げる続行規約（TR49）
+TR49_RULES = {
+    "PC-NULLIFIED-DAMAGE-COIN-FLIPPED": (1, {"UNRESOLVED_PREVENTED_COIN_DAMAGE"}, {"player", "source", "pokemon_ids"}),
+}
 NINJA_TRICK_CARDS = frozenset({"PMCG6-083"})  # キョウ秘伝,変わり身の術（バトル場をはなれた時にトラッシュするトレーナー。印刷の文面から。エンジンの登録を読まない）
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
@@ -11078,9 +11082,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")) or TR44_RULES.get(e.get("convention")) or TR45_RULES.get(e.get("convention")) or TR46_RULES.get(e.get("convention")) or TR47_RULES.get(e.get("convention")) or TR48_RULES.get(e.get("convention")))  # v0.295: TR45。v0.294: TR44。v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")) or TR44_RULES.get(e.get("convention")) or TR45_RULES.get(e.get("convention")) or TR46_RULES.get(e.get("convention")) or TR47_RULES.get(e.get("convention")) or TR48_RULES.get(e.get("convention")) or TR49_RULES.get(e.get("convention")))  # v0.295: TR45。v0.294: TR44。v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43・TR44・TR45・TR46・TR47・TR48 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43・TR44・TR45・TR46・TR47・TR48・TR49 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -12068,7 +12072,7 @@ def s2a_problems(state) -> list[str]:
         # （「版#位置」）・ダメージを受けないポケモンの場の番号（1 匹以上・重なりなし）。同じ番に、そのプレイヤーのワザの宣言が前にある。すぐあとが、そのワザの
         # コイン（投げるプレイヤーと枚数は説明どおり）。記録のあとの同じ番の、場の番号のあるそのポケモンへのそのワザのダメージの記録に、0 より大きいダメージはない
         for i, e in enumerate(log):
-            if e["kind"] != "convention_applied" or e.get("convention") not in TR22_RULES:
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR22_RULES and e.get("convention") not in TR49_RULES:
                 continue
             player, source, pids = e.get("player"), e.get("source"), e.get("pokemon_ids")
             ok = (player in (0, 1) and type(source) is str and "#" in source and isinstance(pids, (list, tuple)) and bool(pids) and all(type(x) is int for x in pids)

@@ -11583,6 +11583,12 @@
    "adopted_convention": [
     "PC-PREVENTED-COIN-DAMAGE-FLIPPED",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-NULLIFIED-DAMAGE-COIN-FLIPPED",
+     1
+    ]
    ]
   },
   {
