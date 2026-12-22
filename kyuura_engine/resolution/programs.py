@@ -6938,6 +6938,27 @@ class HealCounters(Element):
         return False
 
 
+def _shift_target_void(run: AttackRun, target: PokemonInPlay) -> bool:
+    """v0.338: 相手の対戦ポケモンが、ダメージカウンターをのせる効果を、とりのぞく前から受けないと分かっているか（``_counter_transfer_protected`` と同じ確かめ）。"""
+    from .kernel import first_void
+
+    return first_void(run.res, run.incoming(), 1 - run.player, target, Window.BEFORE_EFFECT) is not None
+
+
+def shift_protected_lookup(run: AttackRun):
+    """v0.338（docs/play-convention-tr59-v0.338.md。CX1。決定用の一覧の H14）: 自分の側からとりのぞいたダメージカウンターを相手にのせるワザで、相手がのせる効果を受けないとき、自分の側だけを
+    処理する続行規約（なければ None）。取り替える・のせかえるワザの経路はない。状態を変えない。"""
+    from ..conventions import continuation_for_path
+
+    return continuation_for_path(run.state, QUESTIONS["counter_transfer_protected"].code, "shift_to_opponent")
+
+
+def _shift_protected_record(run: AttackRun, lookup, target: PokemonInPlay) -> None:
+    from ..conventions import record_application
+
+    record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=1 - run.player, pokemon_id=target.pokemon_id)
+
+
 @dataclass(frozen=True)
 class ShiftCountersToOpponent(Element):
     """自分と自分の控えポケモン全員から、ダメージカウンターを 1 つずつとりのぞき、とりのぞいたダメージカウンターをすべて、相手（相手の対戦ポケモン）にのせる
@@ -6965,7 +6986,12 @@ class ShiftCountersToOpponent(Element):
         sources = [pokemon for pokemon in state.players[run.player].in_play() if not run.knocked_out(pokemon) and pokemon.damage >= per]
         if not sources:
             return False
-        _counter_transfer_protected(run, target, "のせる")
+        void = _shift_target_void(run, target)
+        if void:  # v0.338: CX1 の続行規約。相手が受けないと分かっていても、自分の側はとりのぞく（なければ今までどおり止める）
+            lookup = shift_protected_lookup(run)
+            if lookup is None:
+                _counter_transfer_protected(run, target, "のせる")
+            _shift_protected_record(run, lookup, target)
         moved = 0
         for pokemon in sources:
             if not reaches(run.res, run.fs, run.player, pokemon, E.HEAL_ELEMENT):
@@ -6978,7 +7004,13 @@ class ShiftCountersToOpponent(Element):
         if not moved:
             return False
         if not reaches(run.res, run.fs, opponent, target, E.COUNTERS_ELEMENT):
-            raise run.res.question("counter_transfer_protected", f"ポケモン {target.pokemon_id}（「とうめい」。のせる）")
+            if void:
+                return False  # v0.338: のせない（ログ effect_prevented は reaches が書いた）
+            lookup = shift_protected_lookup(run)
+            if lookup is None:
+                raise run.res.question("counter_transfer_protected", f"ポケモン {target.pokemon_id}（「とうめい」。のせる）")
+            _shift_protected_record(run, lookup, target)  # v0.338: 「とうめい」で受けなかった。とりのぞいたままで、のせない
+            return False
         before = target.damage
         target.damage = before + moved * per
         state.add_event("place_damage_counters", player=opponent, pokemon=target.card, pokemon_id=target.pokemon_id, effect=str(run.key),
