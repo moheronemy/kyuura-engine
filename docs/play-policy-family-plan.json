@@ -5921,6 +5921,12 @@
    "adopted_convention": [
     "PC-ARRANGE-DECK-TOP-SHORT",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-ATTACK-DECK-TOP-SHORT",
+     1
+    ]
    ]
   },
   {

@@ -2947,9 +2947,44 @@ SETS = MappingProxyType({
                                     description="v0.360 の開発用の部分的な集合: CS-KYUURA-PLAY-TR68@1 の 79 規約と、写したワザで手札にもどすエネルギーカードがなければ、ワザを失敗にする続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.361（docs/play-convention-tr70-v0.361.md）: 「みずかき」で山札が 3 枚より少ないプレイヤーは、あるだけ見る（LT1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J4）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR70@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.335 の PC-ARRANGE-DECK-TOP-SHORT@1 を、その経路と新しい経路を持つこの規約に入れかえる
+TR70_SET_ID = "CS-KYUURA-PLAY-TR70"
+TR70_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J4 の案 A: あるだけ見る。0 枚のプレイヤーは何もしない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR70_REFERENCES = ('docs/play-convention-tr70-v0.361.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/play-convention-tr56-v0.335.md',
+ 'docs/play-convention-tr10-v0.257.md')
+
+ATTACK_DECK_TOP_SHORT_ID = "PC-ATTACK-DECK-TOP-SHORT"
+
+_TR70_CONVENTIONS = (
+    Convention(ATTACK_DECK_TOP_SHORT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「おたがいのプレイヤーは、それぞれ、自分の山札の上からカードを3枚見る。その後、それぞれ、見た中にある「基本エネルギーカード」を好きなだけ選び出し、…」というワザで、山札が 3 枚より少ないプレイヤーは、あるだけ見て、そのあとの処理を行う。0 枚のプレイヤーは何もしない。「みらいよち」は、PC-ARRANGE-DECK-TOP-SHORT@1 と同じ",
+               content={'adoption': TR70_ADOPTION,
+                        'applies_when': 'LT1 の停止コードで止める場面のうち、PC-ARRANGE-DECK-TOP-SHORT@1 と同じ経路と、おたがいのプレイヤーが、それぞれ自分の山札の上からちょうどの枚数を見て選ぶワザで、山札がその枚数より少ないとき',
+                        'paths': ['arrange_deck_top', 'each_player_take_looked'],
+                        'path_meanings': {'arrange_deck_top': 'v0.335 と同じ', 'each_player_take_looked': 'おたがいのプレイヤーが、それぞれ自分の山札の上からちょうどの枚数を見て、その中から選んで手札に加える'},
+                        'identification': '停止コード UNRESOLVED_ATTACK_DECK_TOP_SHORT の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '山札が足りないプレイヤーは、あるだけ見て、その中の基本エネルギーカードを好きなだけ選び、山札を切る。0 枚なら見ず、選ぶ決定を出さず、山札を切らない',
+                                     'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・山札の持ち主・必要な数・ある数・処理した数）を、そのプレイヤーが見る前に書く'},
+                        'record': ['player', 'source', 'target_owner', 'required', 'available', 'processed'],
+                        'unchanged': ['山札から 1 枚を手札に加える「フラッシュサーチ」（LT1。ひかるミュウ）', 'トレーナー・スタジアムの同じ形の問い', 'おもてのカードがある山札（FU5）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-ARRANGE-DECK-TOP-SHORT", 1),),
+               scenes=('UNRESOLVED_ATTACK_DECK_TOP_SHORT',), references=TR70_REFERENCES),
+)
+TR70_MEMBERS = tuple((c.id, c.version) for c in _TR70_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR70_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR70_SET_ID, 1): ConventionSet(TR70_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR69_SET_ID, 1)].members if m != ("PC-ARRANGE-DECK-TOP-SHORT", 1)) + TR70_MEMBERS,
+                                    description="v0.361 の開発用の部分的な集合: CS-KYUURA-PLAY-TR69@1 の 80 規約のうち、PC-ARRANGE-DECK-TOP-SHORT@1 を、その箇所と新しい経路を持つ PC-ATTACK-DECK-TOP-SHORT@1 に入れかえた 80 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3056,6 +3091,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES", 1): "sha256:e49dc5961a132f025b8a0b8bc4e041c6a5375ad0bd5b61b70cdc33ba21ad9e2c",  # v0.358: ［とうめい］で受けないと決まったあとの、2 つの特殊状態や、ダメージの決まった「どく」を決めるコインも、説明どおり投げる（T19b）
     ("PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE", 1): "sha256:e7e1416d55917d13316bf7b6dbec3b2bb8c3f5136aefe00d6239cd21279bfb04",  # v0.359: ［だつりょくえき］は、ダメージを与えたポケモンの残りHPがなくなっていても、説明どおりコインを投げ、「おもて」ならエネルギーカードをトラッシュする（DR8）
     ("PC-COPIED-RETURN-WITHOUT-CARD-FAILS", 1): "sha256:43845c8633a797443515ff1023803ea66a8c15935836b2598a4c776ddae94d02",  # v0.360: 相手のワザを自分のワザとして使い、「はがして手札にもどす」エネルギーカードがついていなければ、ワザは失敗する（HC9）
+    ("PC-ATTACK-DECK-TOP-SHORT", 1): "sha256:9c8369a628ceac57cabec96a220a2daee2881000c409d73b12be34d4e117f19f",  # v0.361: 「みずかき」で山札が 3 枚より少ないプレイヤーは、あるだけ見る（LT1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3128,6 +3164,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR67", 1): "sha256:384ba57b6e25909b0eb78409a834a2142299fcd9650ae759bf1f2d06db3e7ee0",  # v0.358: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR68", 1): "sha256:aecd4a02869b93fe2c050462bac17fe7721ca6465b73a77ffdfcc05c7a03abdc",  # v0.359: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR69", 1): "sha256:73552c3ff3c94620f29005098873cb3b26a325f0f3d53295d03030cbf405939c",  # v0.360: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR70", 1): "sha256:d3c97bf7366e86b234e00d8c0105ba95876f6a5ea5383a159ca5fb6fafd88ba3",  # v0.361: 開発用の部分的な集合
 })
 
 

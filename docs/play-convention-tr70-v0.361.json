@@ -1,0 +1,51 @@
+{
+ "format": "kyuura-play-convention-tr70/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr70-v0.361.md",
+ "branch": "claude/j4-lt1-v0361",
+ "base_commit": "acf887c",
+ "engine_version": "0.361.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J4",
+  "statements": [
+   "案 A: あるだけ見る。0 枚のプレイヤーは何もしない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-ATTACK-DECK-TOP-SHORT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:9c8369a628ceac57cabec96a220a2daee2881000c409d73b12be34d4e117f19f",
+  "scenes": [
+   "UNRESOLVED_ATTACK_DECK_TOP_SHORT"
+  ],
+  "paths": [
+   "arrange_deck_top",
+   "each_player_take_looked"
+  ],
+  "rulings": "LT1",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "required",
+   "available",
+   "processed"
+  ],
+  "replaces": "PC-ARRANGE-DECK-TOP-SHORT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR70",
+  "version": 1,
+  "digest": "sha256:d3c97bf7366e86b234e00d8c0105ba95876f6a5ea5383a159ca5fb6fafd88ba3",
+  "members": 80,
+  "based_on": "CS-KYUURA-PLAY-TR69@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

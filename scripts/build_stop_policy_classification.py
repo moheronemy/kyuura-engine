@@ -1272,6 +1272,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1: 「相手の対戦ポケモンの「ワザ」の中から1つを選び、それを自分の「ワザ」としてつかう」のように、ほかに必要な条件を書かないワザで、「自分についている「○」エネルギーカードを1枚選び、はがして手札にもどす」ワザを選んだとき、もどすカードがついていなければ、ワザは失敗する。ダメージなど、ワザのほかの部分も行わない。",
      "reading": "停止コード UNRESOLVED_COPIED_ATTACK（HC9）で止める箇所のうち、programs.ReturnOwnEnergyToHand の copy_problem（条件を書かない写すワザ）。continuation_for_path で引く。ほかの場面・厳密側の停止は active のまま"},
 ]
+# v0.361（docs/play-convention-tr70-v0.361.md）: 「みずかき」で山札が 3 枚より少ないプレイヤーは、あるだけ見る続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J4 の案 A）。この記録は実装と同じ単位で入力へ
+TR70_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J4 の案 A: あるだけ見る。0 枚のプレイヤーは何もしない。入れ方は続行規約・1 項目 1 版。規約 PC-ATTACK-DECK-TOP-SHORT@1・集合 CS-KYUURA-PLAY-TR70@1・TR70 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR70-SET", "source": TR70_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR70@1（CS-KYUURA-PLAY-TR69@1 の 80 規約のうち、PC-ARRANGE-DECK-TOP-SHORT@1 を PC-ATTACK-DECK-TOP-SHORT@1 に入れかえた 80 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR70@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR70-ATTACK-DECK-TOP-SHORT", "source": TR70_AGREEMENT_SOURCE,
+     "statement": "PC-ATTACK-DECK-TOP-SHORT@1: 「おたがいのプレイヤーは、それぞれ、自分の山札の上からカードを3枚見る。その後、それぞれ、見た中にある「基本エネルギーカード」を好きなだけ選び出し、…」というワザで、山札が 3 枚より少ないプレイヤーは、あるだけ見て、そのあとの処理を行う。0 枚のプレイヤーは何もしない。「みらいよち」は、PC-ARRANGE-DECK-TOP-SHORT@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）で止める箇所のうち、v0.335 の経路と、programs.EachPlayerLooksTakesBasicEnergy。continuation_for_path で引く。ほかのワザ・厳密側の停止（LT1）は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1313,12 +1325,12 @@ DECISION_STATUS = {
     "DEC-SLEEP-COIN-ORDER": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-SIDE-ORDER"],
                              "note": "v0.143: 続行側の規約 PC-CHECK-SIDE-ORDER@1（番を終えたプレイヤーから）として採用。厳密側は今のまま止める"},
     "DEC-STATED-COUNT-SHORT": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-COIN-COUNT-SHORT", "AGR-PLAY-TR9-DISCARD-DECK-SHORT",
-                                                                         "AGR-PLAY-TR10-STATED-CARDS-SHORT", "AGR-PLAY-TR56-ARRANGE-DECK-TOP-SHORT"],
+                                                                         "AGR-PLAY-TR10-STATED-CARDS-SHORT", "AGR-PLAY-TR56-ARRANGE-DECK-TOP-SHORT", "AGR-PLAY-TR70-ATTACK-DECK-TOP-SHORT"],
                                "note": ("v0.143: DU1・TW1 だけを続行側の規約 PC-COIN-COUNT-SHORT@1（あるだけ）として採用。ほかのコード・使う前に決まる不足・厳密側は未決のまま。"
                                         "v0.256: HC6（山札の上から決まった枚数をトラッシュする効果で山札が足りない）だけを、続行側の集合 CS-KYUURA-PLAY-TR9@1 の規約 "
                                         "PC-DISCARD-DECK-SHORT@1（あるだけ。P-SCS-1 の形）として採用。FC1・族のほかのコード・PC-STATED-COUNT-SHORT の案・厳密側は未決のまま。"
                                         "v0.257: FC1（事例 #public-counts・#deck-contents）を、続行側の集合 CS-KYUURA-PLAY-TR10@1 の規約 PC-STATED-CARDS-SHORT@1（あるだけ。0 のトレーナーは"
-                                        "使えない）として採用。族のほかのコード（山札の上から見る・引く効果の不足など）・2 つの案・厳密側は未決のまま。v0.335: UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）のうち、ちょうどの枚数を見て並べかえるワザを、CS-KYUURA-PLAY-TR56@1 の規約 PC-ARRANGE-DECK-TOP-SHORT@1（あるだけ見て並べかえる）として採用。ほかの LT1 のワザ・厳密側は未決のまま")},
+                                        "使えない）として採用。族のほかのコード（山札の上から見る・引く効果の不足など）・2 つの案・厳密側は未決のまま。v0.335: UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）のうち、ちょうどの枚数を見て並べかえるワザを、CS-KYUURA-PLAY-TR56@1 の規約 PC-ARRANGE-DECK-TOP-SHORT@1（あるだけ見て並べかえる）として採用。ほかの LT1 のワザ・厳密側は未決のまま。v0.361: UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）のうち、「みずかき」を、CS-KYUURA-PLAY-TR70@1 の規約 PC-ATTACK-DECK-TOP-SHORT@1（あるだけ見る。v0.335 の規約と入れかえ）として採用。「フラッシュサーチ」・厳密側は未決のまま")},
     "DEC-ENERGY-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR15-EXTRA-ENERGY-COLORLESS", "AGR-PLAY-TR37-SHIFT-COLOR-KEEPS", "AGR-PLAY-TR54-RAINBOW-AS-TYPED-OWN-CARD", "AGR-PLAY-TR66-RAINBOW-AS-TYPED-OWN-ENERGY"],
                             "note": ("v0.262: HC4（無色がまざるワザの多いエネルギーの数え方）を、続行側の集合 CS-KYUURA-PLAY-TR15@1 の規約 PC-EXTRA-ENERGY-COLORLESS@1（無色のぶんを"
                                      "ほかの色のエネルギーから先に払ったものとして数える）として採用。v0.286: UNRESOLVED_SHIFT_COLOR_DURATION（VS1）を、CS-KYUURA-PLAY-TR37@1 の規約 "
@@ -3316,6 +3328,17 @@ UPDATES = [
                          'UNRESOLVED_COPIED_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR69-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.361.0',
+     'work': '「みずかき」で山札が 3 枚より少ないプレイヤーは、あるだけ見る続行規約 1 件（LT1。決定用の一覧の J4）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR70@1）',
+     'document': 'docs/play-convention-tr70-v0.361.md',
+     'base': {'commit': 'acf887c', 'branch_of_base': 'main（0.360.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR70-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-STATED-COUNT-SHORT の合意・注記）',
+                         'UNRESOLVED_ATTACK_DECK_TOP_SHORT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR70-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
