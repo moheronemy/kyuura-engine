@@ -1875,7 +1875,7 @@ def prevented_coin_damage_stop(run: AttackRun, pokemon_ids: list[int], detail: s
     lookup = continuation_for(run.state, QUESTIONS["prevented_coin_damage"].code)
     if lookup is None:
         raise run.res.question("prevented_coin_damage", detail, error)
-    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=list(pokemon_ids))
+    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=tuple(pokemon_ids))  # v0.327: 並びは tuple（list は保存の値の型にない）
 
 
 @dataclass(frozen=True)
@@ -3830,7 +3830,7 @@ def bench_wr_unstated_applied(run: AttackRun, pokemon_ids) -> bool:
     lookup = continuation_for(run.state, QUESTIONS["bench_damage_weakness_resistance"].code)
     if lookup is None:
         return False
-    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=list(pokemon_ids))
+    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=tuple(pokemon_ids))  # v0.327: 並びは tuple（list は保存の値の型にない）
     return True
 
 

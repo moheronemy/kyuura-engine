@@ -167,7 +167,7 @@ class FlippedTest(unittest.TestCase):
                 ev = events(state, done)
                 (record,) = records(state, done)
                 self.assertEqual((record["convention"], record["version"], record["scene"], record["code"]), (CONV_ID, 1, CODE, CODE))
-                self.assertEqual((record["player"], record["source"], record["pokemon_ids"]), (0, source_of(scene), [guard.pokemon_id]))
+                self.assertEqual((record["player"], record["source"], record["pokemon_ids"]), (0, source_of(scene), (guard.pokemon_id,)))
                 flips = V.kinds(ev, "coin_flip")
                 self.assertEqual([e["result"] for e in flips], ["heads" if c is H else "tails" for c in coins])  # 説明どおりの枚数
                 self.assertEqual({e["player"] for e in flips}, {flipper})  # 説明どおりのプレイヤー
@@ -190,7 +190,7 @@ class FlippedTest(unittest.TestCase):
                 done = apply_kernel(state, UseAttack(0, 0))
                 ev = events(state, done)
                 (record,) = records(state, done)
-                self.assertEqual((record["player"], record["source"], record["pokemon_ids"]), (0, "PMCG5-066#0", sorted(guards)))
+                self.assertEqual((record["player"], record["source"], record["pokemon_ids"]), (0, "PMCG5-066#0", tuple(sorted(guards))))
                 self.assertEqual([e["result"] for e in V.kinds(ev, "coin_flip")], ["heads" if coin is H else "tails"])
                 self.assertEqual([e["pokemon_id"] for e in V.kinds(ev, "damage_prevented")], guards if coin is H else [])
                 self.assertEqual([e["amount"] for e in V.kinds(ev, "damage")], [30])  # 相手の対戦ポケモンへの 30 ダメージは今までどおり

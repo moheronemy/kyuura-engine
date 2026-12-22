@@ -47431,7 +47431,7 @@ def discard_protection(state: GameState) -> tuple[tuple[int, str], ...]:
 def log_discard_protected(state: GameState, player: int, **source: Any) -> None:
     """v0.119: ［アレルギーほうし］で、トラッシュのカードへのワザ・特殊能力の効果が起こらなかったことのログ ``discard_protected``（公開。``protected_by`` は力の並び。``source`` はワザ
     ``effect``・``element``、特殊能力 ``power`` など）。"""
-    state.add_event("discard_protected", player=player, protected_by=[list(item) for item in discard_protection(state)], **source)
+    state.add_event("discard_protected", player=player, protected_by=tuple(tuple(item) for item in discard_protection(state)), **source)
 
 
 def require_discard_not_protected(state: GameState, use: PowerUse) -> None:

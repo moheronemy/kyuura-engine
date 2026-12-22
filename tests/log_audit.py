@@ -12071,7 +12071,7 @@ def s2a_problems(state) -> list[str]:
             if e["kind"] != "convention_applied" or e.get("convention") not in TR22_RULES:
                 continue
             player, source, pids = e.get("player"), e.get("source"), e.get("pokemon_ids")
-            ok = (player in (0, 1) and type(source) is str and "#" in source and type(pids) is list and bool(pids) and all(type(x) is int for x in pids)
+            ok = (player in (0, 1) and type(source) is str and "#" in source and isinstance(pids, (list, tuple)) and bool(pids) and all(type(x) is int for x in pids)
                   and len(set(pids)) == len(pids)
                   and any(x["kind"] == "attack" and x.get("turn") == e.get("turn") and x.get("player") == player for x in log[:i]))
             if ok:
@@ -12093,7 +12093,7 @@ def s2a_problems(state) -> list[str]:
             if e["kind"] != "convention_applied" or e.get("convention") not in TR20_RULES:
                 continue
             player, source, pids = e.get("player"), e.get("source"), e.get("pokemon_ids")
-            ok = (player in (0, 1) and type(source) is str and "#" in source and type(pids) is list and bool(pids) and all(type(x) is int for x in pids)
+            ok = (player in (0, 1) and type(source) is str and "#" in source and isinstance(pids, (list, tuple)) and bool(pids) and all(type(x) is int for x in pids)
                   and len(set(pids)) == len(pids))
             if ok:
                 ok = any(x["kind"] == "attack" and x.get("turn") == e.get("turn") and x.get("player") == player for x in log[:i])
