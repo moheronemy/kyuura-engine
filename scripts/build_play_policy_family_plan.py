@@ -942,6 +942,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_KEEP_VOIDED_DISCARD_COIN'],
      'note': 'KP2 の規約（ワザの、相手のエネルギーカードのトラッシュだけを決めるコイン）。選んだポケモンへのコイン・［だつりょくえき］は入っていない'},
 })
+# v0.375（docs/play-convention-tr81-v0.375.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-DISCARD-PROTECTED-COIN-FLIPPED": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.375.0',
+     'set': ['CS-KYUURA-PLAY-TR81', 1],
+     'document': 'docs/play-convention-tr81-v0.375.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-DISCARD-PROTECTED-COIN-FLIPPED', 1],
+     'scenes': ['UNRESOLVED_DISCARD_PROTECTED_COIN'],
+     'note': 'AP1 の規約（トラッシュのカードを動かすことだけを決めるワザのコイン）。宣言する特殊能力（AP2）は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

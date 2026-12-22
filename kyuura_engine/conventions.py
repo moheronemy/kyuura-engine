@@ -3341,9 +3341,40 @@ SETS = MappingProxyType({
                                     description="v0.374 の開発用の部分的な集合: CS-KYUURA-PLAY-TR79@1 の 83 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.375（docs/play-convention-tr81-v0.375.md）: ［アレルギーほうし］で効果を受けないトラッシュのカードを動かすことだけを決めるコインも、説明どおり投げる（AP1。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K3）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR81@1 だけに入れる
+TR81_SET_ID = "CS-KYUURA-PLAY-TR81"
+TR81_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K3 の案 A: コインは説明どおり投げ、結果は使わない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR81_REFERENCES = ('docs/play-convention-tr81-v0.375.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/damage-reactions-poison-sleep-v0.119.md',
+ 'docs/play-convention-tr21-v0.268.md')
+
+DISCARD_PROTECTED_COIN_FLIPPED_ID = "PC-DISCARD-PROTECTED-COIN-FLIPPED"
+
+_TR81_CONVENTIONS = (
+    Convention(DISCARD_PROTECTED_COIN_FLIPPED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザのコインが、トラッシュにあるカードを動かす効果だけを決め、そのカードが［アレルギーほうし］で効果を受けないときも、コインを説明どおり投げ、結果は使わない",
+               content={'adoption': TR81_ADOPTION,
+                        'applies_when': 'AP1 の停止コードで止める箇所のうち、コインが決める要素が、どれもトラッシュのカードを動かすことだけのとき',
+                        'identification': '停止コード UNRESOLVED_DISCARD_PROTECTED_COIN の、上の箇所。カード ID では分けない',
+                        'on_apply': {'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・［アレルギーほうし］を持つポケモンの場の番号）', 'effect': 'コインを説明どおり投げる。「おもて」でも、トラッシュのカードは動かない', 'order': 'コインの前に記録する'},
+                        'record': ['player', 'source', 'pokemon_ids'],
+                        'unchanged': ['コインが、ほかの移動の効果もいっしょに決める場面（止める）', '宣言する特殊能力（AP2。止める）', 'ポケモンタワーで効果が消える場面（今までどおり投げない）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_DISCARD_PROTECTED_COIN',), references=TR81_REFERENCES),
+)
+TR81_MEMBERS = tuple((c.id, c.version) for c in _TR81_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR81_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR81_SET_ID, 1): ConventionSet(TR81_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR80_SET_ID, 1)].members + TR81_MEMBERS,
+                                    description="v0.375 の開発用の部分的な集合: CS-KYUURA-PLAY-TR80@1 の 84 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3461,6 +3492,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-EVADED-EFFECT-COIN-FLIPPED-CARDS", 1): "sha256:f491dc73ff2894510a2d9cd9b338ec9f57e4ce8da5f96c3b6b6f0cf7abc43aec",  # v0.372: ［とうめい］で受けないと決まったあとの、エネルギーカードのトラッシュなどを決めるコインも、説明どおり投げる（T19b）
     ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS", 1): "sha256:417723a0109f5ed4304524a617694f7ff9b69f147a26b4001408932fd88363ad",  # v0.373: ダメージを受けないポケモンへの、［XXXXX］のコインと、「ほのおのかぜ」のコインも、説明どおり投げる（v0.4b）
     ("PC-KEEP-VOIDED-DISCARD-COIN-FLIPPED", 1): "sha256:dc3e8fd3540f12b01d317a9dc96916ab466c9515bf43f051956c4b206d3387bf",  # v0.374: ［KEEP］でなくなる、エネルギーカードのトラッシュだけを決めるコインも、説明どおり投げる（KP2）
+    ("PC-DISCARD-PROTECTED-COIN-FLIPPED", 1): "sha256:23f61f4ea93da193996e228ad6434eff6e37ee5b83ed1558ab2769cb2bebdb8f",  # v0.375: ［アレルギーほうし］で効果を受けないトラッシュのカードを動かすことだけを決めるコインも、説明どおり投げる（AP1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3544,6 +3576,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR78", 1): "sha256:380d750ed8ee565937776305503e297db781d4ef05cef0f493f2eba70ab07225",  # v0.372: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR79", 1): "sha256:1ee5a6c97f5116989284fdc5e9b37f9d4839fcb96d49c738afe0d358fcd7664c",  # v0.373: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR80", 1): "sha256:8b18b34fe3ea32ec99c505b69d12b21256e75157350ee5827fd8016a9c95142c",  # v0.374: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR81", 1): "sha256:24edb115ed1be8b8f1c79cd5182f876f925ee6ec313c702347d93c8052d60b4b",  # v0.375: 開発用の部分的な集合
 })
 
 

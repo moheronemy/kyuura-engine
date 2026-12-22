@@ -1780,10 +1780,12 @@ class Coin(Element):
                 protected = [type(element).__name__ for element in targeted if element.discard_protected(run)]
                 if protected:
                     # v0.119（AP1。docs 8 章）: ［アレルギーほうし］でトラッシュのカードが効果を受けない要素だけ（処理の対象がないと読むか、効果を受けないだけと読むかで、投げるかが変わる）
-                    raise run.res.question("discard_protected_coin", f"ワザ {run.key} のコインが決める要素 {protected}・［アレルギーほうし］ "
-                                                                     f"{list(E.discard_protection(run.state))}")
-                raise run.res.question("leave_locked_coin", f"ワザ {run.key} のコインが決める要素 {[type(element).__name__ for element in targeted]} は、どれも"
-                                                            "はなれられないポケモンの移動だけ")
+                    # v0.375（決定用の一覧の K3）: 決める要素がどれもそうで、続行規約があれば、説明どおり投げ、結果は使わない（あとの要素の ``protected_discard`` が効果を無効にする）
+                    protected_discard_coin(run, f"ワザ {run.key} のコインが決める要素 {protected}・［アレルギーほうし］ {list(E.discard_protection(run.state))}",
+                                           apply=len(protected) == len(targeted))
+                else:
+                    raise run.res.question("leave_locked_coin", f"ワザ {run.key} のコインが決める要素 {[type(element).__name__ for element in targeted]} は、どれも"
+                                                                "はなれられないポケモンの移動だけ")
             void_coin_question(run, movable, allow_barrier=self.barrier_whole_coin_path(run),
                                allow_light_pulse=self.light_pulse_whole_coin_path(run))  # v0.229（docs/light-pulse-multi-status-coin-v0.229.md）
         by_heads = (self.count > 1 or self.per_attached is not None or self.per_opponent_energy or self.per_own_typed is not None
@@ -3637,6 +3639,17 @@ def protected_discard(run: AttackRun, element: str) -> bool:
     source = {} if attacker is None else {"pokemon": attacker[1].card, "pokemon_id": attacker[1].pokemon_id}
     E.log_discard_protected(run.state, run.player, effect=str(run.key), element=element, **source)
     return True
+
+
+def protected_discard_coin(run: AttackRun, detail: str, *, apply: bool = True) -> None:
+    """v0.375（docs/play-convention-tr81-v0.375.md）: ［アレルギーほうし］で効果を受けないトラッシュのカードを動かすことだけを決めるコインの前（AP1 の問い ``discard_protected_coin``）。
+    ``apply`` が真で続行規約があれば、規約を当てた記録を書いて戻る（呼ぶ側が説明どおり投げる）。なければ止める（状態を変える前）。"""
+    from ..conventions import continuation_for, record_application
+
+    lookup = continuation_for(run.state, QUESTIONS["discard_protected_coin"].code) if apply else None
+    if lookup is None:
+        raise run.res.question("discard_protected_coin", detail)
+    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=tuple(pid for pid, _ in E.discard_protection(run.state)))
 
 
 def _discard_protected(self, run: AttackRun) -> bool:
@@ -8373,8 +8386,8 @@ class OpponentDiscardToDeckTop(Element):
             return False
         if self.local_coin is not None and self.discard_protected(run):
             # v0.119（AP1）: このコインが決めるのは、効果を受けない相手のトラッシュのカードを動かすことだけ（処理の対象がないと読めば投げない）
-            raise run.res.question("discard_protected_coin", f"ワザ {run.key} の相手のトラッシュのカードを山札の上にのせる要素・［アレルギーほうし］ "
-                                                             f"{list(E.discard_protection(run.state))}")
+            # v0.375（決定用の一覧の K3）: 続行規約があれば、説明どおり投げ、結果は使わない（下の ``protected_discard`` が効果を無効にする）
+            protected_discard_coin(run, f"ワザ {run.key} の相手のトラッシュのカードを山札の上にのせる要素・［アレルギーほうし］ {list(E.discard_protection(run.state))}")
         if self.local_coin is not None and run.flip(1).results[0] is not self.local_coin:
             return False
         if protected_discard(run, "discard_to_deck_top"):

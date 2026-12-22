@@ -7342,7 +7342,11 @@
     "docs/damage-reactions-poison-sleep-v0.119.md"
    ],
    "candidate": "PC-NULLIFIED-ELEMENT-COIN",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-DISCARD-PROTECTED-COIN-FLIPPED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DISCARD_PROTECTED_POWER_USE",
