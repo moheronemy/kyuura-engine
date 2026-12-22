@@ -1,0 +1,83 @@
+{
+ "format": "kyuura-play-convention-tr81/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr81-v0.375.md",
+ "branch": "claude/k3-discard-coin-v0375",
+ "base_commit": "4309f1f",
+ "engine_version": "0.375.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K3",
+  "statements": [
+   "案 A: コインは説明どおり投げ、結果は使わない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-DISCARD-PROTECTED-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:23f61f4ea93da193996e228ad6434eff6e37ee5b83ed1558ab2769cb2bebdb8f",
+  "scenes": [
+   "UNRESOLVED_DISCARD_PROTECTED_COIN"
+  ],
+  "paths": [],
+  "rulings": "AP1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR81",
+  "version": 1,
+  "digest": "sha256:24edb115ed1be8b8f1c79cd5182f876f925ee6ec313c702347d93c8052d60b4b",
+  "members": 85,
+  "based_on": "CS-KYUURA-PLAY-TR80@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "8f2f01d",
+  "set": "CS-KYUURA-PLAY-TR81@1",
+  "games": 1,
+  "calls": [
+   1275
+  ],
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr81_v0_375.py",
+  "new_tests": 10,
+  "full": [
+   {
+    "commit": "8f2f01d",
+    "modules": 549,
+    "tests": 11303,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "12a54c6",
+    "modules": 549,
+    "tests": 11303,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
