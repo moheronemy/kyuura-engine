@@ -11675,6 +11675,10 @@
     [
      "PC-NULLIFIED-DAMAGE-COIN-FLIPPED",
      1
+    ],
+    [
+     "PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS",
+     1
     ]
    ]
   },

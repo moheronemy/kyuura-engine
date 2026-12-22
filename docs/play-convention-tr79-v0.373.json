@@ -1,0 +1,49 @@
+{
+ "format": "kyuura-play-convention-tr79/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr79-v0.373.md",
+ "branch": "claude/k1-prevented-coin-v0373",
+ "base_commit": "916c3eb",
+ "engine_version": "0.373.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K1（v0.4b）",
+  "statements": [
+   "案 A: コインは説明どおり投げ、結果は使わない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:417723a0109f5ed4304524a617694f7ff9b69f147a26b4001408932fd88363ad",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_COIN_DAMAGE"
+  ],
+  "paths": [
+   "chosen_target",
+   "chosen_bench_coins",
+   "group_power_coins"
+  ],
+  "rulings": "v0.4b",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ],
+  "replaces": "PC-NULLIFIED-DAMAGE-COIN-FLIPPED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR79",
+  "version": 1,
+  "digest": "sha256:1ee5a6c97f5116989284fdc5e9b37f9d4839fcb96d49c738afe0d358fcd7664c",
+  "members": 83,
+  "based_on": "CS-KYUURA-PLAY-TR78@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

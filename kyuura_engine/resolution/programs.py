@@ -1905,6 +1905,17 @@ def prevented_chosen_target_lookup(run: AttackRun):
     return continuation_for_path(run.state, QUESTIONS["prevented_coin_damage"].code, CHOSEN_TARGET_COIN_PATH)
 
 
+def prevented_coin_path_stop(run: AttackRun, target: PokemonInPlay, path: str, detail: str, error: UnsupportedError | None = None) -> None:
+    """v0.373（docs/play-convention-tr79-v0.373.md）: ダメージを受けない 1 匹へのダメージだけを決めるコインの前（v0.4b の問い ``prevented_coin_damage``）。この経路 ``path`` の続行規約があれば、
+    規約を当てた記録を書いて戻る（呼ぶ側が説明どおり投げ、結果は場を変えない）。なければ止める（状態を変える前）。"""
+    from ..conventions import continuation_for_path, record_application
+
+    lookup = continuation_for_path(run.state, QUESTIONS["prevented_coin_damage"].code, path)
+    if lookup is None:
+        raise run.res.question("prevented_coin_damage", detail, error)
+    record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=(target.pokemon_id,))
+
+
 def prevented_coin_damage_stop(run: AttackRun, pokemon_ids: list[int], detail: str, error: UnsupportedError | None = None) -> None:
     """ダメージの量だけを決めるコインの前で、受けるポケモンがみなダメージの要素を無効にする状態のとき（v0.4b の問い ``prevented_coin_damage``）。
 
@@ -10233,7 +10244,8 @@ class ChosenBenchCoinDamage(Element):
         void = first_void(run.res, run.incoming(), 1 - run.player, target)
         if void is not None:
             # このコインが決めるのは、選んだ控えポケモンへのダメージだけで、そのポケモンはダメージを受けない（見えない壁）。v0.4b と同じ問い（投げるかが決まらない）
-            raise run.res.question("prevented_coin_damage", f"ダメージを受けない控えポケモン {target.pokemon_id}（見えない壁）へのダメージだけを決めるコイン")
+            # v0.373（docs/play-convention-tr79-v0.373.md。決定用の一覧の K1）: その経路を持つ続行規約があれば、説明どおり投げ、結果は使わない（ダメージの無効は下の処理が当てる）
+            prevented_coin_path_stop(run, target, "chosen_bench_coins", f"ダメージを受けない控えポケモン {target.pokemon_id}（見えない壁）へのダメージだけを決めるコイン")
         flips = run.flip(self.coins, by_heads=True)
         guarded_damages(run, self, [(E.OPPONENT_BENCH, target.pokemon_id, flips.heads * self.per, False)], record=True)  # v0.65: ［ベンチガード］
 
@@ -16768,13 +16780,16 @@ def declared_power_amounts(run: AttackRun, element: Damage) -> None:
         owner, receiver = 1 - run.player, run.opponent_active()
         void = first_void(res, run.incoming(), owner, receiver)
         if void is not None:
-            raise res.question("prevented_coin_damage", f"ポケモン {receiver.pokemon_id}（［XXXXX］のコイン）", E.prevented_coin_damage_error(receiver.pokemon_id, void.implementation.kind))
+            # v0.373（決定用の一覧の K1）: その経路を持つ続行規約があれば、説明どおり「うら」まで投げ、結果は使わない（どの「おもて」の数でも結果は同じなので、先読みの組は 1 つ）
+            prevented_coin_path_stop(run, receiver, "group_power_coins", f"ポケモン {receiver.pokemon_id}（［XXXXX］のコイン）", E.prevented_coin_damage_error(receiver.pokemon_id, void.implementation.kind))
         definition = state.definitions[card_id]
         step = 2 if holder_id == attacker.pokemon_id else 6
         label = f"［{definition.powers[power_index].name_ja}］"
         found_classes: list = []
 
-        def classes(per=effect.per, step=step, label=label, holder_card=holder_card, found_classes=found_classes):
+        def classes(per=effect.per, step=step, label=label, holder_card=holder_card, found_classes=found_classes, void=void):
+            if void is not None:
+                return capped_classes(0)
             if not found_classes:
                 found_classes.append(bonus_classes(run, element, per, step, label, holder_card))
             return found_classes[0]

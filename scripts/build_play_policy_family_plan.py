@@ -916,6 +916,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_EVADED_EFFECT_COIN'],
      'note': 'T19b の規約（v0.358 の場面と、エネルギーのトラッシュ・カードをもどす効果・カウンターをとりのぞいたあとの特殊状態を決めるコイン）。TR78 では v0.358 の規約と入れかえている。ほかの効果のコインは入っていない'},
 })
+# v0.373（docs/play-convention-tr79-v0.373.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K1（v0.4b） の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.373.0',
+     'set': ['CS-KYUURA-PLAY-TR79', 1],
+     'document': 'docs/play-convention-tr79-v0.373.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS', 1],
+     'scenes': ['UNRESOLVED_PREVENTED_COIN_DAMAGE'],
+     'note': 'v0.4b の規約（v0.328 の場面と、［XXXXX］のコイン・ダメージのあとに選んだ控えへのコイン）。TR79 では v0.328 の規約と入れかえている。続けて投げるコインなどは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
