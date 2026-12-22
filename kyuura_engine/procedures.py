@@ -37,7 +37,7 @@ from .effects import (
 from .conventions import continuation_for, continuation_for_path, path_limited, record_application, stop_without_continuation  # v0.142: 止める前の続行規約の照会（v0.143: 分岐の手前の照会と規約を当てた記録）
 from .errors import UnsupportedError
 from .persistent import (KNOCK_OUT, USED, dealt_attack_damage_reductions, knockout_survivals, received_attack_damage_bonuses, remove_expired_persistent_effects, remove_on_damage, remove_persistent_effects,
-                         remove_source_left_effects, remove_turn_start_expired_persistent_effects, require_can_leave)
+                         knockout_lock_continuation, remove_source_left_effects, remove_turn_start_expired_persistent_effects, require_can_leave, unstated_knockout_lock)
 from .state import ATTACK_FIELD_POWER_SUPPRESSION, GUARD_SCOPE_ATTACK, OPPONENT_POWER_SUPPRESSION, POWER_SUPPRESSION, Halt, Phase
 from .history import note_turn_start
 from .history import prune as prune_history
@@ -1411,6 +1411,11 @@ def knock_out(state: GameState, owner: int, pokemon: PokemonInPlay, simultaneous
     p = state.players[owner]
     # v0.93: きぜつの例外を書いていない「バトル場をはなれられない」効果（AL1）は、きぜつの処理の前（``resolution.flow``）に止める（ここに来たら漏れ）
     require_can_leave(state, owner, pokemon, knock_out=True)
+    if unstated_knockout_lock(state, owner, pokemon) is not None:
+        # v0.377（docs/play-convention-tr83-v0.377.md。決定用の一覧の K6）: 続行規約でここまで来た。きぜつの処理の前に、規約を当てた記録を書く
+        from .conventions import record_application
+
+        record_application(state, knockout_lock_continuation(state), player=owner, pokemon_id=pokemon.pokemon_id)
     returns = energy_discard_plan(state, pokemon, pokemon.energy, cause=DISCARD_BY_KNOCK_OUT)  # v0.82: リサイクルエネルギー（場をはなれる前の場で決める）
     was_active = p.active is pokemon
     if was_active:

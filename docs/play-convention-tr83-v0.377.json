@@ -1,0 +1,44 @@
+{
+ "format": "kyuura-play-convention-tr83/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr83-v0.377.md",
+ "branch": "claude/k6-leave-lock-ko-v0377",
+ "base_commit": "b162b05",
+ "engine_version": "0.377.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K6",
+  "statements": [
+   "案 A: きぜつして、トラッシュに置く"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:009afa950d3f542cd02c63297105ddd68d367ef412c3f2f75078440d85ca2163",
+  "scenes": [
+   "UNRESOLVED_LEAVE_LOCK_KNOCKOUT"
+  ],
+  "paths": [],
+  "rulings": "AL1",
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR83",
+  "version": 1,
+  "digest": "sha256:54b45ded089a8d2beaeb4381ba91bfd38106d24128fa2f88fc2591df1e73b3a5",
+  "members": 86,
+  "based_on": "CS-KYUURA-PLAY-TR82@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

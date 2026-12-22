@@ -311,11 +311,26 @@ def leave_lock(state: GameState, owner: int, pokemon: PokemonInPlay, *, knock_ou
     if state.players[owner].active is not pokemon:
         return None
     if knock_out:
-        if all(e.knockout_exception for e in pokemon.persistent_effects if isinstance(e, PeriodLeaveLock)):
-            return None
-        return next((e for e in leave_locks(state, pokemon) if not e.knockout_exception), None)
+        lock = unstated_knockout_lock(state, owner, pokemon)
+        # v0.377（docs/play-convention-tr83-v0.377.md。決定用の一覧の K6）: 続行規約があれば、例外を書いていない効果も、きぜつの処理を止めない
+        return None if lock is None or knockout_lock_continuation(state) is not None else lock
     locks = leave_locks(state, pokemon)
     return locks[0] if locks else None
+
+
+def unstated_knockout_lock(state: GameState, owner: int, pokemon: PokemonInPlay) -> PeriodLeaveLock | None:
+    """バトル場の ``pokemon`` が今受けている、きぜつの例外を書いていない「バトル場をはなれられない」効果（最初のもの。なければ None）。続行規約を見ない（v0.377 で ``leave_lock`` から分けた）。"""
+    if state.players[owner].active is not pokemon or all(e.knockout_exception for e in pokemon.persistent_effects if isinstance(e, PeriodLeaveLock)):
+        return None
+    return next((e for e in leave_locks(state, pokemon) if not e.knockout_exception), None)
+
+
+def knockout_lock_continuation(state: GameState):
+    """v0.377: AL1 の続行規約（例外を書いていない効果を受けたポケモンも、きぜつする）。なければ None。状態を変えない。"""
+    from .conventions import continuation_for
+    from .effects import LEAVE_LOCK_KNOCKOUT_CODE
+
+    return continuation_for(state, LEAVE_LOCK_KNOCKOUT_CODE)
 
 
 def require_can_leave(state: GameState, owner: int, pokemon: PokemonInPlay, *, knock_out: bool = False) -> None:
