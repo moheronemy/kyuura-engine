@@ -1864,6 +1864,17 @@ def _bench_coin_targets(element: Element, run: AttackRun) -> list[PokemonInPlay]
     return list(element.targets(run))
 
 
+CHOSEN_TARGET_COIN_PATH = "chosen_target"  # v0.328: v0.4b の続行規約の経路（選んだ個体へのダメージだけを決めるコイン）
+
+
+def prevented_chosen_target_lookup(run: AttackRun):
+    """v0.328（docs/play-convention-tr49-v0.328.md。決定用の一覧の H2）: 先に選んだ個体がダメージを受けないとき、そのダメージだけを決めるコインを投げる続行規約（なければ None）。
+    状態を変えない（選べるかの確かめと、コインの前の両方で使う。記録はコインの前に書く）。"""
+    from ..conventions import continuation_for_path
+
+    return continuation_for_path(run.state, QUESTIONS["prevented_coin_damage"].code, CHOSEN_TARGET_COIN_PATH)
+
+
 def prevented_coin_damage_stop(run: AttackRun, pokemon_ids: list[int], detail: str, error: UnsupportedError | None = None) -> None:
     """ダメージの量だけを決めるコインの前で、受けるポケモンがみなダメージの要素を無効にする状態のとき（v0.4b の問い ``prevented_coin_damage``）。
 
@@ -12455,8 +12466,8 @@ class TargetDamage(Element):
         if run.state.is_face_down(pokemon):
             return None
         problem = self._coin_problem(run, owner, pokemon)
-        if problem is not None:
-            return problem
+        if problem is not None and not (problem[0] == "prevented_coin_damage" and prevented_chosen_target_lookup(run) is not None):
+            return problem  # v0.328: 続行規約があれば、ダメージを受けないポケモンも選べる（コインは投げ、結果は使わない）
         check = getattr(self.base, "choice_problem", None)  # 選んだポケモンを読む基本となるダメージ（ろうでんの「水」エネルギーの数え方）
         problem = None if check is None else check(run, pokemon)
         if problem is not None:
@@ -12500,7 +12511,12 @@ class TargetDamage(Element):
         coins = self._coins(run)
         problem = self._coin_problem(run, owner, pokemon)
         if problem is not None:
-            raise run.res.question(*problem)
+            lookup = prevented_chosen_target_lookup(run) if problem[0] == "prevented_coin_damage" else None
+            if lookup is None:
+                raise run.res.question(*problem)
+            from ..conventions import record_application
+
+            record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=(pokemon.pokemon_id,))  # v0.328（v0.269 と同じ項目）
         if self.local_gate is not None and run.flip(1).results[0] is not self.local_gate:
             return False
         flips = run.flip(coins, by_heads=getattr(self.base, "by_heads", False)) if coins else None

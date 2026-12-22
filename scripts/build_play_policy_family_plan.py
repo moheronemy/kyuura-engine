@@ -526,6 +526,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SCRAM_TIMING#command'],
      'note': 'SC1 の規約（相手のワザの途中で残りHPが「10」になった時点で［ずらかる］をはたらかせる）。「10」を通りすぎる場面・2 匹が同時の場面・族のほかのコードは入っていない'},
 })
+# v0.328（docs/play-convention-tr49-v0.328.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-NULLIFIED-DAMAGE-COIN-FLIPPED": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.328.0',
+     'set': ['CS-KYUURA-PLAY-TR49', 1],
+     'document': 'docs/play-convention-tr49-v0.328.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-NULLIFIED-DAMAGE-COIN-FLIPPED', 1],
+     'scenes': ['UNRESOLVED_PREVENTED_COIN_DAMAGE'],
+     'note': 'v0.4b の規約（v0.269 の箇所と、先に選んだ 1 匹へのダメージだけを決めるコイン）。TR49 では v0.269 の規約と入れかえている。v0.4b のほかの箇所・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -1,0 +1,82 @@
+{
+ "format": "kyuura-play-convention-tr49/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr49-v0.328.md",
+ "branch": "claude/h2-prevented-coin-v0328",
+ "base_commit": "b1b5729",
+ "engine_version": "0.328.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H2",
+  "statements": [
+   "案 A: 控えを選び、コインを投げる。結果は使わない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-NULLIFIED-DAMAGE-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:7ed3cdcb85a8901d0825720ff576ef9b2b9c87838647c25d59423bafbd2a0433",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_COIN_DAMAGE"
+  ],
+  "paths": [
+   "chosen_target"
+  ],
+  "rulings": "v0.4b",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ],
+  "replaces": "PC-PREVENTED-COIN-DAMAGE-FLIPPED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR49",
+  "version": 1,
+  "digest": "sha256:991bee6afbb0da845e67851dd87c102cd4d9d3706db7ee7266f8ca1c7bd6f459",
+  "members": 66,
+  "based_on": "CS-KYUURA-PLAY-TR48@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "773f973",
+  "set": "CS-KYUURA-PLAY-TR49@1",
+  "games": 2,
+  "rejections_before": 7,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 2
+  },
+  "convention_applied": 8,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr49_v0_328.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "773f973",
+    "modules": 502,
+    "tests": 10841,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "b525f6d",
+    "modules": 502,
+    "tests": 10841,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
