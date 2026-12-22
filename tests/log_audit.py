@@ -8376,6 +8376,8 @@ def log_problems(state) -> list[str]:
                                for key, eff, _ in working_continuous(hpid, IncreaseOpponentActiveRetreatCost))
             reductions = sorted((hpid, key, eff.amount) for hpid in in_play if pokemon_owner.get(hpid) == e["player"]
                                 for key, eff, _ in working_continuous(hpid, ReduceOwnActiveRetreatCost))
+            if goop_gases:
+                increases, reductions = [], []  # v0.345（docs/audit-goop-gas-retreat-v0.345.md）: まきちらせ!ベトベトガスなどで、おたがいの場の特殊能力の力が消えている
             # v0.57: 場のスタジアム（ロケット団の特訓ジムは決まって + 1、ハナダシティジムは「カスミのポケモン」なら決まって − 1）。ログから組み立てた場のスタジアムと、
             # にげるポケモンの今の姿の名前で求める（エンジンの ``retreat_cost`` とは別に）
             stadium_terms: list[tuple[int, int]] = []
