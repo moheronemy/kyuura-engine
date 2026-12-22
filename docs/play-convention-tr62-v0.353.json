@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr62/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr62-v0.353.md",
+ "branch": "claude/j13-rr1-v0353",
+ "base_commit": "7453cb8",
+ "engine_version": "0.353.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J13",
+  "statements": [
+   "案 A: 入れ替えのあと、ベンチで受ける（10 ダメージ）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-PURSUIT-AFTER-SWITCH",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:d3791c956082a99f5247ff38f1170bc75f171ea167d82c290385ab64f218adfc",
+  "scenes": [
+   "UNRESOLVED_RETREAT_REACTION_TIMING"
+  ],
+  "paths": [
+   "pursuit_after_switch"
+  ],
+  "rulings": "RR1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "amount"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR62",
+  "version": 1,
+  "digest": "sha256:43e065a4a12aed7346512139e8f99d8ec566a299380a0aa877f6a11963207a9c",
+  "members": 75,
+  "based_on": "CS-KYUURA-PLAY-TR61@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

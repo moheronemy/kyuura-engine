@@ -12391,7 +12391,11 @@
     "docs/retreat-return-active-powers-v0.117.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）"
+   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）",
+   "adopted_convention": [
+    "PC-PURSUIT-AFTER-SWITCH",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_RETURN_IN_PLAY_TO_DECK_KNOCKOUT",
