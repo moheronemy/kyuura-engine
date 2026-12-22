@@ -10513,6 +10513,7 @@ class EachPlayerRecoversFromDiscard(EachPlayerStep):
 
 
 ATTACK_LOOK_COUNT = 3
+EACH_PLAYER_LOOK_PATH = "each_player_take_looked"  # v0.361: LT1 の続行規約の経路（おたがいのプレイヤーが、それぞれ自分の山札の上を見て選ぶ）
 
 
 def attack_deck_top_short(run: AttackRun, players: Iterable[int], count: int) -> None:
@@ -10538,8 +10539,15 @@ class EachPlayerLooksTakesBasicEnergy(EachPlayerStep):
     look: int = ATTACK_LOOK_COUNT
     decision_kind: ClassVar[str] = TAKE_LOOKED_CARDS
 
+    def _short_lookup(self, run: AttackRun):
+        """v0.361（docs/play-convention-tr70-v0.361.md。LT1。決定用の一覧の J4）: 山札が ``look`` 枚より少ないプレイヤーは、あるだけ見る続行規約（なければ None）。状態を変えない。"""
+        from ..conventions import continuation_for_path
+
+        return continuation_for_path(run.state, QUESTIONS["attack_deck_top_short"].code, EACH_PLAYER_LOOK_PATH)
+
     def start(self, run: AttackRun) -> bool:
-        attack_deck_top_short(run, (run.player, 1 - run.player), self.look)
+        if self._short_lookup(run) is None:
+            attack_deck_top_short(run, (run.player, 1 - run.player), self.look)
         return False
 
     def _looked(self, run: AttackRun, player: int) -> tuple[int, ...]:
@@ -10555,6 +10563,15 @@ class EachPlayerLooksTakesBasicEnergy(EachPlayerStep):
         for current in range(stage, 2):
             player = self.chooser(run, current)
             looked = self._looked(run, player)
+            if len(looked) < self.look:
+                # v0.361（LT1 の続行規約）: 記録を書いて、あるだけ見る。0 枚なら何もしない（山札を見ないので、切らない）。``start`` が、規約がなければ見る前に止めている
+                from ..conventions import record_application
+
+                record_application(run.state, self._short_lookup(run), player=run.player, source=str(run.key), target_owner=player, required=self.look, available=len(looked),
+                                   processed=len(looked))
+                if not looked:
+                    run.state.add_event("look_at_deck_top_none", player=player, owner=player, effect=str(run.key))
+                    continue
             run.state.add_event("look_at_deck_top", player=player, owner=player, count=len(looked), cards=looked, effect=str(run.key))
             options = self.options(run, player)
             # v0.84（docs/light-powers-evolution-v0.84.md 2 章の A3）: 見た中に基本エネルギーカードがなくても（選べるものが 0）、決定を出してそのプレイヤーの答えを待つ。
