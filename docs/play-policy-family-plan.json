@@ -14344,6 +14344,12 @@
    "adopted_convention": [
     "PC-TRANSPARENCY-COIN-BOARD-ORDER",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-TRANSPARENCY-COIN-RECEIVING-ORDER",
+     1
+    ]
    ]
   },
   {

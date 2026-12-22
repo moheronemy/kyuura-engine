@@ -1284,6 +1284,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-ATTACK-DECK-TOP-SHORT@1: 「おたがいのプレイヤーは、それぞれ、自分の山札の上からカードを3枚見る。その後、それぞれ、見た中にある「基本エネルギーカード」を好きなだけ選び出し、…」というワザで、山札が 3 枚より少ないプレイヤーは、あるだけ見て、そのあとの処理を行う。0 枚のプレイヤーは何もしない。「みらいよち」は、PC-ARRANGE-DECK-TOP-SHORT@1 と同じ。",
      "reading": "停止コード UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）で止める箇所のうち、v0.335 の経路と、programs.EachPlayerLooksTakesBasicEnergy。continuation_for_path で引く。ほかのワザ・厳密側の停止（LT1）は active のまま"},
 ]
+# v0.362（docs/play-convention-tr71-v0.362.md）: ［とうめい］のポケモンが、ワザの効果で［とうめい］のポケモンと入れ替わるとき、［とうめい］のコインは、ワザの処理で受ける順に投げる続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J5 の案 A）。この記録は実装と同じ単位で入力へ
+TR71_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J5 の案 A: ワザの処理で受ける順に投げる（先に入れ替え、次に「どく」）。入れ方は続行規約・1 項目 1 版。規約 PC-TRANSPARENCY-COIN-RECEIVING-ORDER@1・集合 CS-KYUURA-PLAY-TR71@1・TR71 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR71-SET", "source": TR71_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR71@1（CS-KYUURA-PLAY-TR70@1 の 80 規約のうち、PC-TRANSPARENCY-COIN-BOARD-ORDER@1 を PC-TRANSPARENCY-COIN-RECEIVING-ORDER@1 に入れかえた 80 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR71@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR71-TRANSPARENCY-COIN-RECEIVING-ORDER", "source": TR71_AGREEMENT_SOURCE,
+     "statement": "PC-TRANSPARENCY-COIN-RECEIVING-ORDER@1: 1 つのワザで、「とうめい」を持つ対戦ポケモンが入れ替えの効果を受け、「その後」、入れ替わった「とうめい」を持つポケモンが別の効果を受けるとき、「とうめい」のコインは、受ける順（入れ替え、次にその後の効果）に投げる。ほかの場面は、PC-TRANSPARENCY-COIN-BOARD-ORDER@1 と同じ（バトル場 → ベンチの並びの順）。",
+     "reading": "停止コード UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）で止める 1 か所（resolution.kernel._evasion_order_continue）。v0.283 の場面は continuation_for、入れ替わったポケモンは continuation_for_path で引く。ほかの場面・厳密側の停止（T27）は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1426,7 +1438,7 @@ DECISION_STATUS = {
                                      "PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま。v0.353: UNRESOLVED_RETREAT_REACTION_TIMING（RR1）のうち、「おいうち」のダメージの場所を、CS-KYUURA-PLAY-TR62@1 の規約 PC-PURSUIT-AFTER-SWITCH@1（入れ替えのあと、ベンチで受ける）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.354: UNRESOLVED_SCRAM_POWER_RESTORED（SC2）を、CS-KYUURA-PLAY-TR63@1 の規約 PC-SCRAM-NOT-ON-POWER-RETURN@1（力がもどっても、はたらかない）として採用。厳密側は未決のまま。v0.359: UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT（DR8）を、CS-KYUURA-PLAY-TR68@1 の規約 PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1（説明どおりコインを投げ、トラッシュする）として採用。厳密側は未決のまま")},
     "DEC-ORDER-RULE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR34-TRANSPARENCY-COIN-BOARD-ORDER", "AGR-PLAY-TR35-POST-KNOCKOUT-POWERS-OWNER-ORDER",
                                                        "AGR-PLAY-TR36-DAMAGE-TRIGGERS-OWNER-ORDER", "AGR-PLAY-TR39-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN",
-                                                       "AGR-PLAY-TR41-NINJA-TRICK-BEFORE-ATTACK-COINS", "AGR-PLAY-TR50-ATTACK-CHECKS-ONE-COIN-EACH", "AGR-PLAY-TR58-FOCUS-BAND-BEFORE-EXP-ALL"],
+                                                       "AGR-PLAY-TR41-NINJA-TRICK-BEFORE-ATTACK-COINS", "AGR-PLAY-TR50-ATTACK-CHECKS-ONE-COIN-EACH", "AGR-PLAY-TR58-FOCUS-BAND-BEFORE-EXP-ALL", "AGR-PLAY-TR71-TRANSPARENCY-COIN-RECEIVING-ORDER"],
                        "note": ("v0.283: UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）を、続行側の集合 CS-KYUURA-PLAY-TR34@1 の規約 PC-TRANSPARENCY-COIN-BOARD-ORDER@1"
                                 "（バトル場 → ベンチの並びの順にコインを投げる。処理の順が並びの順と同じときだけ）として採用。v0.284: UNRESOLVED_POST_KNOCKOUT_POWERS_ORDER（P32）を、"
                                 "CS-KYUURA-PLAY-TR35@1 の規約 PC-POST-KNOCKOUT-POWERS-OWNER-ORDER@1（持ち主が順番を選ぶ。同じ持ち主の候補だけ）として採用。v0.285: "
@@ -1435,7 +1447,7 @@ DECISION_STATUS = {
                                 "v0.289: UNRESOLVED_ATTACK_CHECK_CONFUSION（AC6。手順 4 の失敗と、こんらんのコイン）を、CS-KYUURA-PLAY-TR39@1 の規約 "
                                 "PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN@1（手順 4 でワザが失敗したら、こんらんのコインは投げない）として採用。AC13 は止まるまま。"
                                 "v0.291: UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER（NT1。変わり身の術の入れ替えと、ワザの要素より先に投げるコイン）を、CS-KYUURA-PLAY-TR41@1 の規約 "
-                                "PC-NINJA-TRICK-BEFORE-ATTACK-COINS@1（入れ替えが先。コインはそのあと）として採用。厳密側は未決のまま。v0.329: UNRESOLVED_MULTIPLE_ATTACK_CHECKS（AC13）のうち、ワザで受けた効果だけの場面を、CS-KYUURA-PLAY-TR50@1 の規約 PC-ATTACK-CHECKS-ONE-COIN-EACH@1（効果ごとに 1 枚ずつ、受けた順）として採用。［はんこう］と重なる場面・厳密側は未決のまま。v0.337: UNRESOLVED_KO_PREVENTION_ORDER（G40・G16）のうち、同じ対戦ポケモンのきあいのハチマキと学習装置の順番を、CS-KYUURA-PLAY-TR58@1 の規約 PC-FOCUS-BAND-BEFORE-EXP-ALL@1（きあいのハチマキが先）として採用。ほかの組み合わせ・厳密側は未決のまま")},
+                                "PC-NINJA-TRICK-BEFORE-ATTACK-COINS@1（入れ替えが先。コインはそのあと）として採用。厳密側は未決のまま。v0.329: UNRESOLVED_MULTIPLE_ATTACK_CHECKS（AC13）のうち、ワザで受けた効果だけの場面を、CS-KYUURA-PLAY-TR50@1 の規約 PC-ATTACK-CHECKS-ONE-COIN-EACH@1（効果ごとに 1 枚ずつ、受けた順）として採用。［はんこう］と重なる場面・厳密側は未決のまま。v0.337: UNRESOLVED_KO_PREVENTION_ORDER（G40・G16）のうち、同じ対戦ポケモンのきあいのハチマキと学習装置の順番を、CS-KYUURA-PLAY-TR58@1 の規約 PC-FOCUS-BAND-BEFORE-EXP-ALL@1（きあいのハチマキが先）として採用。ほかの組み合わせ・厳密側は未決のまま。v0.362: UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）のうち、同じワザの効果で入れ替わったポケモンの場面を、CS-KYUURA-PLAY-TR71@1 の規約 PC-TRANSPARENCY-COIN-RECEIVING-ORDER@1（受ける順。v0.283 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま")},
     "DEC-NULLIFIED-COINS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR7-NULLIFIED-STATUS-COIN", "AGR-PLAY-TR21-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED",
                                                                             "AGR-PLAY-TR22-PREVENTED-COIN-DAMAGE-FLIPPED", "AGR-PLAY-TR23-EVADED-EFFECT-COIN-FLIPPED",
                                                                             "AGR-PLAY-TR27-EFFECT-AFTER-NO-DAMAGE-APPLIES", "AGR-PLAY-TR49-NULLIFIED-DAMAGE-COIN-FLIPPED", "AGR-PLAY-TR55-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", "AGR-PLAY-TR59-COUNTER-SHIFT-OWN-SIDE-ONLY", "AGR-PLAY-TR67-EVADED-EFFECT-COIN-FLIPPED-STATUSES"],
@@ -3339,6 +3351,17 @@ UPDATES = [
                          'UNRESOLVED_ATTACK_DECK_TOP_SHORT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR70-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.362.0',
+     'work': '［とうめい］のポケモンが、ワザの効果で［とうめい］のポケモンと入れ替わるとき、［とうめい］のコインは、ワザの処理で受ける順に投げる続行規約 1 件（T27。決定用の一覧の J5）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR71@1）',
+     'document': 'docs/play-convention-tr71-v0.362.md',
+     'base': {'commit': 'fd4185e', 'branch_of_base': 'main（0.361.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR71-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-ORDER-RULE の合意・注記）',
+                         'UNRESOLVED_TRANSPARENCY_COIN_ORDER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR71-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

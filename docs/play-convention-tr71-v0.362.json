@@ -1,0 +1,49 @@
+{
+ "format": "kyuura-play-convention-tr71/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr71-v0.362.md",
+ "branch": "claude/j5-t27-v0362",
+ "base_commit": "fd4185e",
+ "engine_version": "0.362.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J5",
+  "statements": [
+   "案 A: ワザの処理で受ける順に投げる（先に入れ替え、次に「どく」）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSPARENCY-COIN-RECEIVING-ORDER",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:ea5f90059361a2e36ca71ad3d75b9b81d56bca6c2ed12cb1cef58e94f1ae312f",
+  "scenes": [
+   "UNRESOLVED_TRANSPARENCY_COIN_ORDER"
+  ],
+  "paths": [
+   "switched_in"
+  ],
+  "rulings": "T27",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "target",
+   "pokemon_ids"
+  ],
+  "replaces": "PC-TRANSPARENCY-COIN-BOARD-ORDER"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR71",
+  "version": 1,
+  "digest": "sha256:9d86158a5d33720887cb17323e98d0c05053fc27b72578a2c021e02275f55b50",
+  "members": 80,
+  "based_on": "CS-KYUURA-PLAY-TR70@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
