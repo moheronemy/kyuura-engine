@@ -9400,9 +9400,18 @@ class ReflectCheck(Element):
             # ふつうに続く）。どく（どくの量が記録にない）・持続する効果（与える処理がない）・2 つ以上の特殊状態は、今までどおり止める
             from ..conventions import continuation_for, record_application
 
-            lookup = continuation_for(state, QUESTIONS["mirror_move_lasting_effect"].code)
+            code = QUESTIONS["mirror_move_lasting_effect"].code
+            lookup = continuation_for(state, code)
             statuses = [kind for kind in record.reached if kind in (SLEEP, CONFUSION, PARALYSIS)]
-            if lookup is None or len(statuses) != 1 or lasting != statuses:
+            if lasting in ([POISON], [E.RETREAT_LOCK_ELEMENT], [E.ATTACK_CHECK_ELEMENT]):
+                # v0.331（docs/play-convention-tr52-v0.331.md。決定用の一覧の H4）: どく・「にげる」の禁止・手順 4 のコインの効果も、その経路を持つ続行規約（TR52 からの集合）があれば、
+                # 1 度だけ与える。量・期間などは、受けたワザの説明（登録の要素）どおり。受けたワザのその効果の要素を 1 つに決められない・特殊状態もいっしょに受けたなら、今までどおり止める
+                from ..conventions import continuation_for_path
+
+                lookup = continuation_for_path(state, code, lasting[0]) if received_element(run, record, lasting[0]) is not None and not statuses else None
+            elif len(statuses) != 1 or lasting != statuses:
+                lookup = None
+            if lookup is None:
                 raise run.res.question("mirror_move_lasting_effect", f"ポケモン {attacker.pokemon_id}（{lasting}）")
             record_application(state, lookup, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id, element=lasting[0])
         other = sorted(kind for kind in record.reached if kind not in E.REFLECTABLE_RECEIVED_ELEMENTS and kind not in lasting)  # v0.278: 規約で与える続く効果は lasting
@@ -9462,6 +9471,53 @@ class ReflectedLasting(ReflectedParalysis):
     @property
     def opponent_elements(self) -> tuple[str, ...]:
         return ()
+
+
+def received_element(run: AttackRun, record, kind: str):
+    """v0.331: 前の相手の番に受けたワザ（``record.processed``）の登録の要素のうち、効果 ``kind``（どく・「にげる」の禁止・手順 4 のコインの効果）を与えるもの。「オウムがえし」で与えるときの量・
+    期間・「1回できえる」・「それ以後」は、この要素の値を使う。ちょうど 1 つで、決まった型（``Status``・``OpponentRetreatLock``・``OpponentAttackCheck``）でなければ None（与え方が決まらない）。"""
+    definition = run.state.definitions.get(record.processed[0])
+    if definition is None:
+        return None
+    effect = run.state.effects.attack_effect(definition.id, definition.attacks[record.processed[1]], definition.attacks)
+    builder = BUILDERS.get(type(effect))
+    if builder is None:
+        return None
+    found = [element for element in builder(effect) if kind in element.opponent_elements]
+    expected = {POISON: Status, E.RETREAT_LOCK_ELEMENT: OpponentRetreatLock, E.ATTACK_CHECK_ELEMENT: OpponentAttackCheck}[kind]
+    return found[0] if len(found) == 1 and type(found[0]) is expected else None
+
+
+@dataclass(frozen=True)
+class ReflectedPoison(ReflectedLasting):
+    """受けたどくを相手の対戦ポケモンに与える効果の要素（v0.331）。どくのダメージの量（特殊などく）は、受けたワザの要素の値。受けていなければ何もしない。"""
+
+    def run(self, run: AttackRun) -> bool:
+        if not self._received(run):
+            return False
+        source = received_element(run, reflected_record(run), POISON)
+        return Status(POISON, poison_damage=source.poison_damage, poison_multiplier=source.poison_multiplier).run(run)
+
+
+@dataclass(frozen=True)
+class ReflectedOpponentLock(Element):
+    """受けた「にげる」の禁止・手順 4 のコインの効果を、相手の対戦ポケモンに与える要素（v0.331）。はたらく番は、「オウムがえし」を使った番から数え直す（受けたワザの説明の「次の相手の番」）。
+    「1回できえる」・「それ以後」は受けたワザの要素の値。受けていなければ何もしない。並びから求める効果の種類には入れない（``ReflectedLasting`` と同じ）。"""
+
+    element: str
+    phase: ClassVar[Phase] = Phase.EFFECT
+
+    @property
+    def opponent_elements(self) -> tuple[str, ...]:
+        return ()
+
+    def run(self, run: AttackRun) -> bool:
+        record = reflected_record(run)
+        if record is None or self.element not in record.reached:
+            return False
+        source = received_element(run, record, self.element)
+        given = OpponentRetreatLock() if self.element == E.RETREAT_LOCK_ELEMENT else OpponentAttackCheck(single_use=source.single_use, lasting=source.lasting)
+        return given.run(run)
 
 
 @dataclass(frozen=True)
@@ -11769,7 +11825,8 @@ BUILDERS: dict[type, Any] = {
     E.DamageIfUsedAttackLastTurn: lambda e: (UsedAttackCondition(e.target_attack_index, e.target_attack_name), Damage(OPP, Printed())),
     E.RepeatReceivedAttack: lambda e: (RepeatReceivedAttack(),),
     E.ReflectReceivedDamageAndEffects: lambda e: (ReflectCheck(), ReflectedDamage(OPP, ReceivedDamageAmount()), ReflectedParalysis(PARALYSIS, reparalysis_check=True),
-                                         ReflectedLasting(SLEEP), ReflectedLasting(CONFUSION)),
+                                         ReflectedLasting(SLEEP), ReflectedLasting(CONFUSION),
+                                         ReflectedPoison(POISON), ReflectedOpponentLock(E.RETREAT_LOCK_ELEMENT), ReflectedOpponentLock(E.ATTACK_CHECK_ELEMENT)),  # v0.331
     E.DamageThenReturnOpponentToHand: lambda e: (Damage(OPP, Printed()), ReturnOpponentToHand()),
     # v0.72（docs/status-coins-effect-reuse-v0.72.md）
     E.CoinsHeadsTimesBonusDamage: lambda e: (Damage(OPP, PrintedPlusHeadsTimes(e.coins, e.per)),),

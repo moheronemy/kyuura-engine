@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr52/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr52-v0.331.md",
+ "branch": "claude/h4-om1-v0331",
+ "base_commit": "a9808ef",
+ "engine_version": "0.331.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H4",
+  "statements": [
+   "案 A: 3 つとも、受けたものを 1 度だけ与える。与えた効果は、もとの効果と同じ長さだけ続く"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:68a5710c68ffce1295017f98af4d57026c4fafaa10062f95a022c21e5ca24d9f",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"
+  ],
+  "paths": [
+   "poison",
+   "retreat_lock",
+   "attack_check"
+  ],
+  "rulings": "OM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-MIRROR-MOVE-REFLECT-ONCE"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR52",
+  "version": 1,
+  "digest": "sha256:a5d70b9ad7b801d58bde387f13505809b9b9a3fc58ac84d2adde28abefa1d117",
+  "members": 67,
+  "based_on": "CS-KYUURA-PLAY-TR51@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "67f52a2",
+  "set": "CS-KYUURA-PLAY-TR52@1",
+  "games": 3,
+  "rejections_before": 3,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 3
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr52_v0_331.py",
+  "new_tests": 14,
+  "full": [
+   {
+    "commit": "67f52a2",
+    "modules": 505,
+    "tests": 10878,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "5bebd86",
+    "modules": 505,
+    "tests": 10878,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

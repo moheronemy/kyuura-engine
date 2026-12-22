@@ -2297,9 +2297,47 @@ SETS = MappingProxyType({
                                     description="v0.330 の開発用の部分的な集合: CS-KYUURA-PLAY-TR50@1 の 67 規約のうち、PC-TRANSFORM-ENERGY-ANY-COLOR@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1 に入れかえた 67 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.331（docs/play-convention-tr52-v0.331.md）: オニスズメの「オウムがえし」で、受けたどく・「にげる」の禁止・ワザを使うときのコインの効果も、1 度だけ与える（OM1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H4）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR52@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.278 の PC-MIRROR-MOVE-REFLECT-ONCE@1（ねむり・こんらん）を、その場面と新しい 3 つの経路を持つこの規約に入れかえる
+TR52_SET_ID = "CS-KYUURA-PLAY-TR52"
+TR52_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H4 の案 A: 3 つとも、受けたものを 1 度だけ与える。与えた効果は、もとの効果と同じ長さだけ続く。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR52_REFERENCES = ('docs/play-convention-tr52-v0.331.md',
+ 'docs/play-stop-decision-sheet-v0.322.md',
+ 'docs/play-convention-tr31-v0.278.md',
+ 'docs/history-attacks-v0.62.md')
+
+MIRROR_MOVE_REFLECT_ONCE_EXTENDED_ID = "PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED"
+
+_TR52_CONVENTIONS = (
+    Convention(MIRROR_MOVE_REFLECT_ONCE_EXTENDED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "オニスズメの「オウムがえし」は、前の相手の番に相手のワザで受けたねむり・こんらん・どく・「にげる」の禁止・ワザを使うときのコインの効果のうち、受けた 1 つを、1 度だけ与える。与えた効果は、もとのワザの説明と同じ長さだけ続く",
+               content={'adoption': TR52_ADOPTION,
+                        'applies_when': 'OM1 の停止コードで止める場面のうち、前の相手の番に相手のワザで受けた続く効果が、ねむり・こんらん（v0.278 と同じ）か、paths のどれか 1 つだけのとき',
+                        'earlier_sites': 'PC-MIRROR-MOVE-REFLECT-ONCE@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['poison', 'retreat_lock', 'attack_check'],
+                        'path_meanings': {'poison': 'どく（どくのダメージの量は、受けたワザの説明どおり）',
+                                          'retreat_lock': '次の相手の番の「にげる」の禁止',
+                                          'attack_check': 'ワザを使うときにコインを投げ、「うら」ならワザは失敗する効果（「1回できえる」・「それ以後」は、受けたワザの説明どおり）'},
+                        'identification': '停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT。カード ID では分けない',
+                        'on_apply': {'effect': '受けたダメージを与えてから、受けた効果を 1 度だけ与える（もとのワザのコインは投げない）。はたらく番は、「オウムがえし」を使った番から数える',
+                                     'log': 'v0.278 と同じ項目（element は与える効果の種類）のあとに、与えるものの記録'},
+                        'record': ['player', 'source', 'pokemon_id', 'element'],
+                        'unchanged': ['続く効果を 2 つ以上受けた・マヒもいっしょに受けた場面', 'ほかの続く効果（ワザの禁止・ダメージを減らす・弱点や抵抗力を変える・特殊能力を止める など）', 'ワザ以外で受けたもの（OM2 の規約のとおり）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-MIRROR-MOVE-REFLECT-ONCE", 1),),
+               scenes=('UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT',), references=TR52_REFERENCES),
+)
+TR52_MEMBERS = tuple((c.id, c.version) for c in _TR52_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR52_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR52_SET_ID, 1): ConventionSet(TR52_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR51_SET_ID, 1)].members if m != ("PC-MIRROR-MOVE-REFLECT-ONCE", 1)) + TR52_MEMBERS,
+                                    description="v0.331 の開発用の部分的な集合: CS-KYUURA-PLAY-TR51@1 の 67 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE@1 を、その箇所と新しい経路を持つ PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED@1 に入れかえた 67 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2388,6 +2426,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED", 1): "sha256:7ed3cdcb85a8901d0825720ff576ef9b2b9c87838647c25d59423bafbd2a0433",  # v0.328: ダメージを受けないポケモンを選んだときも、そのダメージを決めるコインは説明どおり投げる（v0.4b）
     ("PC-ATTACK-CHECKS-ONE-COIN-EACH", 1): "sha256:e428926280ce22ed642d9f647d84a260d7cf62511788745292222d0dacd34495",  # v0.329: ワザを使うときにコインを投げる効果を 2 つ以上受けていたら、効果ごとに 1 枚ずつ、受けた順に投げる（AC13）
     ("PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED", 1): "sha256:afbfeef7b45a0156f33669286b8829cfe09fd5aa943ebae5804d01330a66fe31",  # v0.330: ［へんしん］のメタモンのエネルギーは、必要なエネルギーに無色がまじるワザの「多いエネルギー」でも、どの色としても数える（TE1）
+    ("PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED", 1): "sha256:68a5710c68ffce1295017f98af4d57026c4fafaa10062f95a022c21e5ca24d9f",  # v0.331: オニスズメの「オウムがえし」で、受けたどく・「にげる」の禁止・ワザを使うときのコインの効果も、1 度だけ与える（OM1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2442,6 +2481,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR49", 1): "sha256:991bee6afbb0da845e67851dd87c102cd4d9d3706db7ee7266f8ca1c7bd6f459",  # v0.328: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR50", 1): "sha256:a969c22372eca3d87ba58cb6ae82ea7f5f584a3136616c3fea1f5b5ca0bcbef8",  # v0.329: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR51", 1): "sha256:e4ab8160049d7c70554dc27c02a511d8eecd4d0f592ae6c0913eeff5fbcdb251",  # v0.330: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR52", 1): "sha256:a5d70b9ad7b801d58bde387f13505809b9b9a3fc58ac84d2adde28abefa1d117",  # v0.331: 開発用の部分的な集合
 })
 
 
