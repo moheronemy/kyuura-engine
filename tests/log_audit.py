@@ -10203,6 +10203,15 @@ def log_problems(state) -> list[str]:
                     problems.append(f"{e['turn']} 番の「ぼうぎょかふん」（ポケモン {holder}）の直前に、持ち主の同じ結果のコインがない・結果が合わない")
                 if e["confused"]:
                     confusion_due = (target, e["power"])
+        elif kind == "attached_energy_to_deck":
+            # v0.348（docs/audit-energy-to-deck-v0.348.md）: ムチュールの「サイコキッス」で、相手の場のポケモンについている特殊エネルギーカードを、持ち主の山札にもどす
+            pid = e["pokemon_id"]
+            if pid not in in_play or pokemon_owner.get(pid) != e["player"] or e["card"] not in energy.get(pid, []) or not state.printed_def(e["card"]).is_special_energy \
+                    or attack_window is None or e["chooser"] != attack_window["player"] or e["player"] == attack_window["player"] \
+                    or not isinstance(_effect_of_event(state, e), E.CoinReturnOpponentSpecialEnergyToDeck):
+                problems.append(f"{e['turn']} 番に山札にもどしたエネルギー {e['card']} が、ログから組み立てた相手のポケモン {pid} の特殊エネルギーにない")
+            else:
+                energy[pid].remove(e["card"])
         elif kind == "discard_attached_energy":
             # v0.31: ワザ（スーパーデストロイ・メラメラ）で、相手のポケモンについているエネルギーカードを持ち主のトラッシュへ
             pid = e["pokemon_id"]
