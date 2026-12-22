@@ -6273,6 +6273,10 @@ def log_problems(state) -> list[str]:
         kinds = [k for k, _ in events]
         if "confusion_damage" in kinds:
             return found
+        if any(k == "attack_failed" and x.get("reason") in ("baby_rule", "attack_check") for k, x in events):
+            # v0.342（docs/audit-baby-rule-failed-attack-v0.342.md）: ベイビィポケモンのルール・手順 4 のコインの「うら」で、ワザの処理の前に失敗した。ワザの要素はない
+            done = [k for k, x in events if k in ("damage", "optional_coin_chosen", "optional_coin_declined") and x.get("effect", key) == key]
+            return found + ([f"{key} が処理の前に失敗したのに、ワザの要素 {done}・コイン {[side for _, side, _ in w['coins']]} がある"] if done or w["coins"] else [])
         coins = w["coins"]
         sides = [side for _, side, _ in coins]
         heads = sides.count("heads")
