@@ -3908,6 +3908,8 @@ def log_problems(state) -> list[str]:
         elif kind == "esp_redo" and mine:
             # ナツメのESP の投げ直し: 決定の前に投げたコインのかわりに、やり直した結果だけを使う
             w["seq"] = seq = [x for x in seq if x[0] != "coin"] + [("coin", side) for side in e["redone"]]
+        elif kind in ("damage", "damage_prevented") and e.get("secrete_poison"):
+            pass  # v0.347（docs/audit-secrete-poison-counter-v0.347.md）: 「どくをだす」（コクーン）が返す、控えへのダメージ。使ったワザの要素ではない（中身は v0.117 の確かめが見る）
         elif kind in ("damage", "damage_prevented", "attack_evaded") and not e.get("retaliation") and (kind != "attack_evaded" or e.get("element") == "damage"):
             receiver = e.get("pokemon_id") if kind != "damage" or e.get("target") else ids.get(e["pokemon"])
             target = e.get("target")
@@ -4063,6 +4065,8 @@ def log_problems(state) -> list[str]:
             seq.append(("coin", e["result"]))
         elif kind == "esp_redo" and mine:
             w["seq"] = seq = [x for x in seq if x[0] != "coin"] + [("coin", side) for side in e["redone"]]
+        elif kind in ("damage", "damage_prevented") and e.get("secrete_poison"):
+            pass  # v0.347（docs/audit-secrete-poison-counter-v0.347.md）: 「どくをだす」（コクーン）が返す、控えへのダメージ。使ったワザの要素ではない（中身は v0.117 の確かめが見る）
         elif kind in ("damage", "damage_prevented", "attack_evaded") and not e.get("retaliation") and (kind != "attack_evaded" or e.get("element") == "damage"):
             receiver = e.get("pokemon_id") if kind != "damage" else e.get("pokemon_id", ids.get(e["pokemon"]))
             seq.append(("damage" if kind == "damage" else "prevented" if kind == "damage_prevented" else "evaded", receiver,
