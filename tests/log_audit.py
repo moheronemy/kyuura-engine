@@ -9415,6 +9415,12 @@ def log_problems(state) -> list[str]:
                     at -= 1
                 if passed and at >= 0:
                     back = log[at]
+            if back is not None and back["kind"] == "reaction_power_declined":
+                # v0.344（docs/audit-declined-reaction-energy-v0.344.md）: 同じカードがついたことではたらく特殊能力（［エナジーしんか］）を、先に聞いて使わなかった記録があいだにある
+                at = next(i for i in range(len(log) - 1, -1, -1) if log[i] is back)
+                while at >= 0 and log[at]["kind"] == "reaction_power_declined" and log[at].get("pokemon_id") == pid and log[at].get("trigger") == e["energy"]:
+                    at -= 1
+                back = log[at] if at >= 0 else None
             attached = back is not None and back["kind"] in ("attach_energy", "power_attach_energy", "attach_energy_from_hand") \
                 and back.get("energy", back.get("card")) == e["energy"]
             if kind == "energy_heal":
