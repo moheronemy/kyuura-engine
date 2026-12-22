@@ -13309,7 +13309,8 @@ def damage_units_difference(run: AttackRun, owner: int, receiver: PokemonInPlay,
 @dataclass(frozen=True)
 class DamageUnitsCheck(Element):
     """v0.91（HR1）: 相手の対戦ポケモンに種類 ``kind`` のマーカーがのっていれば、目安のダメージ（``Printed``）と ``extra`` の 2 つを受ける（エレブーの「かみなりショック」）。
-    2 つを別々に計算するか、合わせて計算するかで結果が変わるなら、ダメージを与える前に止める（``damage_units_difference``。先読みが宣言の前に見つける）。何も処理しない。"""
+    2 つを別々に計算するか、合わせて計算するかで結果が変わるなら、ダメージを与える前に止める（``damage_units_difference``。先読みが宣言の前に見つける）。何も処理しない。
+    v0.356: 続行規約があれば止めずに、別々のダメージとして計算する（記録だけを書く）。"""
 
     kind: str
     extra: Any
@@ -13321,6 +13322,13 @@ class DamageUnitsCheck(Element):
             return False
         difference = damage_units_difference(run, 1 - run.player, defender, run.attack.damage, self.extra.value(run, None))
         if difference is not None:
+            from ..conventions import continuation_for, record_application
+
+            lookup = continuation_for(run.state, QUESTIONS["lightning_bolt_units"].code)
+            if lookup is not None:
+                # v0.356（docs/play-convention-tr65-v0.356.md。決定用の一覧の J8）: 2 つを別々のダメージとして計算する。このあとのダメージの要素は、もともと別々に処理する
+                record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_id=defender.pokemon_id)
+                return False
             raise run.res.question("lightning_bolt_units", f"ポケモン {defender.pokemon_id}（{_marker_label(self.kind)}）: {difference}")
         return False
 

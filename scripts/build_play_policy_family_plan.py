@@ -734,6 +734,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MIRACLE_ENERGY_UNDER_WIND'],
      'note': 'MEW1 の規約（［きせきのかぜ］のあいだ、ミラクルエネルギーをトラッシュしない）'},
 })
+# v0.356（docs/play-convention-tr65-v0.356.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J8 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MARKED-DEFENDER-DAMAGES-SEPARATE": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.356.0',
+     'set': ['CS-KYUURA-PLAY-TR65', 1],
+     'document': 'docs/play-convention-tr65-v0.356.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MARKED-DEFENDER-DAMAGES-SEPARATE', 1],
+     'scenes': ['UNRESOLVED_LIGHTNING_BOLT_DEFENDER_UNITS'],
+     'note': 'HR1 の規約（かみなりショックの 2 つのダメージを別々に計算する）'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
