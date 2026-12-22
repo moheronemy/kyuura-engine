@@ -1,0 +1,83 @@
+{
+ "format": "kyuura-play-convention-tr54/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr54-v0.333.md",
+ "branch": "claude/h10-rb1-v0333",
+ "base_commit": "a40bc62",
+ "engine_version": "0.333.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H10",
+  "statements": [
+   "案 A: 「雷」エネルギーカードとして数える・選べる（範囲は、ワザを使うポケモンについているカードを数える・選ぶワザ）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-RAINBOW-AS-TYPED-OWN-CARD",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:0cb02365764d603c09acd6459e83908324ba75be2dbc90f38088edaaad608a0f",
+  "scenes": [
+   "UNRESOLVED_RAINBOW_ENERGY_TYPE"
+  ],
+  "paths": [
+   "own_attached_cards"
+  ],
+  "rulings": "RB1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "energy_type"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR54",
+  "version": 1,
+  "digest": "sha256:4dae2e48b6a93705bf87322615a6f7bb43dca2be1a762a5b3436ebf24f07150a",
+  "members": 69,
+  "based_on": "CS-KYUURA-PLAY-TR53@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "67effde",
+  "set": "CS-KYUURA-PLAY-TR54@1",
+  "games": 1,
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr54_v0_333.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "67effde",
+    "modules": 507,
+    "tests": 10903,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "2c0e81b",
+    "modules": 507,
+    "tests": 10903,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

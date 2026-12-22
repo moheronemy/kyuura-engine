@@ -2372,9 +2372,45 @@ SETS = MappingProxyType({
                                     description="v0.332 の開発用の部分的な集合: CS-KYUURA-PLAY-TR52@1 の 67 規約と、「きぜつ」しない効果を、残りHPがなくなった時点ではたらかせる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.333（docs/play-convention-tr54-v0.333.md）: ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーカードとして数える・選べる（RB1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H10）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR54@1 だけに入れる。
+TR54_SET_ID = "CS-KYUURA-PLAY-TR54"
+TR54_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H10 の案 A: 「雷」エネルギーカードとして数える・選べる（範囲は、ワザを使うポケモンについているカードを数える・選ぶワザ）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR54_REFERENCES = ('docs/play-convention-tr54-v0.333.md', 'docs/play-stop-decision-sheet-v0.322.md', 'docs/hydro-pump-rainbow-rules-v10-v0.200.md')
+
+RAINBOW_AS_TYPED_OWN_CARD_ID = "PC-RAINBOW-AS-TYPED-OWN-CARD"
+
+_TR54_CONVENTIONS = (
+    Convention(RAINBOW_AS_TYPED_OWN_CARD_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザの説明が、ワザを使うポケモンについている「○」エネルギーカードを数える・選ぶ（トラッシュする・つけかえるなど）とき、「どの色の基本エネルギーカードとして使ってもよい」レインボーエネルギーも、「○」エネルギーカードとして数える・選べる",
+               content={'adoption': TR54_ADOPTION,
+                        'applies_when': 'RB1 の停止コードで止める箇所のうち、ワザの要素が、ワザを使ったポケモンについている「○」エネルギーカードを数える・選ぶ経路',
+                        'paths': ['own_attached_cards'],
+                        'path_meanings': {'own_attached_cards': 'ワザを使ったポケモンについている「○」エネルギーカードの、トラッシュ・控えへのつけかえ・枚数ぶんのコインやダメージ'},
+                        'identification': '停止コード UNRESOLVED_RAINBOW_ENERGY_TYPE の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '「○」の色を出せるレインボーエネルギーを、そのワザのあいだ、「○」の基本エネルギーカードと同じに数える・選べるものに入れる（1 枚は 1 枚）',
+                                     'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・ポケモンの場の番号・色）。同じワザの同じ色は 1 回'},
+                        'record': ['player', 'source', 'pokemon_id', 'energy_type'],
+                        'unchanged': ['説明が「○」エネルギー（カードと書かない）の数を数えるワザ（［ハイドロポンプ］は v0.200 のまま）',
+                                      '相手のポケモン・控えのポケモンについているカードを数える・選ぶワザ',
+                                      '2 つの色のカードを 1 枚ずつ選ぶワザ・「悪」エネルギーカードを選ぶワザ',
+                                      '特殊能力・トレーナー・スタジアム',
+                                      'ミラクルエネルギー（MEC1）・［エネエネ］（BZ2）・色を変える効果',
+                                      '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_RAINBOW_ENERGY_TYPE',), references=TR54_REFERENCES),
+)
+TR54_MEMBERS = tuple((c.id, c.version) for c in _TR54_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR54_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR54_SET_ID, 1): ConventionSet(TR54_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR53_SET_ID, 1)].members + TR54_MEMBERS,
+                                    description="v0.333 の開発用の部分的な集合: CS-KYUURA-PLAY-TR53@1 の 68 規約と、ワザを使うポケモンについているレインボーエネルギーを「○」エネルギーカードとして数える・選べる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2465,6 +2501,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED", 1): "sha256:afbfeef7b45a0156f33669286b8829cfe09fd5aa943ebae5804d01330a66fe31",  # v0.330: ［へんしん］のメタモンのエネルギーは、必要なエネルギーに無色がまじるワザの「多いエネルギー」でも、どの色としても数える（TE1）
     ("PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED", 1): "sha256:68a5710c68ffce1295017f98af4d57026c4fafaa10062f95a022c21e5ca24d9f",  # v0.331: オニスズメの「オウムがえし」で、受けたどく・「にげる」の禁止・ワザを使うときのコインの効果も、1 度だけ与える（OM1）
     ("PC-KO-SURVIVAL-AT-HP-ZERO", 1): "sha256:12d9488a8d3e636b023a1d13e332cca12f106d895369904caa32140fad99e40b",  # v0.332: 「きぜつ」しない効果（こらえる・こうてつか）は、残りHPがなくなった時点で残りHPを「10」にする（KS1）
+    ("PC-RAINBOW-AS-TYPED-OWN-CARD", 1): "sha256:0cb02365764d603c09acd6459e83908324ba75be2dbc90f38088edaaad608a0f",  # v0.333: ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーカードとして数える・選べる（RB1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2521,6 +2558,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR51", 1): "sha256:e4ab8160049d7c70554dc27c02a511d8eecd4d0f592ae6c0913eeff5fbcdb251",  # v0.330: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR52", 1): "sha256:a5d70b9ad7b801d58bde387f13505809b9b9a3fc58ac84d2adde28abefa1d117",  # v0.331: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR53", 1): "sha256:f52b526ae95e660d97b3bab66e54661d8a31218cc3205228cda3e0c80037ca61",  # v0.332: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR54", 1): "sha256:4dae2e48b6a93705bf87322615a6f7bb43dca2be1a762a5b3436ebf24f07150a",  # v0.333: 開発用の部分的な集合
 })
 
 

@@ -2005,8 +2005,23 @@ class DiscardEnergyAndRemoveAllCounters(AttackEffect):
 def attached_basic_energy(state: GameState, attacker: PokemonInPlay, energy_type: EnergyType) -> list[int]:
     """ワザを使うポケモンについている ``energy_type`` の基本エネルギーカード（ついている順。カードの uid）。ワザの効果でトラッシュする
     カードの選べるもの（v0.7 の「じこさいせい」・v0.30 の ``DiscardEnergyThenDamage``。解決の基盤の ``programs.DiscardOwnEnergy`` も
-    この関数で求める）。"""
-    return [uid for uid in attacker.energy if state.card_def(uid).is_basic_energy and state.card_def(uid).provides is energy_type]
+    この関数で求める）。v0.333: 今のワザで RB1 の続行規約を当てた記録があれば、その色として使えるレインボーエネルギーも入る（``rainbow_as_typed_recorded``）。"""
+    cards = {uid for uid in attacker.energy if state.card_def(uid).is_basic_energy and state.card_def(uid).provides is energy_type}
+    if any(not state.card_def(uid).is_basic_energy for uid in attacker.energy) and rainbow_as_typed_recorded(state, attacker, energy_type):
+        cards.update(ambiguous_rainbow_cards(state, attacker, energy_type))
+    return [uid for uid in attacker.energy if uid in cards]
+
+
+def rainbow_as_typed_recorded(state: GameState, pokemon: PokemonInPlay, energy_type: EnergyType) -> bool:
+    """v0.333（docs/play-convention-tr54-v0.333.md。RB1。決定用の一覧の H10）: 今処理しているワザ（最後のログ ``attack`` のあと。番の終わりより前）で、``pokemon`` についているレインボーエネルギーを
+    「``energy_type``」エネルギーカードとして数える・選ぶ続行規約を当てた記録があるか。記録は ``resolution.programs.rainbow_as_typed`` が書く。状態を変えない。"""
+    for event in reversed(state.log):
+        if event["kind"] in ("attack", "turn_end"):
+            return False
+        if (event["kind"] == "convention_applied" and event.get("code") == RAINBOW_TYPE_CODE and event.get("pokemon_id") == pokemon.pokemon_id
+                and event.get("energy_type") == energy_type.value):
+            return True
+    return False
 
 
 def transform_any_color_recorded(state: GameState, pokemon: PokemonInPlay, element: str, energy_type: EnergyType) -> bool:

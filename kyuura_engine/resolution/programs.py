@@ -1377,8 +1377,26 @@ def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ene
     return True
 
 
+OWN_ATTACHED_CARDS_PATH = "own_attached_cards"  # v0.333: RB1 の続行規約の経路（ワザを使ったポケモンについている「○」エネルギーカードを数える・選ぶ）
+
+
+def rainbow_as_typed(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType) -> bool:
+    """v0.333（docs/play-convention-tr54-v0.333.md。決定用の一覧の H10）: ワザを使ったポケモン ``pokemon`` についているレインボーエネルギーを、「``energy_type``」エネルギーカードとして数える・
+    選べる続行規約があれば、規約を当てた記録を書いて真（同じワザの同じ色は 1 回）。そのあと ``E.attached_basic_energy`` が、このワザのあいだだけ、レインボーエネルギーも返す。"""
+    from ..conventions import continuation_for_path, record_application
+
+    if pokemon.pokemon_id != run.fs.frame.source_pid:
+        return False
+    lookup = continuation_for_path(run.state, QUESTIONS["rainbow_energy_type"].code, OWN_ATTACHED_CARDS_PATH)
+    if lookup is None:
+        return False
+    if not E.rainbow_as_typed_recorded(run.state, pokemon, energy_type):
+        record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_id=pokemon.pokemon_id, energy_type=energy_type.value)
+    return True
+
+
 def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, cards: bool, wild: bool = True,
-                              rainbow_provides_type: bool = False, any_color_site: str | None = None) -> bool:
+                              rainbow_provides_type: bool = False, any_color_site: str | None = None, own_cards: bool = False) -> bool:
     """v0.49（TE1）: ワザの説明が ``pokemon`` についている ``energy_type`` のエネルギー（カード）を数える・トラッシュするとき、［へんしん］の「どの色のエネルギー
     としても使うことができる」が当てはまるかで、数える・選べるカードが変わるなら止める（``E.energy_type_readings`` が 2 つの読み方を返すとき）。［へんしん］が
     はたらいていない・ついているエネルギーがどれも ``energy_type`` なら何もしない。必要なエネルギーの支払い（``E.attack_cost_payable``）とは別の問い。
@@ -1399,8 +1417,9 @@ def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_typ
             raise run.res.question("transform_energy_count", detail)
     # v0.58（RB1）: レインボーエネルギーが、説明の「「X」エネルギー(カード)」に当たるかが決まらない（数える・選べるカードが変わる）なら止める。
     # v0.200: ``rainbow_provides_type`` の登録（［ハイドロポンプ］だけ）は、その色を供給するレインボーエネルギーを数えると決めてあるので問わない
+    # v0.333: ``own_cards``（ワザを使ったポケモンについているカードを数える・選ぶ要素だけが渡す）なら、続行規約があれば数える・選べる
     rainbow = [] if rainbow_provides_type else E.ambiguous_rainbow_cards(run.state, pokemon, energy_type)
-    if rainbow:
+    if rainbow and not (own_cards and cards and rainbow_as_typed(run, pokemon, energy_type)):
         raise run.res.question("rainbow_energy_type", f"ポケモン {pokemon.pokemon_id} のレインボーエネルギー {rainbow}・「{energy_type.ja}」エネルギー")
     # v0.59（BZ2）: ［エネエネ］でその色のエネルギーになったカードが、説明の「「X」エネルギー(カード)」に当たるかが決まらない
     converted = E.converted_energy_cards(run.state, pokemon, energy_type)
@@ -1734,7 +1753,7 @@ class Coin(Element):
     def run(self, run: AttackRun) -> bool:
         count = self.count
         if self.per_attached is not None:
-            transform_energy_question(run, run.attacker(), self.per_attached, cards=True)  # v0.49: TE1
+            transform_energy_question(run, run.attacker(), self.per_attached, cards=True, own_cards=True)  # v0.49: TE1
             count = len(E.attached_basic_energy(run.state, run.attacker(), self.per_attached))
         if self.per_opponent_energy:
             count = all_energy_units(run.state, run.opponent_active(), run)
@@ -3368,7 +3387,7 @@ class DiscardOwnEnergy(Element):
         if self.energy_type is None:
             return [uid for uid in pokemon.energy if run.state.card_def(uid).category == "energy"]
         # v0.49: TE1（トラッシュするカードの選べるもの）。v0.275: 続行規約があれば、ついているエネルギーカード（すべて基本エネルギーカード）をどれでも選べる
-        if transform_energy_question(run, pokemon, self.energy_type, cards=True, any_color_site="discard_own_energy"):
+        if transform_energy_question(run, pokemon, self.energy_type, cards=True, any_color_site="discard_own_energy", own_cards=True):
             return [uid for uid in pokemon.energy if run.state.card_def(uid).category == "energy"]
         return E.attached_basic_energy(run.state, pokemon, self.energy_type)
 
@@ -4694,7 +4713,7 @@ class OptionalDiscardBenchDamage(Element):
             run.state.add_event("effect_skipped", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
                                 element="discard_energy", reason=E.EFFECT_TARGET_KNOCKED_OUT)
             return False
-        transform_energy_question(run, attacker, self.energy_type, cards=True)  # v0.49: TE1
+        transform_energy_question(run, attacker, self.energy_type, cards=True, own_cards=True)  # v0.49: TE1
         candidates = E.attached_basic_energy(run.state, attacker, self.energy_type)
         if not candidates:
             return False
@@ -8463,7 +8482,7 @@ class PerAttachedEnergyCards:
     local_coins: ClassVar[int] = 0
 
     def value(self, run: AttackRun, flips: CoinFlips | None) -> int:
-        transform_energy_question(run, run.attacker(), self.energy_type, cards=True)  # v0.49: TE1
+        transform_energy_question(run, run.attacker(), self.energy_type, cards=True, own_cards=True)  # v0.49: TE1
         return len(E.attached_basic_energy(run.state, run.attacker(), self.energy_type)) * self.per
 
 
@@ -9653,7 +9672,7 @@ class MoveOneEnergyToBench(Element):
             state.add_event("effect_skipped", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
                             element="move_energy", reason=E.EFFECT_TARGET_KNOCKED_OUT)
             return False
-        transform_energy_question(run, attacker, self.energy_type, cards=True)
+        transform_energy_question(run, attacker, self.energy_type, cards=True, own_cards=True)
         candidates = E.attached_basic_energy(state, attacker, self.energy_type)
         if not candidates:
             return False
@@ -9869,7 +9888,7 @@ class OptionalDiscardForBonus(Element):
     def candidates(self, run: AttackRun) -> list[int]:
         found = []
         for pokemon in self.holders(run):
-            transform_energy_question(run, pokemon, self.energy_type, cards=True)  # TE1・RB1・BZ2（どのポケモンのカードを数える・選ぶかが変わる）
+            transform_energy_question(run, pokemon, self.energy_type, cards=True, own_cards=True)  # TE1・RB1・BZ2（どのポケモンのカードを数える・選ぶかが変わる）
             found += E.attached_basic_energy(run.state, pokemon, self.energy_type)
         return found
 
@@ -9932,7 +9951,7 @@ class OptionalDiscardAll(Element):
     decision_kind: ClassVar[str] = OPTIONAL_DISCARD_ALL
 
     def candidates(self, run: AttackRun) -> list[int]:
-        transform_energy_question(run, run.attacker(), self.energy_type, cards=True)  # TE1・RB1・BZ2
+        transform_energy_question(run, run.attacker(), self.energy_type, cards=True, own_cards=True)  # TE1・RB1・BZ2
         return E.attached_basic_energy(run.state, run.attacker(), self.energy_type)
 
     def run(self, run: AttackRun) -> bool:
