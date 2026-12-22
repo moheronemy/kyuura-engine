@@ -117,7 +117,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(convention.content["record"], ["player", "source", "pokemon_ids"])
         self.assertIn("2026-12-18", convention.content["adoption"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if CODE in c.scenes], [(CONV_ID, 1), ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED", 1)])  # v0.328: TR49 で入れかえる規約（同じ集合には置けない）
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if CODE in c.scenes], [(CONV_ID, 1), ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED", 1), ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS", 1)])  # v0.328: TR49 で入れかえる規約（同じ集合には置けない）
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in EXISTING_SET_DIGESTS.items():
@@ -209,10 +209,10 @@ class BoundaryTest(unittest.TestCase):
         """この規約を当てるのは、``void_coin_question`` の 2 か所と ``Damage.run`` の 1 か所だけ。ほかの要素が持つコインの前の確かめ（8 か所と、選ぶ個体ごとの理由 1 か所）は、
         規約を見ずに今までどおり止める処理のまま（処理の形の確かめ）。"""
         source = pathlib.Path(PR.__file__).read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r'raise (?:run\.)?res\.question\("prevented_coin_damage"', source)), 9)  # うち 1 つは ``prevented_coin_damage_stop`` の中
+        self.assertEqual(len(re.findall(r'raise (?:run\.)?res\.question\("prevented_coin_damage"', source)), 8)  # うち 1 つは ``prevented_coin_damage_stop``、1 つは ``prevented_coin_path_stop``（v0.373。2 か所をまとめた）の中
         self.assertEqual(len(re.findall(r'return "prevented_coin_damage"', source)), 1)
         self.assertEqual(len(re.findall(r"^ +prevented_coin_damage_stop\(run, ", source, flags=re.M)), 3)
-        self.assertEqual(source.count('QUESTIONS["prevented_coin_damage"]'), 2)  # v0.328 から、選んだ個体の経路（TR49 の規約だけ）も引く
+        self.assertEqual(source.count('QUESTIONS["prevented_coin_damage"]'), 3)  # v0.328 から、選んだ個体の経路（TR49 の規約だけ）も引く。v0.373 から、``prevented_coin_path_stop`` も引く
 
     def test_same_log_as_the_default_set_without_the_stop(self):
         """守りのない相手では、規約の記録がなく、既定の集合と同じログ。"""

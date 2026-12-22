@@ -3273,9 +3273,46 @@ SETS = MappingProxyType({
                                     description="v0.372 の開発用の部分的な集合: CS-KYUURA-PLAY-TR77@1 の 83 規約のうち、PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1 を、その箇所と新しい経路を持つ PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 に入れかえた 83 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.373（docs/play-convention-tr79-v0.373.md）: ダメージを受けないポケモンへの、［XXXXX］のコインと、「ほのおのかぜ」のコインも、説明どおり投げる（v0.4b。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K1（v0.4b））。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR79@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.328 の PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR79_SET_ID = "CS-KYUURA-PLAY-TR79"
+TR79_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K1（v0.4b） の案 A: コインは説明どおり投げ、結果は使わない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR79_REFERENCES = ('docs/play-convention-tr79-v0.373.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/play-convention-tr49-v0.328.md',
+ 'docs/unbounded-coins-heal-allocation-v0.118.md')
+
+NULLIFIED_DAMAGE_COIN_FLIPPED_POWERS_ID = "PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS"
+
+_TR79_CONVENTIONS = (
+    Convention(NULLIFIED_DAMAGE_COIN_FLIPPED_POWERS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ダメージを受けないポケモンへのダメージだけを決めるコインは、ワザといっしょに使う特殊能力の「うら」が出るまでのコインと、ダメージのあとに選んだ控えへのコインも、説明どおり投げ、結果は使わない。ほかの場面は、PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1 と同じ",
+               content={'adoption': TR79_ADOPTION,
+                        'applies_when': 'v0.4b の停止コードで止める箇所のうち、PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1 と同じときと、コインが paths の新しい経路のとき',
+                        'earlier_sites': 'PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['chosen_target', 'chosen_bench_coins', 'group_power_coins'],
+                        'path_meanings': {'chosen_target': '先に選んだ 1 匹へのダメージだけを決めるコイン（v0.328 と同じ）',
+                                          'chosen_bench_coins': '相手へのダメージのあとに選んだ控え 1 匹へのダメージだけを決めるコイン（「ほのおのかぜ」）',
+                                          'group_power_coins': 'ワザといっしょに使う特殊能力（［XXXXX］）の、ダメージの追加を決めるコイン'},
+                        'identification': '停止コード UNRESOLVED_PREVENTED_COIN_DAMAGE の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.328 と同じ項目', 'effect': 'コインを説明どおり投げる。ダメージは無効のまま', 'order': 'コインの前に記録する'},
+                        'record': ['player', 'source', 'pokemon_ids'],
+                        'unchanged': ['控えへ続けて投げるコイン・配るダメージのコイン（止める）', '「とうめい」で受けないと決まったあとのコイン（T19b の規約のとおり）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-NULLIFIED-DAMAGE-COIN-FLIPPED", 1),),
+               scenes=('UNRESOLVED_PREVENTED_COIN_DAMAGE',), references=TR79_REFERENCES),
+)
+TR79_MEMBERS = tuple((c.id, c.version) for c in _TR79_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR79_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR79_SET_ID, 1): ConventionSet(TR79_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR78_SET_ID, 1)].members if m != ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED", 1)) + TR79_MEMBERS,
+                                    description="v0.373 の開発用の部分的な集合: CS-KYUURA-PLAY-TR78@1 の 83 規約のうち、PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1 を、その箇所と新しい経路を持つ PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS@1 に入れかえた 83 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3391,6 +3428,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN", 1): "sha256:74dfffc946eb6d207d8ae2aeb621f8b7b6a8c3f7268941cde6b414c254b71d7b",  # v0.367: オニスズメの「オウムがえし」で、受けた「いやなおと」の「+20」の効果も、1 度だけ与える（OM1）
     ("PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED", 1): "sha256:b9ea804e59f9197218118524a43ab608c79ee7a088fdde3be3278469dc4ee75b",  # v0.368: 返すダメージの窓でも、「ダメージを受けたとき」の効果の順番を持ち主が選ぶ（C34・C35）
     ("PC-EVADED-EFFECT-COIN-FLIPPED-CARDS", 1): "sha256:f491dc73ff2894510a2d9cd9b338ec9f57e4ce8da5f96c3b6b6f0cf7abc43aec",  # v0.372: ［とうめい］で受けないと決まったあとの、エネルギーカードのトラッシュなどを決めるコインも、説明どおり投げる（T19b）
+    ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS", 1): "sha256:417723a0109f5ed4304524a617694f7ff9b69f147a26b4001408932fd88363ad",  # v0.373: ダメージを受けないポケモンへの、［XXXXX］のコインと、「ほのおのかぜ」のコインも、説明どおり投げる（v0.4b）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3472,6 +3510,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR76", 1): "sha256:d10055d6e531306aedc2b6051d994c24b3eab941d227416557e9342c830594b5",  # v0.367: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR77", 1): "sha256:e84fbc4d3808a8dfb71dfdbca9306ab9e747056984c0344c3091b2c8b17ad42c",  # v0.368: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR78", 1): "sha256:380d750ed8ee565937776305503e297db781d4ef05cef0f493f2eba70ab07225",  # v0.372: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR79", 1): "sha256:1ee5a6c97f5116989284fdc5e9b37f9d4839fcb96d49c738afe0d358fcd7664c",  # v0.373: 開発用の部分的な集合
 })
 
 
