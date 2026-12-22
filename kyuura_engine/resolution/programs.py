@@ -8768,7 +8768,10 @@ class ArrangeDeckTop(Element):
         return tuple(owner for owner in owners if FU.has_face_up(state, owner))
 
     def _short_owners(self, state: GameState, owners: tuple[int, ...]) -> tuple[int, ...]:
-        return tuple(owner for owner in owners if len(state.players[owner].deck) < self.max_cards) if self.exact else ()
+        # v0.335: 続行規約があれば、足りない山札も選べる（あるだけ見て並べかえる）ので、足りない持ち主はいない
+        if not self.exact or E.arrange_deck_top_short_lookup(state) is not None:
+            return ()
+        return tuple(owner for owner in owners if len(state.players[owner].deck) < self.max_cards)
 
     def on_declare(self, res: Resolution, player: int, attacker: PokemonInPlay) -> None:
         # v0.126: どちらの山札も、おもてのカードがある（FU5）か、ちょうどの枚数に足りない（LT1。run が止める）なら、見る山札を選べない。おもてのカードによるものがあれば、ここで止める
@@ -8781,7 +8784,7 @@ class ArrangeDeckTop(Element):
         owners = (run.player, 1 - run.player)
         extra: tuple = ()
         if self.exact:
-            short = tuple(owner for owner in owners if len(run.state.players[owner].deck) < self.max_cards)
+            short = self._short_owners(run.state, owners)
             detail = f"ワザ {run.key}・山札が {self.max_cards} 枚より少ないプレイヤー {[(owner, len(run.state.players[owner].deck)) for owner in short]}"
             if len(short) == len(owners):
                 raise run.res.question("attack_deck_top_short", detail)
@@ -8806,6 +8809,17 @@ class ArrangeDeckTop(Element):
             if owner in decision.context_value("unresolved_choices", ()):
                 raise RuntimeError(f"みらいよちで選ぶと止める山札の持ち主 {owner} を選んだ（答えのときに止めるはず。エンジンの不具合）")
             if self.exact:
+                lookup = E.arrange_deck_top_short_lookup(state) if len(deck) < self.max_cards else None
+                if lookup is not None:
+                    # v0.335（LT1 の続行規約）: 記録を書いて、あるだけ見て並べかえる。0 枚なら何もしない
+                    from ..conventions import record_application
+
+                    record_application(state, lookup, player=run.player, source=str(run.key), target_owner=owner, required=self.max_cards, available=len(deck), processed=len(deck))
+                    if deck:
+                        self._look(run, owner, len(deck))
+                    else:
+                        state.add_event("look_at_deck_top_none", player=run.player, owner=owner, effect=str(run.key))
+                    return
                 if len(deck) < self.max_cards:
                     raise RuntimeError(f"みらいよちで山札が {len(deck)} 枚の持ち主 {owner} を選んだ（答えのときに止めるはず。エンジンの不具合）")
                 self._look(run, owner, self.max_cards)

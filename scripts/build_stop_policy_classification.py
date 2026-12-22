@@ -1104,6 +1104,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1: 相手の対戦ポケモンが「とうめい」でそのワザのダメージと効果を受けないと決まったあとの、効果を決めるコインは、説明どおり投げる。「おもて」と「うら」で別の特殊状態にするコインも同じ。結果は使わない（効果は無効のまま）。",
      "reading": "停止コード UNRESOLVED_EVADED_EFFECT_COIN（T19b）で止める箇所のうち、v0.270 の経路と、特殊状態の要素（programs.Status）の「うら」の効果のあるコイン。continuation_for_path で引く。ほかの箇所・厳密側の停止（T19b）は active のまま"},
 ]
+# v0.335（docs/play-convention-tr56-v0.335.md）: 「みらいよち」で山札が 3 枚より少なければ、あるだけ見て並べかえる続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H11 の案 A）。この記録は実装と同じ単位で入力へ
+TR56_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H11 の案 A: あるだけ見て、並べかえる。0 枚なら何もしない。入れ方は続行規約・1 項目 1 版。規約 PC-ARRANGE-DECK-TOP-SHORT@1・集合 CS-KYUURA-PLAY-TR56@1・TR56 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR56-SET", "source": TR56_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR56@1（CS-KYUURA-PLAY-TR55@1 の 69 規約と TR56 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR56@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR56-ARRANGE-DECK-TOP-SHORT", "source": TR56_AGREEMENT_SOURCE,
+     "statement": "PC-ARRANGE-DECK-TOP-SHORT@1: 「自分または相手の山札の上から3枚のカードを見る。その後、その3枚を好きな順番に入れ替えて、もとの山札の上にもどす」というワザで、選んだ山札が 3 枚より少なければ、あるだけ見て並べかえる。0 枚なら何もしない。",
+     "reading": "停止コード UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）で止める箇所のうち、programs.ArrangeDeckTop（ちょうどの枚数）。continuation_for_path で引く。ほかのワザ・厳密側の停止（LT1）は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1145,12 +1157,12 @@ DECISION_STATUS = {
     "DEC-SLEEP-COIN-ORDER": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-SIDE-ORDER"],
                              "note": "v0.143: 続行側の規約 PC-CHECK-SIDE-ORDER@1（番を終えたプレイヤーから）として採用。厳密側は今のまま止める"},
     "DEC-STATED-COUNT-SHORT": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-COIN-COUNT-SHORT", "AGR-PLAY-TR9-DISCARD-DECK-SHORT",
-                                                                         "AGR-PLAY-TR10-STATED-CARDS-SHORT"],
+                                                                         "AGR-PLAY-TR10-STATED-CARDS-SHORT", "AGR-PLAY-TR56-ARRANGE-DECK-TOP-SHORT"],
                                "note": ("v0.143: DU1・TW1 だけを続行側の規約 PC-COIN-COUNT-SHORT@1（あるだけ）として採用。ほかのコード・使う前に決まる不足・厳密側は未決のまま。"
                                         "v0.256: HC6（山札の上から決まった枚数をトラッシュする効果で山札が足りない）だけを、続行側の集合 CS-KYUURA-PLAY-TR9@1 の規約 "
                                         "PC-DISCARD-DECK-SHORT@1（あるだけ。P-SCS-1 の形）として採用。FC1・族のほかのコード・PC-STATED-COUNT-SHORT の案・厳密側は未決のまま。"
                                         "v0.257: FC1（事例 #public-counts・#deck-contents）を、続行側の集合 CS-KYUURA-PLAY-TR10@1 の規約 PC-STATED-CARDS-SHORT@1（あるだけ。0 のトレーナーは"
-                                        "使えない）として採用。族のほかのコード（山札の上から見る・引く効果の不足など）・2 つの案・厳密側は未決のまま")},
+                                        "使えない）として採用。族のほかのコード（山札の上から見る・引く効果の不足など）・2 つの案・厳密側は未決のまま。v0.335: UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）のうち、ちょうどの枚数を見て並べかえるワザを、CS-KYUURA-PLAY-TR56@1 の規約 PC-ARRANGE-DECK-TOP-SHORT@1（あるだけ見て並べかえる）として採用。ほかの LT1 のワザ・厳密側は未決のまま")},
     "DEC-ENERGY-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR15-EXTRA-ENERGY-COLORLESS", "AGR-PLAY-TR37-SHIFT-COLOR-KEEPS", "AGR-PLAY-TR54-RAINBOW-AS-TYPED-OWN-CARD"],
                             "note": ("v0.262: HC4（無色がまざるワザの多いエネルギーの数え方）を、続行側の集合 CS-KYUURA-PLAY-TR15@1 の規約 PC-EXTRA-ENERGY-COLORLESS@1（無色のぶんを"
                                      "ほかの色のエネルギーから先に払ったものとして数える）として採用。v0.286: UNRESOLVED_SHIFT_COLOR_DURATION（VS1）を、CS-KYUURA-PLAY-TR37@1 の規約 "
@@ -2992,6 +3004,17 @@ UPDATES = [
                          'UNRESOLVED_EVADED_EFFECT_COIN の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR55-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.335.0',
+     'work': '「みらいよち」で山札が 3 枚より少なければ、あるだけ見て並べかえる続行規約 1 件（LT1。決定用の一覧の H11）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR56@1）',
+     'document': 'docs/play-convention-tr56-v0.335.md',
+     'base': {'commit': 'eda4b4f', 'branch_of_base': 'main（0.334.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR56-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-STATED-COUNT-SHORT の合意・注記）',
+                         'UNRESOLVED_ATTACK_DECK_TOP_SHORT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR56-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
