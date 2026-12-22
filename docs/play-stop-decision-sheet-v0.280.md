@@ -26,6 +26,7 @@
 - **場面の確かめ方:** 局の記録（`verifier/runs/<局>/games/*/attempt-*/` の `trace.jsonl`・`observe/rows.jsonl`・`observe/view-spectator.json`）から、拒否の直前の観戦者の観測を取り出しました。道具と結果は `kyuura-engine-verification-v0.280/decision-sheet/` にあります。エンジンの拒否の記録は停止コードだけを持ち、止めた条件の文を持ちません。「出た場面」は、場とエンジンのコードから読んだもので、局をやり直して確かめたものではありません。読みに自信のないところは「推定」と書いています。
 
 - **その後（0.296.0）:** この一覧で決めた項目はすべて入りました。297 局の全体を `CS-KYUURA-PLAY-TR45@1` でやり直した結果は [play-stop-rerun-v0.296.md](play-stop-rerun-v0.296.md) です（拒否 95 件 → 16 件。局のあとのログの監査の指摘 91 件・36 局は調査待ち）。
+- **その後（0.308.0）:** 全デッキの対戦（2,144 局）で残った停止は、次の一覧 [play-stop-decision-sheet-v0.322.md](play-stop-decision-sheet-v0.322.md)（H1〜H14）にまとめました。
 
 ## 1. 残っている停止のまとめ
 
