@@ -19712,9 +19712,14 @@ class LookOpponentHandThenBenchBasics(TrainerEffect):
             for pokemon in placed:
                 movement.note_from_hand(state, opponent, pokemon, minefield=True, entry=True)
             return None
+        guarded = any(movement.guarded_minefield(state, opponent, pokemon) for pokemon in placed)
         for pokemon in placed:
             # v0.57: 場のロケット団の爆発ジム（手札からたねポケモンをベンチに出す時、持ち主がコインを投げ、「うら」なら 20 ダメージ）。出させたポケモンの持ち主は相手
-            bench_entry_damage(state, opponent, pokemon)
+            # v0.371: 控えに使える［ベンチガード］があれば、使うかを聞けるように反応の段で処理する（同じ順: 出したポケモンごとの爆発ジム → 場に出たときの特殊能力の機会）
+            if guarded:
+                movement.note_minefield(state, opponent, pokemon)
+            else:
+                bench_entry_damage(state, opponent, pokemon)
         return _placed_entry_followup(state, use, opponent, placed)
 
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
@@ -22150,25 +22155,42 @@ def minefield_received_power_problem(state: GameState, owner: int, pokemon: Poke
 
 
 def bench_entry_damage(state: GameState, owner: int, pokemon: PokemonInPlay) -> None:
-    """手札からベンチに出したたねポケモン ``pokemon``（持ち主 ``owner``）に、場のロケット団の爆発ジムの効果を当てはめる（v0.57。呼ぶのは手札からベンチに出す経路だけ）。"""
+    """手札からベンチに出したたねポケモン ``pokemon``（持ち主 ``owner``）に、場のロケット団の爆発ジムの効果を当てはめる（v0.57。呼ぶのは手札からベンチに出す経路だけ）。v0.371: 控えに使える
+    ［ベンチガード］があるときは、呼ぶ側が反応の段（``movement.minefield_damage``）で処理する。"""
     found = stadium_of(state, BenchEntryDamageStadium)
     if found is None:
         return
-    stadium, effect = found
+    if bench_guard_holders(state, owner, pokemon):
+        raise RuntimeError("［ベンチガード］を使える場面の爆発ジムを、使うかを聞かずに処理しようとした（エンジンの不具合）")
+    if bench_entry_coin(state, owner, pokemon):
+        apply_bench_entry_damage(state, owner, pokemon)
+
+
+def bench_entry_coin(state: GameState, owner: int, pokemon: PokemonInPlay) -> bool:
+    """爆発ジムのコイン（持ち主が 1 枚投げる）。「うら」（ダメージを受ける）なら真。v0.371 で ``bench_entry_damage`` から分けた。"""
+    stadium, effect = stadium_of(state, BenchEntryDamageStadium)
     problem = minefield_received_power_problem(state, owner, pokemon, effect.amount)
     if problem is not None:
         raise UnsupportedError(MINEFIELD_RECEIVED_POWER_CODE, problem)
-    bench_guard_outside_attack_check(state, owner, pokemon, effect.amount)  # v0.65: コインの前
     flips = flip_coins(state, owner, 1, source="stadium", effect=state.cards[stadium.card].card_id, card=stadium.card, pokemon_id=pokemon.pokemon_id)
-    if flips.results[0] is not CoinSide.TAILS:
-        return
+    return flips.results[0] is CoinSide.TAILS
+
+
+def apply_bench_entry_damage(state: GameState, owner: int, pokemon: PokemonInPlay, guard: tuple[int, ...] = ()) -> None:
+    """爆発ジムのダメージをのせる。``guard`` は、10 ずつをかわりに受けるサイドンの番号（v0.371。サイドンにのせるのは呼ぶ側）。"""
+    stadium, effect = stadium_of(state, BenchEntryDamageStadium)
     amount, cards = energy_received_damage(state, pokemon, effect.amount)  # v0.78: 出したばかりのたねポケモンにはエネルギーがないので、今は変わらない
+    log = energy_reduction_log(effect.amount, amount, cards)
+    if guard:
+        amount -= 10 * len(guard)
+        log["bench_guard"] = tuple((pid, 10) for pid in guard)
     pokemon.damage += amount
     # v0.87（docs/movement-damage-reactions-v0.87.md 3.3 節）: ［ヒートプレート］の 10 と合わせて、出したポケモンが HP 以上になりうる（v0.86 までは「起こらない」として RuntimeError）。
     # きぜつは呼ぶ側の流れ（手札からベンチに出す操作・トレーナーを使い終えたあと）の場の整理で処理する
     state.add_event("stadium_damage", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, amount=amount, total_damage=pokemon.damage,
-                    stadium_card=stadium.card, **energy_reduction_log(effect.amount, amount, cards))
-    remove_on_damage(state, owner, pokemon, amount)  # v0.60: 出したばかりのたねポケモンは持続する効果を持たないので、今の対応カードでは何も消えない
+                    stadium_card=stadium.card, **log)
+    if amount or not guard:
+        remove_on_damage(state, owner, pokemon, amount)  # v0.60: 出したばかりのたねポケモンは持続する効果を持たないので、今の対応カードでは何も消えない
 
 
 VIRIDIAN_GYM_ONE_COUNTER_CODE = "UNRESOLVED_VIRIDIAN_GYM_ONE_COUNTER"

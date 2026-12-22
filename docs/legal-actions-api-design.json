@@ -2076,6 +2076,21 @@
    "kind": "bench_guard",
    "file": "kyuura_engine/movement.py",
    "class": null,
+   "func": "_offer_entry_guard",
+   "player": "hit[1]",
+   "options": [
+    "options"
+   ],
+   "max": [
+    "limit"
+   ],
+   "category": "public",
+   "order": "significant"
+  },
+  {
+   "kind": "bench_guard",
+   "file": "kyuura_engine/movement.py",
+   "class": null,
    "func": "_offer_sinkhole_guard",
    "player": "player",
    "options": [

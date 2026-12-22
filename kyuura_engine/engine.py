@@ -1445,6 +1445,13 @@ def _play_basic_to_bench(state: GameState, cmd: PlayBasicToBench, context: resol
     if movement.note_from_hand(state, cmd.player, pokemon, minefield=True, entry=True):
         reactions.run(state, movement.take(state) + ((reactions.SETTLE_EFFECTS,),), context, _REACTION_HOOKS)
         return
+    if movement.guarded_minefield(state, cmd.player, pokemon):
+        # v0.371（docs/bench-guard-entry-v0.371.md）: 爆発ジムのダメージに控えの［ベンチガード］を使える。使うかを聞けるように反応の段で処理する（同じ順: 爆発ジム → 場に出たときの特殊能力の機会）
+        movement.note_minefield(state, cmd.player, pokemon)
+        entry = reactions.collect_placed(state, cmd.player, pokemon)
+        steps = movement.take(state) + (((reactions.SAME, "placed", entry, (cmd.player,)),) if entry else ()) + ((reactions.SETTLE_EFFECTS,),)
+        reactions.run(state, steps, context, _REACTION_HOOKS)
+        return
     # v0.57: 場のロケット団の爆発ジム（手札からたねポケモンのカードをベンチに出す時、持ち主がコインを投げ、「うら」なら 20 ダメージ。docs/stadiums-v0.57.md 5 章）
     bench_entry_damage(state, cmd.player, pokemon)
     if knocked_by_hp(state, pokemon):
