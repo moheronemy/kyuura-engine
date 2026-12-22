@@ -1,0 +1,46 @@
+{
+ "format": "kyuura-play-convention-tr68/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr68-v0.359.md",
+ "branch": "claude/j9-dr8-v0359",
+ "base_commit": "2d555c2",
+ "engine_version": "0.359.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J9",
+  "statements": [
+   "案 A: 説明どおりコインを投げる。「おもて」なら、エネルギーカードを 1 枚トラッシュする"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:e7e1416d55917d13316bf7b6dbec3b2bb8c3f5136aefe00d6239cd21279bfb04",
+  "scenes": [
+   "UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT"
+  ],
+  "paths": [],
+  "rulings": "DR8",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR68",
+  "version": 1,
+  "digest": "sha256:aecd4a02869b93fe2c050462bac17fe7721ca6465b73a77ffdfcc05c7a03abdc",
+  "members": 79,
+  "based_on": "CS-KYUURA-PLAY-TR67@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

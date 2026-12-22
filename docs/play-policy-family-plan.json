@@ -7530,7 +7530,11 @@
     "docs/kogas-muk-event-design-v0.17c.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）"
+   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）",
+   "adopted_convention": [
+    "PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_ENERGY_DRAIN_NO_ENERGY",

@@ -773,6 +773,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_EVADED_EFFECT_COIN'],
      'note': 'T19b の規約（v0.334 の経路と、2 つ以上の特殊状態を決めるワザ全体のコイン、ダメージの決まった「どく」のコイン）。TR67 では v0.334 の規約と入れかえている。T19b のほかの箇所は入っていない'},
 })
+# v0.359（docs/play-convention-tr68-v0.359.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J9 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.359.0',
+     'set': ['CS-KYUURA-PLAY-TR68', 1],
+     'document': 'docs/play-convention-tr68-v0.359.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE', 1],
+     'scenes': ['UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT'],
+     'note': 'DR8 の規約（残りHPのないポケモンへの［だつりょくえき］も、説明どおり処理する）'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
