@@ -682,6 +682,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT'],
      'note': 'ポケモンチェックの両方のきぜつの規約（1 の「指示されたこと」が悪エネルギーの効果だけの場面）。くろこげマーカー・きのみの場面は入っていない'},
 })
+# v0.352（docs/play-convention-tr61-v0.352.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.352.0',
+     'set': ['CS-KYUURA-PLAY-TR61', 1],
+     'document': 'docs/play-convention-tr61-v0.352.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
+     'note': 'TK1 の規約（v0.323 の経路と、トレーナー・特殊能力の処理の終わり、ポケモンチェックでの変身のもとのきぜつ）。TR61 では v0.323 の規約と入れかえている。TK1 のほかの箇所・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

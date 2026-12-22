@@ -2615,9 +2615,55 @@ SETS = MappingProxyType({
                                     description="v0.351 の開発用の部分的な集合: CS-KYUURA-PLAY-TR59@1 の 73 規約と、ポケモンチェックの悪エネルギーのダメージをふくむ両方のきぜつを、どくまで終えてから同時のきぜつとして判定する続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.352（docs/play-convention-tr61-v0.352.md）: トレーナー・特殊能力の処理のあとや、ポケモンチェックで、変身の姿が変わって HP がのっているダメージ以下になったポケモンを、すぐあと（ポケモンチェックでは変身のもとと同時）に「きぜつ」させる（TK1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR61@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.323 の PC-TRANSFORM-CHANGE-KNOCKOUT@1 を、その箇所・経路と新しい 3 つの経路を持つこの規約に入れかえる
+TR61_SET_ID = "CS-KYUURA-PLAY-TR61"
+TR61_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J1 の案 A: トレーナー・特殊能力で姿が変わったときは、その処理のすぐあとに判定する。ポケモンチェックで変身のもとがきぜつしたときは、そのきぜつと同時に判定する。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR61_REFERENCES = ('docs/play-convention-tr61-v0.352.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/play-convention-tr46-v0.323.md',
+ 'docs/super-transform-dark-pulse-v0.124.md')
+
+TRANSFORM_CHANGE_KNOCKOUT_EXTENDED_ID = "PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED"
+
+_TR61_CONVENTIONS = (
+    Convention(TRANSFORM_CHANGE_KNOCKOUT_EXTENDED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "変身の姿がもどって（変わって）HP がのっているダメージ以下になったポケモンの「きぜつ」は、トレーナーカード・宣言する特殊能力の処理のためなら、その処理のすぐあとに判定する。ポケモンチェックで変身のもとが「きぜつ」したためなら、その「きぜつ」と同時に「きぜつ」する。ワザの処理の終わり・ワザによる変身のもとの「きぜつ」・「きぜつ」のあとの交代は、PC-TRANSFORM-CHANGE-KNOCKOUT@1 と同じ",
+               content={'adoption': TR61_ADOPTION,
+                        'applies_when': 'TK1 の停止コードで止める箇所のうち、PC-TRANSFORM-CHANGE-KNOCKOUT@1 と同じ箇所・経路と、paths のほかの 3 つの経路。どれも、HP がのっているダメージ以下になる向きだけ',
+                        'attack_end_release': 'PC-TRANSFORM-CHANGE-KNOCKOUT@1 と同じ箇所・同じ処理・同じ記録の項目（element を書かない）',
+                        'paths': ['source_knocked_out', 'promoted', 'trainer_end', 'power_end', 'check_source_knocked_out'],
+                        'path_meanings': {'source_knocked_out': 'v0.323 と同じ',
+                                          'promoted': 'v0.323 と同じ',
+                                          'trainer_end': 'トレーナーカードの効果が終わって、固定した変身の状態を解除する（番を終えるトレーナーを除く）',
+                                          'power_end': '宣言する特殊能力の処理が終わって、固定した変身の状態を解除する',
+                                          'check_source_knocked_out': 'ポケモンチェックのきぜつの処理で、変身のもとのポケモンが場をはなれるため、姿がもどる（変わる）'},
+                        'identification': '停止コード UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'trainer_end': '使い終わったトレーナーカードをトラッシュしたあとのきぜつの処理で「きぜつ」させる（ログの timing は trainer）',
+                                     'power_end': '特殊能力の処理のあとのきぜつの処理で「きぜつ」させる（ログの timing は power）',
+                                     'check_source_knocked_out': 'ポケモンチェックのきぜつの処理に加える（同時のきぜつ。サイドを取る順番・バトル場に出す順番は v0.253 と同じ）',
+                                     'log': '規約を当てた記録のあとに「きぜつ」'},
+                        'record': ['player', 'source', 'pokemon_id', 'target_owner', 'element'],
+                        'unchanged': ['HP がのっているダメージ以下でなくなる向き',
+                                      'スタジアムの処理の終わり・番を終えるトレーナー・「にげる」で姿が変わる場面',
+                                      '相手が交代で出したポケモンのために、自分の変身の姿が変わる場面',
+                                      '両方のプレイヤーの交代が残っているあいだに出したポケモン',
+                                      '厳密側・既存の集合の停止']},
+               conflicts=(("PC-TRANSFORM-CHANGE-KNOCKOUT", 1),),
+               scenes=('UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING',), references=TR61_REFERENCES),
+)
+TR61_MEMBERS = tuple((c.id, c.version) for c in _TR61_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR61_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR61_SET_ID, 1): ConventionSet(TR61_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR60_SET_ID, 1)].members if m != ("PC-TRANSFORM-CHANGE-KNOCKOUT", 1)) + TR61_MEMBERS,
+                                    description="v0.352 の開発用の部分的な集合: CS-KYUURA-PLAY-TR60@1 の 74 規約のうち、PC-TRANSFORM-CHANGE-KNOCKOUT@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1 に入れかえた 74 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2715,6 +2761,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-FOCUS-BAND-BEFORE-EXP-ALL", 1): "sha256:5628abf80df5d83892d366ba4388909741e748cc8e7ff287c40f9fb8d91b3e16",  # v0.337: きあいのハチマキのコインを先に投げ、「うら」で「きぜつ」するときだけ学習装置を使える（G40・G16）
     ("PC-COUNTER-SHIFT-OWN-SIDE-ONLY", 1): "sha256:e3a20e027ae84ee9e03f932fcbfa7ece3302e8fe9944e889d04c1bc1803ffa3f",  # v0.338: 「ダメージシフト」で相手が効果を受けないとき、自分の側のダメージカウンターはとりのぞき、相手にはのせない（CX1）
     ("PC-CHECK-DOUBLE-KNOCKOUT-AT-END", 1): "sha256:788964e4f3c26bb4d939c2915ca78f7b50c911ef34f389493933676dfd01a05d",  # v0.351: ポケモンチェックで、悪エネルギーのダメージもふくめて両方のプレイヤーのポケモンがきぜつするとき、どくまで終えてから、同時のきぜつとして判定する（ポケモンチェックの両方のきぜつ）
+    ("PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED", 1): "sha256:5fe74f3c460b16a2b324b435b70b4ce12abbca96d346eb55eb18ca587789439f",  # v0.352: トレーナー・特殊能力の処理のあとや、ポケモンチェックで、変身の姿が変わって HP がのっているダメージ以下になったポケモンを、すぐあと（ポケモンチェックでは変身のもとと同時）に「きぜつ」させる（TK1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2778,6 +2825,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR58", 1): "sha256:8c16411e176baa466388afa0dece8a4251ee5a55dca57ad9634a6f5183b53f89",  # v0.337: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR59", 1): "sha256:bf3e75709e3f4c3efd7dbce98bf8640e4fcf1df28bc259bd5c7722b2ea23a83f",  # v0.338: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR60", 1): "sha256:c2bb51dc63d316f8009e424db5832455dd810049acf11b2f3ec8d61943077057",  # v0.351: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR61", 1): "sha256:6caab41552a866deb72cfc790d6e0f861691f9d40cd532d1ef760fc0401fda39",  # v0.352: 開発用の部分的な集合
 })
 
 

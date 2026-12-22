@@ -160,6 +160,7 @@ from .effects import (
     copied_source_use_problem,
     freeze_forms,
     freeze_revealed_form,
+    TRANSFORM_TRAINER_END_PATH,
     revert_ko_drop_check,
     release_frozen_forms,
     settle_super_transforms,
@@ -2312,7 +2313,8 @@ def _finish_trainer(state: GameState, effect, context: resolution.Context, *, en
     state.phase = Phase.MAIN
     if state.trainer_in_use is None and not state.trainer_stack:
         # v0.124（CR-TRANSFORM-FROZEN-DURING-ACTION）: トレーナーカードによって起こることが終わったので、固定した変身の状態を解除する（使ったあとのきぜつ・勝ち負け・バトル場に出す処理の前。TK1）
-        release_frozen_forms(state)
+        # v0.352: 番を終えるトレーナーは、使ったあとのきぜつの処理がないので、続行規約の経路にしない
+        release_frozen_forms(state, effect_end=None if end_turn else TRANSFORM_TRAINER_END_PATH)
     if end_turn:
         # v0.56: 説明の「あなたの番は終わりになる」（ロケット団員の「うら」）。カードをトラッシュしてから、番の終わりの窓（期限 → ポケモンチェック → 次の番）に進む
         if effect.may_knock_out or effect.empties_active or effect.takes_prizes:
@@ -5248,7 +5250,9 @@ def _power_aftermath_problems(state: GameState) -> list[str]:
                       for e in since)
         # v0.87: トレーナーの入れ替え・ベンチに出す効果で起こった場の移動への反応（［まきびし］・［ヒートプレート］）のダメージによるきぜつ
         moved = knocked and any(e["kind"] in movement_damage for e in since)
-        if entry is None or not ((entry.effect.may_knock_out and knocked) or (entry.effect.empties_active and emptied) or moved):
+        if entry is None or not ((entry.effect.may_knock_out and knocked) or (entry.effect.empties_active and emptied) or moved
+                                 # v0.352: トレーナーの処理の終わりに変身の姿が変わったポケモンの、続行規約（TK1）によるきぜつ
+                                 or knocked and any(e["kind"] == "convention_applied" and e.get("element") == TRANSFORM_TRAINER_END_PATH for e in since)):
             return [("トレーナーの使用のあとの決定（続き continue_turn）の前に、きぜつさせうるトレーナーの使用と、そのあとのきぜつ（timing trainer）・"
                      "バトル場のポケモンを場からはなれさせたトレーナーの使用がない")]
         return []

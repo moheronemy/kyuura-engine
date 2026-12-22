@@ -1,0 +1,88 @@
+{
+ "format": "kyuura-play-convention-tr61/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr61-v0.352.md",
+ "branch": "claude/j1-tk1-v0352",
+ "base_commit": "01aea82",
+ "engine_version": "0.352.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J1",
+  "statements": [
+   "案 A: トレーナー・特殊能力で姿が変わったときは、その処理のすぐあとに判定する。ポケモンチェックで変身のもとがきぜつしたときは、そのきぜつと同時に判定する"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:5fe74f3c460b16a2b324b435b70b4ce12abbca96d346eb55eb18ca587789439f",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"
+  ],
+  "paths": [
+   "source_knocked_out",
+   "promoted",
+   "trainer_end",
+   "power_end",
+   "check_source_knocked_out"
+  ],
+  "rulings": "TK1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element"
+  ],
+  "replaces": "PC-TRANSFORM-CHANGE-KNOCKOUT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR61",
+  "version": 1,
+  "digest": "sha256:6caab41552a866deb72cfc790d6e0f861691f9d40cd532d1ef760fc0401fda39",
+  "members": 74,
+  "based_on": "CS-KYUURA-PLAY-TR60@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "c02ed45",
+  "set": "CS-KYUURA-PLAY-TR61@1",
+  "games": 3,
+  "rejections_before": 4,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 3
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr61_v0_352.py",
+  "new_tests": 15,
+  "full": [
+   {
+    "commit": "c02ed45",
+    "modules": 526,
+    "tests": 11024,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "2050c1f",
+    "modules": 526,
+    "tests": 11024,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
