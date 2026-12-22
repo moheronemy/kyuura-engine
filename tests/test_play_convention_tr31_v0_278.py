@@ -139,7 +139,7 @@ class RegistrationTest(unittest.TestCase):
             self.assertEqual(convention.content["record"], fields)
             self.assertIn("2026-12-19", convention.content["adoption"])
             self.assertIn((convention_id, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-            later = [("PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED", 1)] if convention_id == "PC-MIRROR-MOVE-REFLECT-ONCE" else []  # v0.331: TR52 で入れかえる規約
+            later = [("PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED", 1), ("PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN", 1)] if convention_id == "PC-MIRROR-MOVE-REFLECT-ONCE" else []  # v0.331: TR52 で入れかえる規約
             self.assertEqual([key for key, c in C.CONVENTIONS.items() if code in c.scenes], [(convention_id, 1), *later])
 
     def test_existing_sets_and_default_are_unchanged(self):

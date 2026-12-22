@@ -877,6 +877,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SINKHOLE_TIMING'],
      'note': 'SH1 の規約（［おとしあな］のダメージに［ベンチガード］を使える）。こんらん状態の「にげる」は入っていない'},
 })
+# v0.367（docs/play-convention-tr76-v0.367.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J17 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.367.0',
+     'set': ['CS-KYUURA-PLAY-TR76', 1],
+     'document': 'docs/play-convention-tr76-v0.367.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN', 1],
+     'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
+     'note': 'OM1 の規約（v0.331 の効果と、受けるワザのダメージが増える効果を 1 度だけ与える）。TR76 では v0.331 の規約と入れかえている。ほかの続く効果は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
