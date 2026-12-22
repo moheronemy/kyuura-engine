@@ -2583,6 +2583,16 @@ class Status(Element):
         return (self.target == OPP and self.local_coin is not None and self.otherwise is not None and self.gate is None and self.if_result is None
                 and self.after_switch is None and self.after_damage is None)
 
+    def _own_counter_coin_path(self, run: AttackRun) -> bool:
+        """v0.372（docs/play-convention-tr78-v0.372.md）: 相手の対戦ポケモンへの、「おもて」で特殊状態にするだけのこの要素のコインで、ワザのほかの要素が、相手へのダメージと、ワザを使った
+        ポケモンの決まったカウンターのとりのぞき（``RemoveOwnMarkers``。ガラガラの「ほねこんぼう」）だけか。状態を変えない。"""
+        if (self.target != OPP or self.local_coin is not HEADS or self.otherwise is not None or self.gate is not None or self.if_result is not None
+                or self.after_switch is not None or self.after_damage is not None or self.poison_damage is not None or self.poison_multiplier != 1):
+            return False
+        others = [element for element in run.program if element is not self]
+        return (any(type(element) is RemoveOwnMarkers for element in others)
+                and all(type(element) is RemoveOwnMarkers or isinstance(element, Damage) and element.target == OPP for element in others))
+
     def _nullified_coin_path(self, run: AttackRun) -> bool:
         """v0.197: 「とうめい」で受けないと決まったあとの特殊状態のワザのコインの続行規約を当てる経路か（状態の値と要素の値だけで決める。状態を変えない。カード ID の定数で
         分けない）。相手の対戦ポケモンへの、「おもて」で特殊状態・「うら」の効果のない要素で、ほかの条件（ワザ全体のコイン・前の結果・入れ替え・ダメージのあとの条件・特殊などく）
@@ -2754,6 +2764,12 @@ class Status(Element):
             if run.fs.reception.get(target.pokemon_id) is False and self._special_poison_coin_path():
                 # v0.358（決定用の一覧の J2）: ダメージの量の決まった「どく」を決めるコインも、その経路を持つ続行規約（TR67 からの集合）があれば、説明どおり 1 回投げ、結果は使わない
                 evaded_effect_coin_stop(run, target, "special_poison_element_coin", self.condition)
+                if run.flip(1).results[0] is self.local_coin:
+                    reaches(run.res, run.fs, owner, target, self.condition)
+                return False
+            if run.fs.reception.get(target.pokemon_id) is False and self._own_counter_coin_path(run):
+                # v0.372（決定用の一覧の K1）: 自分のカウンターをとりのぞいたあとの、特殊状態だけを決めるコインも、その経路を持つ続行規約があれば、説明どおり 1 回投げ、結果は使わない
+                evaded_effect_coin_stop(run, target, "own_counter_status_coin", self.condition)
                 if run.flip(1).results[0] is self.local_coin:
                     reaches(run.res, run.fs, owner, target, self.condition)
                 return False
@@ -4271,9 +4287,12 @@ class DiscardOpponentEnergy(Element):
             if all(run.fs.reception.get(pokemon.pokemon_id) is False for pokemon in live):
                 # v0.33: 前のダメージの要素で「とうめい」の「おもて」になり、このワザで受けないと決まったポケモンだけへの効果のコイン（はかいでんぱ・
                 # はかいビーム。T19b と同じ問い。v0.31 のスーパーデストロイは前にダメージの要素がないので起こらない）
-                finals = [run.fs.evaded.get(pokemon.pokemon_id) for pokemon in live]
-                raise run.res.question("evaded_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}",
-                                       E.evaded_effect_coin_error(live[0].pokemon_id, finals[0]) if len(live) == 1 and finals[0] is not None else None)
+                if len(live) == 1 and self.chosen is None and live[0] is run.opponent_active():
+                    # v0.372（docs/play-convention-tr78-v0.372.md。決定用の一覧の K1）: 相手の対戦ポケモンだけなら、その経路を持つ続行規約があれば、説明どおり投げ、結果は使わない
+                    # （「おもて」でも、下の ``_next`` の ``reaches`` が受けないとする）
+                    evaded_effect_coin_stop(run, live[0], "energy_discard_element_coin", E.ENERGY_DISCARD_ELEMENT)
+                else:
+                    raise run.res.question("evaded_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}")
             voids = [first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) for pokemon in live]
             # v0.234（docs/light-pulse-opponent-energy-discard-coin-v0.234.md）: 呼ぶ側の経路ごとに、問わない守り（バリアー・［ひかりのはどう］）。守りのない
             # ポケモンが 1 匹でもいれば今までどおり問わない。守られたポケモンがどれも経路の守りなら、コインを通常どおり投げ、「おもて」でも ``_next`` の ``reaches`` で防ぐ
@@ -16067,8 +16086,12 @@ class ReturnAttachedCardsToHand(Element):
         if not energy and not trainers:
             return False
         # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_own_coin_path``）。「おもて」なら、もどす前に受けるかを評価し、バリアーが防ぐ
-        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run),
-                              allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.238: ［ひかりのはどう］も（もどす前に防ぐ）
+        if run.fs.reception.get(target.pokemon_id) is False:
+            # v0.372（決定用の一覧の K1）: ［とうめい］で受けないと決まっているなら、その経路を持つ続行規約があれば、説明どおり投げ、結果は使わない（「おもて」でも、下の reaches が受けないとする）
+            evaded_effect_coin_stop(run, target, "attached_cards_element_coin", E.ATTACHED_RETURN_ELEMENT)
+        else:
+            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run),
+                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.238: ［ひかりのはどう］も（もどす前に防ぐ）
         if run.flip(1).results[0] is not HEADS:
             return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACHED_RETURN_ELEMENT):

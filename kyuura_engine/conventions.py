@@ -3229,9 +3229,53 @@ SETS = MappingProxyType({
                                     description="v0.368 の開発用の部分的な集合: CS-KYUURA-PLAY-TR76@1 の 83 規約のうち、PC-DAMAGE-TRIGGERS-OWNER-ORDER@1 を、その箇所と新しい経路を持つ PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED@1 に入れかえた 83 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.372（docs/play-convention-tr78-v0.372.md）: ［とうめい］で受けないと決まったあとの、エネルギーカードのトラッシュなどを決めるコインも、説明どおり投げる（T19b。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K1（T19b））。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR78@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.358 の PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR78_SET_ID = "CS-KYUURA-PLAY-TR78"
+TR78_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K1（T19b） の案 A: コインは説明どおり投げ、結果は使わない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR78_REFERENCES = ('docs/play-convention-tr78-v0.372.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/play-convention-tr67-v0.358.md',
+ 'docs/transparency-v0.9.md')
+
+EVADED_EFFECT_COIN_FLIPPED_CARDS_ID = "PC-EVADED-EFFECT-COIN-FLIPPED-CARDS"
+
+_TR78_CONVENTIONS = (
+    Convention(EVADED_EFFECT_COIN_FLIPPED_CARDS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザのダメージの要素の「とうめい」で相手の対戦ポケモンがそのワザを受けないと決まったあと、その相手のエネルギーカードのトラッシュ・ついているカードを手札にもどす効果・自分のカウンターをとりのぞいたあとの特殊状態だけを決めるコインも、説明どおり投げ、結果は使わない。ほかの場面は、PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1 と同じ",
+               content={'adoption': TR78_ADOPTION,
+                        'applies_when': 'T19b の停止コードで止める箇所のうち、コインが決める処理が paths のどれかのとき',
+                        'earlier_sites': 'PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['either_side_status_coin',
+                                  'retreat_lock_element_coin',
+                                  'whole_attack_status_coin',
+                                  'whole_attack_statuses_coin',
+                                  'special_poison_element_coin',
+                                  'energy_discard_element_coin',
+                                  'attached_cards_element_coin',
+                                  'own_counter_status_coin'],
+                        'path_meanings': {'energy_discard_element_coin': '相手の対戦ポケモンのエネルギーカードのトラッシュだけを決めるコイン（「ようかい」など）',
+                                          'attached_cards_element_coin': '相手についているカードを手札にもどすことだけを決めるコイン（「ツイスター」）',
+                                          'own_counter_status_coin': '自分のカウンターをとりのぞいたあとに、特殊状態だけを決めるコイン（「ほねこんぼう」）'},
+                        'identification': '停止コード UNRESOLVED_EVADED_EFFECT_COIN の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.358 と同じ項目（element は、受けないと決まった効果の種類）', 'effect': 'コインを説明どおり投げる。「おもて」でも、相手は効果を受けない', 'order': 'コインの前に記録する'},
+                        'record': ['player', 'target_owner', 'pokemon_id', 'element'],
+                        'unchanged': ['選ぶ個体へのエネルギーのトラッシュ・ワザの禁止・入れ替えなどを決めるコイン（止める）', 'ダメージや効果を受けない状態の相手へのコイン（v0.4b・HC3 の規約のとおり）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES", 1),),
+               scenes=('UNRESOLVED_EVADED_EFFECT_COIN',), references=TR78_REFERENCES),
+)
+TR78_MEMBERS = tuple((c.id, c.version) for c in _TR78_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR78_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR78_SET_ID, 1): ConventionSet(TR78_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR77_SET_ID, 1)].members if m != ("PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES", 1)) + TR78_MEMBERS,
+                                    description="v0.372 の開発用の部分的な集合: CS-KYUURA-PLAY-TR77@1 の 83 規約のうち、PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1 を、その箇所と新しい経路を持つ PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 に入れかえた 83 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3346,6 +3390,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH", 1): "sha256:0fb3f60592c1240a3f79cc65a3e5fd61c3950af8cca84a8476e73a54b418dcf8",  # v0.366: ［おとしあな］のダメージは、入れ替えのあとにベンチで受けるので、控えのタケシのサイドンの［ベンチガード］を使える（SH1）
     ("PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN", 1): "sha256:74dfffc946eb6d207d8ae2aeb621f8b7b6a8c3f7268941cde6b414c254b71d7b",  # v0.367: オニスズメの「オウムがえし」で、受けた「いやなおと」の「+20」の効果も、1 度だけ与える（OM1）
     ("PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED", 1): "sha256:b9ea804e59f9197218118524a43ab608c79ee7a088fdde3be3278469dc4ee75b",  # v0.368: 返すダメージの窓でも、「ダメージを受けたとき」の効果の順番を持ち主が選ぶ（C34・C35）
+    ("PC-EVADED-EFFECT-COIN-FLIPPED-CARDS", 1): "sha256:f491dc73ff2894510a2d9cd9b338ec9f57e4ce8da5f96c3b6b6f0cf7abc43aec",  # v0.372: ［とうめい］で受けないと決まったあとの、エネルギーカードのトラッシュなどを決めるコインも、説明どおり投げる（T19b）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3426,6 +3471,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR75", 1): "sha256:855dcbbe39b2abf6d4f16d13aedc05daa6b51cc331386c869941d7af3b488120",  # v0.366: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR76", 1): "sha256:d10055d6e531306aedc2b6051d994c24b3eab941d227416557e9342c830594b5",  # v0.367: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR77", 1): "sha256:e84fbc4d3808a8dfb71dfdbca9306ab9e747056984c0344c3091b2c8b17ad42c",  # v0.368: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR78", 1): "sha256:380d750ed8ee565937776305503e297db781d4ef05cef0f493f2eba70ab07225",  # v0.372: 開発用の部分的な集合
 })
 
 

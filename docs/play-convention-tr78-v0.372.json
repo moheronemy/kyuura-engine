@@ -1,0 +1,96 @@
+{
+ "format": "kyuura-play-convention-tr78/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr78-v0.372.md",
+ "branch": "claude/k1-evaded-coin-v0372",
+ "base_commit": "a279699",
+ "engine_version": "0.372.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K1（T19b）",
+  "statements": [
+   "案 A: コインは説明どおり投げ、結果は使わない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-EVADED-EFFECT-COIN-FLIPPED-CARDS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f491dc73ff2894510a2d9cd9b338ec9f57e4ce8da5f96c3b6b6f0cf7abc43aec",
+  "scenes": [
+   "UNRESOLVED_EVADED_EFFECT_COIN"
+  ],
+  "paths": [
+   "either_side_status_coin",
+   "retreat_lock_element_coin",
+   "whole_attack_status_coin",
+   "whole_attack_statuses_coin",
+   "special_poison_element_coin",
+   "energy_discard_element_coin",
+   "attached_cards_element_coin",
+   "own_counter_status_coin"
+  ],
+  "rulings": "T19b",
+  "record_fields": [
+   "player",
+   "target_owner",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR78",
+  "version": 1,
+  "digest": "sha256:380d750ed8ee565937776305503e297db781d4ef05cef0f493f2eba70ab07225",
+  "members": 83,
+  "based_on": "CS-KYUURA-PLAY-TR77@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "9ed0875",
+  "set": "CS-KYUURA-PLAY-TR78@1",
+  "games": 4,
+  "calls": [
+   258,
+   259,
+   260,
+   2133
+  ],
+  "rejections_before": 7,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 4
+  },
+  "convention_applied": 7,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr78_v0_372.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "9ed0875",
+    "modules": 546,
+    "tests": 11273,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "21c1047",
+    "modules": 546,
+    "tests": 11273,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
