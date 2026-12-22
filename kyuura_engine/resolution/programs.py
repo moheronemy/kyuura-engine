@@ -2569,6 +2569,12 @@ class Status(Element):
     # v0.197（docs/play-convention-tr7-v0.197.md）: 続行規約 PC-T19B-NULLIFIED-STATUS-COIN@1 を当てる効果の登録の型（ダメージ → この要素のコイン → 特殊状態）
     NULLIFIED_COIN_EFFECTS: ClassVar[tuple[type, ...]] = (E.ConfuseOnHeads, E.PoisonOnHeads, E.ParalyzeOnHeads)
 
+    def _either_side_coin_path(self) -> bool:
+        """v0.334: 相手の対戦ポケモンを、この要素のコインの「おもて」と「うら」で別の特殊状態にする要素（「くさいガス」・「へんなこな」など）で、ほかの条件（ワザ全体のコイン・前の結果・
+        入れ替え・ダメージのあとの条件）がないか。要素の値だけで決める。"""
+        return (self.target == OPP and self.local_coin is not None and self.otherwise is not None and self.gate is None and self.if_result is None
+                and self.after_switch is None and self.after_damage is None)
+
     def _nullified_coin_path(self, run: AttackRun) -> bool:
         """v0.197: 「とうめい」で受けないと決まったあとの特殊状態のワザのコインの続行規約を当てる経路か（状態の値と要素の値だけで決める。状態を変えない。カード ID の定数で
         分けない）。相手の対戦ポケモンへの、「おもて」で特殊状態・「うら」の効果のない要素で、ほかの条件（ワザ全体のコイン・前の結果・入れ替え・ダメージのあとの条件・特殊などく）
@@ -2731,6 +2737,12 @@ class Status(Element):
                 # v0.3a の 15。「とうめい」のコインより先に聞く。先読みがすべての結果を試すので、どちらでも宣言の前に止まる）
                 raise run.res.question("special_poison_overwrite", f"ポケモン {target.pokemon_id}（{shown}）")
         if self.local_coin is not None:
+            if run.fs.reception.get(target.pokemon_id) is False and self._either_side_coin_path():
+                # v0.334（docs/play-convention-tr55-v0.334.md。決定用の一覧の H5）: 「おもて」と「うら」で別の特殊状態にするコインも、その経路を持つ続行規約（TR55 からの集合）があれば、
+                # 説明どおり 1 回投げ、結果は使わない（どちらの面でも、受けないと決まっている。ログ attack_evaded）。なければ今までどおり止める
+                evaded_effect_coin_stop(run, target, "either_side_status_coin", self.condition)
+                reaches(run.res, run.fs, owner, target, self.condition if run.flip(1).results[0] is self.local_coin else self.otherwise)
+                return False
             if run.fs.reception.get(target.pokemon_id) is False:
                 # v0.197: 状態の規約集合にこの場面（停止コード）の続行規約があり、対象の経路なら、ワザを使った側がコインを 1 回投げ、結果を使わずに戻る（特殊状態にしない。
                 # 「おもて」なら受けない記録は今の受ける判定が書く）。ほかは今までどおり止める（状態を変える前）

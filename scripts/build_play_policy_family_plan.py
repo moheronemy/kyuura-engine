@@ -604,6 +604,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_RAINBOW_ENERGY_TYPE'],
      'note': 'RB1 の規約（ワザを使うポケモンについているレインボーエネルギーを「○」エネルギーカードとして数える・選べる）。ほかの数え方・特殊能力・トレーナーは入っていない'},
 })
+# v0.334（docs/play-convention-tr55-v0.334.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H5 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.334.0',
+     'set': ['CS-KYUURA-PLAY-TR55', 1],
+     'document': 'docs/play-convention-tr55-v0.334.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED', 1],
+     'scenes': ['UNRESOLVED_EVADED_EFFECT_COIN'],
+     'note': 'T19b の規約（v0.270 の経路と、「おもて」と「うら」で別の特殊状態にするコイン）。TR55 では v0.270 の規約と入れかえている。T19b のほかの箇所・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
