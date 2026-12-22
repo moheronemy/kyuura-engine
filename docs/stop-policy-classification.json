@@ -1580,6 +1580,25 @@
     "continuation_agreements（AGR-PLAY-TR67-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.359.0",
+   "work": "［だつりょくえき］は、ダメージを与えたポケモンの残りHPがなくなっていても、説明どおりコインを投げ、「おもて」ならエネルギーカードをトラッシュする続行規約 1 件（DR8。決定用の一覧の J9）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR68@1）",
+   "document": "docs/play-convention-tr68-v0.359.md",
+   "base": {
+    "commit": "2d555c2",
+    "branch_of_base": "main（0.358.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR68-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-TIMING-READINGS の合意・注記）",
+    "UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR68-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -3333,6 +3352,28 @@
     },
     "statement": "PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1: 相手の対戦ポケモンが「とうめい」でそのワザのダメージと効果を受けないと決まったあとの、特殊状態を決めるコインは、説明どおりの枚数を投げる。2 つ以上の特殊状態を決めるコインも、受けるダメージの決まった「どく」を決めるコインも同じ。結果は使わない（効果は無効のまま）。ほかは PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 と同じ。",
     "reading": "停止コード UNRESOLVED_EVADED_EFFECT_COIN（T19b）で止める箇所のうち、v0.334 の経路と、programs.void_coin_question の特殊状態だけのコイン・programs.Status の受けるダメージの決まった「どく」のコイン。continuation_for_path で引く。ほかの箇所・厳密側の停止（T19b）は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR68-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-22",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J9 の案 A: 説明どおりコインを投げる。「おもて」なら、エネルギーカードを 1 枚トラッシュする。入れ方は続行規約・1 項目 1 版。規約 PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1・集合 CS-KYUURA-PLAY-TR68@1・TR68 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR68@1（CS-KYUURA-PLAY-TR67@1 の 78 規約と TR68 の 1 規約）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR68@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR68-ENERGY-DRAIN-KNOCKED-OUT-SOURCE",
+    "source": {
+     "by": "user",
+     "on": "2026-12-22",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J9 の案 A: 説明どおりコインを投げる。「おもて」なら、エネルギーカードを 1 枚トラッシュする。入れ方は続行規約・1 項目 1 版。規約 PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1・集合 CS-KYUURA-PLAY-TR68@1・TR68 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1: ［だつりょくえき］で、ダメージを与えたポケモンが、同じワザの処理ですでに HP 以上のダメージを受けていても、きぜつの処理の前なので、説明どおりコインを投げ、「おもて」なら、そのポケモンについているエネルギーカードを 1 枚選んでトラッシュする。",
+    "reading": "停止コード UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT（DR8）で止める箇所（resolution.kernel.drain_energy_from_damage_source）。continuation_for で引く。厳密側の停止は active のまま"
    }
   ]
  },
@@ -4400,11 +4441,11 @@
     "current_sites": 629,
     "inventory_refs": 591,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:3430",
-     "kyuura_engine/conventions.py:3455",
-     "kyuura_engine/conventions.py:3494",
-     "kyuura_engine/conventions.py:3497",
-     "kyuura_engine/conventions.py:3474",
+     "kyuura_engine/conventions.py:3467",
+     "kyuura_engine/conventions.py:3492",
+     "kyuura_engine/conventions.py:3531",
+     "kyuura_engine/conventions.py:3534",
+     "kyuura_engine/conventions.py:3511",
      "kyuura_engine/effects.py:9265",
      "kyuura_engine/effects.py:35828",
      "kyuura_engine/effects.py:35868",
@@ -4420,7 +4461,7 @@
      "kyuura_engine/resolution/flow.py:1159",
      "kyuura_engine/resolution/kernel.py:453",
      "kyuura_engine/resolution/kernel.py:2161",
-     "kyuura_engine/resolution/kernel.py:2388",
+     "kyuura_engine/resolution/kernel.py:2395",
      "kyuura_engine/resolution/programs.py:12206",
      "kyuura_engine/resolution/programs.py:4591",
      "kyuura_engine/resolution/programs.py:6290",
@@ -5550,9 +5591,10 @@
     "AGR-PLAY-TR45-TIME-TRAVEL-COIN-AT-HP-ZERO",
     "AGR-PLAY-TR48-SCRAM-AT-REMAINING-HP",
     "AGR-PLAY-TR62-PURSUIT-AFTER-SWITCH",
-    "AGR-PLAY-TR63-SCRAM-NOT-ON-POWER-RETURN"
+    "AGR-PLAY-TR63-SCRAM-NOT-ON-POWER-RETURN",
+    "AGR-PLAY-TR68-ENERGY-DRAIN-KNOCKED-OUT-SOURCE"
    ],
-   "note": "v0.281: UNRESOLVED_DARK_PULSE_TIMING（DP1）の、ダメージの要素を無効にしたあとの 1 か所を、続行側の集合 CS-KYUURA-PLAY-TR32@1 の規約 PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま。v0.290: UNRESOLVED_DISCARD_ENERGY_TIMING（HC1。「はがしてすてる」・「はがして手札にもどす」の時点）を、CS-KYUURA-PLAY-TR40@1 の規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT@1（はがすのはワザの効果。コインでワザが失敗したら、はがさない）として採用。相手のワザとして使うときの不足の読み・厳密側は未決のまま。v0.295: UNRESOLVED_TIME_TRAVEL_TIMING（TW1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR45@1 の規約 PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま。v0.353: UNRESOLVED_RETREAT_REACTION_TIMING（RR1）のうち、「おいうち」のダメージの場所を、CS-KYUURA-PLAY-TR62@1 の規約 PC-PURSUIT-AFTER-SWITCH@1（入れ替えのあと、ベンチで受ける）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.354: UNRESOLVED_SCRAM_POWER_RESTORED（SC2）を、CS-KYUURA-PLAY-TR63@1 の規約 PC-SCRAM-NOT-ON-POWER-RETURN@1（力がもどっても、はたらかない）として採用。厳密側は未決のまま",
+   "note": "v0.281: UNRESOLVED_DARK_PULSE_TIMING（DP1）の、ダメージの要素を無効にしたあとの 1 か所を、続行側の集合 CS-KYUURA-PLAY-TR32@1 の規約 PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま。v0.290: UNRESOLVED_DISCARD_ENERGY_TIMING（HC1。「はがしてすてる」・「はがして手札にもどす」の時点）を、CS-KYUURA-PLAY-TR40@1 の規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT@1（はがすのはワザの効果。コインでワザが失敗したら、はがさない）として採用。相手のワザとして使うときの不足の読み・厳密側は未決のまま。v0.295: UNRESOLVED_TIME_TRAVEL_TIMING（TW1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR45@1 の規約 PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま。v0.353: UNRESOLVED_RETREAT_REACTION_TIMING（RR1）のうち、「おいうち」のダメージの場所を、CS-KYUURA-PLAY-TR62@1 の規約 PC-PURSUIT-AFTER-SWITCH@1（入れ替えのあと、ベンチで受ける）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.354: UNRESOLVED_SCRAM_POWER_RESTORED（SC2）を、CS-KYUURA-PLAY-TR63@1 の規約 PC-SCRAM-NOT-ON-POWER-RETURN@1（力がもどっても、はたらかない）として採用。厳密側は未決のまま。v0.359: UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT（DR8）を、CS-KYUURA-PLAY-TR68@1 の規約 PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1（説明どおりコインを投げ、トラッシュする）として採用。厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-NULLIFIED-COINS": {
@@ -5964,11 +6006,11 @@
   "internal_guard_sites_current": 633,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:3430",
-   "kyuura_engine/conventions.py:3455",
-   "kyuura_engine/conventions.py:3494",
-   "kyuura_engine/conventions.py:3497",
-   "kyuura_engine/conventions.py:3474",
+   "kyuura_engine/conventions.py:3467",
+   "kyuura_engine/conventions.py:3492",
+   "kyuura_engine/conventions.py:3531",
+   "kyuura_engine/conventions.py:3534",
+   "kyuura_engine/conventions.py:3511",
    "kyuura_engine/effects.py:9265",
    "kyuura_engine/effects.py:35828",
    "kyuura_engine/effects.py:35868",
@@ -5986,7 +6028,7 @@
    "kyuura_engine/resolution/flow.py:1159",
    "kyuura_engine/resolution/kernel.py:453",
    "kyuura_engine/resolution/kernel.py:2161",
-   "kyuura_engine/resolution/kernel.py:2388",
+   "kyuura_engine/resolution/kernel.py:2395",
    "kyuura_engine/resolution/programs.py:12206",
    "kyuura_engine/resolution/programs.py:4591",
    "kyuura_engine/resolution/programs.py:6290",
@@ -9367,7 +9409,7 @@
    "implementation_sites": [
     "kyuura_engine/effects.py:1028",
     "kyuura_engine/effects.py:1032",
-    "kyuura_engine/resolution/kernel.py:2468",
+    "kyuura_engine/resolution/kernel.py:2475",
     "kyuura_engine/resolution/questions.py:51"
    ],
    "implementation_sites_total": 4,
@@ -9377,7 +9419,7 @@
      "sites": [
       "kyuura_engine/effects.py:1028",
       "kyuura_engine/effects.py:1032",
-      "kyuura_engine/resolution/kernel.py:2468",
+      "kyuura_engine/resolution/kernel.py:2475",
       "kyuura_engine/resolution/questions.py:51"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -11345,15 +11387,17 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
+    "kyuura_engine/conventions.py:2902",
     "kyuura_engine/effects.py:23419",
     "kyuura_engine/effects.py:23425",
     "kyuura_engine/resolution/questions.py:378"
    ],
-   "implementation_sites_total": 3,
+   "implementation_sites_total": 4,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
+      "kyuura_engine/conventions.py:2902",
       "kyuura_engine/effects.py:23419",
       "kyuura_engine/effects.py:23425",
       "kyuura_engine/resolution/questions.py:378"
@@ -11363,14 +11407,15 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 6,
+    "mention_lines": 7,
     "files": [
+     "tests/log_audit.py",
      "tests/test_coin_failure_status_flight_v0_107.py",
      "tests/test_final_pmcg_cards_v0_68.py",
      "tests/test_play_convention_tr29_v0_276.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 4,
+    "files_total": 5,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -11388,9 +11433,9 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
+     "kyuura_engine/conventions.py:2902",
      "kyuura_engine/effects.py:23419",
-     "kyuura_engine/effects.py:23425",
-     "kyuura_engine/resolution/questions.py:378"
+     "kyuura_engine/effects.py:23425"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -30591,8 +30636,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:3371",
-    "kyuura_engine/conventions.py:3443",
+    "kyuura_engine/conventions.py:3408",
+    "kyuura_engine/conventions.py:3480",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -30600,8 +30645,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:3371",
-      "kyuura_engine/conventions.py:3443",
+      "kyuura_engine/conventions.py:3408",
+      "kyuura_engine/conventions.py:3480",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"

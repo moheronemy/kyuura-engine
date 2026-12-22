@@ -2375,7 +2375,14 @@ def drain_energy_from_damage_source(res: Resolution, fs: FrameState, deferred: D
     source = _damage_source(res, fs, "エネルギーカードのトラッシュ")
     detail = f"{instance.power_key} → ポケモン {source.pokemon_id}"
     if source.damage >= hp_of(state, source):
-        raise res.question("energy_drain_attacker_knocked_out", detail)
+        # v0.359（docs/play-convention-tr68-v0.359.md。決定用の一覧の J9）: 続行規約があれば、まだ場にいるポケモンとして、今までと同じに処理する（コイン →「おもて」なら 1 枚トラッシュ）
+        from ..conventions import continuation_for, record_application
+        from .questions import QUESTIONS
+
+        lookup = continuation_for(state, QUESTIONS["energy_drain_attacker_knocked_out"].code)
+        if lookup is None:
+            raise res.question("energy_drain_attacker_knocked_out", detail)
+        record_application(state, lookup, player=instance.owner, source=str(instance.power_key), pokemon_id=instance.pokemon_id, target=source.pokemon_id)
     if not source.energy:
         # v0.276: エネルギーカードがついていない（DR13）。続行規約があれば、コインは説明どおり投げ、結果は使わない（選ぶカードがない）。［KEEP］もはたらく場面は入れない
         from ..conventions import continuation_for, record_application
