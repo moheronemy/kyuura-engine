@@ -671,10 +671,10 @@ def answer(state: GameState, decision, choices: tuple[int, ...]) -> tuple:
     if tag == "search":
         return _answer_search(state, reaction, choices)
     if tag == "guard":
-        # v0.366: ［おとしあな］のダメージの［ベンチガード］。記述の最後の値は、何番目の［おとしあな］か
+        # v0.366: ［おとしあな］のダメージの［ベンチガード］。記述の 4 つめの値は、何番目の［おとしあな］か。v0.371: ベンチに出したポケモンへの［ヒートプレート］・爆発ジムのダメージも
         if set(choices) & set(decision.context_value("unresolved_choices", ())):
             raise UnsupportedError(decision.context_value("unresolved_code"), decision.context_value("unresolved_reason"))
-        M.sinkhole_damage(state, (*reaction[:3], 1), start=reaction[3], guard=tuple(choices))
+        M.resume_guard(state, reaction, tuple(choices))
         return ()
     raise RuntimeError(f"知らない反応の決定 {item!r}（エンジンの不具合）")
 
@@ -776,12 +776,12 @@ def answer_problems(state: GameState, decision) -> list[str]:
             return [f"反応の特殊能力の使う機会 {decision.kind} {decision.options} の形が正しくない"]
         return []
     if tag == "guard":
-        # v0.366: ［おとしあな］のダメージの［ベンチガード］（決めるのは、にげたプレイヤー。選べるものは、使える控えのサイドン）
-        found = M.sinkhole_guards(state, (*reaction[:3], 1), reaction[3])
+        # v0.366: ［おとしあな］のダメージの［ベンチガード］（決めるのは、にげたプレイヤー。選べるものは、使える控えのサイドン）。v0.371: ［ヒートプレート］・爆発ジムのダメージも（持ち主）
+        found = M.guard_form(state, reaction)
         if (found is None or decision.kind != BENCH_GUARD or decision.player != owner or not any(p.pokemon_id == pid for p in state.players[owner].bench)
                 or decision.options != found[0] or (decision.min_choices, decision.max_choices) != (0, found[1])
                 or tuple(decision.context_value("unresolved_choices", ())) != found[2]):
-            return [f"［おとしあな］のダメージの［ベンチガード］の決定 {decision.options}（{decision.min_choices}〜{decision.max_choices}）が、使える控えのポケモンと合わない"]
+            return [f"ワザでないダメージの［ベンチガード］の決定 {decision.options}（{decision.min_choices}〜{decision.max_choices}）が、使える控えのポケモンと合わない"]
         return []
     if tag == "search":
         candidates = tuple(search_candidates(state, reaction))

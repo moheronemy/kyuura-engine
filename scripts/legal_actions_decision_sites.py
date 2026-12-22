@@ -186,6 +186,7 @@ AUDIT = {
     ('bench_from_discard', 'kyuura_engine/resolution/programs.py', 'BenchFromEitherDiscard', 'run'): ('public', 'single'),
     ('bench_from_discard', 'kyuura_engine/resolution/programs.py', 'BenchFromOpponentDiscard', 'run'): ('public', 'single'),
     ('bench_guard', 'kyuura_engine/resolution/programs.py', 'CoinPerOpponentPokemon', '_deal'): ('public', 'significant'),
+    ('bench_guard', 'kyuura_engine/movement.py', None, '_offer_entry_guard'): ('public', 'significant'),  # v0.371: ベンチに出したポケモンへの［ヒートプレート］・爆発ジムのダメージ
     ('bench_guard', 'kyuura_engine/movement.py', None, '_offer_sinkhole_guard'): ('public', 'significant'),  # v0.366: ［おとしあな］のダメージ（ワザのダメージのときと同じ選べるもの）
     ('bench_guard', 'kyuura_engine/resolution/programs.py', None, 'guarded_damages'): ('public', 'significant'),
     ('challenge_bench', 'kyuura_engine/effects.py', 'ChallengeBenchFromDecks', '_offer'): ('started_search', 'unconfirmed'),

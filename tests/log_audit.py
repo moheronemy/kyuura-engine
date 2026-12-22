@@ -3065,6 +3065,19 @@ def log_problems(state) -> list[str]:
                 amount = effect.amount if amount >= effect.threshold else amount
         return amount, tuple(applied)
 
+    def guard_total_problem(e: dict, pid: int, registered: int | None) -> None:
+        """v0.371: ベンチに出したポケモンへのダメージ ``e`` の、のせた量と［ベンチガード］でかわりに受けた量の合計が、登録の量と合うか。かわりに受けるのは、そのポケモンの持ち主のほかの控えで、
+        ［ベンチガード］を持つポケモン（1 匹 1 回・10 ずつ）。"""
+        guards = tuple(tuple(g) for g in e.get("bench_guard", ()))
+        if not guards:
+            return
+        holders = [g for g, _ in guards]
+        owner_ = pokemon_owner.get(pid)
+        if registered is None or e["amount"] + sum(n for _, n in guards) != registered or any(n != 10 for _, n in guards) or len(set(holders)) != len(holders) or any(
+                g == pid or g not in in_play or pokemon_owner.get(g) != owner_ or active_of.get(owner_) == g
+                or not any(isinstance(slot, E.TakeBenchDamageInstead) for slot in (state.effects.power_effect(form_def(g).id, power) for power in form_def(g).powers)) for g in holders):
+            problems.append(f"{e['turn']} 番の {e['kind']}（ポケモン {pid}・量 {e['amount']}・［ベンチガード］ {guards}）が、登録の量 {registered}・使える控えのポケモンと合わない")
+
     def received_power_problems(e: dict, receiver_pid: int, source_pid: int | None, registered: int) -> list[str]:
         """特殊能力のダメージのログ（counterattack・power_damage）の量と、受けるダメージを変える特殊能力の記録（v0.46。``amount_before``・``received_modifiers``。
         当てはめたときだけある）。"""
@@ -9492,6 +9505,8 @@ def log_problems(state) -> list[str]:
             damage[pid] += e["amount"]
             if damage[pid] != e["total_damage"]:
                 problems.append(f"{e['turn']} 番の stadium_damage のあとのダメージ {e['total_damage']} が、ログから組み立てた {damage[pid]} と違う")
+            last_damage = e  # v0.371
+            guard_total_problem(e, pid, None if stadium_zone is None else getattr(_trainer_effect_of(state, stadium_zone[0]), "amount", None))
         elif kind in ("spikes_damage", "hot_plate_damage", "shock_blast_damage"):
             # v0.87: ［まきびし］・［ヒートプレート］・［ショックボム］の特殊能力のダメージ（ワザのダメージではない。量はログの amount）。発生源はその特殊能力を持つ場のポケモン
             pid = e["target_pokemon_id"]
@@ -9503,6 +9518,10 @@ def log_problems(state) -> list[str]:
                 problems.append(f"{e['turn']} 番の［ショックボム］のダメージが、対戦ポケモンへのものではない")
             if kind == "hot_plate_damage" and active_of.get(e["player"]) != e["pokemon_id"]:
                 problems.append(f"{e['turn']} 番の［ヒートプレート］の発生源 {e['pokemon_id']} が、バトル場にいない")
+            if kind == "hot_plate_damage":
+                last_damage = e  # v0.371
+                effect = _power_effect(state, e["power"])
+                guard_total_problem(e, pid, None if effect is None else received_power_expected(pid, e["pokemon_id"], effect.amount)[0])
             if using_trainer.get(turn_player) is not None:
                 # v0.114: 使っている最中のトレーナーの入れ替え・ベンチに出す効果への反応のダメージ（ポケモンいれかえのあとの［まきびし］）。HP 以上になったら、トレーナーを使い終えたあとに
                 # きぜつする（timing trainer）。v0.113 までの組では、このきぜつが起こらなかった（HP 30 のベイビィポケモンから進化した HP 40 のピカチュウで起こった）
@@ -9533,7 +9552,9 @@ def log_problems(state) -> list[str]:
             # v0.65: ［ベンチガード］でタケシのサイドンがかわりに受けた 10（ワザのダメージの要素の一部。すぐ前のログ damage の bench_guard に、このサイドンと量がある）
             pid = e["pokemon_id"]
             source = last_damage
-            receiver = None if source is None else source.get("target_pokemon_id" if source["kind"] == "sinkhole_damage" else "pokemon_id")  # v0.366: ［おとしあな］のダメージも
+            receiver = None if source is None else source.get("target_pokemon_id" if source["kind"] in ("sinkhole_damage", "hot_plate_damage") else "pokemon_id")  # v0.366: ［おとしあな］・v0.371: ［ヒートプレート］のダメージも
+            if using_trainer.get(turn_player) is not None:
+                trainer_damaged.add((pid, e["turn"]))  # v0.371: トレーナーで出させたポケモンのダメージをかわりに受けた
             if source is None or (pid, e["amount"]) not in tuple(source.get("bench_guard", ())) or receiver != e["from_pokemon_id"]:
                 problems.append(f"{e['turn']} 番の［ベンチガード］（ポケモン {pid}）が、すぐ前の控えポケモンへのダメージのログの bench_guard と合わない")
             damage[pid] += e["amount"]

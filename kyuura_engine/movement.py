@@ -107,6 +107,17 @@ def note_from_hand(state: GameState, owner: int, pokemon: PokemonInPlay, *, mine
     return True
 
 
+def guarded_minefield(state: GameState, owner: int, pokemon: PokemonInPlay) -> bool:
+    """v0.371（docs/bench-guard-entry-v0.371.md）: 手札からベンチに出した ``pokemon`` に爆発ジムのコインを投げる場面で、控えに使える［ベンチガード］があるか（「うら」のあとに使うかを聞くので、
+    反応の段で処理する）。状態を変えない。"""
+    return E.stadium_of(state, E.BenchEntryDamageStadium) is not None and bool(E.bench_guard_holders(state, owner, pokemon))
+
+
+def note_minefield(state: GameState, owner: int, pokemon: PokemonInPlay) -> None:
+    """v0.371: 爆発ジムだけの反応の段を加える（［ヒートプレート］がなく、控えに使える［ベンチガード］があるとき）。"""
+    _push(state, [(MINEFIELD, owner, pokemon.pokemon_id, E.stadium_of(state, E.BenchEntryDamageStadium)[0].card, 1)], (owner, pokemon.pokemon_id))
+
+
 def note_retreat(state: GameState, owner: int, new: PokemonInPlay, reactions: tuple) -> tuple:
     """v0.117: 「にげる」の事実への反応（［CHASE］・おいうち・同じ時点の［おとしあな］）の段を加え、まだ処理していない段を返す（入れ替えの事実への反応 ``note_switch`` がないとき。
     ある場合は呼ぶ側がその段に加える）。"""
@@ -200,10 +211,13 @@ def _scram_crossing(state: GameState, owner: int, target: PokemonInPlay, amounts
                 raise UnsupportedError(E.SCRAM_TIMING_CODE, f"ポケモン {target.pokemon_id}・発生源 {len(amounts)} つの特殊能力のダメージ: {E.SCRAM_TIMING_REASON}")
 
 
-def power_damage(state: GameState, reaction: tuple, *, track=None) -> None:
+def power_damage(state: GameState, reaction: tuple, *, track=None, start: int = 0, guard: tuple[int, ...] | None = None) -> None:
     """［まきびし］・［ヒートプレート］: 対象に、はたらいている発生源ごと（場の並び）に特殊能力のダメージ（ワザのダメージの計算・弱点・抵抗力をしない。受けるダメージを変える
     常にはたらく特殊能力・鋼エネルギーは ``received_power_damage``）。対象がすでに HP 以上なら、残りは処理の対象がない（ログ ``movement_damage_skipped``）。``track`` は
-    ワザの中の処理で、HP 以上になったポケモンをきぜつの判定に入れる関数（(ポケモン, 前のダメージ)）。"""
+    ワザの中の処理で、HP 以上になったポケモンをきぜつの判定に入れる関数（(ポケモン, 前のダメージ)）。
+
+    v0.371: ベンチに出したポケモンへの［ヒートプレート］で、控えに使える［ベンチガード］があれば、のせる前に持ち主に使うかを聞く（決定 ``BENCH_GUARD``。再開先 ``"reaction"``）。答えのあとは
+    ``start`` 番目の発生源のダメージから、``guard``（かわりに受けるサイドンの番号）で続ける。"""
     kind, owner, pid, sources = reaction[0], reaction[1], reaction[2], reaction[3]
     target = _locate(state, owner, pid)
     target = designate(state, owner, target, sources[0][0], "damage")
@@ -219,34 +233,109 @@ def power_damage(state: GameState, reaction: tuple, *, track=None) -> None:
         slot = next(s for s in E.powers_of(state, holder) if isinstance(s.effect, effect_type))
         amount, _ = E.received_power_damage(state, owner, target, holder, slot.effect.amount)
         amounts.append(amount)
-    _scram_crossing(state, owner, target, amounts)
-    for src_owner, holder in holders:
+    if start == 0 and guard is None:
+        _scram_crossing(state, owner, target, amounts)
+    for position, (src_owner, holder) in enumerate(holders):
+        if position < start:
+            continue
         slot = next(s for s in E.powers_of(state, holder) if isinstance(s.effect, effect_type))
         if E.knocked_by_hp(state, target):
             state.add_event("movement_damage_skipped", player=src_owner, pokemon=holder.card, pokemon_id=holder.pokemon_id, power=str(slot.key),
                             target_player=owner, target_pokemon_id=target.pokemon_id, reason=E.EFFECT_TARGET_KNOCKED_OUT)
             continue
         amount, applied = E.received_power_damage(state, owner, target, holder, slot.effect.amount)
-        E.bench_guard_outside_attack_check(state, owner, target, amount)  # v0.65: 控えポケモンへのワザでないダメージの［ベンチガード］（エンジンの未対応）
+        answered = guard is not None and position == start
+        if track is not None:
+            E.bench_guard_outside_attack_check(state, owner, target, amount)  # v0.65: ワザの処理の途中では聞けない（今の対応カードでは起こらない）
+        elif not answered and _offer_entry_guard(state, (kind, owner, pid, position, sources)):
+            return
+        taken = guard if answered else ()
+        amount -= 10 * len(taken)
         before = target.damage
         target.damage += amount
         extra = {} if not applied else {"amount_before": slot.effect.amount, "received_modifiers": E.received_modifiers_log(applied)}
+        if taken:
+            extra["bench_guard"] = tuple((guard_pid, 10) for guard_pid in taken)
         state.add_event("spikes_damage" if kind == SPIKES else "hot_plate_damage", player=src_owner, pokemon=holder.card, pokemon_id=holder.pokemon_id,
                         power=str(slot.key), target_player=owner, target=target.card, target_pokemon_id=target.pokemon_id, amount=amount,
                         total_damage=target.damage, knocked_out=E.knocked_by_hp(state, target), **extra)
-        E.remove_on_damage(state, owner, target, amount)
+        if amount or not taken:
+            E.remove_on_damage(state, owner, target, amount)
+        _guards_take(state, owner, pid, taken, str(slot.key))
         if track is not None:
             track(target, before)
 
 
-def minefield_damage(state: GameState, reaction: tuple, *, track=None) -> None:
-    """ロケット団の爆発ジム（v0.57 の ``bench_entry_damage`` と同じ処理。［ヒートプレート］と同じ時点のときの反応）。"""
-    _, owner, pid, _stadium, _ = reaction
+def _guards_take(state: GameState, owner: int, receiver_pid: int, taken: tuple[int, ...], effect: str) -> None:
+    """［ベンチガード］を使ったサイドンが、``receiver_pid`` のダメージのうちの 10 ずつをかわりに受ける（ワザのダメージのとき ``kernel.deal_damage`` と同じ。計算し直さない）。"""
+    for guard_pid in taken:
+        guardian = _locate(state, owner, guard_pid)
+        guardian.damage += 10
+        state.add_event("bench_guard", player=owner, pokemon=guardian.card, pokemon_id=guard_pid, from_pokemon_id=receiver_pid, amount=10, total_damage=guardian.damage, effect=effect)
+        E.remove_on_damage(state, owner, guardian, 10)
+
+
+def minefield_damage(state: GameState, reaction: tuple, *, guard: tuple[int, ...] | None = None) -> None:
+    """ロケット団の爆発ジム（v0.57 の ``bench_entry_damage`` と同じ処理。［ヒートプレート］と同じ時点のときの反応）。v0.371: 控えに使える［ベンチガード］があれば、コインの「うら」のあと、
+    のせる前に持ち主に使うかを聞く。答えのあとは ``guard`` で続ける（コインは投げ直さない）。"""
+    _, owner, pid, stadium_card, _ = reaction
     pokemon = _locate(state, owner, pid)
-    before = pokemon.damage
-    E.bench_entry_damage(state, owner, pokemon)
-    if track is not None and pokemon.damage != before:
-        track(pokemon, before)
+    if guard is None:
+        if not E.bench_entry_coin(state, owner, pokemon) or _offer_entry_guard(state, (MINEFIELD, owner, pid, 0, stadium_card)):
+            return
+        guard = ()
+    E.apply_bench_entry_damage(state, owner, pokemon, guard)
+    _guards_take(state, owner, pid, guard, state.cards[stadium_card].card_id)
+
+
+def entry_guards(state: GameState, hit: tuple) -> tuple | None:
+    """v0.371: ベンチに出したポケモンへの 1 つのダメージ ``hit``（(反応の種類, 持ち主, 番号, 何番目の発生源か, 発生源の並びかスタジアムカード)）に使える［ベンチガード］の決定の形
+    （``_guard_form``）。なければ None。状態を変えない。"""
+    kind, owner, pid, position, source = hit
+    receiver = _locate(state, owner, pid)
+    if receiver is None or E.knocked_by_hp(state, receiver):
+        return None
+    if kind == HOT_PLATE and 0 <= position < len(source):
+        holder = _locate(state, *source[position])
+        slot = None if holder is None else next((s for s in E.powers_of(state, holder) if isinstance(s.effect, E.DamageOnHandBasicWhileActive)), None)
+        if slot is None:
+            return None
+        return _guard_form(state, owner, receiver, E.received_power_damage(state, owner, receiver, holder, slot.effect.amount)[0],
+                           lambda p: E.received_power_damage(state, owner, p, holder, 10)[0])
+    found = E.stadium_of(state, E.BenchEntryDamageStadium)
+    if kind != MINEFIELD or position != 0 or found is None or found[0].card != source:
+        return None
+    return _guard_form(state, owner, receiver, E.energy_received_damage(state, receiver, found[1].amount)[0],
+                       lambda p: None if E.minefield_received_power_problem(state, owner, p, 10) else E.energy_received_damage(state, p, 10)[0])
+
+
+def _offer_entry_guard(state: GameState, hit: tuple) -> bool:
+    """v0.371: 使える［ベンチガード］があれば、使うかの決定を出して真。"""
+    from .decisions import BENCH_GUARD, push_decision
+
+    form = entry_guards(state, hit)
+    if form is None:
+        return False
+    options, limit, unresolved, code, reason = form
+    extra: tuple = () if not unresolved else (("unresolved_choices", unresolved), ("unresolved_code", code), ("unresolved_reason", reason))
+    push_decision(state, kind=BENCH_GUARD, player=hit[1], options=options, resume="reaction", min_choices=0, max_choices=limit, context=(("reaction", ("guard", hit)),) + extra)
+    return True
+
+
+def resume_guard(state: GameState, hit: tuple, guard: tuple[int, ...]) -> None:
+    """［ベンチガード］の決定の答えのあと、その 1 つのダメージから続ける（v0.366: ［おとしあな］。v0.371: ［ヒートプレート］・爆発ジム）。"""
+    kind, owner, pid, position = hit[:4]
+    if kind == SINKHOLE:
+        sinkhole_damage(state, (kind, owner, pid, 1), start=position, guard=guard)
+    elif kind == HOT_PLATE:
+        power_damage(state, (kind, owner, pid, hit[4], 1), start=position, guard=guard)
+    else:
+        minefield_damage(state, (kind, owner, pid, hit[4], 1), guard=guard)
+
+
+def guard_form(state: GameState, hit: tuple) -> tuple | None:
+    """［ベンチガード］の決定 ``hit`` の、今の場での形（状態の確かめで使う）。"""
+    return sinkhole_guards(state, (*hit[:3], 1), hit[3]) if hit[0] == SINKHOLE else entry_guards(state, hit)
 
 
 def sinkhole_damage(state: GameState, reaction: tuple, start: int = 0, guard: tuple[int, ...] | None = None) -> None:
@@ -284,12 +373,7 @@ def sinkhole_damage(state: GameState, reaction: tuple, start: int = 0, guard: tu
                         knocked_out=E.knocked_by_hp(state, retreated), **extra)
         if final:
             E.remove_on_damage(state, player, retreated, final)
-        for guard_pid in taken:
-            # ワザのダメージの［ベンチガード］（``kernel.deal_damage``）と同じ: そのダメージのうちの 10 をかわりに受ける。計算し直さない
-            guardian = _locate(state, player, guard_pid)
-            guardian.damage += 10
-            state.add_event("bench_guard", player=player, pokemon=guardian.card, pokemon_id=guard_pid, from_pokemon_id=pid, amount=10, total_damage=guardian.damage, effect=key)
-            E.remove_on_damage(state, player, guardian, 10)
+        _guards_take(state, player, pid, taken, key)
 
 
 def sinkhole_guards(state: GameState, reaction: tuple, position: int) -> tuple | None:
@@ -303,14 +387,20 @@ def sinkhole_guards(state: GameState, reaction: tuple, position: int) -> tuple |
         return None
     _, holder, slot = traps[position]
     amount, _ = E.received_power_damage(state, player, retreated, holder, slot.effect.amount)
-    guards = [p for p, _ in E.bench_guard_holders(state, player, retreated)] if amount >= 10 else []
+    return _guard_form(state, player, retreated, amount, lambda p: E.received_power_damage(state, player, p, holder, 10)[0])
+
+
+def _guard_form(state: GameState, owner: int, receiver: PokemonInPlay, amount: int, recompute) -> tuple | None:
+    """控えポケモン ``receiver`` が受ける、ワザでないダメージ ``amount`` に使える［ベンチガード］の決定の形（``sinkhole_guards`` と同じ並び）。なければ None。``recompute`` は、かわりに受ける
+    10 を、そのサイドンが受けるダメージとして計算し直した量（決められなければ None・``UnsupportedError``）。"""
+    guards = [p for p, _ in E.bench_guard_holders(state, owner, receiver)] if amount >= 10 else []
     if not guards:
         return None
     knocked = tuple(p.pokemon_id for p in guards if E.knocked_by_hp(state, p))
     differs = []
     for p in guards:
         try:
-            again = E.received_power_damage(state, player, p, holder, 10)[0]
+            again = recompute(p)
         except UnsupportedError:
             again = None
         if p.pokemon_id not in knocked and again != 10:
