@@ -6784,6 +6784,12 @@
    "adopted_convention": [
     "PC-COPIED-RETURN-WITHOUT-CARD-FAILS",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT",
+     1
+    ]
    ]
   },
   {

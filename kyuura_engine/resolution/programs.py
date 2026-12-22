@@ -5527,7 +5527,10 @@ class BenchFromDeck(Element):
             if self.when_full == BENCH_FULL_FAIL:
                 # v0.113: 説明がベンチに空きがないときの処理（失敗）を書いている（DiscardOwnEnergy の LACKING_FAIL と同じ扱い）。ピクシーの「ほかに必要な条件…がたりないときには
                 # 使えない」に当たるかは決められない
-                return None if clause != CANNOT_USE else (UNRESOLVED, "自分のベンチに空きがない（使うワザの説明は失敗とする。ほかに必要な条件に当たるか決められない）")
+                # v0.376（docs/play-convention-tr82-v0.376.md。決定用の一覧の K10）: その経路を持つ続行規約があれば、条件ではないと読んで写せる（写したあと、ワザは失敗する）
+                if clause != CANNOT_USE or copied_fails_lookup(run, COPIED_BENCH_FULL_PATH) is not None:
+                    return None
+                return UNRESOLVED, "自分のベンチに空きがない（使うワザの説明は失敗とする。ほかに必要な条件に当たるか決められない）"
             return (ILLEGAL if clause in (CANNOT_USE, FOLLOW_TEXT) else UNRESOLVED), "自分のベンチに空きがない（ワザを使うための条件）"
         return None
 
@@ -5535,6 +5538,10 @@ class BenchFromDeck(Element):
         state = run.state
         if len(state.players[run.player].bench) >= bench_limit(state, run.player):
             if self.when_full == BENCH_FULL_FAIL:
+                if run.key != run.declared and copy_clause(run) == CANNOT_USE and (lookup := copied_fails_lookup(run, COPIED_BENCH_FULL_PATH)) is not None:
+                    from ..conventions import record_application
+
+                    record_application(state, lookup, player=run.player, source=str(run.declared), copied=str(run.key), pokemon_id=run.attacker().pokemon_id)
                 run.fail("bench_full")  # v0.113: ワザの失敗（使ったことになる。山札を見ない・切らない）
                 return False
             raise RuntimeError(f"ベンチに空きがないのに、ワザ {run.key} の山札からベンチに出す処理に来た（使うための条件の確認の漏れ。エンジンの不具合）")
@@ -7665,6 +7672,29 @@ class ChosenOpponentHealThenDraw(Element):
 
 COPIED_ATTACK_CODE = "UNRESOLVED_COPIED_ATTACK"
 COPIED_RETURN_WITHOUT_CARD_PATH = "return_to_hand_without_card"  # v0.360: HC9 の続行規約の経路
+COPIED_BENCH_FULL_PATH = "bench_full"  # v0.376: 同じ（写したワザの、ベンチに空きがないときの失敗）
+
+
+def _copy_element(run: AttackRun):
+    """宣言したワザの、相手のワザを自分のワザとして使う要素のうち、停止コードが HC9 のもの（``CopyOpponentAttack``）。なければ None。状態を変えない。"""
+    attacks = run.state.definitions[run.declared.card_id].attacks
+    effect = run.state.effects.attack_effect(run.declared.card_id, attacks[run.declared.attack_index], attacks)
+    builder = None if effect is None else BUILDERS.get(type(effect))
+    return next((x for x in (() if builder is None else builder(effect))
+                 if isinstance(x, CopyOpponentAttack) and getattr(x, "condition_code", COPIED_ATTACK_CODE) == COPIED_ATTACK_CODE), None)
+
+
+def copy_clause(run: AttackRun) -> str | None:
+    """宣言したワザが書く、写すワザのほかの条件の扱い（``CopyOpponentAttack.clause``）。HC9 の写すワザでなければ None。"""
+    element = _copy_element(run)
+    return None if element is None else element.clause
+
+
+def copied_fails_lookup(run: AttackRun, path: str):
+    """v0.376: 写したワザが説明どおり失敗する続行規約（HC9 の経路 ``path``。宣言したワザが、相手のワザを自分のワザとして使うワザのときだけ）。なければ None。状態を変えない。"""
+    from ..conventions import continuation_for_path
+
+    return None if _copy_element(run) is None else continuation_for_path(run.state, COPIED_ATTACK_CODE, path)
 
 
 @dataclass(frozen=True)

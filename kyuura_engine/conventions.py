@@ -3372,9 +3372,44 @@ SETS = MappingProxyType({
                                     description="v0.375 の開発用の部分的な集合: CS-KYUURA-PLAY-TR80@1 の 84 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.376（docs/play-convention-tr82-v0.376.md）: 「ゆびをふる」で、ベンチに空きがないときの「いっしょにあそぼ」を写すと、写せて、ワザは失敗する（HC9。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K10）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR82@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.360 の PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR82_SET_ID = "CS-KYUURA-PLAY-TR82"
+TR82_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K10 の案 A: 写せる。ベンチに空きがないので、ワザは失敗する。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR82_REFERENCES = ('docs/play-convention-tr82-v0.376.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/play-convention-tr69-v0.360.md',
+ 'docs/baby-rules-evolution-v0.114.md')
+
+COPIED_ATTACK_FAILS_BY_ITS_TEXT_ID = "PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT"
+
+_TR82_CONVENTIONS = (
+    Convention(COPIED_ATTACK_FAILS_BY_ITS_TEXT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「ほかに必要な条件がたりないときには使えない」と書く写すワザで、「自分のベンチに空きがないとき、このワザは失敗する」と書くワザを、ベンチに空きがないときも写せる。写したワザは、説明どおり失敗する。ほかの場面は、PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1 と同じ",
+               content={'adoption': TR82_ADOPTION,
+                        'applies_when': 'HC9 の停止コードで止める場面のうち、PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1 と同じときと、写すワザが「自分のベンチに空きがないとき、このワザは失敗する」と書いていて、ベンチに空きがないとき',
+                        'earlier_sites': 'PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['return_to_hand_without_card', 'bench_full'],
+                        'path_meanings': {'return_to_hand_without_card': '写したワザの、自分のエネルギーカードを手札にもどす処理で、選べるカードがない（v0.360 と同じ）', 'bench_full': '写したワザの、ベンチに出す処理で、ベンチに空きがない（説明が失敗と書く）'},
+                        'identification': '停止コード UNRESOLVED_COPIED_ATTACK の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.360 と同じ項目', 'choice': 'そのワザを選べる', 'effect': '写したあと、ワザを失敗にする（番は終わる）'},
+                        'record': ['player', 'source', 'copied', 'pokemon_id'],
+                        'unchanged': ['「使えない」と書く条件がたりないワザ（選べない）', '「はがしてすてる」ワザ・写すワザをさらに写す場面など、HC9 のほかの場面（止める）', '自分の進化前のワザ（PE2）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-COPIED-RETURN-WITHOUT-CARD-FAILS", 1),),
+               scenes=('UNRESOLVED_COPIED_ATTACK',), references=TR82_REFERENCES),
+)
+TR82_MEMBERS = tuple((c.id, c.version) for c in _TR82_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR82_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR82_SET_ID, 1): ConventionSet(TR82_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR81_SET_ID, 1)].members if m != ("PC-COPIED-RETURN-WITHOUT-CARD-FAILS", 1)) + TR82_MEMBERS,
+                                    description="v0.376 の開発用の部分的な集合: CS-KYUURA-PLAY-TR81@1 の 85 規約のうち、PC-COPIED-RETURN-WITHOUT-CARD-FAILS@1 を、その箇所と新しい経路を持つ PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT@1 に入れかえた 85 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3493,6 +3528,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED-POWERS", 1): "sha256:417723a0109f5ed4304524a617694f7ff9b69f147a26b4001408932fd88363ad",  # v0.373: ダメージを受けないポケモンへの、［XXXXX］のコインと、「ほのおのかぜ」のコインも、説明どおり投げる（v0.4b）
     ("PC-KEEP-VOIDED-DISCARD-COIN-FLIPPED", 1): "sha256:dc3e8fd3540f12b01d317a9dc96916ab466c9515bf43f051956c4b206d3387bf",  # v0.374: ［KEEP］でなくなる、エネルギーカードのトラッシュだけを決めるコインも、説明どおり投げる（KP2）
     ("PC-DISCARD-PROTECTED-COIN-FLIPPED", 1): "sha256:23f61f4ea93da193996e228ad6434eff6e37ee5b83ed1558ab2769cb2bebdb8f",  # v0.375: ［アレルギーほうし］で効果を受けないトラッシュのカードを動かすことだけを決めるコインも、説明どおり投げる（AP1）
+    ("PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT", 1): "sha256:0622cdaef443df2fd52cabfcd80146c6dfa50adf19475b3a06ba14b356e526d6",  # v0.376: 「ゆびをふる」で、ベンチに空きがないときの「いっしょにあそぼ」を写すと、写せて、ワザは失敗する（HC9）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3577,6 +3613,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR79", 1): "sha256:1ee5a6c97f5116989284fdc5e9b37f9d4839fcb96d49c738afe0d358fcd7664c",  # v0.373: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR80", 1): "sha256:8b18b34fe3ea32ec99c505b69d12b21256e75157350ee5827fd8016a9c95142c",  # v0.374: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR81", 1): "sha256:24edb115ed1be8b8f1c79cd5182f876f925ee6ec313c702347d93c8052d60b4b",  # v0.375: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR82", 1): "sha256:0045f0ee34a2041738e0488b8d36aadb93fca41e6fd078462fa277ab58f21534",  # v0.376: 開発用の部分的な集合
 })
 
 

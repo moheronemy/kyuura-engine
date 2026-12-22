@@ -1,0 +1,87 @@
+{
+ "format": "kyuura-play-convention-tr82/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr82-v0.376.md",
+ "branch": "claude/k10-play-together-v0376",
+ "base_commit": "eb32b75",
+ "engine_version": "0.376.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K10",
+  "statements": [
+   "案 A: 写せる。ベンチに空きがないので、ワザは失敗する"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:0622cdaef443df2fd52cabfcd80146c6dfa50adf19475b3a06ba14b356e526d6",
+  "scenes": [
+   "UNRESOLVED_COPIED_ATTACK"
+  ],
+  "paths": [
+   "return_to_hand_without_card",
+   "bench_full"
+  ],
+  "rulings": "HC9",
+  "record_fields": [
+   "player",
+   "source",
+   "copied",
+   "pokemon_id"
+  ],
+  "replaces": "PC-COPIED-RETURN-WITHOUT-CARD-FAILS"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR82",
+  "version": 1,
+  "digest": "sha256:0045f0ee34a2041738e0488b8d36aadb93fca41e6fd078462fa277ab58f21534",
+  "members": 85,
+  "based_on": "CS-KYUURA-PLAY-TR81@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "34cc15c",
+  "set": "CS-KYUURA-PLAY-TR82@1",
+  "games": 1,
+  "calls": [
+   990
+  ],
+  "rejections_before": 9,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr82_v0_376.py",
+  "new_tests": 10,
+  "full": [
+   {
+    "commit": "34cc15c",
+    "modules": 550,
+    "tests": 11313,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "697f51c",
+    "modules": 550,
+    "tests": 11313,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
