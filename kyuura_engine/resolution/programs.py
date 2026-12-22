@@ -497,6 +497,7 @@ class AttackRun:
             self.fs.reception[pid] = bool(value)
         self.fs.fired = frame.get("fired", 0)
         self.fs.ordering = bool(frame.get("ordering", 0))  # v0.285
+        self.fs.repeating = bool(frame.get("repeating", 0))  # v0.369
         pending = frame.get("pending", ())
         if pending:
             from .kernel import restore_deferred
@@ -711,6 +712,8 @@ class AttackRun:
             )
             if self.fs.ordering:
                 frame += (("ordering", 1),)  # v0.285: 送る効果を持ち主が選んだ順に処理している途中（なければ書かない。v0.284 までの決定の形は変えない）
+            if self.fs.repeating:
+                frame += (("repeating", 1),)  # v0.369: 同じ効果をダメージごとに 1 回ずつ処理している途中（なければ書かない。v0.368 までの決定の形は変えない）
             if ko_by:
                 frame += (("ko_by", ko_by),)
             frame += flee

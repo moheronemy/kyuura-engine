@@ -28,7 +28,8 @@ from tests.helpers import KOGAS_MUK, MACHOP, PONYTA, RATTATA, build_test_state
 # docs/held-cards-v0.31.md）
 # v0.285 で ``ordering``（送る効果を持ち主が選んだ順に処理している途中。C34・C35 の続行規約）を加えた。``fired`` と同じく、見直して決定の ``context`` の ``"frame"`` で
 # 運ぶ値にした（真のときだけ ``("ordering", 1)``。docs/play-convention-tr36-v0.285.md）
-FRAME_STATE_FIELDS = ("frame", "pending", "reception", "results", "coins", "origin", "applied", "evaded", "fired", "ordering")
+# v0.369 で ``repeating``（同じ効果をダメージごとに 1 回ずつ処理している途中）を加えた。``ordering`` と同じ持ち方（docs/repeated-damage-trigger-v0.369.md）
+FRAME_STATE_FIELDS = ("frame", "pending", "reception", "results", "coins", "origin", "applied", "evaded", "fired", "ordering", "repeating")
 # 1 つのコマンドの解決の値のうち、きぜつの判定が使う記録（決定をまたぐと失われる）
 RESOLUTION_RECORDS = ("ko_prevention_able", "knocked_by")
 
