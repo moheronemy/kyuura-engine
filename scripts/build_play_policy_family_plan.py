@@ -591,6 +591,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_KO_SURVIVAL_TIMING'],
      'note': 'KS1 の規約（こらえる・こうてつかは、残りHPがなくなった時点で残りHPを「10」にする。ワザの要素の対象の経路）。KS1 のほかの経路・KS2・族のほかのコードは入っていない'},
 })
+# v0.333（docs/play-convention-tr54-v0.333.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H10 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-RAINBOW-AS-TYPED-OWN-CARD": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.333.0',
+     'set': ['CS-KYUURA-PLAY-TR54', 1],
+     'document': 'docs/play-convention-tr54-v0.333.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-RAINBOW-AS-TYPED-OWN-CARD', 1],
+     'scenes': ['UNRESOLVED_RAINBOW_ENERGY_TYPE'],
+     'note': 'RB1 の規約（ワザを使うポケモンについているレインボーエネルギーを「○」エネルギーカードとして数える・選べる）。ほかの数え方・特殊能力・トレーナーは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

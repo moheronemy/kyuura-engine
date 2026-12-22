@@ -1396,6 +1396,9 @@ MIRROR_ONCE_ELEMENTS_BY_CONVENTION = {"PC-MIRROR-MOVE-REFLECT-ONCE": ("sleep", "
 MIRROR_ONCE_ELEMENTS = MIRROR_ONCE_ELEMENTS_BY_CONVENTION["PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED"]
 
 
+TR54_COLORS = frozenset({"grass", "fire", "water", "lightning", "psychic", "fighting"})  # v0.333: 基本エネルギーカードの色
+
+
 def _heal_allocations(caps: list[int], total: int) -> int:
     """v0.312: ポケモンごとに ``caps`` 個まで・合計 ``total`` 個までダメージカウンターをとりのぞく組の数（0 個の組を除く）。"""
     ways = [1] + [0] * total  # 合計ごとの組の数
@@ -1409,6 +1412,13 @@ def _other_players_heal(record: dict, following: dict) -> bool:
     とりのぞきか（記録のプレイヤーの処理ではない）。"""
     return (record.get("scene") == "UNRESOLVED_HEAL_UP_TO_ZERO" and following["kind"] == "attack_heal" and record.get("player") in (0, 1)
             and following.get("player") == 1 - record["player"] and following.get("attacker") == record["player"])
+
+
+def _rainbow_as_typed(events: list[dict], e: dict, types: set) -> bool:
+    """v0.333: 同じワザの宣言からワザのトラッシュ ``e`` までのログに、レインボーエネルギーを「○」エネルギーカードとして数える・選ぶ規約（TR54）の記録（同じプレイヤー・ポケモン・ワザ・色）があるか。"""
+    colors = {getattr(t, "value", None) for t in types}
+    return any(x["kind"] == "convention_applied" and x.get("convention") in TR54_RULES and x.get("player") == e["player"] and x.get("pokemon_id") == e.get("pokemon_id")
+               and x.get("source") == e.get("effect") and x.get("energy_type") in colors for x in events)
 
 
 def _transform_any_color(events: list[dict], e: dict, types: set) -> bool:
@@ -2098,6 +2108,9 @@ def log_problems(state) -> list[str]:
                     unit == frozenset({effect.energy_type}) for unit in state.effects.energy_effect(definition).units())
                 if not typed:
                     problems.append(f"{e['turn']} 番のじごくのほのおでトラッシュしたカード {e['energy']} が、カードとしてのタイプが {effect.energy_type.ja} のエネルギーカードでない")
+            elif definition.is_special_energy and _rainbow_as_typed(attack_events, e, types) and any(
+                    len(unit) > 1 and types & unit for unit in state.effects.energy_effect(definition).units()):
+                pass  # v0.333: 続行規約で「○」エネルギーカードとして選んだレインボーエネルギー
             elif not definition.is_basic_energy or definition.provides not in types and not _transform_any_color(attack_events, e, types):
                 problems.append(f"{e['turn']} 番のワザでトラッシュしたカード {e['energy']} が、登録のタイプ {types} の基本エネルギーカードでない")
         if kind == "damage":
@@ -11030,6 +11043,10 @@ TR52_RULES = {
 TR53_RULES = {
     "PC-KO-SURVIVAL-AT-HP-ZERO": (1, {"UNRESOLVED_KO_SURVIVAL_TIMING"}, {"player", "pokemon_id"}),
 }
+# v0.333（docs/play-convention-tr54-v0.333.md）: ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーカードとして数える・選べる続行規約（TR54）
+TR54_RULES = {
+    "PC-RAINBOW-AS-TYPED-OWN-CARD": (1, {"UNRESOLVED_RAINBOW_ENERGY_TYPE"}, {"player", "source", "pokemon_id", "energy_type"}),
+}
 NINJA_TRICK_CARDS = frozenset({"PMCG6-083"})  # キョウ秘伝,変わり身の術（バトル場をはなれた時にトラッシュするトレーナー。印刷の文面から。エンジンの登録を読まない）
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
@@ -11115,9 +11132,9 @@ def s2a_problems(state) -> list[str]:
                     or TR10_RULES.get(e.get("convention")) or TR11_RULES.get(e.get("convention"))
                     or TR12_RULES.get(e.get("convention"))
                     or TR13_RULES.get(e.get("convention")) or TR14_RULES.get(e.get("convention")) or TR15_RULES.get(e.get("convention"))
-                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")) or TR44_RULES.get(e.get("convention")) or TR45_RULES.get(e.get("convention")) or TR46_RULES.get(e.get("convention")) or TR47_RULES.get(e.get("convention")) or TR48_RULES.get(e.get("convention")) or TR49_RULES.get(e.get("convention")) or TR50_RULES.get(e.get("convention")) or TR51_RULES.get(e.get("convention")) or TR52_RULES.get(e.get("convention")) or TR53_RULES.get(e.get("convention")))  # v0.295: TR45。v0.294: TR44。v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
+                    or TR16_RULES.get(e.get("convention")) or TR17_RULES.get(e.get("convention")) or TR18_RULES.get(e.get("convention")) or TR19_RULES.get(e.get("convention")) or TR20_RULES.get(e.get("convention")) or TR21_RULES.get(e.get("convention")) or TR22_RULES.get(e.get("convention")) or TR23_RULES.get(e.get("convention")) or TR24_RULES.get(e.get("convention")) or TR25_RULES.get(e.get("convention")) or TR26_RULES.get(e.get("convention")) or TR27_RULES.get(e.get("convention")) or TR28_RULES.get(e.get("convention")) or TR29_RULES.get(e.get("convention")) or TR30_RULES.get(e.get("convention")) or TR31_RULES.get(e.get("convention")) or TR32_RULES.get(e.get("convention")) or TR33_RULES.get(e.get("convention")) or TR34_RULES.get(e.get("convention")) or TR35_RULES.get(e.get("convention")) or TR36_RULES.get(e.get("convention")) or TR38_RULES.get(e.get("convention")) or TR39_RULES.get(e.get("convention")) or TR40_RULES.get(e.get("convention")) or TR41_RULES.get(e.get("convention")) or TR42_RULES.get(e.get("convention")) or TR43_RULES.get(e.get("convention")) or TR44_RULES.get(e.get("convention")) or TR45_RULES.get(e.get("convention")) or TR46_RULES.get(e.get("convention")) or TR47_RULES.get(e.get("convention")) or TR48_RULES.get(e.get("convention")) or TR49_RULES.get(e.get("convention")) or TR50_RULES.get(e.get("convention")) or TR51_RULES.get(e.get("convention")) or TR52_RULES.get(e.get("convention")) or TR53_RULES.get(e.get("convention")) or TR54_RULES.get(e.get("convention")))  # v0.295: TR45。v0.294: TR44。v0.293: TR43。v0.267: TR20。v0.266: TR19。v0.265: TR18。v0.264: TR17。v0.263: TR16。v0.261: TR14。v0.262: TR15。v0.145: PO・v0.195〜v0.198: TR4・TR6・TR7・TR8・v0.256: TR9・v0.257: TR10・v0.258: TR11・v0.259: TR12・v0.260: TR13 の規約
             if rule is None or e.get("version") != rule[0] or (e.get("convention"), e.get("version")) not in members:
-                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43・TR44・TR45・TR46・TR47・TR48・TR49・TR50・TR51・TR52・TR53 の規約ではない")
+                problems.append(f"{where} の {e['turn']} 番の規約の記録 {e.get('convention')}@{e.get('version')} が、状態の規約集合の S2a・PO・TR4・TR6・TR7・TR8・TR9・TR10・TR11・TR12・TR13・TR14・TR15・TR16・TR17・TR18・TR19・TR20・TR21・TR22・TR23・TR24・TR25・TR26・TR27・TR28・TR29・TR30・TR31・TR32・TR33・TR34・TR35・TR36・TR38・TR39・TR40・TR41・TR42・TR43・TR44・TR45・TR46・TR47・TR48・TR49・TR50・TR51・TR52・TR53・TR54 の規約ではない")
                 continue
             if e.get("scene") not in rule[1] or e.get("code") != str(e.get("scene")).split("#")[0]:
                 problems.append(f"{where} の {e['turn']} 番の規約の記録の場面 {e.get('scene')}・コード {e.get('code')} が、規約 {e['convention']} の場面ではない")
@@ -11974,6 +11991,20 @@ def s2a_problems(state) -> list[str]:
                   and following.get("kind") == "knockout_survived" and following.get("player") == player and following.get("pokemon_id") == pid and following.get("remaining_hp") == 10)
             if not ok:
                 problems.append(f"{where} の {i} 番の、残りHPがなくなった時点で「きぜつ」しない効果をはたらかせた規約の記録（プレイヤー {player!r}・ポケモン {pid!r}）が、ワザの宣言・knockout_survived と合わない")
+        # 54. v0.333: ワザを使ったポケモンについているレインボーエネルギーを「○」エネルギーカードとして数える・選ぶ規約の記録（TR54）。ワザを使ったプレイヤー・ワザ・ポケモンの場の番号・色。
+        # 同じ番に、そのプレイヤーのワザの宣言があり、宣言から記録までに、番の終わり・同じ内容の同じ規約の記録がない（同じワザの同じ色は 1 回）
+        for i, e in enumerate(log):
+            if e["kind"] != "convention_applied" or e.get("convention") not in TR54_RULES:
+                continue
+            player, source, pid, color = (e.get(k) for k in ("player", "source", "pokemon_id", "energy_type"))
+            declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn") and log[j].get("player") == player), default=None)
+            between = [] if declared is None else log[declared + 1:i]
+            ok = (player in (0, 1) and type(source) is str and "#" in source and type(pid) is int and color in TR54_COLORS and declared is not None
+                  and (str(log[declared].get("attack_index")) == source.rsplit("#", 1)[1] or any(x["kind"] == "copy_attack" for x in between))
+                  and not any(x["kind"] == "turn_end" or x["kind"] == "convention_applied" and x.get("convention") in TR54_RULES
+                              and all(x.get(k) == e.get(k) for k in ("source", "pokemon_id", "energy_type")) for x in between))
+            if not ok:
+                problems.append(f"{where} の {i} 番の、レインボーエネルギーを「○」エネルギーカードとして扱う規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}・色 {color!r}）が、ワザの宣言と合わない")
         # 48. v0.326: 相手のワザの途中で残りHPが「10」になった［ずらかる］をその時点ではたらかせた規約の記録（TR48）。もどるポケモンの持ち主・場の番号・ワザ。同じ番に相手プレイヤーのワザの宣言が
         # あり、すぐあとが同じポケモンの scram。宣言から番の終わりまでに、そのポケモンの規約の記録・scram は 1 つずつで、あとにそのポケモンへの特殊状態・持続する効果の記録はない
         for i, e in enumerate(log):

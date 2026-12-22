@@ -11867,7 +11867,11 @@
     "docs/stadium-reuse-special-energy-v0.58.md"
    ],
    "candidate": "PC-SPECIAL-ENERGY-CARD-WORDING",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-RAINBOW-AS-TYPED-OWN-CARD",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_RAINBOW_RECOVER_AS_TYPE",
