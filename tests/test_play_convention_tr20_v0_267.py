@@ -165,7 +165,7 @@ class NotAppliedTest(unittest.TestCase):
     def check(self, state, done, source, pokemon_ids):
         (record,) = records(state, done)
         self.assertEqual((record["convention"], record["version"], record["scene"], record["code"]), (CONV_ID, 1, JS1, JS1))
-        self.assertEqual((record["player"], record["source"], record["pokemon_ids"]), (0, source, list(pokemon_ids)))
+        self.assertEqual((record["player"], record["source"], record["pokemon_ids"]), (0, source, tuple(pokemon_ids)))
         audited(self, done)
 
     def test_earthquake_gives_ten_to_every_bench_pokemon(self):
@@ -212,7 +212,7 @@ class NotAppliedTest(unittest.TestCase):
         done = V89.answer(waiting, (charmander,))
         self.assertEqual(bench_damage(waiting, done, "opponent_bench"), {charmander: (20, False, False)})
         (record,) = records(waiting, done)
-        self.assertEqual((record["player"], record["pokemon_ids"]), (0, [charmander]))
+        self.assertEqual((record["player"], record["pokemon_ids"]), (0, (charmander,)))
         audited(self, done)
 
     def test_same_result_as_the_default_set_when_nothing_differs(self):

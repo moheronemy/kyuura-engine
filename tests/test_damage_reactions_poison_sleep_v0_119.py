@@ -782,7 +782,7 @@ class AllergySporesTest(unittest.TestCase):
         state = board(mon(H.GASTLY, (PS, PS)), discard=(PS, PS), opponent=mon(H.HITMONCHAN), opponent_bench=(self.PARASECT_BENCH,))
         done = attack(state, 1)
         protected = last(done, "discard_protected")
-        self.assertEqual((protected["element"], protected["protected_by"]), ("recover_energy", [[pid(state, PARASECT, 1), f"{PARASECT}@power0"]]))
+        self.assertEqual((protected["element"], protected["protected_by"]), ("recover_energy", ((pid(state, PARASECT, 1), f"{PARASECT}@power0"),)))
         self.assertEqual((len(done.players[0].discard), done.players[0].active.damage), (2, 10))
         audited(self, done)
         backflow = board(mon("PF1-009", (W, W, W), evolved_from=["PF1-007", "PF1-008"]), discard=(W, W), opponent=mon(H.HITMONCHAN),
