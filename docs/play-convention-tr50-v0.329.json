@@ -1,0 +1,81 @@
+{
+ "format": "kyuura-play-convention-tr50/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr50-v0.329.md",
+ "branch": "claude/h8-ac13-v0329",
+ "base_commit": "dab5a32",
+ "engine_version": "0.329.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H8",
+  "statements": [
+   "案 A: 効果ごとに 1 枚ずつ、受けた順に投げる。1 枚でも「うら」ならワザは失敗し、残りのコインは投げない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-ATTACK-CHECKS-ONE-COIN-EACH",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:e428926280ce22ed642d9f647d84a260d7cf62511788745292222d0dacd34495",
+  "scenes": [
+   "UNRESOLVED_MULTIPLE_ATTACK_CHECKS"
+  ],
+  "paths": [],
+  "rulings": "AC13",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "available"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR50",
+  "version": 1,
+  "digest": "sha256:a969c22372eca3d87ba58cb6ae82ea7f5f584a3136616c3fea1f5b5ca0bcbef8",
+  "members": 67,
+  "based_on": "CS-KYUURA-PLAY-TR49@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "799e1e9",
+  "set": "CS-KYUURA-PLAY-TR50@1",
+  "games": 2,
+  "rejections_before": 7,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 2
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr50_v0_329.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "799e1e9",
+    "modules": 503,
+    "tests": 10853,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "4b16b2a",
+    "modules": 503,
+    "tests": 10853,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

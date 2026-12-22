@@ -2226,9 +2226,44 @@ SETS = MappingProxyType({
                                     description="v0.328 の開発用の部分的な集合: CS-KYUURA-PLAY-TR48@1 の 66 規約のうち、PC-PREVENTED-COIN-DAMAGE-FLIPPED@1 を、その箇所と新しい経路を持つ PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1 に入れかえた 66 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.329（docs/play-convention-tr50-v0.329.md）: ワザを使うときにコインを投げる効果を 2 つ以上受けていたら、効果ごとに 1 枚ずつ、受けた順に投げる（AC13。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H8）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR50@1 だけに入れる。
+TR50_SET_ID = "CS-KYUURA-PLAY-TR50"
+TR50_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H8 の案 A: 効果ごとに 1 枚ずつ、受けた順に投げる。1 枚でも「うら」ならワザは失敗し、残りのコインは投げない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR50_REFERENCES = ('docs/play-convention-tr50-v0.329.md',
+ 'docs/play-stop-decision-sheet-v0.322.md',
+ 'docs/sand-attack-retreat-lock-v0.36.md',
+ 'docs/conditional-damage-energy-v0.45.md',
+ 'docs/play-convention-tr39-v0.289.md')
+
+ATTACK_CHECKS_ONE_COIN_EACH_ID = "PC-ATTACK-CHECKS-ONE-COIN-EACH"
+
+_TR50_CONVENTIONS = (
+    Convention(ATTACK_CHECKS_ONE_COIN_EACH_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「ワザを使うときにコインを投げ、「うら」ならワザは失敗する」という効果（p.309 の手順 4）を、ワザで 2 つ以上受けているポケモンは、効果ごとに 1 枚ずつ、受けた順に投げる。どれかが「うら」なら、そこでワザは失敗し、残りの効果のコインは投げない。すべて「おもて」なら次の手順に進む",
+               content={'adoption': TR50_ADOPTION,
+                        'applies_when': 'AC13 の停止コードで止める場面のうち、受けている効果が、どれもワザで受けた手順 4 の効果のとき',
+                        'identification': '停止コード UNRESOLVED_MULTIPLE_ATTACK_CHECKS の確かめ。カード ID では分けない',
+                        'on_apply': {'coin': 'ワザを使うプレイヤーが、効果ごとに 1 枚（1 つのときと同じコイン・同じログ）',
+                                     'order': '受けた順',
+                                     'failure': '最初の「うら」でワザは失敗する。残りの効果のコインは投げず、「1回できえる」と書く効果も、コインを投げていなければ消えない',
+                                     'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・ポケモンの場の番号・効果の数）を、最初のコインの前に 1 回'},
+                        'record': ['player', 'source', 'pokemon_id', 'available'],
+                        'unchanged': ['相手の特殊能力の［はんこう］と重なる場面', '効果が 1 つの場面', 'こんらんのコインとの関係（AC6 の規約のとおり）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_MULTIPLE_ATTACK_CHECKS',), references=TR50_REFERENCES),
+)
+TR50_MEMBERS = tuple((c.id, c.version) for c in _TR50_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR50_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR50_SET_ID, 1): ConventionSet(TR50_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR49_SET_ID, 1)].members + TR50_MEMBERS,
+                                    description="v0.329 の開発用の部分的な集合: CS-KYUURA-PLAY-TR49@1 の 66 規約と、ワザを使うときのコインを、受けた効果ごとに 1 枚ずつ投げる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2315,6 +2350,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-FIELD-SUPPRESSION-NEW-POKEMON", 1): "sha256:090c9ea0089dc04adc3a349b1b8e5d6340a818f357c174a49f09af378c8fc07f",  # v0.324: 「やみのはどう」・「モクモク」の効果の間に場に出た・進化したポケモンの特殊能力も止まる（DW1）
     ("PC-SCRAM-AT-REMAINING-HP", 1): "sha256:2016e8f262c63198941a00c2b7089c4401035a53fa1adbde87cbc2eeeb071cfd",  # v0.326: 相手のワザの途中で残りHPが「10」になったら、［ずらかる］はその時点ではたらく（SC1）
     ("PC-NULLIFIED-DAMAGE-COIN-FLIPPED", 1): "sha256:7ed3cdcb85a8901d0825720ff576ef9b2b9c87838647c25d59423bafbd2a0433",  # v0.328: ダメージを受けないポケモンを選んだときも、そのダメージを決めるコインは説明どおり投げる（v0.4b）
+    ("PC-ATTACK-CHECKS-ONE-COIN-EACH", 1): "sha256:e428926280ce22ed642d9f647d84a260d7cf62511788745292222d0dacd34495",  # v0.329: ワザを使うときにコインを投げる効果を 2 つ以上受けていたら、効果ごとに 1 枚ずつ、受けた順に投げる（AC13）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2367,6 +2403,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR47", 1): "sha256:7082b4e736338453aeb231b15ed6ee17432b52b5a4cafd71aba3859d95cd119f",  # v0.324: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR48", 1): "sha256:d97188f1ad059d0febb920afadc80d5828d73e70a94f9c6498b174b4dfbb1cdb",  # v0.326: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR49", 1): "sha256:991bee6afbb0da845e67851dd87c102cd4d9d3706db7ee7266f8ca1c7bd6f459",  # v0.328: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR50", 1): "sha256:a969c22372eca3d87ba58cb6ae82ea7f5f584a3136616c3fea1f5b5ca0bcbef8",  # v0.329: 開発用の部分的な集合
 })
 
 

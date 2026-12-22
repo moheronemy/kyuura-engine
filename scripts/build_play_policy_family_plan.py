@@ -539,6 +539,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_PREVENTED_COIN_DAMAGE'],
      'note': 'v0.4b の規約（v0.269 の箇所と、先に選んだ 1 匹へのダメージだけを決めるコイン）。TR49 では v0.269 の規約と入れかえている。v0.4b のほかの箇所・族のほかのコードは入っていない'},
 })
+# v0.329（docs/play-convention-tr50-v0.329.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H8 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-ATTACK-CHECKS-ONE-COIN-EACH": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.329.0',
+     'set': ['CS-KYUURA-PLAY-TR50', 1],
+     'document': 'docs/play-convention-tr50-v0.329.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-ATTACK-CHECKS-ONE-COIN-EACH', 1],
+     'scenes': ['UNRESOLVED_MULTIPLE_ATTACK_CHECKS'],
+     'note': 'AC13 の規約（手順 4 のコインを、受けた効果ごとに 1 枚ずつ、受けた順に投げる）。［はんこう］と重なる場面・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
