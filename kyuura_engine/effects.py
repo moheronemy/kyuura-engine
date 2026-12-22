@@ -7314,10 +7314,12 @@ def switch_max_hp_drop_check(state: GameState, owner: int) -> None:
         if trial.frozen_forms:
             # v0.124: 処理のあいだ固定した変身の状態は、処理の終わりに解除する。解除で止まる控え（TK1・MH2）は選べない控えとして数える（解除と同じ確かめ）
             try:
-                release_frozen_forms(trial)
+                release_frozen_forms(trial, effect_end=TRANSFORM_TRAINER_END_PATH)
             except UnsupportedError as error:
                 first = first or error
                 continue
+            if transform_ended_ids(trial):
+                return  # v0.352: 規約で、使ったあとに「きぜつ」させる控え（選べる）
         order = next(((code, message) for code, message in form_problems(trial) if code == MAX_HP_ORDER_CODE), None)
         if order is not None:
             first = first or UnsupportedError(*order)
@@ -7338,7 +7340,9 @@ def switch_choice_stops(state: GameState, owner: int) -> list[tuple[int, str, st
         _switch_active_with_bench(trial, owner, pokemon.pokemon_id)
         if trial.frozen_forms:
             try:
-                release_frozen_forms(trial)  # v0.124: 処理の終わりの解除と同じ確かめ（TK1・MH2）
+                release_frozen_forms(trial, effect_end=TRANSFORM_POWER_END_PATH)  # v0.124: 処理の終わりの解除と同じ確かめ（TK1・MH2）
+                if transform_ended_ids(trial):
+                    continue  # v0.352: 規約で、使ったあとに「きぜつ」させる控え（選べる）
             except UnsupportedError as error:
                 blocked.append((pokemon.pokemon_id, error.code, error.message))
                 continue
@@ -15566,7 +15570,39 @@ def revert_ko_drop_check(before: GameState, after: GameState, drops) -> None:
         raise UnsupportedError(TRANSFORM_REVERT_KO_CODE, f"ポケモン {pokemon.pokemon_id}: {TRANSFORM_REVERT_KO_REASON}")
 
 
-def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None = None) -> None:
+# v0.352（docs/play-convention-tr61-v0.352.md。TK1。決定用の一覧の J1）: 続行規約の経路。トレーナーの処理の終わり・宣言する特殊能力の処理の終わり・ポケモンチェックで変身のもとがきぜつする
+TRANSFORM_TRAINER_END_PATH, TRANSFORM_POWER_END_PATH, TRANSFORM_CHECK_PATH = "trainer_end", "power_end", "check_source_knocked_out"
+
+
+def reverted_with(state: GameState, leaving) -> list[tuple[int, PokemonInPlay]]:
+    """番号 ``leaving`` のポケモンが場をはなれると、変身の姿がもどって（変わって）HP がのっているダメージ以下になるポケモン（(持ち主, ポケモン)。はなれるものは除く）。見つけたポケモンが
+    場をはなれて、さらに変わるポケモンもふくむ（v0.323 の ``flow.transform_reverted_with`` から分けた）。状態を変えない。"""
+    leaving, added = set(leaving), []
+    while True:
+        left = state.clone()
+        for side in left.players:
+            if side.active is not None and side.active.pokemon_id in leaving:
+                side.active = None
+            side.bench = [pokemon for pokemon in side.bench if pokemon.pokemon_id not in leaving]
+        found = revert_ko_drops(state, left, max_hp_drops(state, left))
+        if not found:
+            return added
+        added += [state.find_pokemon(pokemon.pokemon_id) for _, pokemon in found]
+        leaving |= {pokemon.pokemon_id for _, pokemon in found}
+
+
+def transform_ended_ids(state: GameState) -> set[int]:
+    """v0.352: 今のトレーナー・特殊能力の処理の終わりに、TK1 の続行規約（経路 ``trainer_end``・``power_end``）を当てたポケモンの番号（ログの終わりに続く、規約を当てた記録から読む）。"""
+    found = set()
+    for event in reversed(state.log):
+        if event["kind"] != "convention_applied":
+            break
+        if event.get("code") == TRANSFORM_REVERT_KO_CODE and event.get("element") in (TRANSFORM_TRAINER_END_PATH, TRANSFORM_POWER_END_PATH):
+            found.add(event["pokemon_id"])
+    return found
+
+
+def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None = None, effect_end: str | None = None) -> None:
     """v0.124（docs/super-transform-dark-pulse-v0.124.md 3.6 節）: 処理の終わり（ワザの要素のあと・きぜつの判定の前、特殊能力・トレーナーの効果のあと・使用後の処理の前）に、固定した姿を
     解除する。解除して姿が変わったポケモンで、HP がのっているダメージ以下かどうかが変わるなら、きぜつの判定の時点が決まらないので止める（TK1。``UnsupportedError``）。変わらなければ何もしない
     （HP が変わるだけでは止めない）。そのあと、もどる場面の［すごいへんしん］を消す（``settle_super_transforms``）。
@@ -15574,7 +15610,10 @@ def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None
     v0.273（docs/play-convention-tr26-v0.273.md。決定用の一覧の E4）: ``attack_end``（ワザを使ったプレイヤー・ワザ）を渡すのは、ワザの要素のあと・きぜつの判定の前の解除
     （``resolution.flow`` の ``_finish_attack``）だけ。そこで、解除して姿が変わったポケモンの HP がのっているダメージ以下に**なる**とき、状態の規約集合に続行規約があれば、止めずに
     規約を当てた記録を残して進む（そのポケモンは、すぐあとのそのワザのきぜつの判定で、ほかのきぜつといっしょに判定される）。HP がのっているダメージ以下で**なくなる**向きと、
-    ほかの解除の箇所（特殊能力・トレーナー・先読みの入れ替え）・最大HPの低下の確かめ（``revert_ko_drop_check``）は、今までどおり止める。"""
+    ほかの解除の箇所（特殊能力・トレーナー・先読みの入れ替え）・最大HPの低下の確かめ（``revert_ko_drop_check``）は、今までどおり止める。
+
+    v0.352: ``effect_end``（経路 ``trainer_end``・``power_end``）を渡す解除（トレーナー・宣言する特殊能力の処理の終わりと、その先読み）も、同じ向きなら、その経路を持つ続行規約があれば
+    記録を残して進む（すぐあとの、使ったあとのきぜつの処理で判定する。``transform_ended_ids``）。"""
     if not state.frozen_forms:
         settle_super_transforms(state)
         return
@@ -15596,6 +15635,13 @@ def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None
                 lookup = continuation_for(state, TRANSFORM_REVERT_KO_CODE)
                 if lookup is not None:
                     record_application(state, lookup, player=attack_end[0], source=attack_end[1], pokemon_id=pid, target_owner=found[0])
+                    continue
+            if effect_end is not None and not knocked:
+                from .conventions import continuation_for_path, record_application
+
+                lookup = continuation_for_path(state, TRANSFORM_REVERT_KO_CODE, effect_end)
+                if lookup is not None:
+                    record_application(state, lookup, player=state.current_player, pokemon_id=pid, target_owner=found[0], element=effect_end)
                     continue
             raise UnsupportedError(TRANSFORM_REVERT_KO_CODE, f"ポケモン {pid}: {TRANSFORM_REVERT_KO_REASON}")
 

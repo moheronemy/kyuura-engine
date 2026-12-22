@@ -960,30 +960,19 @@ def _knock_out_after_attack(res: Resolution) -> None:
 TRANSFORM_SOURCE_KNOCKED_PATH, TRANSFORM_PROMOTED_PATH = "source_knocked_out", "promoted"  # v0.323: TK1 の続行規約の経路
 
 
-def transform_reverted_with(res: Resolution, gone) -> list:
+def transform_reverted_with(res: Resolution, gone, path: str = TRANSFORM_SOURCE_KNOCKED_PATH) -> list:
     """v0.323（docs/play-convention-tr46-v0.323.md。TK1。決定用の一覧の H1 (a)）: ワザのあとのきぜつの処理で ``gone``（(持ち主, ポケモン)）が場をはなれると、変身の姿がもどって（変わって）
-    HP がのっているダメージ以下になるポケモン。経路 ``source_knocked_out`` の続行規約があれば、1 匹ごとに規約を当てた記録を書いて返す（呼ぶ側が、同じきぜつの処理で同時に「きぜつ」
-    させる）。加えたポケモンが場をはなれて、さらに変わるポケモンもふくむ。規約がなければ空（コマンドの終わりの ``effects.revert_ko_drop_check`` が今までどおり止める）。場は変えない。"""
+    HP がのっているダメージ以下になるポケモン（``E.reverted_with``）。経路 ``path`` の続行規約があれば、1 匹ごとに規約を当てた記録を書いて返す（呼ぶ側が、同じきぜつの処理で同時に
+    「きぜつ」させる）。規約がなければ空（コマンドの終わりの ``effects.revert_ko_drop_check`` が今までどおり止める）。場は変えない。v0.352: ポケモンチェックのきぜつは、経路
+    ``E.TRANSFORM_CHECK_PATH``。"""
     from ..conventions import continuation_for_path, record_application
     state = res.state
-    lookup = continuation_for_path(state, E.TRANSFORM_REVERT_KO_CODE, TRANSFORM_SOURCE_KNOCKED_PATH) if gone else None
+    lookup = continuation_for_path(state, E.TRANSFORM_REVERT_KO_CODE, path) if gone else None
     if lookup is None:
         return []
-    leaving = {pokemon.pokemon_id for _, pokemon in gone}
-    added = []
-    while True:
-        left = state.clone()
-        for side in left.players:
-            if side.active is not None and side.active.pokemon_id in leaving:
-                side.active = None
-            side.bench = [pokemon for pokemon in side.bench if pokemon.pokemon_id not in leaving]
-        found = E.revert_ko_drops(state, left, E.max_hp_drops(state, left))
-        if not found:
-            break
-        added += [state.find_pokemon(pokemon.pokemon_id) for _, pokemon in found]
-        leaving |= {pokemon.pokemon_id for _, pokemon in found}
+    added = E.reverted_with(state, {pokemon.pokemon_id for _, pokemon in gone})
     for owner, pokemon in added:
-        record_application(state, lookup, player=state.current_player, pokemon_id=pokemon.pokemon_id, target_owner=owner, element=TRANSFORM_SOURCE_KNOCKED_PATH)
+        record_application(state, lookup, player=state.current_player, pokemon_id=pokemon.pokemon_id, target_owner=owner, element=path)
     return added
 
 
@@ -1225,15 +1214,16 @@ def after_power(state: GameState, ctx: Context, *, knock_outs: bool, converted=N
     v0.7 の二重の確かめ）。
 
     渡された状態（コマンドの入口が作った複製）を変える。"""
-    E.release_frozen_forms(state)  # v0.124: 宣言する特殊能力の処理が終わったので、固定した変身の状態を解除する（使用後のきぜつの処理の前。TK1）
+    E.release_frozen_forms(state, effect_end=E.TRANSFORM_POWER_END_PATH)  # v0.124: 宣言する特殊能力の処理が終わったので、固定した変身の状態を解除する（使用後のきぜつの処理の前。TK1）
     res = Resolution(state, catalog=ctx.catalog, trace=ctx.trace, dormant=dormant_scram(ctx.original))
     state.phase = Phase.MAIN
     if converted is not None:
         _knock_out_to_energy(res, converted)
         return
+    reverted = E.transform_ended_ids(state)  # v0.352: 変身の姿が変わって HP がのっているダメージ以下になったポケモン（TK1 の続行規約。すぐあとに判定する）
     _settle_outside_attack(res)  # v0.61: ［ずらかる］（ダメージスワップ・のろい・こっそりかみつく・「ばける」で残りHPが「10」になった）
     gone = knocked(res)
-    if gone and not knock_outs:
+    if gone and not knock_outs and not all(pokemon.pokemon_id in reverted for _, pokemon in gone):
         return  # 不変条件（場のポケモンのダメージは HP 未満）が StateIntegrityError にする
     if gone:
         # v0.87: 特殊能力の効果の入れ替えへの反応（［まきびし］）のダメージで HP 以上になったポケモンも、同じきぜつの処理（同時。p.324）
@@ -1319,14 +1309,15 @@ def after_trainer(state: GameState, ctx: Context) -> None:
     - どちらもなければ何もしない（番のプレイヤーの ``Phase.MAIN`` のまま）
 
     渡された状態（コマンドの入口が作った複製）を変える。"""
-    E.release_frozen_forms(state)  # v0.124: トレーナーカードの効果が終わったので、固定した変身の状態を解除する（使ったあとのきぜつの処理の前。TK1）
+    E.release_frozen_forms(state, effect_end=E.TRANSFORM_TRAINER_END_PATH)  # v0.124: トレーナーカードの効果が終わったので、固定した変身の状態を解除する（使ったあとのきぜつの処理の前。TK1）
     res = Resolution(state, catalog=ctx.catalog, trace=ctx.trace, dormant=dormant_scram(ctx.original))
     state.phase = Phase.MAIN
+    reverted = E.transform_ended_ids(state)  # v0.352: 変身の姿が変わって HP がのっているダメージ以下になったポケモン（TK1 の続行規約）
     _settle_outside_attack(res)  # v0.61: ［ずらかる］（バトル場は穴だらけ!の 10 ダメージで残りHPが「10」になった）
     # v0.57: 錯乱ジムで相手プレイヤーがかわりに使った退化スプレーは、使ったプレイヤー（番でないプレイヤー）のポケモンを退化させるので、両方のプレイヤーを見る（今の番に
     # 退化したほかのポケモンは、ワザのあとのきぜつの処理で残らない）
     # v0.61: トレーナーのダメージ（バトル場は穴だらけ!。このコマンドのログ ``trainer_damage``）で HP 以上になったポケモンも
-    damaged = _trainer_damaged(state)
+    damaged = _trainer_damaged(state) | reverted
     # v0.87: トレーナーの効果の入れ替え・手札から場に出させたことへの反応のダメージ（［まきびし］・［ヒートプレート］・爆発ジム）で HP 以上になったポケモンも
     gone = [(player, pokemon) for player in PLAYERS for pokemon in state.players[player].in_play()
             if (pokemon.devolved_turn == state.turn_number or pokemon.pokemon_id in damaged) and pokemon.damage >= hp_of(state, pokemon)]
@@ -1554,6 +1545,7 @@ def _pokemon_check(res: Resolution) -> None:
         PR.pokemon_check_sleep_and_paralysis(state)
         return
     candidates = capture_post_knockout(res, knocked)
+    knocked = knocked + transform_reverted_with(res, knocked, E.TRANSFORM_CHECK_PATH)  # v0.352（TK1 の続行規約）: 変身のもとがきぜつして、いっしょに「きぜつ」するポケモン
     _after_knockouts(res, _knock_out_all(state, knocked, timing="pokemon_check"), NEXT_TURN, candidates)
 
 

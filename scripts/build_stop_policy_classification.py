@@ -1164,6 +1164,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1: ポケモンチェックの悪エネルギーの効果と「どく」のダメージで、両方のプレイヤーのポケモンがきぜつするとき、「どく」のダメージまで終えてから 1 回だけ判定し、同時の「きぜつ」として扱う。サイドを先に取るプレイヤーは番を終えたプレイヤーが選び、バトル場には次の番のプレイヤーから出す。",
      "reading": "停止コード UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT で止める箇所のうち、procedures._pokemon_check_plan の、1 の「指示されたこと」が悪エネルギーの効果だけの分岐。continuation_for_path で引く。ほかの場面・厳密側の停止は active のまま"},
 ]
+# v0.352（docs/play-convention-tr61-v0.352.md）: トレーナー・特殊能力の処理のあとや、ポケモンチェックで、変身の姿が変わって HP がのっているダメージ以下になったポケモンを、すぐあと（ポケモンチェックでは変身のもとと同時）に「きぜつ」させる続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J1 の案 A）。この記録は実装と同じ単位で入力へ
+TR61_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J1 の案 A: トレーナー・特殊能力で姿が変わったときは、その処理のすぐあとに判定する。ポケモンチェックで変身のもとがきぜつしたときは、そのきぜつと同時に判定する。入れ方は続行規約・1 項目 1 版。規約 PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1・集合 CS-KYUURA-PLAY-TR61@1・TR61 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR61-SET", "source": TR61_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR61@1（CS-KYUURA-PLAY-TR60@1 の 74 規約のうち、PC-TRANSFORM-CHANGE-KNOCKOUT@1 を PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1 に入れかえた 74 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR61@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR61-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED", "source": TR61_AGREEMENT_SOURCE,
+     "statement": "PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1: 変身の姿がもどって（変わって）HP がのっているダメージ以下になったポケモンの「きぜつ」は、トレーナーカード・宣言する特殊能力の処理のためなら、その処理のすぐあとに判定する。ポケモンチェックで変身のもとが「きぜつ」したためなら、その「きぜつ」と同時に「きぜつ」する。ワザの処理の終わり・ワザによる変身のもとの「きぜつ」・「きぜつ」のあとの交代は、PC-TRANSFORM-CHANGE-KNOCKOUT@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）で止める箇所のうち、v0.323 の経路と、effects.release_frozen_forms の effect_end（トレーナー・特殊能力の処理の終わり）・flow._pokemon_check のきぜつの処理。continuation_for_path で引く。ほかの箇所・厳密側の停止（TK1）は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1224,7 +1236,7 @@ DECISION_STATUS = {
                                 "続行側の集合 CS-KYUURA-PLAY-TR33@1 の規約 PC-COPIED-SELF-ATTACK-LOCK-HELD@1（写したポケモンが持ち、その番は同じワザを写せない）として採用。"
                                 "使えなくなるのが別のワザの場面・ほかの未対応の要素・厳密側は未決のまま。v0.330: TE1 のうち、必要なエネルギーに無色がまじるワザの多いエネルギーを数える要素を、CS-KYUURA-PLAY-TR51@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1（v0.275 の規約と入れかえ）として採用。TE1 のほかの箇所・厳密側は未決のまま。v0.331: OM1 のうち、どく・「にげる」の禁止・手順 4 のコインの効果を受けた場面を、CS-KYUURA-PLAY-TR52@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED@1（v0.278 の規約と入れかえ）として採用。ほかの続く効果・厳密側は未決のまま")},
     "DEC-KNOCKOUT-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-S2A-KO-POINT", "AGR-PLAY-TR14-LEAVE-KNOCKOUT-ORDER",
-                                                                        "AGR-PLAY-TR26-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", "AGR-PLAY-TR44-FOCUS-BAND-COIN-AT-HP-ZERO", "AGR-PLAY-TR46-TRANSFORM-CHANGE-KNOCKOUT", "AGR-PLAY-TR53-KO-SURVIVAL-AT-HP-ZERO", "AGR-PLAY-TR60-CHECK-DOUBLE-KNOCKOUT-AT-END"],
+                                                                        "AGR-PLAY-TR26-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", "AGR-PLAY-TR44-FOCUS-BAND-COIN-AT-HP-ZERO", "AGR-PLAY-TR46-TRANSFORM-CHANGE-KNOCKOUT", "AGR-PLAY-TR53-KO-SURVIVAL-AT-HP-ZERO", "AGR-PLAY-TR60-CHECK-DOUBLE-KNOCKOUT-AT-END", "AGR-PLAY-TR61-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED"],
                               "note": ("v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま。"
                                        "v0.261: RD9（ワザの効果でバトル場のポケモンをもどすときのきぜつの順番）を、続行側の集合 CS-KYUURA-PLAY-TR14@1 の規約 PC-LEAVE-KNOCKOUT-ORDER@1"
                                        "（きぜつの処理を先に行い、次の番のプレイヤーからバトル場に出す。6 つの型のワザの要素）として採用。ほかのきぜつの読み方・厳密側は未決のまま。"
@@ -1232,7 +1244,7 @@ DECISION_STATUS = {
                                        "CS-KYUURA-PLAY-TR26@1 の規約 PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER@1（そのワザのきぜつといっしょに判定する）として採用。"
                                        "TK1 のほかの箇所・ほかのきぜつの読み方・厳密側は未決のまま。v0.294: FB1（きあいのハチマキのコインの時点）のうち、HP を変える前に止める 3 つの"
                                        "経路を、続行側の集合 CS-KYUURA-PLAY-TR44@1 の規約 PC-FOCUS-BAND-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で投げる）として採用。FB1 の"
-                                       "ダメージカウンターの経路・TW1（［ときわたり］）・ほかのきぜつの読み方・厳密側は未決のまま。v0.323: TK1 のうち、変身のもとが写したワザできぜつする経路と、きぜつのあとの交代で出したポケモンの経路を、CS-KYUURA-PLAY-TR46@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT@1（v0.273 の規約と入れかえ）として採用。TK1 のほかの箇所・厳密側は未決のまま。v0.332: UNRESOLVED_KO_SURVIVAL_TIMING（KS1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR53@1 の規約 PC-KO-SURVIVAL-AT-HP-ZERO@1（残りHPがなくなった時点で「10」にする）として採用。KS1 のほかの経路・KS2・厳密側は未決のまま。v0.351: UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT のうち、悪エネルギーの効果をふくむ場面を、CS-KYUURA-PLAY-TR60@1 の規約 PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1（どくまで終えてから同時のきぜつ）として採用。くろこげマーカー・きのみの場面・厳密側は未決のまま")},
+                                       "ダメージカウンターの経路・TW1（［ときわたり］）・ほかのきぜつの読み方・厳密側は未決のまま。v0.323: TK1 のうち、変身のもとが写したワザできぜつする経路と、きぜつのあとの交代で出したポケモンの経路を、CS-KYUURA-PLAY-TR46@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT@1（v0.273 の規約と入れかえ）として採用。TK1 のほかの箇所・厳密側は未決のまま。v0.332: UNRESOLVED_KO_SURVIVAL_TIMING（KS1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR53@1 の規約 PC-KO-SURVIVAL-AT-HP-ZERO@1（残りHPがなくなった時点で「10」にする）として採用。KS1 のほかの経路・KS2・厳密側は未決のまま。v0.351: UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT のうち、悪エネルギーの効果をふくむ場面を、CS-KYUURA-PLAY-TR60@1 の規約 PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1（どくまで終えてから同時のきぜつ）として採用。くろこげマーカー・きのみの場面・厳密側は未決のまま。v0.352: TK1 のうち、トレーナー・宣言する特殊能力の処理の終わりと、ポケモンチェックでの変身のもとのきぜつの経路を、CS-KYUURA-PLAY-TR61@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1（v0.323 の規約と入れかえ）として採用。TK1 のほかの箇所・厳密側は未決のまま")},
     "DEC-DAMAGE-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-PO-AMOUNT-ORDER", "AGR-PLAY-TR16-CONFUSION-DAMAGE-AS-ATTACK",
                                                                       "AGR-PLAY-TR20-BENCH-DAMAGE-WEAKNESS-RESISTANCE-NOT-APPLIED",
                                                                       "AGR-PLAY-TR30-DISCARDED-ENERGY-BONUS-APPLIES", "AGR-PLAY-TR38-CHOSEN-ACTIVE-EXTRA-DAMAGE"],
@@ -3108,6 +3120,18 @@ UPDATES = [
                          'UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR60-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.352.0',
+     'work': 'トレーナー・特殊能力の処理のあとや、ポケモンチェックで、変身の姿が変わって HP がのっているダメージ以下になったポケモンを、すぐあと（ポケモンチェックでは変身のもとと同時）に「きぜつ」させる続行規約 1 件（TK1。決定用の一覧の J1）の採用・実装（開発用の部分的な集合 '
+             'CS-KYUURA-PLAY-TR61@1）',
+     'document': 'docs/play-convention-tr61-v0.352.md',
+     'base': {'commit': '01aea82', 'branch_of_base': 'main（0.351.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR61-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-KNOCKOUT-READINGS の合意・注記）',
+                         'UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR61-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

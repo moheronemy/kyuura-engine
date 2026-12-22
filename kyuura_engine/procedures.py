@@ -417,11 +417,13 @@ def _knockout_scram_restored_stop(after: GameState, order: tuple[int, int]) -> H
 def _knockout_stop(after: GameState, order: tuple[int, int]) -> tuple[str, str] | None:
     """v0.143: ポケモンチェックの 2 のあとの場（状態の複製）で HP 以上のポケモンが場をはなれたとしたら、受け付けられない状態になるなら (コード, 理由の文)。変身の姿が変わって最大HPが
     下がる TK1（``effects.revert_ko_drop_check``）と、``effects.state_stop_after``（決められない姿・最大HPの低下 MH1・［ずらかる］の力がもどる SC2）。状態を変えない。"""
-    from .effects import max_hp_drops, revert_ko_drop_check
+    from .effects import TRANSFORM_CHECK_PATH, TRANSFORM_REVERT_KO_CODE, max_hp_drops, revert_ko_drop_check, reverted_with
 
     gone = {p.pokemon_id for o in order for p in after.players[o].in_play() if knocked_by_hp(after, p)}
     if not gone:
         return None
+    if continuation_for_path(after, TRANSFORM_REVERT_KO_CODE, TRANSFORM_CHECK_PATH) is not None:
+        gone |= {p.pokemon_id for _, p in reverted_with(after, gone)}  # v0.352: 続行規約があれば、変身のもとといっしょに「きぜつ」する（``flow._pokemon_check``）
     left = after.clone()
     for owner in order:
         player = left.players[owner]

@@ -14217,6 +14217,10 @@
     [
      "PC-TRANSFORM-CHANGE-KNOCKOUT",
      1
+    ],
+    [
+     "PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED",
+     1
     ]
    ]
   },
