@@ -719,6 +719,10 @@ class AttackRun:
             # ないときは v0.48 までと同じ形
             knocked = tuple(sorted((pid, int(value)) for pid, value in self.res.ko_prevention_able.items() if self._knocked_pid(pid)))
             frame = ((("guts", knocked),) if knocked else ()) + ((("ko_by", ko_by),) if ko_by else ()) + flee
+            # v0.340（docs/transparency-once-across-decision-v0.340.md）: 「とうめい」の結果（T4。1 つのワザで 1 匹 1 回）も、あれば運ぶ。v0.339 までは運ばず、決定のあとの効果で、同じワザの
+            # コインをもう一度投げていた（カツラのヒトカゲの「メラメラ」: ダメージ → 自分のエネルギーを選ぶ決定 → 相手のエネルギー）。結果がなければ書かない（決定の形は変わらない）
+            if self.fs.reception:
+                frame = (("reception", tuple(sorted((pid, int(value)) for pid, value in self.fs.reception.items()))),) + frame
             if frame:
                 extra += (("frame", frame),)
         # v0.38: ワザを使ったポケモンは枠の番号で指す（ワザの効果で場をはなれたあとの決定でも同じ。キョウのポッポの「でんれい」。場にいれば

@@ -1011,12 +1011,11 @@ class SaveRestoreTest(unittest.TestCase):
             self.assertEqual(a.log, b.log)
 
     def test_restored_decision_resumes_without_another_coin(self):
-        """「ふきとばし」の「うら」で決定を待つ状態を保存・復元して答えても、コインを投げ直さない（受けると決まってから決定を出すので、
-        決定の続きに記録は要らない）。"""
+        """「ふきとばし」の「うら」で決定を待つ状態を保存・復元して答えても、コインを投げ直さない（v0.340 から、決定の続きの情報に「とうめい」の結果を書く）。"""
         state = with_coin_results(board({"card": BUTTERFREE, "evolved_from": [CATERPIE, METAPOD], "energy": [GRASS, GRASS]}), T)
         waiting = apply_command(state, UseAttack(0, 0))
         data = written(waiting)
-        self.assertNotIn("reception", repr(data))
+        self.assertEqual(dict(waiting.decision.context_value("frame"))["reception"], ((waiting.players[1].active.pokemon_id, 1),))  # 1: 受ける
         self.assertEqual(data["decision"]["kind"], "forced_switch")
         for restored in (waiting, pickle.loads(pickle.dumps(waiting)), copy.deepcopy(waiting)):
             done = apply_command(restored, ResolveDecision(1, restored.decision.id, (restored.decision.options[0],)))
