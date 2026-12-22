@@ -9154,7 +9154,11 @@
     "docs/guts-v0.11.md"
    ],
    "candidate": "PC-ORDER-OVERLAP",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-FOCUS-BAND-BEFORE-EXP-ALL",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_KO_SURVIVAL_OVERLAP",

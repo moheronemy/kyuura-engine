@@ -2517,9 +2517,43 @@ SETS = MappingProxyType({
                                     description="v0.336 の開発用の部分的な集合: CS-KYUURA-PLAY-TR56@1 の 70 規約と、バトル場をはなれられないポケモンについての、ワザのコインを投げる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.337（docs/play-convention-tr58-v0.337.md）: きあいのハチマキのコインを先に投げ、「うら」で「きぜつ」するときだけ学習装置を使える（G40・G16。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H13）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR58@1 だけに入れる。
+TR58_SET_ID = "CS-KYUURA-PLAY-TR58"
+TR58_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H13 の案 A: 先に、きあいのハチマキのコインを投げる。「うら」で「きぜつ」するときだけ、学習装置を使える。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR58_REFERENCES = ('docs/play-convention-tr58-v0.337.md',
+ 'docs/play-stop-decision-sheet-v0.322.md',
+ 'docs/pokemon-tools-stadiums-v0.81.md',
+ 'docs/play-convention-tr44-v0.294.md',
+ 'docs/multi-exp-all-v0.248.md')
+
+FOCUS_BAND_BEFORE_EXP_ALL_ID = "PC-FOCUS-BAND-BEFORE-EXP-ALL"
+
+_TR58_CONVENTIONS = (
+    Convention(FOCUS_BAND_BEFORE_EXP_ALL_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "きあいのハチマキのついた対戦ポケモンが、相手のワザのダメージで残りHPをなくし、同じ持ち主の学習装置もはたらきうるとき、先にきあいのハチマキのコインを投げる。「おもて」なら「きぜつ」しないので学習装置は使えない。「うら」で「きぜつ」するとき、学習装置を使うかを聞く",
+               content={'adoption': TR58_ADOPTION,
+                        'applies_when': 'G40・G16 の停止コードで止める場面のうち、きぜつの判定の候補が、同じ対戦ポケモンのきあいのハチマキ 1 つと、そのポケモンの「きぜつ」の学習装置だけのとき',
+                        'paths': ['focus_band_then_exp_all'],
+                        'path_meanings': {'focus_band_then_exp_all': 'きあいのハチマキのコイン → 「うら」なら学習装置の決定'},
+                        'identification': '停止コード UNRESOLVED_KO_PREVENTION_ORDER の、上の候補の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '今までのきあいのハチマキの処理のあと、「うら」なら今までの学習装置の処理（2 つ以上なら、順番は持ち主が選ぶ）', 'log': '規約を当てた記録（ポケモンの持ち主・場の番号）のすぐあとに、きあいのハチマキのコイン'},
+                        'record': ['player', 'pokemon_id'],
+                        'unchanged': ['こんじょう・［ファイナルビーム］・2 つ以上のきあいのハチマキが並ぶ場面', 'みちづれと重なる場面', '同時のきぜつ（C18 など）とこの 2 つの効果が重なる場面', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_KO_PREVENTION_ORDER',), references=TR58_REFERENCES),
+)
+TR58_MEMBERS = tuple((c.id, c.version) for c in _TR58_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR58_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR58_SET_ID, 1): ConventionSet(TR58_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR57_SET_ID, 1)].members + TR58_MEMBERS,
+                                    description="v0.337 の開発用の部分的な集合: CS-KYUURA-PLAY-TR57@1 の 71 規約と、きあいのハチマキを学習装置より先に処理する続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2614,6 +2648,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", 1): "sha256:eb9698da81f2c5418e884879cb4985f717654625d879ba5887b68f216bdd6b70",  # v0.334: ［とうめい］で受けないと決まったあとの、「おもて」と「うら」で別の特殊状態にするコインも、説明どおり投げる（T19b）
     ("PC-ARRANGE-DECK-TOP-SHORT", 1): "sha256:fdb9fc60058371fa79f510a7e40113332b640592d78f4e943a36a3042c4931f0",  # v0.335: 「みらいよち」で山札が 3 枚より少なければ、あるだけ見て並べかえる（LT1）
     ("PC-LEAVE-LOCKED-COIN-FLIPPED", 1): "sha256:a6f7649cf2f73e68774953fdd1f80ff93136ee197f980a152631b286f04d238a",  # v0.336: バトル場をはなれられないポケモンをもどす・入れ替えるかを決めるワザのコインは、説明どおり投げる。はなれない（AL2）
+    ("PC-FOCUS-BAND-BEFORE-EXP-ALL", 1): "sha256:5628abf80df5d83892d366ba4388909741e748cc8e7ff287c40f9fb8d91b3e16",  # v0.337: きあいのハチマキのコインを先に投げ、「うら」で「きぜつ」するときだけ学習装置を使える（G40・G16）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2674,6 +2709,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR55", 1): "sha256:b59a3fa5f3ce3fdf2191d83e9ee415451361e79bf507368d31148109ce5902e1",  # v0.334: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR56", 1): "sha256:fdf09f340791098187219b128c088c2bd54579308c7bd3e17d79dc2c4afb8597",  # v0.335: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR57", 1): "sha256:feaa9a2eb01a784cc55051724aa8e7fa6bbf389d0863d5db12288945056470c9",  # v0.336: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR58", 1): "sha256:8c16411e176baa466388afa0dece8a4251ee5a55dca57ad9634a6f5183b53f89",  # v0.337: 開発用の部分的な集合
 })
 
 

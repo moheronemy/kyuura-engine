@@ -643,6 +643,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_LEAVE_LOCK_NO_EFFECT'],
      'note': 'AL2 の規約（はなれられないポケモンをもどす・入れ替える要素のコインを投げ、はなれない）。AL2 のほかの問い・族のほかのコードは入っていない'},
 })
+# v0.337（docs/play-convention-tr58-v0.337.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H13 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-FOCUS-BAND-BEFORE-EXP-ALL": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.337.0',
+     'set': ['CS-KYUURA-PLAY-TR58', 1],
+     'document': 'docs/play-convention-tr58-v0.337.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-FOCUS-BAND-BEFORE-EXP-ALL', 1],
+     'scenes': ['UNRESOLVED_KO_PREVENTION_ORDER'],
+     'note': 'G40・G16 の規約（きあいのハチマキが学習装置より先）。こんじょう・ファイナルビームなどが並ぶ場面・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
