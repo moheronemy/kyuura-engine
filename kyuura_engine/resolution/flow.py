@@ -45,7 +45,7 @@ from ..persistent import RETURN_IN_PLAY_TO_DECK, attack_coin_checks, destiny_bon
 from .kernel import effect_ko_entries, restore_effect_ko
 from .kernel import (DryRunComplete, Resolution, post_knockout_order_lookup, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
                      focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
-                     knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, time_travel_due, track_ko)
+                     knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, survive_knockout, time_travel_due, track_ko)
 from .programs import (
     resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ninja_trick, decision_index, declare, discard_timing_convention, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
                        with_stadium_self_damage)
@@ -796,16 +796,7 @@ def _survive_knockouts(res: Resolution) -> None:
         if len({e.remaining_hp for e in knockout_survivals_of(res, pokemon)}) != 1:
             raise RuntimeError(f"ポケモン {pokemon.pokemon_id} の「きぜつ」しない効果の残りHPが 1 つに決まらない（文面の組は 10 だけ。エンジンの不具合）")
     for owner, pokemon, effects in candidates:
-        pid = pokemon.pokemon_id
-        attacker, attacker_pid = res.damage_ko[pid]
-        remaining = effects[0].remaining_hp
-        before = pokemon.damage
-        pokemon.damage = max(0, max_hp(state, pokemon) - remaining)  # 今有効な最大HP（v0.48。こんじょう・きあいのハチマキと同じ値）
-        state.add_event("knockout_survived", player=owner, pokemon=pokemon.card, pokemon_id=pid, persistent_effect=KnockOutSurvival.kind,
-                        created_turns=tuple(e.created_turn for e in effects), scopes=tuple(e.scope for e in effects), attacker=attacker, attacker_pokemon_id=attacker_pid,
-                        damage_before=before, total_damage=pokemon.damage, remaining_hp=remaining)
-        for record in (res.knocked_by, res.damage_ko, res.ko_carried):
-            record.pop(pid, None)
+        survive_knockout(res, owner, pokemon, effects)
 
 
 def _time_travel(res: Resolution) -> None:

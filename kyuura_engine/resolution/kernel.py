@@ -477,6 +477,57 @@ def knockout_survival_candidates(res: Resolution) -> list[tuple[int, PokemonInPl
     return found
 
 
+def survived_damage(state: GameState, pokemon: PokemonInPlay, remaining: int) -> int:
+    """残りHPを ``remaining`` にするときの、のっているダメージ（今有効な最大HP。v0.48。こんじょう・きあいのハチマキと同じ値）。"""
+    return max(0, E.max_hp(state, pokemon) - remaining)
+
+
+def survive_knockout(res: Resolution, owner: int, pokemon: PokemonInPlay, effects: tuple[KnockOutSurvival, ...]) -> None:
+    """v0.110: 残りHPがなくなった ``pokemon`` を「きぜつ」させず、のっているダメージを今有効な最大HP − 残りHP（10）にする（ログ ``knockout_survived``）。きぜつの原因の記録を消す。止める場面は、
+    呼ぶ側が先に確かめる。v0.332: きぜつの判定の窓（``flow._survive_knockouts``）と、ワザの途中の続行規約（``knockout_survival_now``）の両方から呼ぶ（v0.331 までは flow の中にあった）。"""
+    state = res.state
+    pid = pokemon.pokemon_id
+    attacker, attacker_pid = res.damage_ko[pid]
+    remaining = effects[0].remaining_hp
+    before = pokemon.damage
+    pokemon.damage = survived_damage(state, pokemon, remaining)
+    state.add_event("knockout_survived", player=owner, pokemon=pokemon.card, pokemon_id=pid, persistent_effect=KnockOutSurvival.kind,
+                    created_turns=tuple(e.created_turn for e in effects), scopes=tuple(e.scope for e in effects), attacker=attacker, attacker_pokemon_id=attacker_pid,
+                    damage_before=before, total_damage=pokemon.damage, remaining_hp=remaining)
+    for record in (res.knocked_by, res.damage_ko, res.ko_carried):
+        record.pop(pid, None)
+
+
+KO_SURVIVAL_ELEMENT_PATH = "attack_element_target"  # v0.332: KS1 の続行規約の経路（HP 以上になったポケモンが、同じワザの要素の対象になる）
+
+
+def knockout_survival_now(res: Resolution, pokemon: PokemonInPlay) -> bool:
+    """v0.332（docs/play-convention-tr53-v0.332.md。決定用の一覧の H9）: ワザの要素が、このワザで HP 以上になった ``pokemon`` に当たる前に、「きぜつ」しない効果（こらえる・こうてつか）が
+    はたらくか。経路 ``attack_element_target`` の KS1 の続行規約があれば、規約を当てた記録を書いて、その時点で残りHPを「10」にし、真（要素の対象になる）。規約がなければ偽（呼ぶ側が
+    今までどおり止める）。同じきぜつの判定の効果がかかわる場面は KS2、［ときわたり］もはたらくなら TW2、［ずらかる］を持つなら KS1 で、状態を変える前に止める（きぜつの判定の窓と同じ）。"""
+    effects = knockout_survivals_of(res, pokemon)
+    if not effects:
+        return False
+    from ..conventions import continuation_for_path, record_application
+    from .questions import QUESTIONS
+
+    state = res.state
+    lookup = continuation_for_path(state, QUESTIONS["knockout_survival_timing"].code, KO_SURVIVAL_ELEMENT_PATH)
+    if lookup is None:
+        return False
+    owner = state.find_pokemon(pokemon.pokemon_id)[0]
+    knockout_survival_overlap(res, [(owner, pokemon, effects)])
+    if pokemon.pokemon_id in res.focus_band_settled:
+        raise res.question("knockout_survival_overlap", f"ポケモン {pokemon.pokemon_id}（きあいのハチマキのコインを投げた）")
+    if time_travel_due(res, owner, pokemon) is not None:
+        raise res.question("time_travel_overlap", f"ポケモン {pokemon.pokemon_id}（「きぜつ」しない効果）")
+    if any(p is pokemon for _, p, _ in E.scram_slots(state)):
+        raise res.question("knockout_survival_timing", f"ポケモン {pokemon.pokemon_id}・残りHP「10」ではたらく［ずらかる］")
+    record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id)
+    survive_knockout(res, owner, pokemon, effects)
+    return True
+
+
 def knockout_survival_overlap(res: Resolution, candidates) -> None:
     """v0.110（KS2。``UNRESOLVED_KO_SURVIVAL_OVERLAP``）: 「きぜつ」しない効果の候補のポケモンが、同じきぜつの判定ではたらく効果（こんじょう・［ファイナルビーム］（持つ・ダメージを与える
     相手）・きあいのハチマキ・学習装置（「きぜつ」する対戦ポケモン）・みちづれ（持つ・「きぜつ」させる相手））にもかかわるなら、残りHPを「10」にする時点（残りHPがなくなったすぐあとなら、

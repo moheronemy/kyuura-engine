@@ -578,6 +578,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
      'note': 'OM1 の規約（ねむり・こんらん・どく・「にげる」の禁止・手順 4 のコインの効果を 1 度だけ与える）。TR52 では v0.278 の規約と入れかえている。ほかの続く効果・族のほかのコードは入っていない'},
 })
+# v0.332（docs/play-convention-tr53-v0.332.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H9 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-KO-SURVIVAL-AT-HP-ZERO": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.332.0',
+     'set': ['CS-KYUURA-PLAY-TR53', 1],
+     'document': 'docs/play-convention-tr53-v0.332.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-KO-SURVIVAL-AT-HP-ZERO', 1],
+     'scenes': ['UNRESOLVED_KO_SURVIVAL_TIMING'],
+     'note': 'KS1 の規約（こらえる・こうてつかは、残りHPがなくなった時点で残りHPを「10」にする。ワザの要素の対象の経路）。KS1 のほかの経路・KS2・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
