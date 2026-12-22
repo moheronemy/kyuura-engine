@@ -1429,6 +1429,18 @@ def _other_players_heal(record: dict, following: dict) -> bool:
             and following.get("player") == 1 - record["player"] and following.get("attacker") == record["player"])
 
 
+def _own_part_heal(state, log, i: int) -> bool:
+    """v0.370（docs/audit-rules-v0.370.md）: 「ごくらくかふん」で、控えからとりのぞく数に 0 を選んだ記録（``i`` 番）のすぐあとが、同じ組で選んだ、ワザを使ったポケモン自身のぶんのとりのぞきか。"""
+    record, following = log[i], log[i + 1]
+    if record.get("scene") != "UNRESOLVED_HEAL_UP_TO_ZERO" or following["kind"] != "attack_heal" or following.get("player") != record.get("player"):
+        return False
+    declared = next((x for x in reversed(log[:i]) if x["kind"] == "attack"), None)
+    card_id, _, index = str(following.get("effect", "")).partition("#")
+    definition = state.definitions.get(card_id)
+    text = definition.attacks[int(index)].text_ja if definition is not None and index.isdigit() and int(index) < len(definition.attacks) else None
+    return declared is not None and declared.get("pokemon") == following.get("pokemon") and V118_BLISS.fullmatch(text or "") is not None
+
+
 def _rainbow_as_typed(events: list[dict], e: dict, types: set) -> bool:
     """v0.333: 同じワザの宣言からワザのトラッシュ ``e`` までのログに、レインボーエネルギーを「○」エネルギーカードとして数える・選ぶ規約（TR54）の記録（同じプレイヤー・ポケモン・ワザ・色）があるか。"""
     colors = {getattr(t, "value", None) for t in types}
@@ -1689,6 +1701,8 @@ def _power_coin_follows(state, coin: dict, e: dict) -> bool:
     if isinstance(effect, CoinMillDeckOnEvolve):
         # v0.85: ［あばれんぼう］。「おもて」なら相手の、「うら」なら自分の山札の上から（power_discard_deck）
         side = 1 - coin["player"] if coin["result"] == "heads" else coin["player"]
+        if kind == "convention_applied" and e.get("convention") in TR9_RULES:
+            return e.get("source") == coin["effect"] and e.get("player") == coin["player"] and e.get("target_owner") == side  # v0.370: 山札が足りない規約の記録（すぐあとのトラッシュは s2a_problems の 10）
         return kind == "power_discard_deck" and e["power"] == coin["effect"] and e["player"] == side and e["user"] == coin["player"]
     if isinstance(effect, CoinHealTypePokemonOnEntry):
         # v0.85: ［ハーブのかおり］。「おもて」ならポケモンごとの remove_damage_counters（「草」ポケモンにダメージカウンターがなければ何もない）。「うら」なら何もしない
@@ -2192,7 +2206,7 @@ def log_problems(state) -> list[str]:
     trainer_discarded: dict[int, tuple[int, ...]] = {0: (), 1: ()}
     using_trainer: dict[int, int | None] = {0: None, 1: None}  # v0.25: 使っている最中のトレーナー（play_trainer から discard_trainer まで）
     egg_looked: dict[int, bool] = {}  # v0.120: たまごの化石を使っている最中に、使ったプレイヤーが山札を見たか（見た場合だけ山札を切る）
-    empty_decks: dict[int, int] = {}  # v0.318: あたためるで山札を切らなかったので、山札が 0 枚のはずのプレイヤー → その番
+    empty_decks: dict[int, str] = {}  # v0.318・v0.370: 山札が 0 枚のはずのプレイヤー → その理由（あたためるで山札を切らなかった・場に出たときの特殊能力を使う機会がなかった）
     promoted_now: int | None = None  # v0.319: きぜつのあとの交代で今出たポケモンの番号
     check_rest: list = []  # v0.329: 手順 4 の、まだコインを投げていない 2 つめからの効果
     several_checks = False
@@ -3046,7 +3060,7 @@ def log_problems(state) -> list[str]:
             elif isinstance(effect, ZeroLargeDamageReceived):
                 applied.append((top[receiver_pid], ZERO_IF_AT_LEAST, None, effect.threshold))
                 amount = 0 if amount >= effect.threshold else amount
-            elif source_pid in in_play and form_def(source_pid).is_basic_pokemon:
+            elif source_pid in in_play and basic_in_text(source_pid, E.text_era(form_def(receiver_pid).id)):  # v0.370: ワザのダメージ（v0.297）と同じ、説明の「たねポケモン」の範囲
                 applied.append((top[receiver_pid], SET_IF_AT_LEAST, effect.threshold, effect.amount))
                 amount = effect.amount if amount >= effect.threshold else amount
         return amount, tuple(applied)
@@ -4255,7 +4269,7 @@ def log_problems(state) -> list[str]:
                 found.append(f"{e['turn']} 番に消えた「きぜつ」しない効果（ポケモン {e['pokemon_id']}・理由 {e['reason']}）が、ログから組み立てた効果・期限と合わない")
             if info is not None:
                 held.remove(info)
-        elif kind == "damage" and w is not None:
+        elif (kind == "damage" or kind == "confusion_damage" and e.get("as_attack_damage")) and w is not None:  # v0.370: 規約（TR16）でワザのダメージとして計算した、こんらんのダメージも
             pid = e.get("pokemon_id", ids.get(e["pokemon"]))
             hp = max_hp_now(pid) if pid in in_play else None
             if hp is not None and e["total_damage"] - e["amount"] < hp <= e["total_damage"]:
@@ -6413,6 +6427,9 @@ def log_problems(state) -> list[str]:
                            or ev["player"] != w["player"] for ev in heals):
                 found.append(f"{key} でとりのぞいた {[(ev['pokemon_id'], ev['counters']) for ev in heals]}（コイン {sides}）が、「おもて」のときの、控え 1 匹から {bench_cap} つまで → "
                              f"自分から {self_cap} つまでではない")
+            if any(k == "convention_applied" and ev.get("scene") == "UNRESOLVED_HEAL_UP_TO_ZERO" for k, ev in events) and w["pid"] in targets \
+                    and (others or all(w["damage"].get(pid, 0) < per for pid in bench)):
+                found.append(f"{key} の 0 個を選んだ規約の記録があるのに、控えとワザを使ったポケモンの両方からとりのぞいた・控えにダメージカウンターがない")  # v0.370
         matched = V118_AERO.fullmatch(text)
         if matched is not None and not ended:
             answers = [k for k in kinds if k in ("optional_coin_chosen", "optional_coin_declined")]
@@ -7052,12 +7069,12 @@ def log_problems(state) -> list[str]:
                     and isinstance(_effect_of_event(state, due_event), ChooseBenchThenAttachFromDeck):
                 # v0.318（docs/audit-warm-up-empty-deck-v0.318.md）: あたためるは「山札を見た場合は」切る（山札が 0 枚なら見ないので切らない。v0.82）。ログは山札の枚数を持たないので、切らなかった
                 # なら山札は 0 枚のはずとして覚え、そのあと山札にカードがもどらないのに引いたら指摘する
-                empty_decks[due_event["player"]] = due_event["turn"]
+                empty_decks[due_event["player"]] = f"{due_event['turn']} 番のあたためるで山札を切らなかった"
             elif kind != "shuffle" or e["player"] != due_event["player"]:
                 problems.append(f"{due_event['turn']} 番の {due_event['kind']} のすぐあとに、プレイヤー {due_event['player']} の山札を切る処理（shuffle）がない")
         if empty_decks:  # v0.318: 山札が 0 枚のはずのプレイヤー
             if kind == "draw" and e["cards"] and e["player"] in empty_decks:
-                problems.append(f"{empty_decks.pop(e['player'])} 番のあたためるで山札を切らなかった（山札が 0 枚のはずの）プレイヤー {e['player']} が、{e['turn']} 番に山札から引いた")
+                problems.append(f"{empty_decks.pop(e['player'])}（山札が 0 枚のはずの）プレイヤー {e['player']} が、{e['turn']} 番に山札から引いた")
             elif kind == "shuffle" or "to_deck" in kind or "deck_top" in kind or kind == "sudden_death_started":
                 empty_decks.clear()  # 山札にカードがもどりうる・新しい対戦（どちらの山札かは分けない）
         if check_due is not None and kind == "convention_applied" and e.get("convention") in TR41_RULES:
@@ -7072,7 +7089,9 @@ def log_problems(state) -> list[str]:
             if check_rest and not several_checks:
                 problems.append(f"{e['turn']} 番のワザを使うポケモン {check_due[0] if check_due else None} に、手順 4 のコインの効果が 2 つ以上ある（規約の記録がない）")
                 check_rest = []
-        if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check") and not ninja_first:
+        anger_first = kind == "group_attack_power" and any(V122_ANGER.fullmatch(power.text_ja or "") for _, _, power in power_defs(e["pokemon_id"]) if power.name_ja == e["power"])
+        # v0.370: ［ANGER］（コインを投げない）を使う記録は、ワザの宣言と手順 4 のコインのあいだにある
+        if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check") and not ninja_first and not anger_first:
             due_check, check_due = check_due, None
             if kind != "attack_check" or (e["pokemon_id"], e["created_turn"]) != due_check[:2] or prior is None \
                     or prior["kind"] != "coin_flip" or prior["source"] != "attack_check" or prior["result"] != e["result"] \
@@ -7126,6 +7145,11 @@ def log_problems(state) -> list[str]:
                 problems.append(f"{e['turn']} 番の場に出たときの特殊能力の答え（ポケモン {e['pokemon_id']}）が、使う機会（その特殊能力を持つカードの進化・手札から場に出したあと）にない")
         elif kind in ("attack", "turn_end") and entry_due:
             for pid, (turn, key) in sorted(entry_due.items()):
+                if E.power_zero_continuation(state) is not None and isinstance(_power_effect(state, key), (SearchNamedTrainerOnEntry, E.BenchBasicsFromDeckOnEntry)):
+                    # v0.370: 山札が 0 枚なら、［ボスをよぶ］などの使う機会を出さない（v0.259 の続行規約）。ログは山札の枚数を持たないので、0 枚のはずとして覚え、そのあと引いた・
+                    # 終わりの状態の山札が 0 枚でないなら指摘する
+                    empty_decks[pokemon_owner[pid]] = f"{turn} 番の進化・場に出したポケモン {pid} の場に出たときの特殊能力 {key} を使うかの答えがない"
+                    continue
                 problems.append(f"{turn} 番の進化・場に出したポケモン {pid} の場に出たときの特殊能力 {key} を使うかの答えが、{kind} の前にない")
             entry_due.clear()
         if kind != "move_energy":
@@ -7248,6 +7272,8 @@ def log_problems(state) -> list[str]:
                 follows = kind == "return_in_play_to_hand" and e["pokemon_id"] == pid
             elif element == DEVOLVE_ELEMENT:  # v0.50: 進化カードをはがして手札にもどす（たいかビーム。自分・相手のポケモン）
                 follows = kind == "devolve" and e["pokemon_id"] == pid and "effect" in e
+            elif element == E.MARKER_ELEMENT:  # v0.370: マーカー・カウンターをのせる（ベトベトえき・ペイントなど）
+                follows = kind == "marker_added" and e["pokemon_id"] == pid
             elif kind == "special_conditions_removed" and e["pokemon_id"] == pid and e["reason"] == "replaced":
                 follows, expect = True, (pid, element, reaches)  # 置きかえてから、その特殊状態になる
             else:
@@ -7492,7 +7518,7 @@ def log_problems(state) -> list[str]:
                     problems.append(f"{e['turn']} 番のこんらんのダメージ（ポケモン {receiver_pid}。規約で計算）の弱点の数 {e.get('weakness_multiplier')} が「×4」でない")
             elif kind == "confusion_damage" and cursed and e.get("weakness"):
                 problems.append(f"{e['turn']} 番のこんらんのダメージ（ポケモン {receiver_pid}）に、のろいマーカーと自分の弱点が当てはまっている（止まるはず）")
-        if kind == "damage" and attack_window is not None and not e.get("retaliation"):
+        if kind == "damage" and attack_window is not None and not e.get("retaliation") and not e.get("secrete_poison"):  # v0.370: 「どくをだす」の返すダメージは、使ったワザのダメージではない
             problems.extend(attack_damage_set_problems(e))  # v0.27
         if kind == "damage" and attack_window is not None:
             problems.extend(zero_damage_below_problems(e))  # v0.45
@@ -8600,13 +8626,14 @@ def log_problems(state) -> list[str]:
                 shuffle_due = e
             hand[e["player"]].append(uid)
         elif kind == "evolution_permission":
+            # v0.370: 最初の番でも使える（進化できないだけ。docs/search-evolution-once-attacks-v0.44.md 6 章。最初の番の進化は、最後の evolve_turns の確かめが見つける）
             # v0.44: トレーナー「サカキ」。使っている最中のそのトレーナーの効果で、使ったプレイヤー（番のプレイヤー）の場の、説明の名前の持ち主のポケモンに許可を与える
             pid = e["pokemon_id"]
             entry = state.effects.trainer_entry(state.cards[e["trainer"]].card_id) if e.get("trainer") in state.cards else None
             effect = None if entry is None else entry.effect
             if not isinstance(effect, EvolutionPermissionForOwnerPokemon) or using_trainer.get(e["player"]) != e["trainer"] or e["player"] != turn_player \
                     or pid not in in_play or pokemon_owner.get(pid) != e["player"] or ids.get(e["pokemon"]) != pid \
-                    or not state.in_play_def(e["pokemon"]).name_ja.startswith(f"{effect.owner}の") or e["turn"] <= 2 or prior is not None and prior["kind"] == "evolution_permission":
+                    or not state.in_play_def(e["pokemon"]).name_ja.startswith(f"{effect.owner}の") or prior is not None and prior["kind"] == "evolution_permission":
                 problems.append(f"{e['turn']} 番のサカキの許可（ポケモン {pid}）が、使っている最中のサカキの効果・自分の場のサカキのポケモンのものではない")
             permitted.add((pid, e["turn"]))
         elif kind == "once_attack_recorded":
@@ -10818,6 +10845,9 @@ def log_problems(state) -> list[str]:
     # v0.114: おたがいの場の特殊能力を止める効果の記録は (プレイヤー, カード, 消える番) で持つ（モクモクを続けて使うと、同じカードの効果が 2 つある）。状態と照らすのは (プレイヤー, カード)
     if {(e.player, e.source_card) for e in state.trainer_effects} != {key[:2] for key in trainer_effects_log}:
         problems.append(f"状態の期限のあるトレーナーの効果 {state.trainer_effects} が、ログから組み立てた {sorted(trainer_effects_log)} と違う")
+    for player, reason in empty_decks.items():
+        if state.players[player].deck:
+            problems.append(f"{reason}（山札が 0 枚のはずの）プレイヤー {player} の山札が、終わりの状態で {len(state.players[player].deck)} 枚ある")  # v0.370
     if arrange_due is not None and not (state.decision is not None and state.decision.kind == "arrange_deck_top"):
         problems.append(f"{arrange_due['turn']} 番のみらいよちで見たカードの並べかえも、その決定もない（ログの最後）")
     for p in state.players:
@@ -11547,7 +11577,8 @@ def s2a_problems(state) -> list[str]:
                 continue
             following = log[i + 1] if i + 1 < len(log) else None
             if e.get("player") not in (0, 1) or ("available" in e and (type(e["available"]) is not int or e["available"] < 0)) \
-                    or (following is not None and following["kind"] in TR11_PROCESSING_KINDS and not _other_players_heal(e, following)):
+                    or (following is not None and following["kind"] in TR11_PROCESSING_KINDS and not _other_players_heal(e, following)
+                        and not _own_part_heal(state, log, i)):
                 problems.append(f"{where} の {i} 番の 0 を選んだ規約の記録 {e.get('code')}（プレイヤー {e.get('player')!r}・選べた数 {e.get('available')!r}）が、決定の形・あとの処理と合わない")
         # 13. v0.259: 特殊能力で選ぶカードが 0 枚になるときの規約の記録（TR12）。使ったプレイヤー・場のポケモンの番号と、公開の決定なら選べたものの数。同じ番に、そのポケモンの
         # 特殊能力の宣言がある。すぐあとに、選んだカードを処理した出来事が来ない
@@ -12722,7 +12753,9 @@ def s2a_problems(state) -> list[str]:
             ok = (player in (0, 1) and e.get("target_owner") in (0, 1) and type(pid) is int and type(source) is str and "#" in source
                   and isinstance(ids, (list, tuple)) and len(ids) >= 1 and all(type(v) is int for v in ids) and pid not in ids)
             if ok:
-                following = log[i + 1] if i + 1 < len(log) else None
+                # v0.370: 変わり身の術もいっしょにもどす規約（TR42）の記録は、このあいだにある（同じポケモン）
+                following = next((x for x in log[i + 1:i + 3] if not (x["kind"] == "convention_applied" and x.get("convention") == "PC-NINJA-TRICK-RETURNS-WITH-POKEMON"
+                                                                      and x.get("pokemon_id") == pid)), None)
                 ok = (any(x["kind"] == "attack" and x.get("turn") == e.get("turn") and x.get("player") == player for x in log[:i])
                       and following is not None and following["kind"] in ("return_in_play_to_deck", "return_in_play_to_hand")
                       and following.get("player") == e.get("target_owner") and following.get("pokemon_id") == pid and following.get("effect") == source)
