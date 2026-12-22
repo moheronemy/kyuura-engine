@@ -2887,6 +2887,9 @@ def _light_pulse_own_coin_path(element, run: AttackRun) -> bool:
     return all(_light_pulse_plain_element(other) and i < run.index for i, other in enumerate(run.program) if other is not element)
 
 
+LEAVE_LOCKED_COIN_PATH = "element_coin"  # v0.336: AL2 の続行規約の経路（はなれさせる部分だけを決める、ワザの要素のコイン）
+
+
 def _leave_prevented(run: AttackRun, owner: int, pokemon: PokemonInPlay, cause: str, coin: CoinSide | None) -> bool:
     """v0.93（docs/active-leave-locks-v0.93.md 4 章）: ワザの要素の、プレイヤー ``owner`` の ``pokemon`` をバトル場からはなれさせる部分の前（コイン・「とうめい」・決定の前）の確かめ。
     「バトル場をはなれられない」効果を受けていれば、その部分は起こらない（ログ ``leave_prevented``。ワザのほかの部分は書かれた順に続ける。p.309）。その部分だけを決めるこの要素の
@@ -2895,7 +2898,16 @@ def _leave_prevented(run: AttackRun, owner: int, pokemon: PokemonInPlay, cause: 
     if lock is None:
         return False
     if coin is not None:
-        raise run.res.question("leave_locked_coin", f"ポケモン {pokemon.pokemon_id}（ワザ {run.key} の、はなれさせる部分だけを決めるコイン）")
+        # v0.336（docs/play-convention-tr57-v0.336.md。決定用の一覧の H12）: この要素のコインの経路の AL2 の続行規約があれば、規約を当てた記録を書いてコインを説明どおり投げる。はなれさせる面でも、
+        # はなれない（ログ leave_prevented はその面のときだけ）。なければ今までどおり止める
+        from ..conventions import continuation_for_path, record_application
+
+        lookup = continuation_for_path(run.state, QUESTIONS["leave_locked_coin"].code, LEAVE_LOCKED_COIN_PATH)
+        if lookup is None:
+            raise run.res.question("leave_locked_coin", f"ポケモン {pokemon.pokemon_id}（ワザ {run.key} の、はなれさせる部分だけを決めるコイン）")
+        record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=pokemon.pokemon_id)
+        if run.flip(1).results[0] is not coin:
+            return True
     E.note_leave_prevented(run.state, owner, pokemon, lock, cause, effect=str(run.key))
     return True
 
