@@ -40,6 +40,7 @@ class ConventionChecks:
     REPLACES = None
     PATHS: tuple = ()
     DOC: str
+    SHEET = "play-stop-decision-sheet-v0.322.md"  # 決定用の一覧（v0.351 からの版は v0.349 の一覧）
     CARDS: tuple = ()
 
     def stops(self):
@@ -119,5 +120,5 @@ class ConventionChecks:
         self.assertEqual((data["engine_version"], data["convention"]["id"], data["convention"]["digest"]), (self.VERSION, self.CONV, C.PINNED_CONVENTION_DIGESTS[(self.CONV, 1)]))
         self.assertEqual((data["set"]["id"], data["set"]["digest"], data["set"]["members"]), (key[0], C.PINNED_SET_DIGESTS[key], len(C.SETS[key].members)))
         self.assertEqual(tuple(data["convention"]["paths"]), self.PATHS)
-        for path in ("README.md", "docs/implementation-status.md", "docs/rules-2000-02-14.md", "docs/play-stop-decision-sheet-v0.322.md"):
+        for path in ("README.md", "docs/implementation-status.md", "docs/rules-2000-02-14.md", f"docs/{self.SHEET}"):
             self.assertIn(f"{self.DOC}.md", (ROOT / path).read_text(encoding="utf-8"), path)

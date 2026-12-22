@@ -4955,16 +4955,18 @@ class CopyChosenAttack(CopyOpponentAttack):
         """選んだワザ ``key`` の (種類, 理由, 止めるコード)。選べて止めないなら None。種類は ``ILLEGAL``（選べない）・``UNRESOLVED``（選ぶと止める）・``UNSUPPORTED``。"""
         definition = run.state.definitions[key.card_id]
         attack = definition.attacks[key.attack_index]
+        combined = E.combined_cost_attack(run.attack, attack) if self.cost == E.COPY_COST_COMBINED else None
+        problem = None if combined is None else E.attack_cost_problem(run.state, run.attacker(), combined)
+        if combined is not None and problem is None and not E.attack_cost_payable(run.state, run.attacker(), combined):
+            # v0.350（docs/combined-cost-before-conditions-v0.350.md）: 必要なエネルギーがついていないワザは、説明が「使えない」とするので、ほかの条件・処理が決まるかを見る前に外す。
+            # v0.349 までは条件を先に見て、払えない「かえんほうしゃ」を HC9 で止めていた
+            return ILLEGAL, f"「{run.attack.name_ja}」に必要なエネルギーに加えて、「{attack.name_ja}」に必要なエネルギーがついていない", None
         status = copy_status(run, definition, attack, self.clause)
         if status is not None:
             return status[0], status[1], self.condition_code if status[0] == UNRESOLVED else None
-        if self.cost == E.COPY_COST_COMBINED:
-            combined = E.combined_cost_attack(run.attack, attack)
-            problem = E.attack_cost_problem(run.state, run.attacker(), combined)
+        if combined is not None:
             if problem is not None:
                 return UNRESOLVED, problem.message, problem.code
-            if not E.attack_cost_payable(run.state, run.attacker(), combined):
-                return ILLEGAL, f"「{run.attack.name_ja}」に必要なエネルギーに加えて、「{attack.name_ja}」に必要なエネルギーがついていない", None
         if held is not None:
             return UNRESOLVED, held[1], held[0]
         return None
