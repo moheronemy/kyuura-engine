@@ -565,6 +565,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT'],
      'note': 'TE1 の規約（v0.275 の箇所と、必要なエネルギーに無色がまじるワザの多いエネルギーの数）。TR51 では v0.275 の規約と入れかえている。TE1 のほかの箇所・族のほかのコードは入っていない'},
 })
+# v0.331（docs/play-convention-tr52-v0.331.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H4 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.331.0',
+     'set': ['CS-KYUURA-PLAY-TR52', 1],
+     'document': 'docs/play-convention-tr52-v0.331.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRROR-MOVE-REFLECT-ONCE-EXTENDED', 1],
+     'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
+     'note': 'OM1 の規約（ねむり・こんらん・どく・「にげる」の禁止・手順 4 のコインの効果を 1 度だけ与える）。TR52 では v0.278 の規約と入れかえている。ほかの続く効果・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

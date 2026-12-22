@@ -126,6 +126,7 @@ from .effects import (
     PowerKey,
     PowerUse,
     ReturnToHandOnKnockOut,
+    ReflectReceivedDamageAndEffects,
     TrainerUse,
     UseDiscardTrainer,
     RETREAT_OVERPAY_CODE,
@@ -3904,6 +3905,20 @@ def _effect_attack_definition(state: GameState, effect):
     return state.definitions.get(card_id)
 
 
+def _reflected_entry(state: GameState, added):
+    """v0.331（docs/play-convention-tr52-v0.331.md）: オニスズメの「オウムがえし」が与えた持続する効果（ログ ``added``）の、もとの受けたワザの登録。同じ番の、``added`` より前の、同じワザの
+    与えるものの記録（ログ ``reflect_received`` の ``received_attack``）から求める。なければ None。"""
+    log = list(state.log)
+    at = next((i for i in range(len(log) - 1, -1, -1) if log[i] is added), len(log))
+    for event in reversed(log[:at]):
+        if event["turn"] != added["turn"]:
+            break
+        if event["kind"] == "reflect_received" and event.get("effect") == added.get("effect"):
+            card_id, _, index = str(event.get("received_attack", "")).partition("#")
+            return state.effects.attack_entry(card_id, int(index)) if index.isdigit() else None
+    return None
+
+
 def _given_by_attack_problems(state: GameState, pokemon: PokemonInPlay, effect, where: str) -> list[str]:
     """v0.36: 「すなかけ」・「えんまく」など（``AttackCoinCheck``）・「アイスバーン」・「わしづかみ」（``CannotRetreat``）の持続する効果が、それを与えたワザ
     （ログ ``persistent_effect_added`` の ``effect``。相手のワザとして使ったときは、使ったワザ。効果の ``source_card`` は使ったポケモン）の登録された実装の
@@ -3918,6 +3933,8 @@ def _given_by_attack_problems(state: GameState, pokemon: PokemonInPlay, effect, 
         return []
     card_id, _, index = str(added.get("effect", "")).partition("#")
     entry = state.effects.attack_entry(card_id, int(index)) if index.isdigit() else None
+    if entry is not None and isinstance(entry.effect, ReflectReceivedDamageAndEffects):
+        entry = _reflected_entry(state, added)  # v0.331: 「オウムがえし」で与えた効果は、受けたワザの登録と照らす
     if isinstance(effect, AttackCoinCheck):
         terms = getattr(entry.effect, "attack_check_terms", None) if entry is not None else None
         # v0.45: 期限のない効果（「スミをかける」）の実装は (型, 「1回できえる」か, 「それ以後」か) を返す。v0.36 の実装は (型, 「1回できえる」か)
