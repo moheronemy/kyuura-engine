@@ -10171,8 +10171,9 @@ def log_problems(state) -> list[str]:
             # 直前に持ち主の「ぼうぎょかふん」のコイン。「おもて」なら、すぐあとにダメージを与えたポケモン（ワザを使ったポケモン）をこんらんにする
             holder = e["pokemon_id"]
             effect = _power_effect(state, e["power"])
+            # v0.343（docs/audit-copied-attack-powder-v0.343.md）: 相手のワザを自分のワザとして使ったなら、effect は使ったワザ（copied）
             if attack_window is None or (e["attacker"], e["attacker_pokemon_id"], e["effect"]) != (
-                    attack_window["player"], attack_window["pokemon_id"], attack_window["effect"]) or holder not in in_play \
+                    attack_window["player"], attack_window["pokemon_id"], attack_window.get("copied") or attack_window["effect"]) or holder not in in_play \
                     or pokemon_owner.get(holder) != e["player"] or e["player"] == e["attacker"] or not isinstance(effect, ConfuseDamageSourceOnHeads) \
                     or e["power"] not in [f"{d.id}@power{i}" for d, i, _ in power_defs(holder)] or holder not in attack_window.get("damaged", set()):
                 problems.append(f"{e['turn']} 番の {kind}（ポケモン {holder}）が、相手のワザのダメージを受けた「ぼうぎょかふん」のポケモンの処理ではない")
