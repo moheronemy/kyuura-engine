@@ -6532,6 +6532,7 @@ class OwnCountersAtLeast(Element):
 
     minimum: int
     phase: ClassVar[Phase] = Phase.NEUTRAL
+    condition_only: ClassVar[bool] = True  # v0.364: 「…の時だけ、使える」の条件だけの要素（ほかの処理を持たない）
 
     def counters(self, run: AttackRun, pokemon: PokemonInPlay) -> int:
         return pokemon.damage // run.state.rules.damage_per_counter
@@ -6543,7 +6544,8 @@ class OwnCountersAtLeast(Element):
         return None
 
     def run(self, run: AttackRun) -> bool:
-        if self.counters(run, run.attacker()) < self.minimum:
+        # v0.364: 「オウムがえし」で出すワザ（宣言したワザと違う）は、続行規約で条件を求めないことがある
+        if self.counters(run, run.attacker()) < self.minimum and run.key == run.declared:
             raise RuntimeError(f"ダメージカウンターが {self.minimum} つ以上のっていないのに、ワザ {run.key} に来た（使うための条件の確認の漏れ。エンジンの不具合）")
         return False
 
@@ -9407,6 +9409,7 @@ class UsedAttackCondition(Element):
     attack_index: int
     attack_name: str
     phase: ClassVar[Phase] = Phase.NEUTRAL
+    condition_only: ClassVar[bool] = True  # v0.364: 「…の時だけ、使える」の条件だけの要素（ほかの処理を持たない）
 
     def run(self, run: AttackRun) -> bool:
         return False
@@ -9431,6 +9434,7 @@ def _mirror_none(run: AttackRun, reason: str) -> None:
     run.state.add_event("mirror_move_none", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key), reason=reason)
 
 
+USAGE_CONDITION_PATH = "usage_condition"  # v0.364: MM2 の続行規約の経路（みたさないのが「…の時だけ、使える」の条件だけ）
 MIRROR_NO_ATTACK = "no_attack"  # 前の相手の番に相手のワザを受けていない（受けた記録がない）
 MIRROR_NOT_RECEIVED = "not_received"  # 受けた記録はあるが、どの要素も受けなかった（「ワザをうけない」状態・「とうめい」）
 
@@ -9480,7 +9484,16 @@ class RepeatReceivedAttack(Element):
         definition = state.definitions[key.card_id]
         attack = definition.attacks[key.attack_index]
         status = copy_status(run, definition, attack, None)
-        if status is not None:
+        waived = None
+        if status is not None and status[0] == UNRESOLVED:
+            # v0.364（docs/play-convention-tr73-v0.364.md。決定用の一覧の J6）: みたさないのが「…の時だけ、使える」の条件だけなら、その経路の続行規約があれば求めずに出す
+            program = BUILDERS[type(state.effects.attack_effect(definition.id, attack, definition.attacks))](state.effects.attack_effect(definition.id, attack, definition.attacks))
+            unmet = [element for element in program if element.copy_problem(run, attacker, None) is not None]
+            if unmet and all(getattr(element, "condition_only", False) for element in unmet):
+                from ..conventions import continuation_for_path
+
+                waived = continuation_for_path(state, QUESTIONS["mirror_move_attack_conditions"].code, USAGE_CONDITION_PATH)
+        if status is not None and waived is None:
             if status[0] == UNSUPPORTED:
                 raise run.res.question("mirror_move_unsupported_attack", f"「{attack.name_ja}」: {status[1]}")
             raise run.res.question("mirror_move_attack_conditions", f"「{attack.name_ja}」: {status[1]}")
@@ -9491,6 +9504,10 @@ class RepeatReceivedAttack(Element):
             if lookup is None:
                 raise run.res.question("mirror_move_attack_conditions", f"「{attack.name_ja}」: 必要なエネルギーを、このカードについているエネルギーで払えない")
             record_application(state, lookup, player=run.player, source=str(run.declared), pokemon_id=attacker.pokemon_id)
+        if waived is not None:
+            from ..conventions import record_application
+
+            record_application(state, waived, player=run.player, source=str(run.declared), pokemon_id=attacker.pokemon_id, element=USAGE_CONDITION_PATH)
         effect = state.effects.attack_effect(definition.id, attack, definition.attacks)
         state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                         copied=str(key), copied_attack=attack.name_ja, received_turn=turn)

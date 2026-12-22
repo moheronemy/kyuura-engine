@@ -838,6 +838,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_GOOP_GAS_NEW_POKEMON'],
      'note': 'GG1 の規約（使った時に場にいたポケモンだけが止まる）。退化は入っていない。DW1（やみのはどう・モクモク）の規約とは向きが違う（カードごとの記録に合わせた）'},
 })
+# v0.364（docs/play-convention-tr73-v0.364.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J6 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.364.0',
+     'set': ['CS-KYUURA-PLAY-TR73', 1],
+     'document': 'docs/play-convention-tr73-v0.364.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED', 1],
+     'scenes': ['UNRESOLVED_MIRROR_MOVE_ATTACK_CONDITIONS'],
+     'note': 'MM2 の規約（v0.266 のエネルギーと、「…の時だけ、使える」の条件）。TR73 では v0.266 の規約と入れかえている。条件が処理もかねるワザは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

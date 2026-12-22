@@ -103,7 +103,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertIn("2026-12-17", convention.content["adoption"])
         self.assertIn("条件をみたさないときには当てない", convention.content["applies_when"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if MM2 in c.scenes], [(CONV_ID, 1)])
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if MM2 in c.scenes], [(CONV_ID, 1), ("PC-MIRROR-MOVE-REQUIREMENTS-NOT-REQUIRED", 1)])  # v0.364: TR73 で入れかえる規約
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in EXISTING_SET_DIGESTS.items():
