@@ -11046,7 +11046,11 @@
    ],
    "candidate": "PC-CHECK-DOUBLE-KNOCKOUT",
    "coverage": "partial",
-   "coverage_note": "問いが 3 つ。(1) と (2)(3) は別に採れる。ポケモンチェックの続きで両方のサイド・交代を扱う処理は今ない（needs_implementation を含む）"
+   "coverage_note": "問いが 3 つ。(1) と (2)(3) は別に採れる。ポケモンチェックの続きで両方のサイド・交代を扱う処理は今ない（needs_implementation を含む）",
+   "adopted_convention": [
+    "PC-CHECK-DOUBLE-KNOCKOUT-AT-END",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_POKEMON_CHECK_MID_KNOCKOUT",

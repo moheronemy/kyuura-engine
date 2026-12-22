@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.350.0。2026-12-22）
+### 現在の状態（0.351.0。2026-12-22）
 
-- **エンジン 0.350.0:** ミュウの「サイコデュープ」が、必要なエネルギーのついていないワザのために、裁定の決まらない場面として止まる誤りを直しました。詳しくは [combined-cost-before-conditions-v0.350.md](docs/combined-cost-before-conditions-v0.350.md)。
+- **エンジン 0.351.0:** ポケモンチェックで、悪エネルギーのダメージもふくめて両方のプレイヤーのポケモンがきぜつするとき、「どく」まで終えてから、同時のきぜつとして続ける（決定用の一覧の J7）。プレイ用の続行規約 `PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR60@1` に入れました（2026-12-22 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr60-v0.351.md](docs/play-convention-tr60-v0.351.md)。
+- **0.350.0:** ミュウの「サイコデュープ」が、必要なエネルギーのついていないワザのために、裁定の決まらない場面として止まる誤りを直しました。詳しくは [combined-cost-before-conditions-v0.350.md](docs/combined-cost-before-conditions-v0.350.md)。
 - **0.349.0:** 規約の記録の監査で、「おもて」と「うら」で別の特殊状態にするワザの、書き方の違う文面を読むようにしました。0.338.0 の、新しい組での全デッキの対戦（2,144 局）の監査で出た指摘 1 件・1 局の直しで、エンジンの動作は変わりません。詳しくは [audit-either-condition-texts-v0.349.md](docs/audit-either-condition-texts-v0.349.md)。
 - **0.348.0:** ログの監査で、「サイコキッス」で山札にもどした特殊エネルギーカードを、ついているカードから取りのぞくようにしました。0.338.0 の、新しい組での全デッキの対戦（2,144 局）の監査で出た指摘 2 件・2 局の直しで、エンジンの動作は変わりません。詳しくは [audit-energy-to-deck-v0.348.md](docs/audit-energy-to-deck-v0.348.md)。
 - **0.347.0:** ログの監査で、「どくをだす」の効果が返す控えへのダメージを、使ったワザの要素に数えないようにしました。0.338.0 の、新しい組での全デッキの対戦（2,144 局）の監査で出た指摘 3 件・2 局の直しで、エンジンの動作は変わりません。詳しくは [audit-secrete-poison-counter-v0.347.md](docs/audit-secrete-poison-counter-v0.347.md)。
@@ -368,7 +369,8 @@
 - v0.347: ログの監査で、「どくをだす」の効果が返す控えへのダメージを、使ったワザの要素に数えない（テストの側の直し。0.338.0 の、新しい組での全デッキの対戦（2,144 局）の監査の指摘 3 件・2 局）。 文書: [audit-secrete-poison-counter-v0.347.md](docs/audit-secrete-poison-counter-v0.347.md)
 - v0.348: ログの監査で、「サイコキッス」で山札にもどした特殊エネルギーカードを、ついているカードから取りのぞく（テストの側の直し。0.338.0 の、新しい組での全デッキの対戦（2,144 局）の監査の指摘 2 件・2 局）。 文書: [audit-energy-to-deck-v0.348.md](docs/audit-energy-to-deck-v0.348.md)
 - v0.349: 規約の記録の監査で、「おもて」と「うら」で別の特殊状態にするワザの、書き方の違う文面を読む（テストの側の直し。0.338.0 の、新しい組での全デッキの対戦（2,144 局）の監査の指摘 1 件・1 局）。 文書: [audit-either-condition-texts-v0.349.md](docs/audit-either-condition-texts-v0.349.md)
-- v0.350（今のエンジンの版。`kyuura_engine` の版は 0.350.0）: ミュウの「サイコデュープ」が、必要なエネルギーのついていないワザのために止まる誤りを直す（エンジンの誤りの直し。0.338.0 の、新しい組での全デッキの対戦（2,144 局）で見つかった）。 文書: [combined-cost-before-conditions-v0.350.md](docs/combined-cost-before-conditions-v0.350.md)
+- v0.350: ミュウの「サイコデュープ」が、必要なエネルギーのついていないワザのために止まる誤りを直す（エンジンの誤りの直し。0.338.0 の、新しい組での全デッキの対戦（2,144 局）で見つかった）。 文書: [combined-cost-before-conditions-v0.350.md](docs/combined-cost-before-conditions-v0.350.md)
+- v0.351（今のエンジンの版。`kyuura_engine` の版は 0.351.0）: ポケモンチェックで、悪エネルギーのダメージもふくめて両方のプレイヤーのポケモンがきぜつするとき、どくまで終えてから、同時のきぜつとして判定する（ポケモンチェックの両方のきぜつ）続行規約 `PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1` と、開発用の集合 `CS-KYUURA-PLAY-TR60@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr60-v0.351.md](docs/play-convention-tr60-v0.351.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
