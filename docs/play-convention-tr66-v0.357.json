@@ -1,0 +1,49 @@
+{
+ "format": "kyuura-play-convention-tr66/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr66-v0.357.md",
+ "branch": "claude/j3-rb1-v0357",
+ "base_commit": "ba70da7",
+ "engine_version": "0.357.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J3",
+  "statements": [
+   "案 A: 「水」エネルギー 1 個として数える（範囲は、ワザを使うポケモンについているエネルギーを数えるワザ）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-RAINBOW-AS-TYPED-OWN-ENERGY",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:0f836c0493e596e92a929de87c0bbb930ba921ab43c4634010755c63adaff0d5",
+  "scenes": [
+   "UNRESOLVED_RAINBOW_ENERGY_TYPE"
+  ],
+  "paths": [
+   "own_attached_cards",
+   "own_attached_units"
+  ],
+  "rulings": "RB1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "energy_type"
+  ],
+  "replaces": "PC-RAINBOW-AS-TYPED-OWN-CARD"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR66",
+  "version": 1,
+  "digest": "sha256:babe64c42cf01ab142ab8dd5d69f7e963ea4dffbc3e63354112896634efca3f4",
+  "members": 78,
+  "based_on": "CS-KYUURA-PLAY-TR65@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

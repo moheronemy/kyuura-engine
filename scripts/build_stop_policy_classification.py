@@ -1224,6 +1224,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-MARKED-DEFENDER-DAMAGES-SEPARATE@1: ワザの目安のダメージと、「「ひらいしんマーカー」をのせているすべてのポケモンに、それぞれ20ダメージ」の両方を、相手の対戦ポケモンが受けるとき、2 つを別々のダメージとして計算する。ダメージを増やす・減らす効果も、「ダメージを受けたとき」の効果も、ダメージごとに当てはめる。",
      "reading": "停止コード UNRESOLVED_LIGHTNING_BOLT_DEFENDER_UNITS（HR1）で止める箇所（programs.DamageUnitsCheck）。continuation_for で引く。厳密側の停止は active のまま"},
 ]
+# v0.357（docs/play-convention-tr66-v0.357.md）: ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーの数にも入れる続行規約の採用（2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J3 の案 A）。この記録は実装と同じ単位で入力へ
+TR66_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-22",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J3 の案 A: 「水」エネルギー 1 個として数える（範囲は、ワザを使うポケモンについているエネルギーを数えるワザ）。入れ方は続行規約・1 項目 1 版。規約 PC-RAINBOW-AS-TYPED-OWN-ENERGY@1・集合 CS-KYUURA-PLAY-TR66@1・TR66 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR66-SET", "source": TR66_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR66@1（CS-KYUURA-PLAY-TR65@1 の 78 規約のうち、PC-RAINBOW-AS-TYPED-OWN-CARD@1 を PC-RAINBOW-AS-TYPED-OWN-ENERGY@1 に入れかえた 78 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR66@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR66-RAINBOW-AS-TYPED-OWN-ENERGY", "source": TR66_AGREEMENT_SOURCE,
+     "statement": "PC-RAINBOW-AS-TYPED-OWN-ENERGY@1: ワザの説明が、ワザを使うポケモンについている「○」エネルギーの数を数えるとき、「どの色の基本エネルギーカードとして使ってもよい」レインボーエネルギーも、「○」エネルギー 1 個として数える。「○」エネルギーカードを数える・選ぶワザは、PC-RAINBOW-AS-TYPED-OWN-CARD@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_RAINBOW_ENERGY_TYPE（RB1）で止める箇所のうち、v0.333 の経路と、programs.transform_energy_question の cards=False（ワザを使ったポケモン）。continuation_for_path で引く。ほかの箇所・厳密側の停止（RB1）は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1271,11 +1283,11 @@ DECISION_STATUS = {
                                         "PC-DISCARD-DECK-SHORT@1（あるだけ。P-SCS-1 の形）として採用。FC1・族のほかのコード・PC-STATED-COUNT-SHORT の案・厳密側は未決のまま。"
                                         "v0.257: FC1（事例 #public-counts・#deck-contents）を、続行側の集合 CS-KYUURA-PLAY-TR10@1 の規約 PC-STATED-CARDS-SHORT@1（あるだけ。0 のトレーナーは"
                                         "使えない）として採用。族のほかのコード（山札の上から見る・引く効果の不足など）・2 つの案・厳密側は未決のまま。v0.335: UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）のうち、ちょうどの枚数を見て並べかえるワザを、CS-KYUURA-PLAY-TR56@1 の規約 PC-ARRANGE-DECK-TOP-SHORT@1（あるだけ見て並べかえる）として採用。ほかの LT1 のワザ・厳密側は未決のまま")},
-    "DEC-ENERGY-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR15-EXTRA-ENERGY-COLORLESS", "AGR-PLAY-TR37-SHIFT-COLOR-KEEPS", "AGR-PLAY-TR54-RAINBOW-AS-TYPED-OWN-CARD"],
+    "DEC-ENERGY-READINGS": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR15-EXTRA-ENERGY-COLORLESS", "AGR-PLAY-TR37-SHIFT-COLOR-KEEPS", "AGR-PLAY-TR54-RAINBOW-AS-TYPED-OWN-CARD", "AGR-PLAY-TR66-RAINBOW-AS-TYPED-OWN-ENERGY"],
                             "note": ("v0.262: HC4（無色がまざるワザの多いエネルギーの数え方）を、続行側の集合 CS-KYUURA-PLAY-TR15@1 の規約 PC-EXTRA-ENERGY-COLORLESS@1（無色のぶんを"
                                      "ほかの色のエネルギーから先に払ったものとして数える）として採用。v0.286: UNRESOLVED_SHIFT_COLOR_DURATION（VS1）を、CS-KYUURA-PLAY-TR37@1 の規約 "
                                      "PC-SHIFT-COLOR-KEEPS@1（［へんしょく］で変えた色は、場をはなれる・進化する・もう一度変えるまで続く）として採用。ほかのエネルギーの色の読み方・"
-                                     "［せんすい］・色マーカーの読み方（CE1・CE2・CM1）・厳密側は未決のまま。v0.333: UNRESOLVED_RAINBOW_ENERGY_TYPE（RB1）のうち、ワザを使ったポケモンについているカードを数える・選ぶ経路を、CS-KYUURA-PLAY-TR54@1 の規約 PC-RAINBOW-AS-TYPED-OWN-CARD@1（「○」エネルギーカードとして数える・選べる）として採用。ほかの経路・厳密側は未決のまま")},
+                                     "［せんすい］・色マーカーの読み方（CE1・CE2・CM1）・厳密側は未決のまま。v0.333: UNRESOLVED_RAINBOW_ENERGY_TYPE（RB1）のうち、ワザを使ったポケモンについているカードを数える・選ぶ経路を、CS-KYUURA-PLAY-TR54@1 の規約 PC-RAINBOW-AS-TYPED-OWN-CARD@1（「○」エネルギーカードとして数える・選べる）として採用。ほかの経路・厳密側は未決のまま。v0.357: UNRESOLVED_RAINBOW_ENERGY_TYPE（RB1）のうち、「○」エネルギーの数を数えるワザの経路を、CS-KYUURA-PLAY-TR66@1 の規約 PC-RAINBOW-AS-TYPED-OWN-ENERGY@1（v0.333 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま")},
     "DEC-COPY-SCOPE": {"status": "partly_agreed", "agreements": ["AGR-PLAY-TR28-TRANSFORM-ENERGY-ANY-COLOR", "AGR-PLAY-TR33-COPIED-SELF-ATTACK-LOCK-HELD", "AGR-PLAY-TR51-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED", "AGR-PLAY-TR52-MIRROR-MOVE-REFLECT-ONCE-EXTENDED"],
                        "note": ("v0.275: TE1（［へんしん］のメタモンのワザの説明が、ついている「○」エネルギー（カード）を数える・トラッシュするとき）のうち、監査の対局で止まった "
                                 "2 つの要素を、続行側の集合 CS-KYUURA-PLAY-TR28@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR@1（どの色としても扱う）として採用。TE1 のほかの箇所・"
@@ -3224,6 +3236,17 @@ UPDATES = [
                          'UNRESOLVED_LIGHTNING_BOLT_DEFENDER_UNITS の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR65-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.357.0',
+     'work': 'ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーの数にも入れる続行規約 1 件（RB1。決定用の一覧の J3）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR66@1）',
+     'document': 'docs/play-convention-tr66-v0.357.md',
+     'base': {'commit': 'ba70da7', 'branch_of_base': 'main（0.356.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR66-* の 2 項目（2026-12-22。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-ENERGY-READINGS の合意・注記）',
+                         'UNRESOLVED_RAINBOW_ENERGY_TYPE の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR66-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

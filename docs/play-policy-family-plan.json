@@ -11903,6 +11903,12 @@
    "adopted_convention": [
     "PC-RAINBOW-AS-TYPED-OWN-CARD",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-RAINBOW-AS-TYPED-OWN-ENERGY",
+     1
+    ]
    ]
   },
   {

@@ -1381,17 +1381,19 @@ def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ene
     return True
 
 
+OWN_ATTACHED_UNITS_PATH = "own_attached_units"  # v0.357: 同じ規約の、「○」エネルギー（カードと書かない）の数を数える経路
 OWN_ATTACHED_CARDS_PATH = "own_attached_cards"  # v0.333: RB1 の続行規約の経路（ワザを使ったポケモンについている「○」エネルギーカードを数える・選ぶ）
 
 
-def rainbow_as_typed(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType) -> bool:
+def rainbow_as_typed(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, path: str = OWN_ATTACHED_CARDS_PATH) -> bool:
     """v0.333（docs/play-convention-tr54-v0.333.md。決定用の一覧の H10）: ワザを使ったポケモン ``pokemon`` についているレインボーエネルギーを、「``energy_type``」エネルギーカードとして数える・
-    選べる続行規約があれば、規約を当てた記録を書いて真（同じワザの同じ色は 1 回）。そのあと ``E.attached_basic_energy`` が、このワザのあいだだけ、レインボーエネルギーも返す。"""
+    選べる続行規約があれば、規約を当てた記録を書いて真（同じワザの同じ色は 1 回）。そのあと ``E.attached_basic_energy`` が、このワザのあいだだけ、レインボーエネルギーも返す。
+    v0.357: ``path`` が ``OWN_ATTACHED_UNITS_PATH`` なら、「○」エネルギーの数を数える経路（``E.typed_unit_count`` がレインボーエネルギーの個数を足す）。"""
     from ..conventions import continuation_for_path, record_application
 
     if pokemon.pokemon_id != run.fs.frame.source_pid:
         return False
-    lookup = continuation_for_path(run.state, QUESTIONS["rainbow_energy_type"].code, OWN_ATTACHED_CARDS_PATH)
+    lookup = continuation_for_path(run.state, QUESTIONS["rainbow_energy_type"].code, path)
     if lookup is None:
         return False
     if not E.rainbow_as_typed_recorded(run.state, pokemon, energy_type):
@@ -1423,7 +1425,9 @@ def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_typ
     # v0.200: ``rainbow_provides_type`` の登録（［ハイドロポンプ］だけ）は、その色を供給するレインボーエネルギーを数えると決めてあるので問わない
     # v0.333: ``own_cards``（ワザを使ったポケモンについているカードを数える・選ぶ要素だけが渡す）なら、続行規約があれば数える・選べる
     rainbow = [] if rainbow_provides_type else E.ambiguous_rainbow_cards(run.state, pokemon, energy_type)
-    if rainbow and not (own_cards and cards and rainbow_as_typed(run, pokemon, energy_type)):
+    # v0.357: 「○」エネルギーの数を数える（``cards`` が偽）なら、ワザを使ったポケモンについているものは、その経路の続行規約があれば数える
+    if rainbow and not (own_cards and cards and rainbow_as_typed(run, pokemon, energy_type)
+                        or not cards and rainbow_as_typed(run, pokemon, energy_type, OWN_ATTACHED_UNITS_PATH)):
         raise run.res.question("rainbow_energy_type", f"ポケモン {pokemon.pokemon_id} のレインボーエネルギー {rainbow}・「{energy_type.ja}」エネルギー")
     # v0.59（BZ2）: ［エネエネ］でその色のエネルギーになったカードが、説明の「「X」エネルギー(カード)」に当たるかが決まらない
     converted = E.converted_energy_cards(run.state, pokemon, energy_type)
@@ -3861,7 +3865,7 @@ class ExtraEnergyMixed:
         # v0.49: TE1。v0.58: RB1（レインボーエネルギー）。v0.330: TE1 の続行規約（TR51 からの集合）があれば、ついているエネルギーをすべてその色として数える
         any_color = transform_energy_question(run, run.attacker(), self.energy_type, cards=False, any_color_site=TRANSFORM_MIXED_COST_PATH)
         units = E.attached_units(run.state, run.attacker())  # v0.58: 出すエネルギーの個数（無色2個エネルギーは 2 個）
-        have = len(units) if any_color else sum(1 for unit in units if unit == frozenset({self.energy_type}))
+        have = len(units) if any_color else E.typed_unit_count(run.state, run.attacker(), self.energy_type)  # v0.357: 続行規約があれば、レインボーエネルギーも数える
         others = len(units) - have
         symbols = sum(1 for t in run.attack.cost if t is self.energy_type)
         colorless = sum(1 for t in run.attack.cost if t is EnergyType.COLORLESS)
@@ -5650,8 +5654,8 @@ class PlusHeadsPerAttachedType:
     def coin_count(self, run: AttackRun) -> int:
         attacker = run.attacker()
         transform_energy_question(run, attacker, self.energy_type, cards=False)  # v0.49: TE1。v0.58: RB1（レインボーエネルギー）
-        # v0.58: 出すエネルギーの個数で数える（無色2個エネルギーは「水」ではないので数えない。レインボーエネルギーは RB1 で止めている）
-        return sum(1 for unit in E.attached_units(run.state, attacker) if unit == frozenset({self.energy_type}))
+        # v0.58: 出すエネルギーの個数で数える（無色2個エネルギーは「水」ではないので数えない。レインボーエネルギーは、RB1 で止めているか、v0.357 の続行規約で数える）
+        return E.typed_unit_count(run.state, attacker, self.energy_type)
 
     def value(self, run: AttackRun, flips: CoinFlips | None) -> int:
         return run.attack.damage + (0 if flips is None else flips.heads) * self.per
@@ -10185,7 +10189,7 @@ def typed_energy_units(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ener
     """v0.83: ``pokemon`` についている「``energy_type``」エネルギーの数（エネルギーの個数。カードの枚数ではない。``effects.attached_units`` の 1 個ずつのうち、その色だけの
     もの）。［へんしん］のメタモン（TE1）・レインボーエネルギー（RB1）・［エネエネ］（BZ2）で数え方が決まらなければ止める（``transform_energy_question``）。"""
     transform_energy_question(run, pokemon, energy_type, cards=False)
-    return sum(1 for unit in E.attached_units(run.state, pokemon) if unit == frozenset({energy_type}))
+    return E.typed_unit_count(run.state, pokemon, energy_type)
 
 
 def all_energy_units(state: GameState, pokemon: PokemonInPlay | None, run: AttackRun | None = None) -> int:
