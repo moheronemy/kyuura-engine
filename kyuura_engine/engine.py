@@ -156,7 +156,10 @@ from .effects import (
     form_def,
     hot_plate_baby_evolution_error,
     COPIED_FORMS,
+    Shapeshift,
     copied_declared_power_problem,
+    copied_shapeshift_lookup,
+    copied_shapeshifts,
     copied_source_use_problem,
     freeze_forms,
     freeze_revealed_form,
@@ -1017,6 +1020,13 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         for owner, pokemon in scram_powers_back(state, new):
             # v0.354（docs/play-convention-tr63-v0.354.md）: 続行規約があれば、力がもどった［ずらかる］をはたらかせず、記録を書く（``effects.scram_passed`` が読む）
             record_application(new, scram_restored_lookup(new), player=owner, pokemon_id=pokemon.pokemon_id, amount=pokemon.damage)
+        copied = copied_shapeshifts(new)
+        if copied and copied_shapeshift_lookup(new) is not None:
+            # v0.365（docs/play-convention-tr74-v0.365.md）: 続行規約で、メタモンが「ばける」を持つカードの姿になった（新しい組だけ記録する）
+            before = copied_shapeshifts(state)
+            for owner, pokemon_id, source in copied:
+                if (owner, pokemon_id, source) not in before:
+                    record_application(new, copied_shapeshift_lookup(new), player=owner, pokemon_id=pokemon_id, target=source)
         # 残りHPが「10」で力がはたらく［ずらかる］が残っていれば、決まった時点で確かめていない経路（エンジンの不具合）。ワザの途中の決定を待つ間は、決定のあとの時点で確かめる
         if not (new.decision is not None and new.decision.resume == "attack") and scram_unsettled(new):
             raise RuntimeError(f"残りHPが「10」で［ずらかる］の力がはたらくポケモン {scram_unsettled(new)} が残っている（確かめる時点がない経路。エンジンの不具合）")
@@ -2560,6 +2570,9 @@ def check_use_pokemon_power(state: GameState, cmd: UsePokemonPower, *, use_condi
             f"場のポケモン {user.pokemon_id} は、相手のワザの効果で、次の相手の番の終わりまで特殊能力を使うことができない",
         )
     use = PowerUse(cmd.player, user.pokemon_id, slot.key, cmd.energy, cmd.source, cmd.target, card=None if slot.card == user.card else slot.card)
+    if isinstance(slot.effect, Shapeshift) and slot.card != user.card and copied_shapeshift_lookup(state) is not None:
+        # v0.365（TF1 の続行規約）: ［へんしん］の「このカードに進化カードをつけることはできない」により、写した「ばける」は使えない
+        raise IllegalActionError("EVOLUTION_PREVENTED", f"場のポケモン {user.pokemon_id} には進化カードをつけることができない（［へんしん］）ので、写した特殊能力「{power.name_ja}」は使えない")
     copied = copied_declared_power_problem(state, user, slot) or copied_source_use_problem(state, user, slot)  # v0.124
     if copied is not None:
         raise UnsupportedError(copied[0], f"場のポケモン {user.pokemon_id} の特殊能力「{power.name_ja}」: {copied[1]}")

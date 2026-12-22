@@ -20343,6 +20343,31 @@ def form_problems(state: GameState) -> list[tuple[str, str]]:
     return problems
 
 
+COPIED_SHAPESHIFT_PATH = "copied_shapeshift"  # v0.365: TF1 の続行規約の経路
+
+
+def copied_shapeshift_lookup(state: GameState):
+    """v0.365（docs/play-convention-tr74-v0.365.md。TF1。決定用の一覧の J12）: ［へんしん］のメタモンが「ばける」を持つカードの姿になっても止めず、写した「ばける」は使えない続行規約（なければ
+    None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, TRANSFORM_POWER_CODE, COPIED_SHAPESHIFT_PATH)
+
+
+def copied_shapeshifts(state: GameState) -> list[tuple[int, int, int]]:
+    """v0.365: ［へんしん］で、「ばける」を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。状態を変えない。"""
+    found = []
+    for owner, player in enumerate(state.players):
+        pokemon = player.active
+        if pokemon is None or state.is_face_down(pokemon) or not any(isinstance(slot.effect, TransformIntoDefender) for slot in card_power_slots(state, pokemon.card)):
+            continue
+        form = current_form(state, pokemon)
+        if form.kind in COPIED_FORMS and form.kind != FORM_SUPER_TRANSFORM and form.defender is not None and any(
+                isinstance(slot.effect, Shapeshift) for slot in card_power_slots(state, form.card)):
+            found.append((owner, pokemon.pokemon_id, form.defender))
+    return found
+
+
 def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -> list[tuple[str, str]]:
     """v0.124（docs/super-transform-dark-pulse-v0.124.md 3.2 節・5 章）: 変身している（［へんしん］・［すごいへんしん］）ポケモンの、決められない・扱えない姿。
 
@@ -20388,6 +20413,8 @@ def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -
                          f"{where}・ベイビィの姿と相手の［いあつ］: {SUPER_TRANSFORM_SUPPRESSED_REASON if superform else TRANSFORM_POWER_REASON}"))
         return problems
     for slot in card_power_slots(state, form.card):
+        if not superform and isinstance(slot.effect, Shapeshift) and copied_shapeshift_lookup(state) is not None:
+            continue  # v0.365: 続行規約があれば、この姿になってよい（写した「ばける」は使えない。``engine._use_pokemon_power``）
         problem = copied_power_problem(slot.effect, superform)
         if problem is not None:
             problems.append((problem[0], f"{where}・写す特殊能力［{slot.power.name_ja}］: {problem[1]}"))
