@@ -9103,7 +9103,11 @@
     "docs/counter-keep-energy-protection-v0.101.md"
    ],
    "candidate": "PC-NULLIFIED-ELEMENT-COIN",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-KEEP-VOIDED-DISCARD-COIN-FLIPPED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_KOGA_POISON_ORDER",

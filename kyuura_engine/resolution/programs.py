@@ -4294,7 +4294,16 @@ class DiscardOpponentEnergy(Element):
             # 投げるかは決まらない（KP2。UQ-COIN-IN-NULLIFIED-ELEMENT と同じ形）。ほかのポケモンが残れば、そのポケモンについて今までどおり（なくなったポケモンのログは ``_next``）
             live = [pokemon for pokemon in targets if self._voided(run, pokemon) is None]
             if not live:
-                raise run.res.question("keep_voided_discard_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in targets]}（［KEEP］でトラッシュの効果がなくなる）")
+                # v0.374（docs/play-convention-tr80-v0.374.md。決定用の一覧の K2）: 続行規約があれば、説明どおり投げ、結果は使わない（「おもて」でも、下の ``_next`` が効果をなくす）
+                from ..conventions import continuation_for, record_application
+
+                lookup = continuation_for(run.state, QUESTIONS["keep_voided_discard_coin"].code)
+                if lookup is None:
+                    raise run.res.question("keep_voided_discard_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in targets]}（［KEEP］でトラッシュの効果がなくなる）")
+                record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=opponent, pokemon_ids=tuple(pokemon.pokemon_id for pokemon in targets))
+                if run.flip(1).results[0] is not self.local_coin:
+                    return False
+                return self._next(run, [pokemon.pokemon_id for pokemon in targets])
             if all(run.fs.reception.get(pokemon.pokemon_id) is False for pokemon in live):
                 # v0.33: 前のダメージの要素で「とうめい」の「おもて」になり、このワザで受けないと決まったポケモンだけへの効果のコイン（はかいでんぱ・
                 # はかいビーム。T19b と同じ問い。v0.31 のスーパーデストロイは前にダメージの要素がないので起こらない）
