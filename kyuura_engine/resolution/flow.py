@@ -689,7 +689,8 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     # v0.248（docs/multi-exp-all-v0.248.md）: 同じ持ち主の同じ対戦ポケモンのきぜつの学習装置は、何件でも 1 つの候補として数える（持ち主が順番を選んで 1 つずつ処理する。
     # ``_offer_exp_all``）
     exp_count = 1 if is_exp_all_group(exps) else len(exps)
-    if len(offers) + len(beams) + len(bands) + exp_count > 1:
+    band_first = band_before_exp_all(res, offers, beams, bands, exps)  # v0.337: きあいのハチマキが先の続行規約（なければ None）
+    if len(offers) + len(beams) + len(bands) + exp_count > 1 and band_first is None:
         # v0.61: こんじょうと［ファイナルビーム］・2 匹の［ファイナルビーム］など、きぜつするときに使える特殊能力の候補が 2 つ以上（G40 と同じ問い）。v0.81: きあいのハチマキ・
         # 学習装置（きぜつの判定の窓ではたらくどうぐ）も同じ窓の候補として数える（どれを先に処理するかで結果・コインの割り当てが変わる。ポケモンの番号・学習装置をつけたポケモン）
         raise res.question("multiple_ko_prevention", f"{[o[1].pokemon_id for o in offers + beams + bands]}・学習装置 {[e[2].pokemon_id for e in exps]}")
@@ -723,8 +724,14 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
         codec.ko_check_decision(state, cont, player=owner, pokemon_id=pokemon.pokemon_id, kind=KNOCK_OUT_POWER, extra=extra)
         res.trace.record(Suspended(codec.KNOCK_OUT, state.decision.kind, owner))
         return
+    if band_first is not None:
+        from ..conventions import record_application
+
+        record_application(state, band_first, player=bands[0][0], pokemon_id=bands[0][1].pokemon_id)  # v0.337: すぐあとにきあいのハチマキのコイン
     if bands:
-        _focus_band(res, *bands[0])  # v0.81: きあいのハチマキ（決定を出さない。コインはここ）
+        survived = _focus_band(res, *bands[0])  # v0.81: きあいのハチマキ（決定を出さない。コインはここ）
+        if band_first is not None and survived:
+            exps = []  # v0.337: 「おもて」で「きぜつ」しないので、学習装置（「きぜつ」するとき）の機会はない。「うら」なら、このあと学習装置を聞く
     if exps:
         # v0.81: 学習装置（つけ替えるかを持ち主に聞く。選ぶと止めるカードは ``unresolved_choices``。つけ替えない（0 個）はいつも答えになる）。v0.248: 2 つ以上なら、先に順番
         owner, active = exps[0][0], exps[0][1]
@@ -873,13 +880,23 @@ def time_travel_flip(res: Resolution, owner: int, pokemon, instance) -> bool:
     return True
 
 
-def _focus_band(res: Resolution, owner: int, pokemon, attached, effect) -> None:
+def band_before_exp_all(res: Resolution, offers, beams, bands, exps):
+    """v0.337（docs/play-convention-tr58-v0.337.md。G40・G16。決定用の一覧の H13）: きぜつの判定の窓の候補が、同じ対戦ポケモンのきあいのハチマキ 1 つと、そのポケモンの「きぜつ」の学習装置だけ
+    （何件でも。v0.248 の ``is_exp_all_group``）のとき、先にきあいのハチマキのコインを投げる続行規約（なければ None）。ほかの候補が並ぶ場面には当てない。状態を変えない。"""
+    if offers or beams or len(bands) != 1 or not exps or not is_exp_all_group(exps) or exps[0][1] is not bands[0][1]:
+        return None
+    from ..conventions import continuation_for_path
+
+    return continuation_for_path(res.state, QUESTIONS["multiple_ko_prevention"].code, "focus_band_then_exp_all")
+
+
+def _focus_band(res: Resolution, owner: int, pokemon, attached, effect) -> bool:
     """v0.81（docs/pokemon-tools-stadiums-v0.81.md 5 章）: きあいのハチマキ。持ち主がコインを 1 枚投げ（``source="trainer"``）、「おもて」ならのっているダメージを今有効な最大HP
     − ``remaining_hp`` にして（「きぜつ」せず、残りHPは「10」。ログ ``focus_band`` の ``survived``）、このカードをトラッシュする（``reason`` ``used``）。「うら」ならそのまま
     （きぜつの処理でほかのついているカードといっしょにトラッシュする）。そのあと［ずらかる］を確かめる（残りHPが「10」になった）。"""
     from .kernel import apply_focus_band
 
-    apply_focus_band(res, owner, pokemon, attached, effect)  # v0.203: 処理は kernel に移した（ワザの処理の中の ``focus_band_now`` と同じ）
+    return apply_focus_band(res, owner, pokemon, attached, effect)  # v0.337 から、「おもて」（「きぜつ」しない）なら真。v0.203: 処理は kernel に移した（ワザの処理の中の ``focus_band_now`` と同じ）
 
 
 def _resume_exp_all(res: Resolution, decision, choices) -> None:

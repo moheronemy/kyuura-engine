@@ -1,0 +1,81 @@
+{
+ "format": "kyuura-play-convention-tr58/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr58-v0.337.md",
+ "branch": "claude/h13-g40-v0337",
+ "base_commit": "62f90d4",
+ "engine_version": "0.337.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H13",
+  "statements": [
+   "案 A: 先に、きあいのハチマキのコインを投げる。「うら」で「きぜつ」するときだけ、学習装置を使える"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FOCUS-BAND-BEFORE-EXP-ALL",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:5628abf80df5d83892d366ba4388909741e748cc8e7ff287c40f9fb8d91b3e16",
+  "scenes": [
+   "UNRESOLVED_KO_PREVENTION_ORDER"
+  ],
+  "paths": [
+   "focus_band_then_exp_all"
+  ],
+  "rulings": "G40・G16",
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR58",
+  "version": 1,
+  "digest": "sha256:8c16411e176baa466388afa0dece8a4251ee5a55dca57ad9634a6f5183b53f89",
+  "members": 72,
+  "based_on": "CS-KYUURA-PLAY-TR57@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "3dcca74",
+  "set": "CS-KYUURA-PLAY-TR58@1",
+  "games": 1,
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr58_v0_337.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "3dcca74",
+    "modules": 511,
+    "tests": 10949,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "1b08a37",
+    "modules": 511,
+    "tests": 10949,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
