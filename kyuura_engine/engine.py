@@ -3151,9 +3151,12 @@ def check_invariants(state: GameState) -> list[str]:
     # v0.38: ワザを使ったポケモンがワザの効果で場をはなれたあとのワザの途中の決定（キョウのポッポの「でんれい」）を待つ間も、そのプレイヤーのバトル場が
     # 空のことがある（かわりの対戦ポケモンを出す決定・控えがいないときの山札をさがす決定。``_returned_attacker``）
     left_play = phase is Phase.DECISION and state.decision is not None and _returned_attacker(state, state.decision) is not None
+    lost_active = _lost_opponent_active(state) if phase is Phase.DECISION and state.decision is not None else None
     for player, p in enumerate(state.players):
         if left_play and player == state.current_player:
             continue
+        if player == lost_active:
+            continue  # v0.325: ワザの途中で場をはなれた相手の対戦ポケモン（かわりは、ワザのあとに出す）
         if p.placed_starting_pokemon and p.active is None and phase not in (Phase.TAKE_PRIZE, Phase.PROMOTE_ACTIVE) and not after_knockout:
             problems.append(f"プレイヤー {player} のバトル場にポケモンがいないまま {phase.value} になっている")
     if phase is Phase.MAIN:
@@ -6702,6 +6705,19 @@ def _carried_flee_problems(state: GameState, d) -> list[str]:
     if len(names) != len(set(names)):
         problems.append(f"運んだ選んだ個体の名前 {names} が重なる")
     return problems
+
+
+def _lost_opponent_active(state: GameState) -> int | None:
+    """v0.325（docs/lost-target-decision-v0.325.md）: ワザの途中の決定（``resume`` が ``"attack"``）を待つあいだ、そのワザの処理の中でバトル場から場をはなれた相手のポケモン
+    （［はしりさる］で山札にもどった・おもてにしてトラッシュしたうらのカード。決定の続きの情報の ``secret_lost``）がいるなら、そのプレイヤー。いなければ None。かわりの対戦ポケモンは、
+    ワザのあとの勝ち負けの判定・バトル場に出す決定で出すので、それまでバトル場は空。続きの情報の番号のポケモンが、まだ場にいるなら数えない。"""
+    d = state.decision
+    use, frame = d.context_value("use"), d.context_value("frame", ())
+    if d.resume != "attack" or not (isinstance(use, tuple) and len(use) == 4):
+        return None
+    lost = next((value for name, value in frame if name == "secret_lost"), ())
+    owners = {owner for pid, owner, _, was_active in lost if was_active and owner == 1 - use[0] and state.find_pokemon(pid) is None}
+    return next(iter(owners), None)
 
 
 def _returned_attacker(state: GameState, d) -> dict | None:

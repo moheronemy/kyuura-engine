@@ -2950,7 +2950,7 @@ class ForceSwitch(Element):
             return False
         opponent = 1 - run.player
         p = run.state.players[opponent]
-        target = p.active
+        target = run.opponent_active()  # v0.325: このワザの途中で場をはなれていれば、対象がいない（``knocked_out`` が真）
         if self.required and not p.bench:
             raise RuntimeError(f"相手に控えポケモンがいないのに、ワザ {run.key} の入れ替えに来た（使うための条件の確認の漏れ。エンジンの不具合）")
         if run.knocked_out(target):
@@ -4173,7 +4173,7 @@ class DiscardOpponentEnergy(Element):
                 raise RuntimeError("選んだ個体のエネルギーカードのトラッシュに、控え全員を加える並びはない（エンジンの不具合）")
             candidates = chosen_pokemon(run, self.chosen, opponent)
         else:
-            candidates = [p.active] + (list(p.bench) if self.each_bench else [])
+            candidates = [run.opponent_active()] + (list(p.bench) if self.each_bench else [])  # v0.325
         targets = []
         for pokemon in candidates:
             if run.knocked_out(pokemon):
@@ -6595,7 +6595,7 @@ class ReturnOpponentToDeck(Element):
         state = run.state
         opponent = 1 - run.player
         p = state.players[opponent]
-        target = p.active
+        target = run.opponent_active()  # v0.325: このワザの途中で場をはなれていれば、対象がいない（``knocked_out`` が真）
         if self.required and not p.bench:
             raise RuntimeError(f"相手に控えポケモンがいないのに、ワザ {run.key} の山札にもどす処理に来た（使うための条件の確認の漏れ。エンジンの不具合）")
         if run.knocked_out(target):
@@ -8506,7 +8506,7 @@ class MoveOpponentEnergyToBench(Element):
             return False
         opponent = 1 - run.player
         p = run.state.players[opponent]
-        target = p.active
+        target = run.opponent_active()  # v0.325
         if run.knocked_out(target):
             run.ko_prevention_conflict(target)
             return False
