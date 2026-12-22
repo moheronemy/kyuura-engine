@@ -6882,15 +6882,40 @@ def _deferred_order_decision_problems(state: GameState, d) -> list[str]:
     if continuation_for(state, QUESTIONS["multiple_deferred_effects"].code) is None:
         return [f"次に処理する送る効果の決定 {d.id} が、順番を持ち主が選ぶ続行規約のない集合にある"]
     frame = dict(d.context_value("frame") or ())
-    pending = tuple(frame.get("pending", ()))
+    returned = frame.get("returned")  # v0.368: 返すダメージの枠の残りがあれば、その枠の順番の決定（形は ``_returned_window_problems`` が確かめる）
+    pending = tuple(frame.get("pending", ())) if returned is None else tuple(returned[5]) if isinstance(returned, tuple) and len(returned) == 6 else ()
     problems = []
-    if not isinstance(d.context_value("boundary"), int) or frame.get("ordering") != 1:
+    if not isinstance(d.context_value("boundary"), int) or returned is None and frame.get("ordering") != 1:
         problems.append(f"次に処理する送る効果の決定 {d.id} に、続ける要素の位置・選んだ順に処理している印がない")
     if len(pending) < 2 or any(not (isinstance(e, tuple) and len(e) == 4) or e[0] != d.player for e in pending):
         return problems + [f"次に処理する送る効果の決定 {d.id} の運んだ効果 {pending!r} が、決めるプレイヤー {d.player} の 2 つ以上の効果ではない"]
     holders = tuple(e[1] for e in pending)
     if len(set(holders)) != len(holders) or d.options != holders or (d.min_choices, d.max_choices) != (1, 1):
         problems.append(f"次に処理する送る効果の決定 {d.id} の選べるもの {d.options}（{d.min_choices}〜{d.max_choices}）が、効果を持つポケモン {holders} のちょうど 1 つではない")
+    return problems
+
+
+def _returned_window_problems(state: GameState, returned, player: int, since_attack) -> list[str]:
+    """v0.368（docs/play-convention-tr77-v0.368.md）: ワザの途中の決定が運ぶ、返すダメージの枠の残り（枠の値 ``returned``）の整合性。続行規約（C34・C35 の、返すダメージの経路）のある
+    集合で、(使い手, 返すポケモン, ワザのカード id, ワザの位置, 処理した数, 残りの効果) の形。使い手はワザを使ったプレイヤー ``player`` の相手で、そのポケモンが場にいて、今の番の
+    ワザの宣言のあと（``since_attack``）に、そのポケモンがそのワザの返す効果をはたらかせたログがある。残りの効果はどれもワザを使ったプレイヤーのもの。"""
+    from .resolution.kernel import RETURNED_DAMAGE_PATH
+    from .resolution.questions import QUESTIONS
+
+    if continuation_for_path(state, QUESTIONS["multiple_deferred_effects"].code, RETURNED_DAMAGE_PATH) is None:
+        return ["返すダメージの枠の残りの送る効果が、順番を持ち主が選ぶ続行規約のない集合にある"]
+    if not (isinstance(returned, tuple) and len(returned) == 6 and isinstance(returned[5], tuple) and returned[5]):
+        return [f"返すダメージの枠の残り {returned!r} の形が正しくない"]
+    owner, pokemon_id, card_id, attack_index, fired, entries = returned
+    problems = []
+    located = state.find_pokemon(pokemon_id)
+    if owner != 1 - player or located is None or located[0] != owner:
+        problems.append(f"返すダメージの枠の、返すポケモン {pokemon_id} が、ワザを使ったプレイヤー {player} の相手の場にいない")
+    if not any(e["kind"] in ("secrete_poison", "retaliation", "reflect_shield_damage") and e.get("player") == owner and e.get("pokemon_id") == pokemon_id
+               and e.get("effect") == f"{card_id}#{attack_index}" for e in since_attack):
+        problems.append(f"返すダメージの枠のワザ {card_id}#{attack_index} に対応する、今の番のワザの宣言のあとのログがない")
+    if type(fired) is not int or fired < 0 or any(not (isinstance(e, tuple) and len(e) == 4) or e[0] != player for e in entries):
+        problems.append(f"返すダメージの枠の残りの効果 {entries!r}（処理した数 {fired!r}）が、ワザを使ったプレイヤー {player} の効果ではない")
     return problems
 
 
@@ -6904,13 +6929,26 @@ def _carried_deferred_problems(state: GameState, d, player: int) -> list[str]:
     if frame is None:
         return []
     pending = dict(frame).get("pending", ())
-    if not pending:
+    returned = dict(frame).get("returned")
+    if not pending and returned is None:
         return []
-    from .resolution.kernel import REFLECT_SHIELD_RETURN, carried_instances
-
     problems: list[str] = []
     recent = _events_since_turn_start(state)  # 新しい順
     since_attack = recent[:next((i for i, e in enumerate(recent) if e["kind"] == "attack"), len(recent))]
+    if returned is not None:
+        problems += _returned_window_problems(state, returned, player, since_attack)
+        if problems:
+            return problems
+        # 残りの効果も、ワザの枠の残りと同じに確かめる（相手のワザで受ける効果の持ち主が、返すダメージではワザを使ったプレイヤーになるところだけが違う）
+        problems += _carried_effect_problems(state, returned[5], 1 - player, since_attack)
+    return problems + _carried_effect_problems(state, pending, player, since_attack)
+
+
+def _carried_effect_problems(state: GameState, pending, player: int, since_attack) -> list[str]:
+    """v0.34: 運んだ送る効果の並び ``pending`` の確かめ（``_carried_deferred_problems``）。``player`` は、そのダメージを与えたプレイヤー（v0.368: 返すダメージなら返す側）。"""
+    from .resolution.kernel import REFLECT_SHIELD_RETURN, carried_instances
+
+    problems: list[str] = []
     seen = set()
     for entry in pending:
         if not (isinstance(entry, tuple) and len(entry) == 4):

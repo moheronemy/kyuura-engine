@@ -446,7 +446,7 @@ AUDIT = {
     ('select_special_condition', 'kyuura_engine/resolution/programs.py', 'ChosenStatus', 'run'): ('public', 'single'),
     ('split_from_deck', 'kyuura_engine/resolution/programs.py', None, 'fire_or_suspend'): ('started_search', 'unconfirmed'),
     # v0.285: 次に処理する送る効果を持つポケモン（C34・C35 の続行規約。場のポケモンの番号。ちょうど 1 つ）
-    ('deferred_order', 'kyuura_engine/resolution/programs.py', None, 'fire_ordered'): ('public', 'single'),
+    ('deferred_order', 'kyuura_engine/resolution/programs.py', None, 'fire_or_suspend'): ('public', 'single'),
     ('stadium_from_discard', 'kyuura_engine/effects.py', 'CoinPutStadiumFromDiscard', 'resolve'): ('public', 'single'),
     ('stadium_return_bench', 'kyuura_engine/effects.py', 'BenchLimitStadium', '_ask'): ('public', 'single'),
     ('swap_with_prize', 'kyuura_engine/effects.py', 'LookPrizeAskSwapElseDraw', 'resume'): ('own_cards', 'single'),

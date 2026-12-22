@@ -890,6 +890,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
      'note': 'OM1 の規約（v0.331 の効果と、受けるワザのダメージが増える効果を 1 度だけ与える）。TR76 では v0.331 の規約と入れかえている。ほかの続く効果は入っていない'},
 })
+# v0.368（docs/play-convention-tr77-v0.368.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J18 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.368.0',
+     'set': ['CS-KYUURA-PLAY-TR77', 1],
+     'document': 'docs/play-convention-tr77-v0.368.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED', 1],
+     'scenes': ['UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS'],
+     'note': 'C34・C35 の規約（v0.285 の場面と、返すダメージの窓で、持ち主が順番を選ぶ）。TR77 では v0.285 の規約と入れかえている。持ち主の違う効果などは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

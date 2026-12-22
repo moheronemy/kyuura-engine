@@ -1632,7 +1632,7 @@ def _resume_attack(res: Resolution, decision, cont: codec.AttackContinuation, ch
             apply_split(state, tuple(carried["split"]), choices)
         elif decision.kind == DEFERRED_ORDER:
             # v0.285: 次に処理する送る効果を持つポケモン（C34・C35 の続行規約）。その位置で窓を開き直し、選んだ効果から処理する（``programs.fire_ordered``）
-            run.deferred_choice = choices[0]
+            res.deferred_choice = choices[0]
         else:
             raise RuntimeError(f"要素のあいだの決定 {decision.kind} は扱わない（エンジンの不具合）")
         if run_elements(run, boundary):

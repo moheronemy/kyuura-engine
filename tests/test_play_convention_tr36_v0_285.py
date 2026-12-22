@@ -141,7 +141,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(convention.content["record"], FIELDS)
         self.assertIn("2026-12-20", convention.content["adoption"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if C34 in c.scenes], [(CONV_ID, 1)])
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if C34 in c.scenes], [(CONV_ID, 1), ("PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED", 1)])  # v0.368: TR77 で入れかえる規約
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in EXISTING_SET_DIGESTS.items():
