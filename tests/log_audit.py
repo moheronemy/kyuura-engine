@@ -10202,8 +10202,12 @@ def log_problems(state) -> list[str]:
         elif kind == "discard_attached_energy":
             # v0.31: ワザ（スーパーデストロイ・メラメラ）で、相手のポケモンについているエネルギーカードを持ち主のトラッシュへ
             pid = e["pokemon_id"]
+            # v0.346（docs/audit-wash-own-bench-v0.346.md）: やさしいシャワーズの「あらいながす」は、自分の控えポケモン 1 匹についているエネルギーカードをすべてトラッシュする
+            wash = attack_window is not None and isinstance(_effect_of_event(state, e), E.CoinWashChosenBench)
+            if wash and (is_active(pid) or prior is not None and prior["kind"] == "discard_attached_energy" and prior["pokemon_id"] != pid):
+                problems.append(f"{e['turn']} 番のあらいながすでエネルギーをトラッシュしたポケモン {pid} が、選んだ自分の控え 1 匹ではない")
             if pid not in in_play or pokemon_owner.get(pid) != e["player"] or e["energy"] not in energy.get(pid, []) \
-                    or attack_window is None or e["attacker"] != attack_window["player"] or e["player"] == attack_window["player"]:
+                    or attack_window is None or e["attacker"] != attack_window["player"] or (e["player"] == attack_window["player"]) != wash:
                 problems.append(f"{e['turn']} 番の相手のエネルギーのトラッシュ {e['energy']} が、ログから組み立てた相手のポケモン {pid} のエネルギーにない")
             else:
                 energy[pid].remove(e["energy"])
