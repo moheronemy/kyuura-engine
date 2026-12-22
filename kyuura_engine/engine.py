@@ -118,7 +118,7 @@ from .effects import (
     knocked_by_hp,
     AttackKey,
     AttackUse,
-    bench_guard_outside_attack_check,
+    bench_guard_holders,
     discard_on_leaving_active,
     END_TURN,
     SELF_TRAINER_LOCK_TURNS,
@@ -202,6 +202,7 @@ from .effects import (
     type_shift_power,
     SCRAM_TIMING_CODE,
     SCRAM_TIMING_REASON,
+    SINKHOLE_BENCH_GUARD_PATH,
     SINKHOLE_TIMING_CODE,
     SINKHOLE_TIMING_REASON,
     BeamOnKnockOut,
@@ -1865,7 +1866,9 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
     for attack, amount in after_switch:
         record_application(state, continuation_for_path(state, RETREAT_REACTION_TIMING_CODE, RETREAT_AFTER_SWITCH_PATH), player=cmd.player, source=attack,
                            pokemon_id=active.pokemon_id, amount=amount)
-    if moves or retreat_reactions:
+    # v0.366: ［おとしあな］のダメージに使える［ベンチガード］があれば、決定を出せる反応の段で処理する
+    guarded = bool(retreat_trap_powers(state, cmd.player)) and bool(bench_guard_holders(state, cmd.player, active))
+    if moves or retreat_reactions or guarded:
         sinkhole = ((reactions.SINKHOLE, cmd.player, active.pokemon_id, 1),) if retreat_trap_powers(state, cmd.player) else ()
         if moves:
             first = moves[0]
@@ -1882,10 +1885,13 @@ def _sinkhole_check(state: GameState, player: int, active: PokemonInPlay, index:
 
     - SH1: はたらく［おとしあな］があり、にげるポケモンがこんらん状態（「にげる」に失敗したときにはたらくか決まらない）、または受けるダメージ（受けるダメージを変える常にはたらく
       特殊能力を当てはめた量）が、入れ替えの前（バトル場）と後（ベンチ）で違う
+    - v0.366（docs/play-convention-tr75-v0.366.md）: 自分の控えに使える［ベンチガード］があるときも SH1（入れ替えの前なら使えず、後なら使える。v0.65〜v0.365 はエンジンの未対応の
+      コードで止めていた）。続行規約があれば止めずに、入れ替えのあとに聞く（``movement.sinkhole_damage``）
     - SC1: 2 つ以上の［おとしあな］で、入れ替えのあとに力がはたらく［ずらかる］を持つにげるポケモンの残りHPが、途中で「10」を通る（すべて投げてからか、1 つずつかで結果が変わる）"""
     traps = retreat_trap_powers(state, player)
     if not traps:
         return
+    guards = 0
     if active.conditions.confused:
         raise UnsupportedError(SINKHOLE_TIMING_CODE, f"こんらん状態のポケモン {active.pokemon_id} の「にげる」: {SINKHOLE_TIMING_REASON}")
     trial = state.clone()
@@ -1900,14 +1906,18 @@ def _sinkhole_check(state: GameState, player: int, active: PokemonInPlay, index:
         after, _ = received_power_damage(trial, player, moved, trial_holder, slot.effect.amount)
         if before != after:
             raise UnsupportedError(SINKHOLE_TIMING_CODE, f"ポケモン {active.pokemon_id} の受けるダメージ（バトル場 {before}・ベンチ {after}）: {SINKHOLE_TIMING_REASON}")
-        bench_guard_outside_attack_check(trial, player, moved, after)  # v0.65: ベンチにもどったポケモンの［おとしあな］のダメージ（エンジンの未対応）
+        holders = bench_guard_holders(trial, player, moved) if after >= 10 else []
+        if holders and continuation_for_path(state, SINKHOLE_TIMING_CODE, SINKHOLE_BENCH_GUARD_PATH) is None:
+            raise UnsupportedError(SINKHOLE_TIMING_CODE, f"ポケモン {active.pokemon_id} の［おとしあな］のダメージに、控えの［ベンチガード］（ポケモン {[p.pokemon_id for p, _ in holders]}）を"
+                                                         f"使えるか（バトル場なら使えない・ベンチなら使える）: {SINKHOLE_TIMING_REASON}")
+        guards = max(guards, min(len(holders), after // 10))
     if len(traps) > 1:
         amount = traps[0][2].effect.amount
         for _, pokemon, slot in scram_slots(trial):
             if pokemon is not moved or not scram_working(trial, pokemon, slot):
                 continue
             remaining = max_hp(trial, pokemon) - pokemon.damage
-            if any(remaining - amount * k == slot.effect.remaining_hp for k in range(1, len(traps))):
+            if any(remaining - amount * k + 10 * g == slot.effect.remaining_hp for k in range(1, len(traps)) for g in range(guards * k + 1)):
                 raise UnsupportedError(SCRAM_TIMING_CODE, f"ポケモン {active.pokemon_id}・［おとしあな］{len(traps)} つ: {SCRAM_TIMING_REASON}")
 
 
@@ -3061,6 +3071,7 @@ def check_invariants(state: GameState) -> list[str]:
             if knocked_by_hp(state, pokemon) and not (  # v0.48: 今有効な最大HP
                 _counter_knocked_out_attacker_awaiting(state, player, pokemon) or _ko_prevention_awaiting(state, player, pokemon)
                 or _attack_damage_awaiting(state, player, pokemon)
+                or _sinkhole_guard_awaiting(state, player, pokemon)
             ):
                 problems.append(f"ポケモン {pokemon.card} が HP 以上のダメージで場に残っている")
             if (pokemon.evolution_stack or pokemon.devolved_turn is not None) and evolve_events is None:
@@ -4694,6 +4705,14 @@ def _counter_knocked_out_attacker_awaiting(state: GameState, player: int, pokemo
                 and event.get("total_damage") == pokemon.damage):
             return True  # v0.81: 相手のはんげきのツメのダメージカウンター（「ダメージを受けたとき」の効果の窓。効果の前）
     return False
+
+
+def _sinkhole_guard_awaiting(state: GameState, player: int, pokemon: PokemonInPlay) -> bool:
+    """v0.366: 2 つめ以後の［おとしあな］のダメージで［ベンチガード］を使うかの決定を待つあいだ、前のダメージをかわりに受けて HP 以上になったサイドンは、まだ場にいる（きぜつの判定は、
+    「にげる」の反応をすべて処理したあと）。"""
+    d = state.decision
+    item = None if d is None or d.resume != reactions.RESUME else d.context_value(reactions.REACTION)
+    return bool(item) and item[0] == "guard" and item[1][3] > 0 and item[1][1] == player and pokemon.pokemon_id in d.options
 
 
 def _attack_damage_awaiting(state: GameState, player: int, pokemon: PokemonInPlay) -> bool:
@@ -6636,7 +6655,7 @@ def _reaction_decision_problems(state: GameState, d, player: int) -> list[str]:
     - ［ベンチガード］（``BENCH_GUARD``）: 決めるのはダメージを受ける控えポケモンの持ち主。選べるものは、そのポケモン以外の、使える［ベンチガード］を持つ控えのポケモン（場の並び）・
       0〜min(数, 運んだダメージの並びの数で決まる上限) 個
     """
-    from .effects import bench_guard_holders, ninja_tricks, powers_of
+    from .effects import ninja_tricks, powers_of
 
     problems: list[str] = []
     owner = d.player

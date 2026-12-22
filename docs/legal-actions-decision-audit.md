@@ -56,7 +56,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `bench_from_deck` | 9 | started_search 9 | confirmed（契約の例外） | unconfirmed |
 | `bench_from_deck_or_hand` | 1 | started_search 1 | confirmed（契約の例外） | single |
 | `bench_from_discard` | 6 | public 6 | confirmed | single |
-| `bench_guard` | 2 | public 2 | confirmed | significant |
+| `bench_guard` | 3 | public 3 | confirmed | significant |
 | `challenge_bench` | 1 | started_search 1 | confirmed（契約の例外） | unconfirmed |
 | `damage_option` | 2 | public 2 | confirmed | single |
 | `damage_reduction` | 1 | public 1 | confirmed | single |
@@ -211,6 +211,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `bench_from_discard` | `resolution/programs.py` BenchBabyOrBasicFromOwnDiscard.run | `run.player` | `candidates` | `1` | public | single |
 | `bench_from_discard` | `resolution/programs.py` BenchFromEitherDiscard.run | `run.player` | `candidates` | `1` | public | single |
 | `bench_from_discard` | `resolution/programs.py` BenchFromOpponentDiscard.run | `run.player` | `candidates` | `1` | public | single |
+| `bench_guard` | `movement.py` ._offer_sinkhole_guard | `player` | `options` | `limit` | public | significant |
 | `bench_guard` | `resolution/programs.py` CoinPerOpponentPokemon._deal | `request.owner` | `list(request.options)` | `request.max_choices` | public | significant |
 | `bench_guard` | `resolution/programs.py` .guarded_damages | `request.owner` | `list(request.options)` | `request.max_choices` | public | significant |
 | `challenge_bench` | `effects.py` ChallengeBenchFromDecks._offer | `chooser` | `candidates` | `min(room, len(candidates))` | started_search | unconfirmed |

@@ -249,26 +249,90 @@ def minefield_damage(state: GameState, reaction: tuple, *, track=None) -> None:
         track(pokemon, before)
 
 
-def sinkhole_damage(state: GameState, reaction: tuple) -> None:
+def sinkhole_damage(state: GameState, reaction: tuple, start: int = 0, guard: tuple[int, ...] | None = None) -> None:
     """「にげる」のほかの反応と同じ時点の、相手の［おとしあな］（v0.61 の ``resolution.after_retreat`` と同じ処理: 発生源ごとに、にげたプレイヤーのコイン 1 枚 → 「うら」なら
-    ベンチにもどったポケモンに特殊能力のダメージ。ログ ``sinkhole_check``・``sinkhole_damage``）。2 つ以上の［おとしあな］の途中の［ずらかる］は、にげる前に確かめている（SC1）。"""
+    ベンチにもどったポケモンに特殊能力のダメージ。ログ ``sinkhole_check``・``sinkhole_damage``）。2 つ以上の［おとしあな］の途中の［ずらかる］は、にげる前に確かめている（SC1）。
+
+    v0.366（docs/play-convention-tr75-v0.366.md）: 控えに使える［ベンチガード］があれば（にげる前に続行規約を確かめている）、のせる前に、にげたプレイヤーに使うかを聞く（決定
+    ``BENCH_GUARD``。再開先 ``"reaction"``）。答えのあとは ``start`` 番目の［おとしあな］のダメージから、``guard``（かわりに受けるサイドンの番号）で続ける。"""
     _, player, pid, _ = reaction
     retreated = _locate(state, player, pid)
-    for owner, holder, slot in E.retreat_trap_powers(state, player):
-        key = str(slot.key)
-        flips = flip_coins(state, player, 1, source="power", effect=key, card=holder.card, pokemon_id=holder.pokemon_id)
-        tails = flips.results[0] is CoinSide.TAILS
-        state.add_event("sinkhole_check", player=owner, pokemon=holder.card, pokemon_id=holder.pokemon_id, power=key, flipper=player,
-                        target_pokemon_id=pid, result=flips.results[0].value)
-        if retreated is None or not tails or E.knocked_by_hp(state, retreated):
+    for position, (owner, holder, slot) in enumerate(E.retreat_trap_powers(state, player)):
+        if position < start:
             continue
+        answered = guard is not None and position == start
+        key = str(slot.key)
+        if not answered:
+            flips = flip_coins(state, player, 1, source="power", effect=key, card=holder.card, pokemon_id=holder.pokemon_id)
+            tails = flips.results[0] is CoinSide.TAILS
+            state.add_event("sinkhole_check", player=owner, pokemon=holder.card, pokemon_id=holder.pokemon_id, power=key, flipper=player,
+                            target_pokemon_id=pid, result=flips.results[0].value)
+            if retreated is None or not tails or E.knocked_by_hp(state, retreated):
+                continue
         amount, applied = E.received_power_damage(state, player, retreated, holder, slot.effect.amount)
-        retreated.damage += amount
+        if not answered and sinkhole_guards(state, reaction, position) is not None:
+            _offer_sinkhole_guard(state, reaction, position, key)
+            return
+        taken = guard if answered else ()
+        final = amount - 10 * len(taken)
+        retreated.damage += final
         extra = {} if not applied else {"amount_before": slot.effect.amount, "received_modifiers": E.received_modifiers_log(applied)}
+        if taken:
+            extra["bench_guard"] = tuple((guard_pid, 10) for guard_pid in taken)
         state.add_event("sinkhole_damage", player=owner, pokemon=holder.card, pokemon_id=holder.pokemon_id, power=key, target_player=player,
-                        target_pokemon=retreated.card, target_pokemon_id=pid, amount=amount, total_damage=retreated.damage,
+                        target_pokemon=retreated.card, target_pokemon_id=pid, amount=final, total_damage=retreated.damage,
                         knocked_out=E.knocked_by_hp(state, retreated), **extra)
-        E.remove_on_damage(state, player, retreated, amount)
+        if final:
+            E.remove_on_damage(state, player, retreated, final)
+        for guard_pid in taken:
+            # ワザのダメージの［ベンチガード］（``kernel.deal_damage``）と同じ: そのダメージのうちの 10 をかわりに受ける。計算し直さない
+            guardian = _locate(state, player, guard_pid)
+            guardian.damage += 10
+            state.add_event("bench_guard", player=player, pokemon=guardian.card, pokemon_id=guard_pid, from_pokemon_id=pid, amount=10, total_damage=guardian.damage, effect=key)
+            E.remove_on_damage(state, player, guardian, 10)
+
+
+def sinkhole_guards(state: GameState, reaction: tuple, position: int) -> tuple | None:
+    """v0.366: ``position`` 番目の［おとしあな］のダメージに使える［ベンチガード］の決定の形: (選べるサイドン, 選べる数の上限, 選ぶと止めるサイドン, コード, 理由)。なければ None。状態を変えない。
+
+    選ぶと止めるもの: すでに HP 以上のダメージがのったサイドン（KD1）・かわりに受ける 10 を、そのサイドンが受けるダメージとして計算し直すと量が変わるサイドン（BG1）。ワザのダメージのときと同じ。"""
+    _, player, pid, _ = reaction
+    retreated = _locate(state, player, pid)
+    traps = E.retreat_trap_powers(state, player)
+    if retreated is None or not 0 <= position < len(traps) or E.knocked_by_hp(state, retreated):
+        return None
+    _, holder, slot = traps[position]
+    amount, _ = E.received_power_damage(state, player, retreated, holder, slot.effect.amount)
+    guards = [p for p, _ in E.bench_guard_holders(state, player, retreated)] if amount >= 10 else []
+    if not guards:
+        return None
+    knocked = tuple(p.pokemon_id for p in guards if E.knocked_by_hp(state, p))
+    differs = []
+    for p in guards:
+        try:
+            again = E.received_power_damage(state, player, p, holder, 10)[0]
+        except UnsupportedError:
+            again = None
+        if p.pokemon_id not in knocked and again != 10:
+            differs.append(p.pokemon_id)
+    code = E.KNOCKED_OUT_REACTION_CODE if knocked else E.BENCH_GUARD_RECOMPUTE_CODE if differs else None
+    reason = "。".join(text for text, found in ((E.KNOCKED_OUT_REACTION_REASON, knocked), (E.BENCH_GUARD_RECOMPUTE_REASON, differs)) if found)
+    return tuple(p.pokemon_id for p in guards), min(len(guards), amount // 10), (*knocked, *differs), code, reason
+
+
+def _offer_sinkhole_guard(state: GameState, reaction: tuple, position: int, key: str) -> None:
+    from .conventions import continuation_for_path, record_application
+    from .decisions import BENCH_GUARD, push_decision
+
+    _, player, pid, _ = reaction
+    options, limit, unresolved, code, reason = sinkhole_guards(state, reaction, position)
+    lookup = continuation_for_path(state, E.SINKHOLE_TIMING_CODE, E.SINKHOLE_BENCH_GUARD_PATH)
+    if lookup is None:
+        raise RuntimeError("［おとしあな］のダメージに［ベンチガード］を使える場面で、続行規約がない（にげる前に確かめていない経路。エンジンの不具合）")
+    record_application(state, lookup, player=player, source=key, pokemon_id=pid, pokemon_ids=options)
+    extra: tuple = () if not unresolved else (("unresolved_choices", unresolved), ("unresolved_code", code), ("unresolved_reason", reason))
+    push_decision(state, kind=BENCH_GUARD, player=player, options=options, resume="reaction", min_choices=0, max_choices=limit,
+                  context=(("reaction", ("guard", (SINKHOLE, player, pid, position))),) + extra)
 
 
 def chase_counters(state: GameState, reaction: tuple) -> None:

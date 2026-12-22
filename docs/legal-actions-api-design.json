@@ -2074,6 +2074,21 @@
   },
   {
    "kind": "bench_guard",
+   "file": "kyuura_engine/movement.py",
+   "class": null,
+   "func": "_offer_sinkhole_guard",
+   "player": "player",
+   "options": [
+    "options"
+   ],
+   "max": [
+    "limit"
+   ],
+   "category": "public",
+   "order": "significant"
+  },
+  {
+   "kind": "bench_guard",
    "file": "kyuura_engine/resolution/programs.py",
    "class": "CoinPerOpponentPokemon",
    "func": "_deal",
