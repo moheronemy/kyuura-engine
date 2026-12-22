@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr55/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr55-v0.334.md",
+ "branch": "claude/h5-t19b-v0334",
+ "base_commit": "15a085b",
+ "engine_version": "0.334.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H5",
+  "statements": [
+   "案 A: ［とうめい］が「おもて」になっても、ワザのコインを投げる。結果は使わない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:eb9698da81f2c5418e884879cb4985f717654625d879ba5887b68f216bdd6b70",
+  "scenes": [
+   "UNRESOLVED_EVADED_EFFECT_COIN"
+  ],
+  "paths": [
+   "either_side_status_coin",
+   "retreat_lock_element_coin",
+   "whole_attack_status_coin"
+  ],
+  "rulings": "T19b",
+  "record_fields": [
+   "player",
+   "target_owner",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-EVADED-EFFECT-COIN-FLIPPED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR55",
+  "version": 1,
+  "digest": "sha256:b59a3fa5f3ce3fdf2191d83e9ee415451361e79bf507368d31148109ce5902e1",
+  "members": 69,
+  "based_on": "CS-KYUURA-PLAY-TR54@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "0780147",
+  "set": "CS-KYUURA-PLAY-TR55@1",
+  "games": 1,
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr55_v0_334.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "0780147",
+    "modules": 508,
+    "tests": 10914,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "3f8893a",
+    "modules": 508,
+    "tests": 10914,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

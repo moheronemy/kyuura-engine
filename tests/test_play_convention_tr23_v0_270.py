@@ -109,7 +109,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(convention.content["paths"], sorted(SCENES))
         self.assertIn("2026-12-18", convention.content["adoption"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if CODE in c.scenes], [(OLD_ID, 1), (CONV_ID, 1)])
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if CODE in c.scenes], [(OLD_ID, 1), (CONV_ID, 1), ("PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", 1)])  # v0.334: TR55 で入れかえる規約
 
     def test_two_conventions_of_the_scene_cannot_share_a_set(self):
         both = C.ConventionSet("CS-TEST-BOTH", 1, C.USAGE_DEVELOPMENT, C.SETS[TR22].members + ((CONV_ID, 1),))
