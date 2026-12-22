@@ -1,5 +1,5 @@
 """監査のテストのための、正式な対戦開始（``new_game``）からの局を作る道具（v0.315）。組み立てた盤面（``build_test_state``）にはログがないので、``log_audit.log_problems`` には、
-はじめから進めた局が要る。集合は CS-KYUURA-PLAY-TR45@1。規則は確かめない（使う側のテストが確かめる）。"""
+はじめから進めた局が要る。集合は、指定しなければ CS-KYUURA-PLAY-TR45@1。規則は確かめない（使う側のテストが確かめる）。"""
 
 from __future__ import annotations
 
@@ -21,12 +21,12 @@ def deck(cards: dict[str, int]) -> list[str]:
 class Game:
     """プレイヤー 0 が先の局。``hands`` は、プレイヤーごとの最初の手札に入っていてほしいカード。"""
 
-    def __init__(self, decks, hands):
+    def __init__(self, decks, hands, conventions=TR45):
         def opening(state):
             held = [Counter(state.cards[u].card_id for u in p.hand) for p in state.players]
             return state.mulligan_rounds == () and all(not Counter(want) - have for want, have in zip(hands, held))
 
-        self.state = new_game(*decks, H.find_seed(*decks, opening, limit=200000), conventions=TR45)
+        self.state = new_game(*decks, H.find_seed(*decks, opening, limit=200000), conventions=conventions)
 
     def do(self, command):
         self.state = apply_command(self.state, command)

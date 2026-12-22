@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr47/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr47-v0.324.md",
+ "branch": "claude/h6-dw1-v0324",
+ "base_commit": "ae5db6c",
+ "engine_version": "0.324.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H6",
+  "statements": [
+   "案 A: あとから場に出た・進化したポケモンの特殊能力も止まる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FIELD-SUPPRESSION-NEW-POKEMON",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:090c9ea0089dc04adc3a349b1b8e5d6340a818f357c174a49f09af378c8fc07f",
+  "scenes": [
+   "UNRESOLVED_DARK_WAVE_NEW_POKEMON"
+  ],
+  "paths": [
+   "enter",
+   "evolve"
+  ],
+  "rulings": "DW1",
+  "record_fields": [
+   "player",
+   "card",
+   "element"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR47",
+  "version": 1,
+  "digest": "sha256:7082b4e736338453aeb231b15ed6ee17432b52b5a4cafd71aba3859d95cd119f",
+  "members": 65,
+  "based_on": "CS-KYUURA-PLAY-TR46@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

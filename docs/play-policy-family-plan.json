@@ -6987,7 +6987,11 @@
     "docs/power-suppression-lasting-locks-v0.92.md"
    ],
    "candidate": "PC-SUPPRESSION-LATER-POKEMON",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-FIELD-SUPPRESSION-NEW-POKEMON",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DARK_WAVE_PROTECTED_POKEMON",
