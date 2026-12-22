@@ -1,0 +1,44 @@
+{
+ "format": "kyuura-play-convention-tr64/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr64-v0.355.md",
+ "branch": "claude/j15-mew1-v0355",
+ "base_commit": "10c6d80",
+ "engine_version": "0.355.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J15",
+  "statements": [
+   "案 A: トラッシュする効果も消えるので、場に残る。風が止んだあとも、過ぎた番の終わりのトラッシュは、あとから起こらない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRACLE-ENERGY-KEPT-UNDER-WIND",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:44e08c18824ce32318f13fc07126d4d2a2152148c9b03dcea7617dc8682d9a0f",
+  "scenes": [
+   "UNRESOLVED_MIRACLE_ENERGY_UNDER_WIND"
+  ],
+  "paths": [],
+  "rulings": "MEW1",
+  "record_fields": [
+   "player",
+   "cards"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR64",
+  "version": 1,
+  "digest": "sha256:c9dbaa952a862b6ec928743497882980b63d3aafe37de04d64aea1c0f8b8e1e8",
+  "members": 77,
+  "based_on": "CS-KYUURA-PLAY-TR63@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
