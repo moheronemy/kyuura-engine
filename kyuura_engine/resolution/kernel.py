@@ -2113,6 +2113,22 @@ def carried_instances(state: GameState, owner: int, pokemon: PokemonInPlay, name
             if instance.definition.name == name and instance.definition.timing is C.Timing.DEFER]
 
 
+def _same_effect_for_separate_damages(res: Resolution, fs: FrameState, pending) -> bool:
+    """v0.356（docs/play-convention-tr65-v0.356.md）: このワザで、同じポケモンが 2 つのダメージを別々に受ける続行規約（HR1）の記録があり、送る効果がどれもそのポケモンの同じ効果か。
+    同じ効果をダメージごとに 1 回ずつはたらかせるだけなので、順番の問い（C34・C35）は起こらない。状態を変えない。"""
+    from .questions import QUESTIONS
+
+    if fs.fired or len({(d.instance.owner, d.instance.pokemon_id, d.instance.name) for d in pending}) != 1:
+        return False
+    code = QUESTIONS["lightning_bolt_units"].code
+    for event in reversed(res.state.log):
+        if event["kind"] == "attack":
+            return False
+        if event["kind"] == "convention_applied" and event.get("code") == code:
+            return event["pokemon_id"] == pending[0].instance.pokemon_id
+    return False
+
+
 def fire_pending(res: Resolution, fs: FrameState) -> None:
     """枠の「ダメージの要素のあと」の窓（p.89）: 送る効果を処理する。2 つ以上なら順番が原典で決まらない（C34・C35。起こらない）。"""
     if not fs.pending:
@@ -2120,12 +2136,14 @@ def fire_pending(res: Resolution, fs: FrameState) -> None:
     pending = tuple(fs.pending)
     fs.pending.clear()
     res.trace.record(WindowOpened(Window.AFTER_DAMAGE_ELEMENTS, fs.frame.id))
-    if len(pending) + fs.fired > 1:
+    if len(pending) + fs.fired > 1 and not _same_effect_for_separate_damages(res, fs, pending):
         # v0.31: 1 つのワザの中で、効果の要素をはさんで 2 回目にはたらいた「ダメージを受けたとき」の効果（わるいギャロップの「ひばしら」で
         # 対戦ポケモンと控えポケモンの両方の「はんげき」など）も、同じ問い（C34・C35）。``fs.fired`` は決定をまたいで運ぶ
         raise res.question("multiple_deferred_effects", f"{[d.instance.name for d in pending]}（この枠ですでに {fs.fired}）")
     fs.fired += len(pending)
-    for deferred in pending:
+    for index, deferred in enumerate(pending):
+        if index and res.state.decision is not None:  # 同じ効果の 2 回目の前に決定を待つ場面は、続きを持てないので止める
+            raise res.question("multiple_deferred_effects", f"{[d.instance.name for d in pending]}（1 回目の効果の決定のあと）")
         res.trace.record(Activated(Window.AFTER_DAMAGE_ELEMENTS, deferred.instance.name, deferred.instance.pokemon_id, fs.frame.id))
         ACTIONS[deferred.instance.definition.action](res, fs, deferred)
 

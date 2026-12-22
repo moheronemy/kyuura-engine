@@ -9436,7 +9436,11 @@
     "docs/marker-check-field-reset-v0.91.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有のダメージの範囲・計算の読み方（ダメージの量を変える効果の当てはめの問いではない）"
+   "individual_reason": "カード固有のダメージの範囲・計算の読み方（ダメージの量を変える効果の当てはめの問いではない）",
+   "adopted_convention": [
+    "PC-MARKED-DEFENDER-DAMAGES-SEPARATE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_LOCK_ON_PROTECTED_TARGET",

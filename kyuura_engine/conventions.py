@@ -2758,9 +2758,41 @@ SETS = MappingProxyType({
                                     description="v0.355 の開発用の部分的な集合: CS-KYUURA-PLAY-TR63@1 の 76 規約と、［きせきのかぜ］のあいだ、ミラクルエネルギーをトラッシュしない続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.356（docs/play-convention-tr65-v0.356.md）: 「かみなりショック」で、ひらいしんマーカーのある相手の対戦ポケモンは、10 ダメージと 20 ダメージを、別々のダメージとして受ける（HR1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J8）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR65@1 だけに入れる。
+TR65_SET_ID = "CS-KYUURA-PLAY-TR65"
+TR65_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J8 の案 A: 10 と 20 を、別々のダメージとして計算する。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR65_REFERENCES = ('docs/play-convention-tr65-v0.356.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/marker-check-field-reset-v0.91.md',
+ 'docs/play-convention-tr38-v0.287.md')
+
+MARKED_DEFENDER_DAMAGES_SEPARATE_ID = "PC-MARKED-DEFENDER-DAMAGES-SEPARATE"
+
+_TR65_CONVENTIONS = (
+    Convention(MARKED_DEFENDER_DAMAGES_SEPARATE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザの目安のダメージと、「「ひらいしんマーカー」をのせているすべてのポケモンに、それぞれ20ダメージ」の両方を、相手の対戦ポケモンが受けるとき、2 つを別々のダメージとして計算する。ダメージを増やす・減らす効果も、「ダメージを受けたとき」の効果も、ダメージごとに当てはめる",
+               content={'adoption': TR65_ADOPTION,
+                        'applies_when': 'HR1 の停止コードで止める場面（ひらいしんマーカーのある相手の対戦ポケモンが、別々に計算するか、合わせて計算するかで、受けるダメージか、ダメージを受けたときの効果が変わるとき）',
+                        'identification': '停止コード UNRESOLVED_LIGHTNING_BOLT_DEFENDER_UNITS。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに、目安のダメージ → それぞれのダメージの順に、別々のダメージの要素として処理する（どちらの読み方でも同じときと同じ処理）',
+                                     'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・相手の対戦ポケモンの場の番号）を、ダメージの前に書く'},
+                        'record': ['player', 'source', 'pokemon_id'],
+                        'unchanged': ['2 つの読み方で結果が変わらない場面（記録なし）', 'ほかのワザの、目安のほかのダメージ（SLD1・NE3 など）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_LIGHTNING_BOLT_DEFENDER_UNITS',), references=TR65_REFERENCES),
+)
+TR65_MEMBERS = tuple((c.id, c.version) for c in _TR65_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR65_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR65_SET_ID, 1): ConventionSet(TR65_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR64_SET_ID, 1)].members + TR65_MEMBERS,
+                                    description="v0.356 の開発用の部分的な集合: CS-KYUURA-PLAY-TR64@1 の 77 規約と、「かみなりショック」の 2 つのダメージを、別々に計算する続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2862,6 +2894,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-PURSUIT-AFTER-SWITCH", 1): "sha256:d3791c956082a99f5247ff38f1170bc75f171ea167d82c290385ab64f218adfc",  # v0.353: 「おいうち」を受けたポケモンが「にげる」とき、入れ替えのあと、ベンチで受けるダメージにする（RR1）
     ("PC-SCRAM-NOT-ON-POWER-RETURN", 1): "sha256:6a8366972a2af73d5fdc802f6db4617d45a4b5c56f554f6eef04a351654bd8e5",  # v0.354: 残りHPが「10」のまま力がもどった［ずらかる］は、はたらかない（SC2）
     ("PC-MIRACLE-ENERGY-KEPT-UNDER-WIND", 1): "sha256:44e08c18824ce32318f13fc07126d4d2a2152148c9b03dcea7617dc8682d9a0f",  # v0.355: ［きせきのかぜ］がはたらいているあいだは、ミラクルエネルギーのトラッシュする効果も消え、場に残る（MEW1）
+    ("PC-MARKED-DEFENDER-DAMAGES-SEPARATE", 1): "sha256:24947c09f75f1a3f408b26752e6b714d8b95aedd91f23d007acc37973e0f6e48",  # v0.356: 「かみなりショック」で、ひらいしんマーカーのある相手の対戦ポケモンは、10 ダメージと 20 ダメージを、別々のダメージとして受ける（HR1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2929,6 +2962,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR62", 1): "sha256:43e065a4a12aed7346512139e8f99d8ec566a299380a0aa877f6a11963207a9c",  # v0.353: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR63", 1): "sha256:471e28535f35fbf8b7fbc9ddefaee55de4207d3158c0c61b3221997b3c105b6f",  # v0.354: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR64", 1): "sha256:c9dbaa952a862b6ec928743497882980b63d3aafe37de04d64aea1c0f8b8e1e8",  # v0.355: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR65", 1): "sha256:9375eaa37b00895f66a071483c460c05dcbbc2945e8954b0ceef3359b5c273ac",  # v0.356: 開発用の部分的な集合
 })
 
 

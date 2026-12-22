@@ -1,0 +1,45 @@
+{
+ "format": "kyuura-play-convention-tr65/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr65-v0.356.md",
+ "branch": "claude/j8-hr1-v0356",
+ "base_commit": "2a7b9f6",
+ "engine_version": "0.356.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.349.md",
+  "item": "J8",
+  "statements": [
+   "案 A: 10 と 20 を、別々のダメージとして計算する"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MARKED-DEFENDER-DAMAGES-SEPARATE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:24947c09f75f1a3f408b26752e6b714d8b95aedd91f23d007acc37973e0f6e48",
+  "scenes": [
+   "UNRESOLVED_LIGHTNING_BOLT_DEFENDER_UNITS"
+  ],
+  "paths": [],
+  "rulings": "HR1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR65",
+  "version": 1,
+  "digest": "sha256:9375eaa37b00895f66a071483c460c05dcbbc2945e8954b0ceef3359b5c273ac",
+  "members": 78,
+  "based_on": "CS-KYUURA-PLAY-TR64@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
