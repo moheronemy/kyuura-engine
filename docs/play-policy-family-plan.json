@@ -6831,7 +6831,11 @@
     "docs/heal-counter-status-v0.41.md"
    ],
    "candidate": null,
-   "individual_reason": "対象の選び方・ダメージのない要素のあとの効果の読み方（コインの問いではない）"
+   "individual_reason": "対象の選び方・ダメージのない要素のあとの効果の読み方（コインの問いではない）",
+   "adopted_convention": [
+    "PC-COUNTER-SHIFT-OWN-SIDE-ONLY",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DAMAGE_GUARD_OVERLAP",

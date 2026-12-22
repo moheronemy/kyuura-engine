@@ -1,0 +1,83 @@
+{
+ "format": "kyuura-play-convention-tr59/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr59-v0.338.md",
+ "branch": "claude/h14-cx1-v0338",
+ "base_commit": "038bf58",
+ "engine_version": "0.338.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H14",
+  "statements": [
+   "案 A: 自分の側のダメージカウンターはとりのぞく。相手にはのせない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COUNTER-SHIFT-OWN-SIDE-ONLY",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:e3a20e027ae84ee9e03f932fcbfa7ece3302e8fe9944e889d04c1bc1803ffa3f",
+  "scenes": [
+   "UNRESOLVED_COUNTER_TRANSFER_PROTECTED"
+  ],
+  "paths": [
+   "shift_to_opponent"
+  ],
+  "rulings": "CX1",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR59",
+  "version": 1,
+  "digest": "sha256:bf3e75709e3f4c3efd7dbce98bf8640e4fcf1df28bc259bd5c7722b2ea23a83f",
+  "members": 73,
+  "based_on": "CS-KYUURA-PLAY-TR58@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "3113b9d",
+  "set": "CS-KYUURA-PLAY-TR59@1",
+  "games": 1,
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr59_v0_338.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "3113b9d",
+    "modules": 512,
+    "tests": 10961,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "eaf00fa",
+    "modules": 512,
+    "tests": 10961,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
