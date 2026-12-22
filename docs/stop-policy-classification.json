@@ -15016,7 +15016,7 @@
    ],
    "tests": {
     "assert_like_lines": 3,
-    "mention_lines": 8,
+    "mention_lines": 10,
     "files": [
      "tests/log_audit.py",
      "tests/test_play_convention_tr11_v0_258.py",
