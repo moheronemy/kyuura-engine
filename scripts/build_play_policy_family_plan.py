@@ -812,6 +812,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_ATTACK_DECK_TOP_SHORT'],
      'note': 'LT1 の規約（v0.335 の経路と、「みずかき」で山札が足りないプレイヤーがあるだけ見る）。TR70 では v0.335 の規約と入れかえている。「フラッシュサーチ」・トレーナーは入っていない'},
 })
+# v0.362（docs/play-convention-tr71-v0.362.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.349.md）の J5 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSPARENCY-COIN-RECEIVING-ORDER": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.362.0',
+     'set': ['CS-KYUURA-PLAY-TR71', 1],
+     'document': 'docs/play-convention-tr71-v0.362.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.349.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSPARENCY-COIN-RECEIVING-ORDER', 1],
+     'scenes': ['UNRESOLVED_TRANSPARENCY_COIN_ORDER'],
+     'note': 'T27 の規約（v0.283 の並びの順と、同じワザの効果で入れ替わったポケモン）。TR71 では v0.283 の規約と入れかえている。持ち主の違う場面などは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -2982,9 +2982,46 @@ SETS = MappingProxyType({
                                     description="v0.361 の開発用の部分的な集合: CS-KYUURA-PLAY-TR69@1 の 80 規約のうち、PC-ARRANGE-DECK-TOP-SHORT@1 を、その箇所と新しい経路を持つ PC-ATTACK-DECK-TOP-SHORT@1 に入れかえた 80 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.362（docs/play-convention-tr71-v0.362.md）: ［とうめい］のポケモンが、ワザの効果で［とうめい］のポケモンと入れ替わるとき、［とうめい］のコインは、ワザの処理で受ける順に投げる（T27。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J5）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR71@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.283 の PC-TRANSPARENCY-COIN-BOARD-ORDER@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR71_SET_ID = "CS-KYUURA-PLAY-TR71"
+TR71_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.349.md の J5 の案 A: ワザの処理で受ける順に投げる（先に入れ替え、次に「どく」）。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR71_REFERENCES = ('docs/play-convention-tr71-v0.362.md',
+ 'docs/play-stop-decision-sheet-v0.349.md',
+ 'docs/play-convention-tr34-v0.283.md',
+ 'docs/count-condition-switch-return-v0.40.md')
+
+TRANSPARENCY_COIN_RECEIVING_ORDER_ID = "PC-TRANSPARENCY-COIN-RECEIVING-ORDER"
+
+_TR71_CONVENTIONS = (
+    Convention(TRANSPARENCY_COIN_RECEIVING_ORDER_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "1 つのワザで、「とうめい」を持つ対戦ポケモンが入れ替えの効果を受け、「その後」、入れ替わった「とうめい」を持つポケモンが別の効果を受けるとき、「とうめい」のコインは、受ける順（入れ替え、次にその後の効果）に投げる。ほかの場面は、PC-TRANSPARENCY-COIN-BOARD-ORDER@1 と同じ（バトル場 → ベンチの並びの順）",
+               content={'adoption': TR71_ADOPTION,
+                        'applies_when': 'T27 の停止コードで止める箇所で、PC-TRANSPARENCY-COIN-BOARD-ORDER@1 と同じときと、評価するポケモンが、同じワザの効果で、先にコインを投げたただ 1 匹のポケモンと入れ替わって対戦ポケモンになったとき',
+                        'board_order': 'PC-TRANSPARENCY-COIN-BOARD-ORDER@1 と同じ箇所・同じ処理',
+                        'paths': ['switched_in'],
+                        'path_meanings': {'switched_in': '先に「とうめい」のコインを投げた対戦ポケモンと、同じワザの効果で入れ替わって対戦ポケモンになったポケモン'},
+                        'identification': '停止コード UNRESOLVED_TRANSPARENCY_COIN_ORDER の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・受けるポケモンの持ち主・場の番号・先にコインを投げたポケモンの場の番号）',
+                                     'effect': '止めずに、受けるポケモンの持ち主が、このポケモンの「とうめい」のコインを投げる',
+                                     'order': 'このポケモンのコインの前に記録する'},
+                        'record': ['player', 'source', 'target_owner', 'target', 'pokemon_ids'],
+                        'unchanged': ['入れ替えによらず、処理の順が並びの順と違う場面', '持ち主の違うポケモンの「とうめい」が 1 つのワザではたらく場面', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-TRANSPARENCY-COIN-BOARD-ORDER", 1),),
+               scenes=('UNRESOLVED_TRANSPARENCY_COIN_ORDER',), references=TR71_REFERENCES),
+)
+TR71_MEMBERS = tuple((c.id, c.version) for c in _TR71_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR71_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR71_SET_ID, 1): ConventionSet(TR71_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR70_SET_ID, 1)].members if m != ("PC-TRANSPARENCY-COIN-BOARD-ORDER", 1)) + TR71_MEMBERS,
+                                    description="v0.362 の開発用の部分的な集合: CS-KYUURA-PLAY-TR70@1 の 80 規約のうち、PC-TRANSPARENCY-COIN-BOARD-ORDER@1 を、その箇所と新しい経路を持つ PC-TRANSPARENCY-COIN-RECEIVING-ORDER@1 に入れかえた 80 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3092,6 +3129,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE", 1): "sha256:e7e1416d55917d13316bf7b6dbec3b2bb8c3f5136aefe00d6239cd21279bfb04",  # v0.359: ［だつりょくえき］は、ダメージを与えたポケモンの残りHPがなくなっていても、説明どおりコインを投げ、「おもて」ならエネルギーカードをトラッシュする（DR8）
     ("PC-COPIED-RETURN-WITHOUT-CARD-FAILS", 1): "sha256:43845c8633a797443515ff1023803ea66a8c15935836b2598a4c776ddae94d02",  # v0.360: 相手のワザを自分のワザとして使い、「はがして手札にもどす」エネルギーカードがついていなければ、ワザは失敗する（HC9）
     ("PC-ATTACK-DECK-TOP-SHORT", 1): "sha256:9c8369a628ceac57cabec96a220a2daee2881000c409d73b12be34d4e117f19f",  # v0.361: 「みずかき」で山札が 3 枚より少ないプレイヤーは、あるだけ見る（LT1）
+    ("PC-TRANSPARENCY-COIN-RECEIVING-ORDER", 1): "sha256:ea5f90059361a2e36ca71ad3d75b9b81d56bca6c2ed12cb1cef58e94f1ae312f",  # v0.362: ［とうめい］のポケモンが、ワザの効果で［とうめい］のポケモンと入れ替わるとき、［とうめい］のコインは、ワザの処理で受ける順に投げる（T27）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3165,6 +3203,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR68", 1): "sha256:aecd4a02869b93fe2c050462bac17fe7721ca6465b73a77ffdfcc05c7a03abdc",  # v0.359: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR69", 1): "sha256:73552c3ff3c94620f29005098873cb3b26a325f0f3d53295d03030cbf405939c",  # v0.360: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR70", 1): "sha256:d3c97bf7366e86b234e00d8c0105ba95876f6a5ea5383a159ca5fb6fafd88ba3",  # v0.361: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR71", 1): "sha256:9d86158a5d33720887cb17323e98d0c05053fc27b72578a2c021e02275f55b50",  # v0.362: 開発用の部分的な集合
 })
 
 
