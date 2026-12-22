@@ -2082,9 +2082,50 @@ SETS = MappingProxyType({
                                                  "続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）")),
 })
 
+# v0.323（docs/play-convention-tr46-v0.323.md）: 写したワザで相手をきぜつさせて変身がもどったポケモンのきぜつは、相手のきぜつと同時に判定する。きぜつのあとの交代で出して変身したポケモンのきぜつは、出したすぐあとに判定する（TK1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR46@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.273 の PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER@1（ワザの処理の終わりの解除の箇所）を、その箇所と新しい 2 つの経路を持つこの規約に入れかえる
+TR46_SET_ID = "CS-KYUURA-PLAY-TR46"
+TR46_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H1 の案 A: 写したワザで相手をきぜつさせて姿がもどったメタモンのきぜつは、相手のきぜつと同時に判定する。交代で出したメタモンのきぜつは、バトル場に出たすぐあとに、別のきぜつとして判定する。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR46_REFERENCES = ('docs/play-convention-tr46-v0.323.md',
+ 'docs/play-stop-decision-sheet-v0.322.md',
+ 'docs/play-convention-tr26-v0.273.md',
+ 'docs/super-transform-dark-pulse-v0.124.md')
+
+TRANSFORM_CHANGE_KNOCKOUT_ID = "PC-TRANSFORM-CHANGE-KNOCKOUT"
+
+_TR46_CONVENTIONS = (
+    Convention(TRANSFORM_CHANGE_KNOCKOUT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "変身の姿がもどって（変わって）HP がのっているダメージ以下になったポケモンのきぜつは、ワザの処理の終わりなら、そのワザのきぜつといっしょに判定する。変身のもとがそのワザできぜつしたためなら、そのきぜつと同時に「きぜつ」する。きぜつのあとの交代でバトル場に出て変身したためなら、出たすぐあとに、別の「きぜつ」として判定する",
+               content={'adoption': TR46_ADOPTION,
+                        'applies_when': 'TK1 の停止コードで止める箇所のうち、ワザの処理の終わりの解除（v0.273 と同じ）と、paths の 2 つの経路。どれも、HP がのっているダメージ以下になる向きだけ',
+                        'attack_end_release': 'PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER@1 と同じ箇所・同じ処理・同じ記録の項目（element を書かない）',
+                        'paths': ['source_knocked_out', 'promoted'],
+                        'path_meanings': {'source_knocked_out': 'ワザのあとのきぜつの処理で、変身のもとのポケモンが場をはなれるため、姿がもどる（変わる）', 'promoted': 'きぜつのあとの交代（ベンチからバトル場に出す決定）で出したポケモンが、変身の姿になる'},
+                        'identification': '停止コード UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'source_knocked_out': 'そのワザのきぜつの処理に、姿がもどったポケモンを加える（同時のきぜつ。サイドを取る順番・勝ち負けは、今までの同時のきぜつの処理）',
+                                     'promoted': '出したすぐあと（［まきびし］などの反応のあと）に、そのポケモンだけを「きぜつ」させる（サイド・勝ち負け・交代は、今までのきぜつの処理。ログの timing は transform）',
+                                     'log': '規約を当てた記録のあとに「きぜつ」'},
+                        'record': ['player', 'source', 'pokemon_id', 'target_owner', 'element'],
+                        'unchanged': ['HP がのっているダメージ以下でなくなる向き',
+                                      '相手が交代で出したポケモンのために、自分の変身の姿が変わる場面',
+                                      '両方のプレイヤーの交代が残っているあいだに出したポケモン',
+                                      '特殊能力・トレーナー・スタジアムの処理の終わり、ポケモンチェック、入れ替えの先読み',
+                                      '厳密側・既存の集合の停止']},
+               conflicts=(("PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", 1),),
+               scenes=('UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING',), references=TR46_REFERENCES),
+)
+TR46_MEMBERS = tuple((c.id, c.version) for c in _TR46_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR46_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR46_SET_ID, 1): ConventionSet(TR46_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR45_SET_ID, 1)].members if m != ("PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER", 1)) + TR46_MEMBERS,
+                                    description="v0.323 の開発用の部分的な集合: CS-KYUURA-PLAY-TR45@1 の 64 規約のうち、PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-CHANGE-KNOCKOUT@1 に入れかえた 64 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2167,6 +2208,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-FACE-UP-DECK-TAKE-SHOWN", 1): "sha256:1e9470f6839068fe092fb9e9190eefda916523616d5499858d336ae467ecc4e6",  # v0.293: 見えないまま手札へ移すおもてのカードを公開する（FU3）
     ("PC-FOCUS-BAND-COIN-AT-HP-ZERO", 1): "sha256:de916da175318b8073e3ef1db84e571988b74d85b3a699a72b0726ca57b7230d",  # v0.294: きあいのハチマキのコインを残りHPがなくなった時点で投げる（FB1）
     ("PC-TIME-TRAVEL-COIN-AT-HP-ZERO", 1): "sha256:66805742fa7517ee6499342354c2c711ecbd8e47404432e914a73afd9b6d7ebe",  # v0.295: ［ときわたり］のコインを残りHPがなくなった時点で投げる（TW1）
+    ("PC-TRANSFORM-CHANGE-KNOCKOUT", 1): "sha256:99fed8daacdd7627f7c029c44dbf9c411163ba3412da757198be36e76bb072f2",  # v0.323: 写したワザで相手をきぜつさせて変身がもどったポケモンのきぜつは、相手のきぜつと同時に判定する。きぜつのあとの交代で出して変身したポケモンのきぜつは、出したすぐあとに判定する（TK1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2215,6 +2257,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR43", 1): "sha256:d7832d25efa861184ae4ec97f3ec6b2ec01d42b9e5e5076a83a7e20e540c59c1",  # v0.293: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR44", 1): "sha256:7ebcfb66f7da04629f3954d0da75e08de60d4650a9d9196c3d9c8d2eda786080",  # v0.294: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR45", 1): "sha256:4e84163b99e2392395f6565332a91686ff30ace4ea01979a14f62735020450c7",  # v0.295: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR46", 1): "sha256:7453c93ed8d37a02963a180969ea2151cca70c0a6ed407ae44fea1909435a318",  # v0.323: 開発用の部分的な集合
 })
 
 
