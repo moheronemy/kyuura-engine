@@ -58,9 +58,10 @@ MUTANTS: tuple[Mutant, ...] = (
            '    FrameKind.RETALIATION: frozenset({FrameKind.POWER_DAMAGE}),',
            '    FrameKind.RETALIATION: frozenset({FrameKind.POWER_DAMAGE, FrameKind.RETALIATION}),',
            origin='v0.15d'),
+    # M02: v0.369 で 1 つずつ列から取り出す形に変えたので、置きかえる前の文字列をその形に合わせた（同じ誤りを入れる）
     Mutant('M02', '送る効果を処理したあと列を空にしない', R + 'kernel.py',
-           '    pending = tuple(fs.pending)\n    fs.pending.clear()',
-           '    pending = tuple(fs.pending)',
+           '    while fs.pending:\n        deferred = fs.pending.pop(0)\n        fs.fired += 1',
+           '    for deferred in tuple(fs.pending):\n        fs.fired += 1',
            origin='v0.15d'),
     Mutant('M03', '自分のワザのダメージでも受けたときの効果', R + 'kernel.py',
            '        if definition.by_opponent and owner == frame.player:\n            continue',

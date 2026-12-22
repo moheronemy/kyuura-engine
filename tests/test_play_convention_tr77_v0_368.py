@@ -10,7 +10,7 @@ import itertools
 import unittest
 from dataclasses import replace
 
-from kyuura_engine import ResolveDecision, UnsupportedError, UseAttack, apply_command, check_invariants
+from kyuura_engine import ResolveDecision, UseAttack, apply_command, check_invariants
 from kyuura_engine import conventions as C
 from kyuura_engine import snapshot as S
 from kyuura_engine.decisions import DEFERRED_ORDER, ENERGY_DRAIN_DISCARD
@@ -19,7 +19,6 @@ from tests import helpers as H
 from tests.test_heal_counter_status_v0_41 import MEOWTH
 from tests import test_play_convention_tr31_v0_278 as T31
 from tests import test_play_convention_tr36_v0_285 as T36
-from tests import test_play_convention_tr65_v0_356 as T65
 from tests import test_play_convention_tr68_v0_359 as T68
 from tests.audit_games import Game, deck, position, rewritten
 from tests.convention_checks import ConventionChecks, records, snap, tr, under
@@ -172,18 +171,6 @@ class ReturnedDamageOrderTest(ConventionChecks, unittest.TestCase):
             logs = [[{k: v for k, v in e.items() if k != "convention"} for e in T36.play(build(tr(n)), T36.holders(build(tr(n)))[::-1]).log] for n in (76, 77)]
             self.assertEqual(*logs)
             self.assertEqual(sum(e["kind"] == "convention_applied" for e in logs[1]), 1)
-
-    def test_the_same_effect_twice_still_stops(self):
-        """「どくをだす」が 2 回はたらく場面（HR1 の規約）では、2 回目を続きの情報で運べないので、今までどおり止まる（状態は変わらない）。"""
-        for key in (tr(76), tr(77)):
-            state = H.build_test_state([{"active": {"card": T65.ELECTABUZZ, "energy": [T65.L, T65.L]}, "bench": [dict(MUK), dict(MUK)]},
-                                        {"active": {"card": KAKUNA, "evolved_from": WEEDLE, "energy": [H.GRASS, H.GRASS], "markers": [T65.ROD]}, "bench": [H.RATTATA]}],
-                                       current_player=1, turn_number=6)
-            state = under(apply_command(state, UseAttack(1, 0)), key)
-            before = snap(state)
-            with self.assertRaises(UnsupportedError) as caught:
-                apply_command(state, UseAttack(0, 1))
-            self.assertEqual((caught.exception.code, snap(state)), (C34, before))
 
     def test_waiting_decision_is_checked(self):
         """運んだ返すダメージの枠を書きかえると、状態の確かめが見つける。"""

@@ -1366,7 +1366,7 @@ CONTINUATION_AGREEMENTS += [
      "reading": "conventions.SETS の CS-KYUURA-PLAY-TR77@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
     {"id": "AGR-PLAY-TR77-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED", "source": TR77_AGREEMENT_SOURCE,
      "statement": "PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED@1: 1 つのワザのダメージ、または返すダメージの要素のあとに、2 つ以上の「ダメージを受けたとき」の効果がはたらくとき、持ち主のプレイヤーが、処理する順番を選ぶ。",
-     "reading": "停止コード UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）で止める箇所のうち、v0.285 の場面と、返すダメージの枠の窓（kernel.fire_returned）。kernel.returned_order_lookup が経路 returned_damage で引き、枠の残りは決定の続きの情報の returned で運ぶ。持ち主の違う効果・1 匹に 2 つ以上の効果・前の窓で処理したあとの窓・同じ効果が 2 回はたらく中の返すダメージ・厳密側の停止は active のまま"},
+     "reading": "停止コード UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）で止める箇所のうち、v0.285 の場面と、返すダメージの枠の窓（kernel.fire_returned）。kernel.returned_order_lookup が経路 returned_damage で引き、枠の残りは決定の続きの情報の returned で運ぶ。持ち主の違う効果・1 匹に 2 つ以上の効果・前の窓で処理したあとの窓・厳密側の停止は active のまま"},
 ]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {

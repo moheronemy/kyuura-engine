@@ -6930,7 +6930,7 @@ def _carried_deferred_problems(state: GameState, d, player: int) -> list[str]:
         return []
     pending = dict(frame).get("pending", ())
     returned = dict(frame).get("returned")
-    if not pending and returned is None:
+    if not pending and returned is None and not dict(frame).get("repeating"):
         return []
     problems: list[str] = []
     recent = _events_since_turn_start(state)  # 新しい順
@@ -6941,6 +6941,14 @@ def _carried_deferred_problems(state: GameState, d, player: int) -> list[str]:
             return problems
         # 残りの効果も、ワザの枠の残りと同じに確かめる（相手のワザで受ける効果の持ち主が、返すダメージではワザを使ったプレイヤーになるところだけが違う）
         problems += _carried_effect_problems(state, returned[5], 1 - player, since_attack)
+    if dict(frame).get("repeating"):
+        # v0.369: 同じ効果をダメージごとに 1 回ずつ処理している途中。残りはどれも、2 つのダメージを別々に受ける続行規約（HR1）の記録のあるポケモンの効果
+        from .resolution.questions import QUESTIONS
+
+        code = QUESTIONS["lightning_bolt_units"].code
+        marked = {e.get("pokemon_id") for e in since_attack if e["kind"] == "convention_applied" and e.get("code") == code}
+        if not pending or any(not (isinstance(e, tuple) and len(e) == 4) or e[1] not in marked for e in pending):
+            problems.append(f"ダメージごとに処理している途中の効果 {pending!r} に対応する、2 つのダメージを別々に受けた記録がない")
     return problems + _carried_effect_problems(state, pending, player, since_attack)
 
 

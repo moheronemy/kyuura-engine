@@ -2155,22 +2155,22 @@ def _same_effect_for_separate_damages(res: Resolution, fs: FrameState, pending) 
 
 
 def fire_pending(res: Resolution, fs: FrameState) -> None:
-    """枠の「ダメージの要素のあと」の窓（p.89）: 送る効果を処理する。2 つ以上なら順番が原典で決まらない（C34・C35。起こらない）。"""
+    """枠の「ダメージの要素のあと」の窓（p.89）: 送る効果を処理する。2 つ以上なら順番が原典で決まらない（C34・C35）。同じポケモンの同じ効果がダメージごとに 1 回ずつはたらくとき
+    （``_same_effect_for_separate_damages``）だけは、受けた順に 1 つずつ処理する。v0.369: 処理した効果が決定を出すなら、残りを ``fs.pending`` に残して止まり（``fs.repeating``。続きの
+    情報の枠の値で運ぶ）、答えのあとに同じ位置で窓を開き直して続ける（v0.368 までは、残りの効果を失っていた。docs/repeated-damage-trigger-v0.369.md）。"""
     if not fs.pending:
         return
-    pending = tuple(fs.pending)
-    fs.pending.clear()
-    res.trace.record(WindowOpened(Window.AFTER_DAMAGE_ELEMENTS, fs.frame.id))
-    if len(pending) + fs.fired > 1 and not _same_effect_for_separate_damages(res, fs, pending):
-        # v0.31: 1 つのワザの中で、効果の要素をはさんで 2 回目にはたらいた「ダメージを受けたとき」の効果（わるいギャロップの「ひばしら」で
-        # 対戦ポケモンと控えポケモンの両方の「はんげき」など）も、同じ問い（C34・C35）。``fs.fired`` は決定をまたいで運ぶ
-        raise res.question("multiple_deferred_effects", f"{[d.instance.name for d in pending]}（この枠ですでに {fs.fired}）")
-    fs.fired += len(pending)
-    if len(pending) > 1:
-        res.window_decisions = False  # v0.368: 同じ効果の 2 回目は続きの情報で運べないので、この中の返すダメージの窓では順番の決定を出さない（今までどおり C34・C35 で止める）
-    for index, deferred in enumerate(pending):
-        if index and res.state.decision is not None:  # 同じ効果の 2 回目の前に決定を待つ場面は、続きを持てないので止める
-            raise res.question("multiple_deferred_effects", f"{[d.instance.name for d in pending]}（1 回目の効果の決定のあと）")
+    if not fs.repeating:
+        pending = tuple(fs.pending)
+        res.trace.record(WindowOpened(Window.AFTER_DAMAGE_ELEMENTS, fs.frame.id))
+        if len(pending) + fs.fired > 1 and not _same_effect_for_separate_damages(res, fs, pending):
+            # v0.31: 1 つのワザの中で、効果の要素をはさんで 2 回目にはたらいた「ダメージを受けたとき」の効果（わるいギャロップの「ひばしら」で
+            # 対戦ポケモンと控えポケモンの両方の「はんげき」など）も、同じ問い（C34・C35）。``fs.fired`` は決定をまたいで運ぶ
+            raise res.question("multiple_deferred_effects", f"{[d.instance.name for d in pending]}（この枠ですでに {fs.fired}）")
+    while fs.pending:
+        deferred = fs.pending.pop(0)
+        fs.fired += 1
+        fs.repeating = bool(fs.pending)
         res.trace.record(Activated(Window.AFTER_DAMAGE_ELEMENTS, deferred.instance.name, deferred.instance.pokemon_id, fs.frame.id))
         ACTIONS[deferred.instance.definition.action](res, fs, deferred)
 
