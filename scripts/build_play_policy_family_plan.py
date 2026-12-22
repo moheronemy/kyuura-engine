@@ -617,6 +617,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_EVADED_EFFECT_COIN'],
      'note': 'T19b の規約（v0.270 の経路と、「おもて」と「うら」で別の特殊状態にするコイン）。TR55 では v0.270 の規約と入れかえている。T19b のほかの箇所・族のほかのコードは入っていない'},
 })
+# v0.335（docs/play-convention-tr56-v0.335.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.322.md）の H11 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-ARRANGE-DECK-TOP-SHORT": {'on': '2026-12-22',
+     'by': 'user',
+     'version': '0.335.0',
+     'set': ['CS-KYUURA-PLAY-TR56', 1],
+     'document': 'docs/play-convention-tr56-v0.335.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.322.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-ARRANGE-DECK-TOP-SHORT', 1],
+     'scenes': ['UNRESOLVED_ATTACK_DECK_TOP_SHORT'],
+     'note': 'LT1 の規約（ちょうどの枚数を見て並べかえるワザで、山札が足りなければあるだけ）。ほかの LT1 のワザ・トレーナー・族のほかのコードは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

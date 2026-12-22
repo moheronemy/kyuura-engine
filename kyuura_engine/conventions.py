@@ -2447,9 +2447,44 @@ SETS = MappingProxyType({
                                     description="v0.334 の開発用の部分的な集合: CS-KYUURA-PLAY-TR54@1 の 69 規約のうち、PC-EVADED-EFFECT-COIN-FLIPPED@1 を、その箇所と新しい経路を持つ PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1 に入れかえた 69 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.335（docs/play-convention-tr56-v0.335.md）: 「みらいよち」で山札が 3 枚より少なければ、あるだけ見て並べかえる（LT1。2026-12-22 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H11）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR56@1 だけに入れる。
+TR56_SET_ID = "CS-KYUURA-PLAY-TR56"
+TR56_ADOPTION = "利用者の決定（2026-12-22。決定用の一覧 docs/play-stop-decision-sheet-v0.322.md の H11 の案 A: あるだけ見て、並べかえる。0 枚なら何もしない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR56_REFERENCES = ('docs/play-convention-tr56-v0.335.md',
+ 'docs/play-stop-decision-sheet-v0.322.md',
+ 'docs/private-looks-deck-movement-v0.95.md',
+ 'docs/play-convention-tr10-v0.257.md')
+
+ARRANGE_DECK_TOP_SHORT_ID = "PC-ARRANGE-DECK-TOP-SHORT"
+
+_TR56_CONVENTIONS = (
+    Convention(ARRANGE_DECK_TOP_SHORT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「自分または相手の山札の上から3枚のカードを見る。その後、その3枚を好きな順番に入れ替えて、もとの山札の上にもどす」というワザで、選んだ山札が 3 枚より少なければ、あるだけ見て並べかえる。0 枚なら何もしない",
+               content={'adoption': TR56_ADOPTION,
+                        'applies_when': 'LT1 の停止コードで止める場面のうち、見る山札の持ち主を選び、ちょうどの枚数を見て並べかえるワザで、選んだ山札がその枚数より少ないとき',
+                        'paths': ['arrange_deck_top'],
+                        'path_meanings': {'arrange_deck_top': '自分か相手の山札の上からちょうどの枚数を見て、並べかえてもどす'},
+                        'identification': '停止コード UNRESOLVED_ATTACK_DECK_TOP_SHORT の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'choice': '足りない山札（0 枚もふくむ）も選べる',
+                                     'effect': 'あるだけ見る。2 枚なら並べかえる決定を出し、1 枚ならそのままもどす。0 枚なら見ない',
+                                     'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・山札の持ち主・必要な数・ある数・処理した数）のあとに、見たログ'},
+                        'record': ['player', 'source', 'target_owner', 'required', 'available', 'processed'],
+                        'unchanged': ['「山札の上からカードを3枚見る」ほかのワザ（LT1。ひかるミュウ・やさしいゴルダックなど）', 'トレーナー・スタジアムの同じ形の問い', 'おもてのカードがある山札（FU5）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_ATTACK_DECK_TOP_SHORT',), references=TR56_REFERENCES),
+)
+TR56_MEMBERS = tuple((c.id, c.version) for c in _TR56_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR56_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR56_SET_ID, 1): ConventionSet(TR56_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR55_SET_ID, 1)].members + TR56_MEMBERS,
+                                    description="v0.335 の開発用の部分的な集合: CS-KYUURA-PLAY-TR55@1 の 69 規約と、「みらいよち」で山札が足りないときに、あるだけ見て並べかえる続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -2542,6 +2577,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-KO-SURVIVAL-AT-HP-ZERO", 1): "sha256:12d9488a8d3e636b023a1d13e332cca12f106d895369904caa32140fad99e40b",  # v0.332: 「きぜつ」しない効果（こらえる・こうてつか）は、残りHPがなくなった時点で残りHPを「10」にする（KS1）
     ("PC-RAINBOW-AS-TYPED-OWN-CARD", 1): "sha256:0cb02365764d603c09acd6459e83908324ba75be2dbc90f38088edaaad608a0f",  # v0.333: ワザを使うポケモンについているレインボーエネルギーは、ワザの説明の「○」エネルギーカードとして数える・選べる（RB1）
     ("PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED", 1): "sha256:eb9698da81f2c5418e884879cb4985f717654625d879ba5887b68f216bdd6b70",  # v0.334: ［とうめい］で受けないと決まったあとの、「おもて」と「うら」で別の特殊状態にするコインも、説明どおり投げる（T19b）
+    ("PC-ARRANGE-DECK-TOP-SHORT", 1): "sha256:fdb9fc60058371fa79f510a7e40113332b640592d78f4e943a36a3042c4931f0",  # v0.335: 「みらいよち」で山札が 3 枚より少なければ、あるだけ見て並べかえる（LT1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -2600,6 +2636,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR53", 1): "sha256:f52b526ae95e660d97b3bab66e54661d8a31218cc3205228cda3e0c80037ca61",  # v0.332: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR54", 1): "sha256:4dae2e48b6a93705bf87322615a6f7bb43dca2be1a762a5b3436ebf24f07150a",  # v0.333: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR55", 1): "sha256:b59a3fa5f3ce3fdf2191d83e9ee415451361e79bf507368d31148109ce5902e1",  # v0.334: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR56", 1): "sha256:fdf09f340791098187219b128c088c2bd54579308c7bd3e17d79dc2c4afb8597",  # v0.335: 開発用の部分的な集合
 })
 
 

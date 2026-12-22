@@ -40248,6 +40248,14 @@ class DamageTimesLookedHandTrainers(AttackEffect):
         return problems
 
 
+def arrange_deck_top_short_lookup(state: GameState):
+    """v0.335（docs/play-convention-tr56-v0.335.md。LT1。決定用の一覧の H11）: 「自分または相手の山札の上から3枚のカードを見る。…好きな順番に入れ替えて」で、山札が 3 枚より少ないときに、あるだけ
+    見て並べかえる続行規約（なければ None）。ほかの LT1 のワザ（「山札の上からカードを3枚見る」）の経路はない。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, "UNRESOLVED_ATTACK_DECK_TOP_SHORT", "arrange_deck_top")
+
+
 @dataclass(frozen=True)
 class ArrangeDeckTopExactlyEffect(AttackEffect):
     """自分または相手の山札の上から ``count`` 枚のカードを見る。その後、その ``count`` 枚を好きな順番に入れ替えて、もとの山札の上にもどす（v0.95。ネイティオ（neo1-048）の
@@ -40272,13 +40280,16 @@ class ArrangeDeckTopExactlyEffect(AttackEffect):
         if decision.kind == SELECT_DECK_OWNER:
             problems = _decision_form(decision, label, kind=SELECT_DECK_OWNER, player=use.player, choices=(1, 1), options=(use.player, 1 - use.player))
             short = tuple(owner for owner in (use.player, 1 - use.player) if len(state.players[owner].deck) < self.count)
+            if short and arrange_deck_top_short_lookup(state) is not None:
+                short = ()  # v0.335: 続行規約があれば、足りない山札も選べる
             if tuple(decision.context_value("unresolved_choices", ())) != short:
                 problems.append(f"{label} の決定の選ぶと止める山札の持ち主 {decision.context_value('unresolved_choices', ())} が、山札が {self.count} 枚より少ない持ち主 {short} と違う")
             return problems
         owner = decision.context_value("owner")
         if owner not in (0, 1):
             return [f"{label} の決定 {decision.kind} の山札の持ち主 {owner!r} が正しくない"]
-        return _decision_form(decision, label, kind=ARRANGE_DECK_TOP, player=use.player, choices=(self.count, self.count),
+        count = self.count if arrange_deck_top_short_lookup(state) is None else min(self.count, len(state.players[owner].deck))  # v0.335
+        return _decision_form(decision, label, kind=ARRANGE_DECK_TOP, player=use.player, choices=(count, count),
                               options=state.players[owner].deck[:self.count])
 
 

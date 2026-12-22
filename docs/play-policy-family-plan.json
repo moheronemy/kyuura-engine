@@ -5917,7 +5917,11 @@
     "docs/shining-gentle-pokemon-v0.83.md"
    ],
    "candidate": "PC-STATED-COUNT-SHORT",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-ARRANGE-DECK-TOP-SHORT",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_ATTACK_HAND_BENCH_REACTION",

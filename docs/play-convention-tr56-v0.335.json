@@ -1,0 +1,50 @@
+{
+ "format": "kyuura-play-convention-tr56/1",
+ "date": "2026-12-22",
+ "document": "docs/play-convention-tr56-v0.335.md",
+ "branch": "claude/h11-lt1-v0335",
+ "base_commit": "eda4b4f",
+ "engine_version": "0.335.0",
+ "decision": {
+  "date": "2026-12-22",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.322.md",
+  "item": "H11",
+  "statements": [
+   "案 A: あるだけ見て、並べかえる。0 枚なら何もしない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-ARRANGE-DECK-TOP-SHORT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:fdb9fc60058371fa79f510a7e40113332b640592d78f4e943a36a3042c4931f0",
+  "scenes": [
+   "UNRESOLVED_ATTACK_DECK_TOP_SHORT"
+  ],
+  "paths": [
+   "arrange_deck_top"
+  ],
+  "rulings": "LT1",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "required",
+   "available",
+   "processed"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR56",
+  "version": 1,
+  "digest": "sha256:fdf09f340791098187219b128c088c2bd54579308c7bd3e17d79dc2c4afb8597",
+  "members": 70,
+  "based_on": "CS-KYUURA-PLAY-TR55@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
