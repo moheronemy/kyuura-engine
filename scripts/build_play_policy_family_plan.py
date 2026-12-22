@@ -981,6 +981,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_LEAVE_LOCK_KNOCKOUT'],
      'note': 'AL1 の規約（例外を書いていない効果を受けたポケモンもきぜつする）。［ずらかる］と重なる場面（AL3）は入っていない'},
 })
+# v0.378（docs/play-convention-tr84-v0.378.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K8 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.378.0',
+     'set': ['CS-KYUURA-PLAY-TR84', 1],
+     'document': 'docs/play-convention-tr84-v0.378.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS', 1],
+     'scenes': ['UNRESOLVED_GROUP_POWER_COIN_ORDER'],
+     'note': 'XP1 の規約（ワザを使うときのコインが先）'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

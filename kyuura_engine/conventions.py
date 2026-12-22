@@ -3437,9 +3437,40 @@ SETS = MappingProxyType({
                                     description="v0.377 の開発用の部分的な集合: CS-KYUURA-PLAY-TR82@1 の 85 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.378（docs/play-convention-tr84-v0.378.md）: ワザを使うときのコインを、［XXXXX］のコインより先に投げ、ワザが失敗したら［XXXXX］のコインは投げない（XP1。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K8）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR84@1 だけに入れる
+TR84_SET_ID = "CS-KYUURA-PLAY-TR84"
+TR84_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K8 の案 A: ワザを使うときのコイン（こんらん・「えんまく」・ベイビィポケモンのルール・クチバシティジム）が先。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR84_REFERENCES = ('docs/play-convention-tr84-v0.378.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/unbounded-coins-heal-allocation-v0.118.md',
+ 'docs/play-convention-tr39-v0.289.md')
+
+ATTACK_FAILURE_COINS_BEFORE_POWER_COINS_ID = "PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS"
+
+_TR84_CONVENTIONS = (
+    Convention(ATTACK_FAILURE_COINS_BEFORE_POWER_COINS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザを使うときのコイン（こんらん・ワザを失敗させる効果・ベイビィポケモンのルール・クチバシティジム）を先に投げる。ワザが失敗したら、［XXXXX］のコインは投げない",
+               content={'adoption': TR84_ADOPTION,
+                        'applies_when': 'XP1 の停止コードで止める場面（コインでダメージの追加を決める、ワザといっしょに使う特殊能力を使い、ワザを使うときのコインもあるとき）',
+                        'identification': '停止コード UNRESOLVED_GROUP_POWER_COIN_ORDER。カード ID では分けない',
+                        'on_apply': {'log': '規約を当てた記録（ワザを使うプレイヤー・ワザ・ワザを使うポケモンの場の番号・特殊能力を持つポケモンの場の番号）', 'effect': 'ワザを使うときのコインを先に投げる。ワザが失敗したら、特殊能力のコインを投げない', 'order': 'ワザと特殊能力の宣言のあと、どのコインよりも前に記録する'},
+                        'record': ['player', 'source', 'pokemon_id', 'pokemon_ids'],
+                        'unchanged': ['ワザを使うときのコインがない場面（今までどおり）', '特殊能力を使わない、同じワザ（今までどおり）', 'コインを投げない、ワザといっしょに使う特殊能力（今までどおり）', '変わり身の術との順番（NT1。既存の規約）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_GROUP_POWER_COIN_ORDER',), references=TR84_REFERENCES),
+)
+TR84_MEMBERS = tuple((c.id, c.version) for c in _TR84_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR84_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR84_SET_ID, 1): ConventionSet(TR84_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR83_SET_ID, 1)].members + TR84_MEMBERS,
+                                    description="v0.378 の開発用の部分的な集合: CS-KYUURA-PLAY-TR83@1 の 86 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3560,6 +3591,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-DISCARD-PROTECTED-COIN-FLIPPED", 1): "sha256:23f61f4ea93da193996e228ad6434eff6e37ee5b83ed1558ab2769cb2bebdb8f",  # v0.375: ［アレルギーほうし］で効果を受けないトラッシュのカードを動かすことだけを決めるコインも、説明どおり投げる（AP1）
     ("PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT", 1): "sha256:0622cdaef443df2fd52cabfcd80146c6dfa50adf19475b3a06ba14b356e526d6",  # v0.376: 「ゆびをふる」で、ベンチに空きがないときの「いっしょにあそぼ」を写すと、写せて、ワザは失敗する（HC9）
     ("PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT", 1): "sha256:009afa950d3f542cd02c63297105ddd68d367ef412c3f2f75078440d85ca2163",  # v0.377: 「バトル場をはなれられない」効果を受けたポケモンも、残りHPがなくなればきぜつする（AL1）
+    ("PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS", 1): "sha256:d26e087bc8645fa34bea7fe1e868cc8cf9ed283261c05eb471c41fa584a00ff5",  # v0.378: ワザを使うときのコインを、［XXXXX］のコインより先に投げ、ワザが失敗したら［XXXXX］のコインは投げない（XP1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3646,6 +3678,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR81", 1): "sha256:24edb115ed1be8b8f1c79cd5182f876f925ee6ec313c702347d93c8052d60b4b",  # v0.375: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR82", 1): "sha256:0045f0ee34a2041738e0488b8d36aadb93fca41e6fd078462fa277ab58f21534",  # v0.376: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR83", 1): "sha256:54b45ded089a8d2beaeb4381ba91bfd38106d24128fa2f88fc2591df1e73b3a5",  # v0.377: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR84", 1): "sha256:70c289dd134b4d93e30842a8cf3b4d29d420f4aa601a27b6ba5b1fc78b1ced74",  # v0.378: 開発用の部分的な集合
 })
 
 

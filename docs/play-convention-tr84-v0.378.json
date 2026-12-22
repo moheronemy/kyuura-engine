@@ -1,0 +1,46 @@
+{
+ "format": "kyuura-play-convention-tr84/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr84-v0.378.md",
+ "branch": "claude/k8-power-coin-order-v0378",
+ "base_commit": "a9c679f",
+ "engine_version": "0.378.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K8",
+  "statements": [
+   "案 A: ワザを使うときのコイン（こんらん・「えんまく」・ベイビィポケモンのルール・クチバシティジム）が先"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:d26e087bc8645fa34bea7fe1e868cc8cf9ed283261c05eb471c41fa584a00ff5",
+  "scenes": [
+   "UNRESOLVED_GROUP_POWER_COIN_ORDER"
+  ],
+  "paths": [],
+  "rulings": "XP1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "pokemon_ids"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR84",
+  "version": 1,
+  "digest": "sha256:70c289dd134b4d93e30842a8cf3b4d29d420f4aa601a27b6ba5b1fc78b1ced74",
+  "members": 87,
+  "based_on": "CS-KYUURA-PLAY-TR83@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
