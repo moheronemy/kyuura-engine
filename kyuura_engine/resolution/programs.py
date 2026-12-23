@@ -9583,6 +9583,7 @@ def _mirror_none(run: AttackRun, reason: str) -> None:
 
 
 USAGE_CONDITION_PATH = "usage_condition"  # v0.364: MM2 の続行規約の経路（みたさないのが「…の時だけ、使える」の条件だけ）
+MIRROR_COPIED_ATTACK_PATH = "copied_attack"  # v0.384: MM1 の続行規約の経路（受けたワザが、ほかのワザを自分のワザとして使ったもの）
 MIRROR_NO_ATTACK = "no_attack"  # 前の相手の番に相手のワザを受けていない（受けた記録がない）
 MIRROR_NOT_RECEIVED = "not_received"  # 受けた記録はあるが、どの要素も受けなかった（「ワザをうけない」状態・「とうめい」）
 
@@ -9626,6 +9627,13 @@ class RepeatReceivedAttack(Element):
                 return False
             raise run.res.question("mirror_move_received_attack", f"ポケモン {attacker.pokemon_id}（受けなかった要素 {list(record.voided)}）")
         if record.declared != record.processed:
+            from ..conventions import continuation_for_path, record_application
+
+            # v0.384（docs/play-convention-tr90-v0.384.md。決定用の一覧の K12）: 続行規約があれば、実際に処理したワザ（受けたダメージ・効果のワザ）を出す
+            lookup = continuation_for_path(state, QUESTIONS["mirror_move_received_attack"].code, MIRROR_COPIED_ATTACK_PATH)
+            if lookup is not None:
+                record_application(state, lookup, player=run.player, source=str(run.declared), pokemon_id=attacker.pokemon_id, copied=str(E.AttackKey(*record.processed)))
+        if record.declared != record.processed and lookup is None:
             raise run.res.question("mirror_move_received_attack",
                                    f"ポケモン {attacker.pokemon_id}（宣言したワザ {E.AttackKey(*record.declared)}・処理したワザ {E.AttackKey(*record.processed)}）")
         key = E.AttackKey(*record.processed)

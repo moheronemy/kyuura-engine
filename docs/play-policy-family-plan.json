@@ -10078,7 +10078,11 @@
     "docs/history-attacks-v0.62.md"
    ],
    "candidate": "PC-COPIED-ATTACK-AS-OWN",
-   "coverage": "needs_implementation"
+   "coverage": "needs_implementation",
+   "adopted_convention": [
+    "PC-MIRROR-MOVE-USES-PROCESSED-ATTACK",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_MISTYS_CARE_OPPONENT_LAPRAS",
