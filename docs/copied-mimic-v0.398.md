@@ -42,4 +42,4 @@
   - 進行なしの 1 局は、変身したメタモンがにげると最大HP がのっているダメージ以下に下がる場面です（`UNRESOLVED_MAX_HP_DROP`）。
   - 拒否は 4 局・5 件です。`UNRESOLVED_TRANSFORM_REVIVED_BASIC` が 3 件、`UNRESOLVED_TRANSFORM_ENERGY_COUNT` が 2 件でした。
 - **証跡:** `kyuura-engine-verification-v0.398/`（リポジトリの外）。
-- **全体のテスト:** @FULL@
+- **全体のテスト:** `4139213` と、版を上げた `ab30b14` で、どちらも 571 モジュール・11,541 件でした。失敗・エラーはなく、スキップは今までと同じ 1 件です（`tools/test_runner.py --jobs 0`）。
