@@ -21379,24 +21379,60 @@ class AlternateCoinsUntilTailsDamage(TrainerEffect):
 def trainer_damage_modifiers(state: GameState, owner: int, pokemon: PokemonInPlay, amount: int) -> list[str]:
     """v0.61（TD1）: トレーナーのダメージ ``amount`` を ``pokemon`` が受けるとき、当てはめると量が変わる、受けるダメージを変える効果の名前（持続する効果（ちいさくなる・かたくなる・
     リフレクター）と、受けるダメージ全体を書く常にはたらく特殊能力（カブトアーマー・なぞのかべ。v0.57 の EX1 と同じ ``poison_damage_modifier``））。状態を変えない。"""
-    names: list[str] = []
-    changes: list[Callable[[int], int]] = []
+    found = _trainer_damage_changes(state, pokemon, amount)
+    names, changes = [name for name, _, _ in found], [change for _, change, _ in found]
+    # v0.79: 鋼エネルギー（NIP1X-010）を含めた最終の量で比べる（``non_attack_change_matters``）
+    return [names[i] for i in non_attack_change_matters(state, pokemon, amount, changes)]
+
+
+def _trainer_damage_changes(state: GameState, pokemon: PokemonInPlay, amount: int) -> list[tuple[str, Callable[[int], int], Any]]:
+    """``trainer_damage_modifiers`` が比べる効果の (名前, 量の関数, 持続する効果か None（特殊能力）) の並び。状態を変えない。"""
+    found: list[tuple[str, Callable[[int], int], Any]] = []
     for effect in pokemon.persistent_effects:
         if getattr(effect, "active_turn", None) != state.turn_number:
             continue  # はたらく番（次の相手の番）でない効果
         if trainer_damage_after_persistent(state, effect, amount) is not None:
-            names.append(effect.kind)
-            changes.append(lambda value, effect=effect: trainer_damage_after_persistent(state, effect, value))
+            found.append((effect.kind, lambda value, effect=effect: trainer_damage_after_persistent(state, effect, value), effect))
     per = state.rules.damage_per_counter
     for _, holder, key, effect in continuous_powers(state):
         if holder is not pokemon:
             continue
         modifier = effect.poison_damage_modifier(state, holder, _power_label(state, holder, key))
         if modifier is not None:
-            names.append(modifier.label)
-            changes.append(lambda value, modifier=modifier: modifier.apply(value, per))
-    # v0.79: 鋼エネルギー（NIP1X-010）を含めた最終の量で比べる（``non_attack_change_matters``）
-    return [names[i] for i in non_attack_change_matters(state, pokemon, amount, changes)]
+            found.append((modifier.label, lambda value, modifier=modifier: modifier.apply(value, per), None))
+    return found
+
+
+def trainer_damage_reduced(state: GameState, pokemon: PokemonInPlay, amount: int) -> int | None:
+    """v0.430（docs/play-convention-tr121-v0.430.md。TD1。決定用の一覧の P5）: 続行規約で、受けるダメージを減らす効果をトレーナーのダメージ ``amount`` に当てはめた量（鋼エネルギーの前）。
+
+    説明が「ワザによ（る・って受ける）」ダメージに限る効果は当てはめない。ふやす効果がある・限るかを説明から確かめられない・当てはめる順番（鋼エネルギーの前後も）で最終の量が変わるなら
+    None（呼ぶ側が今までどおり止める）。状態を変えない。"""
+    from .state import DoubledDamage
+
+    changes = []
+    for _, change, effect in _trainer_damage_changes(state, pokemon, amount):
+        if effect is not None:
+            if isinstance(effect, DoubledDamage):
+                return None
+            added = next((e for e in reversed(state.log) if e["kind"] == "persistent_effect_added" and e.get("pokemon_id") == pokemon.pokemon_id
+                          and e.get("persistent_effect") == effect.kind and e["turn"] == effect.created_turn), None)
+            card_id, _, index = str((added or {}).get("effect", "")).partition("#")
+            definition = state.definitions.get(card_id)
+            if definition is None or not index.isdigit():
+                return None
+            if "ワザによ" in (definition.attacks[int(index)].text_ja or ""):
+                continue
+        changes.append(change)
+    finals, value = set(), amount
+    for change in changes:
+        value = change(value)
+    for order in itertools.permutations((*changes, None)):
+        result = amount
+        for change in order:
+            result = energy_received_damage(state, pokemon, result)[0] if change is None else change(result)
+        finals.add(result)
+    return value if len(finals) == 1 else None
 
 
 def trainer_damage_after_persistent(state: GameState, effect, amount: int) -> int | None:
@@ -21435,7 +21471,15 @@ def trainer_damage(state: GameState, owner: int, pokemon: PokemonInPlay, amount:
         return
     changed = trainer_damage_modifiers(state, owner, pokemon, amount)
     if changed:
-        raise UnsupportedError(TRAINER_DAMAGE_MODIFIER_CODE, f"ポケモン {pokemon.pokemon_id} の {changed}: {TRAINER_DAMAGE_MODIFIER_REASON}")
+        from .conventions import continuation_for, record_application
+
+        # v0.430（docs/play-convention-tr121-v0.430.md）: 続行規約があれば、受けるダメージを減らす効果を当てはめる（0 なら、ダメージを受けない）
+        lookup = continuation_for(state, TRAINER_DAMAGE_MODIFIER_CODE)
+        reduced = None if lookup is None else trainer_damage_reduced(state, pokemon, amount)
+        if reduced is None:
+            raise UnsupportedError(TRAINER_DAMAGE_MODIFIER_CODE, f"ポケモン {pokemon.pokemon_id} の {changed}: {TRAINER_DAMAGE_MODIFIER_REASON}")
+        record_application(state, lookup, player=use.player, card=use.card, target_owner=owner, pokemon_id=pokemon.pokemon_id, amount=reduced)
+        amount = reduced
     # v0.78: 鋼エネルギー（NIP1X-010。受けるダメージはワザに限らない書き方）。TD1 の効果（ワザに限らないかが決まらない効果）とは別に、説明のとおり当てはめる
     final, cards = energy_received_damage(state, pokemon, amount)
     pokemon.damage += final

@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr121/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr121-v0.430.md",
+ "branch": "claude/p5-trainer-damage-reduced-v0430",
+ "base_commit": "b89f1ee",
+ "engine_version": "0.430.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.426.md",
+  "item": "P5",
+  "statements": [
+   "案 A: 当てはめる。「ふくらむ」のプクリンが受けるダメージは 0 になる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRAINER-DAMAGE-REDUCED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:8ff5d052e2fdeece348d7d9b964a929bd533fe3aef1d47f526152c9bb1f7ac34",
+  "scenes": [
+   "UNRESOLVED_TRAINER_DAMAGE_REDUCTION"
+  ],
+  "paths": [],
+  "rulings": "TD1",
+  "record_fields": [
+   "player",
+   "card",
+   "target_owner",
+   "pokemon_id",
+   "amount"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR121",
+  "version": 1,
+  "digest": "sha256:42a833572ddca5d6a46cf1a92a2b2088bcc311ad976fab9af973b4058d5c5519",
+  "members": 102,
+  "based_on": "CS-KYUURA-PLAY-TR120@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "c126149",
+  "set": "CS-KYUURA-PLAY-TR121@1",
+  "games": 1,
+  "calls": [
+   51327
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 0,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr121_v0_430.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "c126149",
+    "modules": 599,
+    "tests": 11833,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "1fc832b",
+    "modules": 599,
+    "tests": 11833,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

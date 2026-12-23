@@ -1462,6 +1462,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_RAINBOW_ENERGY_TYPE'],
      'note': 'RB1 の規約に、相手のポケモンについているカードの経路を加えたもの'},
 })
+# v0.430（docs/play-convention-tr121-v0.430.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.426.md）の P5 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRAINER-DAMAGE-REDUCED": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.430.0',
+     'set': ['CS-KYUURA-PLAY-TR121', 1],
+     'document': 'docs/play-convention-tr121-v0.430.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.426.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRAINER-DAMAGE-REDUCED', 1],
+     'scenes': ['UNRESOLVED_TRAINER_DAMAGE_REDUCTION'],
+     'note': 'TD1 のうち、減らす効果の場面'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
