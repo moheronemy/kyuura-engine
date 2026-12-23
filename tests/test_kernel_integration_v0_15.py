@@ -261,7 +261,7 @@ class DependencyTest(unittest.TestCase):
             for node in ast.walk(function)
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "resolution"
         }
-        self.assertEqual(retreat_names, {"Context", "after_retreat"})
+        self.assertEqual(retreat_names, {"Context", "after_retreat", "settle_after_retreat"})  # v0.402: 変身の姿が変わったポケモンのきぜつ
         # v0.86: 反応の続き（``reactions.run``）がエンジンに頼む処理（``_ReactionHooks``）は、つける操作のあとのきぜつの処理（``resolution.after_energy``）と、
         # ［おたけび］の「使ったら、自分の番は終わる」（``resolution.end_turn_after_power``）だけ。決定への答えを分けた本体（``_answer_decision_once``）は、v0.85 までの
         # ``_answer_decision`` と同じく解決の基盤の再開先へ振り分ける（``RESUMES``・``resume_decision``）。そのほかの v0.86 の関数は設定（``Context``）だけ

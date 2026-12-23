@@ -1202,6 +1202,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SUPER_TRANSFORM_SOURCE_CHANGE'],
      'note': 'SV2 の規約のうち、変身のもとが進化した場面。退化・ばける・変身・［エネエネ］は入っていない'},
 })
+# v0.402（docs/play-convention-tr101-v0.402.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.401.md）の M1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.402.0',
+     'set': ['CS-KYUURA-PLAY-TR101', 1],
+     'document': 'docs/play-convention-tr101-v0.402.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.401.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
+     'note': 'TK1 の規約に、「にげる」の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -1,0 +1,54 @@
+{
+ "format": "kyuura-play-convention-tr101/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr101-v0.402.md",
+ "branch": "claude/m1-retreat-revert-v0402",
+ "base_commit": "24f07c0",
+ "engine_version": "0.402.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.401.md",
+  "item": "M1",
+  "statements": [
+   "案 A: 「にげる」のすぐあとに、きぜつさせる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:96c9fd250ca1a85c8ad579cc107b48ec1d410efdfe5430fda5d5d6b380d1e8da",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"
+  ],
+  "paths": [
+   "source_knocked_out",
+   "promoted",
+   "trainer_end",
+   "power_end",
+   "check_source_knocked_out",
+   "retreat"
+  ],
+  "rulings": "TK1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element"
+  ],
+  "replaces": "PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR101",
+  "version": 1,
+  "digest": "sha256:cc4454b4ad9afb89ee6572a0d904e517b320ffff9cd0a58c5e011aaa0cafc310",
+  "members": 96,
+  "based_on": "CS-KYUURA-PLAY-TR100@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
