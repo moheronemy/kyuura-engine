@@ -1,0 +1,47 @@
+{
+ "format": "kyuura-play-convention-tr93/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr93-v0.387.md",
+ "branch": "claude/k13-copied-transform-v0387",
+ "base_commit": "afd8b10",
+ "engine_version": "0.387.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K13",
+  "statements": [
+   "案 A: 選んだメタモンと同じカードとしてあつかう。ただし、写した［へんしん］は使えない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-TRANSFORM-NOT-USABLE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:2a04c40c650843a188598930b5a2f09438067dedf7ea499755074d3bb7f7505f",
+  "scenes": [
+   "UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_transform"
+  ],
+  "rulings": "SV3",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR93",
+  "version": 1,
+  "digest": "sha256:3a4e6acdc98d14f7239f2d8e6513c1cde8812308c516a3fd4004009258d14922",
+  "members": 94,
+  "based_on": "CS-KYUURA-PLAY-TR92@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

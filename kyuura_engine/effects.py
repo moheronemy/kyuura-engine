@@ -20373,6 +20373,31 @@ def copied_shapeshifts(state: GameState) -> list[tuple[int, int, int]]:
     return found
 
 
+COPIED_TRANSFORM_PATH = "copied_transform"  # v0.387: SV3 の続行規約の経路
+
+
+def copied_transform_lookup(state: GameState):
+    """v0.387（docs/play-convention-tr93-v0.387.md。SV3。決定用の一覧の K13）: ［すごいへんしん］のメタモンが［へんしん］を持つカード（メタモン）の姿になっても止めず、写した［へんしん］は使えない
+    （はたらかない）続行規約（なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, SUPER_TRANSFORM_COPIED_CODE, COPIED_TRANSFORM_PATH)
+
+
+def copied_transforms(state: GameState) -> list[tuple[int, int, int]]:
+    """v0.387: ［すごいへんしん］で、［へんしん］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。写した［へんしん］は、姿を求める処理（``transform_slot``。いちばん上のカードだけを
+    見る）が見ないので、はたらかない。状態を変えない。"""
+    found = []
+    for owner, player in enumerate(state.players):
+        for pokemon in player.in_play():
+            if pokemon.super_transform is None or state.is_face_down(pokemon):
+                continue
+            form = current_form(state, pokemon)
+            if form.kind == FORM_SUPER_TRANSFORM and form.defender is not None and any(isinstance(slot.effect, TransformIntoDefender) for slot in card_power_slots(state, form.card)):
+                found.append((owner, pokemon.pokemon_id, form.defender))
+    return found
+
+
 def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -> list[tuple[str, str]]:
     """v0.124（docs/super-transform-dark-pulse-v0.124.md 3.2 節・5 章）: 変身している（［へんしん］・［すごいへんしん］）ポケモンの、決められない・扱えない姿。
 
@@ -20420,6 +20445,8 @@ def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -
     for slot in card_power_slots(state, form.card):
         if not superform and isinstance(slot.effect, Shapeshift) and copied_shapeshift_lookup(state) is not None:
             continue  # v0.365: 続行規約があれば、この姿になってよい（写した「ばける」は使えない。``engine._use_pokemon_power``）
+        if superform and isinstance(slot.effect, TransformIntoDefender) and copied_transform_lookup(state) is not None:
+            continue  # v0.387: 続行規約があれば、この姿になってよい（写した［へんしん］は、はたらかない）
         problem = copied_power_problem(slot.effect, superform)
         if problem is not None:
             problems.append((problem[0], f"{where}・写す特殊能力［{slot.power.name_ja}］: {problem[1]}"))
