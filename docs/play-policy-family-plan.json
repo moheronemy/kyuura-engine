@@ -14117,7 +14117,11 @@
     "docs/reactive-powers-trainer-damage-v0.61.md"
    ],
    "candidate": "PC-NON-ATTACK-DAMAGE-MODIFIERS",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-TRAINER-DAMAGE-REDUCED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_TRAINER_UP_TO_WITHOUT_TARGET#amplifier-deck",
