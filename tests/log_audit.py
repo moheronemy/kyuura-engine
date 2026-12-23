@@ -2812,6 +2812,7 @@ def log_problems(state) -> list[str]:
         「その数にする」は ``damage_set``、「数をかける」は ``damage_multiplied``、加える数は ``modifiers`` に入る。2 つ以上なら、順番の決定で選んだ順番
         （``step_orders``。v0.35）が記録の並びと同じで、決定がなければ集めた順番（効果の登録 → なきつく）。"""
         target = e.get("target")
+        used = attack_window.get("copied") or attack_window["effect"]  # v0.425: 写したワザ（スケッチなど）なら、実際に使ったワザ
         expected: list[tuple[str, str, int, int]] = []  # (名前, 計算, 数, 発生源のカード)。集めた順番
         for (effect_pid, _, _), info in alive.items():
             if effect_pid != attack_window["pokemon_id"] or info["kind"] not in NEXT_TURN_DAMAGE_KINDS.values() or info["active_turn"] != e["turn"]:
@@ -2820,7 +2821,7 @@ def log_problems(state) -> list[str]:
             entry = state.effects.attack_entry(card_id, int(index))
             terms = entry.effect.next_turn_terms()
             operation, includes_self = (terms[2], terms[3]) if len(terms) == 4 else ("set", False)
-            if attack_window["effect"] == f"{card_id}#{terms[0]}" and (target != "self" or includes_self):
+            if used == f"{card_id}#{terms[0]}" and (target != "self" or includes_self):
                 expected.append((entry.name_ja, operation, terms[1], info["source_card"]))
         for (effect_pid, _, _), info in alive.items():
             # v0.34: 「なきつく」を受けたポケモン（ワザを使ったポケモン）が、なきつくを使ったポケモン（効果の発生源のカード）の対戦ポケモンにワザの
@@ -5134,7 +5135,8 @@ def log_problems(state) -> list[str]:
             failed = [x for k, x in events if k == "discard_energy_failed"]
             damaged = [x for k, x in events if k in ("damage", "damage_prevented")]
             if len(w["coins"]) != effect.coins or (failed and (discarded or damaged)) or (not failed and len(discarded) != tails) \
-                    or any(state.printed_def(x["energy"]).provides is not effect.energy_type or not state.printed_def(x["energy"]).is_basic_energy for x in discarded):
+                    or any(not state.printed_def(x["energy"]).is_basic_energy or state.printed_def(x["energy"]).provides is not effect.energy_type
+                           and not _transform_any_color([y for _, y in w["events"]], x, {effect.energy_type}) for x in discarded):  # v0.425: 変身しているメタモンの、どの色としても扱う規約
                 found.append(f"{key} のコイン {w['coins']}・トラッシュした {len(discarded)} 枚・できなかった {len(failed)}・ダメージ {len(damaged)} が、「うら」の数ぶんの"
                              f"「{effect.energy_type.ja}」エネルギーカード（足りなければダメージなし）ではない")
         if isinstance(effect, E.LockOpponentAttackIfBasic):
@@ -10339,11 +10341,12 @@ def log_problems(state) -> list[str]:
                     problems.append(f"{e['turn']} 番の evolve_from_deck_none（特殊能力 {e['power']}）が、［うか］の「おもて」のすぐあとにない")
             elif not _same_attack(attack_window, e) or not isinstance(_effect_of_event(state, e), (EvolveFromDeckOnHeads, EvolveSelfFromDeck,
                                                                                                     EachPlayerEvolutionSong, E.CoinHealAllThenEvolveSelfFromDeck,
-                                                                                                    E.EvolveChosenNamedFromDeck)):  # v0.120
+                                                                                                    E.EvolveChosenNamedFromDeck,  # v0.120
+                                                                                                    E.CoinSpreadDamageThenEvolveNamedFromDeck)):  # v0.425: ばくれつしんか
                 problems.append(f"{e['turn']} 番の evolve_from_deck_none が、山札から進化させるワザの処理の中にない")
-            if "power" in e or not isinstance(_effect_of_event(state, e), (E.CoinHealAllThenEvolveSelfFromDeck, E.EvolveChosenNamedFromDeck)):
+            if "power" in e or not isinstance(_effect_of_event(state, e), (E.CoinHealAllThenEvolveSelfFromDeck, E.EvolveChosenNamedFromDeck, E.CoinSpreadDamageThenEvolveNamedFromDeck)):
                 shuffle_due = e
-            # v0.105: からやぶりしんか・ひざしをあびるは「山札を見た場合は」切る（山札が 0 枚なら切らない）。ログは山札の枚数を持たないので、切るかはここでは求めない（切る回数は
+            # v0.105: からやぶりしんか・ひざしをあびる・ばくれつしんか（v0.425）は「山札を見た場合は」切る（山札が 0 枚なら切らない）。ログは山札の枚数を持たないので、切るかはここでは求めない（切る回数は
             # v105_problems、山札の枚数との対応は tools/existing_effect_games.py の v105_replay_problems が照らす）
         elif kind == "return_energy_to_hand":
             # v0.42: ワザ（エネループ）で、ワザを使ったポケモンについているエネルギーカードを手札にもどす（ダメージの要素より前）
