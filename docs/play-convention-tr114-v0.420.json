@@ -1,0 +1,99 @@
+{
+ "format": "kyuura-play-convention-tr114/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr114-v0.420.md",
+ "branch": "claude/o3-transform-energy-moved-v0420",
+ "base_commit": "9637317",
+ "engine_version": "0.420.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.417.md",
+  "item": "O3",
+  "statements": [
+   "案 A: どの色の基本エネルギーカードも「雷」として選び、控えにつけられる。［すごいへんしん］のメタモンも同じ"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:2ea6d5b9c0b65fc1ff9e66ecaa384d84b508e7d79909e1e0f033a611a4310744",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_ENERGY_COUNT",
+   "UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS"
+  ],
+  "paths": [
+   "extra_energy_damage",
+   "discard_own_energy",
+   "extra_energy_damage_mixed",
+   "discard_each_type",
+   "optional_discard_bonus",
+   "own_energy_coins",
+   "opponent_discard_until_tails",
+   "move_one_energy"
+  ],
+  "rulings": "TE1・SV5",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element",
+   "energy_type"
+  ],
+  "replaces": [
+   "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD",
+   "PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR114",
+  "version": 1,
+  "digest": "sha256:06a4f166890985aaab7c253334adcdf858aa66b439624f035810420495b044c3",
+  "members": 99,
+  "based_on": "CS-KYUURA-PLAY-TR113@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "281b536",
+  "set": "CS-KYUURA-PLAY-TR114@1",
+  "games": 1,
+  "calls": [
+   20160
+  ],
+  "rejections_before": 14,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr114_v0_420.py",
+  "new_tests": 14,
+  "full": [
+   {
+    "commit": "281b536",
+    "modules": 590,
+    "tests": 11737,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "9f619db",
+    "modules": 590,
+    "tests": 11737,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

@@ -37,7 +37,7 @@ class ConventionChecks:
     VERSION: str
     CONV: str
     SCENES: tuple
-    REPLACES = None
+    REPLACES = None  # 入れかえた規約（2 つ以上なら並び）
     PATHS: tuple = ()
     DOC: str
     SHEET = "play-stop-decision-sheet-v0.322.md"  # 決定用の一覧（v0.351 からの版は v0.349 の一覧）
@@ -49,8 +49,9 @@ class ConventionChecks:
     def test_registration(self):
         spec, before = C.SETS[tr(self.TR)], C.SETS[tr(self.TR - 1)]
         self.assertEqual((spec.usage, spec.completeness), (C.USAGE_DEVELOPMENT, C.COMPLETENESS_HALTS))
-        kept = tuple(m for m in before.members if m != (self.REPLACES, 1))
-        self.assertEqual(len(kept), len(before.members) - (self.REPLACES is not None))
+        replaced = () if self.REPLACES is None else (self.REPLACES,) if isinstance(self.REPLACES, str) else self.REPLACES  # v0.420: 2 つ以上なら並び
+        kept = tuple(m for m in before.members if m[0] not in replaced)
+        self.assertEqual(len(kept), len(before.members) - len(replaced))
         self.assertEqual(spec.members, kept + ((self.CONV, 1),))
         self.assertEqual(C.validate(spec), [])
         self.assertEqual(C.identity_of(spec).digest, C.PINNED_SET_DIGESTS[tr(self.TR)])
@@ -59,7 +60,7 @@ class ConventionChecks:
         self.assertEqual((convention.layer, convention.approval, convention.scenes), (C.LAYER_CONTINUATION, C.APPROVAL_USER_AGREED, self.SCENES))
         self.assertEqual(tuple(convention.content.get("paths", ())), self.PATHS)
         self.assertIn((self.CONV, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual(convention.conflicts, () if self.REPLACES is None else ((self.REPLACES, 1),))
+        self.assertEqual(convention.conflicts, tuple((r, 1) for r in replaced))
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in T45.EXISTING_SET_DIGESTS.items():

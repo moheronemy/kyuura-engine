@@ -1371,6 +1371,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_LEAVE_LOCK_SCRAM'],
      'note': 'AL3 の停止コードの全体'},
 })
+# v0.420（docs/play-convention-tr114-v0.420.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.417.md）の O3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.420.0',
+     'set': ['CS-KYUURA-PLAY-TR114', 1],
+     'document': 'docs/play-convention-tr114-v0.420.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.417.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT', 'UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS'],
+     'note': 'TE1 の規約と SV5 の規約をまとめ、1 枚選んで控えにつけかえる経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

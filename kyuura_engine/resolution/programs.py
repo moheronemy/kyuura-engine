@@ -1402,7 +1402,7 @@ TRANSFORM_MIXED_COST_PATH = "extra_energy_damage_mixed"  # v0.330: TE1 の続行
 TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH = E.TRANSFORM_DISCARD_EACH_PATH, E.TRANSFORM_DISCARD_BONUS_PATH
 TRANSFORM_COINS_PATH = "own_energy_coins"  # v0.406（docs/play-convention-tr105-v0.406.md。決定用の一覧の M4）: 自分についている「○」エネルギーの数ぶんコインを投げる（``Coin.per_own_typed``・``PlusHeadsPerAttachedType``・``HeadsPerOwnTypedEnergy``）
 TRANSFORM_OPPONENT_DISCARD_PATH = "opponent_discard_until_tails"  # v0.408（docs/play-convention-tr107-v0.408.md。決定用の一覧の M5）: 相手のワザが、「おもて」の数ぶんの「○」エネルギーカードをトラッシュする
-TRANSFORM_PATHS = (TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH, TRANSFORM_COINS_PATH, TRANSFORM_OPPONENT_DISCARD_PATH)  # その経路を持つ続行規約だけが当たる箇所
+TRANSFORM_PATHS = (TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH, TRANSFORM_COINS_PATH, TRANSFORM_OPPONENT_DISCARD_PATH, E.TRANSFORM_MOVE_ONE_PATH)  # その経路を持つ続行規約だけが当たる箇所
 
 
 def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, site: str, *, record: bool = True) -> bool:
@@ -10092,6 +10092,9 @@ class MoveOneEnergyToBench(Element):
     def decides(self, kind: str) -> bool:
         return kind in (MOVE_ENERGY, ATTACH_TO_BENCH)
 
+    def movable(self, state: GameState, attacker: PokemonInPlay) -> list[int]:
+        return E.DamageThenMoveOneEnergyToBench(self.energy_type).movable(state, attacker)
+
     def run(self, run: AttackRun) -> bool:
         state = run.state
         attacker = run.attacker()
@@ -10099,8 +10102,9 @@ class MoveOneEnergyToBench(Element):
             state.add_event("effect_skipped", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
                             element="move_energy", reason=E.EFFECT_TARGET_KNOCKED_OUT)
             return False
-        transform_energy_question(run, attacker, self.energy_type, cards=True, own_cards=True)
-        candidates = E.attached_basic_energy(state, attacker, self.energy_type)
+        # v0.420: 続行規約があれば、変身しているメタモンのどのカードも「○」エネルギーカードとして選べる（控えについたカードは、もとの色にもどる）
+        transform_energy_question(run, attacker, self.energy_type, cards=True, own_cards=True, any_color_site=E.TRANSFORM_MOVE_ONE_PATH)
+        candidates = self.movable(state, attacker)
         if not candidates:
             return False
         run.suspend(kind=MOVE_ENERGY, player=run.player, options=candidates, carry=True, extra=(("stage", "energy"),))
@@ -10111,7 +10115,7 @@ class MoveOneEnergyToBench(Element):
         attacker = run.attacker()
         if run.carried.get("stage") == "energy":
             energy = choices[0]
-            if energy not in E.attached_basic_energy(state, attacker, self.energy_type):
+            if energy not in self.movable(state, attacker):
                 raise RuntimeError(f"はがすカード {choices} が、ワザを使ったポケモンについている「{self.energy_type.ja}」エネルギーカードではない（エンジンの不具合）")
             bench = state.players[run.player].bench
             if not bench:

@@ -2029,6 +2029,7 @@ def rainbow_as_typed_recorded(state: GameState, pokemon: PokemonInPlay, energy_t
 
 
 TRANSFORM_DISCARD_EACH_PATH = "discard_each_type"  # v0.393: TE1 の続行規約の経路（色ごとに 1 枚ずつトラッシュする。「しゃくねつのほのお」）
+TRANSFORM_MOVE_ONE_PATH = "move_one_energy"  # v0.420（docs/play-convention-tr114-v0.420.md。決定用の一覧の O3）: TE1・SV5 の続行規約の経路（1 枚選んではがし、控えにつける。「デンキとばし」）
 TRANSFORM_DISCARD_BONUS_PATH = "optional_discard_bonus"  # v0.393: 同じ（のぞむなら決まった枚数までトラッシュし、その数でダメージを追加する。「かえんじごく」）
 
 
@@ -12346,14 +12347,21 @@ class DamageThenMoveOneEnergyToBench(AttackEffect):
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
         _, attacker = state.find_pokemon(use.pokemon_id)
         label = _label(state, use)
+        candidates = self.movable(state, attacker)
         if decision.context_value("stage") == "bench":
             problems = _decision_form(decision, label, kind=ATTACH_TO_BENCH, player=use.player, choices=(1, 1),
                                       options=(p.pokemon_id for p in state.players[use.player].bench))
-            if decision.context_value("energy") not in attached_basic_energy(state, attacker, self.energy_type):
+            if decision.context_value("energy") not in candidates:
                 problems.append(f"「{label}」でつけかえるカード {decision.context_value('energy')!r} が、ワザを使ったポケモンについている「{self.energy_type.ja}」エネルギーカードではない")
             return problems
-        return _decision_form(decision, label, kind=MOVE_ENERGY, player=use.player, choices=(1, 1),
-                              options=attached_basic_energy(state, attacker, self.energy_type))
+        return _decision_form(decision, label, kind=MOVE_ENERGY, player=use.player, choices=(1, 1), options=candidates)
+
+    def movable(self, state: GameState, attacker: PokemonInPlay) -> list[int]:
+        """はがすカードに選べるもの（ついている順）: ``energy_type`` の基本エネルギーカード。v0.420: このワザで TE1・SV5 の続行規約（経路 ``move_one_energy``）を当てた記録があれば、
+        変身しているメタモンについているすべてのカード。状態を変えない。"""
+        if transform_any_color_recorded(state, attacker, TRANSFORM_MOVE_ONE_PATH, self.energy_type):
+            return list(attacker.energy)
+        return attached_basic_energy(state, attacker, self.energy_type)
 
 
 @dataclass(frozen=True)
