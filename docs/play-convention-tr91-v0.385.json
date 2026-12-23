@@ -1,0 +1,88 @@
+{
+ "format": "kyuura-play-convention-tr91/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr91-v0.385.md",
+ "branch": "claude/k11-sketch-mirror-move-v0385",
+ "base_commit": "66a5e0a",
+ "engine_version": "0.385.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K11",
+  "statements": [
+   "案 A: 「オウムがえし」を、ドーブルのワザとして説明どおり使う"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f7200e9189c71d6107707a301172db4cf6933cda85954312f341aaf6ddb17a77",
+  "scenes": [
+   "UNRESOLVED_COPIED_ATTACK"
+  ],
+  "paths": [
+   "return_to_hand_without_card",
+   "bench_full",
+   "sketch_mirror_move"
+  ],
+  "rulings": "HC9",
+  "record_fields": [
+   "player",
+   "source",
+   "copied",
+   "pokemon_id"
+  ],
+  "replaces": "PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR91",
+  "version": 1,
+  "digest": "sha256:ddd0ab31efd87553ae6ee10fec2fff9a5db2795fd8fefe1749b72eb8d79608ca",
+  "members": 92,
+  "based_on": "CS-KYUURA-PLAY-TR90@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "fb03598",
+  "set": "CS-KYUURA-PLAY-TR91@1",
+  "games": 1,
+  "calls": [
+   1428
+  ],
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr91_v0_385.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "fb03598",
+    "modules": 559,
+    "tests": 11415,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "84da566",
+    "modules": 559,
+    "tests": 11415,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
