@@ -1,0 +1,50 @@
+{
+ "format": "kyuura-play-convention-tr120/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr120-v0.429.md",
+ "branch": "claude/p3-opponent-rainbow-v0429",
+ "base_commit": "98f5c94",
+ "engine_version": "0.429.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.426.md",
+  "item": "P3",
+  "statements": [
+   "案 A: レインボーエネルギーも「水」エネルギーカードとして数え、選べる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-RAINBOW-AS-TYPED-OPPONENT-CARD",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:faad2e53e046176466593e111c0e9c469248ba36908bf3d27be548f5186b5b7e",
+  "scenes": [
+   "UNRESOLVED_RAINBOW_ENERGY_TYPE"
+  ],
+  "paths": [
+   "own_attached_cards",
+   "own_attached_units",
+   "opponent_attached_cards"
+  ],
+  "rulings": "RB1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "energy_type"
+  ],
+  "replaces": "PC-RAINBOW-AS-TYPED-OWN-ENERGY"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR120",
+  "version": 1,
+  "digest": "sha256:08844e419a39a3bdb998afde1347f6dbefe9bb09e5c75ff2b942dfb64bb35ad5",
+  "members": 101,
+  "based_on": "CS-KYUURA-PLAY-TR119@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

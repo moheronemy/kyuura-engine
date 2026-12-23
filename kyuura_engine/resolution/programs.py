@@ -1445,24 +1445,34 @@ OWN_ATTACHED_UNITS_PATH = "own_attached_units"  # v0.357: 同じ規約の、「�
 OWN_ATTACHED_CARDS_PATH = "own_attached_cards"  # v0.333: RB1 の続行規約の経路（ワザを使ったポケモンについている「○」エネルギーカードを数える・選ぶ）
 
 
-def rainbow_as_typed(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, path: str = OWN_ATTACHED_CARDS_PATH) -> bool:
+OPPONENT_ATTACHED_CARDS_PATH = "opponent_attached_cards"  # v0.429（docs/play-convention-tr120-v0.429.md。決定用の一覧の P3）: 同じ問いの続行規約の、相手のポケモンについている「○」エネルギーカードを数える・選ぶ経路
+
+
+def rainbow_as_typed(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, path: str = OWN_ATTACHED_CARDS_PATH, *, record: bool = True) -> bool:
     """v0.333（docs/play-convention-tr54-v0.333.md。決定用の一覧の H10）: ワザを使ったポケモン ``pokemon`` についているレインボーエネルギーを、「``energy_type``」エネルギーカードとして数える・
     選べる続行規約があれば、規約を当てた記録を書いて真（同じワザの同じ色は 1 回）。そのあと ``E.attached_basic_energy`` が、このワザのあいだだけ、レインボーエネルギーも返す。
-    v0.357: ``path`` が ``OWN_ATTACHED_UNITS_PATH`` なら、「○」エネルギーの数を数える経路（``E.typed_unit_count`` がレインボーエネルギーの個数を足す）。"""
+    v0.357: ``path`` が ``OWN_ATTACHED_UNITS_PATH`` なら、「○」エネルギーの数を数える経路（``E.typed_unit_count`` がレインボーエネルギーの個数を足す）。
+    v0.429: ``path`` が ``OPPONENT_ATTACHED_CARDS_PATH`` なら、ワザを使ったプレイヤーの相手のポケモン。``record`` が偽なら、当たるかだけを答える（記録を書かない）。"""
     from ..conventions import continuation_for_path, record_application
 
-    if pokemon.pokemon_id != run.fs.frame.source_pid:
+    if path == OPPONENT_ATTACHED_CARDS_PATH:
+        if run.state.find_pokemon(pokemon.pokemon_id)[0] == run.player:
+            return False
+    elif pokemon.pokemon_id != run.fs.frame.source_pid:
         return False
     lookup = continuation_for_path(run.state, QUESTIONS["rainbow_energy_type"].code, path)
     if lookup is None:
         return False
+    if not record:
+        return True
     if not E.rainbow_as_typed_recorded(run.state, pokemon, energy_type):
         record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_id=pokemon.pokemon_id, energy_type=energy_type.value)
     return True
 
 
 def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, cards: bool, wild: bool = True,
-                              rainbow_provides_type: bool = False, any_color_site: str | None = None, own_cards: bool = False, record: bool = True) -> bool:
+                              rainbow_provides_type: bool = False, any_color_site: str | None = None, own_cards: bool = False, record: bool = True,
+                              opponent_cards: bool = False) -> bool:
     """v0.49（TE1）: ワザの説明が ``pokemon`` についている ``energy_type`` のエネルギー（カード）を数える・トラッシュするとき、［へんしん］の「どの色のエネルギー
     としても使うことができる」が当てはまるかで、数える・選べるカードが変わるなら止める（``E.energy_type_readings`` が 2 つの読み方を返すとき）。［へんしん］が
     はたらいていない・ついているエネルギーがどれも ``energy_type`` なら何もしない。必要なエネルギーの支払い（``E.attack_cost_payable``）とは別の問い。
@@ -1486,7 +1496,9 @@ def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_typ
     # v0.333: ``own_cards``（ワザを使ったポケモンについているカードを数える・選ぶ要素だけが渡す）なら、続行規約があれば数える・選べる
     rainbow = [] if rainbow_provides_type else E.ambiguous_rainbow_cards(run.state, pokemon, energy_type)
     # v0.357: 「○」エネルギーの数を数える（``cards`` が偽）なら、ワザを使ったポケモンについているものは、その経路の続行規約があれば数える
+    # v0.429: ``opponent_cards``（相手のポケモンについているカードを数える・選ぶ要素だけが渡す）なら、その経路の続行規約があれば数える・選べる
     if rainbow and not (own_cards and cards and rainbow_as_typed(run, pokemon, energy_type)
+                        or opponent_cards and cards and rainbow_as_typed(run, pokemon, energy_type, OPPONENT_ATTACHED_CARDS_PATH, record=record)
                         or not cards and rainbow_as_typed(run, pokemon, energy_type, OWN_ATTACHED_UNITS_PATH)):
         raise run.res.question("rainbow_energy_type", f"ポケモン {pokemon.pokemon_id} のレインボーエネルギー {rainbow}・「{energy_type.ja}」エネルギー")
     # v0.59（BZ2）: ［エネエネ］でその色のエネルギーになったカードが、説明の「「X」エネルギー(カード)」に当たるかが決まらない
@@ -15101,8 +15113,10 @@ class OpponentFieldEnergyCardsTimes:
                 return 0  # このダメージの要素は無効（量を計算しない）。色の決まらないカードで結果は変わらない
             for pokemon in state.players[owner].in_play():
                 if pokemon.energy:
-                    transform_energy_question(run, pokemon, self.energy_type, cards=True, wild=False)
-            remaining = E.field_energy_card_ambiguities(state, owner, self.energy_type)
+                    transform_energy_question(run, pokemon, self.energy_type, cards=True, wild=False, opponent_cards=True)
+            remaining = [uid for uid in E.field_energy_card_ambiguities(state, owner, self.energy_type) if not any(
+                uid in p.energy and E.rainbow_as_typed_recorded(state, p, self.energy_type) and uid in E.ambiguous_rainbow_cards(state, p, self.energy_type)
+                for p in state.players[owner].in_play())]  # v0.429: 規約で「○」エネルギーカードとして数えるレインボーエネルギー
             if remaining:
                 # 残るのはエナジーバーンの「炎」だけ（使った番の自分のポケモンにだけ起こるので、相手の場にはない）
                 raise RuntimeError(f"相手の場のカード {list(remaining)} がエナジーバーンで「炎」になっている（使った番の自分のポケモンだけに起こる。エンジンの不具合）")
@@ -17742,7 +17756,11 @@ class DiscardChosenTypedEnergyUntilTails(DiscardOpponentEnergy):
         # v0.408: ［へんしん］のメタモンは、TE1 の続行規約があれば、ついているどのカードも「``energy_type``」エネルギーカード
         if len(E.energy_type_readings(run.state, pokemon, self.energy_type)) > 1 and transform_any_color(run, pokemon, self.energy_type, TRANSFORM_OPPONENT_DISCARD_PATH, record=False):
             return list(pokemon.energy)
-        return E.attached_typed_energy_cards(run.state, pokemon, self.energy_type)
+        cards = E.attached_typed_energy_cards(run.state, pokemon, self.energy_type)
+        rainbow = E.ambiguous_rainbow_cards(run.state, pokemon, self.energy_type)
+        if rainbow and rainbow_as_typed(run, pokemon, self.energy_type, OPPONENT_ATTACHED_CARDS_PATH, record=False):  # v0.429: レインボーエネルギーも
+            return [uid for uid in pokemon.energy if uid in cards or uid in rainbow]
+        return cards
 
     def choice_problem(self, run: AttackRun, owner: int, pokemon: PokemonInPlay) -> tuple[str, str] | None:
         from .kernel import first_void
@@ -17751,7 +17769,7 @@ class DiscardChosenTypedEnergyUntilTails(DiscardOpponentEnergy):
             return None  # うらのカードにはカードがついていない（N = 0）。おもてにしてトラッシュしたら処理の対象がない（既存の指定の処理）
         detail = f"ポケモン {pokemon.pokemon_id}（ドライアップのコインの「おもて」の数の「{self.energy_type.ja}」エネルギーカードのトラッシュ）"
         try:
-            transform_energy_question(run, pokemon, self.energy_type, cards=True, any_color_site=TRANSFORM_OPPONENT_DISCARD_PATH, record=False)
+            transform_energy_question(run, pokemon, self.energy_type, cards=True, any_color_site=TRANSFORM_OPPONENT_DISCARD_PATH, record=False, opponent_cards=True)
         except OpenQuestion as question:
             return question.key, question.detail
         if E.energy_removal_protected(run.state, owner, pokemon, run.player) is not None:
@@ -17776,7 +17794,7 @@ class DiscardChosenTypedEnergyUntilTails(DiscardOpponentEnergy):
             return False
         target = found[0]
         if not run.state.is_face_down(target):
-            transform_energy_question(run, target, self.energy_type, cards=True, any_color_site=TRANSFORM_OPPONENT_DISCARD_PATH)  # v0.408: 規約を当てたら、コインの前に記録を書く
+            transform_energy_question(run, target, self.energy_type, cards=True, any_color_site=TRANSFORM_OPPONENT_DISCARD_PATH, opponent_cards=True)  # v0.408: 規約を当てたら、コインの前に記録を書く
         available = len(self._water(run, target))
         flips = run.flip_until_tails(lambda: shortage_classes(available))
         heads = check_quantity(run.state, required=flips.heads, available=available, code=E.DRY_UP_SHORT_CODE,

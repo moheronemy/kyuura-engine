@@ -1449,6 +1449,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
      'note': 'TF1 の規約に、［いあつ］を写す経路を加えたもの'},
 })
+# v0.429（docs/play-convention-tr120-v0.429.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.426.md）の P3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-RAINBOW-AS-TYPED-OPPONENT-CARD": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.429.0',
+     'set': ['CS-KYUURA-PLAY-TR120', 1],
+     'document': 'docs/play-convention-tr120-v0.429.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.426.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-RAINBOW-AS-TYPED-OPPONENT-CARD', 1],
+     'scenes': ['UNRESOLVED_RAINBOW_ENERGY_TYPE'],
+     'note': 'RB1 の規約に、相手のポケモンについているカードの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

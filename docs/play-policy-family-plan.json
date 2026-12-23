@@ -12045,6 +12045,10 @@
     [
      "PC-RAINBOW-AS-TYPED-OWN-ENERGY",
      1
+    ],
+    [
+     "PC-RAINBOW-AS-TYPED-OPPONENT-CARD",
+     1
     ]
    ]
   },
