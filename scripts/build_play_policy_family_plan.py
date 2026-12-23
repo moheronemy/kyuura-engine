@@ -1215,6 +1215,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
      'note': 'TK1 の規約に、「にげる」の経路を加えたもの'},
 })
+# v0.403（docs/play-convention-tr102-v0.403.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.401.md）の M7 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.403.0',
+     'set': ['CS-KYUURA-PLAY-TR102', 1],
+     'document': 'docs/play-convention-tr102-v0.403.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.401.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
+     'note': 'TF1 の規約に、［すごいへんしん］を写す経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

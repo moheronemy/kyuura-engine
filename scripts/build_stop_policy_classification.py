@@ -1656,6 +1656,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT@1: 変身の姿がもどって（変わって）HP がのっているダメージ以下になったポケモンの「きぜつ」は、「にげる」の入れ替えのためなら、「にげる」のすぐあとに判定する。ほかの場面は、PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1 と同じ。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）で止める箇所のうち、v0.352 の経路と、engine._retreat_transform_knockouts の「にげる」の入れ替え（経路 retreat）。ほかの反応のダメージがかかわる場面・厳密側の停止は active のまま"},
 ]
+# v0.403（docs/play-convention-tr102-v0.403.md）: ［へんしん］のメタモンは、相手の対戦ポケモンが［すごいへんしん］のメタモンでも同じ姿になる。写した［すごいへんしん］は使えない続行規約の採用（2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.401.md の M7 の案 A）。この記録は実装と同じ単位で入力へ
+TR102_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-23",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.401.md の M7 の案 A: ［へんしん］のメタモンは、［すごいへんしん］のメタモンの姿になる。写した［すごいへんしん］は使えない。相手がほかのポケモンに変身したら、その姿になる。入れ方は続行規約・1 項目 1 版。規約 PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1・集合 CS-KYUURA-PLAY-TR102@1・TR102 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR102-SET", "source": TR102_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR102@1（CS-KYUURA-PLAY-TR101@1 の 96 規約のうち、PC-COPIED-SHAPESHIFT-NOT-USABLE@1 をこの規約に入れかえた 96 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR102@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR102-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM", "source": TR102_AGREEMENT_SOURCE,
+     "statement": "PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1: ［へんしん］のメタモンの相手の対戦ポケモンが［すごいへんしん］のメタモンのとき、その今の姿（変身していなければ［すごいへんしん］のメタモン、変身していれば変身した姿）と同じカードとしてあつかう。写した［すごいへんしん］は使えない。「ばける」を持つカードの場面は、PC-COPIED-SHAPESHIFT-NOT-USABLE@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_TRANSFORM_COPIED_POWER（TF1）で止める箇所のうち、effects.copied_form_problems の、写す特殊能力が SuperTransformPower のとき（経路 copied_super_transform_power）。特殊能力を消す力・循環・使用回数・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1878,6 +1890,8 @@ DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR100-SUPER-TRA
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.396: UNRESOLVED_SUPER_TRANSFORM_SOURCE_CHANGE（SV2）のうち、［すごいへんしん］の変身のもとが進化した場面を、CS-KYUURA-PLAY-TR100@1 の規約 PC-SUPER-TRANSFORM-FOLLOWS-EVOLUTION@1（メタモンも、進化したあとの姿と同じカードになる）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR101-TRANSFORM-CHANGE-KNOCKOUT-RETREAT")  # v0.402
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.402: UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）のうち、「にげる」で変身の姿が変わる場面を、CS-KYUURA-PLAY-TR101@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT@1（「にげる」のすぐあとに、きぜつさせる。v0.352 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR102-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM")  # v0.403
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.403: UNRESOLVED_TRANSFORM_COPIED_POWER（TF1）のうち、［へんしん］で、［すごいへんしん］のメタモンを写す場面を、CS-KYUURA-PLAY-TR102@1 の規約 PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1（［へんしん］のメタモンは、［すごいへんしん］のメタモンの姿になる。写した［すごいへんしん］は使えない。相手がほかのポケモンに変身したら、その姿になる。v0.365 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4101,6 +4115,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR101-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.403.0',
+     'work': '［へんしん］のメタモンは、相手の対戦ポケモンが［すごいへんしん］のメタモンでも同じ姿になる。写した［すごいへんしん］は使えない続行規約 1 件（TF1。決定用の一覧の M7）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR102@1）',
+     'document': 'docs/play-convention-tr102-v0.403.md',
+     'base': {'commit': 'be0abb0', 'branch_of_base': 'main（0.402.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR102-* の 2 項目（2026-12-23。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNRESOLVED_TRANSFORM_COPIED_POWER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR102-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
