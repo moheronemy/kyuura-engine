@@ -209,7 +209,7 @@
    "origins": [
     "engine_illegal"
    ],
-   "basis": "IllegalActionError の呼び出し（1 か所）",
+   "basis": "IllegalActionError の呼び出し（2 か所）",
    "scenes": [],
    "case": null,
    "case_status": "not_applicable",

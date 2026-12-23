@@ -1,0 +1,51 @@
+{
+ "format": "kyuura-play-convention-tr95/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr95-v0.391.md",
+ "branch": "claude/l4-metronome-requirements-v0391",
+ "base_commit": "60ddc6d",
+ "engine_version": "0.391.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.389.md",
+  "item": "L4",
+  "statements": [
+   "案 A: 必要な条件がたりないので、「ゆびをふる」を使えない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:dc2577169127e25a66bc62084bb47159bde1391a5903c20efaafdd93f3dea8d6",
+  "scenes": [
+   "UNRESOLVED_COPIED_ATTACK"
+  ],
+  "paths": [
+   "return_to_hand_without_card",
+   "bench_full",
+   "sketch_mirror_move",
+   "requirements_lacking"
+  ],
+  "rulings": "HC9",
+  "record_fields": [
+   "player",
+   "source",
+   "copied",
+   "pokemon_id"
+  ],
+  "replaces": "PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR95",
+  "version": 1,
+  "digest": "sha256:647c5705ec32a2fee19ae027811e721412cc058d1d392e7d891a63ae10ede942",
+  "members": 94,
+  "based_on": "CS-KYUURA-PLAY-TR94@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

@@ -2571,6 +2571,12 @@ class CopyOpponentAttackEffect(AttackEffect):
             problems.append(f"説明の条件 {self.clause!r} は cannot_use か follow_text")
         return problems
 
+    def usage_problem(self, state: GameState, attacker: PokemonInPlay) -> Exception | None:
+        """v0.391: 続行規約（HC9 の経路 ``requirements_lacking``）があるときだけ、どのワザも条件がたりなければ使えない（``resolution.programs.copy_usage_problem``）。"""
+        from .resolution.programs import copy_usage_problem
+
+        return copy_usage_problem(state, attacker, self)
+
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
         return copy_decision_problems(state, use, decision)
 
