@@ -549,6 +549,8 @@ def _lightning_burst(state: GameState, reaction: tuple, after: tuple) -> tuple:
         return after
     stops = E.switch_choice_stops(state, opponent)
     extra: tuple = ()
+    if len(stops) == len(state.players[opponent].bench):
+        raise UnsupportedError(stops[0][1], stops[0][2])  # v0.418: どの控えでも止まるなら、答えのない決定を出さずに、この操作を受け付けない（v0.417 までは状態の確かめのエラーになっていた）
     if stops:
         extra = (("unresolved_choices", tuple(s[0] for s in stops)), ("unresolved_detail", tuple(stops)))
     push_decision(state, kind=SELECT_POKEMON, player=opponent, options=[p.pokemon_id for p in state.players[opponent].bench], resume=RESUME,
@@ -579,6 +581,8 @@ def _vine_pull(state: GameState, reaction: tuple, after: tuple) -> tuple:
         return after
     stops = E.switch_choice_stops(state, opponent)
     extra: tuple = ()
+    if len(stops) == len(state.players[opponent].bench):
+        raise UnsupportedError(stops[0][1], stops[0][2])  # v0.418: どの控えでも止まるなら、答えのない決定を出さずに、この操作を受け付けない（v0.417 までは状態の確かめのエラーになっていた）
     if stops:
         extra = (("unresolved_choices", tuple(s[0] for s in stops)), ("unresolved_detail", tuple(stops)))
     push_decision(state, kind=SELECT_POKEMON, player=opponent, options=[p.pokemon_id for p in state.players[opponent].bench], resume=RESUME,

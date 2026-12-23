@@ -1237,7 +1237,7 @@ def after_power(state: GameState, ctx: Context, *, knock_outs: bool, converted=N
     if converted is not None:
         _knock_out_to_energy(res, converted)
         return
-    reverted = E.transform_ended_ids(state)  # v0.352: 変身の姿が変わって HP がのっているダメージ以下になったポケモン（TK1 の続行規約。すぐあとに判定する）
+    reverted = E.transform_ended_ids(state) | E.left_active_ids(state)  # v0.352: 変身の姿が変わって HP がのっているダメージ以下になったポケモン（TK1 の続行規約。すぐあとに判定する）。v0.418: MH1 も
     _settle_outside_attack(res)  # v0.61: ［ずらかる］（ダメージスワップ・のろい・こっそりかみつく・「ばける」で残りHPが「10」になった）
     gone = knocked(res)
     if gone and not knock_outs and not all(pokemon.pokemon_id in reverted for _, pokemon in gone):
@@ -1329,7 +1329,7 @@ def after_trainer(state: GameState, ctx: Context) -> None:
     E.release_frozen_forms(state, effect_end=E.TRANSFORM_TRAINER_END_PATH)  # v0.124: トレーナーカードの効果が終わったので、固定した変身の状態を解除する（使ったあとのきぜつの処理の前。TK1）
     res = Resolution(state, catalog=ctx.catalog, trace=ctx.trace, dormant=dormant_scram(ctx.original))
     state.phase = Phase.MAIN
-    reverted = E.transform_ended_ids(state)  # v0.352: 変身の姿が変わって HP がのっているダメージ以下になったポケモン（TK1 の続行規約）
+    reverted = E.transform_ended_ids(state) | E.left_active_ids(state)  # v0.352: 変身の姿が変わって HP がのっているダメージ以下になったポケモン（TK1 の続行規約）。v0.418: MH1 も
     _settle_outside_attack(res)  # v0.61: ［ずらかる］（バトル場は穴だらけ!の 10 ダメージで残りHPが「10」になった）
     # v0.57: 錯乱ジムで相手プレイヤーがかわりに使った退化スプレーは、使ったプレイヤー（番でないプレイヤー）のポケモンを退化させるので、両方のプレイヤーを見る（今の番に
     # 退化したほかのポケモンは、ワザのあとのきぜつの処理で残らない）

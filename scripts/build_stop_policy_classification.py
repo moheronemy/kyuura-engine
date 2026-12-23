@@ -1776,6 +1776,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-TRANSFORMS-COPY-BASIC-ENTRY@1: ［すごいへんしん］で、進化元を重ねずに出して「たねポケモン」としてあつかう進化カードを選んだメタモンは、種類も「たねポケモン」としてだけあつかう。［へんしん］の場面は、PC-TRANSFORM-COPIES-BASIC-ENTRY@1 と同じ。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_REVIVED_BASIC（TF3）で止める箇所（effects.copied_form_problems。経路 revived_basic）と、［すごいへんしん］の種類（effects.copies_basic_entry。経路 super_revived_basic。止まらない場面）。FE1・厳密側の停止は active のまま"},
 ]
+# v0.418（docs/play-convention-tr112-v0.418.md）: バトル場をはなれて「きょだいか」の効果が消え、最大HP がのっているダメージ以下に下がったポケモンを、すぐあとに「きぜつ」させる続行規約の採用（2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O1 の案 A）。この記録は実装と同じ単位で入力へ
+TR112_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-24",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O1 の案 A: はなれられる。控えにもどったすぐあとに、きぜつさせる。相手はサイドを 1 枚取る。入れ方は続行規約・1 項目 1 版。規約 PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT@1・集合 CS-KYUURA-PLAY-TR112@1・TR112 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR112-SET", "source": TR112_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR112@1（CS-KYUURA-PLAY-TR111@1 の 99 規約のうち、PC-STADIUM-REPLACED-KNOCKOUT@1 をこの規約に入れかえた 99 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR112@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR112-LEFT-ACTIVE-MAX-HP-KNOCKOUT", "source": TR112_AGREEMENT_SOURCE,
+     "statement": "PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT@1: バトル場をはなれて最大HP を決まった数にする効果が消え、最大HP がのっているダメージ以下に下がったポケモンは、控えにもどったすぐあと（入れ替えた「にげる」・トレーナー・特殊能力の処理の終わり）に「きぜつ」する。スタジアムが入れかわる場面は、PC-STADIUM-REPLACED-KNOCKOUT@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_MAX_HP_DROP（MH1）で止める箇所のうち、v0.407 の経路と、「にげる」（engine._retreat_knockouts）・トレーナーと特殊能力の入れ替え（effects._switch_active_with_bench）で「きょだいか」の効果が消える場面（経路 left_active）。ほかの箇所・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2018,6 +2030,8 @@ DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR110-COPIED-CH
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.415: UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER（SV3）のうち、［すごいへんしん］で、［ばける］を持つポケモンを選ぶ場面を、CS-KYUURA-PLAY-TR110@1 の規約 PC-COPIED-CHANGING-POWERS-NOT-USABLE@1（選べる。タケシのキュウコンの姿になる。写した［ばける］は使えない。v0.395 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR111-TRANSFORMS-COPY-BASIC-ENTRY")  # v0.416
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.416: UNRESOLVED_TRANSFORM_REVIVED_BASIC（TF3）のうち、［すごいへんしん］で、「たねポケモン」としてあつかう進化カードを選ぶ場面を、CS-KYUURA-PLAY-TR111@1 の規約 PC-TRANSFORMS-COPY-BASIC-ENTRY@1（［へんしん］とそろえて、「たねポケモン」だけとしてあつかう。「進化ポケモン」を条件にする効果には当たらない。v0.404 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR112-LEFT-ACTIVE-MAX-HP-KNOCKOUT")  # v0.418
+DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.418: UNRESOLVED_MAX_HP_DROP（MH1）のうち、バトル場をはなれて「きょだいか」の効果が消える場面を、CS-KYUURA-PLAY-TR112@1 の規約 PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT@1（はなれられる。控えにもどったすぐあとに、きぜつさせる。相手はサイドを 1 枚取る。v0.407 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4351,6 +4365,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_REVIVED_BASIC の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR111-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.418.0',
+     'work': 'バトル場をはなれて「きょだいか」の効果が消え、最大HP がのっているダメージ以下に下がったポケモンを、すぐあとに「きぜつ」させる続行規約 1 件（MH1。決定用の一覧の O1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR112@1）',
+     'document': 'docs/play-convention-tr112-v0.418.md',
+     'base': {'commit': 'f8d36ee', 'branch_of_base': 'main（0.417.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR112-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-KNOCKOUT-READINGS の合意・注記）',
+                         'UNRESOLVED_MAX_HP_DROP の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR112-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

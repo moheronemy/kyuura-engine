@@ -209,6 +209,9 @@ from .effects import (
     MAX_HP_DROP_CODE,
     STADIUM_REPLACED_PATH,
     stadium_replaced_knockouts,
+    LEFT_ACTIVE_PATH,
+    left_active_drops,
+    left_active_ids,
     max_hp_drop_error,
     max_hp_drops,
     MaxHpOrderUndetermined,
@@ -1830,7 +1833,7 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
     """
     p, active, index, cost, discard, chases, pursuits = check_retreat(state, cmd)
     after_switch = (_retreat_reaction_check(state, cmd.player, active, index, chases, pursuits) if pursuits else None) or ()  # v0.353: 続行規約で、入れ替えのあとに受ける「おいうち」
-    reverted = _retreat_transform_knockouts(state, cmd.player, discard, index)  # v0.402: 続行規約で、入れ替えのすぐあとに「きぜつ」させるポケモン
+    reverted = _retreat_knockouts(state, cmd.player, discard, index)  # v0.402・v0.418: 続行規約で、入れ替えのすぐあとに「きぜつ」させるポケモン
     returns = energy_discard_plan(state, active, discard, cause=DISCARD_BY_RETREAT)  # v0.82: リサイクルエネルギー（トラッシュに置いたあと、ログ retreat のあとにもどす）
     for uid in discard:
         active.energy.remove(uid)
@@ -1876,10 +1879,9 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
     if balloon is not None:
         discard_attached_tool(state, active, balloon[0], TOOL_RETREAT)  # v0.81: ふうせんのみ（「にげる」とき、このカードをトラッシュする）
     if reverted:
-        lookup = continuation_for_path(state, TRANSFORM_REVERT_KO_CODE, TRANSFORM_RETREAT_PATH)
         settle_super_transforms(state)
-        for owner, pokemon_id in reverted:
-            record_application(state, lookup, player=cmd.player, pokemon_id=pokemon_id, target_owner=owner, element=TRANSFORM_RETREAT_PATH)
+        for owner, pokemon_id, code, path in reverted:
+            record_application(state, continuation_for_path(state, code, path), player=cmd.player, pokemon_id=pokemon_id, target_owner=owner, element=path)
     # v0.87（docs/movement-damage-reactions-v0.87.md 3 章）: 入れ替えの事実への反応（ベンチにもどったポケモンの［やけのこり］・控えから出たポケモンへの相手の［まきびし］）。
     # 反応があれば、相手の［おとしあな］も同じ時点の反応として扱い（順番は番のプレイヤー）、そのあと場を整える（きぜつ・交代・同じ番）。なければ v0.86 までと同じ
     movement.note_switch(state, cmd.player, active, p.active)
@@ -2024,12 +2026,14 @@ def _retreat_max_hp_drop_check(state: GameState, player: int, discard: tuple[int
 
     v0.402（docs/play-convention-tr101-v0.402.md。TK1。決定用の一覧の M1）: 変身の姿が変わって下がるポケモン（ベンチにもどるメタモン・相手の対戦ポケモンが入れかわるメタモン）は TK1 で
     止める（v0.401 までは MH1 のコードだった。止める場面は同じ）。下がるのがそのポケモンだけで続行規約（経路 ``retreat``）があれば止めない（「にげる」のすぐあとにきぜつさせる。
-    ``_retreat_transform_knockouts``）。「にげる」へのほかの反応のダメージがかかわる場面は、規約があっても止める。"""
-    _retreat_transform_knockouts(state, player, discard, index)
+    ``_retreat_knockouts``）。「にげる」へのほかの反応のダメージがかかわる場面は、規約があっても止める。
+
+    v0.418（docs/play-convention-tr112-v0.418.md。MH1。決定用の一覧の O1）: ベンチにもどって「きょだいか」の効果が消えるにげるポケモンも、続行規約（経路 ``left_active``）があれば同じ。"""
+    _retreat_knockouts(state, player, discard, index)
 
 
-def _retreat_transform_knockouts(state: GameState, player: int, discard: tuple[int, ...], index: int) -> list[tuple[int, int]]:
-    """v0.402: ``_retreat_max_hp_drop_check`` の確かめ。止めなければ、「にげる」のすぐあとに続行規約（経路 ``retreat``）で「きぜつ」させるポケモン（持ち主, 番号）を返す（なければ空）。状態を変えない。"""
+def _retreat_knockouts(state: GameState, player: int, discard: tuple[int, ...], index: int) -> list[tuple[int, int, str, str]]:
+    """v0.402: ``_retreat_max_hp_drop_check`` の確かめ。止めなければ、「にげる」のすぐあとに続行規約で「きぜつ」させるポケモン（持ち主, 番号, 停止コード, 経路）を返す（なければ空）。状態を変えない。"""
     trial = state.clone()
     tp = trial.players[player]
     active = tp.active
@@ -2047,16 +2051,20 @@ def _retreat_transform_knockouts(state: GameState, player: int, discard: tuple[i
         if restored and not drops:
             raise scram_restored_error(restored)
         reverted = revert_ko_drops(state, trial, drops)
-        if reverted and len(reverted) == len(drops):
+        left = left_active_drops(state, trial, drops)
+        same = reverted or left  # 変身の姿の変化（TK1）か、「きょだいか」の効果が消えること（MH1）か、どちらか 1 つだけが理由のとき
+        if same and len(same) == len(drops):
+            code, path = (TRANSFORM_REVERT_KO_CODE, TRANSFORM_RETREAT_PATH) if reverted else (MAX_HP_DROP_CODE, LEFT_ACTIVE_PATH)
             movement.note_switch(trial, player, active, tp.active)
             for reaction in movement.take(trial):
                 for step in reaction[2]:
                     if step[0] == movement.SPIKES:
                         movement.power_damage(trial, step)
-            if (restored or continuation_for_path(state, TRANSFORM_REVERT_KO_CODE, TRANSFORM_RETREAT_PATH) is None or retreat_trap_powers(state, player)
+            if (restored or continuation_for_path(state, code, path) is None or retreat_trap_powers(state, player)
                     or retreat_chase_holders(state, player) or retreat_pursuits(state, state.players[player].active) or knocked_by_hp(trial, tp.active)):
-                revert_ko_drop_check(state, trial, drops)  # TK1。［おとしあな］・［CHASE］・おいうち・出たポケモンが［まきびし］できぜつする場面は、きぜつの順番が決まらない
-            return [(owner, pokemon.pokemon_id) for owner, pokemon in reverted]
+                revert_ko_drop_check(state, trial, drops)
+                raise max_hp_drop_error(drops)  # TK1・MH1。［おとしあな］・［CHASE］・おいうち・出たポケモンが［まきびし］できぜつする場面は、きぜつの順番が決まらない
+            return [(owner, pokemon.pokemon_id, code, path) for owner, pokemon in same]
     if drops:
         raise max_hp_drop_error(drops)
     return []
@@ -3140,6 +3148,7 @@ def check_invariants(state: GameState) -> list[str]:
                 _counter_knocked_out_attacker_awaiting(state, player, pokemon) or _ko_prevention_awaiting(state, player, pokemon)
                 or _attack_damage_awaiting(state, player, pokemon)
                 or _sinkhole_guard_awaiting(state, player, pokemon)
+                or state.decision is not None and state.decision.resume != "attack" and pokemon is not state.players[player].active and pokemon.pokemon_id in left_active_ids(state)  # v0.418
             ):
                 problems.append(f"ポケモン {pokemon.card} が HP 以上のダメージで場に残っている")
             if (pokemon.evolution_stack or pokemon.devolved_turn is not None) and evolve_events is None:
