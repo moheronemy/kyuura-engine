@@ -10079,6 +10079,10 @@
     [
      "PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK",
      1
+    ],
+    [
+     "PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK",
+     1
     ]
    ]
   },

@@ -1501,6 +1501,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_LOCK_ON_PROTECTED_TARGET'],
      'note': 'LO1 の停止コードの全体'},
 })
+# v0.433（docs/play-convention-tr124-v0.433.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.426.md）の P7 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.433.0',
+     'set': ['CS-KYUURA-PLAY-TR124', 1],
+     'document': 'docs/play-convention-tr124-v0.433.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.426.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK', 1],
+     'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
+     'note': 'OM1 の規約に、「このカードがバトル場にいるかぎり」と書く「バトル場をはなれられない」効果の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
