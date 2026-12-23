@@ -1824,6 +1824,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK@1: オニスズメの「オウムがえし」は、前の相手の番に相手のワザで受けた続く効果が「バトル場をはなれられない」効果 1 つだけのときも、それを 1 度だけ与える。与えた効果は、もとのワザの説明と同じ長さだけ続く。効果を決めるコインは投げない。ほかの場面は、PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN@1 と同じ。",
      "reading": "停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）で止める箇所（programs.ReflectCheck）のうち、v0.367 の経路と、受けた「バトル場をはなれられない」効果（経路 leave_lock）。ほかの続く効果・厳密側の停止は active のまま"},
 ]
+# v0.422（docs/play-convention-tr116-v0.422.md）: 「チェンジダメージ」で相手が効果を受けないときは、取り替えず、どちらのダメージカウンターも変えない続行規約の採用（2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O5 の案 A）。この記録は実装と同じ単位で入力へ
+TR116_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-24",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O5 の案 A: 取り替えない。どちらのダメージカウンターも変わらない。入れ方は続行規約・1 項目 1 版。規約 PC-COUNTER-SWAP-NOT-DONE@1・集合 CS-KYUURA-PLAY-TR116@1・TR116 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR116-SET", "source": TR116_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR116@1（CS-KYUURA-PLAY-TR115@1 の 99 規約のうち、PC-COUNTER-SHIFT-OWN-SIDE-ONLY@1 をこの規約に入れかえた 99 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR116@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR116-COUNTER-SWAP-NOT-DONE", "source": TR116_AGREEMENT_SOURCE,
+     "statement": "PC-COUNTER-SWAP-NOT-DONE@1: 「自分にのっているダメージカウンターすべてと、相手にのっているダメージカウンターすべてを、取り替える」というワザで、相手がその効果を受けないとき、取り替えず、どちらのダメージカウンターも変えない。自分の側からとりのぞいて相手にのせるワザは、PC-COUNTER-SHIFT-OWN-SIDE-ONLY@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_COUNTER_TRANSFER_PROTECTED（CX1）で止める箇所のうち、v0.338 の経路と、programs.SwapCounters（経路 swap_with_opponent）。のせかえるワザ・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2074,6 +2086,8 @@ DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR114-TRANSFORM
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.420: UNRESOLVED_TRANSFORM_ENERGY_COUNT（TE1・SV5）のうち、1 枚選んで控えにつけかえる場面を、CS-KYUURA-PLAY-TR114@1 の規約 PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED@1（どの色の基本エネルギーカードも「雷」として選び、控えにつけられる。［すごいへんしん］のメタモンも同じ。v0.408・v0.414 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR115-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK")  # v0.421
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.421: UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）のうち、受けた「バトル場をはなれられない」効果を与える場面を、CS-KYUURA-PLAY-TR115@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK@1（ダメージといっしょに、その効果も 1 度だけ与える。相手は、次の相手の番が終わるまで、バトル場をはなれられない。コインは投げない。v0.367 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-NULLIFIED-COINS"]["agreements"].append("AGR-PLAY-TR116-COUNTER-SWAP-NOT-DONE")  # v0.422
+DECISION_STATUS["DEC-NULLIFIED-COINS"]["note"] += "。v0.422: UNRESOLVED_COUNTER_TRANSFER_PROTECTED（CX1）のうち、取り替えるワザで、相手が効果を受けない場面を、CS-KYUURA-PLAY-TR116@1 の規約 PC-COUNTER-SWAP-NOT-DONE@1（取り替えない。どちらのダメージカウンターも変わらない。v0.338 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4451,6 +4465,17 @@ UPDATES = [
                          'UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR115-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.422.0',
+     'work': '「チェンジダメージ」で相手が効果を受けないときは、取り替えず、どちらのダメージカウンターも変えない続行規約 1 件（CX1。決定用の一覧の O5）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR116@1）',
+     'document': 'docs/play-convention-tr116-v0.422.md',
+     'base': {'commit': 'da3ded1', 'branch_of_base': 'main（0.421.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR116-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-NULLIFIED-COINS の合意・注記）',
+                         'UNRESOLVED_COUNTER_TRANSFER_PROTECTED の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR116-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
