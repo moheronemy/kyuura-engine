@@ -1189,6 +1189,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER'],
      'note': 'SV3 の規約に、［すごいへんしん］のメタモンを選ぶ経路を加えたもの。使用回数の場面は入っていない'},
 })
+# v0.396（docs/play-convention-tr100-v0.396.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.389.md）の L6 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-SUPER-TRANSFORM-FOLLOWS-EVOLUTION": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.396.0',
+     'set': ['CS-KYUURA-PLAY-TR100', 1],
+     'document': 'docs/play-convention-tr100-v0.396.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.389.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-SUPER-TRANSFORM-FOLLOWS-EVOLUTION', 1],
+     'scenes': ['UNRESOLVED_SUPER_TRANSFORM_SOURCE_CHANGE'],
+     'note': 'SV2 の規約のうち、変身のもとが進化した場面。退化・ばける・変身・［エネエネ］は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

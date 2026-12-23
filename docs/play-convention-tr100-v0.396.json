@@ -1,0 +1,86 @@
+{
+ "format": "kyuura-play-convention-tr100/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr100-v0.396.md",
+ "branch": "claude/l6-source-evolution-v0396",
+ "base_commit": "a612040",
+ "engine_version": "0.396.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.389.md",
+  "item": "L6",
+  "statements": [
+   "案 A: メタモンも、進化したあとの姿と同じカードになる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SUPER-TRANSFORM-FOLLOWS-EVOLUTION",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f8511c929df752a62393daf675f6cb732511c3bd95d500cc9fd4a02b2771ff5f",
+  "scenes": [
+   "UNRESOLVED_SUPER_TRANSFORM_SOURCE_CHANGE"
+  ],
+  "paths": [
+   "source_evolved"
+  ],
+  "rulings": "SV2",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target",
+   "card"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR100",
+  "version": 1,
+  "digest": "sha256:63620497e5382894ac95fd6c59dbedfc332a8b70db68922a16fc6a2cfcecc944",
+  "members": 96,
+  "based_on": "CS-KYUURA-PLAY-TR99@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "7bec6b7",
+  "set": "CS-KYUURA-PLAY-TR100@1",
+  "games": 1,
+  "calls": [
+   1430
+  ],
+  "rejections_before": 3,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr100_v0_396.py",
+  "new_tests": 14,
+  "full": [
+   {
+    "commit": "7bec6b7",
+    "modules": 569,
+    "tests": 11534,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "3f10061",
+    "modules": 569,
+    "tests": 11534,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
