@@ -6820,7 +6820,11 @@
     "docs/rocket-snorlax-v0.17b.md"
    ],
    "candidate": "PC-REACTION-DOUBLE-KNOCKOUT",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_COUNTER_TRANSFER_PROTECTED",

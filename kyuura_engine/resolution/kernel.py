@@ -2555,6 +2555,7 @@ def counters_to_damage_source_on_heads(res: Resolution, fs: FrameState, deferred
     amount = effect.counters * state.rules.damage_per_counter
     before = target.damage
     hp = hp_of(state, target)
+    simultaneous = None  # v0.382: 同時のきぜつとして扱う続行規約（勝ち負けが変わる場面だけ）
     if before < hp <= before + amount:
         others = [(o, p) for o, p in knocked(res) if p is not target]
         if others:
@@ -2563,17 +2564,29 @@ def counters_to_damage_source_on_heads(res: Resolution, fs: FrameState, deferred
             ends = [(taken[player] and taken[player] >= len(state.players[player].prizes))
                     or not [p for p in state.players[player].in_play() if all(p is not k for _, k in gone)] for player in (0, 1)]
             if any(ends):
+                # v0.382（docs/play-convention-tr88-v0.382.md。決定用の一覧の K4）: 続行規約があれば、特殊能力の「はんげき」（v0.243〜v0.245）と同じく、同時のきぜつとして扱う
+                from ..conventions import continuation_for
+
+                simultaneous = continuation_for(state, "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT")
+            if any(ends) and simultaneous is None:
                 raise res.question("counterattack_double_knockout", f"はんげきのツメ {attached.card} → ポケモン {target.pokemon_id}",
                                    UnsupportedError("UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT",
                                                     f"はんげきのツメのダメージカウンター {effect.counters} 個でポケモン {target.pokemon_id} もきぜつする: ワザによるきぜつと、"
                                                     "それがはたらかせたどうぐの効果によるきぜつが「同時に「きぜつ」した」ことになるか（p.324）は決められず、どちらのきぜつを先に処理"
                                                     "するかで勝ち負けが変わる（C18 と同じ問い）"))
+    if simultaneous is not None:
+        from ..conventions import record_application
+
+        record_application(state, simultaneous, player=owner, source=str(fs.frame.attack_key), pokemon_id=instance.pokemon_id, target_owner=target_owner, target=target.pokemon_id)
     target.damage += amount
     state.add_event("tool_damage_counters", **base, target_player=target_owner, target_pokemon=target.card, target_pokemon_id=target.pokemon_id,
                     counters=effect.counters, total_damage=target.damage)
     track_ko(res, fs, target, before)
     if before < hp <= target.damage:
         res.ko_prevention_able[target.pokemon_id] = False  # ダメージカウンターでは「こんじょう」を使えない（G3〜G7）
+    if simultaneous is not None and _other_ko_window_effects(res, exp_all_group=True):
+        # v0.382: 同じきぜつの判定ではたらくほかの効果（こんじょう・きあいのハチマキなど）があれば、特殊能力の「はんげき」（v0.243）と同じく、続行規約でも止める
+        raise res.question("counterattack_double_knockout", f"はんげきのツメ {attached.card} → ポケモン {target.pokemon_id}（同じきぜつの判定のほかの効果）")
     holder = state.find_pokemon(instance.pokemon_id)
     if holder is None or attached not in holder[1].trainers:
         raise RuntimeError(f"はんげきのツメ {attached.card} が、ポケモン {instance.pokemon_id} についていない（エンジンの不具合）")

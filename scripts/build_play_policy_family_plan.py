@@ -1033,6 +1033,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNSUPPORTED_COPIED_ATTACK', 'UNSUPPORTED_MIRROR_MOVE_ATTACK'],
      'note': '写したワザの、番をまたぐ自分への効果の規約（v0.282 の場面と、別のワザのダメージを変える効果）。TR87 では v0.282 の規約と入れかえている'},
 })
+# v0.382（docs/play-convention-tr88-v0.382.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K4 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.382.0',
+     'set': ['CS-KYUURA-PLAY-TR88', 1],
+     'document': 'docs/play-convention-tr88-v0.382.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT', 1],
+     'scenes': ['UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT'],
+     'note': 'C18 の規約のうち、はんげきのツメ。ほかのきぜつの効果と重なる場面は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

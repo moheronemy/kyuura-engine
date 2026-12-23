@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr88/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr88-v0.382.md",
+ "branch": "claude/k4-counter-claw-double-ko-v0382",
+ "base_commit": "8aff8cd",
+ "engine_version": "0.382.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K4",
+  "statements": [
+   "案 A: 同時のきぜつとして処理し、勝ち負けの表で決める"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:174d8e051d50a6fcba0e18c7c2b8054a8dcd77b9fa7f77d36f8356967abd461a",
+  "scenes": [
+   "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+  ],
+  "paths": [],
+  "rulings": "C18",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "target"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR88",
+  "version": 1,
+  "digest": "sha256:79c13369c720c002ca0d96a66a7839241e65e7f254e4904abe0d2131b80dbe62",
+  "members": 90,
+  "based_on": "CS-KYUURA-PLAY-TR87@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "ab9aac3",
+  "set": "CS-KYUURA-PLAY-TR88@1",
+  "games": 1,
+  "calls": [
+   1873
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr88_v0_382.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "ab9aac3",
+    "modules": 556,
+    "tests": 11382,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "2c63306",
+    "modules": 556,
+    "tests": 11382,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
