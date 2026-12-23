@@ -1228,6 +1228,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
      'note': 'TF1 の規約に、［すごいへんしん］を写す経路を加えたもの'},
 })
+# v0.404（docs/play-convention-tr103-v0.404.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.401.md）の M6 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-COPIES-BASIC-ENTRY": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.404.0',
+     'set': ['CS-KYUURA-PLAY-TR103', 1],
+     'document': 'docs/play-convention-tr103-v0.404.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.401.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-COPIES-BASIC-ENTRY', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_REVIVED_BASIC'],
+     'note': 'TF3 の規約。［すごいへんしん］と退化の場面は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

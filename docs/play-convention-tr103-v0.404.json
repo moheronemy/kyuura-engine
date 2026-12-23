@@ -1,0 +1,47 @@
+{
+ "format": "kyuura-play-convention-tr103/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr103-v0.404.md",
+ "branch": "claude/m6-revived-basic-v0404",
+ "base_commit": "2e4a70d",
+ "engine_version": "0.404.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.401.md",
+  "item": "M6",
+  "statements": [
+   "案 A: メタモンは、その進化カードの姿（HP・ワザ・特殊能力）になる。種類は「たねポケモン」としてあつかう"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-COPIES-BASIC-ENTRY",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:7bf73f1f2892d95285d56c5bd758175a2a2c07da0e7adc5fca7a37ec4d020e72",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVIVED_BASIC"
+  ],
+  "paths": [
+   "revived_basic"
+  ],
+  "rulings": "TF3",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR103",
+  "version": 1,
+  "digest": "sha256:3191b7b3c030745e16904a5ba18431cb38df80ed21d15a7c18e83195fc47aa19",
+  "members": 97,
+  "based_on": "CS-KYUURA-PLAY-TR102@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

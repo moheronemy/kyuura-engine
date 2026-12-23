@@ -15790,6 +15790,30 @@ def treated_as_basic(state: GameState, pokemon: PokemonInPlay) -> bool:
     return entry is not None and entry.card == pokemon.card and not copied_form(state, pokemon)
 
 
+def copies_basic_entry(state: GameState, pokemon: PokemonInPlay) -> bool:
+    """v0.404（docs/play-convention-tr103-v0.404.md。TF3。決定用の一覧の M6）: ``pokemon`` が［へんしん］で、「たねポケモン」としてあつかう進化カード（``treated_as_basic``）の姿になっているか。
+    変身しているポケモンは変身の対象と同じ種類としてあつかう（GR-2000-P324-TRANSFORM-NAME-AND-KIND）。続行規約がなければ、この姿の状態は ``copied_form_problems`` が受け付けない。"""
+    form = current_form(state, pokemon)
+    found = state.find_pokemon(form.defender) if form.kind == FORM_TRANSFORM and form.defender is not None else None
+    return found is not None and found[1].card == form.card and treated_as_basic(state, found[1])
+
+
+REVIVED_BASIC_PATH = "revived_basic"  # v0.404: TF3 の続行規約の経路
+
+
+def revived_basic_lookup(state: GameState):
+    """v0.404: ［へんしん］のメタモンの相手の対戦ポケモンが、「たねポケモン」としてあつかう進化カードでも止めない続行規約（なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, TRANSFORM_REVIVED_CODE, REVIVED_BASIC_PATH)
+
+
+def revived_basic_copies(state: GameState) -> list[tuple[int, int, int]]:
+    """v0.404: ``copies_basic_entry`` のポケモンの (持ち主, 番号, 変身のもとの番号)。状態を変えない。"""
+    return [(owner, player.active.pokemon_id, current_form(state, player.active).defender) for owner, player in enumerate(state.players)
+            if player.active is not None and not state.is_face_down(player.active) and copies_basic_entry(state, player.active)]
+
+
 def copied_form(state: GameState, pokemon: PokemonInPlay) -> bool:
     """今の姿が、いちばん上のカードでないカード（［へんしん］・「ばける」）か（v0.114）。"""
     return current_form(state, pokemon).card != pokemon.card
@@ -15807,7 +15831,7 @@ def field_stage(state: GameState, pokemon: PokemonInPlay) -> str:
       いちばん上のあいだ ``FIELD_BASIC``（下にカードのない進化カードを、ほかの理由で進化ポケモンとしない。その上に進化したら、いちばん上の進化カードで ``FIELD_EVOLVED``）"""
     form = form_def(state, pokemon)
     if form.is_evolution_pokemon:
-        return FIELD_BASIC if treated_as_basic(state, pokemon) else FIELD_EVOLVED
+        return FIELD_BASIC if treated_as_basic(state, pokemon) or copies_basic_entry(state, pokemon) else FIELD_EVOLVED
     if form.is_baby_pokemon:
         return FIELD_BABY
     if not copied_form(state, pokemon) and evolved_from_baby(state, pokemon):
@@ -20508,7 +20532,7 @@ def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -
         if defender.disguise is not None or state.card_def(defender.card).play_role is not None:
             problems.append((TRANSFORM_TARGET_CODE, f"{where}: {TRANSFORM_TARGET_REASON}"))
             return problems
-        if treated_as_basic(state, defender):
+        if treated_as_basic(state, defender) and revived_basic_lookup(state) is None:  # v0.404: 続行規約があれば、この姿になってよい（種類は ``field_stage``）
             # v0.120（TF3。docs/fossil-basic-virtual-attacks-v0.120.md 6 章）: 写す相手が、進化元を重ねずに出してたねポケモンとしてあつかう進化カード
             problems.append((TRANSFORM_REVIVED_CODE, f"{where}: {TRANSFORM_REVIVED_REASON}"))
             return problems
