@@ -663,7 +663,7 @@ def answer(state: GameState, decision, choices: tuple[int, ...]) -> tuple:
         slot = _slot(state, holder, reaction[3], reaction[4]) if holder is not None else None
         key = str(slot.key) if slot is not None else str(E.PowerKey(state.cards[reaction[3]].card_id, reaction[4]))
         E._switch_active_with_bench(state, opponent, choices[0], power=key, settles=E.LEFT_ACTIVE_REACTION_PATH)
-        return ()
+        return M.take(state)  # v0.435: 入れ替えの事実への反応（ベンチにもどったマグカルゴの［やけのこり］）。［つるでひっぱる］と同じく、待っている反応の前に処理する
     if tag == "vine":
         # v0.122: ［つるでひっぱる］の入れ替え（相手プレイヤーが選んだ控え）。入れ替えの事実への反応（相手の新しい対戦ポケモンへの［まきびし］など）は、待っている反応の前に処理する
         owner, pid = reaction[1], reaction[2]
