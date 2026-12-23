@@ -3530,9 +3530,44 @@ SETS = MappingProxyType({
                                     description="v0.380 の開発用の部分的な集合: CS-KYUURA-PLAY-TR85@1 の 88 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.381（docs/play-convention-tr87-v0.381.md）: 写したワザの「次の自分の番の、別のワザのダメージを変える」効果は、写したポケモンが持つ（HC9。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K15）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR87@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.282 の PC-COPIED-SELF-ATTACK-LOCK-HELD@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR87_SET_ID = "CS-KYUURA-PLAY-TR87"
+TR87_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K15 の案 A: 使える。次の自分の番に、また同じカードのワザを写して使ったら、ダメージが変わる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR87_REFERENCES = ('docs/play-convention-tr87-v0.381.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/play-convention-tr33-v0.282.md',
+ 'docs/copied-lasting-effects-v0.279.md')
+
+COPIED_NEXT_TURN_EFFECTS_HELD_ID = "PC-COPIED-NEXT-TURN-EFFECTS-HELD"
+
+_TR87_CONVENTIONS = (
+    Convention(COPIED_NEXT_TURN_EFFECTS_HELD_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ほかのワザを自分のワザとして使うワザで、「次の自分の番、このカードが使う（別のワザ）のダメージは…」と書くワザを使ったら、その効果は使ったポケモンが持つ。次の自分の番に、そのポケモンが同じカードのその別のワザを写して使ったら、ダメージが変わる。ほかの場面は、PC-COPIED-SELF-ATTACK-LOCK-HELD@1 と同じ",
+               content={'adoption': TR87_ADOPTION,
+                        'applies_when': '相手のワザ・受けたワザ・前の番に使われたワザを自分のワザとして使う要素で、写すワザの効果が paths のどれかのとき',
+                        'earlier_sites': 'PC-COPIED-SELF-ATTACK-LOCK-HELD@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['copied_self_attack_lock', 'copied_next_turn_damage'],
+                        'path_meanings': {'copied_next_turn_damage': '写したワザの、次の自分の番に同じカードの別のワザのダメージを変える効果（「たかくとぶ」・「つるぎのまい」・「きあいだめ」など）'},
+                        'identification': '停止コード UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.282 と同じ項目（ワザを使ったプレイヤー・宣言したワザ・使ったポケモンの場の番号・写したワザ）', 'effect': '写したワザを印刷したカードの id とワザの位置で、効果を使ったポケモンに与える', 'order': '効果を与える記録のすぐ前に記録する'},
+                        'record': ['player', 'source', 'pokemon_id', 'copied'],
+                        'unchanged': ['ワンリキーの「きあいいっぱつ」・「ロックオン」・場に出てから1回しか使えないワザ（止める）', '写したポケモンが、同じ名前の自分のワザを使ったとき（変わらない）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-COPIED-SELF-ATTACK-LOCK-HELD", 1),),
+               scenes=('UNSUPPORTED_COPIED_ATTACK', 'UNSUPPORTED_MIRROR_MOVE_ATTACK'), references=TR87_REFERENCES),
+)
+TR87_MEMBERS = tuple((c.id, c.version) for c in _TR87_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR87_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR87_SET_ID, 1): ConventionSet(TR87_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR86_SET_ID, 1)].members if m != ("PC-COPIED-SELF-ATTACK-LOCK-HELD", 1)) + TR87_MEMBERS,
+                                    description="v0.381 の開発用の部分的な集合: CS-KYUURA-PLAY-TR86@1 の 89 規約のうち、PC-COPIED-SELF-ATTACK-LOCK-HELD@1 を、その箇所と新しい経路を持つ PC-COPIED-NEXT-TURN-EFFECTS-HELD@1 に入れかえた 89 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3656,6 +3691,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS", 1): "sha256:d26e087bc8645fa34bea7fe1e868cc8cf9ed283261c05eb471c41fa584a00ff5",  # v0.378: ワザを使うときのコインを、［XXXXX］のコインより先に投げ、ワザが失敗したら［XXXXX］のコインは投げない（XP1）
     ("PC-SKETCH-FAILS-ON-FIRST-TURN", 1): "sha256:c7548a8f6510640108869367b817340ff82fd354b1be83c97ff3124280b65381",  # v0.379: 先攻の最初の番の「スケッチ」は、使うことはできるが失敗する（SK1）
     ("PC-FIELD-SUPPRESSION-SPARES-PROTECTED", 1): "sha256:a18c5f30b027981370059f281bcaa320c7d728954484ff7e01d06471529272fa",  # v0.380: 「やみのはどう」を受けない相手のポケモンの特殊能力は、止まらない（DW2）
+    ("PC-COPIED-NEXT-TURN-EFFECTS-HELD", 1): "sha256:2cb8e2161924294afaed614e25664517656d474462548e55da70c00d41e99a7c",  # v0.381: 写したワザの「次の自分の番の、別のワザのダメージを変える」効果は、写したポケモンが持つ（HC9）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3745,6 +3781,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR84", 1): "sha256:70c289dd134b4d93e30842a8cf3b4d29d420f4aa601a27b6ba5b1fc78b1ced74",  # v0.378: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR85", 1): "sha256:3357f0e5c13746c76aa69eaee28d02fa0e0acd83fd2b11984168ee1e74c2c1d3",  # v0.379: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR86", 1): "sha256:73d1dc626a02b7cd0f3ce2cbf86e8597266d9c7e7d903e0016a95d3555bb6a7f",  # v0.380: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR87", 1): "sha256:b502c40edd0ae907de2a888683151cfc5475548981744a2612b9e26d5df9b98e",  # v0.381: 開発用の部分的な集合
 })
 
 

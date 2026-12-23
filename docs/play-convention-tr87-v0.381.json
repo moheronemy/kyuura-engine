@@ -1,0 +1,50 @@
+{
+ "format": "kyuura-play-convention-tr87/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr87-v0.381.md",
+ "branch": "claude/k15-copied-next-turn-damage-v0381",
+ "base_commit": "3e672c5",
+ "engine_version": "0.381.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K15",
+  "statements": [
+   "案 A: 使える。次の自分の番に、また同じカードのワザを写して使ったら、ダメージが変わる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-NEXT-TURN-EFFECTS-HELD",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:2cb8e2161924294afaed614e25664517656d474462548e55da70c00d41e99a7c",
+  "scenes": [
+   "UNSUPPORTED_COPIED_ATTACK",
+   "UNSUPPORTED_MIRROR_MOVE_ATTACK"
+  ],
+  "paths": [
+   "copied_self_attack_lock",
+   "copied_next_turn_damage"
+  ],
+  "rulings": "HC9",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "copied"
+  ],
+  "replaces": "PC-COPIED-SELF-ATTACK-LOCK-HELD"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR87",
+  "version": 1,
+  "digest": "sha256:b502c40edd0ae907de2a888683151cfc5475548981744a2612b9e26d5df9b98e",
+  "members": 89,
+  "based_on": "CS-KYUURA-PLAY-TR86@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
