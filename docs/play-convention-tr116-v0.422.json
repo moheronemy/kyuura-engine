@@ -1,0 +1,88 @@
+{
+ "format": "kyuura-play-convention-tr116/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr116-v0.422.md",
+ "branch": "claude/o5-counter-swap-protected-v0422",
+ "base_commit": "da3ded1",
+ "engine_version": "0.422.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.417.md",
+  "item": "O5",
+  "statements": [
+   "案 A: 取り替えない。どちらのダメージカウンターも変わらない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COUNTER-SWAP-NOT-DONE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:48fcd4be070f2070c2c1a36f2fc8360ad03c75c281a4fdf045216766a5f4b81c",
+  "scenes": [
+   "UNRESOLVED_COUNTER_TRANSFER_PROTECTED"
+  ],
+  "paths": [
+   "shift_to_opponent",
+   "swap_with_opponent"
+  ],
+  "rulings": "CX1",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-COUNTER-SHIFT-OWN-SIDE-ONLY"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR116",
+  "version": 1,
+  "digest": "sha256:580fee89d65e7e94d01f887fa158b0ac29faf655a05d32f23ad2d9fc11aa8981",
+  "members": 99,
+  "based_on": "CS-KYUURA-PLAY-TR115@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "30ace4c",
+  "set": "CS-KYUURA-PLAY-TR116@1",
+  "games": 1,
+  "calls": [
+   20490
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 0,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr116_v0_422.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "30ace4c",
+    "modules": 592,
+    "tests": 11761,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "1b55dc5",
+    "modules": 592,
+    "tests": 11761,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

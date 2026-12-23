@@ -7212,18 +7212,22 @@ def _shift_target_void(run: AttackRun, target: PokemonInPlay) -> bool:
     return first_void(run.res, run.incoming(), 1 - run.player, target, Window.BEFORE_EFFECT) is not None
 
 
-def shift_protected_lookup(run: AttackRun):
+COUNTER_SHIFT_PATH = "shift_to_opponent"
+COUNTER_SWAP_PATH = "swap_with_opponent"  # v0.422（docs/play-convention-tr116-v0.422.md。決定用の一覧の O5）: 取り替える相手が効果を受けない（どちらも変えない）
+
+
+def shift_protected_lookup(run: AttackRun, path: str = COUNTER_SHIFT_PATH):
     """v0.338（docs/play-convention-tr59-v0.338.md。CX1。決定用の一覧の H14）: 自分の側からとりのぞいたダメージカウンターを相手にのせるワザで、相手がのせる効果を受けないとき、自分の側だけを
-    処理する続行規約（なければ None）。取り替える・のせかえるワザの経路はない。状態を変えない。"""
+    処理する続行規約（なければ None）。v0.422: ``path`` が ``COUNTER_SWAP_PATH`` なら、取り替えるワザの経路（どちらの側も変えない）。のせかえるワザの経路はない。状態を変えない。"""
     from ..conventions import continuation_for_path
 
-    return continuation_for_path(run.state, QUESTIONS["counter_transfer_protected"].code, "shift_to_opponent")
+    return continuation_for_path(run.state, QUESTIONS["counter_transfer_protected"].code, path)
 
 
-def _shift_protected_record(run: AttackRun, lookup, target: PokemonInPlay) -> None:
+def _shift_protected_record(run: AttackRun, lookup, target: PokemonInPlay, **detail) -> None:
     from ..conventions import record_application
 
-    record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=1 - run.player, pokemon_id=target.pokemon_id)
+    record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=1 - run.player, pokemon_id=target.pokemon_id, **detail)
 
 
 @dataclass(frozen=True)
@@ -7296,7 +7300,8 @@ class SwapCounters(Element):
     - ダメージカウンターの移動で、どちらも「ダメージを受けた」ことにならない（GR-2000-P320-COUNTER-MOVE）。ダメージの計算をせず、「ダメージを受けない」状態でも
       取り替える。取り替えたあと HP 以上のポケモンは、ワザのあとにきぜつする（両方なら同時のきぜつ。p.324。「こんじょう」は使えない）
     - 数が同じなら場は変わらないので、何もしない（効果を受けるポケモンがない。ログもない）
-    - 相手が取り替える効果を受けない（「ワザをうけない」状態・「とうめい」）とき、自分の側を変えるかは決められない（CX1）
+    - 相手が取り替える効果を受けない（「ワザをうけない」状態・「とうめい」）とき、自分の側を変えるかは決められない（CX1）。v0.422: 続行規約（経路 ``COUNTER_SWAP_PATH``）があれば、
+      記録を書いて、どちらの側も変えない
     """
 
     gate: tuple | None = None
@@ -7314,9 +7319,14 @@ class SwapCounters(Element):
         own, theirs = attacker.damage, target.damage
         if own == theirs:
             return False
-        _counter_transfer_protected(run, target, "取り替える")
+        lookup = shift_protected_lookup(run, COUNTER_SWAP_PATH)
+        if lookup is None:
+            _counter_transfer_protected(run, target, "取り替える")
         if not reaches(run.res, run.fs, opponent, target, E.COUNTERS_ELEMENT):
-            raise run.res.question("counter_transfer_protected", f"ポケモン {target.pokemon_id}（「とうめい」。取り替える）")
+            if lookup is None:
+                raise run.res.question("counter_transfer_protected", f"ポケモン {target.pokemon_id}（「とうめい」。取り替える）")
+            _shift_protected_record(run, lookup, target, element=COUNTER_SWAP_PATH)  # v0.422: 取り替えない（受けなかったログは reaches が書いた）
+            return False
         attacker.damage, target.damage = theirs, own
         state.add_event("swap_damage_counters", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
                         damage_before=own, total_damage=attacker.damage, opponent=opponent, opponent_pokemon=target.card,

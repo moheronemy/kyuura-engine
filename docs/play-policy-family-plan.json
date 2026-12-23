@@ -6862,6 +6862,12 @@
    "adopted_convention": [
     "PC-COUNTER-SHIFT-OWN-SIDE-ONLY",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-COUNTER-SWAP-NOT-DONE",
+     1
+    ]
    ]
   },
   {

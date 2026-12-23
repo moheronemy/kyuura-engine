@@ -1397,6 +1397,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
      'note': 'OM1 の規約に、「バトル場をはなれられない」効果の経路を加えたもの'},
 })
+# v0.422（docs/play-convention-tr116-v0.422.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.417.md）の O5 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COUNTER-SWAP-NOT-DONE": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.422.0',
+     'set': ['CS-KYUURA-PLAY-TR116', 1],
+     'document': 'docs/play-convention-tr116-v0.422.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.417.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COUNTER-SWAP-NOT-DONE', 1],
+     'scenes': ['UNRESOLVED_COUNTER_TRANSFER_PROTECTED'],
+     'note': 'CX1 の規約に、取り替えるワザの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
