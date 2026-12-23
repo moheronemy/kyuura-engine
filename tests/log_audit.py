@@ -9561,7 +9561,9 @@ def log_problems(state) -> list[str]:
                     problems.append(f"{e['turn']} 番に遺跡の石版でベンチに出したカード {uid} が、使っている最中のそのトレーナーの「{ruin_wall.group}」ではない")
                 shuffle_due = e
             if not isinstance(ruin_wall, (EachPlayerMayBenchBasicFromDeck, E.BenchNameGroupFromDeckTrainer)) or owner.get(uid) != e["player"] \
-                    or uid in hand[e["player"]] or uid in discard[e["player"]] or ids.get(uid) in in_play or not state.printed_def(uid).is_basic_pokemon:
+                    or uid in hand[e["player"]] or uid in discard[e["player"]] or ids.get(uid) in in_play or not (
+                        state.printed_def(uid).is_basic_pokemon or state.printed_def(uid).is_baby_pokemon and isinstance(ruin_wall, EachPlayerMayBenchBasicFromDeck)):
+                # v0.412（docs/audit-pokemon-march-v0.412.md）: 文面は「「ベイビィポケモン」または「たねポケモン」」
                 problems.append(f"{e['turn']} 番にポケモンマーチでベンチに出したカード {uid} が、プレイヤー {e['player']} の山札のたねポケモンではない")
             enter(uid)
             if ids[uid] != e["to_pokemon_id"]:
