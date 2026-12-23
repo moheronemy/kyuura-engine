@@ -872,7 +872,7 @@ def run_elements(run: AttackRun, start: int) -> bool:
         return True
     if res.flee_offers and offer_flee(run, len(run.program)):
         return True  # v0.65: 最後のダメージの要素のあと（きぜつの判定の前）
-    settle_scram(res, rest=())
+    settle_scram(res, rest=(), attack=(run.player, str(run.key)))
     return False
 
 
