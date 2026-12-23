@@ -126,6 +126,15 @@ class EspRedoOffer(Exception):
         self.players = players
 
 
+class KoPreventionOffer(Exception):
+    """v0.383（docs/play-convention-tr89-v0.383.md）: 効果の要素が、HP 以上になった［こんじょう］を使えるポケモンに当たる直前に、使うかを持ち主に聞く（``AttackRun.ko_prevention_conflict`` が、G37 の
+    続行規約があるときに投げる）。``run_elements`` が受け取って決定（``KO_PREVENTION``）を出し、答えのあとに同じ要素をもう一度処理する。"""
+
+    def __init__(self, owner: int, pokemon_id: int, power: tuple[str, int]):
+        super().__init__(f"［こんじょう］を使うか（ポケモン {pokemon_id}）")
+        self.entry = (owner, pokemon_id, *power)
+
+
 class Phase(str, Enum):
     DAMAGE = "damage"
     EFFECT = "effect"
@@ -205,6 +214,7 @@ class AttackRun:
         # v0.120（docs/fossil-basic-virtual-attacks-v0.120.md 2 章）: このワザで、ナツメのESPのやり直しを聞いた（説明文のコイントスを投げた）要素の並びのワザ（``key``）。v0.66〜v0.119 は
         # 真偽値（``esp_done``）で、どのワザの説明文のコインかを区別せず、決定をまたいで運ばなかった。続きの情報 ``esp_asked`` で運ぶ（``suspend``・``restore``）
         self.esp_asked: tuple[E.AttackKey, ...] = ()
+        self.ko_prevention_open = False  # v0.383: 要素の始めからの処理の中（決定の答えのあとの続きではない）。要素をもう一度処理できるので、［こんじょう］を聞ける
         self.element_log = 0  # v0.66: 処理している要素を始めたときのログの長さ（もう一度処理する要素が、コインの前にログを残していないか）
 
     @property
@@ -583,6 +593,12 @@ class AttackRun:
             if self.res.ko_prevention_able.get(target.pokemon_id) and not C.offer_stopped(self.state, instance, target):
                 if owner == self.player:
                     raise self.res.question("ko_prevention_self_effect", f"ポケモン {target.pokemon_id}")
+                from .kernel import ko_prevention_overlaps
+
+                if (self.ko_prevention_open and len(self.state.log) == self.element_log and ko_prevention_lookup(self.state) is not None
+                        and not ko_prevention_overlaps(self.res, target)):
+                    # v0.383: G37 の続行規約。要素がまだ何もしていないので、ここで聞いて、答えのあとにこの要素を始めから処理する
+                    raise KoPreventionOffer(owner, target.pokemon_id, (instance.power_key.card_id, instance.power_key.power_index))
                 raise self.res.question("ko_prevention_attack_effect", f"ポケモン {target.pokemon_id}",
                                         E.ko_prevention_attack_effect_error(target.pokemon_id, opponent_effect_elements(self.program)))
             break
@@ -752,6 +768,34 @@ class AttackRun:
         self.res.trace.record(Suspended("attack", kind, player))
 
 
+KO_PREVENTION_ELEMENT_PATH = "attack_element_target"  # v0.383: G37 の続行規約の経路（HP 以上になったポケモンが、同じワザの要素の対象になる。FB1・KS1 の規約と同じ時点）
+
+
+def ko_prevention_lookup(state: GameState):
+    """v0.383: G37 の続行規約（［こんじょう］を、残りHPがなくなった時点で使う）。なければ None。状態を変えない。"""
+    from ..conventions import continuation_for_path
+
+    return continuation_for_path(state, QUESTIONS["ko_prevention_attack_effect"].code, KO_PREVENTION_ELEMENT_PATH)
+
+
+def apply_ko_prevention(run: AttackRun, entry: tuple, choices: tuple[int, ...]) -> None:
+    """v0.383: ワザの途中の［こんじょう］の答え。規約を当てた記録のあと、きぜつの判定の答え（``flow.ko_prevention_answer``）と同じ処理をする。「おもて」なら残りHPが「10」になり、HP 以上になった記録を
+    消す（きぜつの判定ではたらかない）。使わない・「うら」なら HP 以上のままで、このワザのきぜつの判定で聞き直さない。"""
+    from ..conventions import record_application
+    from .flow import ko_prevention_answer
+
+    res, state = run.res, run.state
+    owner, pid, card_id, power_index = entry
+    pokemon = state.find_pokemon(pid)[1]
+    record_application(state, ko_prevention_lookup(state), player=owner, pokemon_id=pid, source=str(run.declared))
+    ko_prevention_answer(res, owner, pokemon, E.PowerKey(card_id, power_index), choices)
+    if E.knocked_by_hp(state, pokemon):
+        res.ko_prevention_able[pid] = False
+        return
+    for record in (res.knocked_by, res.damage_ko, res.ko_carried, res.ko_prevention_able):
+        record.pop(pid, None)
+
+
 def run_elements(run: AttackRun, start: int) -> bool:
     """要素を ``start`` から順に処理する。決定で止まったら True。最初の効果の要素の前と最後に「ダメージの要素のあと」の窓を開く。
 
@@ -802,11 +846,21 @@ def run_elements(run: AttackRun, start: int) -> bool:
         note_source_form(res, run.fs.frame)  # v0.103: 要素の中でワザを使ったポケモンが場をはなれても、続く無効の判定に要る今の姿を残す
         run.index = index
         run.element_log = len(res.state.log)
+        run.ko_prevention_open = True
         try:
             suspended = element.run(run)
         except EspRedoOffer as offer:
             suspend_esp_redo(run, index, offer)
             return True
+        except KoPreventionOffer as offer:
+            owner, pid = offer.entry[:2]
+            answer = _boundary_answer(run, KO_PREVENTION, owner, (pid,), (), None, None, (("boundary", index), ("ko_prevention", offer.entry)))
+            if answer is None:
+                return True
+            apply_ko_prevention(run, offer.entry, answer)
+            continue  # 先読み: 同じ要素を始めから処理する
+        finally:
+            run.ko_prevention_open = False
         if suspended:
             if not res.dry_run:
                 return True

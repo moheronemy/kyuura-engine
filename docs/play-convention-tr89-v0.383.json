@@ -1,0 +1,47 @@
+{
+ "format": "kyuura-play-convention-tr89/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr89-v0.383.md",
+ "branch": "claude/k5-guts-timing-v0383",
+ "base_commit": "7279a98",
+ "engine_version": "0.383.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K5",
+  "statements": [
+   "案 A: 残りHPがなくなった時点で使うかを決める。「おもて」なら残りHP「10」になり、そのあとの効果も受ける"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-GUTS-AT-HP-ZERO",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:1fb9632cfe94e8a2046ef2fa77dc899c64f5c95723f22c3e4d9ff1b8bea60a16",
+  "scenes": [
+   "UNRESOLVED_KO_PREVENTION_ATTACK_EFFECT"
+  ],
+  "paths": [
+   "attack_element_target"
+  ],
+  "rulings": "G37",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "source"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR89",
+  "version": 1,
+  "digest": "sha256:531c246747e09bdf1ca1d431b5a9e4aa569e0a3b7f843ab3764569781479948e",
+  "members": 91,
+  "based_on": "CS-KYUURA-PLAY-TR88@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

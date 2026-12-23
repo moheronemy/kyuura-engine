@@ -533,6 +533,17 @@ def knockout_survival_now(res: Resolution, pokemon: PokemonInPlay) -> bool:
     return True
 
 
+def ko_prevention_overlaps(res: Resolution, pokemon: PokemonInPlay) -> bool:
+    """v0.383（docs/play-convention-tr89-v0.383.md）: ［こんじょう］を使えるポケモン ``pokemon`` に、同じきぜつの判定ではたらくほかの効果（「きぜつ」しない効果・［ファイナルビーム］・きあいのハチマキ・
+    学習装置・みちづれ・［ときわたり］・［ずらかる］）もかかわるか。かかわれば、［こんじょう］をワザの途中で使う続行規約は当てない（順番を決めていない）。解決の記録を残さず、状態を変えない。"""
+    pid, state = pokemon.pokemon_id, res.state
+    target = state.players[state.current_player].active
+    return bool(knockout_survivals_of(res, pokemon) or any(o[1].pokemon_id == pid for o in focus_band_offers(res, record=False))
+                or any(b[1].pokemon_id == pid or b[3] == pid for b in knock_out_power_offers(res, record=False)) or any(e[1].pokemon_id == pid for e in exp_all_offers(res, record=False))
+                or destiny_bond(state, pokemon) is not None or (target is not None and target.pokemon_id == pid)
+                or time_travel_due(res, state.find_pokemon(pid)[0], pokemon) is not None or any(p is pokemon for _, p, _ in E.scram_slots(state)))
+
+
 def knockout_survival_overlap(res: Resolution, candidates) -> None:
     """v0.110（KS2。``UNRESOLVED_KO_SURVIVAL_OVERLAP``）: 「きぜつ」しない効果の候補のポケモンが、同じきぜつの判定ではたらく効果（こんじょう・［ファイナルビーム］（持つ・ダメージを与える
     相手）・きあいのハチマキ・学習装置（「きぜつ」する対戦ポケモン）・みちづれ（持つ・「きぜつ」させる相手））にもかかわるなら、残りHPを「10」にする時点（残りHPがなくなったすぐあとなら、

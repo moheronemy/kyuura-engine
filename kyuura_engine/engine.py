@@ -6096,7 +6096,7 @@ def _decision_problems(state: GameState) -> list[str]:
         problems.extend(_exp_all_decision_problems(state, d))  # v0.81
     elif d.kind == EXP_ALL_ORDER:
         problems.extend(_exp_all_order_decision_problems(state, d))  # v0.248
-    elif d.kind == KO_PREVENTION or d.resume == "knock_out":
+    elif d.resume == "knock_out" or d.kind == KO_PREVENTION and d.resume != "attack":
         problems.extend(_ko_prevention_decision_problems(state, d))  # v0.11
     if d.kind == POST_KNOCKOUT_POWER or d.resume == "post_knockout":
         problems.extend(_post_knockout_decision_problems(state, d))  # v0.12
@@ -6435,6 +6435,8 @@ def _attack_decision_problems(state: GameState, d) -> list[str]:
         # v0.68: ［だつりょくえき］のトラッシュするカードの決定（ENERGY_DRAIN_DISCARD）も、どのワザでも出しうる
         # v0.65: ワザの途中の任意の決定（変わり身の術・［にげこむ］・［ベンチガード］）は、どのワザでも出しうる（効果ごとの decision_problems ではなく、共通に確かめる）
         return problems + _reaction_decision_problems(state, d, player)
+    if d.kind == KO_PREVENTION:
+        return problems + _mid_attack_ko_prevention_problems(state, d, player)  # v0.383: どのワザでも出しうる（G37 の続行規約）
     if d.kind == DAMAGE_STEP_ORDER:
         # v0.35: ダメージの計算の順番の決定は、どのワザのダメージの要素も出しうる（効果ごとの decision_problems ではなく、共通に確かめる）
         return problems + _damage_order_decision_problems(state, d, player, attacker)
@@ -6655,6 +6657,32 @@ def _esp_redo_decision_problems(state: GameState, d, player: int, attacker: Poke
     if d.context_value("unresolved_code") == ESP_COPIED_COINS_CODE and (d.context_value("copied") is None or tuple(d.context_value("unresolved_choices", ())) != (1,)):
         return [f"ESPのやり直しの EC1（{ESP_COPIED_COINS_CODE}）が、自分のワザとして使った別のワザの中の、やり直すを選ぶと止める決定ではない"]
     return []
+
+
+def _mid_attack_ko_prevention_problems(state: GameState, d, player: int) -> list[str]:
+    """v0.383（docs/play-convention-tr89-v0.383.md）: ワザの途中の［こんじょう］の決定（``KO_PREVENTION``・再開先 ``"attack"``）。規約の集合に G37 の続行規約があり、決めるのはワザを受ける側、対象はその
+    場の HP 以上のポケモンで、続きの情報の［こんじょう］を今持ち、使える（ねむり・マヒ・こんらんでなく、力が消えていない）。このワザの中で、まだ決めていない。"""
+    from .effects import ko_prevention_power, ko_prevention_suppressed
+    from .resolution.programs import ko_prevention_lookup
+
+    entry = d.context_value("ko_prevention")
+    if not (isinstance(entry, tuple) and len(entry) == 4) or entry[0] != d.player or d.options != (entry[1],) or (d.min_choices, d.max_choices) != (0, 1):
+        return [f"ワザの途中の「こんじょう」の決定 {d.id} の続きの情報 {entry!r}・選べるもの {d.options} が正しくない"]
+    problems = []
+    found = state.find_pokemon(entry[1])
+    power = None if found is None else ko_prevention_power(state, found[1])
+    if ko_prevention_lookup(state) is None or d.player != 1 - player or not isinstance(d.context_value("boundary"), int):
+        problems.append(f"ワザの途中の「こんじょう」の決定 {d.id} の決めるプレイヤー・位置・続行規約が正しくない")
+    if found is None or found[0] != d.player or power is None or power[0] != PowerKey(entry[2], entry[3]):
+        return problems + [f"ワザの途中の「こんじょう」の決定 {d.id} のポケモン {entry[1]} が、プレイヤー {d.player} の場の「こんじょう」を持つポケモンではない"]
+    if found[1].damage < max_hp(state, found[1]) or not power[1].is_able(found[1]) or ko_prevention_suppressed(state, found[1], power[0]):
+        problems.append(f"ワザの途中の「こんじょう」の決定 {d.id} のポケモン {entry[1]} が、HP 以上でない・使えない状態にある")
+    for event in _events_since_turn_start(state):
+        if event["kind"] == "attack":
+            break
+        if event["kind"] in ("knock_out", "ko_prevention_declined", "ko_prevention_declared") and event.get("pokemon_id") in (None, entry[1]):
+            problems.append(f"ワザの途中の「こんじょう」の決定 {d.id} の前に、同じワザの {event['kind']} がある")
+    return problems
 
 
 def _reaction_decision_problems(state: GameState, d, player: int) -> list[str]:
