@@ -16,6 +16,7 @@ from .decisions import DECISION_PHASE_ORDER, check_choices
 from .effects import (
     AttackKey,
     attack_cost_payable,
+    copied_once_used,
     attack_cost_problem,
     find_attack_option,
     form_def,
@@ -133,7 +134,9 @@ def attack_request(state: GameState, cmd: UseAttack) -> AttackRequest:
     if effect is None:
         problem = state.effects.attack_problem(attacker_def.id, attack, attacker_def.attacks)
         raise UnsupportedError("UNSUPPORTED_ATTACK", f"ワザ「{attack.name_ja}」は未対応（{problem}）")
-    if effect.once_after_entering_play and option.problem is None and (option.card, option.attack_index) in attacker.attacks_used_once:
+    if effect.once_after_entering_play and option.problem is None and ((option.card, option.attack_index) in attacker.attacks_used_once
+                                                                      or option.card != attacker.card and copied_once_used(state, attacker, option.key)):
+        # v0.413: ほかのカードのワザとして使うとき（続行規約）も、この場のポケモンが使ったのが 1 回まで
         # v0.44: 「このワザは、このカードが場に出てから、1回しか使えない」ワザを、この場のポケモンがもう使った（記録は場のポケモンの ``attacks_used_once``。
         # 宣言のときに記録する。ログから数えない）。エネルギーの確認の前（説明が使えないとするワザなので、必要なエネルギーがあっても使えない）
         raise IllegalActionError("ATTACK_ALREADY_USED", f"バトル場のポケモン {attacker.pokemon_id} は、ワザ「{attack.name_ja}」を場に出てからもう使った"

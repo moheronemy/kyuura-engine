@@ -1,0 +1,93 @@
+{
+ "format": "kyuura-play-convention-tr108/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr108-v0.413.md",
+ "branch": "claude/n1-once-attacks-v0413",
+ "base_commit": "ec14286",
+ "engine_version": "0.413.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.410.md",
+  "item": "N1",
+  "statements": [
+   "案 A: 使える。「このカード」は写したポケモンのこととして読み、写したポケモンも、場に出てから 1 回だけ使える。もとのポケモンが使った回数は関係しない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:313dbdee495e062c3da8b390504410cd4eefca637480a9becfb09f7a2123e9fa",
+  "scenes": [
+   "UNSUPPORTED_COPIED_ATTACK",
+   "UNSUPPORTED_MIRROR_MOVE_ATTACK",
+   "UNRESOLVED_VIRTUAL_ONCE_ATTACK"
+  ],
+  "paths": [
+   "copied_self_attack_lock",
+   "copied_next_turn_damage",
+   "copied_once_attack"
+  ],
+  "rulings": "VA1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "copied",
+   "element"
+  ],
+  "replaces": "PC-COPIED-NEXT-TURN-EFFECTS-HELD"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR108",
+  "version": 1,
+  "digest": "sha256:8786cf684c0cdb29e1c87f734f61b0a45ac9916d489a73ee9440d7cbd1360459",
+  "members": 98,
+  "based_on": "CS-KYUURA-PLAY-TR107@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "562ac73",
+  "set": "CS-KYUURA-PLAY-TR108@1",
+  "games": 3,
+  "calls": [
+   301,
+   304,
+   21156
+  ],
+  "rejections_before": 5,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 3
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr108_v0_413.py",
+  "new_tests": 15,
+  "full": [
+   {
+    "commit": "562ac73",
+    "modules": 584,
+    "tests": 11659,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "df9fdc9",
+    "modules": 584,
+    "tests": 11659,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

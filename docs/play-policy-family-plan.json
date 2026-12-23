@@ -14685,7 +14685,11 @@
     "docs/virtual-attacks-transformation-v0.49.md"
    ],
    "candidate": "PC-COPIED-ATTACK-AS-OWN",
-   "coverage": "needs_implementation"
+   "coverage": "needs_implementation",
+   "adopted_convention": [
+    "PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_WANT_WITHOUT_TARGET",
@@ -14950,6 +14954,10 @@
    "also_adopted_conventions": [
     [
      "PC-COPIED-NEXT-TURN-EFFECTS-HELD",
+     1
+    ],
+    [
+     "PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD",
      1
     ]
    ]
@@ -15317,6 +15325,10 @@
    "also_adopted_conventions": [
     [
      "PC-COPIED-NEXT-TURN-EFFECTS-HELD",
+     1
+    ],
+    [
+     "PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD",
      1
     ]
    ]

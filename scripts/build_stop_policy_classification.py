@@ -1728,6 +1728,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD@1: ［へんしん］のメタモンについている基本エネルギーカードは、相手のワザがコインの「おもて」の数ぶんの「○」エネルギーカードをトラッシュさせるときも、どの色のカードとしてもあつかう。ほかの場面は、PC-TRANSFORM-ENERGY-ANY-COLOR-COINS@1 と同じ。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_ENERGY_COUNT（TE1）で止める箇所のうち、v0.406 の箇所と、programs.DiscardChosenTypedEnergyUntilTails（経路 opponent_discard_until_tails）。ほかの箇所・厳密側の停止は active のまま"},
 ]
+# v0.413（docs/play-convention-tr108-v0.413.md）: 「場に出てから、1回しか使えない」ワザを写せる。写したポケモンも、場に出てから 1 回だけ使える続行規約の採用（2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.410.md の N1 の案 A）。この記録は実装と同じ単位で入力へ
+TR108_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-23",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.410.md の N1 の案 A: 使える。「このカード」は写したポケモンのこととして読み、写したポケモンも、場に出てから 1 回だけ使える。もとのポケモンが使った回数は関係しない。入れ方は続行規約・1 項目 1 版。規約 PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1・集合 CS-KYUURA-PLAY-TR108@1・TR108 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR108-SET", "source": TR108_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR108@1（CS-KYUURA-PLAY-TR107@1 の 98 規約のうち、PC-COPIED-NEXT-TURN-EFFECTS-HELD@1 をこの規約に入れかえた 98 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR108@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR108-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD", "source": TR108_AGREEMENT_SOURCE,
+     "statement": "PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1: 「このワザは、このカードが場に出てから、1回しか使えない」と書くワザを、ほかのポケモンが自分のワザとして使ってよい。使ったポケモンは、場に出てから、同じ版のカードのそのワザを 1 回だけ使える。もとのポケモンが使った回数は関係しない。ほかの場面は、PC-COPIED-NEXT-TURN-EFFECTS-HELD@1 と同じ。",
+     "reading": "停止コード UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK の、v0.381 の経路と、programs.copy_status の 1 回だけのワザ（経路 copied_once_attack）。UNRESOLVED_VIRTUAL_ONCE_ATTACK（VA1。effects._attack_option）も同じ経路。厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1962,6 +1974,8 @@ DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR106-ST
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.407: UNRESOLVED_MAX_HP_DROP（MH1）のうち、手札から出したスタジアムと入れかわって最大HP が下がる場面を、CS-KYUURA-PLAY-TR106@1 の規約 PC-STADIUM-REPLACED-KNOCKOUT@1（スタジアムを出したすぐあとに、きぜつさせる。両方のプレイヤーのポケモンが下がったら、同時のきぜつとする）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR107-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD")  # v0.408
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.408: UNRESOLVED_TRANSFORM_ENERGY_COUNT（TE1）のうち、相手のワザが、［へんしん］のメタモンの「○」エネルギーカードをトラッシュさせる要素を、CS-KYUURA-PLAY-TR107@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD@1（どの色のカードも「水」エネルギーカードとしてトラッシュさせる。v0.406 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR108-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD")  # v0.413
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.413: UNSUPPORTED_COPIED_ATTACK（VA1）のうち、場に出てから 1 回しか使えないワザを写す場面を、CS-KYUURA-PLAY-TR108@1 の規約 PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1（使える。「このカード」は写したポケモンのこととして読み、写したポケモンも、場に出てから 1 回だけ使える。もとのポケモンが使った回数は関係しない。v0.381 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4251,6 +4265,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_ENERGY_COUNT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR107-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.413.0',
+     'work': '「場に出てから、1回しか使えない」ワザを写せる。写したポケモンも、場に出てから 1 回だけ使える続行規約 1 件（VA1。決定用の一覧の N1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR108@1）',
+     'document': 'docs/play-convention-tr108-v0.413.md',
+     'base': {'commit': 'ec14286', 'branch_of_base': 'main（0.412.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR108-* の 2 項目（2026-12-23。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNSUPPORTED_COPIED_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR108-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
