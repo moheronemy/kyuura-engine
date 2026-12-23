@@ -4806,9 +4806,40 @@ SETS = MappingProxyType({
                                     description="v0.431 の開発用の部分的な集合: CS-KYUURA-PLAY-TR121@1 の 102 規約のうち、PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT@1 を、その箇所と新しい経路を持つ PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT@1 に入れかえた 102 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.432（docs/play-convention-tr123-v0.432.md）: ワザの効果を受けない相手に「ロックオン」を使っても、自分への効果ははたらく（LO1。2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P4）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR123@1 だけに入れる
+TR123_SET_ID = "CS-KYUURA-PLAY-TR123"
+TR123_ADOPTION = "利用者の決定（2026-12-24。決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P4 の案 A: 使える。効果ははたらく。「このワザを受けた相手」は、そのとき相手のバトル場にいたポケモンのことと読む。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR123_REFERENCES = ('docs/play-convention-tr123-v0.432.md',
+ 'docs/play-stop-decision-sheet-v0.426.md',
+ 'docs/hand-bench-attack-conditions-v0.121.md')
+
+LOCK_ON_PROTECTED_TARGET_ID = "PC-LOCK-ON-PROTECTED-TARGET"
+
+_TR123_CONVENTIONS = (
+    Convention(LOCK_ON_PROTECTED_TARGET_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「ロックオン」の、次の自分の番に「でんじほう」が失敗しない効果は、ワザを使ったポケモン自身への効果なので、相手がワザの効果を受けないときも与える。「このワザを受けた相手」は、そのとき相手のバトル場にいたポケモンとする",
+               content={'adoption': TR123_ADOPTION,
+                        'applies_when': 'LO1 の停止コードで止める場面（相手の対戦ポケモンが「ワザをうけない」状態など・「とうめい」を持つとき）',
+                        'identification': '停止コード UNRESOLVED_LOCK_ON_PROTECTED_TARGET。カード ID では分けない',
+                        'on_apply': {'effect': 'ワザを使ったポケモンに効果を与える。相手への効果ではないので、「とうめい」のコインは投げない。効果が消える条件（相手がバトル場をはなれる）は、相手がワザを受けるときと同じ',
+                                     'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・使ったポケモンの場の番号・相手の対戦ポケモンの持ち主と場の番号）のあとに、効果を与えた記録'},
+                        'record': ['player', 'source', 'pokemon_id', 'target_owner', 'target'],
+                        'unchanged': ['次の番の「でんじほう」を、相手が受けるか（今までどおり、そのときの状態で決まる）', '「ロックオン」を写したワザ（エンジンの未対応）', '相手がワザの効果を受けるとき', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_LOCK_ON_PROTECTED_TARGET',), references=TR123_REFERENCES),
+)
+TR123_MEMBERS = tuple((c.id, c.version) for c in _TR123_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR123_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR123_SET_ID, 1): ConventionSet(TR123_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR122_SET_ID, 1)].members + TR123_MEMBERS,
+                                    description="v0.432 の開発用の部分的な集合: CS-KYUURA-PLAY-TR122@1 の 102 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4968,6 +4999,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-RAINBOW-AS-TYPED-OPPONENT-CARD", 1): "sha256:faad2e53e046176466593e111c0e9c469248ba36908bf3d27be548f5186b5b7e",  # v0.429: 相手のポケモンについているレインボーエネルギーも、ワザの説明の「○」エネルギーカードとして数え、選べる（RB1）
     ("PC-TRAINER-DAMAGE-REDUCED", 1): "sha256:8ff5d052e2fdeece348d7d9b964a929bd533fe3aef1d47f526152c9bb1f7ac34",  # v0.430: 「バトル場は穴だらけ!」のダメージにも、受けるダメージを減らす効果を当てはめる（TD1）
     ("PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT", 1): "sha256:7c396c5b56b564ec6458db4d9ed4d8b4996bc2bcc4ac1dc8669ff45710e14e82",  # v0.431: ワザの途中で決定を待つときも、［ショックボム］などで両方がきぜつするなら、同時のきぜつとして処理する（C18）
+    ("PC-LOCK-ON-PROTECTED-TARGET", 1): "sha256:fd039814a70b62a517bc969c9a8fd0df490c156e71bea3efd210592d28af0efa",  # v0.432: ワザの効果を受けない相手に「ロックオン」を使っても、自分への効果ははたらく（LO1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -5093,6 +5125,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR120", 1): "sha256:08844e419a39a3bdb998afde1347f6dbefe9bb09e5c75ff2b942dfb64bb35ad5",  # v0.429: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR121", 1): "sha256:42a833572ddca5d6a46cf1a92a2b2088bcc311ad976fab9af973b4058d5c5519",  # v0.430: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR122", 1): "sha256:a92c51da75a21960c230679dd8c054e22b3279858d6ff309b79e4858c2aa4267",  # v0.431: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR123", 1): "sha256:c45d976a0cb2b6a4ed97f8bffd8d50d14557f99823961d25a3d860742ae5e5d7",  # v0.432: 開発用の部分的な集合
 })
 
 
