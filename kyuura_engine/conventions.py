@@ -4127,9 +4127,44 @@ SETS = MappingProxyType({
                                     description="v0.404 の開発用の部分的な集合: CS-KYUURA-PLAY-TR102@1 の 96 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.405（docs/play-convention-tr104-v0.405.md）: ワザの効果を受けない相手に「ペイント」を使うとき、コインは説明どおり投げ、結果は使わない（HC3。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.401.md の M3）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR104@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.268 の PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR104_SET_ID = "CS-KYUURA-PLAY-TR104"
+TR104_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.401.md の M3 の案 A: コインは投げ、結果は使わない。「おもて」でも色は選ばず、色マーカーものせない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR104_REFERENCES = ('docs/play-convention-tr104-v0.405.md',
+ 'docs/play-stop-decision-sheet-v0.401.md',
+ 'docs/play-convention-tr21-v0.268.md',
+ 'docs/barrier-chosen-effect-coin-v0.218.md')
+
+PREVENTED_EFFECT_MARKER_COIN_FLIPPED_ID = "PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED"
+
+_TR104_CONVENTIONS = (
+    Convention(PREVENTED_EFFECT_MARKER_COIN_FLIPPED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザの効果を受けない相手の対戦ポケモンにのせるマーカーだけを決めるコインは、説明どおり投げる。結果は使わない（「おもて」でも、色を選ばず、マーカーをのせない）。効果だけを決めるその要素のコインは、PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED@1 と同じ",
+               content={'adoption': TR104_ADOPTION,
+                        'applies_when': 'HC3 の停止コードで止める箇所のうち、PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED@1 と同じ箇所と、ワザ全体のコイン 1 枚が、相手の対戦ポケモンにのせるマーカーだけを決めるとき',
+                        'earlier_sites': 'PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED@1 と同じ箇所・同じ処理・同じ記録の項目（paths に書かない）',
+                        'paths': ['whole_attack_marker_coin'],
+                        'path_meanings': {'whole_attack_marker_coin': '相手の対戦ポケモンにのせるマーカーだけを決める、ワザ全体のコイン（「ペイント」）'},
+                        'identification': '停止コード UNRESOLVED_PREVENTED_EFFECT_COIN の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'coin': 'ワザを使ったプレイヤーが、説明どおり 1 枚', 'result': '使わない。「おもて」なら、色を選ぶ前に、相手が効果を受けないことを確かめる（選ぶ決定は出さない）', 'log': 'v0.268 と同じ項目。コインの前に記録する'},
+                        'record': ['player', 'source', 'target_owner', 'pokemon_id'],
+                        'unchanged': ['バリアーの相手への「ペイント」（v0.218 から止めずに投げている。規約の記録はない）', 'ワザ全体のコインが、ほかの効果やダメージを決める箇所', '2 匹以上のポケモンへの効果・エネルギーカードやトレーナーのトラッシュを決めるコイン（止める）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED", 1),),
+               scenes=('UNRESOLVED_PREVENTED_EFFECT_COIN',), references=TR104_REFERENCES),
+)
+TR104_MEMBERS = tuple((c.id, c.version) for c in _TR104_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR104_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR104_SET_ID, 1): ConventionSet(TR104_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR103_SET_ID, 1)].members if m != ("PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED", 1)) + TR104_MEMBERS,
+                                    description="v0.405 の開発用の部分的な集合: CS-KYUURA-PLAY-TR103@1 の 97 規約のうち、PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED@1 を、その箇所と新しい経路を持つ PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED@1 に入れかえた 97 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4270,6 +4305,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT", 1): "sha256:96c9fd250ca1a85c8ad579cc107b48ec1d410efdfe5430fda5d5d6b380d1e8da",  # v0.402: 「にげる」で変身の姿が変わって HP がのっているダメージ以下になったポケモンを、「にげる」のすぐあとに「きぜつ」させる（TK1）
     ("PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM", 1): "sha256:5417509e39543427105b80958ad58f05d9ef587e8b81e165993417dc5b286198",  # v0.403: ［へんしん］のメタモンは、相手の対戦ポケモンが［すごいへんしん］のメタモンでも同じ姿になる。写した［すごいへんしん］は使えない（TF1）
     ("PC-TRANSFORM-COPIES-BASIC-ENTRY", 1): "sha256:7bf73f1f2892d95285d56c5bd758175a2a2c07da0e7adc5fca7a37ec4d020e72",  # v0.404: ［へんしん］のメタモンは、「たねポケモン」としてあつかう進化カードの姿になり、種類も「たねポケモン」としてあつかう（TF3）
+    ("PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED", 1): "sha256:c853eb92aa82d3259e750ceffa33cc84db43246020908b02c856678413e72b29",  # v0.405: ワザの効果を受けない相手に「ペイント」を使うとき、コインは説明どおり投げ、結果は使わない（HC3）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4376,6 +4412,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR101", 1): "sha256:cc4454b4ad9afb89ee6572a0d904e517b320ffff9cd0a58c5e011aaa0cafc310",  # v0.402: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR102", 1): "sha256:292c77508904de058ff23afd0b359b14a75570706541d0033674c245807ef524",  # v0.403: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR103", 1): "sha256:3191b7b3c030745e16904a5ba18431cb38df80ed21d15a7c18e83195fc47aa19",  # v0.404: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR104", 1): "sha256:7da21ce59489e3a4d350b4d5c764aa80bdfd137da15396448b9b73e217b90ed6",  # v0.405: 開発用の部分的な集合
 })
 
 

@@ -1,0 +1,86 @@
+{
+ "format": "kyuura-play-convention-tr104/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr104-v0.405.md",
+ "branch": "claude/m3-paint-coin-v0405",
+ "base_commit": "8e2521f",
+ "engine_version": "0.405.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.401.md",
+  "item": "M3",
+  "statements": [
+   "案 A: コインは投げ、結果は使わない。「おもて」でも色は選ばず、色マーカーものせない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:c853eb92aa82d3259e750ceffa33cc84db43246020908b02c856678413e72b29",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_EFFECT_COIN"
+  ],
+  "paths": [
+   "whole_attack_marker_coin"
+  ],
+  "rulings": "HC3",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ],
+  "replaces": "PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR104",
+  "version": 1,
+  "digest": "sha256:7da21ce59489e3a4d350b4d5c764aa80bdfd137da15396448b9b73e217b90ed6",
+  "members": 97,
+  "based_on": "CS-KYUURA-PLAY-TR103@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "9416495",
+  "set": "CS-KYUURA-PLAY-TR104@1",
+  "games": 1,
+  "calls": [
+   1534
+  ],
+  "rejections_before": 9,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr104_v0_405.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "9416495",
+    "modules": 577,
+    "tests": 11597,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "9a64e41",
+    "modules": 577,
+    "tests": 11597,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

@@ -1241,6 +1241,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_REVIVED_BASIC'],
      'note': 'TF3 の規約。［すごいへんしん］と退化の場面は入っていない'},
 })
+# v0.405（docs/play-convention-tr104-v0.405.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.401.md）の M3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.405.0',
+     'set': ['CS-KYUURA-PLAY-TR104', 1],
+     'document': 'docs/play-convention-tr104-v0.405.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.401.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED', 1],
+     'scenes': ['UNRESOLVED_PREVENTED_EFFECT_COIN'],
+     'note': 'HC3 の規約に、マーカーだけを決めるワザ全体のコインの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

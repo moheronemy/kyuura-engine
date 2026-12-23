@@ -1911,7 +1911,17 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
     if "effect" in roles:
         covers = Window.BEFORE_DAMAGE in effect_void.definition.windows  # バリアーはダメージの要素も無効にする（v0.79 までと同じ理由の文）
         kinds = effect_void.implementation.kind if covers or damage_void is None else f"{effect_void.implementation.kind}・{damage_void.implementation.kind}"
-        raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{kinds}。ダメージと効果を決めるコイン）")
+        # v0.405（docs/play-convention-tr104-v0.405.md。決定用の一覧の M3）: コインが、相手の対戦ポケモンにのせるマーカーだけを決めるなら、続行規約（経路 ``marker_coin``）で説明どおり投げる
+        # （「おもて」でも、色を選ぶ前・のせる前に受けるかを評価して無効にする。``voided_before_choice``）
+        from ..conventions import continuation_for_path, record_application
+
+        code = QUESTIONS["prevented_effect_coin"].code
+        lookup = continuation_for_path(run.state, code, WHOLE_ATTACK_MARKER_COIN_PATH) if all(
+            isinstance(x, PlaceMarker) and x.target == OPP and x.chosen is None for x in decided) else None
+        if lookup is None:
+            raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{kinds}。ダメージと効果を決めるコイン）")
+        record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=target.pokemon_id)
+        return
     prevented_coin_damage_stop(run, [target.pokemon_id], f"ポケモン {target.pokemon_id}",
                                E.prevented_coin_damage_error(target.pokemon_id, damage_void.implementation.kind))
 
@@ -1932,6 +1942,7 @@ def evaded_effect_coin_stop(run: AttackRun, target: PokemonInPlay, path: str | N
 
 
 OPPONENT_EFFECT_COIN_PATH = "opponent_effect_coin"  # v0.390: T19b の続行規約の経路（相手の対戦ポケモンへの効果だけを決める、要素のコイン）
+WHOLE_ATTACK_MARKER_COIN_PATH = "whole_attack_marker_coin"  # v0.405: HC3 の続行規約の経路（相手の対戦ポケモンにのせるマーカーだけを決める、ワザ全体のコイン）
 WHOLE_ATTACK_EFFECT_COIN_PATH = "whole_attack_effect_coin"  # v0.390: 同じ（相手の対戦ポケモンへのダメージ・効果だけを決める、ワザ全体のコイン）
 
 
