@@ -209,11 +209,13 @@ from .effects import (
     evolution_hp,
     max_hp,
     MAX_HP_DROP_CODE,
+    MAX_HP_DROP_REASON,
     STADIUM_REPLACED_PATH,
     stadium_replaced_knockouts,
     LEFT_ACTIVE_PATH,
     left_active_drops,
     left_active_ids,
+    reaction_switch_knockout,
     max_hp_drop_error,
     max_hp_drops,
     MaxHpOrderUndetermined,
@@ -2032,7 +2034,33 @@ def _retreat_max_hp_drop_check(state: GameState, player: int, discard: tuple[int
     ``_retreat_knockouts``）。「にげる」へのほかの反応のダメージがかかわる場面は、規約があっても止める。
 
     v0.418（docs/play-convention-tr112-v0.418.md。MH1。決定用の一覧の O1）: ベンチにもどって「きょだいか」の効果が消えるにげるポケモンも、続行規約（経路 ``left_active``）があれば同じ。"""
-    _retreat_knockouts(state, player, discard, index)
+    own = _retreat_knockouts(state, player, discard, index)
+    # v0.434（docs/play-convention-tr125-v0.434.md。MH1。決定用の一覧の P8）: ［つるでひっぱる］で、相手の「きょだいか」のポケモンが控えにもどって下がる「にげる」。続行規約があっても、「にげる」への
+    # ほかの反応のダメージ（［おとしあな］・［CHASE］・おいうち）・出たポケモンが［まきびし］できぜつする場面は、きぜつの順番が決まらないので止める（コインの前）
+    opponent = 1 - player
+    if not reaction_switch_knockout(state, opponent):
+        return
+    trial = state.clone()
+    tp = trial.players[player]
+    active = tp.active
+    for uid in discard:
+        active.energy.remove(uid)
+        tp.discard.append(uid)
+    tp.active, tp.bench[index] = tp.bench[index], active
+    clear_special_conditions(trial, player, active, RETREAT)
+    remove_persistent_effects(trial, player, active, RETREAT)
+    remove_on_entering_active(trial, player, tp.active)
+    if not retreat_vine_pulls(trial, player, active):
+        return
+    movement.note_switch(trial, player, active, tp.active)
+    for reaction in movement.take(trial):
+        for step in reaction[2]:
+            if step[0] == movement.SPIKES:
+                movement.power_damage(trial, step)
+    if (own or retreat_trap_powers(state, player) or retreat_chase_holders(state, player) or retreat_pursuits(state, state.players[player].active)
+            or knocked_by_hp(trial, tp.active)):
+        target = state.players[opponent].active
+        raise UnsupportedError(MAX_HP_DROP_CODE, f"ポケモン {target.pokemon_id} が［つるでひっぱる］で控えにもどる「にげる」に、ほかの反応のダメージ・きぜつが重なる: {MAX_HP_DROP_REASON}")
 
 
 def _retreat_knockouts(state: GameState, player: int, discard: tuple[int, ...], index: int) -> list[tuple[int, int, str, str]]:

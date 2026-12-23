@@ -283,6 +283,8 @@ def attach_steps(state: GameState, actor: int, owner: int, target: PokemonInPlay
         return None
     steps: tuple = tuple((SAME, "attached", rs, (owner, target.pokemon_id, card)) for card, rs in found if rs)
     damaging = any(r[0] == CONDUCTIVITY or (r[0] == ENERGY and E.special_energy_effect(state, r[3]).may_knock_out) for _, rs in found for r in rs)
+    # v0.434: ［いなびかり］の入れ替えで「きょだいか」の効果が消えるポケモンを、反応がすべて終わってからきぜつさせる
+    damaging = damaging or any(r[0] == LIGHTNING_BURST and E.reaction_switch_knockout(state, 1 - r[1]) for _, rs in found for r in rs)
     return steps + ((SETTLE_ENERGY,),) if damaging else steps
 
 
@@ -423,6 +425,9 @@ def _process_same(state: GameState, step: tuple) -> tuple:
     if label == "moved":
         knocked = [pid for pid in knocked if pid not in info[2]]  # v0.87: 場の移動の反応の段は、その事実の時点ですでに HP 以上のポケモンを除く
     if knocked:
+        reacted = E.left_active_ids(state, E.LEFT_ACTIVE_REACTION_PATH)  # v0.434: 続行規約で、反応がすべて終わってからきぜつさせるポケモン
+        knocked = [pid for pid in knocked if pid not in reacted]
+    if knocked:
         raise UnsupportedError(REACTION_AFTER_KNOCKOUT_CODE, f"HP 以上のポケモン {knocked}・残りの反応 {[r[0] for r in live]}: {REACTION_AFTER_KNOCKOUT_REASON}")
     # 今はたらかない反応（ねむりのポケモンの［エナジーしんか］など）を、先に処理する反応（なんでもなおし配合エネルギーの回復）がはたらくようにする組だけ、その反応も順番の決定に
     # 入れる（先に選べば、どちらの時点の状態で決めても、はたらかない。あとにすると、どちらの時点で決めるかで結果が変わるので RA2。docs 2.2 節）
@@ -547,7 +552,7 @@ def _lightning_burst(state: GameState, reaction: tuple, after: tuple) -> tuple:
         # v0.93: 相手の対戦ポケモンが「バトル場をはなれられない」なら、入れ替える部分は起こらない（相手に選ばせない）
         E.note_leave_prevented(state, opponent, state.players[opponent].active, lock, E.LEAVE_SWITCH, power=str(slot.key))
         return after
-    stops = E.switch_choice_stops(state, opponent)
+    stops = E.switch_choice_stops(state, opponent, settles=E.LEFT_ACTIVE_REACTION_PATH)  # v0.434
     extra: tuple = ()
     if len(stops) == len(state.players[opponent].bench):
         raise UnsupportedError(stops[0][1], stops[0][2])  # v0.418: どの控えでも止まるなら、答えのない決定を出さずに、この操作を受け付けない（v0.417 までは状態の確かめのエラーになっていた）
@@ -579,7 +584,7 @@ def _vine_pull(state: GameState, reaction: tuple, after: tuple) -> tuple:
     if lock is not None:
         E.note_leave_prevented(state, opponent, state.players[opponent].active, lock, E.LEAVE_SWITCH, power=str(slot.key))
         return after
-    stops = E.switch_choice_stops(state, opponent)
+    stops = E.switch_choice_stops(state, opponent, settles=E.LEFT_ACTIVE_REACTION_PATH)  # v0.434
     extra: tuple = ()
     if len(stops) == len(state.players[opponent].bench):
         raise UnsupportedError(stops[0][1], stops[0][2])  # v0.418: どの控えでも止まるなら、答えのない決定を出さずに、この操作を受け付けない（v0.417 までは状態の確かめのエラーになっていた）
@@ -657,13 +662,13 @@ def answer(state: GameState, decision, choices: tuple[int, ...]) -> tuple:
         holder = _locate(state, owner, pid)
         slot = _slot(state, holder, reaction[3], reaction[4]) if holder is not None else None
         key = str(slot.key) if slot is not None else str(E.PowerKey(state.cards[reaction[3]].card_id, reaction[4]))
-        E._switch_active_with_bench(state, opponent, choices[0], power=key)
+        E._switch_active_with_bench(state, opponent, choices[0], power=key, settles=E.LEFT_ACTIVE_REACTION_PATH)
         return ()
     if tag == "vine":
         # v0.122: ［つるでひっぱる］の入れ替え（相手プレイヤーが選んだ控え）。入れ替えの事実への反応（相手の新しい対戦ポケモンへの［まきびし］など）は、待っている反応の前に処理する
         owner, pid = reaction[1], reaction[2]
         key = str(E.PowerKey(state.cards[reaction[3]].card_id, reaction[4]))
-        E._switch_active_with_bench(state, 1 - owner, choices[0], power=key)
+        E._switch_active_with_bench(state, 1 - owner, choices[0], power=key, settles=E.LEFT_ACTIVE_REACTION_PATH)
         return M.take(state)
     if tag == "use":
         return _answer_use(state, reaction, choices)

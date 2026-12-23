@@ -9683,6 +9683,10 @@
     [
      "PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT",
      1
+    ],
+    [
+     "PC-REACTION-SWITCH-MAX-HP-KNOCKOUT",
+     1
     ]
    ]
   },
