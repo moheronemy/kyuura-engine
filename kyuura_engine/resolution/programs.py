@@ -1398,6 +1398,9 @@ class HeadsOwnCounters:
 
 
 TRANSFORM_MIXED_COST_PATH = "extra_energy_damage_mixed"  # v0.330: TE1 の続行規約の経路（必要なエネルギーに無色がまじるワザの、多いエネルギーの数）
+# v0.393（docs/play-convention-tr97-v0.393.md。決定用の一覧の L2）: 色ごとに 1 枚ずつトラッシュする要素（``DiscardEachType``）・のぞむなら決まった枚数までトラッシュする要素（``OptionalDiscardForBonus``）
+TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH = E.TRANSFORM_DISCARD_EACH_PATH, E.TRANSFORM_DISCARD_BONUS_PATH
+TRANSFORM_PATHS = (TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH)  # その経路を持つ続行規約だけが当たる箇所
 
 
 def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, site: str) -> bool:
@@ -1410,7 +1413,7 @@ def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ene
     from ..conventions import continuation_for, continuation_for_path, record_application
 
     code = QUESTIONS["transform_energy_count"].code
-    lookup = continuation_for_path(run.state, code, site) if site == TRANSFORM_MIXED_COST_PATH else continuation_for(run.state, code)
+    lookup = continuation_for_path(run.state, code, site) if site in TRANSFORM_PATHS else continuation_for(run.state, code)
     if lookup is None:
         return False
     if not all(run.state.card_def(uid).is_basic_energy for uid in pokemon.energy):
@@ -10272,8 +10275,9 @@ class OptionalDiscardForBonus(Element):
     def candidates(self, run: AttackRun) -> list[int]:
         found = []
         for pokemon in self.holders(run):
-            transform_energy_question(run, pokemon, self.energy_type, cards=True, own_cards=True)  # TE1・RB1・BZ2（どのポケモンのカードを数える・選ぶかが変わる）
-            found += E.attached_basic_energy(run.state, pokemon, self.energy_type)
+            # TE1・RB1・BZ2（どのポケモンのカードを数える・選ぶかが変わる）。v0.393: ［へんしん］のメタモンは、続行規約があれば、ついているどのカードも選べる
+            any_color = transform_energy_question(run, pokemon, self.energy_type, cards=True, own_cards=True, any_color_site=TRANSFORM_DISCARD_BONUS_PATH)
+            found += list(pokemon.energy) if any_color else E.attached_basic_energy(run.state, pokemon, self.energy_type)
         return found
 
     def run(self, run: AttackRun) -> bool:
@@ -10384,15 +10388,19 @@ class DiscardEachType(Element):
             return ILLEGAL, f"「{'」「'.join(t.ja for t in self.types)}」のエネルギーカードが 1 枚ずつない"
         return None  # 説明がトラッシュできないときの処理（ダメージはなくなる）を書いている
 
-    def options(self, run: AttackRun, index: int) -> list[int]:
-        transform_energy_question(run, run.attacker(), self.types[index], cards=True)  # TE1・RB1・BZ2
-        return E.attached_basic_energy(run.state, run.attacker(), self.types[index])
+    def options(self, run: AttackRun, index: int, chosen: tuple[int, ...] = ()) -> list[int]:
+        # TE1・RB1・BZ2。v0.393: ［へんしん］のメタモンは、続行規約があれば、ついているどのカードもその色として選べる（前の色に選んだカードは除く。1 枚を 2 つの色には数えない）
+        any_color = transform_energy_question(run, run.attacker(), self.types[index], cards=True, any_color_site=TRANSFORM_DISCARD_EACH_PATH)
+        cards = list(run.attacker().energy) if any_color else E.attached_basic_energy(run.state, run.attacker(), self.types[index])
+        return [uid for uid in cards if uid not in chosen]
 
     def run(self, run: AttackRun) -> bool:
         attacker = run.attacker()
         if run.knocked_out(attacker):
             raise RuntimeError(f"ワザ {run.key} を使ったポケモンが、ダメージの前のトラッシュで HP 以上（エンジンの不具合）")
         missing = [t for i, t in enumerate(self.types) if not self.options(run, i)]
+        if not missing and len(set().union(*(self.options(run, i) for i in range(len(self.types))))) < len(self.types):
+            missing = [self.types[-1]]  # v0.393: どの色としても選べても、カードの数が色の数よりたりない
         if missing:
             run.fs.results[self.name] = Discarded((), LACKING_NONE)
             run.state.add_event("discard_energy_failed", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
@@ -10402,7 +10410,7 @@ class DiscardEachType(Element):
         return self._ask(run, 0, ())
 
     def _ask(self, run: AttackRun, index: int, chosen: tuple[int, ...]) -> bool:
-        run.suspend(kind=DISCARD_ENERGY, player=run.player, options=self.options(run, index), min_choices=1, max_choices=1, carry=True,
+        run.suspend(kind=DISCARD_ENERGY, player=run.player, options=self.options(run, index, chosen), min_choices=1, max_choices=1, carry=True,
                     extra=(("type_index", index), ("chosen", chosen)))
         return True
 
@@ -10412,7 +10420,7 @@ class DiscardEachType(Element):
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         index = run.carried["type_index"]
         chosen = tuple(run.carried.get("chosen", ())) + tuple(choices)
-        if len(choices) != 1 or choices[0] not in self.options(run, index):
+        if len(choices) != 1 or choices[0] not in self.options(run, index, chosen[:-1]):
             raise RuntimeError(f"トラッシュに選んだカード {choices} が、「{self.types[index].ja}」エネルギーカードではない（エンジンの不具合）")
         if index + 1 < len(self.types):
             self._ask(run, index + 1, chosen)

@@ -224,7 +224,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `deferred_order` | `resolution/programs.py` .fire_or_suspend | `request.owner` | `list(request.holders)` | `1` | public | single |
 | `discard_energy` | `effects.py` DiscardAttachedEnergyTrainer.resolve | `use.player` | `_attached_cards(state.players[use.player].in_play())` | `self.own_cost` | public | not_significant |
 | `discard_energy` | `effects.py` DiscardEnergyThenHealTrainer.resume | `use.player` | `tuple(target.energy)` | `1` | public | single |
-| `discard_energy` | `resolution/programs.py` DiscardEachType._ask | `run.player` | `self.options(run, index)` | `1` | public | single |
+| `discard_energy` | `resolution/programs.py` DiscardEachType._ask | `run.player` | `self.options(run, index, chosen)` | `1` | public | single |
 | `discard_energy` | `resolution/programs.py` DiscardOwnEnergy.run | `run.player` | `candidates` | `len(candidates)`<br>`needed` | public | significant |
 | `discard_energy` | `resolution/programs.py` OptionalDiscardBenchDamage.run | `run.player` | `candidates` | `1` | public | single |
 | `discard_energy` | `resolution/programs.py` OptionalDiscardForBonus.run | `run.player` | `candidates` | `top` | public | not_significant |
