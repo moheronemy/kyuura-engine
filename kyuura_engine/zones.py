@@ -671,7 +671,7 @@ def put_hand_card_on_deck_top(state: GameState, player: int, card: int, *, power
     p = state.players[player]
     if card not in p.hand or state.cards[card].owner != player:
         raise RuntimeError(f"プレイヤー {player} の手札のカード {card} を山札の上に置けない（確認の漏れ。エンジンの不具合）")
-    faceup.require_no_face_up(state, player, faceup.FACE_UP_DECK_PLACE_TOP_CODE, f"プレイヤー {player} の山札の上に手札のカードを置く")  # v0.126（FU4）
+    faceup.note_place_top(state, player, f"プレイヤー {player} の山札の上に手札のカードを置く")  # v0.126（FU4）
     p.hand.remove(card)
     p.deck.insert(0, card)
     state.add_event("hand_to_deck_top", player=player, card=card, power=power)
@@ -692,7 +692,7 @@ def put_discard_on_deck_top(state: GameState, owner: int, card: int, *, effect: 
         raise RuntimeError("トラッシュのカードを山札の上にのせる効果の出どころ（ワザ effect・トレーナー trainer）はちょうど一方（エンジンの不具合）")
     if card not in p.discard or state.cards[card].owner != owner:
         raise RuntimeError(f"プレイヤー {owner} のトラッシュのカード {card} を山札の上にのせられない（確認の漏れ。エンジンの不具合）")
-    faceup.require_no_face_up(state, owner, faceup.FACE_UP_DECK_PLACE_TOP_CODE, f"プレイヤー {owner} の山札の上にトラッシュのカードをのせる")  # v0.126（FU4）
+    faceup.note_place_top(state, owner, f"プレイヤー {owner} の山札の上にトラッシュのカードをのせる")  # v0.126（FU4）
     p.discard.remove(card)
     p.deck.insert(0, card)
     source = {"effect": effect} if effect is not None else {"trainer_card": trainer}
@@ -708,7 +708,7 @@ def blocked_trainer_to_deck_top(state: GameState, player: int, card: int, *, by_
     カードのある山札の上に置くことは FU4（呼ぶ側が選ぶと止める選択にしている。ここは念のため）。"""
     if state.trainer_in_use != TrainerInUse(player, card) or state.trainer_stack or state.cards[card].owner != player:
         raise RuntimeError(f"プレイヤー {player} が手札から使っている最中のカード {card} を山札の上に置けない（確認の漏れ。エンジンの不具合）")
-    faceup.require_no_face_up(state, player, faceup.FACE_UP_DECK_PLACE_TOP_CODE, f"プレイヤー {player} の山札の上に使えなかったトレーナーカードを置く")  # v0.126（FU4）
+    faceup.note_place_top(state, player, f"プレイヤー {player} の山札の上に使えなかったトレーナーカードを置く")  # v0.126（FU4）
     state.trainer_in_use = None
     state.players[player].deck.insert(0, card)
     state.add_event("trainer_blocked", player=player, card=card, card_id=state.cards[card].card_id, by_player=by_player, pokemon_id=pokemon_id, power=power,

@@ -1085,6 +1085,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_COPIED_ATTACK'],
      'note': 'HC9 の規約（v0.376 の場面と、「スケッチ」で「オウムがえし」を使う場面）。TR91 では v0.376 の規約と入れかえている'},
 })
+# v0.386（docs/play-convention-tr92-v0.386.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K14 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-CARD-PLACED-FACE-DOWN-ON-FACE-UP-DECK": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.386.0',
+     'set': ['CS-KYUURA-PLAY-TR92', 1],
+     'document': 'docs/play-convention-tr92-v0.386.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-CARD-PLACED-FACE-DOWN-ON-FACE-UP-DECK', 1],
+     'scenes': ['UNRESOLVED_FACE_UP_DECK_PLACE_TOP'],
+     'note': 'FU4 の規約（置くカードはうらにする）。見てもどす（FU5）・移す（FU6）・確かめる（FU2）は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -1,0 +1,82 @@
+{
+ "format": "kyuura-play-convention-tr92/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr92-v0.386.md",
+ "branch": "claude/k14-place-on-face-up-deck-v0386",
+ "base_commit": "44c698f",
+ "engine_version": "0.386.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K14",
+  "statements": [
+   "案 A: のせるカードはうらにして置き、下のおもてのカードはおもてのままにする"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-CARD-PLACED-FACE-DOWN-ON-FACE-UP-DECK",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:22104cf3e8fe71f51bb6b81d5fa3383bb94cd371223889e5dced457465e31209",
+  "scenes": [
+   "UNRESOLVED_FACE_UP_DECK_PLACE_TOP"
+  ],
+  "paths": [],
+  "rulings": "FU4",
+  "record_fields": [
+   "player",
+   "available"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR92",
+  "version": 1,
+  "digest": "sha256:348acd20af28668cdf4e19ef6956152b736e9cdee8b9e9f19e6e1ec91bff9128",
+  "members": 93,
+  "based_on": "CS-KYUURA-PLAY-TR91@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "eb7c454",
+  "set": "CS-KYUURA-PLAY-TR92@1",
+  "games": 1,
+  "calls": [
+   1487
+  ],
+  "rejections_before": 3,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr92_v0_386.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "eb7c454",
+    "modules": 560,
+    "tests": 11428,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "a33da81",
+    "modules": 560,
+    "tests": 11428,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

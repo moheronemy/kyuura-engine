@@ -18019,7 +18019,7 @@ class TakeFromDiscardTrainer(TrainerEffect):
             check_tower_trainer(state, use)  # v0.74（PT1）: 効果がすべてトラッシュから手札に加える効果（ダウジングマシーン）
         if self.destination == TO_DECK_TOP:
             # v0.126（FU4）: 山札におもてのカード（フラッシュ）があれば、その上に置くカードの向きが決まらないので、使う前（コインの前）に止める
-            _faceup.require_no_face_up(state, use.player, _faceup.FACE_UP_DECK_PLACE_TOP_CODE, "トラッシュのカードを山札のいちばん上に置く")
+            _faceup.require_place_top(state, use.player, "トラッシュのカードを山札のいちばん上に置く")
         if self.discard_cost:
             return  # 選べるものは、すてたあとに求める（すてたカードも選べる）。選ばなくてよい（「ことができる」）ので、選べるカードがなくても止めない
         if not self.optional and not self.candidates(state, use):
@@ -46897,7 +46897,7 @@ class DrawThenPutHandCardOnDeckTop(PowerEffect):
         if not side.deck and not side.hand:
             raise UnsupportedError(TRANSPORT_WITHOUT_CARDS_CODE, TRANSPORT_WITHOUT_CARDS_REASON)
         # v0.126（FU4）: 山札におもてのカード（フラッシュ）があれば、引いたあと山札の上に置くカードの向きが決まらないので、宣言の前に止める
-        _faceup.require_no_face_up(state, use.player, _faceup.FACE_UP_DECK_PLACE_TOP_CODE, "［トランスポート］で山札の上に手札のカードを置く")
+        _faceup.require_place_top(state, use.player, "［トランスポート］で山札の上に手札のカードを置く")
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
         side = state.players[use.player]
@@ -50505,7 +50505,7 @@ def trainer_reaction_use_stop(state: GameState, use: TrainerUse, effect: Trainer
         return MIND_GAMES_PLAY_AS_POKEMON_CODE, f"トレーナー {use.card_id}（{name}）: {MIND_GAMES_PLAY_AS_POKEMON_REASON}"
     if effect.ends_turn_when_used:
         return MIND_GAMES_BLOCKED_TURN_END_CODE, f"トレーナー {use.card_id}（{name}）: {MIND_GAMES_BLOCKED_TURN_END_REASON}"
-    if _faceup.has_face_up(state, use.player):
+    if _faceup.has_face_up(state, use.player) and _faceup.place_top_continuation(state) is None:  # v0.386: 続行規約があれば、うらにして置く
         error = _faceup.stop(_faceup.FACE_UP_DECK_PLACE_TOP_CODE, f"プレイヤー {use.player} の山札の上に使えなかったトレーナーカードを置く")
         return error.code, error.message
     return None

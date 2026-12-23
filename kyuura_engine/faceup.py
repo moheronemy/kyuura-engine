@@ -131,6 +131,51 @@ def require_no_face_up(state: GameState, owner: int, code: str, detail: str) -> 
         raise stop(code, detail)
 
 
+# v0.386（docs/play-convention-tr92-v0.386.md。決定用の一覧の K14）: 山札の上に、うらのカードを置くログ（``card`` が置いたカード）
+PLACE_TOP_EVENTS = frozenset({"hand_to_deck_top", "put_discard_on_deck_top", "trainer_blocked"})
+
+
+def place_top_continuation(state: GameState):
+    """v0.386: FU4 の続行規約（置くカードはうらにする。下のおもてのカードはおもてのまま）の照会。なければ None。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, FACE_UP_DECK_PLACE_TOP_CODE)
+
+
+def require_place_top(state: GameState, owner: int, detail: str) -> None:
+    """``owner`` の山札の上に別のカードを置く処理の前（FU4）。おもてのカードがあれば止める。v0.386: 続行規約があれば止めない。"""
+    if has_face_up(state, owner) and place_top_continuation(state) is None:
+        raise stop(FACE_UP_DECK_PLACE_TOP_CODE, detail)
+
+
+def note_place_top(state: GameState, owner: int, detail: str) -> None:
+    """v0.386: 山札の上に、うらのカードを置く直前に ``zones`` が呼ぶ。おもてのカードがあれば、FU4 の続行規約を当てた記録（山札の持ち主・おもてのカードの枚数）を書く（規約がなければ止める）。"""
+    require_place_top(state, owner, detail)
+    if has_face_up(state, owner):
+        from .conventions import record_application
+
+        record_application(state, place_top_continuation(state), player=owner, available=face_up_count(state, owner))
+
+
+def _covering(state: GameState, owner: int) -> int:
+    """v0.386: おもてのカードの上に続く、続行規約でうらにして置いたカードの枚数（山札の上から、おもてのカードの手前まで）。置いたログのないカードがあれば -1。"""
+    deck, marks = state.players[owner].deck, set(state.face_up_deck)
+    above = []
+    for uid in deck:
+        if uid in marks:
+            break
+        above.append(uid)
+    if not above:
+        return 0
+    placed = {e.get("card") for e in state.log if e["kind"] in PLACE_TOP_EVENTS}
+    return len(above) if place_top_continuation(state) is not None and set(above) <= placed else -1
+
+
+def covering_count(state: GameState, owner: int) -> int:
+    """v0.386: おもてのカードの上に、続行規約でうらにして置いたカードの枚数（公開の情報）。おもてのカードがない・いちばん上がおもて・並びが不変条件に合わないなら 0。"""
+    return max(0, _covering(state, owner)) if has_face_up(state, owner) else 0
+
+
 def require_look_without_face_up(state: GameState, owner: int, count: int, detail: str) -> None:
     """山札の上から ``count`` 枚を見てもどす・並べ替える処理の前（FU5）。見る範囲におもてのカードがあれば止める。"""
     if face_up_within(state, owner, count):
@@ -312,6 +357,10 @@ def command_problem(before: GameState, after: GameState) -> tuple[str, str] | No
         if any(e["kind"] == "shuffle" and e.get("player") == owner for e in events):
             continue
         kept = [uid for uid in d0 if uid in remaining]
+        placed = {e.get("card") for e in events if e["kind"] in PLACE_TOP_EVENTS and e.get("player") == owner}
+        on_top = next((i for i, uid in enumerate(d1) if uid not in placed), len(d1))
+        if on_top and place_top_continuation(before) is not None:
+            d1 = d1[on_top:]  # v0.386: 続行規約でうらにして置いたカード。下の並びが変わらないかを確かめる
         if list(d1[:len(kept)]) != kept:
             last_marked = max(d1.index(uid) for uid in marked if uid in remaining) if any(uid in remaining for uid in marked) else -1
             if any(uid not in set(d0) for uid in d1[:last_marked + 1]):
@@ -372,8 +421,13 @@ def _show_hidden_takes(before: GameState, after: GameState) -> None:
         after.add_event("face_up_deck_taken", player=owner, cards=tuple(cards), card_ids=tuple(after.cards[uid].card_id for uid in cards))
 
 
+def covered(state: GameState) -> bool:
+    """v0.386: おもてのカードの上に、うらのカードが置かれている山札があるか。"""
+    return any(has_face_up(state, owner) and visible_top(state, owner) is None for owner in (0, 1))
+
+
 def prefix_problems(state: GameState) -> list[str]:
-    """不変条件: 印が重ならず、どれも山札のカードで、それぞれの山札で上から続く並びになっている。"""
+    """不変条件: 印が重ならず、どれも山札のカードで、それぞれの山札で上から続く並びになっている（v0.386: FU4 の続行規約でうらにして置いたカードが上にあるときは、その下から続く）。"""
     marks = state.face_up_deck
     if not isinstance(marks, tuple) or len(set(marks)) != len(marks):
         return [f"おもての山札の記録 {marks!r} が重ならない並びではない"]
@@ -387,7 +441,8 @@ def prefix_problems(state: GameState) -> list[str]:
     for owner, p in enumerate(state.players):
         flags = [uid in marks for uid in p.deck]
         count = sum(flags)
-        if count and flags[:count] != [True] * count:
+        covering = 0 if not count or flags[0] else _covering(state, owner)  # v0.386: 続行規約でうらにして置いたカードが上にある
+        if count and (covering < 0 or flags[covering:covering + count] != [True] * count):
             problems.append(f"プレイヤー {owner} の山札のおもてのカードが、上から続く並びになっていない")
         if count > 5:
             problems.append(f"プレイヤー {owner} の山札のおもてのカードが {count} 枚（フラッシュが置くのは 5 枚）")
