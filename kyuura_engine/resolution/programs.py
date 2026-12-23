@@ -1884,8 +1884,10 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
         # v0.270: コインが決める要素が、相手の対戦ポケモンを特殊状態にする要素（``Status``）1 つだけなら、続行規約の経路（コインを説明どおり投げ、受けるかの評価が効果を無効にする）
         # v0.358（docs/play-convention-tr67-v0.358.md。決定用の一覧の J2）: 2 つ以上の特殊状態だけを決めるなら、別の経路（どの要素も、受けるかの評価が無効にする）
         status_only = bool(decided) and all(isinstance(x, Status) and x.target == OPP and isinstance(x.condition, str) for x in decided)
-        path = None if not status_only else "whole_attack_status_coin" if len(decided) == 1 else "whole_attack_statuses_coin"
-        evaded_effect_coin_stop(run, target, path, decided[0].condition if status_only else None)
+        path = WHOLE_ATTACK_EFFECT_COIN_PATH if not status_only else "whole_attack_status_coin" if len(decided) == 1 else "whole_attack_statuses_coin"
+        # v0.390（docs/play-convention-tr94-v0.390.md。決定用の一覧の L1）: 特殊状態のほかの、相手の対戦ポケモンへのダメージ・効果だけを決めるコインも、別の経路
+        element = decided[0].condition if status_only else next((kind for x in decided for kind in getattr(x, "opponent_elements", ())), E.DAMAGE_ELEMENT)
+        evaded_effect_coin_stop(run, target, path, element)
         return
     # v0.80（docs/neo-trainer-components-v0.80.md 6 章）: ダメージの要素と効果の要素は、それぞれを無効にする効果で別々に確かめる（v0.79 までは「効果の要素を無効にするなら
     # ダメージの要素も無効」として、効果の要素があれば効果の窓だけを見ていた。エフェクトガードは効果の要素だけを無効にする）。どれかの要素が有効なら投げる
@@ -1910,7 +1912,7 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
                                E.prevented_coin_damage_error(target.pokemon_id, damage_void.implementation.kind))
 
 
-def evaded_effect_coin_stop(run: AttackRun, target: PokemonInPlay, path: str | None, element: str | None) -> None:
+def evaded_effect_coin_stop(run: AttackRun, target: PokemonInPlay, path: str | None, element: str | None, *, plain: bool = False) -> None:
     """相手の対戦ポケモンが、前の要素の「とうめい」でこのワザを受けないと決まったあとの、効果を決めるコインの前（T19b の問い ``evaded_effect_coin``）。
 
     v0.270（docs/play-convention-tr23-v0.270.md）: 状態の規約集合に、この場面（停止コード）のこの経路 ``path`` の続行規約があれば、規約を当てた記録を書いて戻る（呼ぶ側がコインを
@@ -1921,8 +1923,22 @@ def evaded_effect_coin_stop(run: AttackRun, target: PokemonInPlay, path: str | N
     if lookup is None:
         final = run.fs.evaded.get(target.pokemon_id)
         raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                               None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
+                               None if final is None or plain else E.evaded_effect_coin_error(target.pokemon_id, final))
     record_application(run.state, lookup, player=run.player, target_owner=1 - run.player, pokemon_id=target.pokemon_id, element=element)
+
+
+OPPONENT_EFFECT_COIN_PATH = "opponent_effect_coin"  # v0.390: T19b の続行規約の経路（相手の対戦ポケモンへの効果だけを決める、要素のコイン）
+WHOLE_ATTACK_EFFECT_COIN_PATH = "whole_attack_effect_coin"  # v0.390: 同じ（相手の対戦ポケモンへのダメージ・効果だけを決める、ワザ全体のコイン）
+
+
+def evaded_opponent_coin(run: AttackRun, target: PokemonInPlay, element: str, *, plain: bool = False) -> bool:
+    """v0.390（docs/play-convention-tr94-v0.390.md。決定用の一覧の L1）: 相手の対戦ポケモン ``target`` への効果 ``element`` だけを決める、この要素のコインの前。前の要素の「とうめい」で受けないと
+    決まっていれば、続行規約を当てた記録を書いて真を返す（呼ぶ側が説明どおりコインを投げ、「おもて」でも、受けるかの評価（``reaches``）が効果を無効にする）。規約がなければ T19b で止める
+    （``plain``: 理由の文を、問いの表の文だけにする箇所）。受けないと決まっていなければ偽（呼ぶ側が今までどおり続ける）。"""
+    if run.fs.reception.get(target.pokemon_id) is not False:
+        return False
+    evaded_effect_coin_stop(run, target, OPPONENT_EFFECT_COIN_PATH, element, plain=plain)
+    return True
 
 
 def effect_after_no_damage(run: AttackRun, result, condition: str | None, *, what: str | None = None, element: str | None = None) -> None:
@@ -2849,12 +2865,11 @@ class Status(Element):
 
                     lookup = continuation_for(run.state, "UNRESOLVED_EVADED_EFFECT_COIN")
                 if lookup is None:
-                    final = run.fs.evaded.get(target.pokemon_id)
-                    raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                                           None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-                from ..conventions import record_application
+                    evaded_opponent_coin(run, target, self.condition)  # v0.390: ほかの並び（自分へのダメージのあとなど）も、その経路を持つ続行規約があれば投げる。なければ止める
+                else:
+                    from ..conventions import record_application
 
-                record_application(run.state, lookup, player=run.player, target_owner=owner, pokemon_id=target.pokemon_id, element=self.condition)
+                    record_application(run.state, lookup, player=run.player, target_owner=owner, pokemon_id=target.pokemon_id, element=self.condition)
                 if run.flip(1).results[0] is self.local_coin:
                     reaches(run.res, run.fs, owner, target, self.condition)  # 受けないと決まっている（偽。ログ attack_evaded）
                 return False
@@ -2936,14 +2951,12 @@ def prevented_effect_coin(run: AttackRun, owner: int, target: PokemonInPlay, *, 
         record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=target.pokemon_id)
 
 
-def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay, *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
+def effect_coin_questions(run: AttackRun, owner: int, target: PokemonInPlay, element: str, *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
     """相手の対戦ポケモンへの効果だけを決めるこの要素のコインの前の問い（v0.76。v0.36 の ``OpponentAttackCheck`` の ``local_coin`` と同じ順番を関数にした）: 前の要素の
     「とうめい」で受けないと決まっていれば T19b（``evaded_effect_coin``）、効果の要素を無効にする状態（「ワザをうけない」。バリアー）なら HC3（``prevented_effect_coin``）。
-    ダメージだけを防ぐ状態（「ダメージを受けない」）では効果は受けるので、止めずに投げる。"""
-    if run.fs.reception.get(target.pokemon_id) is False:
-        final = run.fs.evaded.get(target.pokemon_id)
-        raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                               None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
+    ダメージだけを防ぐ状態（「ダメージを受けない」）では効果は受けるので、止めずに投げる。v0.390: T19b は、この経路の続行規約があれば投げる（``evaded_opponent_coin``）。"""
+    if evaded_opponent_coin(run, target, element):
+        return
     prevented_effect_coin(run, owner, target, allow_barrier=allow_barrier,  # v0.213（docs/barrier-retreat-lock-coin-v0.213.md）: 呼ぶ側が決めた経路だけ、バリアーなら問わない
                           allow_light_pulse=allow_light_pulse)  # v0.230: 呼ぶ側が決めた経路だけ、［ひかりのはどう］なら問わない
 
@@ -3126,12 +3139,9 @@ class ForceSwitch(Element):
         if _leave_prevented(run, opponent, target, E.LEAVE_FORCED_SWITCH, self.local_coin):
             return False  # v0.93: 「バトル場をはなれられない」相手は入れ替えない（決定を出さない。``Status.after_switch`` の結果も残さない）
         if self.local_coin is not None:
-            if run.fs.reception.get(target.pokemon_id) is False:
-                final = run.fs.evaded.get(target.pokemon_id)
-                raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                                       None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-            prevented_effect_coin(run, opponent, target, allow_barrier=self.barrier_effect_coin_path(run),  # v0.215（docs/barrier-switch-coin-v0.215.md）
-                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.230
+            if not evaded_opponent_coin(run, target, E.FORCED_SWITCH_ELEMENT):  # v0.390: T19b
+                prevented_effect_coin(run, opponent, target, allow_barrier=self.barrier_effect_coin_path(run),  # v0.215（docs/barrier-switch-coin-v0.215.md）
+                                      allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.230
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.FORCED_SWITCH_ELEMENT):
@@ -4305,10 +4315,9 @@ class OpponentCannotAttack(Element):
             run.ko_prevention_conflict(target)
             return False
         if self.local_coin is not None:
-            if run.fs.reception.get(target.pokemon_id) is False:
-                raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}")
-            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
-                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
+            if not evaded_opponent_coin(run, target, E.ATTACK_LOCK_ELEMENT, plain=True):  # v0.390: T19b
+                prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+                                      allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_LOCK_ELEMENT):
@@ -4390,6 +4399,8 @@ class DiscardOpponentEnergy(Element):
                     # v0.372（docs/play-convention-tr78-v0.372.md。決定用の一覧の K1）: 相手の対戦ポケモンだけなら、その経路を持つ続行規約があれば、説明どおり投げ、結果は使わない
                     # （「おもて」でも、下の ``_next`` の ``reaches`` が受けないとする）
                     evaded_effect_coin_stop(run, live[0], "energy_discard_element_coin", E.ENERGY_DISCARD_ELEMENT)
+                elif live == [run.opponent_active()]:
+                    evaded_opponent_coin(run, live[0], E.ENERGY_DISCARD_ELEMENT, plain=True)  # v0.390: 選んだポケモンが相手の対戦ポケモンのとき
                 else:
                     raise run.res.question("evaded_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}")
             voids = [first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) for pokemon in live]
@@ -5903,7 +5914,7 @@ class OpponentAttackLock(Element):
         if self.local_coin is not None:
             if not E.held_attack_keys(run.state, target)[0]:
                 return False  # v0.76: 選ぶワザがない（処理の対象がない。p.309）。コインを投げない
-            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+            effect_coin_questions(run, opponent, target, E.ATTACK_LOCK_ELEMENT, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
                                   allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
@@ -6021,14 +6032,11 @@ class OpponentAttackCheck(Element):
             run.ko_prevention_conflict(target)
             return False
         if self.local_coin is not None:
-            if run.fs.reception.get(target.pokemon_id) is False:
-                final = run.fs.evaded.get(target.pokemon_id)
-                raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                                       None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
             # v0.223（docs/barrier-next-attack-coin-v0.223.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``）。「おもて」なら、与える前に受けるかを評価し（``reaches``）、
             # バリアーが効果を防ぐ
-            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
-                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.233
+            if not evaded_opponent_coin(run, target, E.ATTACK_CHECK_ELEMENT):  # v0.390: T19b
+                prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                      allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.233
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         if not reaches(run.res, run.fs, opponent, target, E.ATTACK_CHECK_ELEMENT):
@@ -6088,7 +6096,7 @@ class OpponentRetreatLock(Element):
             if run.fs.reception.get(target.pokemon_id) is False:
                 # v0.270: 「にげる」の禁止だけを決めるこの要素のコイン（この型そのもの。継ぐ型は今までどおり止める）は、続行規約の経路。コインを説明どおり 1 回投げ、
                 # 「おもて」でも、受けるかの評価（``reaches``。受けないと決まっている。ログ attack_evaded）が禁止を無効にする
-                evaded_effect_coin_stop(run, target, "retreat_lock_element_coin" if type(self) is OpponentRetreatLock else None, E.RETREAT_LOCK_ELEMENT)
+                evaded_effect_coin_stop(run, target, "retreat_lock_element_coin" if type(self) is OpponentRetreatLock else OPPONENT_EFFECT_COIN_PATH, E.RETREAT_LOCK_ELEMENT)
                 if run.flip(1).results[0] is self.local_coin:
                     reaches(run.res, run.fs, opponent, target, E.RETREAT_LOCK_ELEMENT)
                 return False
@@ -6135,12 +6143,9 @@ def _opponent_lock(element, run: AttackRun, kind: type, element_kind: str) -> bo
         run.ko_prevention_conflict(target)
         return False
     if element.local_coin is not None:
-        if run.fs.reception.get(target.pokemon_id) is False:
-            final = run.fs.evaded.get(target.pokemon_id)
-            raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                                   None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
-        prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(element, run),  # v0.220: ``OpponentRetreatLock.run`` と同じ
-                              allow_light_pulse=element.light_pulse_effect_coin_path(run))  # v0.232: クリスタルビームだけ（ほかの型は偽）
+        if not evaded_opponent_coin(run, target, element_kind):  # v0.390: T19b
+            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(element, run),  # v0.220: ``OpponentRetreatLock.run`` と同じ
+                                  allow_light_pulse=element.light_pulse_effect_coin_path(run))  # v0.232: クリスタルビームだけ（ほかの型は偽）
         if run.flip(1).results[0] is not element.local_coin:
             return False
     if not reaches(run.res, run.fs, opponent, target, element_kind):
@@ -6724,7 +6729,7 @@ class OpponentAttackLockWhileSourceActive(Element):
         if self.max_hp is not None and E.max_hp(run.state, target) > self.max_hp:  # v0.48: 今有効な最大HP（受けるとき）
             return False
         if self.local_coin is not None:
-            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
+            effect_coin_questions(run, opponent, target, E.ATTACK_LOCK_ELEMENT, allow_barrier=_barrier_lock_coin_path(self, run),  # v0.217（docs/barrier-attack-lock-coin-v0.217.md）
                                   allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.232
             if run.flip(1).results[0] is not self.local_coin:
                 return False
@@ -7264,16 +7269,16 @@ class ChosenStatus(Element):
             run.ko_prevention_conflict(target)
             return False
         if self.local_coin is not None:
-            if run.fs.reception.get(target.pokemon_id) is False:
-                final = run.fs.evaded.get(target.pokemon_id)
-                raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                                       None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
             # v0.219（docs/barrier-element-coin-chosen-status-v0.219.md）: この要素のコインで特殊状態を選ぶだけのワザ（［ミラクルかふん］・［ミラクルりんぷん］・［デルタビーム］）は、
             # バリアーの相手にも投げる（``_barrier_lock_coin_path``。v0.217 のワザの禁止のコインと同じ条件）。「おもて」なら、選ぶ前に受けるかを評価し、選ぶ決定を出さない
-            prevented_effect_coin(run, owner, target, allow_barrier=_barrier_lock_coin_path(self, run),
-                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.235: ［ひかりのはどう］も（選ぶ前に防ぐ）
+            if not evaded_opponent_coin(run, target, E.CHOSEN_CONDITION_ELEMENT):  # v0.390: T19b
+                prevented_effect_coin(run, owner, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                      allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.235: ［ひかりのはどう］も（選ぶ前に防ぐ）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
+        if run.fs.reception.get(target.pokemon_id) is False and self.local_coin is not None:
+            reaches(run.res, run.fs, owner, target, E.CHOSEN_CONDITION_ELEMENT)
+            return False  # v0.390: 「とうめい」で受けないと決まっている（選ぶ決定を出さない。ログ attack_evaded）
         if voided_before_choice(run, owner, target, E.CHOSEN_CONDITION_ELEMENT):
             return False  # v0.218（docs/barrier-chosen-effect-coin-v0.218.md）: バリアーが特殊状態を無効にする（選ぶ決定を出さない）。v0.235: ［ひかりのはどう］も防ぐ
         extra: tuple = (("target", target.pokemon_id),)
@@ -7864,13 +7869,10 @@ class CountersToRemainingHp(Element):
         if run.knocked_out(target):
             raise RuntimeError(f"ワザ {run.key} の相手の対戦ポケモンが、ダメージカウンターをのせる前に HP 以上（このワザにダメージの要素はない。エンジンの不具合）")
         if self.local_coin is not None:
-            if run.fs.reception.get(target.pokemon_id) is False:
-                final = run.fs.evaded.get(target.pokemon_id)
-                raise run.res.question("evaded_effect_coin", f"ポケモン {target.pokemon_id}",
-                                       None if final is None else E.evaded_effect_coin_error(target.pokemon_id, final))
             # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_lock_coin_path``）。「おもて」なら、のせる前に受けるかを評価し、バリアーが防ぐ
-            prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
-                                  allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.236: ［ひかりのはどう］も（のせる前に防ぐ）
+            if not evaded_opponent_coin(run, target, E.COUNTERS_ELEMENT):  # v0.390: T19b
+                prevented_effect_coin(run, opponent, target, allow_barrier=_barrier_lock_coin_path(self, run),
+                                      allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.236: ［ひかりのはどう］も（のせる前に防ぐ）
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         per = state.rules.damage_per_counter
@@ -10059,8 +10061,10 @@ class DiscardOpponentTrainers(Element):
             from .kernel import first_void
 
             if all(run.fs.reception.get(pokemon.pokemon_id) is False for pokemon in targets):
-                raise run.res.question("evaded_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in targets]}")
-            if all(first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) is not None for pokemon in targets):
+                if targets != [run.opponent_active()]:
+                    raise run.res.question("evaded_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in targets]}")
+                evaded_opponent_coin(run, targets[0], E.TRAINER_DISCARD_ELEMENT, plain=True)  # v0.390
+            elif all(first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) is not None for pokemon in targets):
                 # このコインが決めるのは相手のポケモンへの効果だけで、どの対象も「ワザをうけない」状態（HC3。v0.31 のスーパーデストロイと同じ形）
                 raise run.res.question("prevented_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in targets]}")
             if run.flip(1).results[0] is not self.local_coin:
@@ -13254,7 +13258,7 @@ class PlaceMarker(Element):
             return False  # 「のっていなければ」。のっているので何もしない（数を増やさない）
         if self.local_coin is not None:
             if self.target == OPP:
-                effect_coin_questions(run, owner, target, allow_barrier=self.barrier_coin_path(run),  # v0.222（docs/barrier-marker-coin-v0.222.md）
+                effect_coin_questions(run, owner, target, E.MARKER_ELEMENT, allow_barrier=self.barrier_coin_path(run),  # v0.222（docs/barrier-marker-coin-v0.222.md）
                                       allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.233
             if run.flip(1).results[0] is not self.local_coin:
                 return False
@@ -13829,7 +13833,7 @@ class OpponentPeriodLock(Element):
             run.ko_prevention_conflict(target)
             return False
         if self.local_coin is not None:
-            effect_coin_questions(run, opponent, target, allow_barrier=self.barrier_effect_coin_path(run),
+            effect_coin_questions(run, opponent, target, self.opponent_element, allow_barrier=self.barrier_effect_coin_path(run),
                                   allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.230
             if run.flip(1).results[0] is not self.local_coin:
                 return False
@@ -16044,7 +16048,7 @@ def _single_effect_target_question(run: AttackRun, candidates: tuple[int, ...]) 
     控えも選べるなら、選んだあとに ``reaches`` で決める（投げる）。"""
     active = run.opponent_active()
     if active is not None and candidates == (active.pokemon_id,):
-        effect_coin_questions(run, 1 - run.player, active)
+        effect_coin_questions(run, 1 - run.player, active, E.DEVOLVE_ELEMENT)
 
 
 @dataclass(frozen=True)
@@ -16265,7 +16269,7 @@ class ReturnAttachedCardsToHand(Element):
             # v0.372（決定用の一覧の K1）: ［とうめい］で受けないと決まっているなら、その経路を持つ続行規約があれば、説明どおり投げ、結果は使わない（「おもて」でも、下の reaches が受けないとする）
             evaded_effect_coin_stop(run, target, "attached_cards_element_coin", E.ATTACHED_RETURN_ELEMENT)
         else:
-            effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run),
+            effect_coin_questions(run, opponent, target, E.ATTACHED_RETURN_ELEMENT, allow_barrier=_barrier_own_coin_path(self, run),
                                   allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.238: ［ひかりのはどう］も（もどす前に防ぐ）
         if run.flip(1).results[0] is not HEADS:
             return False
@@ -16391,7 +16395,7 @@ class OpponentCountersByHeads(Element):
             run.ko_prevention_conflict(target)
             return False
         # v0.224（docs/barrier-last-hc3-v0.224.md）: バリアーの相手にも投げる（``_barrier_own_coin_path``）。「おもて」が 1 枚以上なら、のせる前に受けるかを評価し、バリアーが防ぐ
-        effect_coin_questions(run, opponent, target, allow_barrier=_barrier_own_coin_path(self, run),
+        effect_coin_questions(run, opponent, target, E.COUNTERS_ELEMENT, allow_barrier=_barrier_own_coin_path(self, run),
                               allow_light_pulse=self.light_pulse_effect_coin_path(run))  # v0.236: ［ひかりのはどう］も（のせる前に防ぐ）
         heads = run.flip(self.coins, by_heads=True).heads
         if not heads:

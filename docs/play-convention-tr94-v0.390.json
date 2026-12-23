@@ -1,0 +1,57 @@
+{
+ "format": "kyuura-play-convention-tr94/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr94-v0.390.md",
+ "branch": "claude/l1-evaded-coin-rest-v0390",
+ "base_commit": "536e987",
+ "engine_version": "0.390.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.389.md",
+  "item": "L1",
+  "statements": [
+   "案 A: コインは説明どおり投げ、結果は使わない。相手の対戦ポケモンへの効果を決めるほかのコインも同じ"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:8d4e7ec53168d0be1b5d9defc4e4d867a488f57e54eaa280a0925c0de0d0c5c6",
+  "scenes": [
+   "UNRESOLVED_EVADED_EFFECT_COIN"
+  ],
+  "paths": [
+   "either_side_status_coin",
+   "retreat_lock_element_coin",
+   "whole_attack_status_coin",
+   "whole_attack_statuses_coin",
+   "special_poison_element_coin",
+   "energy_discard_element_coin",
+   "attached_cards_element_coin",
+   "own_counter_status_coin",
+   "opponent_effect_coin",
+   "whole_attack_effect_coin"
+  ],
+  "rulings": "T19b",
+  "record_fields": [
+   "player",
+   "target_owner",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-EVADED-EFFECT-COIN-FLIPPED-CARDS"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR94",
+  "version": 1,
+  "digest": "sha256:e2f907624d0532481fdf7b5cfcb21bca1931292b8af5689812a821cf7ccc154a",
+  "members": 94,
+  "based_on": "CS-KYUURA-PLAY-TR93@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
