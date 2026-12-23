@@ -15805,8 +15805,20 @@ def copies_basic_entry(state: GameState, pokemon: PokemonInPlay) -> bool:
     """v0.404（docs/play-convention-tr103-v0.404.md。TF3。決定用の一覧の M6）: ``pokemon`` が［へんしん］で、「たねポケモン」としてあつかう進化カード（``treated_as_basic``）の姿になっているか。
     変身しているポケモンは変身の対象と同じ種類としてあつかう（GR-2000-P324-TRANSFORM-NAME-AND-KIND）。続行規約がなければ、この姿の状態は ``copied_form_problems`` が受け付けない。"""
     form = current_form(state, pokemon)
-    found = state.find_pokemon(form.defender) if form.kind == FORM_TRANSFORM and form.defender is not None else None
+    copies = form.kind == FORM_TRANSFORM or form.kind == FORM_SUPER_TRANSFORM and super_revived_basic_lookup(state) is not None  # v0.416: ［すごいへんしん］は、続行規約があるときだけ
+    found = state.find_pokemon(form.defender) if copies and form.defender is not None else None
     return found is not None and found[1].card == form.card and treated_as_basic(state, found[1])
+
+
+SUPER_REVIVED_BASIC_PATH = "super_revived_basic"  # v0.416: 同じ規約の、［すごいへんしん］で選んだ場面の経路
+
+
+def super_revived_basic_lookup(state: GameState):
+    """v0.416（docs/play-convention-tr111-v0.416.md。決定用の一覧の N4）: ［すごいへんしん］で「たねポケモン」としてあつかう進化カードを選んだメタモンを、「たねポケモン」だけとしてあつかう
+    続行規約（なければ None。今までどおり「進化ポケモン」としてもあつかう）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, TRANSFORM_REVIVED_CODE, SUPER_REVIVED_BASIC_PATH)
 
 
 REVIVED_BASIC_PATH = "revived_basic"  # v0.404: TF3 の続行規約の経路

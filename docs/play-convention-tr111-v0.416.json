@@ -1,0 +1,88 @@
+{
+ "format": "kyuura-play-convention-tr111/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr111-v0.416.md",
+ "branch": "claude/n4-super-transform-revived-v0416",
+ "base_commit": "7318860",
+ "engine_version": "0.416.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.410.md",
+  "item": "N4",
+  "statements": [
+   "案 A: ［へんしん］とそろえて、「たねポケモン」だけとしてあつかう。「進化ポケモン」を条件にする効果には当たらない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORMS-COPY-BASIC-ENTRY",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:184c239f8d1c3a2d560b6b2fb568846c0b585a62260f42fed16bce2bed114686",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVIVED_BASIC"
+  ],
+  "paths": [
+   "revived_basic",
+   "super_revived_basic"
+  ],
+  "rulings": "TF3",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": "PC-TRANSFORM-COPIES-BASIC-ENTRY"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR111",
+  "version": 1,
+  "digest": "sha256:1107067ab34d50f448adba8093d835ad4baaa82610ea6a6dcd4bfef659d2535a",
+  "members": 99,
+  "based_on": "CS-KYUURA-PLAY-TR110@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "48604c7",
+  "set": "CS-KYUURA-PLAY-TR111@1",
+  "games": 3,
+  "calls": [
+   9004,
+   9029,
+   9040
+  ],
+  "rejections_before": 0,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 3
+  },
+  "convention_applied": 6,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr111_v0_416.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "48604c7",
+    "modules": 587,
+    "tests": 11694,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "bfb79ef",
+    "modules": 587,
+    "tests": 11694,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
