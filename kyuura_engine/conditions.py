@@ -137,7 +137,8 @@ def _require_active(state: GameState, owner: int, pokemon: PokemonInPlay, condit
         raise RuntimeError(f"バトル場にいないポケモン {pokemon.pokemon_id} を {condition} 状態にしようとした（エンジンの不具合。p.322）")
 
 
-def poison(state: GameState, owner: int, pokemon: PokemonInPlay, *, effect: str, damage: int = NORMAL_POISON.damage, multiplier: int = 1) -> None:
+def poison(state: GameState, owner: int, pokemon: PokemonInPlay, *, effect: str, damage: int = NORMAL_POISON.damage, multiplier: int = 1,
+           overwrite: bool = False) -> None:
     """``owner`` の対戦ポケモン ``pokemon`` を、どく状態にする（p.322）。``damage`` はポケモンチェックで受けるダメージ（通常のどくは 10）。
 
     - もうどく状態なら、二重のどく状態にはならない（p.322「どく状態が積み重なることはありません」）。
@@ -154,6 +155,7 @@ def poison(state: GameState, owner: int, pokemon: PokemonInPlay, *, effect: str,
       ``multiplier``（1 なら書かない。v0.118 までのログの形は変えない）
     - v0.119: どく状態でなかったポケモンが新しくどく状態になったら、［ポイズンミスト］の効果の「使う前からどく状態だった」の記録（``PoisonMist.poisoned_before``）から除く。すでにどく状態
       だったポケモンは除かない（上書き・二重にならないどくは「新しくどく状態になった」かが決まらない。PO2 の比べに残す）
+    - ``overwrite``（v0.392。TP3 の続行規約）: 受けるダメージの違うどく状態から、新しく受けた特殊などくに置きかえる（呼ぶ側が規約を当てた記録を書く）。ログは ``already`` のある同じ形
     """
     _require_active(state, owner, pokemon, POISON)
     if damage <= 0 or damage % 10:
@@ -165,7 +167,7 @@ def poison(state: GameState, owner: int, pokemon: PokemonInPlay, *, effect: str,
         return  # v0.46: ［めんえき］（特殊などくの上書きの確かめより先。防がれるなら状態は変わらない）
     current = pokemon.conditions.poison
     normal = damage == NORMAL_POISON.damage and multiplier == 1
-    if not normal and current is not None and (current.damage, current.multiplier) != (damage, multiplier):
+    if not normal and current is not None and (current.damage, current.multiplier) != (damage, multiplier) and not overwrite:
         raise RuntimeError("受けるダメージ・かける数の違うどく状態から特殊などく状態にする扱いは決まらない（v0.3a の #15。呼ぶ側が先に止める）")
     already = current is not None
     poisoned = NORMAL_POISON if normal else Poison(damage=damage, multiplier=multiplier)

@@ -1584,6 +1584,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS@1: 説明が「ほかに必要な条件…がたりないときには使えない」と書くワザで、相手のワザの条件（決まった枚数のエネルギーカードをトラッシュするなど）がたりないなら、そのワザを選べない。どのワザもたりないなら使えない。ほかの場面は、PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT@1 と同じ。",
      "reading": "停止コード UNRESOLVED_COPIED_ATTACK（HC9）で止める場面のうち、説明が CANNOT_USE の写すワザで、相手のワザの条件がたりないとき（programs.copy_usage_problem・DiscardOwnEnergy.copy_problem。経路 requirements_lacking）。ほかの箇所・厳密側の停止は active のまま"},
 ]
+# v0.392（docs/play-convention-tr96-v0.392.md）: 「どく」のポケモンが、ダメージの違う「どく」を受けたら、新しく受けた「どく」に置きかわる続行規約の採用（2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L7 の案 A）。この記録は実装と同じ単位で入力へ
+TR96_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-23",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L7 の案 A: 新しく受けた「どく」に置きかわる。入れ方は続行規約・1 項目 1 版。規約 PC-NEW-POISON-REPLACES@1・集合 CS-KYUURA-PLAY-TR96@1・TR96 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR96-SET", "source": TR96_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR96@1（CS-KYUURA-PLAY-TR95@1 の 94 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR96@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR96-NEW-POISON-REPLACES", "source": TR96_AGREEMENT_SOURCE,
+     "statement": "PC-NEW-POISON-REPLACES@1: 「どく」状態のポケモンが、ポケモンチェックで受けるダメージの違う「どく」状態にするワザの効果を受けたら、新しく受けた「どく」に置きかわる。",
+     "reading": "停止コード UNRESOLVED_SPECIAL_POISON_OVERWRITE（TP3）で止める箇所（programs.Status の、どく状態の性質が違うとき）。trainer_poison_order（KG1）・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1794,6 +1806,8 @@ DECISION_STATUS["DEC-NULLIFIED-COINS"]["agreements"].append("AGR-PLAY-TR94-EVADE
 DECISION_STATUS["DEC-NULLIFIED-COINS"]["note"] += "。v0.390: UNRESOLVED_EVADED_EFFECT_COIN（T19b）のうち、相手の対戦ポケモンへの効果だけを決めるコインのすべてを、CS-KYUURA-PLAY-TR94@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT@1（コインは説明どおり投げ、結果は使わない。相手の対戦ポケモンへの効果を決めるほかのコインも同じ。v0.372 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR95-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS")  # v0.391
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.391: UNRESOLVED_COPIED_ATTACK（HC9）のうち、ピクシーの「ゆびをふる」で、相手のどのワザも条件がたりない場面を、CS-KYUURA-PLAY-TR95@1 の規約 PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS@1（必要な条件がたりないので、「ゆびをふる」を使えない。v0.385 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-ORDER-RULE"]["agreements"].append("AGR-PLAY-TR96-NEW-POISON-REPLACES")  # v0.392
+DECISION_STATUS["DEC-ORDER-RULE"]["note"] += "。v0.392: UNRESOLVED_SPECIAL_POISON_OVERWRITE（TP3）のうち、ダメージの違う「どく」が重なる場面を、CS-KYUURA-PLAY-TR96@1 の規約 PC-NEW-POISON-REPLACES@1（新しく受けた「どく」に置きかわる）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -3951,6 +3965,17 @@ UPDATES = [
                          'UNRESOLVED_COPIED_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR95-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.392.0',
+     'work': '「どく」のポケモンが、ダメージの違う「どく」を受けたら、新しく受けた「どく」に置きかわる続行規約 1 件（TP3。決定用の一覧の L7）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR96@1）',
+     'document': 'docs/play-convention-tr96-v0.392.md',
+     'base': {'commit': '663b409', 'branch_of_base': 'main（0.391.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR96-* の 2 項目（2026-12-23。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-ORDER-RULE の合意・注記）',
+                         'UNRESOLVED_SPECIAL_POISON_OVERWRITE の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR96-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
