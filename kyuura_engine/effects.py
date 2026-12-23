@@ -15612,6 +15612,7 @@ def revert_ko_drop_check(before: GameState, after: GameState, drops) -> None:
 
 # v0.352（docs/play-convention-tr61-v0.352.md。TK1。決定用の一覧の J1）: 続行規約の経路。トレーナーの処理の終わり・宣言する特殊能力の処理の終わり・ポケモンチェックで変身のもとがきぜつする
 TRANSFORM_TRAINER_END_PATH, TRANSFORM_POWER_END_PATH, TRANSFORM_CHECK_PATH = "trainer_end", "power_end", "check_source_knocked_out"
+TRANSFORM_RETREAT_PATH = "retreat"  # v0.402（docs/play-convention-tr101-v0.402.md。決定用の一覧の M1）: 「にげる」の入れ替えで変身の姿が変わる
 
 
 def reverted_with(state: GameState, leaving) -> list[tuple[int, PokemonInPlay]]:
