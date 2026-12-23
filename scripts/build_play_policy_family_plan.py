@@ -1254,6 +1254,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_PREVENTED_EFFECT_COIN'],
      'note': 'HC3 の規約に、マーカーだけを決めるワザ全体のコインの経路を加えたもの'},
 })
+# v0.406（docs/play-convention-tr105-v0.406.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.401.md）の M4 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-ENERGY-ANY-COLOR-COINS": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.406.0',
+     'set': ['CS-KYUURA-PLAY-TR105', 1],
+     'document': 'docs/play-convention-tr105-v0.406.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.401.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-ENERGY-ANY-COLOR-COINS', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT'],
+     'note': 'TE1 の規約に、数ぶんコインを投げる経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

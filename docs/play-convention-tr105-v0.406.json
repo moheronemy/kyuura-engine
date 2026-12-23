@@ -1,0 +1,93 @@
+{
+ "format": "kyuura-play-convention-tr105/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr105-v0.406.md",
+ "branch": "claude/m4-ditto-coins-v0406",
+ "base_commit": "0845dba",
+ "engine_version": "0.406.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.401.md",
+  "item": "M4",
+  "statements": [
+   "案 A: どの色のエネルギーも「水」として数え、その数だけコインを投げる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-ENERGY-ANY-COLOR-COINS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:1e83b7955c90d2d9dea528387e3ff0a2a7c3695994f962ef47b270bba8791d49",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_ENERGY_COUNT"
+  ],
+  "paths": [
+   "extra_energy_damage_mixed",
+   "discard_each_type",
+   "optional_discard_bonus",
+   "own_energy_coins"
+  ],
+  "rulings": "TE1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element",
+   "energy_type"
+  ],
+  "replaces": "PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR105",
+  "version": 1,
+  "digest": "sha256:55bc89f85a68a55c9a0c23110f2ae0a920078114807dfe5c270cc28d9dcfea85",
+  "members": 97,
+  "based_on": "CS-KYUURA-PLAY-TR104@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "a3f8f79",
+  "set": "CS-KYUURA-PLAY-TR105@1",
+  "games": 1,
+  "calls": [
+   1741
+  ],
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {
+   "UNSUPPORTED_TRANSFORM_COPIED_POWER": 1
+  },
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr105_v0_406.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "a3f8f79",
+    "modules": 578,
+    "tests": 11609,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "5aec713",
+    "modules": 578,
+    "tests": 11609,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

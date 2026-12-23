@@ -14328,6 +14328,10 @@
     [
      "PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS",
      1
+    ],
+    [
+     "PC-TRANSFORM-ENERGY-ANY-COLOR-COINS",
+     1
     ]
    ]
   },
