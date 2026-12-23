@@ -1836,6 +1836,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COUNTER-SWAP-NOT-DONE@1: 「自分にのっているダメージカウンターすべてと、相手にのっているダメージカウンターすべてを、取り替える」というワザで、相手がその効果を受けないとき、取り替えず、どちらのダメージカウンターも変えない。自分の側からとりのぞいて相手にのせるワザは、PC-COUNTER-SHIFT-OWN-SIDE-ONLY@1 と同じ。",
      "reading": "停止コード UNRESOLVED_COUNTER_TRANSFER_PROTECTED（CX1）で止める箇所のうち、v0.338 の経路と、programs.SwapCounters（経路 swap_with_opponent）。のせかえるワザ・厳密側の停止は active のまま"},
 ]
+# v0.423（docs/play-convention-tr117-v0.423.md）: ブラッキーの「だましうち」は、だれの効果も計算せず、書いてあるとおり 30 ダメージを与える続行規約の採用（2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O6 の案 A）。この記録は実装と同じ単位で入力へ
+TR117_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-24",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O6 の案 A: 30 ダメージ。「その他の効果」には、自分についているカードの効果も入る。ふやす効果も、減らす効果も計算しない。入れ方は続行規約・1 項目 1 版。規約 PC-FEINT-ATTACK-NO-EFFECTS@1・集合 CS-KYUURA-PLAY-TR117@1・TR117 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR117-SET", "source": TR117_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR117@1（CS-KYUURA-PLAY-TR116@1 の 99 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR117@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR117-FEINT-ATTACK-NO-EFFECTS", "source": TR117_AGREEMENT_SOURCE,
+     "statement": "PC-FEINT-ATTACK-NO-EFFECTS@1: ワザの説明が、だれの効果かを限らずに「「弱点・抵抗力・特殊能力・その他の効果」に関係なく」と書くダメージは、だれの効果も計算しない。ふやす効果・減らす効果・ダメージを受けなくする効果のどれも当てはめず、書いてある数のダメージを与える。",
+     "reading": "停止コード UNRESOLVED_IGNORED_EFFECTS_SCOPE（FA1）で止める箇所のうち、kernel.deal_damage・programs.TargetDamage（経路 all_effects_ignored）。［ベンチガード］がはたらきうる場面・くろこげマーカーのダメージ（procedures._run_char）・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2088,6 +2100,8 @@ DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR115-MIRROR-MO
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.421: UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）のうち、受けた「バトル場をはなれられない」効果を与える場面を、CS-KYUURA-PLAY-TR115@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK@1（ダメージといっしょに、その効果も 1 度だけ与える。相手は、次の相手の番が終わるまで、バトル場をはなれられない。コインは投げない。v0.367 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-NULLIFIED-COINS"]["agreements"].append("AGR-PLAY-TR116-COUNTER-SWAP-NOT-DONE")  # v0.422
 DECISION_STATUS["DEC-NULLIFIED-COINS"]["note"] += "。v0.422: UNRESOLVED_COUNTER_TRANSFER_PROTECTED（CX1）のうち、取り替えるワザで、相手が効果を受けない場面を、CS-KYUURA-PLAY-TR116@1 の規約 PC-COUNTER-SWAP-NOT-DONE@1（取り替えない。どちらのダメージカウンターも変わらない。v0.338 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-TEXT-READINGS"]["agreements"].append("AGR-PLAY-TR117-FEINT-ATTACK-NO-EFFECTS")  # v0.423
+DECISION_STATUS["DEC-TEXT-READINGS"]["note"] += "。v0.423: UNRESOLVED_IGNORED_EFFECTS_SCOPE（FA1）のうち、ワザのダメージで、だれの効果かを限らない書き方の場面を、CS-KYUURA-PLAY-TR117@1 の規約 PC-FEINT-ATTACK-NO-EFFECTS@1（30 ダメージ。「その他の効果」には、自分についているカードの効果も入る。ふやす効果も、減らす効果も計算しない）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4476,6 +4490,17 @@ UPDATES = [
                          'UNRESOLVED_COUNTER_TRANSFER_PROTECTED の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR116-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.423.0',
+     'work': 'ブラッキーの「だましうち」は、だれの効果も計算せず、書いてあるとおり 30 ダメージを与える続行規約 1 件（FA1。決定用の一覧の O6）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR117@1）',
+     'document': 'docs/play-convention-tr117-v0.423.md',
+     'base': {'commit': '7749ae2', 'branch_of_base': 'main（0.422.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR117-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-TEXT-READINGS の合意・注記）',
+                         'UNRESOLVED_IGNORED_EFFECTS_SCOPE の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR117-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

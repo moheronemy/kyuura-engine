@@ -1,0 +1,86 @@
+{
+ "format": "kyuura-play-convention-tr117/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr117-v0.423.md",
+ "branch": "claude/o6-feint-attack-no-effects-v0423",
+ "base_commit": "7749ae2",
+ "engine_version": "0.423.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.417.md",
+  "item": "O6",
+  "statements": [
+   "案 A: 30 ダメージ。「その他の効果」には、自分についているカードの効果も入る。ふやす効果も、減らす効果も計算しない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FEINT-ATTACK-NO-EFFECTS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:86b5a6b04aaf69033b856580f0eb2d6cc0a1bdda8f2dfb4adeff87990214ca44",
+  "scenes": [
+   "UNRESOLVED_IGNORED_EFFECTS_SCOPE"
+  ],
+  "paths": [
+   "all_effects_ignored"
+  ],
+  "rulings": "FA1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR117",
+  "version": 1,
+  "digest": "sha256:37320214b4cf557a13b0c149952cf6481babc0dd36cc986cf666d36708f8798e",
+  "members": 100,
+  "based_on": "CS-KYUURA-PLAY-TR116@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "ee6e1f7",
+  "set": "CS-KYUURA-PLAY-TR117@1",
+  "games": 1,
+  "calls": [
+   21996
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr117_v0_423.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "ee6e1f7",
+    "modules": 593,
+    "tests": 11774,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "31a21a3",
+    "modules": 593,
+    "tests": 11774,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

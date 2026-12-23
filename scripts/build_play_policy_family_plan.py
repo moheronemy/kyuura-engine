@@ -1410,6 +1410,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_COUNTER_TRANSFER_PROTECTED'],
      'note': 'CX1 の規約に、取り替えるワザの経路を加えたもの'},
 })
+# v0.423（docs/play-convention-tr117-v0.423.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.417.md）の O6 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-FEINT-ATTACK-NO-EFFECTS": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.423.0',
+     'set': ['CS-KYUURA-PLAY-TR117', 1],
+     'document': 'docs/play-convention-tr117-v0.423.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.417.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-FEINT-ATTACK-NO-EFFECTS', 1],
+     'scenes': ['UNRESOLVED_IGNORED_EFFECTS_SCOPE'],
+     'note': 'FA1 のうち、ワザのダメージの場面。［ベンチガード］の場面は止めたまま'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
