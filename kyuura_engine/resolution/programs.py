@@ -13035,11 +13035,9 @@ class TargetDamage(Element):
                 and weakness_resistance_matters(run.res, run.fs, kind, self._fixed_base(run), pokemon.pokemon_id)):
             return "bench_damage_weakness_resistance", f"控えのポケモン {pokemon.pokemon_id}（選んだ控えで、計算するかどうかで受けるダメージが変わる）"
         if not self.defender_effects and self.ignore_scope == IGNORE_UNSTATED:
-            from .kernel import ignored_effects_scope_difference
+            from .kernel import unstated_scope_problem
 
-            difference = ignored_effects_scope_difference(run.res, run.fs, run.attacker(), owner, pokemon, kind, self._fixed_base(run))
-            if difference is not None:
-                return "ignored_effects_scope", f"ポケモン {run.attacker().pokemon_id} → ポケモン {pokemon.pokemon_id}・{difference}"
+            return unstated_scope_problem(run.res, run.fs, run.attacker(), owner, pokemon, kind, self._fixed_base(run))[0]  # v0.423: 続行規約があれば選べる
         if isinstance(self.base, Fixed):
             # v0.97（DF1）: 選んだポケモンへのダメージで、同じ力（［DARK df］・［NORMAL df］）のどれがはたらくかの読み方で受けるダメージが変わるなら、そのポケモンは選ぶと止める
             # （ほかのポケモンは選べる。決まった数でない基本は、ダメージを与えるときに deal_damage が止める）

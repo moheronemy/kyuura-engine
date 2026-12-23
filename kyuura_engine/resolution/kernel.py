@@ -1123,6 +1123,31 @@ def ignored_effects_scope_difference(res: Resolution, fs: FrameState, attacker: 
     return None
 
 
+ALL_EFFECTS_IGNORED_PATH = "all_effects_ignored"  # v0.423: FA1 の続行規約の経路（「…その他の効果」に関係なく、を、だれの効果も計算しないと読む）
+
+
+def unstated_scope_problem(res: Resolution, fs: FrameState, attacker: PokemonInPlay, owner: int, receiver: PokemonInPlay, target: str, base: int, *,
+                           orders=None, reduction: int | None = None) -> tuple[tuple[str, str] | None, Any]:
+    """だれの効果かを書かない「…その他の効果」に関係なく（``IGNORE_UNSTATED``）のダメージの確かめ: (止める問いと理由の文か None, 当てる続行規約か None)。状態を変えない。
+
+    - 除く範囲の読み方で受けるダメージが変わる（FA1。``ignored_effects_scope_difference``）・読み方のどれかで、同じ力のどれがはたらくかで変わる（DF1。v0.97）なら止める
+    - v0.423（docs/play-convention-tr117-v0.423.md。決定用の一覧の O6）: 続行規約があれば止めずに、だれの効果も計算しない（基本となるダメージのまま）。受けるポケモンをかえる
+      ［ベンチガード］がはたらきうる控えへのダメージは、規約があっても止める。読み方で変わらないダメージには当てない（今までどおりの処理）"""
+    difference = ignored_effects_scope_difference(res, fs, attacker, owner, receiver, target, base, orders=orders, reduction=reduction)
+    problem = None if difference is None else ("ignored_effects_scope", f"ポケモン {attacker.pokemon_id} → ポケモン {receiver.pokemon_id}・{difference}")
+    if problem is None:
+        copies = self_excluding_copies_question(res, fs, attacker, receiver, target, base, excludes=(EXCLUDE_DEFENDER_HELD, EXCLUDE_DEFENDER_SIDE),
+                                                weakness_resistance=False, resistance=False, orders=orders, reduction=reduction)
+        problem = None if copies is None else ("self_excluding_power_copies", copies)
+    if problem is None or target in BENCH_TARGETS and E.bench_guard_holders(res.state, owner, receiver):
+        return problem, None
+    from ..conventions import continuation_for_path
+    from .questions import QUESTIONS
+
+    lookup = continuation_for_path(res.state, QUESTIONS["ignored_effects_scope"].code, ALL_EFFECTS_IGNORED_PATH)
+    return (problem, None) if lookup is None else (None, lookup)
+
+
 def dark_pulse_applies(res: Resolution, fs: FrameState, attacker: PokemonInPlay) -> bool:
     """v0.124: このダメージの要素に［わるいはどう］がはたらきうるか（ワザを使うポケモンの持ち主の場にはたらく力があり、ワザを使うポケモンが「わるい」ポケモン）。状態を変えない。"""
     return bool(E.dark_pulse_holders(res.state, fs.frame.player)) and E.field_name_matches(res.state, attacker, E.DARK_POKEMON)
@@ -1315,18 +1340,20 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
         raise ValueError(f"除く効果の範囲の書き方 {ignore_scope!r} は未定義")
     res.trace.record(DamageProposal(frame.id, receiver.pokemon_id, receiver_player, target, base))
     res.trace.record(WindowOpened(Window.BEFORE_DAMAGE, frame.id))
+    ignored = None  # v0.423: だれの効果も計算しない続行規約（FA1）
     if not defender_effects and ignore_scope == IGNORE_UNSTATED:
         # v0.89（FA1）: だれの効果かを書かない「…その他の効果」に関係なく。除く範囲の読み方で受けるダメージが変わるなら止める（無効にする効果を見る前。B の読み方では無効にならない）
-        difference = ignored_effects_scope_difference(res, fs, attacker, receiver_player, receiver, target, base, orders=orders, reduction=reduction)
-        if difference is not None:
-            raise res.question("ignored_effects_scope", f"ポケモン {attacker.pokemon_id} → ポケモン {receiver.pokemon_id}・{difference}")
         # v0.97（DF1）: 除く範囲の読み方 A・A' のどれかで、同じ力のどれがはたらくかの読み方で受けるダメージが変わる（B の読み方には特殊能力がない）
-        copies = self_excluding_copies_question(res, fs, attacker, receiver, target, base, excludes=(EXCLUDE_DEFENDER_HELD, EXCLUDE_DEFENDER_SIDE),
-                                                weakness_resistance=False, resistance=False, orders=orders, reduction=reduction)
-        if copies is not None:
-            raise res.question("self_excluding_power_copies", copies)
+        problem, ignored = unstated_scope_problem(res, fs, attacker, receiver_player, receiver, target, base, orders=orders, reduction=reduction)
+        if problem is not None:
+            raise res.question(*problem)
+        if ignored is not None:
+            # v0.423: 続行規約（だれの効果も計算しない）。無効にする効果・ダメージを変える効果・スタジアムのコイン・［わるいはどう］を当てはめず、基本となるダメージを与える
+            from ..conventions import record_application
+
+            record_application(state, ignored, player=frame.player, source=str(frame.attack_key), pokemon_id=receiver.pokemon_id, target_owner=receiver_player)
     incoming = incoming_of(fs)  # v0.103: 受けるダメージの要素の発生元（無効にする効果の判定に渡す）
-    void = first_void(res, incoming, receiver_player, receiver, held_by_receiver=defender_effects)
+    void = None if ignored is not None else first_void(res, incoming, receiver_player, receiver, held_by_receiver=defender_effects)
     if void is not None:
         # 無効（p.321）。計算しない。ログは v0.13 の damage_prevented
         state.add_event(
@@ -1349,7 +1376,7 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
             # v0.124（DP1）: ダメージを与えない（無効にした）ときに［わるいはどう］のコインを投げるかは決まらない。v0.281: 続行規約があれば、コインを投げて結果を使わない
             dark_pulse_voided(res, fs, attacker, receiver_player, receiver, target)
         return DamageResult(target, receiver_player, receiver.pokemon_id, True, None, receiver.damage >= hp_of(state, receiver))
-    if target in BENCH_TARGETS:
+    if target in BENCH_TARGETS and ignored is None:
         cry = reduced_damage_to_source(state, attacker)
         if cry is not None and cry.source_card == receiver.card:
             # v0.34: 「なきつく」を受けたポケモンのワザが、効果を与えたポケモン（「このカード」）が控えにいるときにダメージを与える。説明の「このカードに
@@ -1361,7 +1388,7 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
     lens = E.attack_ignores_resistance(state, attacker, receiver) if weakness_resistance and resistance and defender_effects else None
     if lens is not None:
         resistance = False  # v0.81: ピントレンズ（相手の対戦ポケモンの「抵抗力」に関係なく。``compute_damage`` も同じ関数で決める。ログに ``resistance_ignored_by``）
-    base_modifiers = attack_modifiers_of(res, frame, attacker, receiver, target, defender_effects=defender_effects)
+    base_modifiers = [] if ignored is not None else attack_modifiers_of(res, frame, attacker, receiver, target, defender_effects=defender_effects)
     if not defender_effects:
         weakness_resistance = False
         if ignore_scope == IGNORE_HELD:
@@ -1373,8 +1400,9 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
                                                 resistance=resistance, orders=orders, reduction=reduction)
         if copies is not None:
             raise res.question("self_excluding_power_copies", copies)
-    modifiers = with_stadium_coin(res, frame, target, base_modifiers)
-    primal_dream_questions(res, frame, attacker, receiver, target, base, modifiers, weakness_resistance, resistance, orders, reduction)  # v0.122: FE3・PM1・PM2
+    modifiers = base_modifiers if ignored is not None else with_stadium_coin(res, frame, target, base_modifiers)
+    if ignored is None:
+        primal_dream_questions(res, frame, attacker, receiver, target, base, modifiers, weakness_resistance, resistance, orders, reduction)  # v0.122: FE3・PM1・PM2
     if frame.kind is FrameKind.RETALIATION:
         calming_retaliation_question(res, fs, attacker, receiver, base, target, weakness_resistance, resistance)
     while True:
@@ -1413,7 +1441,7 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
         # v0.119（HS1）: 0 以下のダメージに来た「「40」以下のダメージは、すべて「10」になる」を当てはめるかで結果が変わる
         raise res.question("hard_shell_nonpositive", f"ポケモン {receiver.pokemon_id}・{list(calc.nonpositive_at_most)}（当てはめない {calc.final}・当てはめる "
                                                        f"{calc.nonpositive_alternative}）")
-    pulse = dark_pulse_modifier(res, fs, attacker, receiver_player, receiver, target, calc)
+    pulse = None if ignored is not None else dark_pulse_modifier(res, fs, attacker, receiver_player, receiver, target, calc)
     if pulse is not None:
         # v0.124: ［わるいはどう］の 6 段階の追加をふくめて計算し直す（決まった順番・使うかの答えは同じものを使う。追加をふくめると決定・順番が要るなら DP1）
         modifiers = [*modifiers, pulse]
