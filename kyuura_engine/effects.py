@@ -15473,8 +15473,24 @@ def super_transform_reason(state: GameState, pokemon: PokemonInPlay) -> str | No
     return None
 
 
+def super_transform_source_lookup(state: GameState):
+    """v0.396（docs/play-convention-tr100-v0.396.md。SV2。決定用の一覧の L6）: ［すごいへんしん］の変身のもとが進化したら、メタモンも新しい姿と同じカードになる続行規約（経路
+    ``source_evolved``。なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, SUPER_TRANSFORM_SOURCE_CODE, "source_evolved")
+
+
+def super_transform_source_evolved(state: GameState, card: int, source: PokemonInPlay) -> bool:
+    """v0.396: 変身のもと ``source`` が、選んだときのいちばん上のカード ``card`` の上に進化カードを重ねて進化した（``card`` は重なりの中に残っている）か。退化・「ばける」・変身（［へんしん］・
+    ［すごいへんしん］）で姿が変わったのではない。状態を変えない。"""
+    return (source.card != card and card in source.evolution_stack and source.disguise is None and source.super_transform is None and not state.is_face_down(source)
+            and live_form(state, source).card == source.card)
+
+
 def settle_super_transforms(state: GameState) -> None:
-    """v0.124: もどる場面の［すごいへんしん］の記録を消す（ログ ``super_transform_reverted``）。処理のあいだ（姿を固定しているあいだ）は消さない（処理の終わりに呼ぶ）。"""
+    """v0.124: もどる場面の［すごいへんしん］の記録を消す（ログ ``super_transform_reverted``）。処理のあいだ（姿を固定しているあいだ）は消さない（処理の終わりに呼ぶ）。
+    v0.396: 変身のもとが進化していて続行規約があれば、同じカードとしてあつかうカードを、進化したカードに変え、規約を当てた記録を書く（``super_transform_source_lookup``）。"""
     if state.frozen_forms:
         return
     for owner, player in enumerate(state.players):
@@ -15483,6 +15499,14 @@ def settle_super_transforms(state: GameState) -> None:
             if reason is not None:
                 pokemon.super_transform = None
                 state.add_event("super_transform_reverted", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, reason=reason)
+                continue
+            record = pokemon.super_transform
+            found = None if record is None else state.find_pokemon(record.source)
+            if found is not None and super_transform_source_evolved(state, record.card, found[1]) and (lookup := super_transform_source_lookup(state)) is not None:
+                from .conventions import record_application
+
+                pokemon.super_transform = _dataclass_replace(record, card=found[1].card)
+                record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id, target=record.source, card=found[1].card)
 
 
 def current_form(state: GameState, pokemon: PokemonInPlay) -> Form:
@@ -20442,7 +20466,9 @@ def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -
         if source is None and state.energy_role(form.card) is not None:
             problems.append((SUPER_TRANSFORM_SOURCE_CODE, f"{where}（変身のもとがエネルギーとしてついた）: {SUPER_TRANSFORM_SOURCE_REASON}"))
             return problems
-        if source is not None and (source[1].disguise is not None or source[1].card != form.card or live_form(state, source[1]).card != source[1].card):
+        if source is not None and (source[1].disguise is not None or source[1].card != form.card or live_form(state, source[1]).card != source[1].card) and not (
+                # v0.396: 変身のもとが進化しただけで、続行規約があれば、処理の終わりに新しい姿を追う（``settle_super_transforms``。それまでは前の姿のまま）
+                (state.frozen_forms or state.decision is not None) and super_transform_source_evolved(state, form.card, source[1]) and super_transform_source_lookup(state) is not None):
             problems.append((SUPER_TRANSFORM_SOURCE_CODE, f"{where}: {SUPER_TRANSFORM_SOURCE_REASON}"))
             return problems
         own = next((slot for slot in card_power_slots(state, pokemon.card) if isinstance(slot.effect, SuperTransformPower)), None)
