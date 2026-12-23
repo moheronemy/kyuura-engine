@@ -3947,9 +3947,44 @@ SETS = MappingProxyType({
                                     description="v0.394 の開発用の部分的な集合: CS-KYUURA-PLAY-TR97@1 の 95 規約のうち、PC-SCRAM-AT-REMAINING-HP@1 を、その箇所と新しい経路を持つ PC-SCRAM-TOGETHER@1 に入れかえた 95 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.395（docs/play-convention-tr99-v0.395.md）: ［すごいへんしん］のメタモンは、もう 1 匹の［すごいへんしん］のメタモンも選べる。力は 1 つだけ持つ（SV3。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L5）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR99@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.387 の PC-COPIED-TRANSFORM-NOT-USABLE@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR99_SET_ID = "CS-KYUURA-PLAY-TR99"
+TR99_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L5 の案 A: 選べる。［すごいへんしん］は 1 つだけ持ち、次に使えるのは次の自分の番。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR99_REFERENCES = ('docs/play-convention-tr99-v0.395.md',
+ 'docs/play-stop-decision-sheet-v0.389.md',
+ 'docs/play-convention-tr93-v0.387.md',
+ 'docs/super-transform-dark-pulse-v0.124.md')
+
+COPIED_TRANSFORM_POWERS_NOT_USABLE_ID = "PC-COPIED-TRANSFORM-POWERS-NOT-USABLE"
+
+_TR99_CONVENTIONS = (
+    Convention(COPIED_TRANSFORM_POWERS_NOT_USABLE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［すごいへんしん］で、変身していないもう 1 匹の［すごいへんしん］のメタモンを選ぶと、そのメタモンと同じカードとしてあつかう。［すごいへんしん］は自分の 1 つだけを持ち、次の自分の番から使える。［へんしん］のメタモンを選ぶ場面は、PC-COPIED-TRANSFORM-NOT-USABLE@1 と同じ",
+               content={'adoption': TR99_ADOPTION,
+                        'applies_when': 'SV3 の停止コードで止める場面のうち、［すごいへんしん］で選んだポケモンが、［へんしん］か［すごいへんしん］を持つとき',
+                        'earlier_sites': 'PC-COPIED-TRANSFORM-NOT-USABLE@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['copied_transform', 'copied_super_transform'],
+                        'path_meanings': {'copied_super_transform': '選んだポケモンが、変身していない［すごいへんしん］のメタモン'},
+                        'identification': '停止コード UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.387 と同じ項目（持ち主・姿が変わったポケモンの場の番号・変身のもとの場の番号）', 'effect': '選んだメタモンと同じカードとしてあつかう。写した［すごいへんしん］は持たない。変身のもとが場をはなれると、もどる', 'order': 'その姿になった操作の終わりに記録する。同じ組が続くあいだは、もう一度書かない'},
+                        'record': ['player', 'pokemon_id', 'target'],
+                        'unchanged': ['回数に限りのあるほかの力を写す場面（SV3。止める）', 'すでに変身しているポケモン・自分自身を選ぶ場面（SV1。止める）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-COPIED-TRANSFORM-NOT-USABLE", 1),),
+               scenes=('UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER',), references=TR99_REFERENCES),
+)
+TR99_MEMBERS = tuple((c.id, c.version) for c in _TR99_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR99_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR99_SET_ID, 1): ConventionSet(TR99_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR98_SET_ID, 1)].members if m != ("PC-COPIED-TRANSFORM-NOT-USABLE", 1)) + TR99_MEMBERS,
+                                    description="v0.395 の開発用の部分的な集合: CS-KYUURA-PLAY-TR98@1 の 95 規約のうち、PC-COPIED-TRANSFORM-NOT-USABLE@1 を、その箇所と新しい経路を持つ PC-COPIED-TRANSFORM-POWERS-NOT-USABLE@1 に入れかえた 95 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4085,6 +4120,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-NEW-POISON-REPLACES", 1): "sha256:7cb339f2d9e2c5efe47860edcbf6e4c505db811b4bba7321be1e9b588e48c2b9",  # v0.392: 「どく」のポケモンが、ダメージの違う「どく」を受けたら、新しく受けた「どく」に置きかわる（TP3）
     ("PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS", 1): "sha256:7e14cf0ee0131a0ff405914bec4b8b59a19e88cac8b5036388c2765f6b08cfa7",  # v0.393: ［へんしん］のメタモンは、「炎」「雷」などのエネルギーカードをトラッシュするワザで、どの色のカードでも選べる（TE1）
     ("PC-SCRAM-TOGETHER", 1): "sha256:14a00da7a2f6efa012f52f8e4d42063393e6c543db912976924ca1b6c131c209",  # v0.394: 1 つのワザで 2 匹の［ずらかる］が同時にはたらくなら、2 匹とも山札にもどしてから、まとめて 1 回切る（SC1）
+    ("PC-COPIED-TRANSFORM-POWERS-NOT-USABLE", 1): "sha256:c278cea72c4ef3f56940b4d0e6156086eec261333e5df9c5151f64badb61d9be",  # v0.395: ［すごいへんしん］のメタモンは、もう 1 匹の［すごいへんしん］のメタモンも選べる。力は 1 つだけ持つ（SV3）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4186,6 +4222,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR96", 1): "sha256:196ba45b9a08bfd0577f342830b621d008d7668f3a1352ec4df888618a85653e",  # v0.392: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR97", 1): "sha256:26e2bf65b066ec88588f6bb9befad312e165c11143955bf73e4852313a97666c",  # v0.393: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR98", 1): "sha256:12ae908684286dd4569d5213459cb532eb4bf655a418d9f109f3e866b08493b3",  # v0.394: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR99", 1): "sha256:990b372821a59e1f6eef57ebb28f4cd7130f89565879b71d05067561b13439bb",  # v0.395: 開発用の部分的な集合
 })
 
 

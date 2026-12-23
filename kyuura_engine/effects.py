@@ -15244,7 +15244,9 @@ def powers_of(state: GameState, pokemon: PokemonInPlay) -> list[PowerSlot]:
             # 変身の対象のカードで、持つのはこのポケモン（使った記録・はたらく場所・特殊状態はこのポケモンのもの）。自分のいちばん上のカードの特殊能力（［へんしん］・［すごいへんしん］）を
             # 先に置き、位置の同じ写した特殊能力が自分の特殊能力を上書きしない（供給元のカードで区別する）
             own = card_power_slots(state, pokemon.card)
-            return own + [slot for slot in card_power_slots(state, form.card) if form.card != pokemon.card]
+            # v0.395（docs/play-convention-tr99-v0.395.md。決定用の一覧の L5）: ［すごいへんしん］で写した［すごいへんしん］は持たない（自分の 1 つだけ。続行規約がなければ、この姿の状態は受け付けない）
+            return own + [slot for slot in card_power_slots(state, form.card) if form.card != pokemon.card
+                          and not (form.kind == FORM_SUPER_TRANSFORM and isinstance(slot.effect, SuperTransformPower))]
         return card_power_slots(state, pokemon.card)
     return card_power_slots(state, pokemon.disguise) + card_power_slots(state, pokemon.card)
 
@@ -20384,6 +20386,7 @@ def copied_shapeshifts(state: GameState) -> list[tuple[int, int, int]]:
 
 
 COPIED_TRANSFORM_PATH = "copied_transform"  # v0.387: SV3 の続行規約の経路
+COPIED_SUPER_TRANSFORM_PATH = "copied_super_transform"  # v0.395: 同じ（選んだポケモンが、変身していない［すごいへんしん］のメタモン）
 
 
 def copied_transform_lookup(state: GameState):
@@ -20394,8 +20397,16 @@ def copied_transform_lookup(state: GameState):
     return continuation_for_path(state, SUPER_TRANSFORM_COPIED_CODE, COPIED_TRANSFORM_PATH)
 
 
+def copied_super_transform_lookup(state: GameState):
+    """v0.395（docs/play-convention-tr99-v0.395.md。SV3。決定用の一覧の L5）: ［すごいへんしん］のメタモンが、もう 1 匹の［すごいへんしん］のメタモンを選んでも止めず、力は自分の 1 つだけを持つ
+    続行規約（なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, SUPER_TRANSFORM_COPIED_CODE, COPIED_SUPER_TRANSFORM_PATH)
+
+
 def copied_transforms(state: GameState) -> list[tuple[int, int, int]]:
-    """v0.387: ［すごいへんしん］で、［へんしん］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。写した［へんしん］は、姿を求める処理（``transform_slot``。いちばん上のカードだけを
+    """v0.387（v0.395 から［すごいへんしん］を持つカードも）: ［すごいへんしん］で、［へんしん］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。写した［へんしん］は、姿を求める処理（``transform_slot``。いちばん上のカードだけを
     見る）が見ないので、はたらかない。状態を変えない。"""
     found = []
     for owner, player in enumerate(state.players):
@@ -20403,7 +20414,7 @@ def copied_transforms(state: GameState) -> list[tuple[int, int, int]]:
             if pokemon.super_transform is None or state.is_face_down(pokemon):
                 continue
             form = current_form(state, pokemon)
-            if form.kind == FORM_SUPER_TRANSFORM and form.defender is not None and any(isinstance(slot.effect, TransformIntoDefender) for slot in card_power_slots(state, form.card)):
+            if form.kind == FORM_SUPER_TRANSFORM and form.defender is not None and any(isinstance(slot.effect, (TransformIntoDefender, SuperTransformPower)) for slot in card_power_slots(state, form.card)):
                 found.append((owner, pokemon.pokemon_id, form.defender))
     return found
 
@@ -20457,6 +20468,8 @@ def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -
             continue  # v0.365: 続行規約があれば、この姿になってよい（写した「ばける」は使えない。``engine._use_pokemon_power``）
         if superform and isinstance(slot.effect, TransformIntoDefender) and copied_transform_lookup(state) is not None:
             continue  # v0.387: 続行規約があれば、この姿になってよい（写した［へんしん］は、はたらかない）
+        if superform and isinstance(slot.effect, SuperTransformPower) and copied_super_transform_lookup(state) is not None:
+            continue  # v0.395: 続行規約があれば、この姿になってよい（［すごいへんしん］は自分の 1 つだけ。``powers_of``）
         problem = copied_power_problem(slot.effect, superform)
         if problem is not None:
             problems.append((problem[0], f"{where}・写す特殊能力［{slot.power.name_ja}］: {problem[1]}"))

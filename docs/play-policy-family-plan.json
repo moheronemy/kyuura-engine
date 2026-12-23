@@ -13754,6 +13754,12 @@
    "adopted_convention": [
     "PC-COPIED-TRANSFORM-NOT-USABLE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-COPIED-TRANSFORM-POWERS-NOT-USABLE",
+     1
+    ]
    ]
   },
   {
