@@ -4827,6 +4827,29 @@ class MoveOwnEnergyToBench(Element):
                     extra=(("energy", energies[0]), ("remaining", energies[1:])), carry=True)
         return True
 
+    def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
+        """v0.424（docs/energy-bomb-preflight-v0.424.md）: 同じ基本エネルギーカード（版が同じ）の写しは、つける控えを入れかえても同じ結果になるので、まとめる。同じカードを前に
+        選んだ控えより、ベンチの並びで前の控えは試さない（どの分け方も、並びの小さい順の 1 つだけを試す）。
+
+        入れかえてよい理由: 基本エネルギーカードは写しごとの状態を持たない。「とうめい」の答えは控えごとに 1 回で（T4）、どちらの面も試す。つけたときにはたらく［ほのおでかいふく］は
+        枚数だけで決まる。ついたときのワザの持続効果はバトル場のポケモンだけが受ける。特殊エネルギーカード・［エネエネ］のカードはまとめない。"""
+        state = run.state
+        energy = decision.context_value("energy")
+        if not self._plain(state, energy) or not run.res.oracle.group:
+            return all_answers(decision)
+        card = state.cards[energy].card_id
+        for event in reversed(state.log):
+            if event["kind"] == "attack":
+                break
+            if (event["kind"] in ("attack_attach_energy", "discard_energy") and event.get("effect") == str(run.key) and self._plain(state, event["energy"])
+                    and state.cards[event["energy"]].card_id == card):
+                return [(pid,) for pid in decision.options[decision.options.index(event["to_pokemon_id"]):]]
+        return all_answers(decision)
+
+    @staticmethod
+    def _plain(state: GameState, uid: int) -> bool:
+        return state.card_def(uid).is_basic_energy and state.energy_role(uid) is None
+
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         state = run.state
         energy = run.carried["energy"]
