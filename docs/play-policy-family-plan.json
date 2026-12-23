@@ -13814,6 +13814,12 @@
    "adopted_convention": [
     "PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED",
+     1
+    ]
    ]
   },
   {
@@ -14357,6 +14363,10 @@
     ],
     [
      "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD",
+     1
+    ],
+    [
+     "PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED",
      1
     ]
    ]

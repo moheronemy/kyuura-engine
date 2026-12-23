@@ -115,7 +115,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(convention.content["record"], FIELDS)
         self.assertIn("2026-12-19", convention.content["adoption"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if TE1 in c.scenes], [(CONV_ID, 1), ("PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED", 1), ("PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS", 1), ("PC-TRANSFORM-ENERGY-ANY-COLOR-COINS", 1), ("PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD", 1)])  # v0.330: TR51 で入れかえる規約（同じ集合には置けない）
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if TE1 in c.scenes], [(CONV_ID, 1), ("PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED", 1), ("PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS", 1), ("PC-TRANSFORM-ENERGY-ANY-COLOR-COINS", 1), ("PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD", 1), ("PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED", 1)])  # v0.330: TR51 で入れかえる規約（同じ集合には置けない）
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in EXISTING_SET_DIGESTS.items():
