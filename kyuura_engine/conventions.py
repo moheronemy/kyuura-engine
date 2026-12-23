@@ -4059,9 +4059,44 @@ SETS = MappingProxyType({
                                     description="v0.402 の開発用の部分的な集合: CS-KYUURA-PLAY-TR100@1 の 96 規約のうち、PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT@1 に入れかえた 96 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.403（docs/play-convention-tr102-v0.403.md）: ［へんしん］のメタモンは、相手の対戦ポケモンが［すごいへんしん］のメタモンでも同じ姿になる。写した［すごいへんしん］は使えない（TF1。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.401.md の M7）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR102@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.365 の PC-COPIED-SHAPESHIFT-NOT-USABLE@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR102_SET_ID = "CS-KYUURA-PLAY-TR102"
+TR102_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.401.md の M7 の案 A: ［へんしん］のメタモンは、［すごいへんしん］のメタモンの姿になる。写した［すごいへんしん］は使えない。相手がほかのポケモンに変身したら、その姿になる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR102_REFERENCES = ('docs/play-convention-tr102-v0.403.md',
+ 'docs/play-stop-decision-sheet-v0.401.md',
+ 'docs/play-convention-tr74-v0.365.md',
+ 'docs/super-transform-dark-pulse-v0.124.md')
+
+COPIED_POWERS_NOT_USABLE_BY_TRANSFORM_ID = "PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM"
+
+_TR102_CONVENTIONS = (
+    Convention(COPIED_POWERS_NOT_USABLE_BY_TRANSFORM_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［へんしん］のメタモンの相手の対戦ポケモンが［すごいへんしん］のメタモンのとき、その今の姿（変身していなければ［すごいへんしん］のメタモン、変身していれば変身した姿）と同じカードとしてあつかう。写した［すごいへんしん］は使えない。「ばける」を持つカードの場面は、PC-COPIED-SHAPESHIFT-NOT-USABLE@1 と同じ",
+               content={'adoption': TR102_ADOPTION,
+                        'applies_when': 'TF1 の停止コードで止める場面のうち、PC-COPIED-SHAPESHIFT-NOT-USABLE@1 と同じ場面と、［へんしん］のメタモンの相手の対戦ポケモンが［すごいへんしん］を持つカードのとき',
+                        'earlier_sites': 'PC-COPIED-SHAPESHIFT-NOT-USABLE@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['copied_shapeshift', 'copied_super_transform_power'],
+                        'path_meanings': {'copied_super_transform_power': '［へんしん］で写した特殊能力が［すごいへんしん］'},
+                        'identification': '停止コード UNRESOLVED_TRANSFORM_COPIED_POWER の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに、相手の対戦ポケモンの今の姿になる。写した［すごいへんしん］は持たないものとしてあつかう', 'log': '規約を当てた記録（メタモンの持ち主・場の番号・変身のもとの場の番号）を、［すごいへんしん］を持つカードの姿になった操作の終わりに書く（同じ組で続くあいだは書かない）'},
+                        'record': ['player', 'pokemon_id', 'target'],
+                        'unchanged': ['［すごいへんしん］で、すでに変身しているポケモン（向かい合う［へんしん］のメタモンをふくむ）を選ぶ場面（SV1。止める）', '特殊能力を消す力・きせきのかぜを写す場面、ベイビィの姿と［いあつ］の循環、変身のもとがこの番に使った力（TF1。止める）', '進化カードののっているタケシのキュウコン（TF2）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-COPIED-SHAPESHIFT-NOT-USABLE", 1),),
+               scenes=('UNRESOLVED_TRANSFORM_COPIED_POWER',), references=TR102_REFERENCES),
+)
+TR102_MEMBERS = tuple((c.id, c.version) for c in _TR102_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR102_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR102_SET_ID, 1): ConventionSet(TR102_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR101_SET_ID, 1)].members if m != ("PC-COPIED-SHAPESHIFT-NOT-USABLE", 1)) + TR102_MEMBERS,
+                                    description="v0.403 の開発用の部分的な集合: CS-KYUURA-PLAY-TR101@1 の 96 規約のうち、PC-COPIED-SHAPESHIFT-NOT-USABLE@1 を、その箇所と新しい経路を持つ PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1 に入れかえた 96 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4200,6 +4235,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COPIED-TRANSFORM-POWERS-NOT-USABLE", 1): "sha256:c278cea72c4ef3f56940b4d0e6156086eec261333e5df9c5151f64badb61d9be",  # v0.395: ［すごいへんしん］のメタモンは、もう 1 匹の［すごいへんしん］のメタモンも選べる。力は 1 つだけ持つ（SV3）
     ("PC-SUPER-TRANSFORM-FOLLOWS-EVOLUTION", 1): "sha256:f8511c929df752a62393daf675f6cb732511c3bd95d500cc9fd4a02b2771ff5f",  # v0.396: ［すごいへんしん］で選んだポケモンがあとで進化したら、メタモンも進化したあとの姿になる（SV2）
     ("PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT", 1): "sha256:96c9fd250ca1a85c8ad579cc107b48ec1d410efdfe5430fda5d5d6b380d1e8da",  # v0.402: 「にげる」で変身の姿が変わって HP がのっているダメージ以下になったポケモンを、「にげる」のすぐあとに「きぜつ」させる（TK1）
+    ("PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM", 1): "sha256:5417509e39543427105b80958ad58f05d9ef587e8b81e165993417dc5b286198",  # v0.403: ［へんしん］のメタモンは、相手の対戦ポケモンが［すごいへんしん］のメタモンでも同じ姿になる。写した［すごいへんしん］は使えない（TF1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4304,6 +4340,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR99", 1): "sha256:990b372821a59e1f6eef57ebb28f4cd7130f89565879b71d05067561b13439bb",  # v0.395: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR100", 1): "sha256:63620497e5382894ac95fd6c59dbedfc332a8b70db68922a16fc6a2cfcecc944",  # v0.396: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR101", 1): "sha256:cc4454b4ad9afb89ee6572a0d904e517b320ffff9cd0a58c5e011aaa0cafc310",  # v0.402: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR102", 1): "sha256:292c77508904de058ff23afd0b359b14a75570706541d0033674c245807ef524",  # v0.403: 開発用の部分的な集合
 })
 
 

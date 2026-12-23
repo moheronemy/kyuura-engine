@@ -13856,7 +13856,7 @@
    "mechanisms": [
     "command_rejection"
    ],
-   "reachability": "static_only",
+   "reachability": "constructed_board",
    "whole_game": false,
    "whole_game_basis": null,
    "secret_dependency": null,
@@ -14251,6 +14251,12 @@
    "adopted_convention": [
     "PC-COPIED-SHAPESHIFT-NOT-USABLE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM",
+     1
+    ]
    ]
   },
   {

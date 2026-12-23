@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr102/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr102-v0.403.md",
+ "branch": "claude/m7-two-dittos-v0403",
+ "base_commit": "be0abb0",
+ "engine_version": "0.403.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.401.md",
+  "item": "M7",
+  "statements": [
+   "案 A: ［へんしん］のメタモンは、［すごいへんしん］のメタモンの姿になる。写した［すごいへんしん］は使えない。相手がほかのポケモンに変身したら、その姿になる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:5417509e39543427105b80958ad58f05d9ef587e8b81e165993417dc5b286198",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_shapeshift",
+   "copied_super_transform_power"
+  ],
+  "rulings": "TF1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": "PC-COPIED-SHAPESHIFT-NOT-USABLE"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR102",
+  "version": 1,
+  "digest": "sha256:292c77508904de058ff23afd0b359b14a75570706541d0033674c245807ef524",
+  "members": 96,
+  "based_on": "CS-KYUURA-PLAY-TR101@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
