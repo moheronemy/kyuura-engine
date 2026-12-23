@@ -23,6 +23,9 @@ v0.35: 結果を「おもて」の数だけで使うコイン（``coins.flip_coi
 「おもて」の数だけのコインだけ。どのコインかは要素が決める。docs/coin-groups-damage-order-v0.35.md 2 章）。コインのあとの決定（トラッシュする
 カードなど）は今までどおりすべての答えを試す（まとめない）。``derived`` の実際の処理は 1 枚ずつ投げ、記録する乱数（``RecordingRandom``）が
 「おもて」の数を 1 つの値として記録する（試していない結果の台本は、値ごとに選べる数（``arity``）を持つ）。
+
+v0.424: 「エナジーボム」のつける控えの決定は、同じ基本エネルギーカードの写しを入れかえただけの答えをまとめる（``programs.MoveOwnEnergyToBench.dry_choices``。
+docs/energy-bomb-preflight-v0.424.md）。``Oracle`` の ``group`` が偽なら、どちらもまとめない（比べるテストのため）。
 """
 
 from __future__ import annotations

@@ -2043,7 +2043,7 @@ tests/test_held_cards_v0_31_stops.py（以下「止める」）・tests/test_hel
 
 | 項目 | 状況 |
 |---|---|
-| 先読みの上限（4,096 通り） | れんぞくファイヤーボール（炎 8 枚以上）・エナジーボム・ほうでん・やまやき（エネルギーが多いとき）は `UNSUPPORTED_PREFLIGHT_LIMIT` で拒否（[held-cards-v0.31.md](held-cards-v0.31.md) 8 章） |
+| 先読みの上限（4,096 通り） | れんぞくファイヤーボール（炎 8 枚以上）・エナジーボム・ほうでん・やまやき（エネルギーが多いとき）は `UNSUPPORTED_PREFLIGHT_LIMIT` で拒否（[held-cards-v0.31.md](held-cards-v0.31.md) 8 章。エナジーボムは v0.424 で、同じ基本エネルギーカードをまとめて数える） |
 | 相手のワザとして使えないワザ | ほのおのかべ・こうらがえし・つるぎのまいは `UNSUPPORTED_COPIED_ATTACK`（エンジンの未対応。裁定の問いではない） |
 | 窓の途中の決定 | 加えていない（v0.18d の DEFER のまま） |
 
@@ -5879,3 +5879,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.421（2026-12-24。0.421.0）: オニスズメの「オウムがえし」で、受けた「バトル場をはなれられない」効果を 1 度だけ与える（`programs.received_element`・`programs.ReflectedOpponentLock`）。停止コードは、どの集合でも `UNSUPPORTED_MIRROR_MOVE_EFFECT` から OM1 に直した。v0.367 の規約と入れかえた。停止コード `UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT`（OM1）のプレイ用の続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK@1` を、新しい開発用の部分的な集合 `CS-KYUURA-PLAY-TR115@1`（CS-KYUURA-PLAY-TR114@1 の 99 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN@1 をこの規約に入れかえた 99 規約）に入れた。2026-12-24 の利用者の決定（決定用の一覧の O4 の案 A）で、公式の裁定ではない。既定の集合・今までの集合は今までどおり止まる。文書: [play-convention-tr115-v0.421.md](play-convention-tr115-v0.421.md)
 - v0.422（2026-12-24。0.422.0）: 「チェンジダメージ」で相手が効果を受けないとき、どちらのダメージカウンターも変えずに処理を続ける（`programs.SwapCounters`・`programs.shift_protected_lookup`）。v0.338 の規約と入れかえた。停止コード `UNRESOLVED_COUNTER_TRANSFER_PROTECTED`（CX1）のプレイ用の続行規約 `PC-COUNTER-SWAP-NOT-DONE@1` を、新しい開発用の部分的な集合 `CS-KYUURA-PLAY-TR116@1`（CS-KYUURA-PLAY-TR115@1 の 99 規約のうち、PC-COUNTER-SHIFT-OWN-SIDE-ONLY@1 をこの規約に入れかえた 99 規約）に入れた。2026-12-24 の利用者の決定（決定用の一覧の O5 の案 A）で、公式の裁定ではない。既定の集合・今までの集合は今までどおり止まる。文書: [play-convention-tr116-v0.422.md](play-convention-tr116-v0.422.md)
 - v0.423（2026-12-24。0.423.0）: ブラッキーの「だましうち」で、除く効果の範囲によって受けるダメージが変わるとき、だれの効果も計算せずに 30 ダメージを与える（`kernel.unstated_scope_problem`・`kernel.deal_damage`）。停止コード `UNRESOLVED_IGNORED_EFFECTS_SCOPE`（FA1）のプレイ用の続行規約 `PC-FEINT-ATTACK-NO-EFFECTS@1` を、新しい開発用の部分的な集合 `CS-KYUURA-PLAY-TR117@1`（CS-KYUURA-PLAY-TR116@1 の 99 規約 + 1）に入れた。2026-12-24 の利用者の決定（決定用の一覧の O6 の案 A）で、公式の裁定ではない。既定の集合・今までの集合は今までどおり止まる。文書: [play-convention-tr117-v0.423.md](play-convention-tr117-v0.423.md)
+- v0.424（2026-12-24。0.424.0）: わるいマルマインの「エナジーボム」の宣言の前の先読みで、同じ基本エネルギーカードの写しを入れかえただけのつけ方をまとめる（`programs.MoveOwnEnergyToBench.dry_choices`）。雷 4 枚・超 2 枚・控え 5 匹は 15,625 通りから 1,050 通りになり、`UNSUPPORTED_PREFLIGHT_LIMIT` で止まらない。上限の数（4,096）は変えていない。新しい裁定・続行規約はない。文書: [energy-bomb-preflight-v0.424.md](energy-bomb-preflight-v0.424.md)
