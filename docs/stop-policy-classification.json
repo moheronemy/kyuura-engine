@@ -2530,6 +2530,25 @@
     "continuation_agreements（AGR-PLAY-TR117-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.427.0",
+   "work": "ベイビィポケモンのルールのコインを先に投げ、「うら」なら、こんらんなどのコインは投げない続行規約 1 件（BQ1。決定用の一覧の P1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR118@1）",
+   "document": "docs/play-convention-tr118-v0.427.md",
+   "base": {
+    "commit": "c583866",
+    "branch_of_base": "main（0.426.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR118-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-ORDER-RULE の合意・注記）",
+    "UNRESOLVED_BABY_RULE_COIN_ORDER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR118-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -5383,6 +5402,28 @@
     },
     "statement": "PC-FEINT-ATTACK-NO-EFFECTS@1: ワザの説明が、だれの効果かを限らずに「「弱点・抵抗力・特殊能力・その他の効果」に関係なく」と書くダメージは、だれの効果も計算しない。ふやす効果・減らす効果・ダメージを受けなくする効果のどれも当てはめず、書いてある数のダメージを与える。",
     "reading": "停止コード UNRESOLVED_IGNORED_EFFECTS_SCOPE（FA1）で止める箇所のうち、kernel.deal_damage・programs.TargetDamage（経路 all_effects_ignored）。［ベンチガード］がはたらきうる場面・くろこげマーカーのダメージ（procedures._run_char）・厳密側の停止は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR118-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-24",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P1 の案 A: ベイビィポケモンのコインを先に投げる。「うら」ならワザは失敗し、こんらんのコインは投げない。「おもて」なら、こんらんのコインを投げる。入れ方は続行規約・1 項目 1 版。規約 PC-BABY-RULE-COIN-FIRST@1・集合 CS-KYUURA-PLAY-TR118@1・TR118 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR118@1（CS-KYUURA-PLAY-TR117@1 の 100 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR118@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR118-BABY-RULE-COIN-FIRST",
+    "source": {
+     "by": "user",
+     "on": "2026-12-24",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P1 の案 A: ベイビィポケモンのコインを先に投げる。「うら」ならワザは失敗し、こんらんのコインは投げない。「おもて」なら、こんらんのコインを投げる。入れ方は続行規約・1 項目 1 版。規約 PC-BABY-RULE-COIN-FIRST@1・集合 CS-KYUURA-PLAY-TR118@1・TR118 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-BABY-RULE-COIN-FIRST@1: 相手のバトル場のベイビィポケモンのルールのコインは、ワザを失敗させる効果のコイン（p.309 の手順 4）とこんらんのコイン（手順 5）より先に投げる。「うら」ならワザは失敗し、手順 4・5 のコインは投げない。「おもて」なら手順 4・5 に進む。",
+    "reading": "停止コード UNRESOLVED_BABY_RULE_COIN_ORDER（BQ1）で止める箇所（flow._baby_rule_failed）。［はんこう］のある場面・厳密側の停止は active のまま"
    }
   ]
  },
@@ -6450,11 +6491,11 @@
     "current_sites": 632,
     "inventory_refs": 591,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:5290",
-     "kyuura_engine/conventions.py:5315",
-     "kyuura_engine/conventions.py:5354",
-     "kyuura_engine/conventions.py:5357",
-     "kyuura_engine/conventions.py:5334",
+     "kyuura_engine/conventions.py:5324",
+     "kyuura_engine/conventions.py:5349",
+     "kyuura_engine/conventions.py:5388",
+     "kyuura_engine/conventions.py:5391",
+     "kyuura_engine/conventions.py:5368",
      "kyuura_engine/effects.py:9283",
      "kyuura_engine/effects.py:22401",
      "kyuura_engine/effects.py:36129",
@@ -6466,10 +6507,10 @@
      "kyuura_engine/engine.py:2503",
      "kyuura_engine/faceup.py:419",
      "kyuura_engine/movement.py:421",
-     "kyuura_engine/resolution/flow.py:787",
-     "kyuura_engine/resolution/flow.py:1171",
-     "kyuura_engine/resolution/flow.py:1196",
-     "kyuura_engine/resolution/flow.py:1175",
+     "kyuura_engine/resolution/flow.py:798",
+     "kyuura_engine/resolution/flow.py:1182",
+     "kyuura_engine/resolution/flow.py:1207",
+     "kyuura_engine/resolution/flow.py:1186",
      "kyuura_engine/resolution/kernel.py:458",
      "kyuura_engine/resolution/kernel.py:2266",
      "kyuura_engine/resolution/kernel.py:2565",
@@ -7539,9 +7580,10 @@
     "AGR-PLAY-TR71-TRANSPARENCY-COIN-RECEIVING-ORDER",
     "AGR-PLAY-TR77-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED",
     "AGR-PLAY-TR84-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS",
-    "AGR-PLAY-TR96-NEW-POISON-REPLACES"
+    "AGR-PLAY-TR96-NEW-POISON-REPLACES",
+    "AGR-PLAY-TR118-BABY-RULE-COIN-FIRST"
    ],
-   "note": "v0.283: UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）を、続行側の集合 CS-KYUURA-PLAY-TR34@1 の規約 PC-TRANSPARENCY-COIN-BOARD-ORDER@1（バトル場 → ベンチの並びの順にコインを投げる。処理の順が並びの順と同じときだけ）として採用。v0.284: UNRESOLVED_POST_KNOCKOUT_POWERS_ORDER（P32）を、CS-KYUURA-PLAY-TR35@1 の規約 PC-POST-KNOCKOUT-POWERS-OWNER-ORDER@1（持ち主が順番を選ぶ。同じ持ち主の候補だけ）として採用。v0.285: UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）を、CS-KYUURA-PLAY-TR36@1 の規約 PC-DAMAGE-TRIGGERS-OWNER-ORDER@1（持ち主が順番を選ぶ。ワザの枠の1 つの窓の、同じ持ち主の効果だけ）として採用。F10 の決定の「両方にあるときは、番のプレイヤーの側から」の場面は、まだ規約にしていない。v0.289: UNRESOLVED_ATTACK_CHECK_CONFUSION（AC6。手順 4 の失敗と、こんらんのコイン）を、CS-KYUURA-PLAY-TR39@1 の規約 PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN@1（手順 4 でワザが失敗したら、こんらんのコインは投げない）として採用。AC13 は止まるまま。v0.291: UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER（NT1。変わり身の術の入れ替えと、ワザの要素より先に投げるコイン）を、CS-KYUURA-PLAY-TR41@1 の規約 PC-NINJA-TRICK-BEFORE-ATTACK-COINS@1（入れ替えが先。コインはそのあと）として採用。厳密側は未決のまま。v0.329: UNRESOLVED_MULTIPLE_ATTACK_CHECKS（AC13）のうち、ワザで受けた効果だけの場面を、CS-KYUURA-PLAY-TR50@1 の規約 PC-ATTACK-CHECKS-ONE-COIN-EACH@1（効果ごとに 1 枚ずつ、受けた順）として採用。［はんこう］と重なる場面・厳密側は未決のまま。v0.337: UNRESOLVED_KO_PREVENTION_ORDER（G40・G16）のうち、同じ対戦ポケモンのきあいのハチマキと学習装置の順番を、CS-KYUURA-PLAY-TR58@1 の規約 PC-FOCUS-BAND-BEFORE-EXP-ALL@1（きあいのハチマキが先）として採用。ほかの組み合わせ・厳密側は未決のまま。v0.362: UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）のうち、同じワザの効果で入れ替わったポケモンの場面を、CS-KYUURA-PLAY-TR71@1 の規約 PC-TRANSPARENCY-COIN-RECEIVING-ORDER@1（受ける順。v0.283 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.368: UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）のうち、返すダメージの窓の場面を、CS-KYUURA-PLAY-TR77@1 の規約 PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED@1（持ち主が順番を選ぶ。v0.285 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.378: UNRESOLVED_GROUP_POWER_COIN_ORDER（XP1）のうち、［XXXXX］のコインと、ワザを使うときのコインの順番を、CS-KYUURA-PLAY-TR84@1 の規約 PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS@1（ワザを使うときのコイン（こんらん・「えんまく」・ベイビィポケモンのルール・クチバシティジム）が先）として採用。ほかの場面・厳密側は未決のまま。v0.392: UNRESOLVED_SPECIAL_POISON_OVERWRITE（TP3）のうち、ダメージの違う「どく」が重なる場面を、CS-KYUURA-PLAY-TR96@1 の規約 PC-NEW-POISON-REPLACES@1（新しく受けた「どく」に置きかわる）として採用。ほかの場面・厳密側は未決のまま",
+   "note": "v0.283: UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）を、続行側の集合 CS-KYUURA-PLAY-TR34@1 の規約 PC-TRANSPARENCY-COIN-BOARD-ORDER@1（バトル場 → ベンチの並びの順にコインを投げる。処理の順が並びの順と同じときだけ）として採用。v0.284: UNRESOLVED_POST_KNOCKOUT_POWERS_ORDER（P32）を、CS-KYUURA-PLAY-TR35@1 の規約 PC-POST-KNOCKOUT-POWERS-OWNER-ORDER@1（持ち主が順番を選ぶ。同じ持ち主の候補だけ）として採用。v0.285: UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）を、CS-KYUURA-PLAY-TR36@1 の規約 PC-DAMAGE-TRIGGERS-OWNER-ORDER@1（持ち主が順番を選ぶ。ワザの枠の1 つの窓の、同じ持ち主の効果だけ）として採用。F10 の決定の「両方にあるときは、番のプレイヤーの側から」の場面は、まだ規約にしていない。v0.289: UNRESOLVED_ATTACK_CHECK_CONFUSION（AC6。手順 4 の失敗と、こんらんのコイン）を、CS-KYUURA-PLAY-TR39@1 の規約 PC-ATTACK-CHECK-FAILED-NO-CONFUSION-COIN@1（手順 4 でワザが失敗したら、こんらんのコインは投げない）として採用。AC13 は止まるまま。v0.291: UNRESOLVED_NINJA_TRICK_ATTACK_COIN_ORDER（NT1。変わり身の術の入れ替えと、ワザの要素より先に投げるコイン）を、CS-KYUURA-PLAY-TR41@1 の規約 PC-NINJA-TRICK-BEFORE-ATTACK-COINS@1（入れ替えが先。コインはそのあと）として採用。厳密側は未決のまま。v0.329: UNRESOLVED_MULTIPLE_ATTACK_CHECKS（AC13）のうち、ワザで受けた効果だけの場面を、CS-KYUURA-PLAY-TR50@1 の規約 PC-ATTACK-CHECKS-ONE-COIN-EACH@1（効果ごとに 1 枚ずつ、受けた順）として採用。［はんこう］と重なる場面・厳密側は未決のまま。v0.337: UNRESOLVED_KO_PREVENTION_ORDER（G40・G16）のうち、同じ対戦ポケモンのきあいのハチマキと学習装置の順番を、CS-KYUURA-PLAY-TR58@1 の規約 PC-FOCUS-BAND-BEFORE-EXP-ALL@1（きあいのハチマキが先）として採用。ほかの組み合わせ・厳密側は未決のまま。v0.362: UNRESOLVED_TRANSPARENCY_COIN_ORDER（T27）のうち、同じワザの効果で入れ替わったポケモンの場面を、CS-KYUURA-PLAY-TR71@1 の規約 PC-TRANSPARENCY-COIN-RECEIVING-ORDER@1（受ける順。v0.283 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.368: UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）のうち、返すダメージの窓の場面を、CS-KYUURA-PLAY-TR77@1 の規約 PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED@1（持ち主が順番を選ぶ。v0.285 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.378: UNRESOLVED_GROUP_POWER_COIN_ORDER（XP1）のうち、［XXXXX］のコインと、ワザを使うときのコインの順番を、CS-KYUURA-PLAY-TR84@1 の規約 PC-ATTACK-FAILURE-COINS-BEFORE-POWER-COINS@1（ワザを使うときのコイン（こんらん・「えんまく」・ベイビィポケモンのルール・クチバシティジム）が先）として採用。ほかの場面・厳密側は未決のまま。v0.392: UNRESOLVED_SPECIAL_POISON_OVERWRITE（TP3）のうち、ダメージの違う「どく」が重なる場面を、CS-KYUURA-PLAY-TR96@1 の規約 PC-NEW-POISON-REPLACES@1（新しく受けた「どく」に置きかわる）として採用。ほかの場面・厳密側は未決のまま。v0.427: UNRESOLVED_BABY_RULE_COIN_ORDER（BQ1）のうち、［はんこう］のない場面を、CS-KYUURA-PLAY-TR118@1 の規約 PC-BABY-RULE-COIN-FIRST@1（ベイビィポケモンのコインを先に投げる。「うら」ならワザは失敗し、こんらんのコインは投げない。「おもて」なら、こんらんのコインを投げる）として採用。ほかの場面・厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-DEFERRED-RESUME": {
@@ -8070,11 +8112,11 @@
   "internal_guard_sites_current": 636,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:5290",
-   "kyuura_engine/conventions.py:5315",
-   "kyuura_engine/conventions.py:5354",
-   "kyuura_engine/conventions.py:5357",
-   "kyuura_engine/conventions.py:5334",
+   "kyuura_engine/conventions.py:5324",
+   "kyuura_engine/conventions.py:5349",
+   "kyuura_engine/conventions.py:5388",
+   "kyuura_engine/conventions.py:5391",
+   "kyuura_engine/conventions.py:5368",
    "kyuura_engine/effects.py:9283",
    "kyuura_engine/effects.py:22401",
    "kyuura_engine/effects.py:36129",
@@ -8088,10 +8130,10 @@
    "kyuura_engine/engine.py:2503",
    "kyuura_engine/faceup.py:419",
    "kyuura_engine/movement.py:421",
-   "kyuura_engine/resolution/flow.py:787",
-   "kyuura_engine/resolution/flow.py:1171",
-   "kyuura_engine/resolution/flow.py:1196",
-   "kyuura_engine/resolution/flow.py:1175",
+   "kyuura_engine/resolution/flow.py:798",
+   "kyuura_engine/resolution/flow.py:1182",
+   "kyuura_engine/resolution/flow.py:1207",
+   "kyuura_engine/resolution/flow.py:1186",
    "kyuura_engine/resolution/kernel.py:458",
    "kyuura_engine/resolution/kernel.py:2266",
    "kyuura_engine/resolution/kernel.py:2565",
@@ -9111,13 +9153,15 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
+    "kyuura_engine/conventions.py:4659",
     "kyuura_engine/resolution/questions.py:265"
    ],
-   "implementation_sites_total": 1,
+   "implementation_sites_total": 2,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
+      "kyuura_engine/conventions.py:4659",
       "kyuura_engine/resolution/questions.py:265"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -9125,13 +9169,15 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 5,
+    "mention_lines": 7,
     "files": [
+     "tests/log_audit.py",
      "tests/test_baby_rules_evolution_v0_114.py",
+     "tests/test_play_convention_tr118_v0_427.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 3,
+    "files_total": 5,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -9150,6 +9196,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
+     "kyuura_engine/conventions.py:4659",
      "kyuura_engine/resolution/questions.py:265"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -32890,8 +32937,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:5231",
-    "kyuura_engine/conventions.py:5303",
+    "kyuura_engine/conventions.py:5265",
+    "kyuura_engine/conventions.py:5337",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -32899,8 +32946,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:5231",
-      "kyuura_engine/conventions.py:5303",
+      "kyuura_engine/conventions.py:5265",
+      "kyuura_engine/conventions.py:5337",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"

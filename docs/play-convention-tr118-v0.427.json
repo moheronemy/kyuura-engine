@@ -1,0 +1,84 @@
+{
+ "format": "kyuura-play-convention-tr118/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr118-v0.427.md",
+ "branch": "claude/p1-baby-rule-coin-v0427",
+ "base_commit": "c583866",
+ "engine_version": "0.427.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.426.md",
+  "item": "P1",
+  "statements": [
+   "案 A: ベイビィポケモンのコインを先に投げる。「うら」ならワザは失敗し、こんらんのコインは投げない。「おもて」なら、こんらんのコインを投げる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-BABY-RULE-COIN-FIRST",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:b314150c03b555a34144a5edb9ce49d2d56251d4c0da641f943285d8154d1bbe",
+  "scenes": [
+   "UNRESOLVED_BABY_RULE_COIN_ORDER"
+  ],
+  "paths": [],
+  "rulings": "BQ1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR118",
+  "version": 1,
+  "digest": "sha256:751618eff19c4ba91fd0530e06dc7cd5d28b2326da471d175490e1cbc6e4ec54",
+  "members": 101,
+  "based_on": "CS-KYUURA-PLAY-TR117@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "546c239",
+  "set": "CS-KYUURA-PLAY-TR118@1",
+  "games": 1,
+  "calls": [
+   51457
+  ],
+  "rejections_before": 6,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 5,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr118_v0_427.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "546c239",
+    "modules": 596,
+    "tests": 11795,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "51ee31c",
+    "modules": 596,
+    "tests": 11795,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
