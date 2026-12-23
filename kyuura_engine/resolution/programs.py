@@ -2837,7 +2837,9 @@ class Status(Element):
             if differs:
                 # v0.34: どく状態のポケモンが、どくのダメージの違う特殊などくを受ける（p.322 は特殊などく → 通常のどくの向きだけを書く。
                 # v0.3a の 15。「とうめい」のコインより先に聞く。先読みがすべての結果を試すので、どちらでも宣言の前に止まる）
-                raise run.res.question("special_poison_overwrite", f"ポケモン {target.pokemon_id}（{shown}）")
+                # v0.392（docs/play-convention-tr96-v0.392.md。決定用の一覧の L7）: 続行規約があれば止めず、どく状態にするときに、新しく受けたどくに置きかえる（下の ``poison``）
+                if poison_overwrite_lookup(run.state) is None:
+                    raise run.res.question("special_poison_overwrite", f"ポケモン {target.pokemon_id}（{shown}）")
         if self.local_coin is not None:
             if run.fs.reception.get(target.pokemon_id) is False and self._either_side_coin_path():
                 # v0.334（docs/play-convention-tr55-v0.334.md。決定用の一覧の H5）: 「おもて」と「うら」で別の特殊状態にするコインも、その経路を持つ続行規約（TR55 からの集合）があれば、
@@ -2890,10 +2892,26 @@ class Status(Element):
         if not reaches(run.res, run.fs, owner, target, condition):
             return False
         if condition == POISON and (self.poison_damage is not None or self.poison_multiplier != 1):
-            poison(run.state, owner, target, effect=str(run.key), damage=10 if self.poison_damage is None else self.poison_damage, multiplier=self.poison_multiplier)
+            damage = 10 if self.poison_damage is None else self.poison_damage
+            current = target.conditions.poison
+            overwrite = current is not None and (current.damage, current.multiplier) != (damage, self.poison_multiplier) and not immune
+            if overwrite:
+                from ..conventions import record_application
+
+                record_application(run.state, poison_overwrite_lookup(run.state), player=run.player, source=str(run.key), target_owner=owner, pokemon_id=target.pokemon_id,
+                                   amount=damage * self.poison_multiplier)
+            poison(run.state, owner, target, effect=str(run.key), damage=damage, multiplier=self.poison_multiplier, overwrite=overwrite)
             return False
         APPLY_CONDITION[condition](run.state, owner, target, effect=str(run.key))
         return False
+
+
+def poison_overwrite_lookup(state: GameState):
+    """v0.392（docs/play-convention-tr96-v0.392.md。TP3。決定用の一覧の L7）: どく状態のポケモンが、どくのダメージの違うどくを受けたら、新しく受けたどくに置きかえる続行規約（なければ None）。
+    状態を変えない。"""
+    from ..conventions import continuation_for
+
+    return continuation_for(state, QUESTIONS["special_poison_overwrite"].code)
 
 
 def _fixed_own_side_element(element) -> bool:

@@ -1137,6 +1137,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_COPIED_ATTACK'],
      'note': 'HC9 の規約に、どのワザも条件がたりないときに使えない経路を加えたもの'},
 })
+# v0.392（docs/play-convention-tr96-v0.392.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.389.md）の L7 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-NEW-POISON-REPLACES": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.392.0',
+     'set': ['CS-KYUURA-PLAY-TR96', 1],
+     'document': 'docs/play-convention-tr96-v0.392.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.389.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-NEW-POISON-REPLACES', 1],
+     'scenes': ['UNRESOLVED_SPECIAL_POISON_OVERWRITE'],
+     'note': 'TP3 の規約。「キョウ」の効果との順番（KG1）は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

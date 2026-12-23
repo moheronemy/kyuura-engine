@@ -13325,7 +13325,11 @@
     "docs/special-conditions-v0.3a.md"
    ],
    "candidate": "PC-ORDER-OVERLAP",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-NEW-POISON-REPLACES",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SPEED_STAR_SCOPE",

@@ -1,0 +1,47 @@
+{
+ "format": "kyuura-play-convention-tr96/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr96-v0.392.md",
+ "branch": "claude/l7-poison-overwrite-v0392",
+ "base_commit": "663b409",
+ "engine_version": "0.392.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.389.md",
+  "item": "L7",
+  "statements": [
+   "案 A: 新しく受けた「どく」に置きかわる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-NEW-POISON-REPLACES",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:7cb339f2d9e2c5efe47860edcbf6e4c505db811b4bba7321be1e9b588e48c2b9",
+  "scenes": [
+   "UNRESOLVED_SPECIAL_POISON_OVERWRITE"
+  ],
+  "paths": [],
+  "rulings": "TP3",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id",
+   "amount"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR96",
+  "version": 1,
+  "digest": "sha256:196ba45b9a08bfd0577f342830b621d008d7668f3a1352ec4df888618a85653e",
+  "members": 95,
+  "based_on": "CS-KYUURA-PLAY-TR95@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
