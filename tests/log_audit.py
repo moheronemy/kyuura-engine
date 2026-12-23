@@ -1941,6 +1941,10 @@ def _retaken_without_return(log: list[dict]) -> list[int]:
     return found
 
 
+# v0.400: 名前の決まったワザ・ワザによるダメージだけに当てはまり、こんらんのダメージには当てはまらない常にはたらく特殊能力（エンジンは ``attack=None`` で外す。v0.99・v0.117・v0.119）
+ATTACK_ONLY_POWERS = (E.AddActiveDamageReceivedToNamedAttack, E.NamedAttackDamageSetWhileLowHp, E.AttackDamageBonusWithNamedFieldCount)
+
+
 def log_problems(state) -> list[str]:
     """``new_game`` から進めた対戦のログと状態の整合の問題（なければ空）。"""
     log = [dict(e) for e in state.log]
@@ -2109,7 +2113,7 @@ def log_problems(state) -> list[str]:
             if window["ko_prevented"] + window["ko_prevention_failed"] != window["ko_prevention_declared"]:
                 problems.append("1 回のワザで「こんじょう」の宣言と結果（ko_prevented・ko_prevention_failed）の数が違う")
             # v0.12: 「ほのおのかべ」はワザ 1 回につき 1 回まで（ダメージを受ける相手のポケモンは 1 匹。W25）。そのダメージの要素も 1 回まで
-            if window["retaliation"] + window["retaliation_skipped"] > 1 or window["damage:retaliation"] > window["retaliation"]:
+            if window["retaliation"] + window["retaliation_skipped"] > 1 or window["damage:retaliation"] > window["retaliation"] + window["reflect_shield_damage"]:
                 problems.append(f"1 回のワザで「ほのおのかべ」・「こうらがえし」が {window['retaliation'] + window['retaliation_skipped']} 回・そのダメージが {window['damage:retaliation']} 回")
             if window["post_knockout_power_declined"] + window["post_knockout_power_declared"] > 1 + window["tr35:cards"]:
                 # v0.284: 順番を持ち主が選ぶ規約（TR35）の記録があれば、そのカードの数まで（記録の形は s2a_problems の 36）
@@ -2230,6 +2234,7 @@ def log_problems(state) -> list[str]:
     egg_looked: dict[int, bool] = {}  # v0.120: たまごの化石を使っている最中に、使ったプレイヤーが山札を見たか（見た場合だけ山札を切る）
     empty_decks: dict[int, str] = {}  # v0.318・v0.370: 山札が 0 枚のはずのプレイヤー → その理由（あたためるで山札を切らなかった・場に出たときの特殊能力を使う機会がなかった）
     promoted_now: int | None = None  # v0.319: きぜつのあとの交代で今出たポケモンの番号
+    promotion_ko = False  # v0.400: 今出たポケモンが、［まきびし］で HP 以上になった
     check_rest: list = []  # v0.329: 手順 4 の、まだコインを投げていない 2 つめからの効果
     several_checks = False
     howl_milled: dict[int, tuple[str, set[int]]] = {}  # v0.86: ［おたけび］で今トラッシュしたカード（プレイヤーごと。power_attach_from_discard で確かめる）
@@ -2882,7 +2887,7 @@ def log_problems(state) -> list[str]:
         return found
 
     def continuous_expected(attacker_pid: int | None, receiver_pid: int | None, attack_status: frozenset | None, *,
-                            held_excluded: bool = False) -> list[tuple]:
+                            held_excluded: bool = False, confusion: bool = False) -> list[tuple]:
         """ワザのダメージ（``attacker_pid`` → ``receiver_pid``）に当てはまる、常にはたらく特殊能力と「リフレクター」の変更効果（v0.46）:
         [(段階, 名前, 計算, しきい値, 数, 発生源のカード)]。ログから組み立てた場（場所・特殊状態・かがくへんかガス・持続する効果）で求める。
 
@@ -2923,6 +2928,8 @@ def log_problems(state) -> list[str]:
                 continue  # v0.97: 受けるポケモン自身の常にはたらく特殊能力（効果を除くワザ）
             for key, effect, power in working_continuous(pid, ContinuousPower, attack_status=attack_status):
                 label, source = f"{state.definitions[key.partition('@')[0]].name_ja}［{power.name_ja}］", top[pid]  # v0.49: 特殊能力を印刷したカードの名前
+                if confusion and isinstance(effect, ATTACK_ONLY_POWERS):
+                    continue  # v0.400: こんらんのダメージ（元のワザの内容に関わらない。p.309 の手順 5）には当てはまらない
                 if isinstance(effect, ZeroLargeDamageReceived) and pid == receiver_pid:
                     expected.append((8, label, ZERO_IF_AT_LEAST, None, effect.threshold, source))
                 elif isinstance(effect, CapDamageFromBasic) and pid == receiver_pid and basic_in_text(attacker_pid, E.text_era(form_def(receiver_pid).id)):
@@ -3143,7 +3150,16 @@ def log_problems(state) -> list[str]:
         ret = attack_window["ret"]
         if ret is not None and keys == (ret["effect"], ret["player"], ret["pokemon_id"]):
             return ret
+        secrete = secrete_of(e)
+        if secrete is not None and keys == (secrete["effect"], secrete["player"], secrete["pokemon_id"]):
+            return secrete
         return None
+
+    def secrete_of(e: dict) -> dict | None:
+        """v0.400（docs/audit-rules-v0.400.md）: ログ ``e`` が、今のワザの中ではたらいた「どくをだす」（ワザを使ったプレイヤーのポケモンへの、効果を与えたワザによる要素）なら、
+        その発生元（効果を持つポケモン）の記録。"""
+        secrete = None if attack_window is None else attack_window.get("secrete")
+        return secrete if secrete is not None and e.get("effect") == secrete["effect"] and e.get("player") == attack_window["player"] else None
 
     def received(e: dict, pid: int, element: str, *, blocked: str | None = None) -> None:
         """ワザの要素 ``element`` のダメージ・効果を、ポケモン ``pid`` が受けた（v0.9）。はたらいている「とうめい」があれば、その前に
@@ -3156,6 +3172,8 @@ def log_problems(state) -> list[str]:
             if attack_window["ret"] is None:
                 return
             reception = attack_window["ret"]["reception"]
+        if secrete_of(e) is not None:
+            reception = secrete_of(e)["reception"]  # v0.400: 「とうめい」の判定は、「どくをだす」のワザで 1 回
         if element != DAMAGE_ELEMENT:
             problems.extend(v103_received(e, pid, element))  # v0.103: ［ニュートラルシールド］（ダメージは v103_problems が 0 も含めて確かめる）
         if reception.get(pid) is False:
@@ -3350,7 +3368,11 @@ def log_problems(state) -> list[str]:
         if attack_window is None:
             return None
         ret = attack_window["ret"]
-        if ret is not None and e.get("retaliation"):
+        secrete = secrete_of(e)
+        if secrete is not None:  # v0.400: 「どくをだす」の発生元は、効果を持つポケモン
+            source, player = secrete["pokemon_id"], secrete["player"]
+            evolved = evolved_in_play(source) if source in in_play else None
+        elif ret is not None and e.get("retaliation"):
             source, player = ret["pokemon_id"], ret["player"]
             evolved = evolved_in_play(source) if source in in_play else None
         else:
@@ -3388,7 +3410,7 @@ def log_problems(state) -> list[str]:
             where = f"{e['turn']} 番の［ニュートラルシールド］で無効にした {kind}（ポケモン {pid}）"
             if source is None:
                 return [f"{where} が、ワザ（返す効果を含む）の処理の中にない"]
-            if e.get("retaliation"):
+            if e.get("retaliation") and secrete_of(e) is None:
                 ret = attack_window["ret"]
                 if ret is None or ret["damage_seen"] or e.get("effect") != ret["effect"] or e["pokemon_id"] != attack_window["pokemon_id"]:
                     found.append(f"{where}: 返す効果（retaliation）のダメージの前に、その返す効果がない・2 回目・受けたのがワザを使ったポケモンではない")
@@ -6222,7 +6244,7 @@ def log_problems(state) -> list[str]:
                 found.append(f"{turn} 番の「どくをだす」（ポケモン {e['pokemon_id']}）が、次の相手の番の相手のワザのダメージを受けたあとではない")
             st["secrete_due"] = {"pid": e["pokemon_id"], "key": e.get("effect"), "amount": info["amount"] if info else None, "attacker": e.get("attacker_pokemon_id"),
                                  "player": e.get("attacker"), "bench": sorted(pid for pid in in_play if pokemon_owner.get(pid) == e.get("attacker") and not is_active(pid)),
-                                 "hit": [], "poisoned": False, "turn": turn}
+                                 "hit": [], "prevented": [], "poisoned": False, "turn": turn}
         elif st["secrete_due"] is not None:
             due = st["secrete_due"]
             if kind == "special_condition" and e.get("condition") == "poison" and e.get("effect") == due["key"]:
@@ -6235,8 +6257,14 @@ def log_problems(state) -> list[str]:
                 if pid not in due["bench"] or pid in due["hit"] or e.get("weakness") or e.get("resistance") or (steps and steps[0][1] != due["amount"]):
                     found.append(f"{turn} 番の「どくをだす」のダメージ（ポケモン {pid}・{steps[:1]}）が、相手の控えへの弱点・抵抗力に関係ない文面の数の 1 回ではない")
                 due["hit"].append(pid)
-            elif kind not in ("secrete_poison_skipped", "special_condition_prevented", "effect_prevented", "damage_prevented", "knockout_survived"):
-                if sorted(due["hit"]) != due["bench"] and kind not in ("damage",):
+            elif kind == "damage_prevented" or kind == "attack_evaded" and e.get("element") == DAMAGE_ELEMENT:
+                # v0.400: 控えが受けなかったダメージ（［ニュートラルシールド］など。理由は、それぞれの効果の確かめが見る）
+                if e.get("effect") != due["key"] or e["pokemon_id"] not in due["bench"] or e["pokemon_id"] in (*due["hit"], *due["prevented"]):
+                    found.append(f"{turn} 番の「どくをだす」のダメージを受けなかった記録（ポケモン {e['pokemon_id']}）が、相手の控えの 1 回ではない")
+                due["prevented"].append(e["pokemon_id"])
+            elif kind not in ("secrete_poison_skipped", "special_condition_prevented", "effect_prevented", "knockout_survived", "evade_check", "attack_evaded",
+                              "convention_applied") and not (kind == "coin_flip" and e.get("source") == "power"):
+                if sorted((*due["hit"], *due["prevented"])) != due["bench"] and kind not in ("damage",):
                     found.append(f"{due['turn']} 番の「どくをだす」のダメージを受けた控え {sorted(due['hit'])} が、相手の控え全員 {due['bench']} ではない")
                 st["secrete_due"] = None
         # 「ガスばくはつ」
@@ -7245,8 +7273,12 @@ def log_problems(state) -> list[str]:
         power_knock_out = False
         if kind == "promote_active":
             promoted_now = ids.get(e["pokemon"])  # v0.319: 今、交代で出たポケモン（続く［まきびし］のあいだだけ覚える）
+        elif kind == "movement_damage_skipped" and e.get("reason") == "knocked_out" and e.get("target_pokemon_id") == promoted_now and promotion_ko:
+            pass  # v0.400: ［まきびし］のポケモンが 2 匹以上で、先の 1 匹のダメージできぜつする。残りは処理の対象がない（docs/audit-rules-v0.400.md）
         elif kind not in ("spikes_damage", "knock_out"):
             promoted_now = None
+        if kind not in ("movement_damage_skipped", "knock_out"):
+            promotion_ko = kind == "spikes_damage" and e.get("knocked_out") is True and promoted_now is not None and e.get("target_pokemon_id") == promoted_now
         if power_ko_due is not None:
             due_pid, power_ko_due = power_ko_due, None
             if kind == "knock_out" and ids.get(e["pokemon"]) == due_pid and e.get("timing") == "power":
@@ -7367,6 +7399,10 @@ def log_problems(state) -> list[str]:
         # v0.10: ダメージを受けたときに自動的にはたらく特殊能力（カイリキーの「はんげき」）。ワザのダメージを受けたときにはたらいて
         # いたら（due）、そのワザのダメージの要素のあと、ダメージ以外の効果・きぜつの前に、counterattack（か counterattack_skipped）がある
         if attack_window is not None:
+            if kind == "secrete_poison":  # v0.400: 「どくをだす」の発生元（続く、どく・控えへのダメージ・「とうめい」の判定の確かめに使う）
+                attack_window["secrete"] = {"effect": e["effect"], "player": e["player"], "pokemon_id": e["pokemon_id"], "reception": {}}
+            if kind == "reflect_shield_check" and e["reflected"]:
+                attack_window.setdefault("reflected", set()).add(e["pokemon_id"])
             due = attack_window["due"]
             if kind in ("damage", "damage_prevented") or (kind == "attack_evaded" and e["element"] == DAMAGE_ELEMENT):
                 attack_window["any_damage"] = True  # v0.42: エネループのもどす処理はダメージの要素より前
@@ -7503,7 +7539,7 @@ def log_problems(state) -> list[str]:
         elif kind == "attack_evaded":
             pid = e["pokemon_id"]
             ret = None if attack_window is None else attack_window["ret"]
-            source = ret if ret is not None and e["effect"] == ret["effect"] and pid == attack_window["pokemon_id"] else attack_window
+            source = ret if ret is not None and e["effect"] == ret["effect"] and pid == attack_window["pokemon_id"] else secrete_of(e) or attack_window
             if source is None or source["reception"].get(pid) is not False or e["effect"] not in (source["effect"], source.get("copied")):
                 problems.append(f"{e['turn']} 番のポケモン {pid} の受けなかった要素 {e['element']} の前に、そのワザの「おもて」の判定がない")
             if source is not None and source is ret:
@@ -7513,11 +7549,11 @@ def log_problems(state) -> list[str]:
         elif kind == "damage" and e["amount"] > 0 and not e.get("ignore_defender_effects"):
             # v0.60: 「スピードスター」のダメージは、相手の持っている「とうめい」の影響を受けない（判定がない）
             received(e, e.get("pokemon_id", ids.get(e["pokemon"])), DAMAGE_ELEMENT)
-        elif kind == "special_condition" and attack_window is not None and e.get("effect") == attack_window["effect"]:
+        elif kind == "special_condition" and attack_window is not None and (e.get("effect") == attack_window["effect"] or secrete_of(e) is not None):
             received(e, e["pokemon_id"], e["condition"], blocked=replaced.get(e["pokemon_id"]))
         elif kind == "forced_switch":
             received(e, e["old_active_pokemon_id"], FORCED_SWITCH_ELEMENT)
-        elif kind == "special_condition_prevented" and attack_window is not None and e.get("effect") == attack_window["effect"]:
+        elif kind == "special_condition_prevented" and attack_window is not None and (e.get("effect") == attack_window["effect"] or secrete_of(e) is not None):
             received(e, e["pokemon_id"], e["condition"], blocked=replaced.get(e["pokemon_id"]))  # v0.46: 効果を受けて、めんえきで特殊状態にならない
         elif kind == "discard_attached_energy":  # v0.31
             received(e, e["pokemon_id"], ENERGY_DISCARD_ELEMENT)
@@ -7613,7 +7649,7 @@ def log_problems(state) -> list[str]:
         if kind == "confusion_damage" and attack_window is not None and not e.get("as_attack_damage"):  # v0.263: 続行規約で計算したものは、力を当てはめている
             # v0.46: こんらんの 20 に当てはまりうる常にはたらく特殊能力（くつろぐかおり・きょうぼう・なぞのかべ・ふしぎなバリアー）がはたらいていれば、コインの前に
             # 止まる（UNRESOLVED_CONFUSION_DAMAGE_MODIFIERS）ので、こんらんのダメージはない
-            found = continuous_expected(e["pokemon_id"], e["pokemon_id"], attack_window["status_at_attack"])
+            found = continuous_expected(e["pokemon_id"], e["pokemon_id"], attack_window["status_at_attack"], confusion=True)
             if [x for x in found if x[1].count("［")]:
                 problems.append(f"{e['turn']} 番のこんらんのダメージ（ポケモン {e['pokemon_id']}）に当てはまりうる常にはたらく特殊能力 {[x[1] for x in found]} がはたらいている")
         if kind == "special_condition" and replaced.get(e["pokemon_id"]) is None and working_continuous(e["pokemon_id"], SpecialConditionImmunity):
@@ -7934,6 +7970,21 @@ def log_problems(state) -> list[str]:
                 problems.append(f"{e['turn']} 番の「はんげき」のきぜつの印 {e['knocked_out']} が、ログから組み立てたダメージ {damage[target]} と合わない")
             if damage[target] >= hp and attack_window is not None:
                 attack_window["counter_ko"] = target
+        elif kind == "reflect_shield_damage":
+            # v0.400（docs/audit-rules-v0.400.md）: 「リフレクトシールド」の「おもて」で相手に与えるダメージ（v0.83。ほのおのかべと同じ、返す効果のワザの枠）
+            holder = e["pokemon_id"]
+            entry = state.effects.attack_entry(*_attack_key(e["effect"]))
+            shields = [x for (pid, _, _), x in alive.items() if pid == holder and x["kind"] == "reflect_shield" and x["active_turn"] == e["turn"]]
+            if attack_window is None or (e["trigger"], e["attacker"], e["attacker_pokemon_id"]) != (
+                    attack_window["effect"], attack_window["player"], attack_window["pokemon_id"]):
+                problems.append(f"{e['turn']} 番の「リフレクトシールド」のダメージ（ポケモン {holder}）が、ダメージを与えたワザの処理の中にない")
+                continue
+            if holder not in attack_window.get("reflected", set()) or attack_window.get("reflect_seen"):
+                problems.append(f"{e['turn']} 番の「リフレクトシールド」のダメージ（ポケモン {holder}）の前に、そのワザの「おもて」の判定がない・2 回目")
+            if [x["effect"] for x in shields] != [e["effect"]] or entry is None or e["amount"] != getattr(entry.effect, "amount", None):
+                problems.append(f"{e['turn']} 番の「リフレクトシールド」のダメージ {e['amount']}（ポケモン {holder}）が、今の番にはたらく効果のワザの登録と合わない")
+            attack_window["ret"] = {"effect": e["effect"], "player": e["player"], "pokemon_id": holder, "reception": {}, "amount": e["amount"], "damage_seen": False}
+            attack_window["ret_seen"] = attack_window["reflect_seen"] = True
         elif kind in ("retaliation", "retaliation_skipped"):
             # v0.12: 「ほのおのかべ」（相手のワザによるダメージを受けたとき、ダメージを与えた相手の対戦ポケモンに 10。R団のファイヤーのワザ）
             holder, target = e["pokemon_id"], e["attacker_pokemon_id"]
@@ -10590,8 +10641,7 @@ def log_problems(state) -> list[str]:
         elif kind == "knock_out":
             pid = ids[e["pokemon"]]
             # v0.319（docs/audit-promotion-spikes-ko-v0.319.md）: きぜつのあとの交代で出たポケモンが、［まきびし］で HP 以上になったきぜつ（timing power。v0.87）
-            promotion_spikes = e.get("timing") == "power" and prior is not None and prior["kind"] == "spikes_damage" and prior.get("knocked_out") is True \
-                and prior.get("target_pokemon_id") == pid and promoted_now == pid
+            promotion_spikes = e.get("timing") == "power" and promotion_ko and promoted_now == pid
             tools_on.pop(pid, None)  # v0.81: ついていたどうぐもトラッシュした
             if pid not in in_play:
                 problems.append(f"場にいないポケモン {pid} がきぜつした")
