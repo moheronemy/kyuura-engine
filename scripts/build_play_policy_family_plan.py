@@ -1436,6 +1436,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_BABY_RULE_COIN_ORDER'],
      'note': 'BQ1 のうち、［はんこう］のない場面'},
 })
+# v0.428（docs/play-convention-tr119-v0.428.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.426.md）の P2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-POWERS-SCARE-WORKS": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.428.0',
+     'set': ['CS-KYUURA-PLAY-TR119', 1],
+     'document': 'docs/play-convention-tr119-v0.428.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.426.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-POWERS-SCARE-WORKS', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
+     'note': 'TF1 の規約に、［いあつ］を写す経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

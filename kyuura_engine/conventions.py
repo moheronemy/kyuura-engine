@@ -4667,9 +4667,46 @@ SETS = MappingProxyType({
                                     description="v0.427 の開発用の部分的な集合: CS-KYUURA-PLAY-TR117@1 の 100 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.428（docs/play-convention-tr119-v0.428.md）: ［へんしん］のメタモンは、わるいオーダイルの姿にもなる。写した［いあつ］も、書いてあるとおりはたらく（TF1。2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P2）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR119@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.403 の PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR119_SET_ID = "CS-KYUURA-PLAY-TR119"
+TR119_ADOPTION = "利用者の決定（2026-12-24。決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P2 の案 A: 進化できる。メタモンの［いあつ］もはたらき、メタモンから見た相手の場のベイビィポケモンが、ワザと特殊能力を使えなくなる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR119_REFERENCES = ('docs/play-convention-tr119-v0.428.md',
+ 'docs/play-stop-decision-sheet-v0.426.md',
+ 'docs/play-convention-tr102-v0.403.md',
+ 'docs/damage-reactions-poison-sleep-v0.119.md',
+ 'docs/super-transform-dark-pulse-v0.124.md')
+
+COPIED_POWERS_SCARE_WORKS_ID = "PC-COPIED-POWERS-SCARE-WORKS"
+
+_TR119_CONVENTIONS = (
+    Convention(COPIED_POWERS_SCARE_WORKS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［へんしん］のメタモンの相手の対戦ポケモンが［いあつ］を持つカードのとき、そのカードと同じカードとしてあつかい、写した［いあつ］も、書いてあるとおりはたらく。ほかの場面は、PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1 と同じ",
+               content={'adoption': TR119_ADOPTION,
+                        'applies_when': 'TF1 の停止コードで止める場面のうち、PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1 と同じ場面と、［へんしん］のメタモンの相手の対戦ポケモンが［いあつ］を持つカードのとき',
+                        'earlier_sites': 'PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['copied_shapeshift', 'copied_super_transform_power', 'copied_scare'],
+                        'path_meanings': {'copied_scare': '［へんしん］で写した特殊能力が、相手の場のベイビィポケモンの力を止める［いあつ］'},
+                        'identification': '停止コード UNRESOLVED_TRANSFORM_COPIED_POWER の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに、相手の対戦ポケモンの姿になる。メタモンがバトル場にいて変身しているあいだ、メタモンの持ち主の相手の場のベイビィポケモンは、ワザ・特殊能力を使えず、それらの効果も消える',
+                                     'log': '規約を当てた記録（メタモンの持ち主・場の番号・変身のもとの場の番号）を、その姿になった操作の終わりに書く（同じ組で続くあいだは書かない）'},
+                        'record': ['player', 'pokemon_id', 'target'],
+                        'unchanged': ['ベイビィポケモンの姿のメタモンに、相手の［いあつ］が当たる場面（循環。TF1。止める）', '［きせきのかぜ］を写す場面・変身のもとがこの番に使った力（TF1。止める）', '［すごいへんしん］で［いあつ］を写す場面（SV4。止める）', '「モクモク」との循環（IA1。止める）', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM', 1),),
+               scenes=('UNRESOLVED_TRANSFORM_COPIED_POWER',), references=TR119_REFERENCES),
+)
+TR119_MEMBERS = tuple((c.id, c.version) for c in _TR119_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR119_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR119_SET_ID, 1): ConventionSet(TR119_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR118_SET_ID, 1)].members if m not in (('PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM', 1),)) + TR119_MEMBERS,
+                                    description="v0.428 の開発用の部分的な集合: CS-KYUURA-PLAY-TR118@1 の 101 規約のうち、PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1 を、その箇所と新しい経路を持つ PC-COPIED-POWERS-SCARE-WORKS@1 に入れかえた 101 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4825,6 +4862,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COUNTER-SWAP-NOT-DONE", 1): "sha256:48fcd4be070f2070c2c1a36f2fc8360ad03c75c281a4fdf045216766a5f4b81c",  # v0.422: 「チェンジダメージ」で相手が効果を受けないときは、取り替えず、どちらのダメージカウンターも変えない（CX1）
     ("PC-FEINT-ATTACK-NO-EFFECTS", 1): "sha256:86b5a6b04aaf69033b856580f0eb2d6cc0a1bdda8f2dfb4adeff87990214ca44",  # v0.423: ブラッキーの「だましうち」は、だれの効果も計算せず、書いてあるとおり 30 ダメージを与える（FA1）
     ("PC-BABY-RULE-COIN-FIRST", 1): "sha256:b314150c03b555a34144a5edb9ce49d2d56251d4c0da641f943285d8154d1bbe",  # v0.427: ベイビィポケモンのルールのコインを先に投げ、「うら」なら、こんらんなどのコインは投げない（BQ1）
+    ("PC-COPIED-POWERS-SCARE-WORKS", 1): "sha256:2e545f4a1e1156d116bfde61f8f630d1a8f58643992e2536ed218ff28df02cd7",  # v0.428: ［へんしん］のメタモンは、わるいオーダイルの姿にもなる。写した［いあつ］も、書いてあるとおりはたらく（TF1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4946,6 +4984,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR116", 1): "sha256:580fee89d65e7e94d01f887fa158b0ac29faf655a05d32f23ad2d9fc11aa8981",  # v0.422: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR117", 1): "sha256:37320214b4cf557a13b0c149952cf6481babc0dd36cc986cf666d36708f8798e",  # v0.423: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR118", 1): "sha256:751618eff19c4ba91fd0530e06dc7cd5d28b2326da471d175490e1cbc6e4ec54",  # v0.427: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR119", 1): "sha256:0a52d5d3ca1be07e67ae6b785b3f85d391552dc7ae3d02d103fd66b5e8d1ba92",  # v0.428: 開発用の部分的な集合
 })
 
 

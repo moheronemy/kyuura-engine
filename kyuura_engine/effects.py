@@ -20548,6 +20548,36 @@ def copied_super_power_lookup(state: GameState):
     return continuation_for_path(state, TRANSFORM_POWER_CODE, COPIED_SUPER_POWER_PATH)
 
 
+COPIED_SCARE_PATH = "copied_scare"  # v0.428: TF1 の続行規約の経路（［へんしん］のメタモンの相手が、［いあつ］を持つカード）
+
+
+def copied_scare_lookup(state: GameState):
+    """v0.428（docs/play-convention-tr119-v0.428.md。TF1。決定用の一覧の P2）: ［へんしん］のメタモンが［いあつ］を持つカードの姿になっても止めず、写した［いあつ］もはたらかせる続行規約（なければ
+    None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, TRANSFORM_POWER_CODE, COPIED_SCARE_PATH)
+
+
+def copied_scare_slots(state: GameState, pokemon: PokemonInPlay) -> list[PowerSlot]:
+    """v0.428: ［へんしん］で変身しているポケモンが写した［いあつ］の特殊能力。変身していない・写したカードにないなら空。状態を変えない。"""
+    form = current_form(state, pokemon)
+    return [slot for slot in card_power_slots(state, form.card) if isinstance(slot.effect, ScareOpponentBabies)] if form.kind == FORM_TRANSFORM else []
+
+
+def copied_scares(state: GameState) -> list[tuple[int, int, int]]:
+    """v0.428: ［へんしん］で、［いあつ］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。状態を変えない。"""
+    found = []
+    for owner, player in enumerate(state.players):
+        pokemon = player.active
+        if pokemon is None or state.is_face_down(pokemon) or not transform_capable(state, pokemon):
+            continue
+        form = current_form(state, pokemon)
+        if form.defender is not None and copied_scare_slots(state, pokemon):
+            found.append((owner, pokemon.pokemon_id, form.defender))
+    return found
+
+
 def copied_super_powers(state: GameState) -> list[tuple[int, int, int]]:
     """v0.403: ［へんしん］で、［すごいへんしん］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。状態を変えない。"""
     found = []
@@ -20642,6 +20672,8 @@ def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -
             continue  # v0.365: 続行規約があれば、この姿になってよい（写した「ばける」は使えない。``engine._use_pokemon_power``）
         if not superform and isinstance(slot.effect, SuperTransformPower) and copied_super_power_lookup(state) is not None:
             continue  # v0.403: 続行規約があれば、この姿になってよい（写した［すごいへんしん］は使えない。``powers_of``）
+        if not superform and isinstance(slot.effect, ScareOpponentBabies) and copied_scare_lookup(state) is not None:
+            continue  # v0.428: 続行規約があれば、この姿になってよい（写した［いあつ］もはたらく。``continuous.scaring_powers``）
         if superform and isinstance(slot.effect, TransformIntoDefender) and copied_transform_lookup(state) is not None:
             continue  # v0.387: 続行規約があれば、この姿になってよい（写した［へんしん］は、はたらかない）
         if superform and isinstance(slot.effect, SuperTransformPower) and copied_super_transform_lookup(state) is not None:
@@ -47778,7 +47810,13 @@ def scare_cycle_problem(state: GameState) -> tuple[str, str] | None:
         holder = player.active
         if holder is None or state.is_face_down(holder) or _asleep_paralyzed_or_confused(holder):
             continue
-        for slot in powers_of(state, holder):
+        slots = powers_of(state, holder)
+        opposite = state.players[1 - side].active
+        if (transform_slot(state, holder) is not None and opposite is not None and not state.is_face_down(opposite) and copied_scare_lookup(state) is not None
+                and not any(isinstance(slot.effect, ScareOpponentBabies) for slot in slots)):
+            # v0.428: 「モクモク」で［へんしん］が消えているメタモン。消えていなければ相手の［いあつ］を写して「モクモク」を消すので、同じ循環
+            slots = [*slots, *card_power_slots(state, opposite.card)]
+        for slot in slots:
             if not isinstance(slot.effect, ScareOpponentBabies):
                 continue
             babies = []
