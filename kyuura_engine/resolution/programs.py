@@ -9630,7 +9630,8 @@ class RepeatReceivedAttack(Element):
             from ..conventions import continuation_for_path, record_application
 
             # v0.384（docs/play-convention-tr90-v0.384.md。決定用の一覧の K12）: 続行規約があれば、実際に処理したワザ（受けたダメージ・効果のワザ）を出す
-            lookup = continuation_for_path(state, QUESTIONS["mirror_move_received_attack"].code, MIRROR_COPIED_ATTACK_PATH)
+            # v0.385: 「スケッチ」で使った「オウムがえし」では、この規約を当てずに止める（決定用の一覧の K11 の気をつける点）
+            lookup = None if run.key != run.declared else continuation_for_path(state, QUESTIONS["mirror_move_received_attack"].code, MIRROR_COPIED_ATTACK_PATH)
             if lookup is not None:
                 record_application(state, lookup, player=run.player, source=str(run.declared), pokemon_id=attacker.pokemon_id, copied=str(E.AttackKey(*record.processed)))
         if record.declared != record.processed and lookup is None:
@@ -14327,6 +14328,7 @@ BUILDERS |= {
 # ---------------------------------------------------------------- v0.100（docs/sketch-perish-song-history-v0.100.md）。前の相手の番のワザを使う・前の自分の番に受けたワザで「きぜつ」させる
 
 SKETCH_NOT_IN_PLAY = "not_in_play"  # ログ attack_failed の reason（「スケッチ」の「前の相手の番、このカードが場に出ていなければ、このワザは失敗する」）
+SKETCH_MIRROR_MOVE_PATH = "sketch_mirror_move"  # v0.385: HC9 の続行規約の経路（「スケッチ」で「オウムがえし」を使う）
 SKETCH_FIRST_TURN_PATH = "first_turn"  # v0.379: SK1 の続行規約の経路（前の相手の番がない、先攻の最初の番）
 SKETCH_NO_ATTACK = "no_attack"  # ログ sketch_none の reason（前の相手の番に、相手がワザを使っていない）
 # ``sketch_presence`` の答え
@@ -14424,9 +14426,18 @@ class UseLastOpponentAttack(Element):
         definition = state.definitions[key.card_id]
         attack = definition.attacks[key.attack_index]
         status = copy_status(run, definition, attack, None)
+        effect = state.effects.attack_effect(definition.id, attack, definition.attacks)
+        if status is not None and status[0] == UNRESOLVED and BUILDERS[type(effect)](effect) == (RepeatReceivedAttack(),):
+            # v0.385（docs/play-convention-tr91-v0.385.md。決定用の一覧の K11）: 続行規約があれば、「受けたワザと同じワザをだす」ワザを、このカードのワザとして説明どおり使う（出すのは、このカードが
+            # 前の相手の番に受けたワザ。受けていなければ何も起こらない）
+            from ..conventions import continuation_for_path, record_application
+
+            lookup = continuation_for_path(state, COPIED_ATTACK_CODE, SKETCH_MIRROR_MOVE_PATH)
+            if lookup is not None:
+                record_application(state, lookup, player=run.player, source=str(run.declared), copied=str(key), pokemon_id=attacker.pokemon_id)
+                status = None
         if status is not None:
             raise run.res.question("copied_attack_unsupported" if status[0] == UNSUPPORTED else "copied_attack", f"「{attack.name_ja}」: {status[1]}")
-        effect = state.effects.attack_effect(definition.id, attack, definition.attacks)
         state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                         copied=str(key), copied_attack=attack.name_ja, used_turn=previous, used_by=record.pokemon_id)
         run.redirect = (key, attack, BUILDERS[type(effect)](effect))

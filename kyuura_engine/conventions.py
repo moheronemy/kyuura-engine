@@ -3665,9 +3665,44 @@ SETS = MappingProxyType({
                                     description="v0.384 の開発用の部分的な集合: CS-KYUURA-PLAY-TR89@1 の 91 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.385（docs/play-convention-tr91-v0.385.md）: 「スケッチ」で写した「オウムがえし」を、ドーブルのワザとして説明どおり使う（HC9。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K11）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR91@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.376 の PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR91_SET_ID = "CS-KYUURA-PLAY-TR91"
+TR91_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K11 の案 A: 「オウムがえし」を、ドーブルのワザとして説明どおり使う。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR91_REFERENCES = ('docs/play-convention-tr91-v0.385.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/play-convention-tr82-v0.376.md',
+ 'docs/sketch-perish-song-history-v0.100.md')
+
+COPIED_ATTACK_FOLLOWS_ITS_TEXT_ID = "PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT"
+
+_TR91_CONVENTIONS = (
+    Convention(COPIED_ATTACK_FOLLOWS_ITS_TEXT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「スケッチ」で「オウムがえし」を使うと、使ったポケモンが前の相手の番に受けたワザと同じワザを出す。受けたワザがなければ、何も起こらない。ほかの場面は、PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT@1 と同じ",
+               content={'adoption': TR91_ADOPTION,
+                        'applies_when': 'HC9 の停止コードで止める場面のうち、PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT@1 と同じときと、「スケッチ」で写すワザが「前の相手の番で受けた「ワザ」と同じ「ワザ」をだす」ワザのとき',
+                        'earlier_sites': 'PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['return_to_hand_without_card', 'bench_full', 'sketch_mirror_move'],
+                        'path_meanings': {'sketch_mirror_move': '「スケッチ」で写すワザが、受けたワザと同じワザを出すワザ（「オウムがえし」）'},
+                        'identification': '停止コード UNRESOLVED_COPIED_ATTACK の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.376 と同じ項目（ワザを使ったプレイヤー・宣言したワザ・写したワザ・ポケモンの場の番号）', 'effect': '写したワザを説明どおり処理する。出すのは、「スケッチ」を使ったポケモンが受けたワザ', 'order': '「スケッチ」では、写す記録（copy_attack）のすぐ前に記録する'},
+                        'record': ['player', 'source', 'copied', 'pokemon_id'],
+                        'unchanged': ['「スケッチ」で写した「オウムがえし」で出すワザが、ほかのワザを使うワザで受けたもの（MM1。止める）', '「ゆびをふる」などで「オウムがえし」を選ぶ場面・「はがしてすてる」ワザなど、HC9 のほかの場面（止める）', 'まねたワザを「スケッチ」で使う場面（SK2。止める）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT", 1),),
+               scenes=('UNRESOLVED_COPIED_ATTACK',), references=TR91_REFERENCES),
+)
+TR91_MEMBERS = tuple((c.id, c.version) for c in _TR91_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR91_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR91_SET_ID, 1): ConventionSet(TR91_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR90_SET_ID, 1)].members if m != ("PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT", 1)) + TR91_MEMBERS,
+                                    description="v0.385 の開発用の部分的な集合: CS-KYUURA-PLAY-TR90@1 の 92 規約のうち、PC-COPIED-ATTACK-FAILS-BY-ITS-TEXT@1 を、その箇所と新しい経路を持つ PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT@1 に入れかえた 92 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3795,6 +3830,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT", 1): "sha256:174d8e051d50a6fcba0e18c7c2b8054a8dcd77b9fa7f77d36f8356967abd461a",  # v0.382: はんげきのツメのダメージカウンターによるきぜつを、ワザによるきぜつと同時のきぜつとして処理する（C18）
     ("PC-GUTS-AT-HP-ZERO", 1): "sha256:1fb9632cfe94e8a2046ef2fa77dc899c64f5c95723f22c3e4d9ff1b8bea60a16",  # v0.383: ［こんじょう］を、残りHPがなくなった時点で使い、「おもて」なら同じワザの残りの効果を受ける（G37）
     ("PC-MIRROR-MOVE-USES-PROCESSED-ATTACK", 1): "sha256:5f305fc1925e79bc54dc81adff9310f2417b0cd13c88d172f4651e111646b9dd",  # v0.384: 「オウムがえし」は、ほかのワザを使うワザを受けたとき、実際に処理したワザを出す（MM1）
+    ("PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT", 1): "sha256:f7200e9189c71d6107707a301172db4cf6933cda85954312f341aaf6ddb17a77",  # v0.385: 「スケッチ」で写した「オウムがえし」を、ドーブルのワザとして説明どおり使う（HC9）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3888,6 +3924,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR88", 1): "sha256:79c13369c720c002ca0d96a66a7839241e65e7f254e4904abe0d2131b80dbe62",  # v0.382: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR89", 1): "sha256:531c246747e09bdf1ca1d431b5a9e4aa569e0a3b7f843ab3764569781479948e",  # v0.383: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR90", 1): "sha256:bdc9b082016ee70270984636428795a26d26f98dddd10e8c307eaa4e08199f30",  # v0.384: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR91", 1): "sha256:ddd0ab31efd87553ae6ee10fec2fff9a5db2795fd8fefe1749b72eb8d79608ca",  # v0.385: 開発用の部分的な集合
 })
 
 
