@@ -12661,7 +12661,10 @@ def s2a_problems(state) -> list[str]:
         # ［へんしん］を持つ。1 回の［すごいへんしん］に 1 つ。逆向き: ［へんしん］を持つカードを選んだ［すごいへんしん］の記録には、同じ番に規約の記録がある
         for i, e in enumerate(log):
             if e["kind"] == "super_transform" and any(power.name_ja in ("へんしん", "すごいへんしん") for power in state.definitions[e["card_id"]].powers):  # v0.395（TR99）: ［すごいへんしん］も
-                if not any(x["kind"] == "convention_applied" and x.get("convention") in (*TR93_RULES, *TR99_RULES) and x.get("turn") == e.get("turn")
+                # v0.397（docs/audit-transform-knockout-v0.397.md）: 姿が変わって残りHPがなくなり、その処理の終わりにきぜつしたなら、姿が残らないので記録はない
+                gone = next((x for x in log[i + 1:] if x["kind"] != "convention_applied"), {})
+                fell = gone.get("kind") == "knock_out" and gone.get("pokemon") == e.get("pokemon") and gone.get("timing") == "power" and gone.get("turn") == e.get("turn")
+                if not fell and not any(x["kind"] == "convention_applied" and x.get("convention") in (*TR93_RULES, *TR99_RULES) and x.get("turn") == e.get("turn")
                            and (x.get("player"), x.get("pokemon_id"), x.get("target")) == (e.get("player"), e.get("pokemon_id"), e.get("source_pokemon_id")) for x in log[i + 1:]):
                     problems.append(f"{where} の {i} 番の、［へんしん］のメタモンを選んだ［すごいへんしん］（ポケモン {e.get('pokemon_id')!r}）に、規約の記録がない")
             if e["kind"] != "convention_applied" or e.get("convention") not in (*TR93_RULES, *TR99_RULES):
