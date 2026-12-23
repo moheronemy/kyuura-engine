@@ -205,6 +205,9 @@ from .effects import (
     definition_views,
     evolution_hp,
     max_hp,
+    MAX_HP_DROP_CODE,
+    STADIUM_REPLACED_PATH,
+    stadium_replaced_knockouts,
     max_hp_drop_error,
     max_hp_drops,
     MaxHpOrderUndetermined,
@@ -2147,7 +2150,7 @@ def check_play_trainer(state: GameState, cmd: PlayTrainer, *, use_condition: boo
 def _continue_trainer_use(state: GameState, use: TrainerUse, effect, context: resolution.Context) -> None:
     """手札から出して見せたあとの続き（v0.132 で ``_play_trainer`` から分けた。動きは同じ）: スタジアムカードなら場に出し、ほかは錯乱ジム・リムーブ禁止ジム・効果の段階へ。"""
     if effect.is_stadium:
-        _play_stadium(state, use.player, use.card, effect)
+        _play_stadium(state, use.player, use.card, effect, context)
         return
     _start_trainer_use(state, use, effect, context)
 
@@ -2318,12 +2321,22 @@ def _start_nested_trainer(state: GameState, outer_use: TrainerUse, card: int, co
     _start_trainer_use(state, TrainerUse(outer_use.player, card, definition.id), effect, context)
 
 
-def _play_stadium(state: GameState, player: int, card: int, effect) -> None:
+def _play_stadium(state: GameState, player: int, card: int, effect, context: resolution.Context) -> None:
     """手札から出したスタジアムカードを場に出す（v0.57。``zones.place_stadium``。古いスタジアムは持ち主のトラッシュ）。場に出た時の効果（せまいジム）があれば
-    決定を出す（再開先 ``"stadium"``）。なければ番の続き（``Phase.MAIN``）。"""
+    決定を出す（再開先 ``"stadium"``）。なければ番の続き（``Phase.MAIN``）。
+
+    v0.407（docs/play-convention-tr106-v0.407.md。MH1。決定用の一覧の M2）: 古いスタジアムの効果（ロケット団のアジト）がなくなって最大HPがのっているダメージ以下に下がったポケモンは、続行規約
+    （経路 ``stadium_replaced``）があれば、すぐあとに「きぜつ」させる（``timing`` は ``"trainer"``。2 匹以上なら同時）。場に出た時の効果が決定を待つなら、今までどおり止める。"""
+    lookup = continuation_for_path(state, MAX_HP_DROP_CODE, STADIUM_REPLACED_PATH) if state.stadium is not None else None
+    before = None if lookup is None else state.clone()
     place_stadium(state, player, card)
     state.phase = Phase.MAIN
     effect.on_placed(state, state.stadium)
+    drops = [] if before is None or state.decision is not None else max_hp_drops(before, state)
+    if drops:
+        for owner, pokemon, _, _ in drops:
+            record_application(state, lookup, player=player, pokemon_id=pokemon.pokemon_id, target_owner=owner, card=before.stadium.card)
+        resolution.settle_after_stadium(state, context)
 
 
 def _chaos_tails(state: GameState, use: TrainerUse, effect, stadium, context: resolution.Context) -> None:
@@ -5358,7 +5371,9 @@ def _power_aftermath_problems(state: GameState) -> list[str]:
         moved = knocked and any(e["kind"] in movement_damage for e in since)
         if entry is None or not ((entry.effect.may_knock_out and knocked) or (entry.effect.empties_active and emptied) or moved
                                  # v0.352: トレーナーの処理の終わりに変身の姿が変わったポケモンの、続行規約（TK1）によるきぜつ
-                                 or knocked and any(e["kind"] == "convention_applied" and e.get("element") == TRANSFORM_TRAINER_END_PATH for e in since)):
+                                 or knocked and any(e["kind"] == "convention_applied" and e.get("element") == TRANSFORM_TRAINER_END_PATH for e in since)
+                                 # v0.407: スタジアムが入れかわって最大HPが下がったポケモンの、続行規約（MH1）によるきぜつ
+                                 or knocked and any(e["kind"] == "convention_applied" and e.get("code") == MAX_HP_DROP_CODE for e in since)):
             return [("トレーナーの使用のあとの決定（続き continue_turn）の前に、きぜつさせうるトレーナーの使用と、そのあとのきぜつ（timing trainer）・"
                      "バトル場のポケモンを場からはなれさせたトレーナーの使用がない")]
         return []
@@ -6088,7 +6103,7 @@ def _decision_problems(state: GameState) -> list[str]:
         kinds = {TAKE_PRIZE: TAKE_PRIZE, PROMOTE_ACTIVE: PROMOTE_ACTIVE, POST_KNOCKOUT_POWER: "post_knockout", PRIZE_FIRST: PRIZE_FIRST}
         if then not in (NEXT_TURN, CONTINUE_TURN) or kinds.get(d.kind) != d.resume:
             problems.append(f"決定 {d.kind} の続き {then!r} が正しくない")
-        both = then == NEXT_TURN and _pokemon_check_knocked_both(state)
+        both = then == NEXT_TURN and _pokemon_check_knocked_both(state) or then == CONTINUE_TURN and stadium_replaced_knockouts(state)  # v0.407: スタジアムが入れかわったとき
         if d.kind == PRIZE_FIRST and then == NEXT_TURN and not both:
             # v0.139・v0.140: ポケモンチェックはどちらの番でもない。v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつした場合だけ、番を終えたプレイヤーが選ぶ
             # （それ以外の両方のきぜつは、ダメージの前に止めている。UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
@@ -6097,7 +6112,7 @@ def _decision_problems(state: GameState) -> list[str]:
             if not both:
                 problems.append(f"{'ポケモンチェック' if then == NEXT_TURN else '特殊能力の処理'}のあとにバトル場に出すプレイヤーが複数いる {(d.player, *remaining)}")
             elif (d.player, *remaining) != (1 - state.current_player, state.current_player):
-                problems.append(f"ポケモンチェックのあとにバトル場に出す順番 {(d.player, *remaining)} が、次の番のプレイヤーからではない（v0.253）")
+                problems.append(f"ポケモンチェックのあとにバトル場に出す順番 {(d.player, *remaining)} が、番でない（次の番の）プレイヤーからではない（v0.253）")
         if then == CONTINUE_TURN:
             problems.extend(_power_aftermath_problems(state))
     if d.kind == PRIZE_FIRST:

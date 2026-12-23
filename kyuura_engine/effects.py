@@ -14272,6 +14272,7 @@ ABSENT_WEAKNESS_RESISTANCE_REASON = (
 )
 # MH1（docs 5 章）: ダメージ以外の原因で最大HPが下がり、のっているダメージ以下になる
 MAX_HP_DROP_CODE = "UNRESOLVED_MAX_HP_DROP"
+STADIUM_REPLACED_PATH = "stadium_replaced"  # v0.407: MH1 の続行規約の経路（手札から別のスタジアムを出して、古いスタジアムの効果がなくなる）
 MAX_HP_DROP_REASON = (
     "場のポケモンの最大HPが、ダメージ以外の原因（ついている「超」エネルギーカードが減る・［ガスのからだ］がかがくへんかガスで消える・「きょだいか」の効果が消える）で"
     "のっているダメージ以下に下がるとき、きぜつするか・いつきぜつの判定をするかは、ワザのあとのきぜつの判定（p.309・GR-2000-P323-KNOCKOUT）のほかに記録がなく決められない"
@@ -14650,6 +14651,16 @@ def max_hp_drops(before: GameState, after: GameState) -> list[tuple[int, Pokemon
             if hp < old and pokemon.damage >= hp:
                 found.append((owner, pokemon, old, hp))
     return found
+
+
+def stadium_replaced_knockouts(state: GameState) -> bool:
+    """v0.407: 今の番の最後のトレーナーの使用のあとに、スタジアムが入れかわって最大HPが下がったポケモンをきぜつさせる続行規約（MH1）の記録があるか。状態を変えない。"""
+    for event in reversed(state.log):
+        if event["kind"] in ("play_trainer", "turn_start"):
+            return False
+        if event["kind"] == "convention_applied" and event.get("code") == MAX_HP_DROP_CODE:
+            return True
+    return False
 
 
 def max_hp_drop_error(drops: list[tuple[int, PokemonInPlay, int, int]], *, during_attack: bool = False) -> UnsupportedError:

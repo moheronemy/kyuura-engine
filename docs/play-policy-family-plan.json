@@ -9646,7 +9646,11 @@
    ],
    "candidate": "PC-NON-DAMAGE-HP-KNOCKOUT",
    "coverage": "needs_implementation",
-   "coverage_note": "ポケモンチェック・番の終わりでは HALTED の経路（動的）。判定の時点を加える実装が要る"
+   "coverage_note": "ポケモンチェック・番の終わりでは HALTED の経路（動的）。判定の時点を加える実装が要る",
+   "adopted_convention": [
+    "PC-STADIUM-REPLACED-KNOCKOUT",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_MAX_HP_SET_AND_INCREASE",
