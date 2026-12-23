@@ -3565,9 +3565,42 @@ SETS = MappingProxyType({
                                     description="v0.381 の開発用の部分的な集合: CS-KYUURA-PLAY-TR86@1 の 89 規約のうち、PC-COPIED-SELF-ATTACK-LOCK-HELD@1 を、その箇所と新しい経路を持つ PC-COPIED-NEXT-TURN-EFFECTS-HELD@1 に入れかえた 89 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.382（docs/play-convention-tr88-v0.382.md）: はんげきのツメのダメージカウンターによるきぜつを、ワザによるきぜつと同時のきぜつとして処理する（C18。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K4）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR88@1 だけに入れる
+TR88_SET_ID = "CS-KYUURA-PLAY-TR88"
+TR88_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K4 の案 A: 同時のきぜつとして処理し、勝ち負けの表で決める。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR88_REFERENCES = ('docs/play-convention-tr88-v0.382.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/pokemon-tools-stadiums-v0.81.md',
+ 'docs/both-win-v0.245.md')
+
+COUNTER_CLAW_SIMULTANEOUS_KNOCKOUT_ID = "PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT"
+
+_TR88_CONVENTIONS = (
+    Convention(COUNTER_CLAW_SIMULTANEOUS_KNOCKOUT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザのダメージできぜつするポケモンのはんげきのツメで、ワザを使ったポケモンもきぜつするとき、2 つを同時のきぜつとして処理し、勝ち負けを p.311 の表で決める",
+               content={'adoption': TR88_ADOPTION,
+                        'applies_when': 'C18 の停止コードで止める場面のうち、はんげきのツメのダメージカウンターでワザを使ったプレイヤーの対戦ポケモンもきぜつし、どちらを先に処理するかで勝ち負けが変わるとき',
+                        'identification': '停止コード UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT。カード ID では分けない',
+                        'on_apply': {'log': '規約を当てた記録（はんげきのツメの持ち主・ワザ・つけているポケモンの場の番号・ダメージカウンターをのせるポケモンの持ち主と場の番号）',
+                                     'effect': 'ダメージカウンターをのせ、ワザのあとのきぜつの判定で、2 匹をまとめてきぜつさせる。サイドを取る順番・勝ち負けは、今までの同時のきぜつと同じ',
+                                     'order': 'コインの「おもて」のあと、ダメージカウンターをのせるすぐ前に記録する'},
+                        'record': ['player', 'source', 'pokemon_id', 'target_owner', 'target'],
+                        'unchanged': ['同じきぜつの判定ではたらくほかの効果（こんじょう・きあいのハチマキなど）がある場面（C18。止める）', '勝ち負けが変わらない場面（今までどおり、同じ順番で処理する）', '特殊能力の「はんげき」（v0.243〜v0.245 の処理のまま）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT',), references=TR88_REFERENCES),
+)
+TR88_MEMBERS = tuple((c.id, c.version) for c in _TR88_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR88_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR88_SET_ID, 1): ConventionSet(TR88_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR87_SET_ID, 1)].members + TR88_MEMBERS,
+                                    description="v0.382 の開発用の部分的な集合: CS-KYUURA-PLAY-TR87@1 の 89 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3692,6 +3725,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-SKETCH-FAILS-ON-FIRST-TURN", 1): "sha256:c7548a8f6510640108869367b817340ff82fd354b1be83c97ff3124280b65381",  # v0.379: 先攻の最初の番の「スケッチ」は、使うことはできるが失敗する（SK1）
     ("PC-FIELD-SUPPRESSION-SPARES-PROTECTED", 1): "sha256:a18c5f30b027981370059f281bcaa320c7d728954484ff7e01d06471529272fa",  # v0.380: 「やみのはどう」を受けない相手のポケモンの特殊能力は、止まらない（DW2）
     ("PC-COPIED-NEXT-TURN-EFFECTS-HELD", 1): "sha256:2cb8e2161924294afaed614e25664517656d474462548e55da70c00d41e99a7c",  # v0.381: 写したワザの「次の自分の番の、別のワザのダメージを変える」効果は、写したポケモンが持つ（HC9）
+    ("PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT", 1): "sha256:174d8e051d50a6fcba0e18c7c2b8054a8dcd77b9fa7f77d36f8356967abd461a",  # v0.382: はんげきのツメのダメージカウンターによるきぜつを、ワザによるきぜつと同時のきぜつとして処理する（C18）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3782,6 +3816,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR85", 1): "sha256:3357f0e5c13746c76aa69eaee28d02fa0e0acd83fd2b11984168ee1e74c2c1d3",  # v0.379: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR86", 1): "sha256:73d1dc626a02b7cd0f3ce2cbf86e8597266d9c7e7d903e0016a95d3555bb6a7f",  # v0.380: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR87", 1): "sha256:b502c40edd0ae907de2a888683151cfc5475548981744a2612b9e26d5df9b98e",  # v0.381: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR88", 1): "sha256:79c13369c720c002ca0d96a66a7839241e65e7f254e4904abe0d2131b80dbe62",  # v0.382: 開発用の部分的な集合
 })
 
 
