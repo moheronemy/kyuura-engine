@@ -1400,7 +1400,8 @@ class HeadsOwnCounters:
 TRANSFORM_MIXED_COST_PATH = "extra_energy_damage_mixed"  # v0.330: TE1 の続行規約の経路（必要なエネルギーに無色がまじるワザの、多いエネルギーの数）
 # v0.393（docs/play-convention-tr97-v0.393.md。決定用の一覧の L2）: 色ごとに 1 枚ずつトラッシュする要素（``DiscardEachType``）・のぞむなら決まった枚数までトラッシュする要素（``OptionalDiscardForBonus``）
 TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH = E.TRANSFORM_DISCARD_EACH_PATH, E.TRANSFORM_DISCARD_BONUS_PATH
-TRANSFORM_PATHS = (TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH)  # その経路を持つ続行規約だけが当たる箇所
+TRANSFORM_COINS_PATH = "own_energy_coins"  # v0.406（docs/play-convention-tr105-v0.406.md。決定用の一覧の M4）: 自分についている「○」エネルギーの数ぶんコインを投げる（``Coin.per_own_typed``・``PlusHeadsPerAttachedType``・``HeadsPerOwnTypedEnergy``）
+TRANSFORM_PATHS = (TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH, TRANSFORM_COINS_PATH)  # その経路を持つ続行規約だけが当たる箇所
 
 
 def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, site: str) -> bool:
@@ -1817,7 +1818,7 @@ class Coin(Element):
         if self.per_opponent_energy:
             count = all_energy_units(run.state, run.opponent_active(), run)
         if self.per_own_typed is not None:
-            count = typed_units_for(run, run.attacker(), self.per_own_typed)
+            count = typed_units_for(run, run.attacker(), self.per_own_typed, any_color_site=TRANSFORM_COINS_PATH)
         if self.per_pokemon is not None:
             count = len(counted_pokemon(run.state, run.player, *self.per_pokemon))
         decided = [element for element in run.program if element.coin_dependent(self.name)]
@@ -5884,7 +5885,8 @@ class PlusHeadsPerAttachedType:
 
     def coin_count(self, run: AttackRun) -> int:
         attacker = run.attacker()
-        transform_energy_question(run, attacker, self.energy_type, cards=False)  # v0.49: TE1。v0.58: RB1（レインボーエネルギー）
+        if transform_energy_question(run, attacker, self.energy_type, cards=False, any_color_site=TRANSFORM_COINS_PATH):  # v0.49: TE1。v0.58: RB1（レインボーエネルギー）
+            return all_energy_units(run.state, attacker, run)  # v0.406: TE1 の続行規約で、ついているエネルギーをどれもその色として数える
         # v0.58: 出すエネルギーの個数で数える（無色2個エネルギーは「水」ではないので数えない。レインボーエネルギーは、RB1 で止めているか、v0.357 の続行規約で数える）
         return E.typed_unit_count(run.state, attacker, self.energy_type)
 
@@ -13130,10 +13132,11 @@ class TargetHeal(Element):
         return False
 
 
-def typed_units_for(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType) -> int:
+def typed_units_for(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, any_color_site: str | None = None) -> int:
     """v0.89: ``pokemon`` についている「``energy_type``」エネルギーの数（エネルギーの個数。``typed_energy_units`` と同じ数え方）。［おいしげる］で個数が決まらないカードは、
     「草」を数えるときだけ止める（ほかの色の数は変わらない。v0.85 の ``wild_growth_question`` を、関係のない色の数え方に当てはめない）。"""
-    transform_energy_question(run, pokemon, energy_type, cards=False, wild=energy_type is EnergyType.GRASS)
+    if transform_energy_question(run, pokemon, energy_type, cards=False, wild=energy_type is EnergyType.GRASS, any_color_site=any_color_site):
+        return all_energy_units(run.state, pokemon, run)  # v0.406: TE1 の続行規約で、ついているエネルギーをどれもその色として数える
     return E.typed_unit_count(run.state, pokemon, energy_type)
 
 
@@ -13210,7 +13213,7 @@ class HeadsPerOwnTypedEnergy:
     by_heads: ClassVar[bool] = True
 
     def coin_count(self, run: AttackRun) -> int:
-        return typed_units_for(run, run.attacker(), self.energy_type)
+        return typed_units_for(run, run.attacker(), self.energy_type, any_color_site=TRANSFORM_COINS_PATH)
 
     def value(self, run: AttackRun, flips: CoinFlips | None) -> int:
         return (0 if flips is None else flips.heads) * self.per
