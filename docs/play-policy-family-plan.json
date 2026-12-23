@@ -13796,7 +13796,11 @@
     "docs/super-transform-dark-pulse-v0.124.md"
    ],
    "candidate": null,
-   "individual_reason": "色を変える効果・きせきのかぜ・エナジーバーンなど、カード固有のエネルギーの読み方"
+   "individual_reason": "色を変える効果・きせきのかぜ・エナジーバーンなど、カード固有のエネルギーの読み方",
+   "adopted_convention": [
+    "PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SUPER_TRANSFORM_SOURCE_CHANGE",
