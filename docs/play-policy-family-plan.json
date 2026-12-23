@@ -12891,6 +12891,12 @@
    "adopted_convention": [
     "PC-SCRAM-AT-REMAINING-HP",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-SCRAM-TOGETHER",
+     1
+    ]
    ]
   },
   {

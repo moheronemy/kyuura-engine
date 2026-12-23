@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr98/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr98-v0.394.md",
+ "branch": "claude/l3-scram-together-v0394",
+ "base_commit": "e2c9e46",
+ "engine_version": "0.394.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.389.md",
+  "item": "L3",
+  "statements": [
+   "案 A: ワザのダメージをすべて与えたあと、2 匹とも山札にもどし、まとめて 1 回切る"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SCRAM-TOGETHER",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:14a00da7a2f6efa012f52f8e4d42063393e6c543db912976924ca1b6c131c209",
+  "scenes": [
+   "UNRESOLVED_SCRAM_TIMING#command"
+  ],
+  "paths": [
+   "together"
+  ],
+  "rulings": "SC1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "source"
+  ],
+  "replaces": "PC-SCRAM-AT-REMAINING-HP"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR98",
+  "version": 1,
+  "digest": "sha256:12ae908684286dd4569d5213459cb532eb4bf655a418d9f109f3e866b08493b3",
+  "members": 95,
+  "based_on": "CS-KYUURA-PLAY-TR97@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "34cd927",
+  "set": "CS-KYUURA-PLAY-TR98@1",
+  "games": 1,
+  "calls": [
+   2039
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr98_v0_394.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "34cd927",
+    "modules": 567,
+    "tests": 11509,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "e6d2303",
+    "modules": 567,
+    "tests": 11509,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

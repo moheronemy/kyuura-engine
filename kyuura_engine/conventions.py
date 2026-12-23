@@ -3912,9 +3912,44 @@ SETS = MappingProxyType({
                                     description="v0.393 の開発用の部分的な集合: CS-KYUURA-PLAY-TR96@1 の 95 規約のうち、PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS@1 に入れかえた 95 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.394（docs/play-convention-tr98-v0.394.md）: 1 つのワザで 2 匹の［ずらかる］が同時にはたらくなら、2 匹とも山札にもどしてから、まとめて 1 回切る（SC1。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L3）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR98@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.326 の PC-SCRAM-AT-REMAINING-HP@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR98_SET_ID = "CS-KYUURA-PLAY-TR98"
+TR98_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L3 の案 A: ワザのダメージをすべて与えたあと、2 匹とも山札にもどし、まとめて 1 回切る。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR98_REFERENCES = ('docs/play-convention-tr98-v0.394.md',
+ 'docs/play-stop-decision-sheet-v0.389.md',
+ 'docs/play-convention-tr48-v0.326.md',
+ 'docs/reactive-powers-trainer-damage-v0.61.md')
+
+SCRAM_TOGETHER_ID = "PC-SCRAM-TOGETHER"
+
+_TR98_CONVENTIONS = (
+    Convention(SCRAM_TOGETHER_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "1 つのワザのダメージで、［ずらかる］を持つ 2 匹以上のポケモンの残りHPが同時に「10」になったら、ダメージをすべて与えたあとに、すべて山札にもどし、持ち主ごとに山札を 1 回切る。1 匹のときは、PC-SCRAM-AT-REMAINING-HP@1 と同じ",
+               content={'adoption': TR98_ADOPTION,
+                        'applies_when': 'SC1 の停止コードで止める場面のうち、PC-SCRAM-AT-REMAINING-HP@1 と同じときと、1 つのワザのダメージの処理のあとに、2 匹以上の残りHPがちょうど「10」で力がはたらいているとき（ワザの残りの要素があるのは、どれもワザを使ったプレイヤーの相手のポケモンのときだけ）',
+                        'earlier_sites': 'PC-SCRAM-AT-REMAINING-HP@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['together'],
+                        'path_meanings': {'together': '1 つのワザのダメージで、2 匹以上が同時にもどる'},
+                        'identification': '停止コード UNRESOLVED_SCRAM_TIMING の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '場の順（プレイヤー → バトル場 → ベンチの並び）にすべて山札にもどし、そのあと、持ち主ごとに山札を 1 回切る。残りの要素では、もどったポケモンは対象がいない扱い', 'log': 'もどるポケモンごとに、規約を当てた記録（持ち主・場の番号・ワザ）のあとに、［ずらかる］のログ。山札を切るログは持ち主ごとに 1 つ'},
+                        'record': ['player', 'pokemon_id', 'source'],
+                        'unchanged': ['残りHPが「10」を通りすぎて変わる場面', 'ワザを使ったポケモンの側もいっしょにもどり、ワザの残りの要素がある場面', 'ポケモンチェック・［おとしあな］など、ワザの外の場面', '力がもどった場面（SC2）・バトル場をはなれられない場面（AL3）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-SCRAM-AT-REMAINING-HP", 1),),
+               scenes=('UNRESOLVED_SCRAM_TIMING#command',), references=TR98_REFERENCES),
+)
+TR98_MEMBERS = tuple((c.id, c.version) for c in _TR98_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR98_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR98_SET_ID, 1): ConventionSet(TR98_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR97_SET_ID, 1)].members if m != ("PC-SCRAM-AT-REMAINING-HP", 1)) + TR98_MEMBERS,
+                                    description="v0.394 の開発用の部分的な集合: CS-KYUURA-PLAY-TR97@1 の 95 規約のうち、PC-SCRAM-AT-REMAINING-HP@1 を、その箇所と新しい経路を持つ PC-SCRAM-TOGETHER@1 に入れかえた 95 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4049,6 +4084,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS", 1): "sha256:dc2577169127e25a66bc62084bb47159bde1391a5903c20efaafdd93f3dea8d6",  # v0.391: ピクシーの「ゆびをふる」は、相手のどのワザも必要な条件がたりなければ使えない（HC9）
     ("PC-NEW-POISON-REPLACES", 1): "sha256:7cb339f2d9e2c5efe47860edcbf6e4c505db811b4bba7321be1e9b588e48c2b9",  # v0.392: 「どく」のポケモンが、ダメージの違う「どく」を受けたら、新しく受けた「どく」に置きかわる（TP3）
     ("PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS", 1): "sha256:7e14cf0ee0131a0ff405914bec4b8b59a19e88cac8b5036388c2765f6b08cfa7",  # v0.393: ［へんしん］のメタモンは、「炎」「雷」などのエネルギーカードをトラッシュするワザで、どの色のカードでも選べる（TE1）
+    ("PC-SCRAM-TOGETHER", 1): "sha256:14a00da7a2f6efa012f52f8e4d42063393e6c543db912976924ca1b6c131c209",  # v0.394: 1 つのワザで 2 匹の［ずらかる］が同時にはたらくなら、2 匹とも山札にもどしてから、まとめて 1 回切る（SC1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4149,6 +4185,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR95", 1): "sha256:647c5705ec32a2fee19ae027811e721412cc058d1d392e7d891a63ae10ede942",  # v0.391: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR96", 1): "sha256:196ba45b9a08bfd0577f342830b621d008d7668f3a1352ec4df888618a85653e",  # v0.392: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR97", 1): "sha256:26e2bf65b066ec88588f6bb9befad312e165c11143955bf73e4852313a97666c",  # v0.393: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR98", 1): "sha256:12ae908684286dd4569d5213459cb532eb4bf655a418d9f109f3e866b08493b3",  # v0.394: 開発用の部分的な集合
 })
 
 

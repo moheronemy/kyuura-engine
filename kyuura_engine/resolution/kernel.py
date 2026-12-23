@@ -579,6 +579,20 @@ def note_scram(res: Resolution, pokemon: PokemonInPlay) -> None:
 SCRAM_COMMAND_CASE = "command"  # v0.326: SC1 の続行規約の事例（コマンドの処理の中。ポケモンチェックの中の事例ではない）
 
 
+SCRAM_TOGETHER_PATH = "together"  # v0.394: 同じ規約の、1 つのワザで 2 匹以上が同時にもどる経路
+
+
+def scram_command_lookup(state: GameState, *, together: bool = False):
+    """SC1 の事例 ``command`` の続行規約（v0.326）。``together``（v0.394。docs/play-convention-tr98-v0.394.md。決定用の一覧の L3）なら、2 匹以上が同時にもどる経路を持つ規約だけ。なければ None。
+    状態を変えない。"""
+    from ..conventions import DEFAULT_REGISTRY, continuation_for
+
+    lookup = continuation_for(state, E.SCRAM_TIMING_CODE, SCRAM_COMMAND_CASE)
+    if lookup is None or not together:
+        return lookup
+    return lookup if SCRAM_TOGETHER_PATH in DEFAULT_REGISTRY.conventions[lookup.convention].content.get("paths", ()) else None
+
+
 def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[int, str] | None = None) -> list[int]:
     """［ずらかる］を確かめる決まった時点（v0.61）: 残りHPがちょうど「10」で力がはたらいている場のポケモンを、山札にもどす（``fire_scram``）。もどした番号を返す。
 
@@ -615,13 +629,29 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[in
         due.append((owner, pokemon, slot))
     if not due:
         return []
+    remaining = bool(rest) and not all(getattr(element, "independent_of_pokemon", False) for element in rest)
     if len(due) > 1:
-        raise res.question("scram_timing", f"ポケモン {[p.pokemon_id for _, p, _ in due]} が同時にもどる")
-    if rest and not all(getattr(element, "independent_of_pokemon", False) for element in rest):
-        from ..conventions import continuation_for, record_application
+        # v0.394（docs/play-convention-tr98-v0.394.md。決定用の一覧の L3）: 1 つのワザのダメージで 2 匹以上が同時にもどるなら、続行規約があれば、すべてもどしてから、持ち主ごとに山札を 1 回切る。
+        # ワザの残りの要素があるのは、どれもワザを使ったプレイヤーの相手のポケモンのときだけ（v0.326 と同じ。残りの要素では対象がいない扱い）
+        lookup = scram_command_lookup(state, together=True) if attack is not None and not (remaining and any(owner == attack[0] for owner, _, _ in due)) else None
+        if lookup is None:
+            raise res.question("scram_timing", f"ポケモン {[p.pokemon_id for _, p, _ in due]} が同時にもどる")
+        from ..conventions import record_application
+
+        for owner, pokemon, slot in due:
+            record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id, source=attack[1])
+            if remaining:
+                res.secret_lost[pokemon.pokemon_id] = (owner, pokemon, state.players[owner].active is pokemon)
+            fire_scram(res, owner, pokemon, slot, shuffle=False)
+        if not res.dry_run:
+            for owner, key in {owner: str(slot.key) for owner, _, slot in due}.items():
+                shuffle_deck(state, owner, power=key)
+        return [pokemon.pokemon_id for _, pokemon, _ in due]
+    if remaining:
+        from ..conventions import record_application
 
         owner, pokemon, _ = due[0]
-        lookup = continuation_for(state, E.SCRAM_TIMING_CODE, SCRAM_COMMAND_CASE) if attack is not None and owner != attack[0] else None
+        lookup = scram_command_lookup(state) if attack is not None and owner != attack[0] else None
         if lookup is None:
             raise res.question("scram_timing", f"ポケモン {pokemon.pokemon_id}・ワザの残りの要素 {[type(e).__name__ for e in rest]}")
         record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id, source=attack[1])
@@ -631,16 +661,16 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[in
     return [pokemon.pokemon_id for _, pokemon, _ in due]
 
 
-def fire_scram(res: Resolution, owner: int, pokemon: PokemonInPlay, slot) -> None:
+def fire_scram(res: Resolution, owner: int, pokemon: PokemonInPlay, slot, *, shuffle: bool = True) -> None:
     """［ずらかる］がはたらく（v0.61）: ログ ``scram`` → 場のポケモンを山札にもどす（``zones.return_in_play_to_deck``。出どころ ``power``）→ 持続する効果を消す → 山札を切る
-    （先読みでは切らない）。きぜつではない。"""
+    （先読みでは切らない）。きぜつではない。``shuffle`` が偽なら、呼ぶ側がまとめて切る（v0.394）。"""
     state = res.state
     key = str(slot.key)
     res.trace.record(Activated(Window.KO_CHECK, "scram", pokemon.pokemon_id, None))
     state.add_event("scram", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, power=key, remaining_hp=slot.effect.remaining_hp)
     return_in_play_to_deck(state, owner, pokemon, power=key)
     remove_persistent_effects(state, owner, pokemon, RETURN_IN_PLAY_TO_DECK)
-    if not res.dry_run:
+    if shuffle and not res.dry_run:
         shuffle_deck(state, owner, power=key)
 
 
