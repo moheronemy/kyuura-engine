@@ -4635,9 +4635,41 @@ SETS = MappingProxyType({
                                     description="v0.423 の開発用の部分的な集合: CS-KYUURA-PLAY-TR116@1 の 99 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.427（docs/play-convention-tr118-v0.427.md）: ベイビィポケモンのルールのコインを先に投げ、「うら」なら、こんらんなどのコインは投げない（BQ1。2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR118@1 だけに入れる
+TR118_SET_ID = "CS-KYUURA-PLAY-TR118"
+TR118_ADOPTION = "利用者の決定（2026-12-24。決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P1 の案 A: ベイビィポケモンのコインを先に投げる。「うら」ならワザは失敗し、こんらんのコインは投げない。「おもて」なら、こんらんのコインを投げる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR118_REFERENCES = ('docs/play-convention-tr118-v0.427.md',
+ 'docs/play-stop-decision-sheet-v0.426.md',
+ 'docs/baby-rules-evolution-v0.114.md',
+ 'docs/play-convention-tr39-v0.289.md',
+ 'docs/play-convention-tr50-v0.329.md')
+
+BABY_RULE_COIN_FIRST_ID = "PC-BABY-RULE-COIN-FIRST"
+
+_TR118_CONVENTIONS = (
+    Convention(BABY_RULE_COIN_FIRST_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "相手のバトル場のベイビィポケモンのルールのコインは、ワザを失敗させる効果のコイン（p.309 の手順 4）とこんらんのコイン（手順 5）より先に投げる。「うら」ならワザは失敗し、手順 4・5 のコインは投げない。「おもて」なら手順 4・5 に進む",
+               content={'adoption': TR118_ADOPTION,
+                        'applies_when': 'BQ1 の停止コードで止める場面のうち、ワザを使うポケモンがこんらん状態か、ワザで受けた、ワザを失敗させる効果を受けていて、［はんこう］もクチバシティジムのコインもないとき',
+                        'identification': '停止コード UNRESOLVED_BABY_RULE_COIN_ORDER。カード ID では分けない',
+                        'on_apply': {'effect': 'ベイビィポケモンのルールのコイン → 手順 4 のコイン → 手順 5 のコインの順に投げる。「うら」（失敗）が出たところで、残りのコインは投げない', 'log': '規約を当てた記録（ワザを使ったプレイヤー・ワザ・使ったポケモンの場の番号・ベイビィポケモンの場の番号）を、ルールのコインの前に書く'},
+                        'record': ['player', 'source', 'pokemon_id', 'target'],
+                        'unchanged': ['［はんこう］がはたらくポケモン（BQ1。止める）', 'クチバシティジムのコインを投げるワザ（VM1。止める）', '手順 4 と手順 5 の関係・手順 4 の効果が 2 つ以上ある場面（別の規約のとおり）', 'こんらんも手順 4 の効果もない場面', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_BABY_RULE_COIN_ORDER',), references=TR118_REFERENCES),
+)
+TR118_MEMBERS = tuple((c.id, c.version) for c in _TR118_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR118_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR118_SET_ID, 1): ConventionSet(TR118_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR117_SET_ID, 1)].members + TR118_MEMBERS,
+                                    description="v0.427 の開発用の部分的な集合: CS-KYUURA-PLAY-TR117@1 の 100 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4792,6 +4824,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK", 1): "sha256:167dc68ab1ce09f7ac5530b76e5878b646297c4b749166c75bfbabf2d5776b91",  # v0.421: オニスズメの「オウムがえし」で、受けた「バトル場をはなれられない」効果も、1 度だけ与える（OM1）
     ("PC-COUNTER-SWAP-NOT-DONE", 1): "sha256:48fcd4be070f2070c2c1a36f2fc8360ad03c75c281a4fdf045216766a5f4b81c",  # v0.422: 「チェンジダメージ」で相手が効果を受けないときは、取り替えず、どちらのダメージカウンターも変えない（CX1）
     ("PC-FEINT-ATTACK-NO-EFFECTS", 1): "sha256:86b5a6b04aaf69033b856580f0eb2d6cc0a1bdda8f2dfb4adeff87990214ca44",  # v0.423: ブラッキーの「だましうち」は、だれの効果も計算せず、書いてあるとおり 30 ダメージを与える（FA1）
+    ("PC-BABY-RULE-COIN-FIRST", 1): "sha256:b314150c03b555a34144a5edb9ce49d2d56251d4c0da641f943285d8154d1bbe",  # v0.427: ベイビィポケモンのルールのコインを先に投げ、「うら」なら、こんらんなどのコインは投げない（BQ1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4912,6 +4945,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR115", 1): "sha256:03be5c6fb74a727a09e947488c2ec98f2fd54d7a3b8d8939c2d133910223f0a6",  # v0.421: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR116", 1): "sha256:580fee89d65e7e94d01f887fa158b0ac29faf655a05d32f23ad2d9fc11aa8981",  # v0.422: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR117", 1): "sha256:37320214b4cf557a13b0c149952cf6481babc0dd36cc986cf666d36708f8798e",  # v0.423: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR118", 1): "sha256:751618eff19c4ba91fd0530e06dc7cd5d28b2326da471d175490e1cbc6e4ec54",  # v0.427: 開発用の部分的な集合
 })
 
 

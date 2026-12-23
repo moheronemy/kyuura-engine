@@ -1423,6 +1423,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_IGNORED_EFFECTS_SCOPE'],
      'note': 'FA1 のうち、ワザのダメージの場面。［ベンチガード］の場面は止めたまま'},
 })
+# v0.427（docs/play-convention-tr118-v0.427.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.426.md）の P1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-BABY-RULE-COIN-FIRST": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.427.0',
+     'set': ['CS-KYUURA-PLAY-TR118', 1],
+     'document': 'docs/play-convention-tr118-v0.427.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.426.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-BABY-RULE-COIN-FIRST', 1],
+     'scenes': ['UNRESOLVED_BABY_RULE_COIN_ORDER'],
+     'note': 'BQ1 のうち、［はんこう］のない場面'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

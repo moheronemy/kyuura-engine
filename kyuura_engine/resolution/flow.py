@@ -526,10 +526,21 @@ def _baby_rule_failed(res: Resolution, player: int, attacker, key: AttackKey, ba
     - 手順 4 の効果（すなかけなど・［はんこう］）・手順 5 のこんらんのコインとの順番、「うら」のあとに手順 5 などをするかは決まらない（UQ-ATTACK-PRE-DAMAGE-COIN-ORDER。BQ1）。クチバシ
       シティジムのコインとの順番・失敗したときの自分への 10 は VM1（既存の問い。ワザの失敗の順番）。どちらもコインの前に止める"""
     state = res.state
+    order_lookup = None
     if attack_coin_checks(state, attacker) or attack_rebellion_powers(state, attacker) or attacker.conditions.confused:
-        raise res.question("baby_rule_coin_order", f"ポケモン {attacker.pokemon_id} のワザ・相手のバトル場のベイビィポケモン {baby.pokemon_id}")
+        # v0.427（docs/play-convention-tr118-v0.427.md。決定用の一覧の P1）: 続行規約があれば、ルールのコインを先に投げる。「うら」なら、手順 4・5 のコインは投げない（呼ぶ側はワザの終わりの
+        # 処理に進む）。「おもて」なら手順 4 → 5。［はんこう］があるときは止める
+        from ..conventions import continuation_for
+
+        order_lookup = None if attack_rebellion_powers(state, attacker) else continuation_for(state, QUESTIONS["baby_rule_coin_order"].code)
+        if order_lookup is None:
+            raise res.question("baby_rule_coin_order", f"ポケモン {attacker.pokemon_id} のワザ・相手のバトル場のベイビィポケモン {baby.pokemon_id}")
     if coin_stadium is not None:
         raise res.question("vermilion_attack_order", f"ポケモン {attacker.pokemon_id}（相手のバトル場のベイビィポケモン {baby.pokemon_id} のルールのコインでワザが失敗しうる）")
+    if order_lookup is not None:
+        from ..conventions import record_application
+
+        record_application(state, order_lookup, player=player, source=str(key), pokemon_id=attacker.pokemon_id, target=baby.pokemon_id)
     heads = flip_coins(state, player, 1, source=BABY_RULE_FAILED, effect=str(key), card=baby.card, pokemon_id=baby.pokemon_id).results[0] is CoinSide.HEADS
     state.add_event("baby_rule_coin", player=player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(key), baby=baby.card,
                     baby_pokemon_id=baby.pokemon_id, heads=heads)

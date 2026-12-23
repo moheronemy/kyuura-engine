@@ -6004,7 +6004,11 @@
     "docs/baby-rules-evolution-v0.114.md"
    ],
    "candidate": "PC-ORDER-ATTACK-PRECHECK",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-BABY-RULE-COIN-FIRST",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_BALLOON_BERRY_FAILED_RETREAT",
