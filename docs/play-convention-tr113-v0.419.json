@@ -1,0 +1,83 @@
+{
+ "format": "kyuura-play-convention-tr113/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr113-v0.419.md",
+ "branch": "claude/o2-scram-leave-locked-v0419",
+ "base_commit": "81f3b32",
+ "engine_version": "0.419.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.417.md",
+  "item": "O2",
+  "statements": [
+   "案 A: ［ずらかる］ははたらかず、バトル場に残る。「はなれられない」効果がなくなったあとにも、はたらかない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SCRAM-NOT-WHILE-LEAVE-LOCKED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:9b505223ed9115430ae5b04fe1a9abf2f522bd7131fcf082b8ef4576f4026547",
+  "scenes": [
+   "UNRESOLVED_LEAVE_LOCK_SCRAM"
+  ],
+  "paths": [],
+  "rulings": "AL3",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "amount"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR113",
+  "version": 1,
+  "digest": "sha256:f8c2ef314e69441d5b49c4a1fd7e4a1d924a95bad5581cd924999c27286ac705",
+  "members": 100,
+  "based_on": "CS-KYUURA-PLAY-TR112@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "27fce78",
+  "set": "CS-KYUURA-PLAY-TR113@1",
+  "games": 1,
+  "calls": [
+   20990
+  ],
+  "rejections_before": 0,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr113_v0_419.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "27fce78",
+    "modules": 589,
+    "tests": 11723,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "2134a6f",
+    "modules": 589,
+    "tests": 11723,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

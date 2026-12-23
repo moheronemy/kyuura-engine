@@ -20993,10 +20993,10 @@ DAMAGE_REWRITES = frozenset({"swap_damage_counters", "move_damage_counter", "mov
 
 def scram_passed(state: GameState, pokemon: PokemonInPlay) -> bool:
     """v0.354（docs/play-convention-tr63-v0.354.md。SC2。決定用の一覧の J14）: 残りHPが［ずらかる］の数になった時に力が消えていて、そのあと力がもどっても、はたらかせない続行規約を当てた記録が
-    あり、そのあと残りHPが変わっていない（のっているダメージが記録と同じで、ほかの数になった記録もない）か。変わってからもう一度その数になれば、また「なった時」に当たる。状態を変えない。"""
+    あり（v0.419: 「バトル場をはなれられない」効果で、はたらかなかった記録も同じ。AL3）、そのあと残りHPが変わっていない（のっているダメージが記録と同じで、ほかの数になった記録もない）か。変わってからもう一度その数になれば、また「なった時」に当たる。状態を変えない。"""
     changed = False
     for event in reversed(state.log):
-        if event["kind"] == "convention_applied" and event.get("code") == SCRAM_RESTORED_CODE and event.get("pokemon_id") == pokemon.pokemon_id:
+        if event["kind"] == "convention_applied" and event.get("code") in (SCRAM_RESTORED_CODE, LEAVE_LOCK_SCRAM_CODE) and event.get("pokemon_id") == pokemon.pokemon_id:
             return not changed and event["amount"] == pokemon.damage
         if pokemon.pokemon_id in (event.get("pokemon_id"), event.get("target_pokemon_id")) and event.get("total_damage", pokemon.damage) != pokemon.damage \
                 or event["kind"] in DAMAGE_REWRITES and pokemon.pokemon_id in event.values():
@@ -21009,6 +21009,14 @@ def scram_restored_lookup(state: GameState):
     from .conventions import continuation_for
 
     return continuation_for(state, SCRAM_RESTORED_CODE)
+
+
+def leave_lock_scram_lookup(state: GameState):
+    """v0.419（docs/play-convention-tr113-v0.419.md。AL3。決定用の一覧の O2）: 「バトル場をはなれられない」効果を受けているあいだに残りHPが「10」になった［ずらかる］を、はたらかせない続行規約
+    （なければ None）。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, LEAVE_LOCK_SCRAM_CODE)
 
 
 def scram_due(state: GameState, pokemon: PokemonInPlay, slot: PowerSlot) -> bool:

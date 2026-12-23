@@ -447,6 +447,7 @@ def _pokemon_check_leave_lock_stop(after: GameState, order: tuple[int, int]) -> 
         LEAVE_LOCK_KNOCKOUT_REASON,
         LEAVE_LOCK_SCRAM_CODE,
         LEAVE_LOCK_SCRAM_REASON,
+        leave_lock_scram_lookup,
         scram_due,
         scram_slots,
         scram_working,
@@ -465,7 +466,7 @@ def _pokemon_check_leave_lock_stop(after: GameState, order: tuple[int, int]) -> 
                             references=references)
     for owner, pokemon, slot in scram_slots(after):
         if after.players[owner].active is pokemon and scram_due(after, pokemon, slot) and scram_working(after, pokemon, slot) \
-                and leave_lock(after, owner, pokemon) is not None:
+                and leave_lock(after, owner, pokemon) is not None and leave_lock_scram_lookup(after) is None:  # v0.419: 続行規約があれば、はたらかせない（``kernel.settle_scram``）
             return Halt(code=LEAVE_LOCK_SCRAM_CODE, message=f"ポケモンチェックで、ポケモン {pokemon.pokemon_id}: {LEAVE_LOCK_SCRAM_REASON}", references=references)
     return None
 

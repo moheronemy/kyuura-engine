@@ -9429,7 +9429,11 @@
     "docs/active-leave-locks-v0.93.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の記録・持続する効果の読み方"
+   "individual_reason": "カード固有の記録・持続する効果の読み方",
+   "adopted_convention": [
+    "PC-SCRAM-NOT-WHILE-LEAVE-LOCKED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_LEGEND_BODY_GOOP_GAS",

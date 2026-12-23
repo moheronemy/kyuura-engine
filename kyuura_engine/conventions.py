@@ -4453,9 +4453,41 @@ SETS = MappingProxyType({
                                     description="v0.418 の開発用の部分的な集合: CS-KYUURA-PLAY-TR111@1 の 99 規約のうち、PC-STADIUM-REPLACED-KNOCKOUT@1 を、その箇所と新しい経路を持つ PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT@1 に入れかえた 99 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.419（docs/play-convention-tr113-v0.419.md）: 「バトル場をはなれられない」効果を受けているあいだに残りHPが「10」になった［ずらかる］は、はたらかない（AL3。2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O2）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR113@1 だけに入れる
+TR113_SET_ID = "CS-KYUURA-PLAY-TR113"
+TR113_ADOPTION = "利用者の決定（2026-12-24。決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O2 の案 A: ［ずらかる］ははたらかず、バトル場に残る。「はなれられない」効果がなくなったあとにも、はたらかない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR113_REFERENCES = ('docs/play-convention-tr113-v0.419.md',
+ 'docs/play-stop-decision-sheet-v0.417.md',
+ 'docs/active-leave-locks-v0.93.md',
+ 'docs/play-convention-tr57-v0.336.md',
+ 'docs/play-convention-tr63-v0.354.md')
+
+SCRAM_NOT_WHILE_LEAVE_LOCKED_ID = "PC-SCRAM-NOT-WHILE-LEAVE-LOCKED"
+
+_TR113_CONVENTIONS = (
+    Convention(SCRAM_NOT_WHILE_LEAVE_LOCKED_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「バトル場をはなれられない」効果を受けているあいだに残りHPが「10」になったポケモンの［ずらかる］は、はたらかない。残りHPが変わらないあいだ、効果がなくなったあとにもはたらかない。残りHPが変わってからもう一度「10」になれば、その時の条件で決まる",
+               content={'adoption': TR113_ADOPTION,
+                        'applies_when': 'AL3 の停止コードで止める場面（「バトル場をはなれられない」効果を受けたバトル場のポケモンの残りHPが「10」になり、［ずらかる］の力がはたらいているとき）',
+                        'identification': '停止コード UNRESOLVED_LEAVE_LOCK_SCRAM。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに処理を続け、［ずらかる］をはたらかせない。そのあと残りHPが変わらないあいだ、力がはたらいていない扱いのまま', 'log': '規約を当てた記録（持ち主・ポケモンの場の番号・のっているダメージ）を、［ずらかる］を確かめる時点に書く'},
+                        'record': ['player', 'pokemon_id', 'amount'],
+                        'unchanged': ['「はなれられない」効果を受けていないとき（はたらく）', 'はなれられないポケモンが、1 つの処理のまとまりの中で残りHP「10」を通って変わる場面（SC1。止める）', 'はなれられないポケモンのきぜつ（AL1。別の規約）・入れ替えのトレーナーを使えるか（AL2）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_LEAVE_LOCK_SCRAM',), references=TR113_REFERENCES),
+)
+TR113_MEMBERS = tuple((c.id, c.version) for c in _TR113_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR113_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR113_SET_ID, 1): ConventionSet(TR113_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR112_SET_ID, 1)].members + TR113_MEMBERS,
+                                    description="v0.419 の開発用の部分的な集合: CS-KYUURA-PLAY-TR112@1 の 99 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4605,6 +4637,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COPIED-CHANGING-POWERS-NOT-USABLE", 1): "sha256:4eb044939577789d8873c44515c1edc1e094db9871f30e7fd2d41b410251aae2",  # v0.415: ［すごいへんしん］で、タケシのキュウコンを選べる。写した［ばける］は使えない（SV3）
     ("PC-TRANSFORMS-COPY-BASIC-ENTRY", 1): "sha256:184c239f8d1c3a2d560b6b2fb568846c0b585a62260f42fed16bce2bed114686",  # v0.416: ［すごいへんしん］のメタモンも、「たねポケモン」としてあつかう進化カードの姿なら、「たねポケモン」だけとしてあつかう（TF3）
     ("PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT", 1): "sha256:da06e4f71532b062c7f33ad405c98c00971d2e7f45a20425f7f06b91e29abed1",  # v0.418: バトル場をはなれて「きょだいか」の効果が消え、最大HP がのっているダメージ以下に下がったポケモンを、すぐあとに「きぜつ」させる（MH1）
+    ("PC-SCRAM-NOT-WHILE-LEAVE-LOCKED", 1): "sha256:9b505223ed9115430ae5b04fe1a9abf2f522bd7131fcf082b8ef4576f4026547",  # v0.419: 「バトル場をはなれられない」効果を受けているあいだに残りHPが「10」になった［ずらかる］は、はたらかない（AL3）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4720,6 +4753,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR110", 1): "sha256:414221d7ae9137f16705406f3db8338d679b45a521bdd2b18b0726089857109d",  # v0.415: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR111", 1): "sha256:1107067ab34d50f448adba8093d835ad4baaa82610ea6a6dcd4bfef659d2535a",  # v0.416: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR112", 1): "sha256:74f03c62a1e6fa29a72834ae028102ee74ef923f0d087b5fc9632edcb8ab095b",  # v0.418: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR113", 1): "sha256:f8c2ef314e69441d5b49c4a1fd7e4a1d924a95bad5581cd924999c27286ac705",  # v0.419: 開発用の部分的な集合
 })
 
 
