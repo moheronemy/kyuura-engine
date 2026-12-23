@@ -8482,7 +8482,7 @@ class OpponentDiscardToDeckTop(Element):
     def on_declare(self, res: Resolution, player: int, attacker: PokemonInPlay) -> None:
         # v0.126（FU4）: 相手の山札におもてのカード（フラッシュ）があれば、その上にのせるカードの向きが決まらないので、コインの前に止める（相手のトラッシュが空なら、のせないので止めない）
         if res.state.players[1 - player].discard:
-            FU.require_no_face_up(res.state, 1 - player, FU.FACE_UP_DECK_PLACE_TOP_CODE, f"相手（プレイヤー {1 - player}）の山札の上にトラッシュのカードをのせるワザ")
+            FU.require_place_top(res.state, 1 - player, f"相手（プレイヤー {1 - player}）の山札の上にトラッシュのカードをのせるワザ")
 
     def run(self, run: AttackRun) -> bool:
         if not self.has_target(run):

@@ -1756,7 +1756,7 @@ def _use_condition_evaluated(effect, state: GameState) -> bool:
     owner = _use_condition_owner(effect)
     if owner is None or owner.__module__ != "kyuura_engine.effects" or owner.__name__ in PLAYABLE_NOT_EVALUATED:
         return False
-    return owner.__name__ not in PLAYABLE_FACE_UP_PREFIX_TRIALS or not faceup.prefix_problems(state)
+    return owner.__name__ not in PLAYABLE_FACE_UP_PREFIX_TRIALS or not (faceup.prefix_problems(state) or faceup.covered(state))
 
 
 def _trainer_candidate(state: GameState, actor: int) -> _Candidate | None:
@@ -2316,7 +2316,10 @@ _UNUSABLE_GUARANTEES[KIND_CHECK_FACE_UP_DECK] = GUARANTEE_FACE_UP
 
 def _face_up_positions(state: GameState, owner: int) -> list[int]:
     """山札の持ち主 ``owner`` の、2 枚目より下のおもてのカードの位置（0 がいちばん上）。観測の face_up_count と同じ枚数だけから決める（カードを読まない）。"""
-    return list(range(1, len(faceup.face_up_in_deck(state, owner))))
+    # v0.386: うらのカードが上に置かれていれば（FU4 の続行規約。置いたことは公開のログ）、その枚数だけ下にずれる。山札の並びからは決めない（並びの崩れた状態でも、位置を漏らさない）
+    count = faceup.face_up_count(state, owner)
+    above = faceup.covering_count(state, owner)
+    return list(range(max(1, above), above + count))
 
 
 def _face_up_candidate(state: GameState, actor: int) -> _Candidate | None:

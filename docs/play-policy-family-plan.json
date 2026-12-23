@@ -8273,7 +8273,11 @@
     "docs/flash-faceup-deck-v0.126.md"
    ],
    "candidate": "PC-FACE-UP-DECK",
-   "coverage": "needs_secret_review"
+   "coverage": "needs_secret_review",
+   "adopted_convention": [
+    "PC-CARD-PLACED-FACE-DOWN-ON-FACE-UP-DECK",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_FLASH_DECK_SHORT",
