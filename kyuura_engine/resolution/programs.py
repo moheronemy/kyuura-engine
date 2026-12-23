@@ -1401,16 +1401,19 @@ TRANSFORM_MIXED_COST_PATH = "extra_energy_damage_mixed"  # v0.330: TE1 の続行
 # v0.393（docs/play-convention-tr97-v0.393.md。決定用の一覧の L2）: 色ごとに 1 枚ずつトラッシュする要素（``DiscardEachType``）・のぞむなら決まった枚数までトラッシュする要素（``OptionalDiscardForBonus``）
 TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH = E.TRANSFORM_DISCARD_EACH_PATH, E.TRANSFORM_DISCARD_BONUS_PATH
 TRANSFORM_COINS_PATH = "own_energy_coins"  # v0.406（docs/play-convention-tr105-v0.406.md。決定用の一覧の M4）: 自分についている「○」エネルギーの数ぶんコインを投げる（``Coin.per_own_typed``・``PlusHeadsPerAttachedType``・``HeadsPerOwnTypedEnergy``）
-TRANSFORM_PATHS = (TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH, TRANSFORM_COINS_PATH)  # その経路を持つ続行規約だけが当たる箇所
+TRANSFORM_OPPONENT_DISCARD_PATH = "opponent_discard_until_tails"  # v0.408（docs/play-convention-tr107-v0.408.md。決定用の一覧の M5）: 相手のワザが、「おもて」の数ぶんの「○」エネルギーカードをトラッシュする
+TRANSFORM_PATHS = (TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH, TRANSFORM_COINS_PATH, TRANSFORM_OPPONENT_DISCARD_PATH)  # その経路を持つ続行規約だけが当たる箇所
 
 
-def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, site: str) -> bool:
+def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, site: str, *, record: bool = True) -> bool:
     """v0.275（docs/play-convention-tr28-v0.275.md）: TE1 の場面で、状態の規約集合に続行規約があり、この箇所 ``site`` の条件に合えば、規約を当てた記録を書いて真を返す
     （呼ぶ側が、ついているエネルギーカードをすべて ``energy_type`` として数える・選ぶ）。条件: ついているカードがすべて基本エネルギーカード（特殊エネルギーに当てはまるかは
     TE2 で、この規約に入れない）で、``energy_type`` が色の範囲のどの読み方（TC1。8 色・6 色）にも入っている。同じワザの同じ要素は、何度聞かれても記録は 1 回
     （ワザの宣言のログのあとに同じ記録があれば書かない。決定をまたいでも同じ）。
 
-    v0.330（docs/play-convention-tr51-v0.330.md。決定用の一覧の H3）: 箇所 ``TRANSFORM_MIXED_COST_PATH`` は、その経路を持つ続行規約（TR51 からの集合）だけが当たる。"""
+    v0.330（docs/play-convention-tr51-v0.330.md。決定用の一覧の H3）: 箇所 ``TRANSFORM_MIXED_COST_PATH`` は、その経路を持つ続行規約（TR51 からの集合）だけが当たる。
+
+    v0.408: ``record`` が偽なら、規約が当たるかだけを答える（記録を書かない。選べるポケモンを確かめるときなど）。"""
     from ..conventions import continuation_for, continuation_for_path, record_application
 
     code = QUESTIONS["transform_energy_count"].code
@@ -1421,6 +1424,8 @@ def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ene
         return False
     if not all(energy_type in colors for colors in E.transform_color_lists(run.state, pokemon)):
         return False
+    if not record:
+        return True
     owner, _ = run.state.find_pokemon(pokemon.pokemon_id)
     detail = dict(player=run.player, source=str(run.key), target_owner=owner, pokemon_id=pokemon.pokemon_id, element=site, energy_type=energy_type.value)
     for event in reversed(run.state.log):
@@ -1453,7 +1458,7 @@ def rainbow_as_typed(run: AttackRun, pokemon: PokemonInPlay, energy_type: Energy
 
 
 def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, cards: bool, wild: bool = True,
-                              rainbow_provides_type: bool = False, any_color_site: str | None = None, own_cards: bool = False) -> bool:
+                              rainbow_provides_type: bool = False, any_color_site: str | None = None, own_cards: bool = False, record: bool = True) -> bool:
     """v0.49（TE1）: ワザの説明が ``pokemon`` についている ``energy_type`` のエネルギー（カード）を数える・トラッシュするとき、［へんしん］の「どの色のエネルギー
     としても使うことができる」が当てはまるかで、数える・選べるカードが変わるなら止める（``E.energy_type_readings`` が 2 つの読み方を返すとき）。［へんしん］が
     はたらいていない・ついているエネルギーがどれも ``energy_type`` なら何もしない。必要なエネルギーの支払い（``E.attack_cost_payable``）とは別の問い。
@@ -1469,7 +1474,7 @@ def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_typ
         if E.current_form(run.state, pokemon).kind == E.FORM_SUPER_TRANSFORM:
             # v0.124（SV5）: ［すごいへんしん］のメタモンの色のエネルギーを数える・選ぶ（UQ-SUPER-TRANSFORM-ENERGY-COLORS。支払いの 8 色とは別の問い）
             raise run.res.question("transform_energy_count", detail, UnsupportedError(E.SUPER_TRANSFORM_ENERGY_CODE, f"{detail}: {E.SUPER_TRANSFORM_ENERGY_REASON}"))
-        any_color = any_color_site is not None and transform_any_color(run, pokemon, energy_type, any_color_site)
+        any_color = any_color_site is not None and transform_any_color(run, pokemon, energy_type, any_color_site, record=record)
         if not any_color:
             raise run.res.question("transform_energy_count", detail)
     # v0.58（RB1）: レインボーエネルギーが、説明の「「X」エネルギー(カード)」に当たるかが決まらない（数える・選べるカードが変わる）なら止める。
@@ -17668,6 +17673,9 @@ class DiscardChosenTypedEnergyUntilTails(DiscardOpponentEnergy):
     chosen: str | None = "target"
 
     def _water(self, run: AttackRun, pokemon: PokemonInPlay) -> list[int]:
+        # v0.408: ［へんしん］のメタモンは、TE1 の続行規約があれば、ついているどのカードも「``energy_type``」エネルギーカード
+        if len(E.energy_type_readings(run.state, pokemon, self.energy_type)) > 1 and transform_any_color(run, pokemon, self.energy_type, TRANSFORM_OPPONENT_DISCARD_PATH, record=False):
+            return list(pokemon.energy)
         return E.attached_typed_energy_cards(run.state, pokemon, self.energy_type)
 
     def choice_problem(self, run: AttackRun, owner: int, pokemon: PokemonInPlay) -> tuple[str, str] | None:
@@ -17677,7 +17685,7 @@ class DiscardChosenTypedEnergyUntilTails(DiscardOpponentEnergy):
             return None  # うらのカードにはカードがついていない（N = 0）。おもてにしてトラッシュしたら処理の対象がない（既存の指定の処理）
         detail = f"ポケモン {pokemon.pokemon_id}（ドライアップのコインの「おもて」の数の「{self.energy_type.ja}」エネルギーカードのトラッシュ）"
         try:
-            transform_energy_question(run, pokemon, self.energy_type, cards=True)
+            transform_energy_question(run, pokemon, self.energy_type, cards=True, any_color_site=TRANSFORM_OPPONENT_DISCARD_PATH, record=False)
         except OpenQuestion as question:
             return question.key, question.detail
         if E.energy_removal_protected(run.state, owner, pokemon, run.player) is not None:
@@ -17701,6 +17709,8 @@ class DiscardChosenTypedEnergyUntilTails(DiscardOpponentEnergy):
         if not found:
             return False
         target = found[0]
+        if not run.state.is_face_down(target):
+            transform_energy_question(run, target, self.energy_type, cards=True, any_color_site=TRANSFORM_OPPONENT_DISCARD_PATH)  # v0.408: 規約を当てたら、コインの前に記録を書く
         available = len(self._water(run, target))
         flips = run.flip_until_tails(lambda: shortage_classes(available))
         heads = check_quantity(run.state, required=flips.heads, available=available, code=E.DRY_UP_SHORT_CODE,
