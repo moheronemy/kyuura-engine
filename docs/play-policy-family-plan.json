@@ -11764,6 +11764,12 @@
    "adopted_convention": [
     "PC-PREVENTED-EFFECT-ELEMENT-COIN-FLIPPED",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED",
+     1
+    ]
    ]
   },
   {
