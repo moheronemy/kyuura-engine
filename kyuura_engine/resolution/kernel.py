@@ -457,7 +457,10 @@ def time_travel_timing(res: Resolution, pokemon: PokemonInPlay, what: str, path:
     if checked is not pokemon:
         raise RuntimeError("［ときわたり］の候補が、確かめたポケモンと違う（候補が 1 つのときだけ続ける。エンジンの不具合）")
     record_application(res.state, lookup, player=owner, pokemon_id=pokemon.pokemon_id)
-    time_travel_flip(res, owner, pokemon, instance)
+    was_active = res.state.players[owner].active is pokemon
+    if time_travel_flip(res, owner, pokemon, instance):
+        # v0.411（docs/time-travel-decision-v0.411.md）: 山札にもどったので、このワザの残りの要素では対象がいない。残りの要素が決定を待つあいだも覚えておく（［はしりさる］と同じ。v0.325）
+        res.secret_lost[pokemon.pokemon_id] = (owner, pokemon, was_active)
     return True
 
 
