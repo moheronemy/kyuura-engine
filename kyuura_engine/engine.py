@@ -159,6 +159,7 @@ from .effects import (
     Shapeshift,
     copied_declared_power_problem,
     copied_shapeshift_lookup,
+    copied_super_shapeshift_lookup,
     copied_shapeshifts,
     copied_super_power_lookup,
     copied_super_powers,
@@ -2647,6 +2648,9 @@ def check_use_pokemon_power(state: GameState, cmd: UsePokemonPower, *, use_condi
     if isinstance(slot.effect, Shapeshift) and slot.card != user.card and copied_shapeshift_lookup(state) is not None:
         # v0.365（TF1 の続行規約）: ［へんしん］の「このカードに進化カードをつけることはできない」により、写した「ばける」は使えない
         raise IllegalActionError("EVOLUTION_PREVENTED", f"場のポケモン {user.pokemon_id} には進化カードをつけることができない（［へんしん］）ので、写した特殊能力「{power.name_ja}」は使えない")
+    if isinstance(slot.effect, Shapeshift) and slot.card != user.card and copied_super_shapeshift_lookup(state) is not None:
+        # v0.415（SV3 の続行規約）: ［すごいへんしん］で写した「ばける」は使えない（上の［へんしん］と同じにあつかう。［へんしん］の規約がある集合では、上で拒否する）
+        raise IllegalActionError("EVOLUTION_PREVENTED", f"場のポケモン {user.pokemon_id} は［すごいへんしん］で変身しているので、写した特殊能力「{power.name_ja}」は使えない")
     copied = copied_declared_power_problem(state, user, slot) or copied_source_use_problem(state, user, slot)  # v0.124
     if copied is not None:
         raise UnsupportedError(copied[0], f"場のポケモン {user.pokemon_id} の特殊能力「{power.name_ja}」: {copied[1]}")

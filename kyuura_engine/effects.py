@@ -20472,6 +20472,17 @@ COPIED_TRANSFORM_PATH = "copied_transform"  # v0.387: SV3 の続行規約の経�
 COPIED_SUPER_TRANSFORM_PATH = "copied_super_transform"  # v0.395: 同じ（選んだポケモンが、変身していない［すごいへんしん］のメタモン）
 
 
+COPIED_SUPER_SHAPESHIFT_PATH = "copied_super_shapeshift"  # v0.415: 同じ（選んだポケモンが、ばけていない「ばける」を持つポケモン）
+
+
+def copied_super_shapeshift_lookup(state: GameState):
+    """v0.415（docs/play-convention-tr110-v0.415.md。SV3。決定用の一覧の N2）: ［すごいへんしん］のメタモンが「ばける」を持つカードの姿になっても止めず、写した「ばける」は使えない続行規約
+    （なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, SUPER_TRANSFORM_COPIED_CODE, COPIED_SUPER_SHAPESHIFT_PATH)
+
+
 COPIED_SUPER_POWER_PATH = "copied_super_transform_power"  # v0.403: TF1 の続行規約の経路（［へんしん］のメタモンの相手が、［すごいへんしん］のメタモン）
 
 
@@ -20521,7 +20532,7 @@ def copied_transforms(state: GameState) -> list[tuple[int, int, int]]:
             if pokemon.super_transform is None or state.is_face_down(pokemon):
                 continue
             form = current_form(state, pokemon)
-            if form.kind == FORM_SUPER_TRANSFORM and form.defender is not None and any(isinstance(slot.effect, (TransformIntoDefender, SuperTransformPower)) for slot in card_power_slots(state, form.card)):
+            if form.kind == FORM_SUPER_TRANSFORM and form.defender is not None and any(isinstance(slot.effect, (TransformIntoDefender, SuperTransformPower, Shapeshift)) for slot in card_power_slots(state, form.card)):  # v0.415: 「ばける」も
                 found.append((owner, pokemon.pokemon_id, form.defender))
     return found
 
@@ -20581,6 +20592,8 @@ def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -
             continue  # v0.387: 続行規約があれば、この姿になってよい（写した［へんしん］は、はたらかない）
         if superform and isinstance(slot.effect, SuperTransformPower) and copied_super_transform_lookup(state) is not None:
             continue  # v0.395: 続行規約があれば、この姿になってよい（［すごいへんしん］は自分の 1 つだけ。``powers_of``）
+        if superform and isinstance(slot.effect, Shapeshift) and copied_super_shapeshift_lookup(state) is not None:
+            continue  # v0.415: 続行規約があれば、この姿になってよい（写した「ばける」は使えない。``engine._use_pokemon_power``）
         problem = copied_power_problem(slot.effect, superform)
         if problem is not None:
             problems.append((problem[0], f"{where}・写す特殊能力［{slot.power.name_ja}］: {problem[1]}"))

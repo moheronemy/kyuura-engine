@@ -1,0 +1,49 @@
+{
+ "format": "kyuura-play-convention-tr110/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr110-v0.415.md",
+ "branch": "claude/n2-super-transform-ninetales-v0415",
+ "base_commit": "8c9af71",
+ "engine_version": "0.415.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.410.md",
+  "item": "N2",
+  "statements": [
+   "案 A: 選べる。タケシのキュウコンの姿になる。写した［ばける］は使えない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-CHANGING-POWERS-NOT-USABLE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:4eb044939577789d8873c44515c1edc1e094db9871f30e7fd2d41b410251aae2",
+  "scenes": [
+   "UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_transform",
+   "copied_super_transform",
+   "copied_super_shapeshift"
+  ],
+  "rulings": "SV3",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": "PC-COPIED-TRANSFORM-POWERS-NOT-USABLE"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR110",
+  "version": 1,
+  "digest": "sha256:414221d7ae9137f16705406f3db8338d679b45a521bdd2b18b0726089857109d",
+  "members": 99,
+  "based_on": "CS-KYUURA-PLAY-TR109@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
