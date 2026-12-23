@@ -1,0 +1,86 @@
+{
+ "format": "kyuura-play-convention-tr86/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr86-v0.380.md",
+ "branch": "claude/k7-dark-wave-protected-v0380",
+ "base_commit": "5c317c8",
+ "engine_version": "0.380.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K7",
+  "statements": [
+   "案 A: 受けないポケモンの特殊能力は止まらず、ほかのポケモンの特殊能力は止まる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FIELD-SUPPRESSION-SPARES-PROTECTED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:a18c5f30b027981370059f281bcaa320c7d728954484ff7e01d06471529272fa",
+  "scenes": [
+   "UNRESOLVED_DARK_WAVE_PROTECTED_POKEMON"
+  ],
+  "paths": [],
+  "rulings": "DW2",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_ids",
+   "cards"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR86",
+  "version": 1,
+  "digest": "sha256:73d1dc626a02b7cd0f3ce2cbf86e8597266d9c7e7d903e0016a95d3555bb6a7f",
+  "members": 89,
+  "based_on": "CS-KYUURA-PLAY-TR85@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "8b6f700",
+  "set": "CS-KYUURA-PLAY-TR86@1",
+  "games": 2,
+  "calls": [
+   354,
+   356
+  ],
+  "rejections_before": 3,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 2
+  },
+  "convention_applied": 12,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr86_v0_380.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "8b6f700",
+    "modules": 554,
+    "tests": 11357,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "3189e5f",
+    "modules": 554,
+    "tests": 11357,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

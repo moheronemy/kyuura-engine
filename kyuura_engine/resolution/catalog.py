@@ -19,7 +19,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 from .. import effects as E
-from ..continuous import attack_field_power_suppressions, attack_power_suppressions, goop_gas_stops, suppressors_of
+from ..continuous import attack_power_suppressions, field_suppressions_on, goop_gas_stops, suppressors_of
 from ..persistent import powers_stopped, powers_use_prevented
 from ..decisions import BENCH_GUARD, KNOCK_OUT_POWER, KO_PREVENTION, POST_KNOCKOUT_POWER, REACTION_SWITCH, SPLIT_FROM_DECK
 from ..state import AttackBarrier, AttackEffectGuard, BenchAttackDamageGuard, BenchProtection, PreventDamage, Retaliation, SecretePoison
@@ -470,7 +470,7 @@ def stopped(state: GameState, instance: EffectInstance) -> bool:
     # v0.87: ふしぎなガス（相手プレイヤーが与えた効果。この効果の持ち主の側だけ）
     # v0.91: オールクリアのワザを使っているあいだ。v0.92: やみのはどう（``continuous.field_powers_suppressed``）
     # v0.363: まきちらせ!ベトベトガスは、使ったあとに場に出た・進化したポケモンを除く続行規約がある（``continuous.goop_gas_stops``）
-    return (goop_gas_stops(state, instance.card) or bool(attack_power_suppressions(state) or attack_field_power_suppressions(state)) or bool(suppressors_of(state, instance.power))
+    return (goop_gas_stops(state, instance.card) or bool(attack_power_suppressions(state) or field_suppressions_on(state, instance.card)) or bool(suppressors_of(state, instance.power))
             or bool(E.strange_gas_effects(state, instance.owner)))
 
 
