@@ -5049,6 +5049,7 @@ class CopyOpponentAttack(Element):
         key = E.AttackKey(card_id, index)
         run.state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                             copied=str(key), copied_attack=attack.name_ja)
+        note_copied_once(run, key)
         run.redirect = (key, attack, BUILDERS[type(effect)](effect))
 
     def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
@@ -5064,8 +5065,12 @@ def copy_status(run: AttackRun, definition, attack, clause: str | None) -> tuple
         return UNSUPPORTED, "効果の実装が登録されていない"
     if effect.once_after_entering_play:
         # v0.44: 「このワザは、このカードが場に出てから、1回しか使えない」ワザ。使った記録はワザを持つカードのワザの位置（``PokemonInPlay.attacks_used_once``）
-        # なので、まねたポケモンの記録を表せない（エンジンの未対応。v0.36 のドわすれと同じ扱い）
-        return UNSUPPORTED, "場に出てから1回しか使えないワザの使った記録を、ワザを持つカードのワザの位置で持つので、まねたポケモンの記録を表せない"
+        # なので、まねたポケモンの記録を表せない（エンジンの未対応。v0.36 のドわすれと同じ扱い）。v0.413（docs/play-convention-tr108-v0.413.md。決定用の一覧の N1）: 続行規約があれば、写した
+        # ポケモンも場に出てから 1 回だけ使える（使った記録は規約の記録。``note_copied_once``）
+        if copied_effect_lookup(run, E.COPIED_ONCE_ATTACK_PATH) is None:
+            return UNSUPPORTED, "場に出てから1回しか使えないワザの使った記録を、ワザを持つカードのワザの位置で持つので、まねたポケモンの記録を表せない"
+        if E.copied_once_used(run.state, run.attacker(), E.AttackKey(definition.id, next(i for i, a in enumerate(definition.attacks) if a is attack))):
+            return ILLEGAL, f"このポケモンは、場に出てから「{attack.name_ja}」をもう使った（1回しか使えない）"
     builder = BUILDERS.get(type(effect))
     if builder is None:
         return UNSUPPORTED, f"実装 {type(effect).__name__} に解決の基盤の要素の並びがない"
@@ -5090,6 +5095,17 @@ def copy_status(run: AttackRun, definition, attack, clause: str | None) -> tuple
 COPIED_SELF_ATTACK_LOCK_PATH = "copied_self_attack_lock"
 # v0.381（docs/play-convention-tr87-v0.381.md）: 写したワザの「次の自分の番、このカードが使う「（別のワザ）」のダメージは…」（``SelfNextTurnAttackDamage``）を、写したポケモンが持つ経路
 COPIED_NEXT_TURN_DAMAGE_PATH = "copied_next_turn_damage"
+
+
+def note_copied_once(run: AttackRun, key: E.AttackKey) -> None:
+    """v0.413: 写したワザ ``key`` が「場に出てから、1回しか使えない」ワザなら、写したポケモンが使った 1 回の規約の記録を書く（``copy_attack`` のログのすぐあと。``E.copied_once_used`` が読む）。"""
+    definition = run.state.definitions[key.card_id]
+    effect = run.state.effects.attack_effect(definition.id, definition.attacks[key.attack_index], definition.attacks)
+    if effect is not None and effect.once_after_entering_play:
+        from ..conventions import record_application
+
+        record_application(run.state, copied_effect_lookup(run, E.COPIED_ONCE_ATTACK_PATH), player=run.player, source=str(run.declared), pokemon_id=run.attacker().pokemon_id,
+                           copied=str(key), element=E.COPIED_ONCE_ATTACK_PATH)
 
 
 def copied_attack_unsupported_code(run: AttackRun) -> str | None:
@@ -5196,7 +5212,9 @@ class CopyChosenAttack(CopyOpponentAttack):
         if not [i for i in options if i not in stops and i not in unsupported]:
             if not options:
                 # 選べるワザがない（どれも説明が「使えない」とする）。宣言の前の確かめ（``combined_copy_usage_problem``）が拒否するので、ここには来ない
-                raise RuntimeError(f"ワザを選ぶワザ {run.declared} で、選べるワザがない（宣言の前の確かめの漏れ。エンジンの不具合）")
+                if self.cost == E.COPY_COST_COMBINED:
+                    raise RuntimeError(f"ワザを選ぶワザ {run.declared} で、選べるワザがない（宣言の前の確かめの漏れ。エンジンの不具合）")
+                raise run.res.question("copied_attack", f"範囲 {self.source}（どのワザも使えない）")  # v0.413: どれも、写したポケモンがもう使った 1 回だけのワザなど
             if unsupported and not stops:
                 raise run.res.question("copied_attack_unsupported", f"範囲 {self.source}（{len(unsupported)} のワザが未対応）")
             code = stops[min(stops)][0]
@@ -5227,6 +5245,7 @@ class CopyChosenAttack(CopyOpponentAttack):
         attacker = run.attacker()
         run.state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                             copied=str(key), copied_attack=attack.name_ja, copy_source=self.source)
+        note_copied_once(run, key)
         run.redirect = (key, attack, BUILDERS[type(effect)](effect))
 
 
@@ -9770,6 +9789,7 @@ class RepeatReceivedAttack(Element):
         effect = state.effects.attack_effect(definition.id, attack, definition.attacks)
         state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                         copied=str(key), copied_attack=attack.name_ja, received_turn=turn)
+        note_copied_once(run, key)
         run.redirect = (key, attack, BUILDERS[type(effect)](effect))
         return False
 
@@ -14550,6 +14570,7 @@ class UseLastOpponentAttack(Element):
             raise run.res.question("copied_attack_unsupported" if status[0] == UNSUPPORTED else "copied_attack", f"「{attack.name_ja}」: {status[1]}")
         state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                         copied=str(key), copied_attack=attack.name_ja, used_turn=previous, used_by=record.pokemon_id)
+        note_copied_once(run, key)
         run.redirect = (key, attack, BUILDERS[type(effect)](effect))
         return False
 

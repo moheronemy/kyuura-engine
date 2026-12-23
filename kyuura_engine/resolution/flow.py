@@ -342,7 +342,12 @@ def _attack_body(res: Resolution, player: int, attacker, key: AttackKey, attack,
     # v0.46: 「ワザが使われた時、すでに…」の特殊状態（エリカのフシギソウの［くつろぐかおり］）を宣言（p.309 の手順 3）の時点で写す。手順 4・5・ワザの要素で特殊状態が
     # 変わっても、このワザでは変えない（``effects.status_at_attack_blocked``。決定をまたぐときは続きの情報で運ぶ）
     res.attack_status = status_at_attack_blocked(state)
-    if once:
+    if once and option is not None and option.card != attacker.card:
+        # v0.413（docs/play-convention-tr108-v0.413.md）: ほかのカードのワザとして使った 1 回（続行規約）。記録は規約の記録（ログ）で、この場のポケモンのもの
+        from ..conventions import record_application
+
+        record_application(state, E.virtual_once_lookup(state), player=player, source=str(key), pokemon_id=attacker.pokemon_id, copied=str(key), element=E.COPIED_ONCE_ATTACK_PATH)
+    elif once:
         # v0.44: 「このワザは、このカードが場に出てから、1回しか使えない」。使った記録は宣言（p.309 の手順 3）のとき、手順 4（すなかけ）・手順 5（こんらん）・ワザの
         # 要素の前に置く（手順 4 の失敗・こんらんの「うら」・コインの「うら」でも使ったことになる。p.323「12」・v0.3d の A12）。宣言の前に拒否したら（確認・先読み）、
         # 状態ごと捨てるので記録は残らない。記録は場のポケモン（ワザを持つカードの uid とワザの位置）。ログ ``once_attack_recorded``

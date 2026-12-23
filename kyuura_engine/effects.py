@@ -16217,12 +16217,32 @@ def available_attacks(state: GameState, pokemon: PokemonInPlay) -> tuple[AttackO
     return _distinct_options(options)
 
 
+COPIED_ONCE_ATTACK_PATH = "copied_once_attack"  # v0.413（docs/play-convention-tr108-v0.413.md。VA1。決定用の一覧の N1）: 続行規約の経路
+
+
+def virtual_once_lookup(state: GameState):
+    """v0.413: 「このカードが場に出てから、1回しか使えない」ワザを、ほかのカードのワザとして（姿を写して・［サイコリンク］などで）使える続行規約（なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, VIRTUAL_ONCE_ATTACK_CODE, COPIED_ONCE_ATTACK_PATH)
+
+
+def copied_once_used(state: GameState, pokemon: PokemonInPlay, key: AttackKey) -> bool:
+    """v0.413: 場のポケモン ``pokemon`` が、場に出てから、1 回しか使えないワザ ``key``（印刷したカードの id とワザの位置）をもう使ったか。自分のカードのワザとして使った記録
+    （``attacks_used_once``）と、ほかのポケモンのワザを写して使った記録（ログの、経路 ``copied_once_attack`` の規約の記録）を見る。状態を変えない。"""
+    if any(state.cards[card].card_id == key.card_id and index == key.attack_index for card, index in pokemon.attacks_used_once):
+        return True
+    return any(event["kind"] == "convention_applied" and event.get("element") == COPIED_ONCE_ATTACK_PATH and event.get("pokemon_id") == pokemon.pokemon_id
+               and event.get("copied") == str(key) for event in state.log)
+
+
 def _attack_option(state: GameState, form: Form, card: int, card_id: str, index: int, route: str, provider: int | None,
                    problem: tuple[str, str] | None) -> AttackOption:
     if problem is None and (route != ROUTE_FORM or form.kind != FORM_PRINTED):
         effect = state.effects.attack_effect(card_id, state.definitions[card_id].attacks[index], state.definitions[card_id].attacks)
         if effect is not None and effect.once_after_entering_play:
-            problem = (VIRTUAL_ONCE_ATTACK_CODE, VIRTUAL_ONCE_ATTACK_REASON)
+            if virtual_once_lookup(state) is None:  # v0.413: 続行規約があれば使える（この場のポケモンが使った記録は ``copied_once_used``）
+                problem = (VIRTUAL_ONCE_ATTACK_CODE, VIRTUAL_ONCE_ATTACK_REASON)
         elif effect is not None and effect.usable_while_asleep:
             problem = (VIRTUAL_SNORE_CODE, VIRTUAL_SNORE_REASON)  # v0.121（SQ1。UQ-COPIED-ATTACK）
     return AttackOption(card, card_id, index, route, provider, problem)

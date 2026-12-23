@@ -4267,9 +4267,45 @@ SETS = MappingProxyType({
                                     description="v0.408 の開発用の部分的な集合: CS-KYUURA-PLAY-TR106@1 の 98 規約のうち、PC-TRANSFORM-ENERGY-ANY-COLOR-COINS@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD@1 に入れかえた 98 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.413（docs/play-convention-tr108-v0.413.md）: 「場に出てから、1回しか使えない」ワザを写せる。写したポケモンも、場に出てから 1 回だけ使える（VA1。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.410.md の N1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR108@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.381 の PC-COPIED-NEXT-TURN-EFFECTS-HELD@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR108_SET_ID = "CS-KYUURA-PLAY-TR108"
+TR108_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.410.md の N1 の案 A: 使える。「このカード」は写したポケモンのこととして読み、写したポケモンも、場に出てから 1 回だけ使える。もとのポケモンが使った回数は関係しない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR108_REFERENCES = ('docs/play-convention-tr108-v0.413.md',
+ 'docs/play-stop-decision-sheet-v0.410.md',
+ 'docs/play-convention-tr87-v0.381.md',
+ 'docs/search-evolution-once-attacks-v0.44.md')
+
+COPIED_EFFECTS_AND_ONCE_ATTACKS_HELD_ID = "PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD"
+
+_TR108_CONVENTIONS = (
+    Convention(COPIED_EFFECTS_AND_ONCE_ATTACKS_HELD_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "「このワザは、このカードが場に出てから、1回しか使えない」と書くワザを、ほかのポケモンが自分のワザとして使ってよい。使ったポケモンは、場に出てから、同じ版のカードのそのワザを 1 回だけ使える。もとのポケモンが使った回数は関係しない。ほかの場面は、PC-COPIED-NEXT-TURN-EFFECTS-HELD@1 と同じ",
+               content={'adoption': TR108_ADOPTION,
+                        'applies_when': 'ほかのワザを自分のワザとして使う要素で、写すワザが 1 回しか使えないワザのとき。姿を写した・［サイコリンク］・進化前のワザを使う特殊能力やトレーナーなどで、ほかのカードのそのワザを使うとき',
+                        'earlier_sites': 'PC-COPIED-NEXT-TURN-EFFECTS-HELD@1 と同じ場面・同じ処理・同じ記録の項目（element を書かない）',
+                        'paths': ['copied_self_attack_lock', 'copied_next_turn_damage', 'copied_once_attack'],
+                        'path_meanings': {'copied_once_attack': '写したワザが、場に出てから 1 回しか使えないワザ（「ネギでたたく」「ひっさつばり」「りゅうのきおく」）'},
+                        'identification': '停止コード UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK・UNRESOLVED_VIRTUAL_ONCE_ATTACK の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': '規約を当てた記録（ワザを使ったプレイヤー・宣言したワザ・使ったポケモンの場の番号・写したワザ・経路）を、写した記録か宣言の記録のすぐあとに書く。この記録が、そのポケモンの使った 1 回',
+                                     'effect': '説明どおりに処理する。同じポケモンがもう一度同じワザを選ぶ・宣言することはできない。コインの「うら」やこんらんの失敗でも、使ったことになる'},
+                        'record': ['player', 'source', 'pokemon_id', 'copied', 'element'],
+                        'unchanged': ['自分のカードのワザとして使うとき（今までどおり、場のポケモンの記録で数える）', '写せるワザが、もう使ったワザだけのとき（止める）', 'ワンリキーの「きあいいっぱつ」・「ロックオン」（止める）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-COPIED-NEXT-TURN-EFFECTS-HELD", 1),),
+               scenes=('UNSUPPORTED_COPIED_ATTACK', 'UNSUPPORTED_MIRROR_MOVE_ATTACK', 'UNRESOLVED_VIRTUAL_ONCE_ATTACK'), references=TR108_REFERENCES),
+)
+TR108_MEMBERS = tuple((c.id, c.version) for c in _TR108_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR108_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR108_SET_ID, 1): ConventionSet(TR108_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR107_SET_ID, 1)].members if m != ("PC-COPIED-NEXT-TURN-EFFECTS-HELD", 1)) + TR108_MEMBERS,
+                                    description="v0.413 の開発用の部分的な集合: CS-KYUURA-PLAY-TR107@1 の 98 規約のうち、PC-COPIED-NEXT-TURN-EFFECTS-HELD@1 を、その箇所と新しい経路を持つ PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1 に入れかえた 98 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4414,6 +4450,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-TRANSFORM-ENERGY-ANY-COLOR-COINS", 1): "sha256:1e83b7955c90d2d9dea528387e3ff0a2a7c3695994f962ef47b270bba8791d49",  # v0.406: ［へんしん］のメタモンは、「○」エネルギーの数ぶんコインを投げるワザでも、どの色のエネルギーも数える（TE1）
     ("PC-STADIUM-REPLACED-KNOCKOUT", 1): "sha256:80cf0178b1292b33008ae4d9e2d1a9d09678f9660ff2af8b6407cd0f0758ab43",  # v0.407: スタジアムが入れかわって最大HP がのっているダメージ以下に下がったポケモンを、スタジアムを出したすぐあとに「きぜつ」させる（MH1）
     ("PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD", 1): "sha256:37105516ada320e1a68f27d09e315406be1577f8c18c9903abd6773435d34a7c",  # v0.408: 相手の「ドライアップ」は、［へんしん］のメタモンについているどの色のエネルギーカードも「水」としてトラッシュさせる（TE1）
+    ("PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD", 1): "sha256:313dbdee495e062c3da8b390504410cd4eefca637480a9becfb09f7a2123e9fa",  # v0.413: 「場に出てから、1回しか使えない」ワザを写せる。写したポケモンも、場に出てから 1 回だけ使える（VA1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4524,6 +4561,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR105", 1): "sha256:55bc89f85a68a55c9a0c23110f2ae0a920078114807dfe5c270cc28d9dcfea85",  # v0.406: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR106", 1): "sha256:cd812b0e5219a8b7ed6c774b5f6d166f49f2f0e1615c79c5fcbdb4bed104b78a",  # v0.407: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR107", 1): "sha256:e0ad31d8e15f6a788eb5cdfae554da98b4f59fc635cddd37f4f47d46fced729a",  # v0.408: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR108", 1): "sha256:8786cf684c0cdb29e1c87f734f61b0a45ac9916d489a73ee9440d7cbd1360459",  # v0.413: 開発用の部分的な集合
 })
 
 

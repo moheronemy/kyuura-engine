@@ -1293,6 +1293,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT'],
      'note': 'TE1 の規約に、相手のワザがトラッシュさせる経路を加えたもの'},
 })
+# v0.413（docs/play-convention-tr108-v0.413.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.410.md）の N1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.413.0',
+     'set': ['CS-KYUURA-PLAY-TR108', 1],
+     'document': 'docs/play-convention-tr108-v0.413.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.410.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD', 1],
+     'scenes': ['UNSUPPORTED_COPIED_ATTACK', 'UNSUPPORTED_MIRROR_MOVE_ATTACK', 'UNRESOLVED_VIRTUAL_ONCE_ATTACK'],
+     'note': 'HC9・VA1 の規約。写したワザの効果を写したポケモンが持つ規約に、1 回だけのワザの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
