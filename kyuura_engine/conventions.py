@@ -3731,9 +3731,41 @@ SETS = MappingProxyType({
                                     description="v0.386 の開発用の部分的な集合: CS-KYUURA-PLAY-TR91@1 の 92 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.387（docs/play-convention-tr93-v0.387.md）: ［すごいへんしん］のメタモンは、［へんしん］のメタモンの姿になっても、写した［へんしん］を使えない（SV3。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K13）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR93@1 だけに入れる
+TR93_SET_ID = "CS-KYUURA-PLAY-TR93"
+TR93_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K13 の案 A: 選んだメタモンと同じカードとしてあつかう。ただし、写した［へんしん］は使えない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR93_REFERENCES = ('docs/play-convention-tr93-v0.387.md',
+ 'docs/play-stop-decision-sheet-v0.370.md',
+ 'docs/super-transform-dark-pulse-v0.124.md',
+ 'docs/play-convention-tr74-v0.365.md')
+
+COPIED_TRANSFORM_NOT_USABLE_ID = "PC-COPIED-TRANSFORM-NOT-USABLE"
+
+_TR93_CONVENTIONS = (
+    Convention(COPIED_TRANSFORM_NOT_USABLE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［すごいへんしん］で［へんしん］を持つメタモンを選ぶと、そのメタモンと同じカードとしてあつかう。写した［へんしん］は使えず、続けて相手の対戦ポケモンの姿にはならない",
+               content={'adoption': TR93_ADOPTION,
+                        'applies_when': 'SV3 の停止コードで止める場面のうち、［すごいへんしん］で選んだポケモンが［へんしん］を持つとき',
+                        'paths': ['copied_transform'],
+                        'identification': '停止コード UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': '規約を当てた記録（持ち主・姿が変わったポケモンの場の番号・変身のもとの場の番号）', 'effect': '選んだメタモンの姿（名前・HP・タイプ・弱点・にげるエネルギー）になる。写した［へんしん］は、はたらかない', 'order': 'その姿になった操作の終わりに記録する。同じ組が続くあいだは、もう一度書かない'},
+                        'record': ['player', 'pokemon_id', 'target'],
+                        'unchanged': ['［すごいへんしん］を持つメタモンを選ぶ場面・回数に限りのある力を写す場面（SV3。止める）', 'すでに変身しているポケモン・自分自身を選ぶ場面（SV1。止める）', '選んだメタモンの姿があとで変わる場面（SV2。止める）', '化石のメタモンどうし（今までどおり）', '厳密側・既存の集合の停止']},
+               scenes=('UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER',), references=TR93_REFERENCES),
+)
+TR93_MEMBERS = tuple((c.id, c.version) for c in _TR93_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR93_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR93_SET_ID, 1): ConventionSet(TR93_SET_ID, 1, USAGE_DEVELOPMENT, SETS[(TR92_SET_ID, 1)].members + TR93_MEMBERS,
+                                    description="v0.387 の開発用の部分的な集合: CS-KYUURA-PLAY-TR92@1 の 93 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3863,6 +3895,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-MIRROR-MOVE-USES-PROCESSED-ATTACK", 1): "sha256:5f305fc1925e79bc54dc81adff9310f2417b0cd13c88d172f4651e111646b9dd",  # v0.384: 「オウムがえし」は、ほかのワザを使うワザを受けたとき、実際に処理したワザを出す（MM1）
     ("PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT", 1): "sha256:f7200e9189c71d6107707a301172db4cf6933cda85954312f341aaf6ddb17a77",  # v0.385: 「スケッチ」で写した「オウムがえし」を、ドーブルのワザとして説明どおり使う（HC9）
     ("PC-CARD-PLACED-FACE-DOWN-ON-FACE-UP-DECK", 1): "sha256:22104cf3e8fe71f51bb6b81d5fa3383bb94cd371223889e5dced457465e31209",  # v0.386: おもてのカードがある山札の上に置くカードは、うらにする（FU4）
+    ("PC-COPIED-TRANSFORM-NOT-USABLE", 1): "sha256:2a04c40c650843a188598930b5a2f09438067dedf7ea499755074d3bb7f7505f",  # v0.387: ［すごいへんしん］のメタモンは、［へんしん］のメタモンの姿になっても、写した［へんしん］を使えない（SV3）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3958,6 +3991,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR90", 1): "sha256:bdc9b082016ee70270984636428795a26d26f98dddd10e8c307eaa4e08199f30",  # v0.384: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR91", 1): "sha256:ddd0ab31efd87553ae6ee10fec2fff9a5db2795fd8fefe1749b72eb8d79608ca",  # v0.385: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR92", 1): "sha256:348acd20af28668cdf4e19ef6956152b736e9cdee8b9e9f19e6e1ec91bff9128",  # v0.386: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR93", 1): "sha256:3a4e6acdc98d14f7239f2d8e6513c1cde8812308c516a3fd4004009258d14922",  # v0.387: 開発用の部分的な集合
 })
 
 

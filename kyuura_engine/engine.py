@@ -160,6 +160,8 @@ from .effects import (
     copied_declared_power_problem,
     copied_shapeshift_lookup,
     copied_shapeshifts,
+    copied_transform_lookup,
+    copied_transforms,
     copied_source_use_problem,
     freeze_forms,
     freeze_revealed_form,
@@ -1022,13 +1024,15 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         for owner, pokemon in scram_powers_back(state, new):
             # v0.354（docs/play-convention-tr63-v0.354.md）: 続行規約があれば、力がもどった［ずらかる］をはたらかせず、記録を書く（``effects.scram_passed`` が読む）
             record_application(new, scram_restored_lookup(new), player=owner, pokemon_id=pokemon.pokemon_id, amount=pokemon.damage)
-        copied = copied_shapeshifts(new)
-        if copied and copied_shapeshift_lookup(new) is not None:
-            # v0.365（docs/play-convention-tr74-v0.365.md）: 続行規約で、メタモンが「ばける」を持つカードの姿になった（新しい組だけ記録する）
-            before = copied_shapeshifts(state)
-            for owner, pokemon_id, source in copied:
-                if (owner, pokemon_id, source) not in before:
-                    record_application(new, copied_shapeshift_lookup(new), player=owner, pokemon_id=pokemon_id, target=source)
+        # v0.365（docs/play-convention-tr74-v0.365.md）: 続行規約で、メタモンが「ばける」を持つカードの姿になった（新しい組だけ記録する）
+        # v0.387（docs/play-convention-tr93-v0.387.md）: ［すごいへんしん］のメタモンが、［へんしん］を持つカードの姿になった（同じ）
+        for found_in, lookup_in in ((copied_shapeshifts, copied_shapeshift_lookup), (copied_transforms, copied_transform_lookup)):
+            copied = found_in(new)
+            if copied and lookup_in(new) is not None:
+                before = found_in(state)
+                for owner, pokemon_id, source in copied:
+                    if (owner, pokemon_id, source) not in before:
+                        record_application(new, lookup_in(new), player=owner, pokemon_id=pokemon_id, target=source)
         # 残りHPが「10」で力がはたらく［ずらかる］が残っていれば、決まった時点で確かめていない経路（エンジンの不具合）。ワザの途中の決定を待つ間は、決定のあとの時点で確かめる
         if not (new.decision is not None and new.decision.resume == "attack") and scram_unsettled(new):
             raise RuntimeError(f"残りHPが「10」で［ずらかる］の力がはたらくポケモン {scram_unsettled(new)} が残っている（確かめる時点がない経路。エンジンの不具合）")

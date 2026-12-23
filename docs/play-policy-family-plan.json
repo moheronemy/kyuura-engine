@@ -13732,7 +13732,11 @@
     "docs/super-transform-dark-pulse-v0.124.md"
    ],
    "candidate": null,
-   "individual_reason": "へんしん・ばける・すごいへんしん・思い出す・スケッチなど、1 つのカードの仕組みの中の問い（同じ仕組みのコードはまとめて判断できるが、ほかのカードに広げない）"
+   "individual_reason": "へんしん・ばける・すごいへんしん・思い出す・スケッチなど、1 つのカードの仕組みの中の問い（同じ仕組みのコードはまとめて判断できるが、ほかのカードに広げない）",
+   "adopted_convention": [
+    "PC-COPIED-TRANSFORM-NOT-USABLE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS",

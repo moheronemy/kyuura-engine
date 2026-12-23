@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr93/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr93-v0.387.md",
+ "branch": "claude/k13-copied-transform-v0387",
+ "base_commit": "afd8b10",
+ "engine_version": "0.387.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K13",
+  "statements": [
+   "案 A: 選んだメタモンと同じカードとしてあつかう。ただし、写した［へんしん］は使えない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-TRANSFORM-NOT-USABLE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:2a04c40c650843a188598930b5a2f09438067dedf7ea499755074d3bb7f7505f",
+  "scenes": [
+   "UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_transform"
+  ],
+  "rulings": "SV3",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR93",
+  "version": 1,
+  "digest": "sha256:3a4e6acdc98d14f7239f2d8e6513c1cde8812308c516a3fd4004009258d14922",
+  "members": 94,
+  "based_on": "CS-KYUURA-PLAY-TR92@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "1b0575e",
+  "set": "CS-KYUURA-PLAY-TR93@1",
+  "games": 1,
+  "calls": [
+   1414
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr93_v0_387.py",
+  "new_tests": 10,
+  "full": [
+   {
+    "commit": "1b0575e",
+    "modules": 561,
+    "tests": 11438,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "43877a9",
+    "modules": 561,
+    "tests": 11438,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

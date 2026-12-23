@@ -1098,6 +1098,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_FACE_UP_DECK_PLACE_TOP'],
      'note': 'FU4 の規約（置くカードはうらにする）。見てもどす（FU5）・移す（FU6）・確かめる（FU2）は入っていない'},
 })
+# v0.387（docs/play-convention-tr93-v0.387.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K13 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-TRANSFORM-NOT-USABLE": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.387.0',
+     'set': ['CS-KYUURA-PLAY-TR93', 1],
+     'document': 'docs/play-convention-tr93-v0.387.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-TRANSFORM-NOT-USABLE', 1],
+     'scenes': ['UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER'],
+     'note': 'SV3 の規約のうち、［へんしん］のメタモンを選ぶ場面。［すごいへんしん］のメタモン・使用回数の場面は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
