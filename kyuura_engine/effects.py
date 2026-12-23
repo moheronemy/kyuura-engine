@@ -2028,6 +2028,10 @@ def rainbow_as_typed_recorded(state: GameState, pokemon: PokemonInPlay, energy_t
     return False
 
 
+TRANSFORM_DISCARD_EACH_PATH = "discard_each_type"  # v0.393: TE1 の続行規約の経路（色ごとに 1 枚ずつトラッシュする。「しゃくねつのほのお」）
+TRANSFORM_DISCARD_BONUS_PATH = "optional_discard_bonus"  # v0.393: 同じ（のぞむなら決まった枚数までトラッシュし、その数でダメージを追加する。「かえんじごく」）
+
+
 def transform_any_color_recorded(state: GameState, pokemon: PokemonInPlay, element: str, energy_type: EnergyType) -> bool:
     """v0.275（docs/play-convention-tr28-v0.275.md）: 今のワザ（最後のログ ``attack`` のあと）で、TE1 の続行規約を ``pokemon`` のこの要素・この色に当てた記録があるか
     （決定の形の確かめが、選べるものを規約の読み方で求めるときに使う。記録は ``resolution.programs.transform_any_color`` が書く）。"""
@@ -33855,7 +33859,9 @@ class OptionalDiscardEnergyBonusDamage(AttackEffect):
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
         owner, attacker = state.find_pokemon(use.pokemon_id)
         holders = [attacker] + (list(state.players[owner].bench) if self.include_bench else [])
-        options = [uid for pokemon in holders for uid in attached_basic_energy(state, pokemon, self.energy_type)]
+        # v0.393: TE1 の続行規約を当てたポケモンは、ついているどのカードも選べる
+        options = [uid for pokemon in holders for uid in (pokemon.energy if transform_any_color_recorded(state, pokemon, TRANSFORM_DISCARD_BONUS_PATH, self.energy_type)
+                                                          else attached_basic_energy(state, pokemon, self.energy_type))]
         top = len(options) if self.max_cards is None else min(self.max_cards, len(options))
         return _decision_form(decision, _label(state, use), kind=DISCARD_ENERGY, player=use.player, choices=(0, top), options=options)
 
@@ -33950,8 +33956,11 @@ class DiscardEachTypeThenDamage(AttackEffect):
         index = decision.context_value("type_index")
         if not isinstance(index, int) or not 0 <= index < len(self.types):
             return [f"「{_label(state, use)}」の決定の色の位置 {index!r} が正しくない"]
+        # v0.393: TE1 の続行規約を当てた色は、ついているどのカードも選べる。前の色に選んだカードは除く
+        any_color = transform_any_color_recorded(state, attacker, TRANSFORM_DISCARD_EACH_PATH, self.types[index])
+        cards = list(attacker.energy) if any_color else attached_basic_energy(state, attacker, self.types[index])
         return _decision_form(decision, _label(state, use), kind=DISCARD_ENERGY, player=use.player, choices=(1, 1),
-                              options=attached_basic_energy(state, attacker, self.types[index]))
+                              options=[uid for uid in cards if uid not in (decision.context_value("chosen") or ())])
 
     def damage_profile(self, state: GameState, use: AttackUse) -> DamageProfile:
         attack = attack_of(state, use.key)

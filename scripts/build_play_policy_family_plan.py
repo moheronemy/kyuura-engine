@@ -1150,6 +1150,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SPECIAL_POISON_OVERWRITE'],
      'note': 'TP3 の規約。「キョウ」の効果との順番（KG1）は入っていない'},
 })
+# v0.393（docs/play-convention-tr97-v0.393.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.389.md）の L2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.393.0',
+     'set': ['CS-KYUURA-PLAY-TR97', 1],
+     'document': 'docs/play-convention-tr97-v0.393.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.389.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT'],
+     'note': 'TE1 の規約に、色ごとのトラッシュと、のぞむならのトラッシュの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

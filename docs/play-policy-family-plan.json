@@ -14296,6 +14296,10 @@
     [
      "PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED",
      1
+    ],
+    [
+     "PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS",
+     1
     ]
    ]
   },

@@ -2274,7 +2274,7 @@
    "func": "_ask",
    "player": "run.player",
    "options": [
-    "self.options(run, index)"
+    "self.options(run, index, chosen)"
    ],
    "max": [
     "1"

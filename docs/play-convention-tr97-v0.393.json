@@ -1,0 +1,90 @@
+{
+ "format": "kyuura-play-convention-tr97/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr97-v0.393.md",
+ "branch": "claude/l2-transform-discards-v0393",
+ "base_commit": "ba253dd",
+ "engine_version": "0.393.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.389.md",
+  "item": "L2",
+  "statements": [
+   "案 A: どの色のカードでも、「炎」「雷」エネルギーカードとして選べる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-ENERGY-ANY-COLOR-DISCARDS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:7e14cf0ee0131a0ff405914bec4b8b59a19e88cac8b5036388c2765f6b08cfa7",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_ENERGY_COUNT"
+  ],
+  "paths": [
+   "extra_energy_damage_mixed",
+   "discard_each_type",
+   "optional_discard_bonus"
+  ],
+  "rulings": "TE1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element",
+   "energy_type"
+  ],
+  "replaces": "PC-TRANSFORM-ENERGY-ANY-COLOR-EXTENDED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR97",
+  "version": 1,
+  "digest": "sha256:26e2bf65b066ec88588f6bb9befad312e165c11143955bf73e4852313a97666c",
+  "members": 95,
+  "based_on": "CS-KYUURA-PLAY-TR96@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "dc1072a",
+  "set": "CS-KYUURA-PLAY-TR97@1",
+  "games": 1,
+  "calls": [
+   661
+  ],
+  "rejections_before": 7,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr97_v0_393.py",
+  "new_tests": 14,
+  "full": [
+   {
+    "commit": "dc1072a",
+    "modules": 566,
+    "tests": 11496,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "8880a67",
+    "modules": 566,
+    "tests": 11496,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
