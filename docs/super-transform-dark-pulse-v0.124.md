@@ -107,7 +107,7 @@ CR-TRANSFORM-NAME-AND-KIND・CR-TRANSFORM-BABY-RULE・CR-TRANSFORM-KEEPS-OWN-STA
   - ［すごいへんしん］の SV3・SV4（5 章）。
   - エンジンの未対応（`UNSUPPORTED_TRANSFORM_COPIED_POWER`。研究上の未解決ではない）: 写すことを確かめていない宣言する特殊能力（確かめたのは `COPY_VERIFIED_DECLARED` の 4 つ:
     `RemoveOwnCounterOncePerTurn`・`HealOwnPokemonOnHeads`・`EnergyTransfer`・`DiscardThenDraw`）と、ワザを供給する常時の力（`COPY_UNSUPPORTED_EFFECTS`・`supplies_attacks`。
-    ［サイコリンク］・［にんぎょうつかい］など）。
+    ［サイコリンク］・［にんぎょうつかい］など）。［ものまね］は [v0.398](copied-mimic-v0.398.md) で写せるようになった。
 - 場に出たときの特殊能力を写しても、変身は新しく場に出たことではない（CR-TRANSFORM-NOT-NEWLY-PLAYED）ので、使う機会を出しません。
 
 ### 3.2 自分の状態を保つ
