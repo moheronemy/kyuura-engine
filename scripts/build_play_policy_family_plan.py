@@ -1267,6 +1267,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT'],
      'note': 'TE1 の規約に、数ぶんコインを投げる経路を加えたもの'},
 })
+# v0.407（docs/play-convention-tr106-v0.407.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.401.md）の M2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-STADIUM-REPLACED-KNOCKOUT": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.407.0',
+     'set': ['CS-KYUURA-PLAY-TR106', 1],
+     'document': 'docs/play-convention-tr106-v0.407.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.401.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-STADIUM-REPLACED-KNOCKOUT', 1],
+     'scenes': ['UNRESOLVED_MAX_HP_DROP'],
+     'note': 'MH1 の規約のうち、手札から出したスタジアムと入れかわる場面'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

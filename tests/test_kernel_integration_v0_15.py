@@ -221,7 +221,9 @@ class DependencyTest(unittest.TestCase):
                                  "_prize_first_decision_problems",
                                  # v0.260: トレーナーの 1 つの段（``_trainer_step``）と、［でんせつのからだ］で効果が起こらない終わり方（``_legend_body_no_effect``）は
                                  # 設定（``resolution.Context``）を渡すだけ（docs/play-convention-tr13-v0.260.md 2 章）
-                                 "_trainer_step", "_legend_body_no_effect"})
+                                 "_trainer_step", "_legend_body_no_effect",
+                                 # v0.407: スタジアムが入れかわって最大HP が下がったポケモンのきぜつ（``resolution.settle_after_stadium``。docs/play-convention-tr106-v0.407.md）
+                                 "_play_stadium"})
         trial_names = {
             node.attr
             for function in functions if function.name in ("_decision_has_unstopped_answer", "_trainer_dead_end")

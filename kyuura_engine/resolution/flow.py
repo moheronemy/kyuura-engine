@@ -1185,8 +1185,9 @@ def _promotions_after_judge(res: Resolution, then) -> None:
     state = res.state
     order = (1 - state.current_player, state.current_player)
     queue = tuple(p for p in order if state.players[p].active is None)
-    if then == CONTINUE_TURN and len(queue) > 1:
-        # v0.42: 特殊能力の処理のあと（1 回の使用できぜつする・場をはなれるのは 1 匹）は、両方のバトル場が空くことはない
+    if then == CONTINUE_TURN and len(queue) > 1 and not E.stadium_replaced_knockouts(state):
+        # v0.42: 特殊能力の処理のあと（1 回の使用できぜつする・場をはなれるのは 1 匹）は、両方のバトル場が空くことはない。v0.407: スタジアムが入れかわったときの同時のきぜつは、両方が空く
+        # ことがある（番でないプレイヤーから出す。GR-2000-P323-KNOCKOUT。``order``）
         raise RuntimeError("特殊能力の処理のあとで両方のプレイヤーがバトル場に出そうとした（エンジンの不具合）")
     # v0.253: ポケモンチェックの「どく」で両方のバトル場が空いたら、次の番のプレイヤーから出す（``order``。docs/pokemon-check-double-knockout-v0.253.md）
     _next_promotion_or_end(res, queue, then)
@@ -1476,6 +1477,19 @@ def after_retreat(state: GameState, ctx: Context, player: int, retreated) -> Non
     except OpenQuestion as question:
         raise to_error(question.key, question.detail, question.error) from None
     _after_knockouts(res, _knock_out_all(state, gone, timing="retreat"), CONTINUE_TURN, candidates)
+
+
+def settle_after_stadium(state: GameState, ctx: Context) -> None:
+    """v0.407（docs/play-convention-tr106-v0.407.md。MH1。決定用の一覧の M2）: 手札から出したスタジアムと入れかわって、最大HPがのっているダメージ以下に下がったポケモンのきぜつの処理
+    （``timing`` は ``"trainer"``）→ サイド → 勝ち負け → バトル場に出す → 同じ番。続行規約を当てたときだけ呼ぶ。"""
+    res = Resolution(state, catalog=ctx.catalog, trace=ctx.trace, dormant=dormant_scram(ctx.original))
+    gone = knocked(res)
+    try:
+        scram_restored_question(res, gone)
+        candidates = capture_post_knockout(res, gone)
+    except OpenQuestion as question:
+        raise to_error(question.key, question.detail, question.error) from None
+    _after_knockouts(res, _knock_out_all(state, gone, timing="trainer"), CONTINUE_TURN, candidates)
 
 
 def after_stadium(state: GameState, ctx: Context) -> None:

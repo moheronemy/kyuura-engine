@@ -1,0 +1,86 @@
+{
+ "format": "kyuura-play-convention-tr106/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr106-v0.407.md",
+ "branch": "claude/m2-hideout-replaced-v0407",
+ "base_commit": "8a2b3b1",
+ "engine_version": "0.407.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.401.md",
+  "item": "M2",
+  "statements": [
+   "案 A: スタジアムを出したすぐあとに、きぜつさせる。両方のプレイヤーのポケモンが下がったら、同時のきぜつとする"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-STADIUM-REPLACED-KNOCKOUT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:80cf0178b1292b33008ae4d9e2d1a9d09678f9660ff2af8b6407cd0f0758ab43",
+  "scenes": [
+   "UNRESOLVED_MAX_HP_DROP"
+  ],
+  "paths": [
+   "stadium_replaced"
+  ],
+  "rulings": "MH1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target_owner",
+   "card"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR106",
+  "version": 1,
+  "digest": "sha256:cd812b0e5219a8b7ed6c774b5f6d166f49f2f0e1615c79c5fcbdb4bed104b78a",
+  "members": 98,
+  "based_on": "CS-KYUURA-PLAY-TR105@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "f2766df",
+  "set": "CS-KYUURA-PLAY-TR106@1",
+  "games": 1,
+  "calls": [
+   1676
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr106_v0_407.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "f2766df",
+    "modules": 579,
+    "tests": 11621,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "94bb73a",
+    "modules": 579,
+    "tests": 11621,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
