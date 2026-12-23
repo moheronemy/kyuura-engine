@@ -4528,9 +4528,44 @@ SETS = MappingProxyType({
                                     description="v0.420 の開発用の部分的な集合: CS-KYUURA-PLAY-TR113@1 の 100 規約のうち、PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD@1 と PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR@1 を、その箇所と新しい経路を持つ PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED@1 に入れかえた 99 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.421（docs/play-convention-tr115-v0.421.md）: オニスズメの「オウムがえし」で、受けた「バトル場をはなれられない」効果も、1 度だけ与える（OM1。2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O4）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR115@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.367 の PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR115_SET_ID = "CS-KYUURA-PLAY-TR115"
+TR115_ADOPTION = "利用者の決定（2026-12-24。決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O4 の案 A: ダメージといっしょに、その効果も 1 度だけ与える。相手は、次の相手の番が終わるまで、バトル場をはなれられない。コインは投げない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR115_REFERENCES = ('docs/play-convention-tr115-v0.421.md',
+ 'docs/play-stop-decision-sheet-v0.417.md',
+ 'docs/play-convention-tr76-v0.367.md',
+ 'docs/active-leave-locks-v0.93.md')
+
+MIRROR_MOVE_REFLECT_ONCE_LEAVE_LOCK_ID = "PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK"
+
+_TR115_CONVENTIONS = (
+    Convention(MIRROR_MOVE_REFLECT_ONCE_LEAVE_LOCK_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "オニスズメの「オウムがえし」は、前の相手の番に相手のワザで受けた続く効果が「バトル場をはなれられない」効果 1 つだけのときも、それを 1 度だけ与える。与えた効果は、もとのワザの説明と同じ長さだけ続く。効果を決めるコインは投げない。ほかの場面は、PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN@1 と同じ",
+               content={'adoption': TR115_ADOPTION,
+                        'applies_when': 'OM1 の停止コードで止める場面のうち、PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN@1 と同じ場面と、受けた続く効果が「バトル場をはなれられない」効果 1 つだけで、その長さが番だけで決まるとき',
+                        'earlier_sites': 'PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['poison', 'retreat_lock', 'attack_check', 'damage_taken', 'leave_lock'],
+                        'path_meanings': {'leave_lock': '「バトル場をはなれられない」効果（長さと、きぜつの例外は、受けたワザの説明どおり）'},
+                        'identification': '停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '受けたダメージを与えてから、受けた効果を 1 度だけ与える。はたらく番は、「オウムがえし」を使った番から数える', 'log': 'v0.367 と同じ項目（element は与える効果の種類）のあとに、与えるものの記録'},
+                        'record': ['player', 'source', 'pokemon_id', 'element'],
+                        'unchanged': ['続く効果を 2 つ以上受けた・マヒもいっしょに受けた場面（「どくしばり」など。止める）', '「このカードがバトル場にいるかぎり」と書く効果（「くいつく」。止める）', 'ほかの続く効果（止める）', 'ワザ以外で受けたもの（OM2 の規約のとおり）', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN', 1),),
+               scenes=('UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT',), references=TR115_REFERENCES),
+)
+TR115_MEMBERS = tuple((c.id, c.version) for c in _TR115_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR115_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR115_SET_ID, 1): ConventionSet(TR115_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR114_SET_ID, 1)].members if m not in (('PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN', 1),)) + TR115_MEMBERS,
+                                    description="v0.421 の開発用の部分的な集合: CS-KYUURA-PLAY-TR114@1 の 99 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN@1 を、その箇所と新しい経路を持つ PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK@1 に入れかえた 99 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4682,6 +4717,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT", 1): "sha256:da06e4f71532b062c7f33ad405c98c00971d2e7f45a20425f7f06b91e29abed1",  # v0.418: バトル場をはなれて「きょだいか」の効果が消え、最大HP がのっているダメージ以下に下がったポケモンを、すぐあとに「きぜつ」させる（MH1）
     ("PC-SCRAM-NOT-WHILE-LEAVE-LOCKED", 1): "sha256:9b505223ed9115430ae5b04fe1a9abf2f522bd7131fcf082b8ef4576f4026547",  # v0.419: 「バトル場をはなれられない」効果を受けているあいだに残りHPが「10」になった［ずらかる］は、はたらかない（AL3）
     ("PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED", 1): "sha256:2ea6d5b9c0b65fc1ff9e66ecaa384d84b508e7d79909e1e0f033a611a4310744",  # v0.420: 変身しているメタモンの「デンキとばし」は、どの色の基本エネルギーカードも「雷」として、控えにつけかえられる（TE1・SV5）
+    ("PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK", 1): "sha256:167dc68ab1ce09f7ac5530b76e5878b646297c4b749166c75bfbabf2d5776b91",  # v0.421: オニスズメの「オウムがえし」で、受けた「バトル場をはなれられない」効果も、1 度だけ与える（OM1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4799,6 +4835,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR112", 1): "sha256:74f03c62a1e6fa29a72834ae028102ee74ef923f0d087b5fc9632edcb8ab095b",  # v0.418: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR113", 1): "sha256:f8c2ef314e69441d5b49c4a1fd7e4a1d924a95bad5581cd924999c27286ac705",  # v0.419: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR114", 1): "sha256:06a4f166890985aaab7c253334adcdf858aa66b439624f035810420495b044c3",  # v0.420: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR115", 1): "sha256:03be5c6fb74a727a09e947488c2ec98f2fd54d7a3b8d8939c2d133910223f0a6",  # v0.421: 開発用の部分的な集合
 })
 
 

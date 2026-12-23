@@ -9847,7 +9847,8 @@ class ReflectCheck(Element):
             code = QUESTIONS["mirror_move_lasting_effect"].code
             lookup = continuation_for(state, code)
             statuses = [kind for kind in record.reached if kind in (SLEEP, CONFUSION, PARALYSIS)]
-            if lasting in ([POISON], [E.RETREAT_LOCK_ELEMENT], [E.ATTACK_CHECK_ELEMENT], [E.DAMAGE_TAKEN_ELEMENT]):  # v0.367: 受けるダメージが「+20」される効果（TR76 からの集合）
+            if lasting in ([POISON], [E.RETREAT_LOCK_ELEMENT], [E.ATTACK_CHECK_ELEMENT], [E.DAMAGE_TAKEN_ELEMENT], [E.LEAVE_LOCK_ELEMENT]):
+                # v0.367: 受けるダメージが「+20」される効果（TR76 からの集合）。v0.421: 「バトル場をはなれられない」効果（TR115 からの集合）
                 # v0.331（docs/play-convention-tr52-v0.331.md。決定用の一覧の H4）: どく・「にげる」の禁止・手順 4 のコインの効果も、その経路を持つ続行規約（TR52 からの集合）があれば、
                 # 1 度だけ与える。量・期間などは、受けたワザの説明（登録の要素）どおり。受けたワザのその効果の要素を 1 つに決められない・特殊状態もいっしょに受けたなら、今までどおり止める
                 from ..conventions import continuation_for_path
@@ -9929,8 +9930,10 @@ def received_element(run: AttackRun, record, kind: str):
         return None
     found = [element for element in builder(effect) if kind in element.opponent_elements]
     expected = {POISON: Status, E.RETREAT_LOCK_ELEMENT: OpponentRetreatLock, E.ATTACK_CHECK_ELEMENT: OpponentAttackCheck,
-                E.DAMAGE_TAKEN_ELEMENT: OpponentDamageTakenBonus}[kind]
-    return found[0] if len(found) == 1 and type(found[0]) is expected else None
+                E.DAMAGE_TAKEN_ELEMENT: OpponentDamageTakenBonus, E.LEAVE_LOCK_ELEMENT: OpponentPeriodLock}[kind]
+    if len(found) != 1 or type(found[0]) is not expected or kind == E.LEAVE_LOCK_ELEMENT and (found[0].while_source_active or found[0].ends_on):
+        return None  # v0.421: 「このカードがバトル場にいるかぎり」（くいつく）は、与えたときの「このカード」が決まらないので当てない
+    return found[0]
 
 
 @dataclass(frozen=True)
@@ -9963,6 +9966,8 @@ class ReflectedOpponentLock(Element):
         source = received_element(run, record, self.element)
         if self.element == E.DAMAGE_TAKEN_ELEMENT:
             given = OpponentDamageTakenBonus(source.amount, source.start, source.end)  # v0.367: 量と、使った番から数える長さは、受けたワザの要素の値
+        elif self.element == E.LEAVE_LOCK_ELEMENT:
+            given = OpponentPeriodLock(source.lock, source.start, source.end, knockout_exception=source.knockout_exception)  # v0.421: 長さ・きぜつの例外も同じ。コインは投げない
         else:
             given = OpponentRetreatLock() if self.element == E.RETREAT_LOCK_ELEMENT else OpponentAttackCheck(single_use=source.single_use, lasting=source.lasting)
         return given.run(run)
@@ -12304,7 +12309,8 @@ BUILDERS: dict[type, Any] = {
     E.ReflectReceivedDamageAndEffects: lambda e: (ReflectCheck(), ReflectedDamage(OPP, ReceivedDamageAmount()), ReflectedParalysis(PARALYSIS, reparalysis_check=True),
                                          ReflectedLasting(SLEEP), ReflectedLasting(CONFUSION),
                                          ReflectedPoison(POISON), ReflectedOpponentLock(E.RETREAT_LOCK_ELEMENT), ReflectedOpponentLock(E.ATTACK_CHECK_ELEMENT),  # v0.331
-                                         ReflectedOpponentLock(E.DAMAGE_TAKEN_ELEMENT)),  # v0.367
+                                         ReflectedOpponentLock(E.DAMAGE_TAKEN_ELEMENT),  # v0.367
+                                         ReflectedOpponentLock(E.LEAVE_LOCK_ELEMENT)),  # v0.421
     E.DamageThenReturnOpponentToHand: lambda e: (Damage(OPP, Printed()), ReturnOpponentToHand()),
     # v0.72（docs/status-coins-effect-reuse-v0.72.md）
     E.CoinsHeadsTimesBonusDamage: lambda e: (Damage(OPP, PrintedPlusHeadsTimes(e.coins, e.per)),),

@@ -21228,6 +21228,7 @@ MIRROR_MOVE_REFLECT_TEXT = "前の相手の番に、このカードが受けた�
 LASTING_RECEIVED_ELEMENTS = frozenset({POISON, SLEEP, CONFUSION, ATTACK_LOCK_ELEMENT, REDUCED_DAMAGE_ELEMENT, ATTACK_CHECK_ELEMENT, RETREAT_LOCK_ELEMENT,
                                        WEAKNESS_CHANGE_ELEMENT, RESISTANCE_CHANGE_ELEMENT, MAX_HP_ELEMENT, POWER_LOCK_ELEMENT, ATTACH_LOCK_ELEMENT,
                                        ATTACH_STATUS_ELEMENT, EVOLUTION_LOCK_ELEMENT,
+                                       LEAVE_LOCK_ELEMENT,  # v0.421: 「バトル場をはなれられない」効果も、続く効果（v0.420 まではエンジンの未対応の停止だった）
                                        DAMAGE_TAKEN_ELEMENT})  # v0.367: 受けるワザのダメージが「+20」される効果も、続く効果（v0.366 まではエンジンの未対応の停止だった）
 # 返せる受けた要素（ダメージ・マヒ。どちらも「1回で消える」の読み方によらない）
 REFLECTABLE_RECEIVED_ELEMENTS = frozenset({DAMAGE_ELEMENT, PARALYSIS})
