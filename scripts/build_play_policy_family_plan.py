@@ -1384,6 +1384,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT', 'UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS'],
      'note': 'TE1 の規約と SV5 の規約をまとめ、1 枚選んで控えにつけかえる経路を加えたもの'},
 })
+# v0.421（docs/play-convention-tr115-v0.421.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.417.md）の O4 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.421.0',
+     'set': ['CS-KYUURA-PLAY-TR115', 1],
+     'document': 'docs/play-convention-tr115-v0.421.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.417.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK', 1],
+     'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
+     'note': 'OM1 の規約に、「バトル場をはなれられない」効果の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

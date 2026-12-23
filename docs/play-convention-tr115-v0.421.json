@@ -1,0 +1,90 @@
+{
+ "format": "kyuura-play-convention-tr115/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr115-v0.421.md",
+ "branch": "claude/o4-mirror-move-leave-lock-v0421",
+ "base_commit": "d527481",
+ "engine_version": "0.421.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.417.md",
+  "item": "O4",
+  "statements": [
+   "案 A: ダメージといっしょに、その効果も 1 度だけ与える。相手は、次の相手の番が終わるまで、バトル場をはなれられない。コインは投げない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:167dc68ab1ce09f7ac5530b76e5878b646297c4b749166c75bfbabf2d5776b91",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"
+  ],
+  "paths": [
+   "poison",
+   "retreat_lock",
+   "attack_check",
+   "damage_taken",
+   "leave_lock"
+  ],
+  "rulings": "OM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-MIRROR-MOVE-REFLECT-ONCE-DAMAGE-TAKEN"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR115",
+  "version": 1,
+  "digest": "sha256:03be5c6fb74a727a09e947488c2ec98f2fd54d7a3b8d8939c2d133910223f0a6",
+  "members": 99,
+  "based_on": "CS-KYUURA-PLAY-TR114@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "03c986b",
+  "set": "CS-KYUURA-PLAY-TR115@1",
+  "games": 1,
+  "calls": [
+   20310
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr115_v0_421.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "03c986b",
+    "modules": 591,
+    "tests": 11749,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "fe06eb7",
+    "modules": 591,
+    "tests": 11749,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
