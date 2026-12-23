@@ -2038,7 +2038,7 @@ def transform_any_color_recorded(state: GameState, pokemon: PokemonInPlay, eleme
     for event in reversed(state.log):
         if event["kind"] in ("attack", "turn_end"):
             return False
-        if (event["kind"] == "convention_applied" and event.get("code") == "UNRESOLVED_TRANSFORM_ENERGY_COUNT" and event.get("pokemon_id") == pokemon.pokemon_id
+        if (event["kind"] == "convention_applied" and event.get("code") in (TRANSFORM_ENERGY_COUNT_CODE, SUPER_TRANSFORM_ENERGY_CODE) and event.get("pokemon_id") == pokemon.pokemon_id
                 and event.get("element") == element and event.get("energy_type") == energy_type.value):
             return True
     return False
@@ -38518,6 +38518,8 @@ def energy_color_presence(state: GameState, pokemon: PokemonInPlay, color: Energ
                 error = color_cause_error(card_color_cause(state, pokemon, uid) or "ce1", f"ポケモン {pokemon.pokemon_id} のカード {uid} の「{color.ja}」エネルギー")
         problem = problem or error
     if problem is None and pokemon.energy and any_color_energy(state, pokemon):
+        if current_form(state, pokemon).kind == FORM_SUPER_TRANSFORM:  # v0.414: ［すごいへんしん］は SV5（v0.413 までは TE1 のコード。止める場面は同じ）
+            return False, UnsupportedError(SUPER_TRANSFORM_ENERGY_CODE, f"ポケモン {pokemon.pokemon_id}・「{color.ja}」エネルギーがついているか: {SUPER_TRANSFORM_ENERGY_REASON}")
         problem = UnsupportedError(TRANSFORM_ENERGY_COUNT_CODE, f"ポケモン {pokemon.pokemon_id}・「{color.ja}」エネルギーがついているか（［へんしん］の「どの色のエネルギーとしても」）")
     return False, problem
 

@@ -1417,7 +1417,11 @@ def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ene
     from ..conventions import continuation_for, continuation_for_path, record_application
 
     code = QUESTIONS["transform_energy_count"].code
-    lookup = continuation_for_path(run.state, code, site) if site in TRANSFORM_PATHS else continuation_for(run.state, code)
+    if E.current_form(run.state, pokemon).kind == E.FORM_SUPER_TRANSFORM:
+        # v0.414（docs/play-convention-tr109-v0.414.md。SV5。決定用の一覧の N3）: ［すごいへんしん］は、その場面の続行規約の経路（箇所の名前は TE1 の規約と同じ）
+        lookup = continuation_for_path(run.state, QUESTIONS["super_transform_energy_count"].code, site)
+    else:
+        lookup = continuation_for_path(run.state, code, site) if site in TRANSFORM_PATHS else continuation_for(run.state, code)
     if lookup is None:
         return False
     if not all(run.state.card_def(uid).is_basic_energy for uid in pokemon.energy):
@@ -1471,10 +1475,10 @@ def transform_energy_question(run: AttackRun, pokemon: PokemonInPlay, energy_typ
     any_color = False
     if len(E.energy_type_readings(run.state, pokemon, energy_type)) > 1:
         detail = f"ポケモン {pokemon.pokemon_id}・「{energy_type.ja}」エネルギー"
-        if E.current_form(run.state, pokemon).kind == E.FORM_SUPER_TRANSFORM:
-            # v0.124（SV5）: ［すごいへんしん］のメタモンの色のエネルギーを数える・選ぶ（UQ-SUPER-TRANSFORM-ENERGY-COLORS。支払いの 8 色とは別の問い）
-            raise run.res.question("transform_energy_count", detail, UnsupportedError(E.SUPER_TRANSFORM_ENERGY_CODE, f"{detail}: {E.SUPER_TRANSFORM_ENERGY_REASON}"))
         any_color = any_color_site is not None and transform_any_color(run, pokemon, energy_type, any_color_site, record=record)
+        if not any_color and E.current_form(run.state, pokemon).kind == E.FORM_SUPER_TRANSFORM:
+            # v0.124（SV5）: ［すごいへんしん］のメタモンの色のエネルギーを数える・選ぶ（UQ-SUPER-TRANSFORM-ENERGY-COLORS。支払いの 8 色とは別の問い）
+            raise run.res.question("super_transform_energy_count", detail, UnsupportedError(E.SUPER_TRANSFORM_ENERGY_CODE, f"{detail}: {E.SUPER_TRANSFORM_ENERGY_REASON}"))
         if not any_color:
             raise run.res.question("transform_energy_count", detail)
     # v0.58（RB1）: レインボーエネルギーが、説明の「「X」エネルギー(カード)」に当たるかが決まらない（数える・選べるカードが変わる）なら止める。

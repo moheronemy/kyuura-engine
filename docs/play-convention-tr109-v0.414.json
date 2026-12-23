@@ -1,0 +1,96 @@
+{
+ "format": "kyuura-play-convention-tr109/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr109-v0.414.md",
+ "branch": "claude/n3-super-transform-energy-v0414",
+ "base_commit": "0ba74d2",
+ "engine_version": "0.414.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.410.md",
+  "item": "N3",
+  "statements": [
+   "案 A: ［へんしん］のメタモンと同じに、数えるときも選ぶときも、どの色としてもあつかう"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:ac49d366d88bf02d3516b9c93c1c131035c098eac936b111a7695da0421b93f8",
+  "scenes": [
+   "UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS"
+  ],
+  "paths": [
+   "extra_energy_damage",
+   "discard_own_energy",
+   "extra_energy_damage_mixed",
+   "discard_each_type",
+   "optional_discard_bonus",
+   "own_energy_coins",
+   "opponent_discard_until_tails"
+  ],
+  "rulings": "SV5",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element",
+   "energy_type"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR109",
+  "version": 1,
+  "digest": "sha256:5df931167e606abc43dffdc6749927a1df9d8010527982af92aeb916ff5c7013",
+  "members": 99,
+  "based_on": "CS-KYUURA-PLAY-TR108@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "40c99f6",
+  "set": "CS-KYUURA-PLAY-TR109@1",
+  "games": 1,
+  "calls": [
+   9103
+  ],
+  "rejections_before": 7,
+  "rejections_after": 0,
+  "other_rejections": {
+   "UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER": 1
+  },
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 5,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr109_v0_414.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "40c99f6",
+    "modules": 585,
+    "tests": 11671,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "e4927c3",
+    "modules": 585,
+    "tests": 11671,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

@@ -1306,6 +1306,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNSUPPORTED_COPIED_ATTACK', 'UNSUPPORTED_MIRROR_MOVE_ATTACK', 'UNRESOLVED_VIRTUAL_ONCE_ATTACK'],
      'note': 'HC9・VA1 の規約。写したワザの効果を写したポケモンが持つ規約に、1 回だけのワザの経路を加えたもの'},
 })
+# v0.414（docs/play-convention-tr109-v0.414.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.410.md）の N3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.414.0',
+     'set': ['CS-KYUURA-PLAY-TR109', 1],
+     'document': 'docs/play-convention-tr109-v0.414.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.410.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR', 1],
+     'scenes': ['UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS'],
+     'note': 'SV5 の規約。箇所は TE1 の規約と同じ'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
