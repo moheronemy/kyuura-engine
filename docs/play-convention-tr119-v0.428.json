@@ -1,0 +1,87 @@
+{
+ "format": "kyuura-play-convention-tr119/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr119-v0.428.md",
+ "branch": "claude/p2-copied-scare-v0428",
+ "base_commit": "4457878",
+ "engine_version": "0.428.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.426.md",
+  "item": "P2",
+  "statements": [
+   "案 A: 進化できる。メタモンの［いあつ］もはたらき、メタモンから見た相手の場のベイビィポケモンが、ワザと特殊能力を使えなくなる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-POWERS-SCARE-WORKS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:2e545f4a1e1156d116bfde61f8f630d1a8f58643992e2536ed218ff28df02cd7",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_shapeshift",
+   "copied_super_transform_power",
+   "copied_scare"
+  ],
+  "rulings": "TF1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": "PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR119",
+  "version": 1,
+  "digest": "sha256:0a52d5d3ca1be07e67ae6b785b3f85d391552dc7ae3d02d103fd66b5e8d1ba92",
+  "members": 101,
+  "based_on": "CS-KYUURA-PLAY-TR118@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "5d2bfbd",
+  "set": "CS-KYUURA-PLAY-TR119@1",
+  "games": 1,
+  "calls": [
+   51619
+  ],
+  "rejections_before": 6,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr119_v0_428.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "5d2bfbd",
+    "modules": 597,
+    "tests": 11808,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "3c99f77",
+    "modules": 597,
+    "tests": 11808,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

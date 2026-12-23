@@ -161,6 +161,8 @@ from .effects import (
     copied_shapeshift_lookup,
     copied_super_shapeshift_lookup,
     copied_shapeshifts,
+    copied_scare_lookup,
+    copied_scares,
     copied_super_power_lookup,
     copied_super_powers,
     revived_basic_copies,
@@ -1041,7 +1043,8 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         # v0.365（docs/play-convention-tr74-v0.365.md）: 続行規約で、メタモンが「ばける」を持つカードの姿になった（新しい組だけ記録する）
         # v0.387（docs/play-convention-tr93-v0.387.md）: ［すごいへんしん］のメタモンが、［へんしん］を持つカードの姿になった（同じ）
         # v0.403（docs/play-convention-tr102-v0.403.md）: ［へんしん］のメタモンが、［すごいへんしん］を持つカードの姿になった（同じ）
-        for found_in, lookup_in in ((copied_shapeshifts, copied_shapeshift_lookup), (copied_transforms, copied_transform_lookup), (copied_super_powers, copied_super_power_lookup),
+        # v0.428（docs/play-convention-tr119-v0.428.md）: ［へんしん］のメタモンが、［いあつ］を持つカードの姿になった（同じ）
+        for found_in, lookup_in in ((copied_shapeshifts, copied_shapeshift_lookup), (copied_transforms, copied_transform_lookup), (copied_super_powers, copied_super_power_lookup), (copied_scares, copied_scare_lookup),
                                     (revived_basic_copies, revived_basic_lookup)):  # v0.404（docs/play-convention-tr103-v0.404.md）: 「たねポケモン」としてあつかう進化カードの姿
             copied = found_in(new)
             if copied and lookup_in(new) is not None:
