@@ -1332,6 +1332,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER'],
      'note': 'SV3 の規約に、［ばける］の経路を加えたもの'},
 })
+# v0.416（docs/play-convention-tr111-v0.416.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.410.md）の N4 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORMS-COPY-BASIC-ENTRY": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.416.0',
+     'set': ['CS-KYUURA-PLAY-TR111', 1],
+     'document': 'docs/play-convention-tr111-v0.416.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.410.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORMS-COPY-BASIC-ENTRY', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_REVIVED_BASIC'],
+     'note': 'TF3 の規約に、［すごいへんしん］の経路（止まらない場面の種類）を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

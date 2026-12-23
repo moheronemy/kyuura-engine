@@ -14449,6 +14449,12 @@
    "adopted_convention": [
     "PC-TRANSFORM-COPIES-BASIC-ENTRY",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-TRANSFORMS-COPY-BASIC-ENTRY",
+     1
+    ]
    ]
   },
   {

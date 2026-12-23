@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.415.0。2026-12-23）
+### 現在の状態（0.416.0。2026-12-23）
 
-- **エンジン 0.415.0:** ［すごいへんしん］で、タケシのキュウコンを選べる。写した［ばける］は使えない（決定用の一覧の N2）。プレイ用の続行規約 `PC-COPIED-CHANGING-POWERS-NOT-USABLE@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR110@1` に入れました（2026-12-23 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr110-v0.415.md](docs/play-convention-tr110-v0.415.md)。
+- **エンジン 0.416.0:** ［すごいへんしん］のメタモンも、「たねポケモン」としてあつかう進化カードの姿なら、「たねポケモン」だけとしてあつかう（決定用の一覧の N4）。プレイ用の続行規約 `PC-TRANSFORMS-COPY-BASIC-ENTRY@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR111@1` に入れました（2026-12-23 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr111-v0.416.md](docs/play-convention-tr111-v0.416.md)。
+- **0.415.0:** ［すごいへんしん］で、タケシのキュウコンを選べる。写した［ばける］は使えない（決定用の一覧の N2）。プレイ用の続行規約 `PC-COPIED-CHANGING-POWERS-NOT-USABLE@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR110@1` に入れました（2026-12-23 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr110-v0.415.md](docs/play-convention-tr110-v0.415.md)。
 - **0.414.0:** ［すごいへんしん］のメタモンのエネルギーカードは、数える・トラッシュするときも、どの色としてもあつかう（決定用の一覧の N3）。プレイ用の続行規約 `PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR109@1` に入れました（2026-12-23 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr109-v0.414.md](docs/play-convention-tr109-v0.414.md)。
 - **0.413.0:** 「場に出てから、1回しか使えない」ワザを写せる。写したポケモンも、場に出てから 1 回だけ使える（決定用の一覧の N1）。プレイ用の続行規約 `PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR108@1` に入れました（2026-12-23 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr108-v0.413.md](docs/play-convention-tr108-v0.413.md)。
 - **0.412.0:** ポケモンマーチでベイビィポケモンを出した局を、監査が誤って指摘していたのを直しました。テストの側だけの直しで、エンジンの動作は変えていません。詳しくは [audit-pokemon-march-v0.412.md](docs/audit-pokemon-march-v0.412.md)。
@@ -498,7 +499,8 @@
 - v0.412: ポケモンマーチでベイビィポケモンを出した局の、監査の誤った指摘の直し（テストの側だけ）。 文書: [audit-pokemon-march-v0.412.md](docs/audit-pokemon-march-v0.412.md)
 - v0.413: 「場に出てから、1回しか使えない」ワザを写せる。写したポケモンも、場に出てから 1 回だけ使える（VA1）続行規約 `PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1` と、開発用の集合 `CS-KYUURA-PLAY-TR108@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr108-v0.413.md](docs/play-convention-tr108-v0.413.md)
 - v0.414: ［すごいへんしん］のメタモンのエネルギーカードは、数える・トラッシュするときも、どの色としてもあつかう（SV5）続行規約 `PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR@1` と、開発用の集合 `CS-KYUURA-PLAY-TR109@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr109-v0.414.md](docs/play-convention-tr109-v0.414.md)
-- v0.415（今のエンジンの版。`kyuura_engine` の版は 0.415.0）: ［すごいへんしん］で、タケシのキュウコンを選べる。写した［ばける］は使えない（SV3）続行規約 `PC-COPIED-CHANGING-POWERS-NOT-USABLE@1` と、開発用の集合 `CS-KYUURA-PLAY-TR110@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr110-v0.415.md](docs/play-convention-tr110-v0.415.md)
+- v0.415: ［すごいへんしん］で、タケシのキュウコンを選べる。写した［ばける］は使えない（SV3）続行規約 `PC-COPIED-CHANGING-POWERS-NOT-USABLE@1` と、開発用の集合 `CS-KYUURA-PLAY-TR110@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr110-v0.415.md](docs/play-convention-tr110-v0.415.md)
+- v0.416（今のエンジンの版。`kyuura_engine` の版は 0.416.0）: ［すごいへんしん］のメタモンも、「たねポケモン」としてあつかう進化カードの姿なら、「たねポケモン」だけとしてあつかう（TF3）続行規約 `PC-TRANSFORMS-COPY-BASIC-ENTRY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR111@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr111-v0.416.md](docs/play-convention-tr111-v0.416.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
