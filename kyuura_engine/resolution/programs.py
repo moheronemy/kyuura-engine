@@ -3321,12 +3321,24 @@ class SelfNextTurnAttackDamage(Element):
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
         # v0.31: この持続する効果は、効果を与えたワザを、効果を持つポケモンのカードのワザの位置（``attack_index``）で持つ。相手のワザを自分のワザと
         # して使ったときの効果は、その位置で表せない（書き出しの形を変えずには持てない）ので、エンジンの未対応として選べない
+        # v0.381（docs/play-convention-tr87-v0.381.md。決定用の一覧の K15）: 状態の規約集合に続行規約があれば、効果を写したポケモンが持ち（v0.49 の ``attack_card`` で記録する）、次の自分の番に
+        # 同じカードのそのワザを写して使ったら、ダメージが変わる
+        if copied_effect_lookup(run, COPIED_NEXT_TURN_DAMAGE_PATH) is not None:
+            return None
         return UNSUPPORTED, "番をまたぐ効果を、効果を持つポケモンのカードのワザの位置で記録するので、相手のワザとして使った効果を表せない"
 
     def run(self, run: AttackRun) -> bool:
         if self.gate is not None and not run.coin_is(self.gate):
             return False
         attacker = run.attacker()
+        if run.key != run.declared:
+            # v0.381: 写したワザの要素（規約があるときだけ選べる）。規約を当てた記録を、効果の前に書く
+            from ..conventions import record_application
+
+            lookup = copied_effect_lookup(run, COPIED_NEXT_TURN_DAMAGE_PATH)
+            if lookup is None:
+                raise RuntimeError(f"写したワザ {run.key} の、次の自分の番のダメージを変える効果を、続行規約なしで処理しようとした（エンジンの不具合）")
+            record_application(run.state, lookup, player=run.player, source=str(run.declared), pokemon_id=attacker.pokemon_id, copied=str(run.key))
         turn = run.state.turn_number
         effect = NextTurnAttackDamage(source_card=attacker.card, source_player=run.player, created_turn=turn,
                                       active_turn=turn + NextTurnAttackDamage.turns_until_active, attack_index=run.key.attack_index,
@@ -4962,6 +4974,8 @@ def copy_status(run: AttackRun, definition, attack, clause: str | None) -> tuple
 
 # v0.282（docs/play-convention-tr33-v0.282.md）: 写したワザの「次の自分の番、このカードは「（このワザ）」を使えない」（``SelfAttackLock``）を、写したポケモンが持つ続行規約の経路
 COPIED_SELF_ATTACK_LOCK_PATH = "copied_self_attack_lock"
+# v0.381（docs/play-convention-tr87-v0.381.md）: 写したワザの「次の自分の番、このカードが使う「（別のワザ）」のダメージは…」（``SelfNextTurnAttackDamage``）を、写したポケモンが持つ経路
+COPIED_NEXT_TURN_DAMAGE_PATH = "copied_next_turn_damage"
 
 
 def copied_attack_unsupported_code(run: AttackRun) -> str | None:
@@ -4982,10 +4996,15 @@ def copied_attack_unsupported_code(run: AttackRun) -> str | None:
 
 def copied_self_attack_lock_lookup(run: AttackRun):
     """v0.282: 写したワザの ``SelfAttackLock`` を、写したポケモンが持つ続行規約の照会（宣言したワザの停止コードと経路 ``COPIED_SELF_ATTACK_LOCK_PATH``）。なければ None。"""
+    return copied_effect_lookup(run, COPIED_SELF_ATTACK_LOCK_PATH)
+
+
+def copied_effect_lookup(run: AttackRun, path: str):
+    """v0.381: 写したワザの、番をまたぐ自分への効果を、写したポケモンが持つ続行規約の照会（宣言したワザの停止コードと経路 ``path``）。なければ None。"""
     from ..conventions import continuation_for_path
 
     code = copied_attack_unsupported_code(run)
-    return None if code is None else continuation_for_path(run.state, code, COPIED_SELF_ATTACK_LOCK_PATH)
+    return None if code is None else continuation_for_path(run.state, code, path)
 
 
 @dataclass(frozen=True)
