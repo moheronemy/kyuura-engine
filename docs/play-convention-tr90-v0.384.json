@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr90/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr90-v0.384.md",
+ "branch": "claude/k12-mirror-move-processed-v0384",
+ "base_commit": "27ab3a0",
+ "engine_version": "0.384.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K12",
+  "statements": [
+   "案 A: 実際に処理したワザ（「みずでっぽう」）を出す"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-USES-PROCESSED-ATTACK",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:5f305fc1925e79bc54dc81adff9310f2417b0cd13c88d172f4651e111646b9dd",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_RECEIVED_ATTACK"
+  ],
+  "paths": [
+   "copied_attack"
+  ],
+  "rulings": "MM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "copied"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR90",
+  "version": 1,
+  "digest": "sha256:bdc9b082016ee70270984636428795a26d26f98dddd10e8c307eaa4e08199f30",
+  "members": 92,
+  "based_on": "CS-KYUURA-PLAY-TR89@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
