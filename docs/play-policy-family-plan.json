@@ -14336,6 +14336,10 @@
     [
      "PC-TRANSFORM-ENERGY-ANY-COLOR-COINS",
      1
+    ],
+    [
+     "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD",
+     1
     ]
    ]
   },

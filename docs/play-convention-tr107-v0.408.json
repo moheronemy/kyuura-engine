@@ -1,0 +1,92 @@
+{
+ "format": "kyuura-play-convention-tr107/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr107-v0.408.md",
+ "branch": "claude/m5-dry-up-ditto-v0408",
+ "base_commit": "24fec37",
+ "engine_version": "0.408.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.401.md",
+  "item": "M5",
+  "statements": [
+   "案 A: どの色のカードも「水」エネルギーカードとしてトラッシュさせる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:37105516ada320e1a68f27d09e315406be1577f8c18c9903abd6773435d34a7c",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_ENERGY_COUNT"
+  ],
+  "paths": [
+   "extra_energy_damage_mixed",
+   "discard_each_type",
+   "optional_discard_bonus",
+   "own_energy_coins",
+   "opponent_discard_until_tails"
+  ],
+  "rulings": "TE1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element",
+   "energy_type"
+  ],
+  "replaces": "PC-TRANSFORM-ENERGY-ANY-COLOR-COINS"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR107",
+  "version": 1,
+  "digest": "sha256:e0ad31d8e15f6a788eb5cdfae554da98b4f59fc635cddd37f4f47d46fced729a",
+  "members": 98,
+  "based_on": "CS-KYUURA-PLAY-TR106@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "5a11832",
+  "set": "CS-KYUURA-PLAY-TR107@1",
+  "games": 1,
+  "calls": [
+   143
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr107_v0_408.py",
+  "new_tests": 14,
+  "full": [
+   {
+    "commit": "5a11832",
+    "modules": 580,
+    "tests": 11635,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "c6d94b8",
+    "modules": 580,
+    "tests": 11635,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
