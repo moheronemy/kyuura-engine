@@ -1,0 +1,53 @@
+{
+ "format": "kyuura-play-convention-tr124/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr124-v0.433.md",
+ "branch": "claude/p7-mirror-move-jaw-clamp-v0433",
+ "base_commit": "cff8057",
+ "engine_version": "0.433.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.426.md",
+  "item": "P7",
+  "statements": [
+   "案 A: 効果も与える。「このカード」は、オニスズメのことと読む。相手は、次の相手の番、オニスズメがバトル場にいるかぎり、バトル場をはなれられない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:b0820983af2632d91a05a91552968b1acc1ea550128764682c902c960527fde7",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"
+  ],
+  "paths": [
+   "poison",
+   "retreat_lock",
+   "attack_check",
+   "damage_taken",
+   "leave_lock",
+   "leave_lock_source_active"
+  ],
+  "rulings": "OM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-MIRROR-MOVE-REFLECT-ONCE-LEAVE-LOCK"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR124",
+  "version": 1,
+  "digest": "sha256:0ba87793477ccc34e589d968b593bbfb5a0031ec55aba02e4eed3ba77fb74f5c",
+  "members": 103,
+  "based_on": "CS-KYUURA-PLAY-TR123@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
