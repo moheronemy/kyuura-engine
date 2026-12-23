@@ -3808,9 +3808,46 @@ SETS = MappingProxyType({
                                     description="v0.390 の開発用の部分的な集合: CS-KYUURA-PLAY-TR93@1 の 94 規約のうち、PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 を、その箇所と新しい経路を持つ PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT@1 に入れかえた 94 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.391（docs/play-convention-tr95-v0.391.md）: ピクシーの「ゆびをふる」は、相手のどのワザも必要な条件がたりなければ使えない（HC9。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L4）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR95@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.385 の PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR95_SET_ID = "CS-KYUURA-PLAY-TR95"
+TR95_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L4 の案 A: 必要な条件がたりないので、「ゆびをふる」を使えない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR95_REFERENCES = ('docs/play-convention-tr95-v0.391.md',
+ 'docs/play-stop-decision-sheet-v0.389.md',
+ 'docs/held-cards-v0.31.md',
+ 'docs/play-convention-tr91-v0.385.md')
+
+COPIED_ATTACK_FOLLOWS_BOTH_TEXTS_ID = "PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS"
+
+_TR95_CONVENTIONS = (
+    Convention(COPIED_ATTACK_FOLLOWS_BOTH_TEXTS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "説明が「ほかに必要な条件…がたりないときには使えない」と書くワザで、相手のワザの条件（決まった枚数のエネルギーカードをトラッシュするなど）がたりないなら、そのワザを選べない。どのワザもたりないなら使えない。ほかの場面は、PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT@1 と同じ",
+               content={'adoption': TR95_ADOPTION,
+                        'applies_when': 'HC9 の停止コードで止める場面のうち、PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT@1 と同じときと、説明が「ほかに必要な条件…がたりないときには使えない」と書くワザで、相手の対戦ポケモンのワザの条件がたりないとき',
+                        'earlier_sites': 'PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['return_to_hand_without_card', 'bench_full', 'sketch_mirror_move', 'requirements_lacking'],
+                        'path_meanings': {'requirements_lacking': '説明が「ほかに必要な条件…がたりないときには使えない」と書くワザで、相手のワザの条件（決まった枚数のエネルギーカードのトラッシュなど）がたりない（ピクシーの「ゆびをふる」）'},
+                        'identification': '停止コード UNRESOLVED_COPIED_ATTACK の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.385 と同じ項目。requirements_lacking では、選べなくなったワザごとに記録する（どのワザも条件がたりず宣言できないときは、状態が変わらないので記録しない）',
+                                     'effect': '条件がたりないワザは選べない。どのワザもたりなければ、宣言を受け付けない（COPIED_ATTACK_CONDITIONS）。番は終わらない',
+                                     'order': '宣言の前に確かめる'},
+                        'record': ['player', 'source', 'copied', 'pokemon_id'],
+                        'unchanged': ['条件がたりるワザ・条件が決まらないワザが 1 つでもある場面（今までどおり）', '条件を書かないワザ（ピッピの「ゆびをふる」・「ちょうのうりょく」など。今までどおり）', '「ゆびをふる」などで「オウムがえし」を選ぶ場面など、HC9 のほかの場面（止める）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT", 1),),
+               scenes=('UNRESOLVED_COPIED_ATTACK',), references=TR95_REFERENCES),
+)
+TR95_MEMBERS = tuple((c.id, c.version) for c in _TR95_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR95_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR95_SET_ID, 1): ConventionSet(TR95_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR94_SET_ID, 1)].members if m != ("PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT", 1)) + TR95_MEMBERS,
+                                    description="v0.391 の開発用の部分的な集合: CS-KYUURA-PLAY-TR94@1 の 94 規約のうち、PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT@1 を、その箇所と新しい経路を持つ PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS@1 に入れかえた 94 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3942,6 +3979,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-CARD-PLACED-FACE-DOWN-ON-FACE-UP-DECK", 1): "sha256:22104cf3e8fe71f51bb6b81d5fa3383bb94cd371223889e5dced457465e31209",  # v0.386: おもてのカードがある山札の上に置くカードは、うらにする（FU4）
     ("PC-COPIED-TRANSFORM-NOT-USABLE", 1): "sha256:2a04c40c650843a188598930b5a2f09438067dedf7ea499755074d3bb7f7505f",  # v0.387: ［すごいへんしん］のメタモンは、［へんしん］のメタモンの姿になっても、写した［へんしん］を使えない（SV3）
     ("PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT", 1): "sha256:8d4e7ec53168d0be1b5d9defc4e4d867a488f57e54eaa280a0925c0de0d0c5c6",  # v0.390: ［とうめい］で受けないと決まったあとの、相手の対戦ポケモンへの効果だけを決めるコインは、どの効果でも説明どおり投げる（T19b）
+    ("PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS", 1): "sha256:dc2577169127e25a66bc62084bb47159bde1391a5903c20efaafdd93f3dea8d6",  # v0.391: ピクシーの「ゆびをふる」は、相手のどのワザも必要な条件がたりなければ使えない（HC9）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4039,6 +4077,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR92", 1): "sha256:348acd20af28668cdf4e19ef6956152b736e9cdee8b9e9f19e6e1ec91bff9128",  # v0.386: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR93", 1): "sha256:3a4e6acdc98d14f7239f2d8e6513c1cde8812308c516a3fd4004009258d14922",  # v0.387: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR94", 1): "sha256:e2f907624d0532481fdf7b5cfcb21bca1931292b8af5689812a821cf7ccc154a",  # v0.390: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR95", 1): "sha256:647c5705ec32a2fee19ae027811e721412cc058d1d392e7d891a63ae10ede942",  # v0.391: 開発用の部分的な集合
 })
 
 

@@ -1644,6 +1644,7 @@ class Element:
 
 
 ILLEGAL = "illegal"
+ILLEGAL_BY_CONVENTION = "illegal_by_convention"  # v0.391: 続行規約（HC9 の経路 ``requirements_lacking``）で使えないとするもの（``CopyOpponentAttack`` が記録して、使えないものとして扱う）
 UNRESOLVED = "unresolved"
 UNSUPPORTED = "unsupported"
 # 相手のワザを自分のワザとして使う効果の説明の条件（``CopyOpponentAttack.clause``）
@@ -3561,6 +3562,11 @@ class DiscardOwnEnergy(Element):
             return (ILLEGAL, what) if clause == CANNOT_USE else (UNRESOLVED, f"{what}（ワザを使うための条件か効果か決められない。HC1）")
         if self.when_lacking in (LACKING_FAIL, LACKING_ZERO, LACKING_NONE) and clause != CANNOT_USE:
             return None  # 説明がトラッシュできないときの処理を書いている
+        if (self.when_lacking in (LACKING_ZERO, LACKING_NONE) and self.gate is None and self.local_coin is None and self.heads_of is None and self.tails_of is None
+                and copied_requirements_lookup(run) is not None):
+            # v0.391（docs/play-convention-tr95-v0.391.md。決定用の一覧の L4）: 続行規約があれば、「エレメンタルブラスト」（``DiscardEachType``）と同じく、条件がたりないので選べない
+            # （トラッシュするかをコインで決めるワザは、トラッシュが要るかが宣言の時点で決まらないので、今までどおり）
+            return ILLEGAL_BY_CONVENTION, what
         if self.when_lacking == LACKING_SKIP:
             return None  # v0.79: トラッシュはワザを使うための条件ではなく、選べるカードがなければ処理の対象がない（p.309）
         return UNRESOLVED, f"{what}（使うワザの説明と、トラッシュできないときの処理が合わない・書かれていない）"
@@ -4959,7 +4965,7 @@ class CopyOpponentAttack(Element):
         statuses = {i: self._status(run, run.state.definitions[key.card_id], attacks[i]) for i, (key, _) in enumerate(entries)}
         held = {i: problem for i, (_, problem) in enumerate(entries) if problem is not None and statuses[i] is None}  # VS1（持つかが読み方で変わる）
         label = run.state.card_def(source.card).id if legacy else E.form_def(run.state, source).id
-        options = [i for i, status in statuses.items() if status is None or status[0] != ILLEGAL]
+        options = [i for i, status in statuses.items() if status is None or status[0] not in (ILLEGAL, ILLEGAL_BY_CONVENTION)]
         if not any(status is None for status in statuses.values()):
             detail = "・".join(f"{attacks[i].name_ja}: {status[1]}" for i, status in statuses.items())
             if any(status[0] == UNSUPPORTED for status in statuses.values()):
@@ -4968,6 +4974,11 @@ class CopyOpponentAttack(Element):
             raise run.res.question("copied_attack", f"{label}（{detail}）")
         unresolved = tuple(i for i in options if statuses[i] is not None and statuses[i][0] == UNRESOLVED)
         unsupported = tuple(i for i in options if statuses[i] is not None and statuses[i][0] == UNSUPPORTED)
+        for i, status in statuses.items():
+            if status is not None and status[0] == ILLEGAL_BY_CONVENTION:  # v0.391（L4）: 規約で選べなくなったワザごとに記録する
+                from ..conventions import record_application
+
+                record_application(run.state, copied_requirements_lookup(run), player=run.player, source=str(run.declared), copied=str(entries[i][0]), pokemon_id=run.attacker().pokemon_id)
         if legacy:
             extra: tuple = (("copy_from", label),)
         else:
@@ -5210,6 +5221,45 @@ def combined_copy_usage_problem(state: GameState, attacker: PokemonInPlay, effec
     if not payable:
         return IllegalActionError("INSUFFICIENT_ENERGY", f"ワザ「{attack.name_ja}」: 必要なエネルギーに加えて選べるワザに必要なエネルギーがついていない（選べるワザ {len(entries)}）")
     return IllegalActionError("COPIED_ATTACK_CONDITIONS", f"ワザ「{attack.name_ja}」: 必要なエネルギーを払える相手のワザ {[str(k) for k in payable]} は、どれもほかに必要な条件を満たせない")
+
+
+COPIED_REQUIREMENTS_PATH = "requirements_lacking"  # v0.391: HC9 の続行規約の経路（説明が「ほかに必要な条件…がたりないときには使えない」と書くワザで、どのワザも条件がたりない）
+
+
+def copy_usage_problem(state: GameState, attacker: PokemonInPlay, effect) -> Exception | None:
+    """v0.391（docs/play-convention-tr95-v0.391.md。HC9。決定用の一覧の L4）: 相手のワザを自分のワザとして使うワザの説明が「ほかに必要な条件…がたりないときには使えない」と書き（``CANNOT_USE``。
+    ピクシーの「ゆびをふる」）、相手の対戦ポケモンのどのワザも条件がたりない（``ILLEGAL``）なら、その経路を持つ続行規約があれば、ワザを使えない（``COPIED_ATTACK_CONDITIONS``）。規約がない・
+    1 つでも条件がたりる・決まらないワザがあるなら None（今までどおり、宣言のあとの要素が決める）。状態は変えない（確かめのための複製の上で、要素の ``_status`` を使う）。"""
+    from ..conventions import continuation_for_path
+
+    if effect.clause != CANNOT_USE or continuation_for_path(state, COPIED_ATTACK_CODE, COPIED_REQUIREMENTS_PATH) is None:
+        return None
+    located = state.find_pokemon(attacker.pokemon_id)
+    if located is None:
+        return None
+    owner = located[0]
+    probe = state.peek()
+    user = probe.find_pokemon(attacker.pokemon_id)[1]
+    source = probe.players[1 - owner].active
+    key = next((option.key for option in E.available_attacks(state, attacker)
+                if state.effects.attack_effect(option.card_id, E.attack_of(state, option.key), state.definitions[option.card_id].attacks) == effect), None)
+    if key is None or source is None:
+        return None
+    attack = E.attack_of(state, key)
+    res = Resolution(probe)
+    fs = res.open_frame(FrameKind.ATTACK, parent=None, player=owner, source_pid=user.pokemon_id, attack_key=key)
+    element = CopyOpponentAttack(effect.clause)
+    run = AttackRun(res, fs, (element,), attack)
+    entries, _ = E.held_attack_keys(probe, source)
+    lacking = []
+    for entry_key, held in entries:
+        status = element._status(run, probe.definitions[entry_key.card_id], E.attack_of(probe, entry_key))
+        if held is not None or status is None or status[0] not in (ILLEGAL, ILLEGAL_BY_CONVENTION):
+            return None
+        lacking.append(f"{entry_key}（{status[1]}）")
+    if not lacking:
+        return None
+    return IllegalActionError("COPIED_ATTACK_CONDITIONS", f"ワザ「{attack.name_ja}」: 相手のワザ {'・'.join(lacking)} は、どれもほかに必要な条件がたりない")
 
 
 # ---------------------------------------------------------------- v0.120（docs/fossil-basic-virtual-attacks-v0.120.md 7 章）
@@ -7766,6 +7816,17 @@ def copy_clause(run: AttackRun) -> str | None:
     """宣言したワザが書く、写すワザのほかの条件の扱い（``CopyOpponentAttack.clause``）。HC9 の写すワザでなければ None。"""
     element = _copy_element(run)
     return None if element is None else element.clause
+
+
+def copied_requirements_lookup(run: AttackRun):
+    """v0.391: 宣言したワザが、説明に「ほかに必要な条件…がたりないときには使えない」と書く、相手のワザを使うワザ（``CopyOpponentAttack`` そのもの。ピクシーの「ゆびをふる」）のときの、HC9 の
+    続行規約（経路 ``requirements_lacking``）。なければ None。状態を変えない。"""
+    from ..conventions import continuation_for_path
+
+    element = _copy_element(run)
+    if type(element) is not CopyOpponentAttack or element.clause != CANNOT_USE:
+        return None
+    return continuation_for_path(run.state, COPIED_ATTACK_CODE, COPIED_REQUIREMENTS_PATH)
 
 
 def copied_fails_lookup(run: AttackRun, path: str):
