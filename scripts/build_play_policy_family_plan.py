@@ -1345,6 +1345,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_REVIVED_BASIC'],
      'note': 'TF3 の規約に、［すごいへんしん］の経路（止まらない場面の種類）を加えたもの'},
 })
+# v0.418（docs/play-convention-tr112-v0.418.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.417.md）の O1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.418.0',
+     'set': ['CS-KYUURA-PLAY-TR112', 1],
+     'document': 'docs/play-convention-tr112-v0.418.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.417.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT', 1],
+     'scenes': ['UNRESOLVED_MAX_HP_DROP'],
+     'note': 'MH1 の規約に、バトル場をはなれて「きょだいか」の効果が消える経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -1,0 +1,50 @@
+{
+ "format": "kyuura-play-convention-tr112/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr112-v0.418.md",
+ "branch": "claude/o1-left-active-knockout-v0418",
+ "base_commit": "f8d36ee",
+ "engine_version": "0.418.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.417.md",
+  "item": "O1",
+  "statements": [
+   "案 A: はなれられる。控えにもどったすぐあとに、きぜつさせる。相手はサイドを 1 枚取る"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:da06e4f71532b062c7f33ad405c98c00971d2e7f45a20425f7f06b91e29abed1",
+  "scenes": [
+   "UNRESOLVED_MAX_HP_DROP"
+  ],
+  "paths": [
+   "stadium_replaced",
+   "left_active"
+  ],
+  "rulings": "MH1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target_owner",
+   "card",
+   "element"
+  ],
+  "replaces": "PC-STADIUM-REPLACED-KNOCKOUT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR112",
+  "version": 1,
+  "digest": "sha256:74f03c62a1e6fa29a72834ae028102ee74ef923f0d087b5fc9632edcb8ab095b",
+  "members": 99,
+  "based_on": "CS-KYUURA-PLAY-TR111@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

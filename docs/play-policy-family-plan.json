@@ -9650,6 +9650,12 @@
    "adopted_convention": [
     "PC-STADIUM-REPLACED-KNOCKOUT",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT",
+     1
+    ]
    ]
   },
   {

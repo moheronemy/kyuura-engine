@@ -7296,7 +7296,7 @@ class SwitchWithBench(TrainerEffect):
         )
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
-        _switch_active_with_bench(state, use.player, choices[0])
+        _switch_active_with_bench(state, use.player, choices[0], settles=True)
 
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
         """選べるのは自分のベンチのポケモン（控えポケモン）。"""
@@ -7320,7 +7320,7 @@ def switch_max_hp_drop_check(state: GameState, owner: int) -> None:
     first: UnsupportedError | None = None
     for pokemon in p.bench:
         trial = state.clone()
-        _switch_active_with_bench(trial, owner, pokemon.pokemon_id)
+        _switch_active_with_bench(trial, owner, pokemon.pokemon_id, settles=True)
         if trial.frozen_forms:
             # v0.124: 処理のあいだ固定した変身の状態は、処理の終わりに解除する。解除で止まる控え（TK1・MH2）は選べない控えとして数える（解除と同じ確かめ）
             try:
@@ -7341,13 +7341,13 @@ def switch_max_hp_drop_check(state: GameState, owner: int) -> None:
     raise first
 
 
-def switch_choice_stops(state: GameState, owner: int) -> list[tuple[int, str, str]]:
+def switch_choice_stops(state: GameState, owner: int, *, settles: bool = False) -> list[tuple[int, str, str]]:
     """``owner`` の対戦ポケモンと入れ替える控えごとに、入れ替えたあと受け付けられない状態（決められない姿・MH1。``state_stop_after``）になるなら
-    (控えの番号, コード, 理由の文)（v0.49。コインのあとに入れ替える特殊能力（かおりのわな）が、どの控えでも止まるときにコインの前に止めるため）。状態を変えない。"""
+    (控えの番号, コード, 理由の文)（v0.49。コインのあとに入れ替える特殊能力（かおりのわな）が、どの控えでも止まるときにコインの前に止めるため）。``settles`` は ``_switch_active_with_bench`` と同じ。状態を変えない。"""
     blocked = []
     for pokemon in state.players[owner].bench:
         trial = state.clone()
-        _switch_active_with_bench(trial, owner, pokemon.pokemon_id)
+        _switch_active_with_bench(trial, owner, pokemon.pokemon_id, settles=settles)
         if trial.frozen_forms:
             try:
                 release_frozen_forms(trial, effect_end=TRANSFORM_POWER_END_PATH)  # v0.124: 処理の終わりの解除と同じ確かめ（TK1・MH2）
@@ -7363,7 +7363,7 @@ def switch_choice_stops(state: GameState, owner: int) -> list[tuple[int, str, st
 
 
 def _switch_active_with_bench(state: GameState, owner: int, pokemon_id: int, *, effect: str | None = None, trainer: int | None = None,
-                              power: str | None = None) -> None:
+                              power: str | None = None, settles: bool = False) -> None:
     """トレーナーの効果で、プレイヤー ``owner`` の対戦ポケモンと、``owner`` のベンチの ``pokemon_id`` のポケモンを入れ替える。
     ポケモンいれかえ（v0.2b。``owner`` は使ったプレイヤー）と突風（v0.21。``owner`` は相手）で共通の処理で、v0.20 までの
     ``SwitchWithBench.resume`` の本体をそのまま関数にした（動作・ログ・順番は同じ）。選ぶ・確かめるのは呼ぶ側。
@@ -7378,7 +7378,11 @@ def _switch_active_with_bench(state: GameState, owner: int, pokemon_id: int, *, 
     - ``effect``（v0.34）: ワザの効果で自分のポケモンを入れ替えたとき（ナッシーの「テレポート」）のワザの識別子（``AttackKey`` の文字列）。
       渡したときだけログ ``switch`` に ``effect`` を書く（トレーナーの入れ替えのログの形は v0.33 と同じ）。入れ替えの処理・消える理由
       （``SWITCH``）はトレーナーと同じ（p.311・p.322 の「ベンチにもどったら」は入れ替えの原因を問わない）。
+    - ``settles``（v0.418）: 使い終わったすぐあとに場を整える（きぜつを判定する）トレーナー・宣言する特殊能力の入れ替え。最大HPを決まった数にする効果が消えて、最大HPがのっている
+      ダメージ以下に下がったら、続行規約（MH1。経路 ``left_active``）の記録を書く（``left_active_ids``）。ワザ・反応の入れ替えでは渡さない。
     """
+    from .conventions import continuation_for_path, record_application
+
     p = state.players[owner]
     index = next(i for i, pokemon in enumerate(p.bench) if pokemon.pokemon_id == pokemon_id)
     old = p.active
@@ -7400,12 +7404,15 @@ def _switch_active_with_bench(state: GameState, owner: int, pokemon_id: int, *, 
     )
     # ベンチに戻ったポケモンの特殊状態はすべて消える（p.322。「にげる」と同じ処理。v0.3a）
     clear_special_conditions(state, owner, old, SWITCH)
+    lookup = continuation_for_path(state, MAX_HP_DROP_CODE, LEFT_ACTIVE_PATH) if settles and max_hp_set(old) is not None and not knocked_by_hp(state, old) else None
     # ワザによる持続する効果も消える（p.322「通常、「持続する効果」を受けたポケモンがベンチにもどったら…消えてなくなります」。v0.4b）
     remove_persistent_effects(state, owner, old, SWITCH)
     remove_source_left_effects(state, owner, old)  # v0.92: 発生源がバトル場をはなれたら消える効果（くろいまなざし・ヨーギラスのにらみつける）
     remove_on_entering_active(state, owner, p.active)  # v0.114: バトル場に出てきたら消える効果（じっとみる）
     mark_returned_to_bench(old)  # v0.48: 特殊能力で色を変えた記録に、ベンチにもどったことを残す（VS1）
     discard_on_leaving_active(state, owner, old)  # v0.65: バトル場をはなれた時にトラッシュするついているトレーナー（変わり身の術）
+    if lookup is not None and knocked_by_hp(state, old):
+        record_application(state, lookup, player=state.current_player, pokemon_id=old.pokemon_id, target_owner=owner, element=LEFT_ACTIVE_PATH)  # v0.418: 使い終わったすぐあとに「きぜつ」させる
     # v0.87: 入れ替えの事実への反応（ベンチにもどった ``old`` の［やけのこり］・控えから出た ``p.active`` への相手の［まきびし］）を記録する（処理するのは呼ぶ側の流れ。``movement``）
     from . import movement
 
@@ -7463,7 +7470,7 @@ class SwitchOpponentWithBench(TrainerEffect):
         )
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
-        _switch_active_with_bench(state, 1 - use.player, choices[0])
+        _switch_active_with_bench(state, 1 - use.player, choices[0], settles=True)
 
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
         """決定するのは使ったプレイヤーで、選べるのは相手のベンチのポケモン（控えポケモン）。v0.40: 選ぶと止める選択は SG1 のポケモン。"""
@@ -9031,7 +9038,7 @@ class SwitchSelfFromBench(PowerEffect):
         require_active_can_leave(state, use.player, "［かけつける］を使う")  # v0.93: AL2（宣言の前）
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
-        _switch_active_with_bench(state, use.player, use.pokemon_id, effect=str(use.key))
+        _switch_active_with_bench(state, use.player, use.pokemon_id, effect=str(use.key), settles=True)
 
 
 SWEET_TRAP_TEXTS = (
@@ -9077,7 +9084,7 @@ class SwitchOpponentOnHeads(PowerEffect):
         if returning and len(returning) == len(bench):
             raise UnsupportedError("UNRESOLVED_ATTACK_LOCK_SOURCE_RETURNED", _ATTACK_LOCK_SOURCE_RETURNED_REASON)
         switch_max_hp_drop_check(state, 1 - use.player)  # v0.48: MH1（「おもて」のあとの入れ替えで下がるなら、コインの前に止める）
-        blocked = switch_choice_stops(state, 1 - use.player)
+        blocked = switch_choice_stops(state, 1 - use.player, settles=True)
         if blocked and len({pid for pid, _, _ in blocked} | set(returning)) == len(bench):
             # v0.49: どの控えと入れ替えても、決められない姿（メタモンの［へんしん］の TF1・TF2）になる。コインの前に止める（「おもて」のあとに答えのない決定を残さない）
             raise UnsupportedError(blocked[0][1], blocked[0][2])
@@ -9093,7 +9100,7 @@ class SwitchOpponentOnHeads(PowerEffect):
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if choices[0] not in [pokemon.pokemon_id for pokemon in state.players[1 - use.player].bench]:
             raise RuntimeError(f"かおりのわなで選んだポケモン {choices} が、相手の控えにいない（エンジンの不具合）")
-        _switch_active_with_bench(state, 1 - use.player, choices[0], effect=str(use.key))
+        _switch_active_with_bench(state, 1 - use.player, choices[0], effect=str(use.key), settles=True)
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         bench = state.players[1 - use.player].bench
@@ -14273,6 +14280,7 @@ ABSENT_WEAKNESS_RESISTANCE_REASON = (
 # MH1（docs 5 章）: ダメージ以外の原因で最大HPが下がり、のっているダメージ以下になる
 MAX_HP_DROP_CODE = "UNRESOLVED_MAX_HP_DROP"
 STADIUM_REPLACED_PATH = "stadium_replaced"  # v0.407: MH1 の続行規約の経路（手札から別のスタジアムを出して、古いスタジアムの効果がなくなる）
+LEFT_ACTIVE_PATH = "left_active"  # v0.418: MH1 の続行規約の経路（バトル場をはなれて、最大HPを決まった数にする効果が消える）
 MAX_HP_DROP_REASON = (
     "場のポケモンの最大HPが、ダメージ以外の原因（ついている「超」エネルギーカードが減る・［ガスのからだ］がかがくへんかガスで消える・「きょだいか」の効果が消える）で"
     "のっているダメージ以下に下がるとき、きぜつするか・いつきぜつの判定をするかは、ワザのあとのきぜつの判定（p.309・GR-2000-P323-KNOCKOUT）のほかに記録がなく決められない"
@@ -14638,14 +14646,15 @@ def max_hp_drops(before: GameState, after: GameState) -> list[tuple[int, Pokemon
     """``before`` から ``after`` までのあいだに、今有効な最大HPが下がって、のっているダメージ以下になった場のポケモン（持ち主, ポケモン, 前の最大HP, 今の最大HP）（v0.48。MH1）。
 
     同じ場のポケモンの番号で比べる（``before`` にいなかったポケモン・場をはなれたポケモンは数えない）。ダメージを受けて HP 以上になったポケモン（最大HPは下がっていない）は
-    数えない（ワザのあとのきぜつの判定・こんじょうなどの既存の処理）。状態を変えず、乱数を使わない。"""
+    数えない（ワザのあとのきぜつの判定・こんじょうなどの既存の処理）。v0.418: 続行規約（経路 ``left_active``）の記録を書いたポケモンも数えない（使い終わったすぐあとにきぜつする）。
+    状態を変えず、乱数を使わない。"""
     # v0.67: うらのカード（マチスの秘策）は HP が決まらないが、ダメージがのっていない（うらのあいだはダメージを受けない）ので数えない
     previous = {pokemon.pokemon_id: max_hp(before, pokemon) for player in before.players for pokemon in player.in_play() if not before.is_face_down(pokemon)}
-    found = []
+    found, settled = [], left_active_ids(after)
     for owner, player in enumerate(after.players):
         for pokemon in player.in_play():
             old = previous.get(pokemon.pokemon_id)
-            if old is None or after.is_face_down(pokemon):
+            if old is None or pokemon.pokemon_id in settled or after.is_face_down(pokemon):
                 continue
             hp = max_hp(after, pokemon)
             if hp < old and pokemon.damage >= hp:
@@ -14658,9 +14667,34 @@ def stadium_replaced_knockouts(state: GameState) -> bool:
     for event in reversed(state.log):
         if event["kind"] in ("play_trainer", "turn_start"):
             return False
-        if event["kind"] == "convention_applied" and event.get("code") == MAX_HP_DROP_CODE:
+        if event["kind"] == "convention_applied" and event.get("code") == MAX_HP_DROP_CODE and event.get("element") is None:
             return True
     return False
+
+
+def left_active_ids(state: GameState) -> set[int]:
+    """v0.418（docs/play-convention-tr112-v0.418.md。MH1。決定用の一覧の O1）: 今の番に、バトル場をはなれて最大HPがのっているダメージ以下に下がり、続行規約（経路
+    ``left_active``）の記録を書いたポケモンの番号（場をはなれたものも含む）。状態を変えない。"""
+    found = set()
+    for event in reversed(state.log):
+        if event["kind"] == "turn_start":
+            break
+        if event["kind"] == "convention_applied" and event.get("code") == MAX_HP_DROP_CODE and event.get("element") == LEFT_ACTIVE_PATH:
+            found.add(event["pokemon_id"])
+    return found
+
+
+def left_active_drops(before: GameState, after: GameState, drops) -> list[tuple[int, PokemonInPlay]]:
+    """v0.418: ``max_hp_drops`` の答え ``drops`` のうち、バトル場からベンチにもどって、最大HPを決まった数にする効果（「きょだいか」）が消えたために下がったポケモン（持ち主, ポケモン）。
+    変身の姿の変化で下がったもの（TK1）は含まない。状態を変えない。"""
+    reverted = {pokemon.pokemon_id for _, pokemon in revert_ko_drops(before, after, drops)}
+    found = []
+    for owner, pokemon, _, _ in drops:
+        active = before.players[owner].active
+        if (pokemon.pokemon_id not in reverted and active is not None and active.pokemon_id == pokemon.pokemon_id and after.players[owner].active is not pokemon
+                and max_hp_set(active) is not None and max_hp_set(pokemon) is None):
+            found.append((owner, pokemon))
+    return found
 
 
 def max_hp_drop_error(drops: list[tuple[int, PokemonInPlay, int, int]], *, during_attack: bool = False) -> UnsupportedError:
@@ -19573,7 +19607,7 @@ class SwitchBothActivesTrainer(TrainerEffect):
 
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         stage = decision.context_value("stage")
-        _switch_active_with_bench(state, self._switcher(use, stage), choices[0])
+        _switch_active_with_bench(state, self._switcher(use, stage), choices[0], settles=True)
         if stage == 0:
             self._offer(state, use, 1)
 
@@ -32632,7 +32666,7 @@ class OpponentChoosesMySwitchThenISwitchTheirs(TrainerEffect):
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         stage = decision.context_value("stage")
         owner, _ = self._sides(use, stage)
-        _switch_active_with_bench(state, owner, choices[0])
+        _switch_active_with_bench(state, owner, choices[0], settles=True)
         if stage == 0:
             self._offer(state, use, 1)
 
@@ -35235,7 +35269,7 @@ class SwitchOpponentChosenByOpponent(PowerEffect):
         stops: dict[int, tuple[str, str]] = {}
         for pid in _returning_lock_sources(state, use.player):
             stops[pid] = ("UNRESOLVED_ATTACK_LOCK_SOURCE_RETURNED", _ATTACK_LOCK_SOURCE_RETURNED_REASON)
-        for pid, code, reason in switch_choice_stops(state, 1 - use.player):
+        for pid, code, reason in switch_choice_stops(state, 1 - use.player, settles=True):
             stops.setdefault(pid, (code, reason))
         return stops
 
@@ -35263,7 +35297,7 @@ class SwitchOpponentChosenByOpponent(PowerEffect):
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if choices[0] not in [pokemon.pokemon_id for pokemon in state.players[1 - use.player].bench]:
             raise RuntimeError(f"おいはらうで選んだポケモン {choices} が、相手の控えにいない（エンジンの不具合）")
-        _switch_active_with_bench(state, 1 - use.player, choices[0], power=str(use.key))
+        _switch_active_with_bench(state, 1 - use.player, choices[0], power=str(use.key), settles=True)
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         problems = []
@@ -35345,7 +35379,7 @@ class HealActiveThenSwitchOnBenchEntry(EntryPower):
             # v0.93: 対戦ポケモンが「バトル場をはなれられない」なら、とりのぞく部分は起こり（その前の文）、入れ替える部分は起こらない
             note_leave_prevented(state, use.player, active, lock, LEAVE_SWITCH, power=str(use.key))
             return
-        _switch_active_with_bench(state, use.player, use.pokemon_id, power=str(use.key))
+        _switch_active_with_bench(state, use.player, use.pokemon_id, power=str(use.key), settles=True)
 
 
 GIFT_TEXTS = (
