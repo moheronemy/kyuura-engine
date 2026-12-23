@@ -3356,8 +3356,9 @@ def _evolution_problems(state: GameState, player: int, pokemon: PokemonInPlay, e
         problems.append(f"{where} が持ち主の番でない {evolved} 番に進化している")
     elif len(stack) >= 2 and state.first_player in PLAYERS:
         # 2 進化（v0.4c）: 1 進化した番は、場に出た番・2 番より後で、2 進化した番より前の持ち主の番（同じ番には進化できない）
-        if not any(turn_owner(state, turn) == player for turn in range(max(played, 2) + 1, evolved)) and not _evolution_permitted(
-                state, pokemon.pokemon_id, evolved):
+        # v0.399: 相手の番に、相手のワザの効果（写した「しんかのうた」など）で 1 進化した番も数える（docs/evolution-song-stage2-v0.399.md）
+        if not any(turn_owner(state, turn) == player or _evolved_by_opponent_attack(state, pokemon, turn, stack[-1])
+                   for turn in range(max(played, 2) + 1, evolved)) and not _evolution_permitted(state, pokemon.pokemon_id, evolved):
             problems.append(
                 f"{where} は {evolved} 番に 2 進化しているが、場に出た番 {played} のあと {evolved} 番より前に、1 進化できる持ち主の番がない"
                 "（同じ番に二度は進化できない。p.310）"
@@ -3378,12 +3379,14 @@ def _evolution_problems(state: GameState, player: int, pokemon: PokemonInPlay, e
     return problems
 
 
-def _evolved_by_opponent_attack(state: GameState, pokemon, turn: int) -> bool:
+def _evolved_by_opponent_attack(state: GameState, pokemon, turn: int, card: int | None = None) -> bool:
     """v0.84: 場のポケモンが ``turn`` 番（持ち主の番でない番）に、相手のワザの効果で進化したか（「しんかのうた」）。いちばん上のカードを重ねた進化のログ
-    ``evolve`` に、その番の ``effect`` があり、そのワザの登録された実装が ``evolves_opponent_pokemon`` のときだけ真（広げない）。"""
+    ``evolve`` に、その番の ``effect`` があり、そのワザの登録された実装が ``evolves_opponent_pokemon`` のときだけ真（広げない）。
+    v0.399: ``card`` を渡せば、いちばん上のカードのかわりに、そのカード（2 進化ポケモンの下の 1 進化のカード）を重ねた進化を見る。"""
+    card = pokemon.card if card is None else card
     for event in state.log:
         if (event["kind"] != "evolve" or event.get("pokemon_id") != pokemon.pokemon_id or event.get("turn") != turn
-                or event.get("to_card") != pokemon.card):
+                or event.get("to_card") != card):
             continue
         card_id, _, index = str(event.get("effect", "")).partition("#")
         entry = state.effects.attack_entry(card_id, int(index)) if index.isdigit() else None
