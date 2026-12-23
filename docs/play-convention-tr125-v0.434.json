@@ -1,0 +1,51 @@
+{
+ "format": "kyuura-play-convention-tr125/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr125-v0.434.md",
+ "branch": "claude/p8-reaction-switch-knockout-v0434",
+ "base_commit": "74ef415",
+ "engine_version": "0.434.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.426.md",
+  "item": "P8",
+  "statements": [
+   "案 A: 入れ替える。同じ時点に起こるほかの反応（控えから出たポケモンへの［まきびし］など）がすべて終わってから、きぜつさせる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-REACTION-SWITCH-MAX-HP-KNOCKOUT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:314e3eb35c7ebaf19d30a73dac4cb8f90b49c466e18c7317e1d2d92e9c4a7812",
+  "scenes": [
+   "UNRESOLVED_MAX_HP_DROP"
+  ],
+  "paths": [
+   "stadium_replaced",
+   "left_active",
+   "left_active_reaction"
+  ],
+  "rulings": "MH1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target_owner",
+   "card",
+   "element"
+  ],
+  "replaces": "PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR125",
+  "version": 1,
+  "digest": "sha256:01e900316becf598b83fee02c0277a03f47166be250c693c87ac20eb0319be54",
+  "members": 103,
+  "based_on": "CS-KYUURA-PLAY-TR124@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

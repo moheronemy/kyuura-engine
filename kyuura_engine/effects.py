@@ -7342,7 +7342,7 @@ def switch_max_hp_drop_check(state: GameState, owner: int) -> None:
     raise first
 
 
-def switch_choice_stops(state: GameState, owner: int, *, settles: bool = False) -> list[tuple[int, str, str]]:
+def switch_choice_stops(state: GameState, owner: int, *, settles: bool | str = False) -> list[tuple[int, str, str]]:
     """``owner`` の対戦ポケモンと入れ替える控えごとに、入れ替えたあと受け付けられない状態（決められない姿・MH1。``state_stop_after``）になるなら
     (控えの番号, コード, 理由の文)（v0.49。コインのあとに入れ替える特殊能力（かおりのわな）が、どの控えでも止まるときにコインの前に止めるため）。``settles`` は ``_switch_active_with_bench`` と同じ。状態を変えない。"""
     blocked = []
@@ -7364,7 +7364,7 @@ def switch_choice_stops(state: GameState, owner: int, *, settles: bool = False) 
 
 
 def _switch_active_with_bench(state: GameState, owner: int, pokemon_id: int, *, effect: str | None = None, trainer: int | None = None,
-                              power: str | None = None, settles: bool = False) -> None:
+                              power: str | None = None, settles: bool | str = False) -> None:
     """トレーナーの効果で、プレイヤー ``owner`` の対戦ポケモンと、``owner`` のベンチの ``pokemon_id`` のポケモンを入れ替える。
     ポケモンいれかえ（v0.2b。``owner`` は使ったプレイヤー）と突風（v0.21。``owner`` は相手）で共通の処理で、v0.20 までの
     ``SwitchWithBench.resume`` の本体をそのまま関数にした（動作・ログ・順番は同じ）。選ぶ・確かめるのは呼ぶ側。
@@ -7380,7 +7380,8 @@ def _switch_active_with_bench(state: GameState, owner: int, pokemon_id: int, *, 
       渡したときだけログ ``switch`` に ``effect`` を書く（トレーナーの入れ替えのログの形は v0.33 と同じ）。入れ替えの処理・消える理由
       （``SWITCH``）はトレーナーと同じ（p.311・p.322 の「ベンチにもどったら」は入れ替えの原因を問わない）。
     - ``settles``（v0.418）: 使い終わったすぐあとに場を整える（きぜつを判定する）トレーナー・宣言する特殊能力の入れ替え。最大HPを決まった数にする効果が消えて、最大HPがのっている
-      ダメージ以下に下がったら、続行規約（MH1。経路 ``left_active``）の記録を書く（``left_active_ids``）。ワザ・反応の入れ替えでは渡さない。
+      ダメージ以下に下がったら、続行規約（MH1。経路 ``left_active``）の記録を書く（``left_active_ids``）。ワザの入れ替えでは渡さない。
+      v0.434: 反応の入れ替え（［いなびかり］・［つるでひっぱる］）は、別の経路 ``LEFT_ACTIVE_REACTION_PATH`` を渡す（同じ時点の反応がすべて終わってから場を整える）。
     """
     from .conventions import continuation_for_path, record_application
 
@@ -7405,7 +7406,8 @@ def _switch_active_with_bench(state: GameState, owner: int, pokemon_id: int, *, 
     )
     # ベンチに戻ったポケモンの特殊状態はすべて消える（p.322。「にげる」と同じ処理。v0.3a）
     clear_special_conditions(state, owner, old, SWITCH)
-    lookup = continuation_for_path(state, MAX_HP_DROP_CODE, LEFT_ACTIVE_PATH) if settles and max_hp_set(old) is not None and not knocked_by_hp(state, old) else None
+    path = settles if isinstance(settles, str) else LEFT_ACTIVE_PATH
+    lookup = continuation_for_path(state, MAX_HP_DROP_CODE, path) if settles and max_hp_set(old) is not None and not knocked_by_hp(state, old) else None
     # ワザによる持続する効果も消える（p.322「通常、「持続する効果」を受けたポケモンがベンチにもどったら…消えてなくなります」。v0.4b）
     remove_persistent_effects(state, owner, old, SWITCH)
     remove_source_left_effects(state, owner, old)  # v0.92: 発生源がバトル場をはなれたら消える効果（くろいまなざし・ヨーギラスのにらみつける）
@@ -7413,7 +7415,7 @@ def _switch_active_with_bench(state: GameState, owner: int, pokemon_id: int, *, 
     mark_returned_to_bench(old)  # v0.48: 特殊能力で色を変えた記録に、ベンチにもどったことを残す（VS1）
     discard_on_leaving_active(state, owner, old)  # v0.65: バトル場をはなれた時にトラッシュするついているトレーナー（変わり身の術）
     if lookup is not None and knocked_by_hp(state, old):
-        record_application(state, lookup, player=state.current_player, pokemon_id=old.pokemon_id, target_owner=owner, element=LEFT_ACTIVE_PATH)  # v0.418: 使い終わったすぐあとに「きぜつ」させる
+        record_application(state, lookup, player=state.current_player, pokemon_id=old.pokemon_id, target_owner=owner, element=path)  # v0.418: 使い終わったすぐあとに「きぜつ」させる
     # v0.87: 入れ替えの事実への反応（ベンチにもどった ``old`` の［やけのこり］・控えから出た ``p.active`` への相手の［まきびし］）を記録する（処理するのは呼ぶ側の流れ。``movement``）
     from . import movement
 
@@ -14288,6 +14290,7 @@ ABSENT_WEAKNESS_RESISTANCE_REASON = (
 # MH1（docs 5 章）: ダメージ以外の原因で最大HPが下がり、のっているダメージ以下になる
 MAX_HP_DROP_CODE = "UNRESOLVED_MAX_HP_DROP"
 STADIUM_REPLACED_PATH = "stadium_replaced"  # v0.407: MH1 の続行規約の経路（手札から別のスタジアムを出して、古いスタジアムの効果がなくなる）
+LEFT_ACTIVE_REACTION_PATH = "left_active_reaction"  # v0.434: 同じく、ほかの反応と同じ時点に起こる入れ替え（［いなびかり］・［つるでひっぱる］）で、はなれるとき
 LEFT_ACTIVE_PATH = "left_active"  # v0.418: MH1 の続行規約の経路（バトル場をはなれて、最大HPを決まった数にする効果が消える）
 MAX_HP_DROP_REASON = (
     "場のポケモンの最大HPが、ダメージ以外の原因（ついている「超」エネルギーカードが減る・［ガスのからだ］がかがくへんかガスで消える・「きょだいか」の効果が消える）で"
@@ -14680,16 +14683,31 @@ def stadium_replaced_knockouts(state: GameState) -> bool:
     return False
 
 
-def left_active_ids(state: GameState) -> set[int]:
+def left_active_ids(state: GameState, *paths: str) -> set[int]:
     """v0.418（docs/play-convention-tr112-v0.418.md。MH1。決定用の一覧の O1）: 今の番に、バトル場をはなれて最大HPがのっているダメージ以下に下がり、続行規約（経路
-    ``left_active``）の記録を書いたポケモンの番号（場をはなれたものも含む）。状態を変えない。"""
+    ``left_active``。v0.434 から ``left_active_reaction`` も。``paths`` を渡せばその経路だけ）の記録を書いたポケモンの番号（場をはなれたものも含む）。状態を変えない。"""
     found = set()
     for event in reversed(state.log):
         if event["kind"] == "turn_start":
             break
-        if event["kind"] == "convention_applied" and event.get("code") == MAX_HP_DROP_CODE and event.get("element") == LEFT_ACTIVE_PATH:
+        if event["kind"] == "convention_applied" and event.get("code") == MAX_HP_DROP_CODE and event.get("element") in (paths or (LEFT_ACTIVE_PATH, LEFT_ACTIVE_REACTION_PATH)):
             found.add(event["pokemon_id"])
     return found
+
+
+def reaction_switch_knockout(state: GameState, owner: int) -> bool:
+    """v0.434（docs/play-convention-tr125-v0.434.md。MH1。決定用の一覧の P8）: ``owner`` の対戦ポケモンが反応の入れ替え（［いなびかり］・［つるでひっぱる］）で控えにもどると、最大HPを決まった数にする
+    効果が消えて最大HPがのっているダメージ以下に下がり、続行規約（経路 ``left_active_reaction``）で「きぜつ」させるか。控えがいない・バトル場をはなれられないなら入れ替わらない。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    active = state.players[owner].active
+    if (active is None or max_hp_set(active) is None or knocked_by_hp(state, active) or not state.players[owner].bench or active_leave_lock(state, owner) is not None
+            or continuation_for_path(state, MAX_HP_DROP_CODE, LEFT_ACTIVE_REACTION_PATH) is None):
+        return False
+    trial = state.clone()
+    old = trial.players[owner].active
+    remove_persistent_effects(trial, owner, old, SWITCH)
+    return knocked_by_hp(trial, old)
 
 
 def left_active_drops(before: GameState, after: GameState, drops) -> list[tuple[int, PokemonInPlay]]:

@@ -1310,7 +1310,7 @@ def after_energy(state: GameState, ctx: Context) -> None:
         if any(state.players[p].active is None for p in PLAYERS):
             _next_prize_or_judge(res, (), CONTINUE_TURN, ())  # v0.61: ［ずらかる］でバトル場が空いた
         return
-    if len(gone) > 1:
+    if len({pokemon.pokemon_id for _, pokemon in gone} - E.left_active_ids(state, E.LEFT_ACTIVE_REACTION_PATH)) > 1:  # v0.434: ［いなびかり］で控えにもどってきぜつするポケモンは別に数える
         raise RuntimeError(f"エネルギーをつけたあとで 2 匹以上が HP 以上（{[p.pokemon_id for _, p in gone]}。1 回でダメージを与えるのは 1 匹。エンジンの不具合）")
     try:
         candidates = capture_post_knockout(res, gone)
