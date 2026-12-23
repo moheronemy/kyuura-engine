@@ -47528,7 +47528,7 @@ def scared_by(state: GameState, owner: int, pokemon: PokemonInPlay) -> tuple[tup
 def scare_cycle_problem(state: GameState) -> tuple[str, str] | None:
     """v0.119（IA1）: ［いあつ］を持つバトル場のポケモンが、ねむり・マヒ・こんらんでなく、「おたがいの場の特殊能力を止める」ワザの効果（``ATTACK_FIELD_POWER_SUPPRESSION``）のほかに力を消すものが
     なく、その効果を与えたポケモンが今、持ち主の相手の場のベイビィポケモンなら、(停止コード, 理由)。なければ None。コマンドの終わりに確かめる（v0.117 の LB2 と同じ位置）。"""
-    from .continuous import attack_field_power_suppressions, power_suppressed_except
+    from .continuous import field_suppressions_on, power_suppressed_except
 
     for side, player in enumerate(state.players):
         holder = player.active
@@ -47538,7 +47538,7 @@ def scare_cycle_problem(state: GameState) -> tuple[str, str] | None:
             if not isinstance(slot.effect, ScareOpponentBabies):
                 continue
             babies = []
-            for record in attack_field_power_suppressions(state):
+            for record in field_suppressions_on(state, holder.card):  # v0.380: この力を止めない効果（DW2 の続行規約）は、循環しない
                 found = state.find_pokemon(record.pokemon_id) if record.pokemon_id is not None else None
                 if found is not None and found[0] == 1 - side and is_baby_in_play(state, found[1]):
                     babies.append(record)

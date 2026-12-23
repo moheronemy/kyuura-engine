@@ -13840,17 +13840,26 @@ class FieldPowerSuppression(Element):
                                  expires_turn=turn + self.turns, pokemon_id=attacker.pokemon_id, attack_index=run.key.attack_index)
 
     def _protected_question(self, run: AttackRun) -> None:
+        from ..conventions import continuation_for, record_application
         from .kernel import first_void
 
         state = run.state
         opponent = 1 - run.player
+        spared = []
+        lookup = continuation_for(state, QUESTIONS["dark_wave_protected"].code)
         for pokemon in state.players[opponent].in_play():
             if state.is_face_down(pokemon) or not E.powers_of(state, pokemon):
                 continue  # うらのカードは全体にはたらく効果ではおもてにしない。特殊能力のないポケモンは、止まるかどうかで結果が変わらない
             received = run.fs.reception.get(pokemon.pokemon_id)
             evasion = received is not True and E.evasion_power(state, pokemon) is not None
             if received is False or evasion or first_void(run.res, run.incoming(), opponent, pokemon, Window.BEFORE_EFFECT) is not None:
-                raise run.res.question("dark_wave_protected", f"ポケモン {pokemon.pokemon_id}")
+                if lookup is None or evasion:  # 受けるかをコインで決める「とうめい」は、まだ決まっていないので、続行規約でも止める
+                    raise run.res.question("dark_wave_protected", f"ポケモン {pokemon.pokemon_id}")
+                spared.append(pokemon)
+        if spared:
+            # v0.380（docs/play-convention-tr86-v0.380.md。決定用の一覧の K7）: 受けないポケモンの特殊能力は止まらない（``continuous.field_suppression_spares`` が、この記録を読む）
+            record_application(state, lookup, player=run.player, source=str(run.key), target_owner=opponent, pokemon_ids=tuple(p.pokemon_id for p in spared),
+                               cards=tuple(p.card for p in spared))
 
     def _knocked_out_question(self, run: AttackRun) -> None:
         state = run.state

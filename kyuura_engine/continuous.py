@@ -124,6 +124,31 @@ def attack_field_power_suppressions(state: GameState) -> tuple[TrainerTurnEffect
     return tuple(r for r in state.trainer_effects if r.kind == ATTACK_FIELD_POWER_SUPPRESSION and r.created_turn <= turn <= r.expires_turn)
 
 
+def field_suppression_spares(state: GameState, record: TrainerTurnEffect, card: int | None) -> bool:
+    """v0.380（docs/play-convention-tr86-v0.380.md。DW2。決定用の一覧の K7）: ``card`` がいちばん上のポケモンが、ワザの効果 ``record``（やみのはどう・モクモク）を与えたとき、相手のワザの効果を受けない
+    ポケモンだったので、特殊能力が止まらないか。続行規約を当てた記録（与えた番・使ったプレイヤー・カード）で決める。そのあとに場に出した・進化させた規約の記録（DW1）があれば、今の姿は
+    受けなかったポケモンではないので偽。``card`` が None（どのポケモンか分からない問い合わせ）なら偽。状態を変えない。"""
+    from .effects import DARK_WAVE_PROTECTED_CODE, DARK_WAVE_SCOPE_CODE
+
+    if card is None:
+        return False
+    for event in reversed(state.log):
+        if event["turn"] < record.created_turn:
+            return False
+        if event["kind"] != "convention_applied":
+            continue
+        if event.get("code") == DARK_WAVE_SCOPE_CODE and event.get("card") == card:
+            return False
+        if event.get("code") == DARK_WAVE_PROTECTED_CODE and event["turn"] == record.created_turn and event.get("player") == record.player:
+            return card in event["cards"]
+    return False
+
+
+def field_suppressions_on(state: GameState, card: int | None) -> tuple[TrainerTurnEffect, ...]:
+    """v0.380: 今はたらいている ``attack_field_power_suppressions`` のうち、``card`` がいちばん上のポケモンの特殊能力を止めるもの。"""
+    return tuple(record for record in attack_field_power_suppressions(state) if not field_suppression_spares(state, record, card))
+
+
 def field_powers_suppressed(state: GameState) -> bool:
     """おたがいの場のすべての特殊能力を止める期限のある効果（まきちらせ!ベトベトガス・オールクリアのワザを使っているあいだ・やみのはどう。v0.92 でまとめた）がはたらいているか。
     かがくへんかガス（場の特殊能力）・スタンウェーブ（1 匹）・ふしぎなガス（片方の場）は含まない。"""
@@ -162,7 +187,7 @@ def power_suppressed_except(state: GameState, power: Power, holder: PokemonInPla
         if found is not None and scared_by(state, found[0], holder):
             return True  # v0.119: ［いあつ］
     # v0.91: オールクリアのワザを使っているあいだ。v0.92: やみのはどう（``field_powers_suppressed``）
-    if goop_gas_stops(state, card if holder is None else holder.card) or attack_power_suppressions(state) or any(r not in ignore for r in attack_field_power_suppressions(state)) or suppressors_of(state, power):
+    if goop_gas_stops(state, card if holder is None else holder.card) or attack_power_suppressions(state) or any(r not in ignore for r in field_suppressions_on(state, card if holder is None else holder.card)) or suppressors_of(state, power):
         return True
     if any(r.kind == OPPONENT_POWER_SUPPRESSION for r in state.trainer_effects):
         from .effects import strange_gas_effects

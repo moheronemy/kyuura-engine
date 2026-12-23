@@ -1007,6 +1007,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SKETCH_PRESENCE'],
      'note': 'SK1 の規約のうち、先攻の最初の番だけ。前の相手の番の途中に場に出た・出し直した・うらのカードの場面は入っていない'},
 })
+# v0.380（docs/play-convention-tr86-v0.380.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K7 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-FIELD-SUPPRESSION-SPARES-PROTECTED": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.380.0',
+     'set': ['CS-KYUURA-PLAY-TR86', 1],
+     'document': 'docs/play-convention-tr86-v0.380.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-FIELD-SUPPRESSION-SPARES-PROTECTED', 1],
+     'scenes': ['UNRESOLVED_DARK_WAVE_PROTECTED_POKEMON'],
+     'note': 'DW2 の規約（受けないと決まっているポケモンの特殊能力は止まらない）。［とうめい］の控えは入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

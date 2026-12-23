@@ -7040,7 +7040,11 @@
     "docs/power-suppression-lasting-locks-v0.92.md"
    ],
    "candidate": null,
-   "individual_reason": "「特殊能力の効果を受けない」ポケモン・循環・消えた特殊能力の扱いなど、カード固有の問い"
+   "individual_reason": "「特殊能力の効果を受けない」ポケモン・循環・消えた特殊能力の扱いなど、カード固有の問い",
+   "adopted_convention": [
+    "PC-FIELD-SUPPRESSION-SPARES-PROTECTED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DECK_TOP_SHORT",
