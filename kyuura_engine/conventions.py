@@ -4704,9 +4704,45 @@ SETS = MappingProxyType({
                                     description="v0.428 の開発用の部分的な集合: CS-KYUURA-PLAY-TR118@1 の 101 規約のうち、PC-COPIED-POWERS-NOT-USABLE-BY-TRANSFORM@1 を、その箇所と新しい経路を持つ PC-COPIED-POWERS-SCARE-WORKS@1 に入れかえた 101 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.429（docs/play-convention-tr120-v0.429.md）: 相手のポケモンについているレインボーエネルギーも、ワザの説明の「○」エネルギーカードとして数え、選べる（RB1。2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P3）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR120@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.357 の PC-RAINBOW-AS-TYPED-OWN-ENERGY@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR120_SET_ID = "CS-KYUURA-PLAY-TR120"
+TR120_ADOPTION = "利用者の決定（2026-12-24。決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P3 の案 A: レインボーエネルギーも「水」エネルギーカードとして数え、選べる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR120_REFERENCES = ('docs/play-convention-tr120-v0.429.md',
+ 'docs/play-stop-decision-sheet-v0.426.md',
+ 'docs/play-convention-tr66-v0.357.md',
+ 'docs/play-convention-tr54-v0.333.md',
+ 'docs/deferred-shortage-user-promos-v0.127.md')
+
+RAINBOW_AS_TYPED_OPPONENT_CARD_ID = "PC-RAINBOW-AS-TYPED-OPPONENT-CARD"
+
+_TR120_CONVENTIONS = (
+    Convention(RAINBOW_AS_TYPED_OPPONENT_CARD_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザの説明が、相手のポケモンについている「○」エネルギーカードを数える・選ぶとき、「どの色の基本エネルギーカードとして使ってもよい」レインボーエネルギーも、「○」エネルギーカード 1 枚として数え、選べる。ワザを使うポケモンについているものは、PC-RAINBOW-AS-TYPED-OWN-ENERGY@1 と同じ",
+               content={'adoption': TR120_ADOPTION,
+                        'applies_when': 'RB1 の停止コードで止める箇所のうち、PC-RAINBOW-AS-TYPED-OWN-ENERGY@1 と同じ経路と、ワザの要素が、ワザを使ったプレイヤーの相手のポケモンについている「○」エネルギーカードを数える・選ぶ経路',
+                        'earlier_sites': 'PC-RAINBOW-AS-TYPED-OWN-ENERGY@1 と同じ箇所・同じ処理・同じ記録の項目',
+                        'paths': ['own_attached_cards', 'own_attached_units', 'opponent_attached_cards'],
+                        'path_meanings': {'opponent_attached_cards': '相手のポケモンについている「○」エネルギーカードの枚数を数える・トラッシュするカードを選ぶ（「ドライアップ」「サイコクラッシュ」）'},
+                        'identification': '停止コード UNRESOLVED_RAINBOW_ENERGY_TYPE の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '「○」の色を出せるレインボーエネルギーを、そのワザのあいだ、「○」エネルギーカード 1 枚として数え、選べる', 'log': '前の規約と同じ項目（pokemon_id は、レインボーエネルギーがついているポケモン）。数える・コインを投げる前に、同じワザの同じポケモン・同じ色は 1 回'},
+                        'record': ['player', 'source', 'pokemon_id', 'energy_type'],
+                        'unchanged': ['相手のポケモンについている「○」エネルギーの数（カードと書かない）を数えるワザ（RB1。止める）', '2 つの色のカードを 1 枚ずつ選ぶワザ・「悪」エネルギーカードを選ぶワザ', '特殊能力・トレーナー・スタジアム', 'ミラクルエネルギー（MEC1）・［エネエネ］（BZ2）・色を変える効果', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-RAINBOW-AS-TYPED-OWN-ENERGY', 1),),
+               scenes=('UNRESOLVED_RAINBOW_ENERGY_TYPE',), references=TR120_REFERENCES),
+)
+TR120_MEMBERS = tuple((c.id, c.version) for c in _TR120_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR120_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR120_SET_ID, 1): ConventionSet(TR120_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR119_SET_ID, 1)].members if m not in (('PC-RAINBOW-AS-TYPED-OWN-ENERGY', 1),)) + TR120_MEMBERS,
+                                    description="v0.429 の開発用の部分的な集合: CS-KYUURA-PLAY-TR119@1 の 101 規約のうち、PC-RAINBOW-AS-TYPED-OWN-ENERGY@1 を、その箇所と新しい経路を持つ PC-RAINBOW-AS-TYPED-OPPONENT-CARD@1 に入れかえた 101 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4863,6 +4899,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-FEINT-ATTACK-NO-EFFECTS", 1): "sha256:86b5a6b04aaf69033b856580f0eb2d6cc0a1bdda8f2dfb4adeff87990214ca44",  # v0.423: ブラッキーの「だましうち」は、だれの効果も計算せず、書いてあるとおり 30 ダメージを与える（FA1）
     ("PC-BABY-RULE-COIN-FIRST", 1): "sha256:b314150c03b555a34144a5edb9ce49d2d56251d4c0da641f943285d8154d1bbe",  # v0.427: ベイビィポケモンのルールのコインを先に投げ、「うら」なら、こんらんなどのコインは投げない（BQ1）
     ("PC-COPIED-POWERS-SCARE-WORKS", 1): "sha256:2e545f4a1e1156d116bfde61f8f630d1a8f58643992e2536ed218ff28df02cd7",  # v0.428: ［へんしん］のメタモンは、わるいオーダイルの姿にもなる。写した［いあつ］も、書いてあるとおりはたらく（TF1）
+    ("PC-RAINBOW-AS-TYPED-OPPONENT-CARD", 1): "sha256:faad2e53e046176466593e111c0e9c469248ba36908bf3d27be548f5186b5b7e",  # v0.429: 相手のポケモンについているレインボーエネルギーも、ワザの説明の「○」エネルギーカードとして数え、選べる（RB1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4985,6 +5022,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR117", 1): "sha256:37320214b4cf557a13b0c149952cf6481babc0dd36cc986cf666d36708f8798e",  # v0.423: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR118", 1): "sha256:751618eff19c4ba91fd0530e06dc7cd5d28b2326da471d175490e1cbc6e4ec54",  # v0.427: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR119", 1): "sha256:0a52d5d3ca1be07e67ae6b785b3f85d391552dc7ae3d02d103fd66b5e8d1ba92",  # v0.428: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR120", 1): "sha256:08844e419a39a3bdb998afde1347f6dbefe9bb09e5c75ff2b942dfb64bb35ad5",  # v0.429: 開発用の部分的な集合
 })
 
 
