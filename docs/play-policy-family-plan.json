@@ -7937,6 +7937,10 @@
     [
      "PC-EVADED-EFFECT-COIN-FLIPPED-CARDS",
      1
+    ],
+    [
+     "PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT",
+     1
     ]
    ]
   },

@@ -3763,9 +3763,54 @@ SETS = MappingProxyType({
                                     description="v0.387 の開発用の部分的な集合: CS-KYUURA-PLAY-TR92@1 の 93 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.390（docs/play-convention-tr94-v0.390.md）: ［とうめい］で受けないと決まったあとの、相手の対戦ポケモンへの効果だけを決めるコインは、どの効果でも説明どおり投げる（T19b。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR94@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.372 の PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR94_SET_ID = "CS-KYUURA-PLAY-TR94"
+TR94_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L1 の案 A: コインは説明どおり投げ、結果は使わない。相手の対戦ポケモンへの効果を決めるほかのコインも同じ。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR94_REFERENCES = ('docs/play-convention-tr94-v0.390.md',
+ 'docs/play-stop-decision-sheet-v0.389.md',
+ 'docs/play-convention-tr78-v0.372.md',
+ 'docs/transparency-v0.9.md')
+
+EVADED_EFFECT_COIN_FLIPPED_OPPONENT_ID = "PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT"
+
+_TR94_CONVENTIONS = (
+    Convention(EVADED_EFFECT_COIN_FLIPPED_OPPONENT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザのダメージの要素の「とうめい」で相手の対戦ポケモンがそのワザを受けないと決まったあと、その相手への効果だけを決めるコインは、効果の種類やワザのほかの処理（自分へのダメージなど）によらず、説明どおり投げ、結果は使わない。今までの場面は、PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 と同じ",
+               content={'adoption': TR94_ADOPTION,
+                        'applies_when': 'T19b の停止コードで止める箇所のうち、コインが決めるのが相手の対戦ポケモンへのダメージ・効果だけのとき',
+                        'earlier_sites': 'PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['either_side_status_coin',
+                                  'retreat_lock_element_coin',
+                                  'whole_attack_status_coin',
+                                  'whole_attack_statuses_coin',
+                                  'special_poison_element_coin',
+                                  'energy_discard_element_coin',
+                                  'attached_cards_element_coin',
+                                  'own_counter_status_coin',
+                                  'opponent_effect_coin',
+                                  'whole_attack_effect_coin'],
+                        'path_meanings': {'opponent_effect_coin': '相手の対戦ポケモンへの効果だけを決める、要素のコイン（特殊状態・ワザやエネルギーの禁止・ワザを使うときのコイン・入れ替え・マーカーなど。「どくばりタックル」「スミをかける」など）',
+                                          'whole_attack_effect_coin': '相手の対戦ポケモンへのダメージ・効果だけを決める、ワザ全体のコイン'},
+                        'identification': '停止コード UNRESOLVED_EVADED_EFFECT_COIN の、上の箇所と経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.372 と同じ項目（element は、受けないと決まった効果の種類）', 'effect': 'コインを説明どおり投げる。「おもて」でも、相手は効果を受けない。選ぶ決定は出さない', 'order': 'コインの前に記録する'},
+                        'record': ['player', 'target_owner', 'pokemon_id', 'element'],
+                        'unchanged': ['自分への処理（「どくばりタックル」の自分への 20 ダメージなど。今までどおり）', '相手の控えポケモンへの効果を決めるコイン', '「ダメージを受けない」「ワザをうけない」状態の相手へのコイン（別の問い）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-EVADED-EFFECT-COIN-FLIPPED-CARDS", 1),),
+               scenes=('UNRESOLVED_EVADED_EFFECT_COIN',), references=TR94_REFERENCES),
+)
+TR94_MEMBERS = tuple((c.id, c.version) for c in _TR94_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR94_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR94_SET_ID, 1): ConventionSet(TR94_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR93_SET_ID, 1)].members if m != ("PC-EVADED-EFFECT-COIN-FLIPPED-CARDS", 1)) + TR94_MEMBERS,
+                                    description="v0.390 の開発用の部分的な集合: CS-KYUURA-PLAY-TR93@1 の 94 規約のうち、PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 を、その箇所と新しい経路を持つ PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT@1 に入れかえた 94 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -3896,6 +3941,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COPIED-ATTACK-FOLLOWS-ITS-TEXT", 1): "sha256:f7200e9189c71d6107707a301172db4cf6933cda85954312f341aaf6ddb17a77",  # v0.385: 「スケッチ」で写した「オウムがえし」を、ドーブルのワザとして説明どおり使う（HC9）
     ("PC-CARD-PLACED-FACE-DOWN-ON-FACE-UP-DECK", 1): "sha256:22104cf3e8fe71f51bb6b81d5fa3383bb94cd371223889e5dced457465e31209",  # v0.386: おもてのカードがある山札の上に置くカードは、うらにする（FU4）
     ("PC-COPIED-TRANSFORM-NOT-USABLE", 1): "sha256:2a04c40c650843a188598930b5a2f09438067dedf7ea499755074d3bb7f7505f",  # v0.387: ［すごいへんしん］のメタモンは、［へんしん］のメタモンの姿になっても、写した［へんしん］を使えない（SV3）
+    ("PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT", 1): "sha256:8d4e7ec53168d0be1b5d9defc4e4d867a488f57e54eaa280a0925c0de0d0c5c6",  # v0.390: ［とうめい］で受けないと決まったあとの、相手の対戦ポケモンへの効果だけを決めるコインは、どの効果でも説明どおり投げる（T19b）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -3992,6 +4038,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR91", 1): "sha256:ddd0ab31efd87553ae6ee10fec2fff9a5db2795fd8fefe1749b72eb8d79608ca",  # v0.385: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR92", 1): "sha256:348acd20af28668cdf4e19ef6956152b736e9cdee8b9e9f19e6e1ec91bff9128",  # v0.386: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR93", 1): "sha256:3a4e6acdc98d14f7239f2d8e6513c1cde8812308c516a3fd4004009258d14922",  # v0.387: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR94", 1): "sha256:e2f907624d0532481fdf7b5cfcb21bca1931292b8af5689812a821cf7ccc154a",  # v0.390: 開発用の部分的な集合
 })
 
 

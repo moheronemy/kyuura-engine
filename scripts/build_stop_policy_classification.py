@@ -1560,6 +1560,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COPIED-TRANSFORM-NOT-USABLE@1: ［すごいへんしん］で［へんしん］を持つメタモンを選ぶと、そのメタモンと同じカードとしてあつかう。写した［へんしん］は使えず、続けて相手の対戦ポケモンの姿にはならない。",
      "reading": "停止コード UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER（SV3）で止める箇所のうち、effects.copied_form_problems の、写す特殊能力が TransformIntoDefender のとき（経路 copied_transform）。SuperTransformPower・Shapeshift・使用回数の箇所・厳密側の停止は active のまま"},
 ]
+# v0.390（docs/play-convention-tr94-v0.390.md）: ［とうめい］で受けないと決まったあとの、相手の対戦ポケモンへの効果だけを決めるコインは、どの効果でも説明どおり投げる続行規約の採用（2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L1 の案 A）。この記録は実装と同じ単位で入力へ
+TR94_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-23",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.389.md の L1 の案 A: コインは説明どおり投げ、結果は使わない。相手の対戦ポケモンへの効果を決めるほかのコインも同じ。入れ方は続行規約・1 項目 1 版。規約 PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT@1・集合 CS-KYUURA-PLAY-TR94@1・TR94 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR94-SET", "source": TR94_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR94@1（CS-KYUURA-PLAY-TR93@1 の 94 規約のうち、PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 をこの規約に入れかえた 94 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR94@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR94-EVADED-EFFECT-COIN-FLIPPED-OPPONENT", "source": TR94_AGREEMENT_SOURCE,
+     "statement": "PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT@1: ワザのダメージの要素の「とうめい」で相手の対戦ポケモンがそのワザを受けないと決まったあと、その相手への効果だけを決めるコインは、効果の種類やワザのほかの処理（自分へのダメージなど）によらず、説明どおり投げ、結果は使わない。今までの場面は、PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_EVADED_EFFECT_COIN（T19b）で止める箇所のうち、相手の対戦ポケモンへの効果だけを決めるコイン（programs.evaded_opponent_coin・void_coin_question）。控えポケモンへの効果の箇所・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1766,6 +1778,8 @@ DECISION_STATUS["DEC-FACE-UP-DECK"]["agreements"].append("AGR-PLAY-TR92-CARD-PLA
 DECISION_STATUS["DEC-FACE-UP-DECK"]["note"] += "。v0.386: UNRESOLVED_FACE_UP_DECK_PLACE_TOP（FU4）のうち、おもてのカードがある山札の上に置くカードを、CS-KYUURA-PLAY-TR92@1 の規約 PC-CARD-PLACED-FACE-DOWN-ON-FACE-UP-DECK@1（のせるカードはうらにして置き、下のおもてのカードはおもてのままにする）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR93-COPIED-TRANSFORM-NOT-USABLE")  # v0.387
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.387: UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER（SV3）のうち、［すごいへんしん］で［へんしん］のメタモンを選ぶ場面を、CS-KYUURA-PLAY-TR93@1 の規約 PC-COPIED-TRANSFORM-NOT-USABLE@1（選んだメタモンと同じカードとしてあつかう。ただし、写した［へんしん］は使えない）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-NULLIFIED-COINS"]["agreements"].append("AGR-PLAY-TR94-EVADED-EFFECT-COIN-FLIPPED-OPPONENT")  # v0.390
+DECISION_STATUS["DEC-NULLIFIED-COINS"]["note"] += "。v0.390: UNRESOLVED_EVADED_EFFECT_COIN（T19b）のうち、相手の対戦ポケモンへの効果だけを決めるコインのすべてを、CS-KYUURA-PLAY-TR94@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT@1（コインは説明どおり投げ、結果は使わない。相手の対戦ポケモンへの効果を決めるほかのコインも同じ。v0.372 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -3901,6 +3915,17 @@ UPDATES = [
                          'UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR93-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.390.0',
+     'work': '［とうめい］で受けないと決まったあとの、相手の対戦ポケモンへの効果だけを決めるコインは、どの効果でも説明どおり投げる続行規約 1 件（T19b。決定用の一覧の L1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR94@1）',
+     'document': 'docs/play-convention-tr94-v0.390.md',
+     'base': {'commit': '536e987', 'branch_of_base': 'main（0.389.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR94-* の 2 項目（2026-12-23。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-NULLIFIED-COINS の合意・注記）',
+                         'UNRESOLVED_EVADED_EFFECT_COIN の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR94-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

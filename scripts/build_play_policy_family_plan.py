@@ -1111,6 +1111,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER'],
      'note': 'SV3 の規約のうち、［へんしん］のメタモンを選ぶ場面。［すごいへんしん］のメタモン・使用回数の場面は入っていない'},
 })
+# v0.390（docs/play-convention-tr94-v0.390.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.389.md）の L1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.390.0',
+     'set': ['CS-KYUURA-PLAY-TR94', 1],
+     'document': 'docs/play-convention-tr94-v0.390.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.389.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-EVADED-EFFECT-COIN-FLIPPED-OPPONENT', 1],
+     'scenes': ['UNRESOLVED_EVADED_EFFECT_COIN'],
+     'note': 'T19b の規約の経路を、相手の対戦ポケモンへの効果のすべてに広げたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
