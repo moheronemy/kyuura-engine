@@ -14419,7 +14419,11 @@
     "docs/fossil-basic-virtual-attacks-v0.120.md"
    ],
    "candidate": null,
-   "individual_reason": "へんしん・ばける・すごいへんしん・思い出す・スケッチなど、1 つのカードの仕組みの中の問い（同じ仕組みのコードはまとめて判断できるが、ほかのカードに広げない）"
+   "individual_reason": "へんしん・ばける・すごいへんしん・思い出す・スケッチなど、1 つのカードの仕組みの中の問い（同じ仕組みのコードはまとめて判断できるが、ほかのカードに広げない）",
+   "adopted_convention": [
+    "PC-TRANSFORM-COPIES-BASIC-ENTRY",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_TRANSFORM_SPECIAL_ENERGY",
