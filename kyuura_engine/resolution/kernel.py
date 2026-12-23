@@ -624,11 +624,17 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[in
             continue  # v0.354（SC2 の続行規約）: 力がもどっても、はたらかせない（記録はコマンドの終わりに書く）
         if pokemon.pokemon_id in res.dormant:
             raise res.question("scram_power_restored", f"ポケモン {pokemon.pokemon_id}")
+        from ..conventions import record_application
         from ..persistent import leave_lock
 
         if leave_lock(state, owner, pokemon) is not None:
             # v0.93（AL3）: 「バトル場をはなれられない」効果を受けたバトル場のポケモンは、山札にもどれない。もどれないまま、あとではたらくのかが決まらない
-            raise res.question("leave_lock_scram", f"ポケモン {pokemon.pokemon_id}")
+            # v0.419（docs/play-convention-tr113-v0.419.md）: 続行規約があれば、記録を書いてはたらかせない（残りHPが変わらないあいだ、あとからもはたらかない。``effects.scram_passed``）
+            lookup = E.leave_lock_scram_lookup(state)
+            if lookup is None:
+                raise res.question("leave_lock_scram", f"ポケモン {pokemon.pokemon_id}")
+            record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id, amount=pokemon.damage)
+            continue
         due.append((owner, pokemon, slot))
     if not due:
         return []

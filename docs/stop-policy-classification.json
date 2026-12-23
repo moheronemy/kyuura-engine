@@ -2435,6 +2435,25 @@
     "continuation_agreements（AGR-PLAY-TR112-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.419.0",
+   "work": "「バトル場をはなれられない」効果を受けているあいだに残りHPが「10」になった［ずらかる］は、はたらかない続行規約 1 件（AL3。決定用の一覧の O2）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR113@1）",
+   "document": "docs/play-convention-tr113-v0.419.md",
+   "base": {
+    "commit": "81f3b32",
+    "branch_of_base": "main（0.418.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR113-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-LASTING-READINGS の合意・注記）",
+    "UNRESOLVED_LEAVE_LOCK_SCRAM の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR113-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -5178,6 +5197,28 @@
     },
     "statement": "PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT@1: バトル場をはなれて最大HP を決まった数にする効果が消え、最大HP がのっているダメージ以下に下がったポケモンは、控えにもどったすぐあと（入れ替えた「にげる」・トレーナー・特殊能力の処理の終わり）に「きぜつ」する。スタジアムが入れかわる場面は、PC-STADIUM-REPLACED-KNOCKOUT@1 と同じ。",
     "reading": "停止コード UNRESOLVED_MAX_HP_DROP（MH1）で止める箇所のうち、v0.407 の経路と、「にげる」（engine._retreat_knockouts）・トレーナーと特殊能力の入れ替え（effects._switch_active_with_bench）で「きょだいか」の効果が消える場面（経路 left_active）。ほかの箇所・厳密側の停止は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR113-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-24",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O2 の案 A: ［ずらかる］ははたらかず、バトル場に残る。「はなれられない」効果がなくなったあとにも、はたらかない。入れ方は続行規約・1 項目 1 版。規約 PC-SCRAM-NOT-WHILE-LEAVE-LOCKED@1・集合 CS-KYUURA-PLAY-TR113@1・TR113 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR113@1（CS-KYUURA-PLAY-TR112@1 の 99 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR113@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR113-SCRAM-NOT-WHILE-LEAVE-LOCKED",
+    "source": {
+     "by": "user",
+     "on": "2026-12-24",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.417.md の O2 の案 A: ［ずらかる］ははたらかず、バトル場に残る。「はなれられない」効果がなくなったあとにも、はたらかない。入れ方は続行規約・1 項目 1 版。規約 PC-SCRAM-NOT-WHILE-LEAVE-LOCKED@1・集合 CS-KYUURA-PLAY-TR113@1・TR113 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-SCRAM-NOT-WHILE-LEAVE-LOCKED@1: 「バトル場をはなれられない」効果を受けているあいだに残りHPが「10」になったポケモンの［ずらかる］は、はたらかない。残りHPが変わらないあいだ、効果がなくなったあとにもはたらかない。残りHPが変わってからもう一度「10」になれば、その時の条件で決まる。",
+    "reading": "停止コード UNRESOLVED_LEAVE_LOCK_SCRAM（AL3）で止める箇所（kernel.settle_scram・procedures._pokemon_check_leave_lock_stop）。SC1・SC2・AL1・AL2・厳密側の停止は active のまま"
    }
   ]
  },
@@ -6245,18 +6286,18 @@
     "current_sites": 632,
     "inventory_refs": 591,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:5098",
-     "kyuura_engine/conventions.py:5123",
-     "kyuura_engine/conventions.py:5162",
-     "kyuura_engine/conventions.py:5165",
-     "kyuura_engine/conventions.py:5142",
+     "kyuura_engine/conventions.py:5132",
+     "kyuura_engine/conventions.py:5157",
+     "kyuura_engine/conventions.py:5196",
+     "kyuura_engine/conventions.py:5199",
+     "kyuura_engine/conventions.py:5176",
      "kyuura_engine/effects.py:9282",
-     "kyuura_engine/effects.py:22384",
-     "kyuura_engine/effects.py:36112",
-     "kyuura_engine/effects.py:36152",
-     "kyuura_engine/effects.py:46306",
+     "kyuura_engine/effects.py:22392",
+     "kyuura_engine/effects.py:36120",
+     "kyuura_engine/effects.py:36160",
+     "kyuura_engine/effects.py:46314",
      "kyuura_engine/effects.py:12689",
-     "kyuura_engine/effects.py:47603",
+     "kyuura_engine/effects.py:47611",
      "kyuura_engine/engine.py:2257",
      "kyuura_engine/engine.py:2503",
      "kyuura_engine/faceup.py:419",
@@ -6266,9 +6307,9 @@
      "kyuura_engine/resolution/flow.py:1196",
      "kyuura_engine/resolution/flow.py:1175",
      "kyuura_engine/resolution/kernel.py:458",
-     "kyuura_engine/resolution/kernel.py:2232",
-     "kyuura_engine/resolution/kernel.py:2531",
-     "kyuura_engine/resolution/kernel.py:2288",
+     "kyuura_engine/resolution/kernel.py:2238",
+     "kyuura_engine/resolution/kernel.py:2537",
+     "kyuura_engine/resolution/kernel.py:2294",
      "kyuura_engine/resolution/programs.py:12566",
      "kyuura_engine/resolution/programs.py:4761",
      "kyuura_engine/resolution/programs.py:6532",
@@ -7505,9 +7546,10 @@
     "AGR-PLAY-TR57-LEAVE-LOCKED-COIN-FLIPPED",
     "AGR-PLAY-TR64-MIRACLE-ENERGY-KEPT-UNDER-WIND",
     "AGR-PLAY-TR72-GOOP-GAS-IN-PLAY-AT-USE",
-    "AGR-PLAY-TR83-LEAVE-LOCKED-POKEMON-KNOCKED-OUT"
+    "AGR-PLAY-TR83-LEAVE-LOCKED-POKEMON-KNOCKED-OUT",
+    "AGR-PLAY-TR113-SCRAM-NOT-WHILE-LEAVE-LOCKED"
    ],
-   "note": "v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」のラッキースタジアムの別の個体）だけを、続行側の集合 CS-KYUURA-PLAY-TR8@1 の規約（個体で数えて 1 回使える）として採用。RS1 の #other・SX2・FG1・PC-ONCE-PER-TURN-IDENTITY の案・厳密側は未決のまま。v0.324: UNRESOLVED_DARK_WAVE_NEW_POKEMON（DW1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR47@1 の規約 PC-FIELD-SUPPRESSION-NEW-POKEMON@1（あとから出た・進化したポケモンの特殊能力も止まる）として採用。退化の経路・GG1・MG1・厳密側は未決のまま。v0.336: UNRESOLVED_LEAVE_LOCK_NO_EFFECT（AL2）のうち、ワザの要素のコインの経路を、CS-KYUURA-PLAY-TR57@1 の規約 PC-LEAVE-LOCKED-COIN-FLIPPED@1（コインは投げ、はなれない）として採用。AL2 のほかの問い・厳密側は未決のまま。v0.355: UNRESOLVED_MIRACLE_ENERGY_UNDER_WIND（MEW1）を、CS-KYUURA-PLAY-TR64@1 の規約 PC-MIRACLE-ENERGY-KEPT-UNDER-WIND@1（トラッシュする効果も消え、場に残る）として採用。厳密側は未決のまま。v0.363: UNRESOLVED_GOOP_GAS_NEW_POKEMON（GG1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR72@1 の規約 PC-GOOP-GAS-IN-PLAY-AT-USE@1（使った時に場にいたポケモンだけが止まる。kyuura の card_differences の二次資料の説明に合わせた）として採用。退化・厳密側は未決のまま。v0.377: UNRESOLVED_LEAVE_LOCK_KNOCKOUT（AL1）のうち、例外を書いていない効果を受けたポケモンのきぜつを、CS-KYUURA-PLAY-TR83@1 の規約 PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT@1（きぜつして、トラッシュに置く）として採用。ほかの場面・厳密側は未決のまま",
+   "note": "v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」のラッキースタジアムの別の個体）だけを、続行側の集合 CS-KYUURA-PLAY-TR8@1 の規約（個体で数えて 1 回使える）として採用。RS1 の #other・SX2・FG1・PC-ONCE-PER-TURN-IDENTITY の案・厳密側は未決のまま。v0.324: UNRESOLVED_DARK_WAVE_NEW_POKEMON（DW1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR47@1 の規約 PC-FIELD-SUPPRESSION-NEW-POKEMON@1（あとから出た・進化したポケモンの特殊能力も止まる）として採用。退化の経路・GG1・MG1・厳密側は未決のまま。v0.336: UNRESOLVED_LEAVE_LOCK_NO_EFFECT（AL2）のうち、ワザの要素のコインの経路を、CS-KYUURA-PLAY-TR57@1 の規約 PC-LEAVE-LOCKED-COIN-FLIPPED@1（コインは投げ、はなれない）として採用。AL2 のほかの問い・厳密側は未決のまま。v0.355: UNRESOLVED_MIRACLE_ENERGY_UNDER_WIND（MEW1）を、CS-KYUURA-PLAY-TR64@1 の規約 PC-MIRACLE-ENERGY-KEPT-UNDER-WIND@1（トラッシュする効果も消え、場に残る）として採用。厳密側は未決のまま。v0.363: UNRESOLVED_GOOP_GAS_NEW_POKEMON（GG1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR72@1 の規約 PC-GOOP-GAS-IN-PLAY-AT-USE@1（使った時に場にいたポケモンだけが止まる。kyuura の card_differences の二次資料の説明に合わせた）として採用。退化・厳密側は未決のまま。v0.377: UNRESOLVED_LEAVE_LOCK_KNOCKOUT（AL1）のうち、例外を書いていない効果を受けたポケモンのきぜつを、CS-KYUURA-PLAY-TR83@1 の規約 PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT@1（きぜつして、トラッシュに置く）として採用。ほかの場面・厳密側は未決のまま。v0.419: UNRESOLVED_LEAVE_LOCK_SCRAM（AL3）のうち、「バトル場をはなれられない」効果を受けたポケモンの［ずらかる］の全体を、CS-KYUURA-PLAY-TR113@1 の規約 PC-SCRAM-NOT-WHILE-LEAVE-LOCKED@1（［ずらかる］ははたらかず、バトル場に残る。「はなれられない」効果がなくなったあとにも、はたらかない）として採用。ほかの場面・厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-TEXT-READINGS": {
@@ -7860,18 +7902,18 @@
   "internal_guard_sites_current": 636,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:5098",
-   "kyuura_engine/conventions.py:5123",
-   "kyuura_engine/conventions.py:5162",
-   "kyuura_engine/conventions.py:5165",
-   "kyuura_engine/conventions.py:5142",
+   "kyuura_engine/conventions.py:5132",
+   "kyuura_engine/conventions.py:5157",
+   "kyuura_engine/conventions.py:5196",
+   "kyuura_engine/conventions.py:5199",
+   "kyuura_engine/conventions.py:5176",
    "kyuura_engine/effects.py:9282",
-   "kyuura_engine/effects.py:22384",
-   "kyuura_engine/effects.py:36112",
-   "kyuura_engine/effects.py:36152",
-   "kyuura_engine/effects.py:46306",
+   "kyuura_engine/effects.py:22392",
+   "kyuura_engine/effects.py:36120",
+   "kyuura_engine/effects.py:36160",
+   "kyuura_engine/effects.py:46314",
    "kyuura_engine/effects.py:12689",
-   "kyuura_engine/effects.py:47603",
+   "kyuura_engine/effects.py:47611",
    "kyuura_engine/engine.py:490",
    "kyuura_engine/engine.py:917",
    "kyuura_engine/engine.py:2257",
@@ -7883,9 +7925,9 @@
    "kyuura_engine/resolution/flow.py:1196",
    "kyuura_engine/resolution/flow.py:1175",
    "kyuura_engine/resolution/kernel.py:458",
-   "kyuura_engine/resolution/kernel.py:2232",
-   "kyuura_engine/resolution/kernel.py:2531",
-   "kyuura_engine/resolution/kernel.py:2288",
+   "kyuura_engine/resolution/kernel.py:2238",
+   "kyuura_engine/resolution/kernel.py:2537",
+   "kyuura_engine/resolution/kernel.py:2294",
    "kyuura_engine/resolution/programs.py:12566",
    "kyuura_engine/resolution/programs.py:4761",
    "kyuura_engine/resolution/programs.py:6532",
@@ -8185,14 +8227,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:31879"
+    "kyuura_engine/effects.py:31887"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:31879"
+      "kyuura_engine/effects.py:31887"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -8223,7 +8265,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:31879"
+     "kyuura_engine/effects.py:31887"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -8582,7 +8624,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1844",
-    "kyuura_engine/effects.py:44722",
+    "kyuura_engine/effects.py:44730",
     "kyuura_engine/resolution/questions.py:120"
    ],
    "implementation_sites_total": 3,
@@ -8591,7 +8633,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1844",
-      "kyuura_engine/effects.py:44722",
+      "kyuura_engine/effects.py:44730",
       "kyuura_engine/resolution/questions.py:120"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -8662,7 +8704,7 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:2474",
     "kyuura_engine/conventions.py:2974",
-    "kyuura_engine/effects.py:40655",
+    "kyuura_engine/effects.py:40663",
     "kyuura_engine/resolution/questions.py:404"
    ],
    "implementation_sites_total": 4,
@@ -8672,7 +8714,7 @@
      "sites": [
       "kyuura_engine/conventions.py:2474",
       "kyuura_engine/conventions.py:2974",
-      "kyuura_engine/effects.py:40655",
+      "kyuura_engine/effects.py:40663",
       "kyuura_engine/resolution/questions.py:404"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -8709,7 +8751,7 @@
     "evidence": [
      "kyuura_engine/conventions.py:2474",
      "kyuura_engine/conventions.py:2974",
-     "kyuura_engine/effects.py:40655"
+     "kyuura_engine/effects.py:40663"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -8737,7 +8779,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48382",
+    "kyuura_engine/effects.py:48390",
     "kyuura_engine/resolution/questions.py:447"
    ],
    "implementation_sites_total": 2,
@@ -8745,7 +8787,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48382",
+      "kyuura_engine/effects.py:48390",
       "kyuura_engine/resolution/questions.py:447"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -8778,7 +8820,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48382",
+     "kyuura_engine/effects.py:48390",
      "kyuura_engine/resolution/questions.py:447"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -8809,9 +8851,9 @@
    "implementation_sites": [
     "kyuura_engine/effects.py:19584",
     "kyuura_engine/effects.py:19603",
-    "kyuura_engine/effects.py:32642",
-    "kyuura_engine/effects.py:32661",
-    "kyuura_engine/effects.py:35271",
+    "kyuura_engine/effects.py:32650",
+    "kyuura_engine/effects.py:32669",
+    "kyuura_engine/effects.py:35279",
     "kyuura_engine/effects.py:7424",
     "kyuura_engine/effects.py:7461",
     "kyuura_engine/effects.py:7468",
@@ -8825,9 +8867,9 @@
      "sites": [
       "kyuura_engine/effects.py:19584",
       "kyuura_engine/effects.py:19603",
-      "kyuura_engine/effects.py:32642",
-      "kyuura_engine/effects.py:32661",
-      "kyuura_engine/effects.py:35271",
+      "kyuura_engine/effects.py:32650",
+      "kyuura_engine/effects.py:32669",
+      "kyuura_engine/effects.py:35279",
       "kyuura_engine/effects.py:7424",
       "kyuura_engine/effects.py:7461",
       "kyuura_engine/effects.py:7468",
@@ -8968,14 +9010,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:33703"
+    "kyuura_engine/effects.py:33711"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:33703"
+      "kyuura_engine/effects.py:33711"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -9007,7 +9049,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:33703"
+     "kyuura_engine/effects.py:33711"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -9231,14 +9273,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23264"
+    "kyuura_engine/effects.py:23272"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23264"
+      "kyuura_engine/effects.py:23272"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -9300,7 +9342,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23269",
+    "kyuura_engine/effects.py:23277",
     "kyuura_engine/resolution/questions.py:371"
    ],
    "implementation_sites_total": 2,
@@ -9308,7 +9350,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23269",
+      "kyuura_engine/effects.py:23277",
       "kyuura_engine/resolution/questions.py:371"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -9465,14 +9507,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:22798"
+    "kyuura_engine/effects.py:22806"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:22798"
+      "kyuura_engine/effects.py:22806"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -9505,7 +9547,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:22798"
+     "kyuura_engine/effects.py:22806"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -9601,7 +9643,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:37234",
+    "kyuura_engine/effects.py:37242",
     "kyuura_engine/resolution/questions.py:414"
    ],
    "implementation_sites_total": 2,
@@ -9609,7 +9651,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:37234",
+      "kyuura_engine/effects.py:37242",
       "kyuura_engine/resolution/questions.py:414"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -9642,7 +9684,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:37234",
+     "kyuura_engine/effects.py:37242",
      "kyuura_engine/resolution/questions.py:414"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -10073,14 +10115,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21732"
+    "kyuura_engine/effects.py:21740"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21732"
+      "kyuura_engine/effects.py:21740"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -10111,7 +10153,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:21732"
+     "kyuura_engine/effects.py:21740"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -10216,14 +10258,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:22581"
+    "kyuura_engine/effects.py:22589"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:22581"
+      "kyuura_engine/effects.py:22589"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -10358,7 +10400,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1810",
-    "kyuura_engine/effects.py:44720",
+    "kyuura_engine/effects.py:44728",
     "kyuura_engine/resolution/questions.py:531"
    ],
    "implementation_sites_total": 3,
@@ -10367,7 +10409,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1810",
-      "kyuura_engine/effects.py:44720",
+      "kyuura_engine/effects.py:44728",
       "kyuura_engine/resolution/questions.py:531"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -10402,7 +10444,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:1810",
-     "kyuura_engine/effects.py:44720",
+     "kyuura_engine/effects.py:44728",
      "kyuura_engine/resolution/questions.py:531"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -10431,14 +10473,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:40039"
+    "kyuura_engine/effects.py:40047"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:40039"
+      "kyuura_engine/effects.py:40047"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -10471,7 +10513,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:40039"
+     "kyuura_engine/effects.py:40047"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -10786,7 +10828,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:46875",
+    "kyuura_engine/effects.py:46883",
     "kyuura_engine/resolution/questions.py:557"
    ],
    "implementation_sites_total": 2,
@@ -10794,7 +10836,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:46875",
+      "kyuura_engine/effects.py:46883",
       "kyuura_engine/resolution/questions.py:557"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -10827,7 +10869,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:46875",
+     "kyuura_engine/effects.py:46883",
      "kyuura_engine/resolution/questions.py:557"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -10926,14 +10968,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:37371"
+    "kyuura_engine/effects.py:37379"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "not_raised",
      "sites": [
-      "kyuura_engine/effects.py:37371"
+      "kyuura_engine/effects.py:37379"
      ],
      "basis": "static: 定数の定義だけ（v0.251 から投げない。はたらきうるわるいデンリュウが 2 匹以上でも［かんでん］は 1 匹分だけで、発生源は場の並びで最初のはたらきうる個体（プレイ用の実装解釈。docs/conductivity-single-source-v0.251.md）。研究の問い（CV1）は未解決のまま）"
     }
@@ -11003,15 +11045,15 @@
     "kyuura_engine/conventions.py:901",
     "kyuura_engine/effects.py:13175",
     "kyuura_engine/effects.py:13905",
-    "kyuura_engine/effects.py:33872",
-    "kyuura_engine/effects.py:39756",
-    "kyuura_engine/procedures.py:1254",
-    "kyuura_engine/procedures.py:1268",
-    "kyuura_engine/procedures.py:1287",
-    "kyuura_engine/procedures.py:1295",
-    "kyuura_engine/procedures.py:1304",
-    "kyuura_engine/procedures.py:1312",
-    "kyuura_engine/procedures.py:1322"
+    "kyuura_engine/effects.py:33880",
+    "kyuura_engine/effects.py:39764",
+    "kyuura_engine/procedures.py:1255",
+    "kyuura_engine/procedures.py:1269",
+    "kyuura_engine/procedures.py:1288",
+    "kyuura_engine/procedures.py:1296",
+    "kyuura_engine/procedures.py:1305",
+    "kyuura_engine/procedures.py:1313",
+    "kyuura_engine/procedures.py:1323"
    ],
    "implementation_sites_total": 16,
    "current_stop": [
@@ -11021,15 +11063,15 @@
       "kyuura_engine/conventions.py:901",
       "kyuura_engine/effects.py:13175",
       "kyuura_engine/effects.py:13905",
-      "kyuura_engine/effects.py:33872",
-      "kyuura_engine/effects.py:39756",
-      "kyuura_engine/procedures.py:1254",
-      "kyuura_engine/procedures.py:1268",
-      "kyuura_engine/procedures.py:1287",
-      "kyuura_engine/procedures.py:1295",
-      "kyuura_engine/procedures.py:1304",
-      "kyuura_engine/procedures.py:1312",
-      "kyuura_engine/procedures.py:1322"
+      "kyuura_engine/effects.py:33880",
+      "kyuura_engine/effects.py:39764",
+      "kyuura_engine/procedures.py:1255",
+      "kyuura_engine/procedures.py:1269",
+      "kyuura_engine/procedures.py:1288",
+      "kyuura_engine/procedures.py:1296",
+      "kyuura_engine/procedures.py:1305",
+      "kyuura_engine/procedures.py:1313",
+      "kyuura_engine/procedures.py:1323"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -11280,8 +11322,8 @@
     "kyuura_engine/conventions.py:3590",
     "kyuura_engine/effects.py:1028",
     "kyuura_engine/effects.py:1032",
-    "kyuura_engine/resolution/kernel.py:2614",
-    "kyuura_engine/resolution/kernel.py:2617",
+    "kyuura_engine/resolution/kernel.py:2620",
+    "kyuura_engine/resolution/kernel.py:2623",
     "kyuura_engine/resolution/questions.py:51"
    ],
    "implementation_sites_total": 6,
@@ -11292,8 +11334,8 @@
       "kyuura_engine/conventions.py:3590",
       "kyuura_engine/effects.py:1028",
       "kyuura_engine/effects.py:1032",
-      "kyuura_engine/resolution/kernel.py:2614",
-      "kyuura_engine/resolution/kernel.py:2617",
+      "kyuura_engine/resolution/kernel.py:2620",
+      "kyuura_engine/resolution/kernel.py:2623",
       "kyuura_engine/resolution/questions.py:51"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -11451,7 +11493,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/kernel.py:1622",
+    "kyuura_engine/resolution/kernel.py:1628",
     "kyuura_engine/resolution/questions.py:516"
    ],
    "implementation_sites_total": 2,
@@ -11459,7 +11501,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/kernel.py:1622",
+      "kyuura_engine/resolution/kernel.py:1628",
       "kyuura_engine/resolution/questions.py:516"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -11665,7 +11707,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1588",
-    "kyuura_engine/effects.py:49582",
+    "kyuura_engine/effects.py:49590",
     "kyuura_engine/engine.py:6223",
     "kyuura_engine/resolution/questions.py:490"
    ],
@@ -11675,7 +11717,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1588",
-      "kyuura_engine/effects.py:49582",
+      "kyuura_engine/effects.py:49590",
       "kyuura_engine/engine.py:6223",
       "kyuura_engine/resolution/questions.py:490"
      ],
@@ -11713,7 +11755,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:1588",
-     "kyuura_engine/effects.py:49582",
+     "kyuura_engine/effects.py:49590",
      "kyuura_engine/engine.py:6223"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -11742,7 +11784,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:39852",
+    "kyuura_engine/effects.py:39860",
     "kyuura_engine/resolution/questions.py:460"
    ],
    "implementation_sites_total": 2,
@@ -11750,7 +11792,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:39852",
+      "kyuura_engine/effects.py:39860",
       "kyuura_engine/resolution/questions.py:460"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -11782,7 +11824,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:39852",
+     "kyuura_engine/effects.py:39860",
      "kyuura_engine/resolution/questions.py:460"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -11812,7 +11854,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:2146",
-    "kyuura_engine/effects.py:39841"
+    "kyuura_engine/effects.py:39849"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -11820,7 +11862,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:2146",
-      "kyuura_engine/effects.py:39841"
+      "kyuura_engine/effects.py:39849"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -11887,7 +11929,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:3522",
-    "kyuura_engine/effects.py:39847",
+    "kyuura_engine/effects.py:39855",
     "kyuura_engine/resolution/questions.py:457"
    ],
    "implementation_sites_total": 3,
@@ -11896,7 +11938,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:3522",
-      "kyuura_engine/effects.py:39847",
+      "kyuura_engine/effects.py:39855",
       "kyuura_engine/resolution/questions.py:457"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -11932,7 +11974,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:3522",
-     "kyuura_engine/effects.py:39847",
+     "kyuura_engine/effects.py:39855",
      "kyuura_engine/resolution/questions.py:457"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -11961,14 +12003,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:31862"
+    "kyuura_engine/effects.py:31870"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:31862"
+      "kyuura_engine/effects.py:31870"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -12000,7 +12042,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:31862"
+     "kyuura_engine/effects.py:31870"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -12170,14 +12212,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:31870"
+    "kyuura_engine/effects.py:31878"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:31870"
+      "kyuura_engine/effects.py:31878"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -12208,7 +12250,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:31870"
+     "kyuura_engine/effects.py:31878"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -12373,7 +12415,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1490",
-    "kyuura_engine/effects.py:48376",
+    "kyuura_engine/effects.py:48384",
     "kyuura_engine/resolution/questions.py:444"
    ],
    "implementation_sites_total": 3,
@@ -12382,7 +12424,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1490",
-      "kyuura_engine/effects.py:48376",
+      "kyuura_engine/effects.py:48384",
       "kyuura_engine/resolution/questions.py:444"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -12417,7 +12459,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:1490",
-     "kyuura_engine/effects.py:48376",
+     "kyuura_engine/effects.py:48384",
      "kyuura_engine/resolution/questions.py:444"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -12548,9 +12590,9 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:604",
-    "kyuura_engine/effects.py:30166",
-    "kyuura_engine/effects.py:30192",
-    "kyuura_engine/effects.py:36087",
+    "kyuura_engine/effects.py:30174",
+    "kyuura_engine/effects.py:30200",
+    "kyuura_engine/effects.py:36095",
     "kyuura_engine/resolution/programs.py:3684",
     "kyuura_engine/resolution/questions.py:96"
    ],
@@ -12560,9 +12602,9 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:604",
-      "kyuura_engine/effects.py:30166",
-      "kyuura_engine/effects.py:30192",
-      "kyuura_engine/effects.py:36087",
+      "kyuura_engine/effects.py:30174",
+      "kyuura_engine/effects.py:30200",
+      "kyuura_engine/effects.py:36095",
       "kyuura_engine/resolution/programs.py:3684",
       "kyuura_engine/resolution/questions.py:96"
      ],
@@ -12637,7 +12679,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1882",
-    "kyuura_engine/effects.py:44731",
+    "kyuura_engine/effects.py:44739",
     "kyuura_engine/resolution/questions.py:84"
    ],
    "implementation_sites_total": 3,
@@ -12646,7 +12688,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1882",
-      "kyuura_engine/effects.py:44731",
+      "kyuura_engine/effects.py:44739",
       "kyuura_engine/resolution/questions.py:84"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -12791,14 +12833,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:47823"
+    "kyuura_engine/effects.py:47831"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:47823"
+      "kyuura_engine/effects.py:47831"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -12830,7 +12872,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:47823"
+     "kyuura_engine/effects.py:47831"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -12999,7 +13041,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:270",
-    "kyuura_engine/effects.py:49867"
+    "kyuura_engine/effects.py:49875"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -13014,7 +13056,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:270",
-      "kyuura_engine/effects.py:49867"
+      "kyuura_engine/effects.py:49875"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -13089,7 +13131,7 @@
     "kyuura_engine/effects.py:12221",
     "kyuura_engine/effects.py:2245",
     "kyuura_engine/effects.py:2271",
-    "kyuura_engine/effects.py:39795",
+    "kyuura_engine/effects.py:39803",
     "kyuura_engine/effects.py:4088",
     "kyuura_engine/effects.py:890",
     "kyuura_engine/effects.py:901",
@@ -13105,7 +13147,7 @@
       "kyuura_engine/effects.py:12221",
       "kyuura_engine/effects.py:2245",
       "kyuura_engine/effects.py:2271",
-      "kyuura_engine/effects.py:39795",
+      "kyuura_engine/effects.py:39803",
       "kyuura_engine/effects.py:4088",
       "kyuura_engine/effects.py:890",
       "kyuura_engine/effects.py:901",
@@ -13189,7 +13231,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:38100",
+    "kyuura_engine/effects.py:38108",
     "kyuura_engine/effects.py:8003",
     "kyuura_engine/effects.py:9385",
     "kyuura_engine/effects.py:9511",
@@ -13200,7 +13242,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:38100",
+      "kyuura_engine/effects.py:38108",
       "kyuura_engine/effects.py:8003",
       "kyuura_engine/effects.py:9385",
       "kyuura_engine/effects.py:9511",
@@ -13272,8 +13314,8 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:2902",
-    "kyuura_engine/effects.py:23698",
-    "kyuura_engine/effects.py:23704",
+    "kyuura_engine/effects.py:23706",
+    "kyuura_engine/effects.py:23712",
     "kyuura_engine/resolution/questions.py:382"
    ],
    "implementation_sites_total": 4,
@@ -13282,8 +13324,8 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:2902",
-      "kyuura_engine/effects.py:23698",
-      "kyuura_engine/effects.py:23704",
+      "kyuura_engine/effects.py:23706",
+      "kyuura_engine/effects.py:23712",
       "kyuura_engine/resolution/questions.py:382"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -13318,8 +13360,8 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:2902",
-     "kyuura_engine/effects.py:23698",
-     "kyuura_engine/effects.py:23704"
+     "kyuura_engine/effects.py:23706",
+     "kyuura_engine/effects.py:23712"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -13350,8 +13392,8 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1449",
-    "kyuura_engine/effects.py:23699",
-    "kyuura_engine/effects.py:23704",
+    "kyuura_engine/effects.py:23707",
+    "kyuura_engine/effects.py:23712",
     "kyuura_engine/resolution/questions.py:385"
    ],
    "implementation_sites_total": 4,
@@ -13360,8 +13402,8 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1449",
-      "kyuura_engine/effects.py:23699",
-      "kyuura_engine/effects.py:23704",
+      "kyuura_engine/effects.py:23707",
+      "kyuura_engine/effects.py:23712",
       "kyuura_engine/resolution/questions.py:385"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -13395,8 +13437,8 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:1449",
-     "kyuura_engine/effects.py:23699",
-     "kyuura_engine/effects.py:23704"
+     "kyuura_engine/effects.py:23707",
+     "kyuura_engine/effects.py:23712"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -13654,14 +13696,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21952"
+    "kyuura_engine/effects.py:21960"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21952"
+      "kyuura_engine/effects.py:21960"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -13692,7 +13734,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:21952"
+     "kyuura_engine/effects.py:21960"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -13720,14 +13762,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:40945"
+    "kyuura_engine/effects.py:40953"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:40945"
+      "kyuura_engine/effects.py:40953"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -13758,7 +13800,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:40945"
+     "kyuura_engine/effects.py:40953"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -13855,14 +13897,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23491"
+    "kyuura_engine/effects.py:23499"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23491"
+      "kyuura_engine/effects.py:23499"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -13924,14 +13966,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23486"
+    "kyuura_engine/effects.py:23494"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23486"
+      "kyuura_engine/effects.py:23494"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -13999,16 +14041,16 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:45852",
-    "kyuura_engine/effects.py:45876"
+    "kyuura_engine/effects.py:45860",
+    "kyuura_engine/effects.py:45884"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:45852",
-      "kyuura_engine/effects.py:45876"
+      "kyuura_engine/effects.py:45860",
+      "kyuura_engine/effects.py:45884"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -14040,8 +14082,8 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:45852",
-     "kyuura_engine/effects.py:45876"
+     "kyuura_engine/effects.py:45860",
+     "kyuura_engine/effects.py:45884"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -14069,14 +14111,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23483"
+    "kyuura_engine/effects.py:23491"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23483"
+      "kyuura_engine/effects.py:23491"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -14139,14 +14181,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23480"
+    "kyuura_engine/effects.py:23488"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23480"
+      "kyuura_engine/effects.py:23488"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -15152,7 +15194,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:30065",
+    "kyuura_engine/effects.py:30073",
     "kyuura_engine/resolution/questions.py:400"
    ],
    "implementation_sites_total": 2,
@@ -15160,7 +15202,7 @@
     {
      "mechanism": "not_raised",
      "sites": [
-      "kyuura_engine/effects.py:30065",
+      "kyuura_engine/effects.py:30073",
       "kyuura_engine/resolution/questions.py:400"
      ],
      "basis": "static: 定数の定義だけ（v0.255 から投げない。山札の上からトラッシュしたレインボーエネルギーは、説明の「「X」エネルギーカード」に数えない・手札に加えない（プレイ用の実装解釈。docs/off-field-rainbow-v0.255.md）。研究の問い（FV1）は未解決のまま）"
@@ -15295,14 +15337,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23259"
+    "kyuura_engine/effects.py:23267"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23259"
+      "kyuura_engine/effects.py:23267"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -15365,7 +15407,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:2035",
-    "kyuura_engine/effects.py:33742",
+    "kyuura_engine/effects.py:33750",
     "kyuura_engine/resolution/questions.py:410"
    ],
    "implementation_sites_total": 3,
@@ -15374,7 +15416,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:2035",
-      "kyuura_engine/effects.py:33742",
+      "kyuura_engine/effects.py:33750",
       "kyuura_engine/resolution/questions.py:410"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -15464,14 +15506,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48859"
+    "kyuura_engine/effects.py:48867"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48859"
+      "kyuura_engine/effects.py:48867"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -15502,7 +15544,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48859"
+     "kyuura_engine/effects.py:48867"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -15530,7 +15572,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48834",
+    "kyuura_engine/effects.py:48842",
     "kyuura_engine/resolution/questions.py:282"
    ],
    "implementation_sites_total": 2,
@@ -15538,7 +15580,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48834",
+      "kyuura_engine/effects.py:48842",
       "kyuura_engine/resolution/questions.py:282"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -15602,14 +15644,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48855"
+    "kyuura_engine/effects.py:48863"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48855"
+      "kyuura_engine/effects.py:48863"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -15640,7 +15682,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48855"
+     "kyuura_engine/effects.py:48863"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -15668,14 +15710,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21782"
+    "kyuura_engine/effects.py:21790"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21782"
+      "kyuura_engine/effects.py:21790"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -15741,14 +15783,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21786"
+    "kyuura_engine/effects.py:21794"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21786"
+      "kyuura_engine/effects.py:21794"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -15779,7 +15821,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:21786"
+     "kyuura_engine/effects.py:21794"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -16093,7 +16135,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:3460",
-    "kyuura_engine/effects.py:46482",
+    "kyuura_engine/effects.py:46490",
     "kyuura_engine/resolution/questions.py:277"
    ],
    "implementation_sites_total": 3,
@@ -16102,7 +16144,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:3460",
-      "kyuura_engine/effects.py:46482",
+      "kyuura_engine/effects.py:46490",
       "kyuura_engine/resolution/questions.py:277"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -16140,7 +16182,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:3460",
-     "kyuura_engine/effects.py:46482",
+     "kyuura_engine/effects.py:46490",
      "kyuura_engine/resolution/questions.py:277"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -16312,14 +16354,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:31866"
+    "kyuura_engine/effects.py:31874"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:31866"
+      "kyuura_engine/effects.py:31874"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -16350,7 +16392,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:31866"
+     "kyuura_engine/effects.py:31874"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -16445,14 +16487,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:31883"
+    "kyuura_engine/effects.py:31891"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:31883"
+      "kyuura_engine/effects.py:31891"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -16483,7 +16525,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:31883"
+     "kyuura_engine/effects.py:31891"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -16512,7 +16554,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:670",
-    "kyuura_engine/effects.py:46477"
+    "kyuura_engine/effects.py:46485"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -16520,7 +16562,7 @@
      "mechanism": "answer_rejection",
      "sites": [
       "kyuura_engine/conventions.py:670",
-      "kyuura_engine/effects.py:46477"
+      "kyuura_engine/effects.py:46485"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -16586,14 +16628,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:49688"
+    "kyuura_engine/effects.py:49696"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:49688"
+      "kyuura_engine/effects.py:49696"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -16624,7 +16666,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:49688"
+     "kyuura_engine/effects.py:49696"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -16652,14 +16694,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:49682"
+    "kyuura_engine/effects.py:49690"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:49682"
+      "kyuura_engine/effects.py:49690"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -16690,7 +16732,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:49682"
+     "kyuura_engine/effects.py:49690"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -16718,14 +16760,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:37659"
+    "kyuura_engine/effects.py:37667"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:37659"
+      "kyuura_engine/effects.py:37667"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -16756,7 +16798,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:37659"
+     "kyuura_engine/effects.py:37667"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -16784,14 +16826,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:37652"
+    "kyuura_engine/effects.py:37660"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:37652"
+      "kyuura_engine/effects.py:37660"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -16823,7 +16865,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:37652"
+     "kyuura_engine/effects.py:37660"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -16851,14 +16893,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:37416"
+    "kyuura_engine/effects.py:37424"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:37416"
+      "kyuura_engine/effects.py:37424"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -16890,7 +16932,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:37416"
+     "kyuura_engine/effects.py:37424"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -17126,14 +17168,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:40034"
+    "kyuura_engine/effects.py:40042"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:40034"
+      "kyuura_engine/effects.py:40042"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -17166,7 +17208,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:40034"
+     "kyuura_engine/effects.py:40042"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -17194,14 +17236,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:40029"
+    "kyuura_engine/effects.py:40037"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:40029"
+      "kyuura_engine/effects.py:40037"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -17234,7 +17276,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:40029"
+     "kyuura_engine/effects.py:40037"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -17328,14 +17370,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:42167"
+    "kyuura_engine/effects.py:42175"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:42167"
+      "kyuura_engine/effects.py:42175"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -18014,7 +18056,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:3429",
-    "kyuura_engine/effects.py:40014",
+    "kyuura_engine/effects.py:40022",
     "kyuura_engine/resolution/questions.py:467"
    ],
    "implementation_sites_total": 3,
@@ -18022,7 +18064,7 @@
     {
      "mechanism": "pokemon_check_halt",
      "sites": [
-      "kyuura_engine/procedures.py:464"
+      "kyuura_engine/procedures.py:465"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -18030,7 +18072,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:3429",
-      "kyuura_engine/effects.py:40014",
+      "kyuura_engine/effects.py:40022",
       "kyuura_engine/resolution/questions.py:467"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -18067,7 +18109,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:3429",
-     "kyuura_engine/effects.py:40014",
+     "kyuura_engine/effects.py:40022",
      "kyuura_engine/resolution/questions.py:467"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -18097,7 +18139,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:2509",
-    "kyuura_engine/effects.py:40019",
+    "kyuura_engine/effects.py:40027",
     "kyuura_engine/resolution/questions.py:464"
    ],
    "implementation_sites_total": 3,
@@ -18106,7 +18148,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:2509",
-      "kyuura_engine/effects.py:40019",
+      "kyuura_engine/effects.py:40027",
       "kyuura_engine/resolution/questions.py:464"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -18177,22 +18219,24 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:40024",
+    "kyuura_engine/conventions.py:4477",
+    "kyuura_engine/effects.py:40032",
     "kyuura_engine/resolution/questions.py:470"
    ],
-   "implementation_sites_total": 2,
+   "implementation_sites_total": 3,
    "current_stop": [
     {
      "mechanism": "pokemon_check_halt",
      "sites": [
-      "kyuura_engine/procedures.py:469"
+      "kyuura_engine/procedures.py:470"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:40024",
+      "kyuura_engine/conventions.py:4477",
+      "kyuura_engine/effects.py:40032",
       "kyuura_engine/resolution/questions.py:470"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -18200,14 +18244,16 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 5,
+    "mention_lines": 7,
     "files": [
+     "tests/log_audit.py",
      "tests/test_active_leave_locks_v0_93.py",
+     "tests/test_play_convention_tr113_v0_419.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/v017_games.py"
     ],
-    "files_total": 4,
+    "files_total": 6,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -18226,7 +18272,8 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:40024",
+     "kyuura_engine/conventions.py:4477",
+     "kyuura_engine/effects.py:40032",
      "kyuura_engine/resolution/questions.py:470"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -18255,14 +18302,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:45769"
+    "kyuura_engine/effects.py:45777"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:45769"
+      "kyuura_engine/effects.py:45777"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -18294,7 +18341,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:45769"
+     "kyuura_engine/effects.py:45777"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -18323,7 +18370,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:779",
-    "kyuura_engine/effects.py:45764"
+    "kyuura_engine/effects.py:45772"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -18331,7 +18378,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:779",
-      "kyuura_engine/effects.py:45764"
+      "kyuura_engine/effects.py:45772"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -18469,7 +18516,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48371",
+    "kyuura_engine/effects.py:48379",
     "kyuura_engine/resolution/questions.py:441"
    ],
    "implementation_sites_total": 2,
@@ -18477,7 +18524,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48371",
+      "kyuura_engine/effects.py:48379",
       "kyuura_engine/resolution/questions.py:441"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -18509,7 +18556,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48371",
+     "kyuura_engine/effects.py:48379",
      "kyuura_engine/resolution/questions.py:441"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -18604,14 +18651,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21948"
+    "kyuura_engine/effects.py:21956"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21948"
+      "kyuura_engine/effects.py:21956"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -18643,7 +18690,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:21948"
+     "kyuura_engine/effects.py:21956"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -18671,14 +18718,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:30045"
+    "kyuura_engine/effects.py:30053"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:30045"
+      "kyuura_engine/effects.py:30053"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -18918,14 +18965,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:30038"
+    "kyuura_engine/effects.py:30046"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:30038"
+      "kyuura_engine/effects.py:30046"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -18956,7 +19003,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:30038"
+     "kyuura_engine/effects.py:30046"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -18984,14 +19031,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:39957"
+    "kyuura_engine/effects.py:39965"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:39957"
+      "kyuura_engine/effects.py:39965"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -19126,14 +19173,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:50680"
+    "kyuura_engine/effects.py:50688"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:50680"
+      "kyuura_engine/effects.py:50688"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -19164,7 +19211,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:50680"
+     "kyuura_engine/effects.py:50688"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -19192,14 +19239,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:50667"
+    "kyuura_engine/effects.py:50675"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:50667"
+      "kyuura_engine/effects.py:50675"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -19262,14 +19309,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:50674"
+    "kyuura_engine/effects.py:50682"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:50674"
+      "kyuura_engine/effects.py:50682"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -19301,7 +19348,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:50674"
+     "kyuura_engine/effects.py:50682"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -19329,14 +19376,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:22339"
+    "kyuura_engine/effects.py:22347"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:22339"
+      "kyuura_engine/effects.py:22347"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -19367,7 +19414,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:22339"
+     "kyuura_engine/effects.py:22347"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -19395,7 +19442,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:35755",
+    "kyuura_engine/effects.py:35763",
     "kyuura_engine/resolution/questions.py:251"
    ],
    "implementation_sites_total": 2,
@@ -19403,7 +19450,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:35755",
+      "kyuura_engine/effects.py:35763",
       "kyuura_engine/resolution/questions.py:251"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -19471,7 +19518,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:2750",
-    "kyuura_engine/effects.py:35761"
+    "kyuura_engine/effects.py:35769"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -19479,7 +19526,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:2750",
-      "kyuura_engine/effects.py:35761"
+      "kyuura_engine/effects.py:35769"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -19513,7 +19560,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:2750",
-     "kyuura_engine/effects.py:35761"
+     "kyuura_engine/effects.py:35769"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -19541,14 +19588,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:35526"
+    "kyuura_engine/effects.py:35534"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:35526"
+      "kyuura_engine/effects.py:35534"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -19609,14 +19656,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:35531"
+    "kyuura_engine/effects.py:35539"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:35531"
+      "kyuura_engine/effects.py:35539"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -19647,7 +19694,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:35531"
+     "kyuura_engine/effects.py:35539"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -20005,14 +20052,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48393"
+    "kyuura_engine/effects.py:48401"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48393"
+      "kyuura_engine/effects.py:48401"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -20043,7 +20090,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48393"
+     "kyuura_engine/effects.py:48401"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -20071,14 +20118,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48398"
+    "kyuura_engine/effects.py:48406"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48398"
+      "kyuura_engine/effects.py:48406"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -20109,7 +20156,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48398"
+     "kyuura_engine/effects.py:48406"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -20336,14 +20383,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:31874"
+    "kyuura_engine/effects.py:31882"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:31874"
+      "kyuura_engine/effects.py:31882"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -20374,7 +20421,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:31874"
+     "kyuura_engine/effects.py:31882"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -20720,7 +20767,7 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:1741",
     "kyuura_engine/conventions.py:3221",
-    "kyuura_engine/effects.py:23704",
+    "kyuura_engine/effects.py:23712",
     "kyuura_engine/resolution/questions.py:71"
    ],
    "implementation_sites_total": 4,
@@ -20730,7 +20777,7 @@
      "sites": [
       "kyuura_engine/conventions.py:1741",
       "kyuura_engine/conventions.py:3221",
-      "kyuura_engine/effects.py:23704",
+      "kyuura_engine/effects.py:23712",
       "kyuura_engine/resolution/questions.py:71"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -21014,14 +21061,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21957"
+    "kyuura_engine/effects.py:21965"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21957"
+      "kyuura_engine/effects.py:21965"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -21053,7 +21100,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:21957"
+     "kyuura_engine/effects.py:21965"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -21082,7 +21129,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1920",
-    "kyuura_engine/effects.py:23242",
+    "kyuura_engine/effects.py:23250",
     "kyuura_engine/resolution/questions.py:364"
    ],
    "implementation_sites_total": 3,
@@ -21091,7 +21138,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1920",
-      "kyuura_engine/effects.py:23242",
+      "kyuura_engine/effects.py:23250",
       "kyuura_engine/resolution/questions.py:364"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -21162,7 +21209,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1957",
-    "kyuura_engine/effects.py:23244",
+    "kyuura_engine/effects.py:23252",
     "kyuura_engine/resolution/questions.py:368",
     "kyuura_engine/zones.py:1603"
    ],
@@ -21172,7 +21219,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1957",
-      "kyuura_engine/effects.py:23244",
+      "kyuura_engine/effects.py:23252",
       "kyuura_engine/resolution/questions.py:368",
       "kyuura_engine/zones.py:1603"
      ],
@@ -21240,14 +21287,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23249"
+    "kyuura_engine/effects.py:23257"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23249"
+      "kyuura_engine/effects.py:23257"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -21308,14 +21355,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48388"
+    "kyuura_engine/effects.py:48396"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48388"
+      "kyuura_engine/effects.py:48396"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -21346,7 +21393,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48388"
+     "kyuura_engine/effects.py:48396"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -21451,14 +21498,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:41918"
+    "kyuura_engine/effects.py:41926"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:41918"
+      "kyuura_engine/effects.py:41926"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -21918,7 +21965,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:314",
-    "kyuura_engine/effects.py:47425"
+    "kyuura_engine/effects.py:47433"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -21926,7 +21973,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:314",
-      "kyuura_engine/effects.py:47425"
+      "kyuura_engine/effects.py:47433"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -22066,7 +22113,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:321",
-    "kyuura_engine/effects.py:47430"
+    "kyuura_engine/effects.py:47438"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -22074,7 +22121,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:321",
-      "kyuura_engine/effects.py:47430"
+      "kyuura_engine/effects.py:47438"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -22142,7 +22189,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:332",
-    "kyuura_engine/effects.py:47434"
+    "kyuura_engine/effects.py:47442"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -22150,7 +22197,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:332",
-      "kyuura_engine/effects.py:47434"
+      "kyuura_engine/effects.py:47442"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -22298,21 +22345,21 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/procedures.py:525"
+    "kyuura_engine/procedures.py:526"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "pokemon_check_halt",
      "sites": [
-      "kyuura_engine/procedures.py:852"
+      "kyuura_engine/procedures.py:853"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/procedures.py:525"
+      "kyuura_engine/procedures.py:526"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -22382,14 +22429,14 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:261",
-    "kyuura_engine/procedures.py:474"
+    "kyuura_engine/procedures.py:475"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
     {
      "mechanism": "pokemon_check_halt",
      "sites": [
-      "kyuura_engine/procedures.py:491"
+      "kyuura_engine/procedures.py:492"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -22397,7 +22444,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:261",
-      "kyuura_engine/procedures.py:474"
+      "kyuura_engine/procedures.py:475"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -22432,7 +22479,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:261",
-     "kyuura_engine/procedures.py:474"
+     "kyuura_engine/procedures.py:475"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -22560,7 +22607,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:278",
-    "kyuura_engine/procedures.py:863"
+    "kyuura_engine/procedures.py:864"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -22575,7 +22622,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:278",
-      "kyuura_engine/procedures.py:863"
+      "kyuura_engine/procedures.py:864"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -22647,15 +22694,15 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:261",
     "kyuura_engine/effects.py:2271",
-    "kyuura_engine/procedures.py:1058",
-    "kyuura_engine/procedures.py:1062"
+    "kyuura_engine/procedures.py:1059",
+    "kyuura_engine/procedures.py:1063"
    ],
    "implementation_sites_total": 4,
    "current_stop": [
     {
      "mechanism": "pokemon_check_halt",
      "sites": [
-      "kyuura_engine/procedures.py:1090"
+      "kyuura_engine/procedures.py:1091"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -22664,8 +22711,8 @@
      "sites": [
       "kyuura_engine/conventions.py:261",
       "kyuura_engine/effects.py:2271",
-      "kyuura_engine/procedures.py:1058",
-      "kyuura_engine/procedures.py:1062"
+      "kyuura_engine/procedures.py:1059",
+      "kyuura_engine/procedures.py:1063"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -22832,14 +22879,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48864"
+    "kyuura_engine/effects.py:48872"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48864"
+      "kyuura_engine/effects.py:48872"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -22870,7 +22917,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48864"
+     "kyuura_engine/effects.py:48872"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -22898,14 +22945,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:22261"
+    "kyuura_engine/effects.py:22269"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:22261"
+      "kyuura_engine/effects.py:22269"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -23047,7 +23094,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/effects.py:18754",
-    "kyuura_engine/effects.py:31877",
+    "kyuura_engine/effects.py:31885",
     "kyuura_engine/effects.py:7228"
    ],
    "implementation_sites_total": 3,
@@ -23056,7 +23103,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/effects.py:18754",
-      "kyuura_engine/effects.py:31877",
+      "kyuura_engine/effects.py:31885",
       "kyuura_engine/effects.py:7228"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -23194,14 +23241,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:41610"
+    "kyuura_engine/effects.py:41618"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:41610"
+      "kyuura_engine/effects.py:41618"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -23232,7 +23279,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:41610"
+     "kyuura_engine/effects.py:41618"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -23260,14 +23307,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:41617"
+    "kyuura_engine/effects.py:41625"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:41617"
+      "kyuura_engine/effects.py:41625"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -23298,7 +23345,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:41617"
+     "kyuura_engine/effects.py:41625"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -23392,14 +23439,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:41511"
+    "kyuura_engine/effects.py:41519"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:41511"
+      "kyuura_engine/effects.py:41519"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -23537,14 +23584,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:41071"
+    "kyuura_engine/effects.py:41079"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:41071"
+      "kyuura_engine/effects.py:41079"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -23576,7 +23623,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:41071"
+     "kyuura_engine/effects.py:41079"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -23750,14 +23797,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:41802"
+    "kyuura_engine/effects.py:41810"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:41802"
+      "kyuura_engine/effects.py:41810"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -23788,7 +23835,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:41802"
+     "kyuura_engine/effects.py:41810"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -23957,7 +24004,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:736",
-    "kyuura_engine/effects.py:40843",
+    "kyuura_engine/effects.py:40851",
     "kyuura_engine/effects.py:9205"
    ],
    "implementation_sites_total": 3,
@@ -23966,7 +24013,7 @@
      "mechanism": "answer_rejection",
      "sites": [
       "kyuura_engine/conventions.py:736",
-      "kyuura_engine/effects.py:40843",
+      "kyuura_engine/effects.py:40851",
       "kyuura_engine/effects.py:9205"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -24057,8 +24104,8 @@
     "kyuura_engine/effects.py:1383",
     "kyuura_engine/effects.py:17187",
     "kyuura_engine/effects.py:3366",
-    "kyuura_engine/effects.py:36623",
-    "kyuura_engine/effects.py:43038",
+    "kyuura_engine/effects.py:36631",
+    "kyuura_engine/effects.py:43046",
     "kyuura_engine/effects.py:436"
    ],
    "implementation_sites_total": 21,
@@ -24075,8 +24122,8 @@
       "kyuura_engine/effects.py:1383",
       "kyuura_engine/effects.py:17187",
       "kyuura_engine/effects.py:3366",
-      "kyuura_engine/effects.py:36623",
-      "kyuura_engine/effects.py:43038",
+      "kyuura_engine/effects.py:36631",
+      "kyuura_engine/effects.py:43046",
       "kyuura_engine/effects.py:436"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -24489,7 +24536,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48845",
+    "kyuura_engine/effects.py:48853",
     "kyuura_engine/resolution/questions.py:287"
    ],
    "implementation_sites_total": 2,
@@ -24497,7 +24544,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48845",
+      "kyuura_engine/effects.py:48853",
       "kyuura_engine/resolution/questions.py:287"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -24529,7 +24576,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48845",
+     "kyuura_engine/effects.py:48853",
      "kyuura_engine/resolution/questions.py:287"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -24558,7 +24605,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48840",
+    "kyuura_engine/effects.py:48848",
     "kyuura_engine/resolution/questions.py:285"
    ],
    "implementation_sites_total": 2,
@@ -24566,7 +24613,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48840",
+      "kyuura_engine/effects.py:48848",
       "kyuura_engine/resolution/questions.py:285"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -24598,7 +24645,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48840",
+     "kyuura_engine/effects.py:48848",
      "kyuura_engine/resolution/questions.py:285"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -24627,7 +24674,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:37019",
+    "kyuura_engine/effects.py:37027",
     "kyuura_engine/resolution/questions.py:428"
    ],
    "implementation_sites_total": 2,
@@ -24635,7 +24682,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:37019",
+      "kyuura_engine/effects.py:37027",
       "kyuura_engine/resolution/questions.py:428"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -24667,7 +24714,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:37019",
+     "kyuura_engine/effects.py:37027",
      "kyuura_engine/resolution/questions.py:428"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -24696,7 +24743,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:45748",
+    "kyuura_engine/effects.py:45756",
     "kyuura_engine/resolution/questions.py:419"
    ],
    "implementation_sites_total": 2,
@@ -24704,7 +24751,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:45748",
+      "kyuura_engine/effects.py:45756",
       "kyuura_engine/resolution/questions.py:419"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -24737,7 +24784,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:45748",
+     "kyuura_engine/effects.py:45756",
      "kyuura_engine/resolution/questions.py:419"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -25251,14 +25298,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23274"
+    "kyuura_engine/effects.py:23282"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23274"
+      "kyuura_engine/effects.py:23282"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -25395,7 +25442,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23254",
+    "kyuura_engine/effects.py:23262",
     "kyuura_engine/resolution/questions.py:474"
    ],
    "implementation_sites_total": 2,
@@ -25403,7 +25450,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23254",
+      "kyuura_engine/effects.py:23262",
       "kyuura_engine/resolution/questions.py:474"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -25437,7 +25484,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:23254",
+     "kyuura_engine/effects.py:23262",
      "kyuura_engine/resolution/questions.py:474"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -26368,8 +26415,8 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21591",
-    "kyuura_engine/effects.py:33712",
+    "kyuura_engine/effects.py:21599",
+    "kyuura_engine/effects.py:33720",
     "kyuura_engine/engine.py:1785"
    ],
    "implementation_sites_total": 3,
@@ -26377,8 +26424,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21591",
-      "kyuura_engine/effects.py:33712",
+      "kyuura_engine/effects.py:21599",
+      "kyuura_engine/effects.py:33720",
       "kyuura_engine/engine.py:1785"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -26539,7 +26586,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:2687",
-    "kyuura_engine/effects.py:45742"
+    "kyuura_engine/effects.py:45750"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -26547,7 +26594,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:2687",
-      "kyuura_engine/effects.py:45742"
+      "kyuura_engine/effects.py:45750"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -26739,14 +26786,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:47951"
+    "kyuura_engine/effects.py:47959"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:47951"
+      "kyuura_engine/effects.py:47959"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -26778,7 +26825,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:47951"
+     "kyuura_engine/effects.py:47959"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -26806,14 +26853,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:47945"
+    "kyuura_engine/effects.py:47953"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:47945"
+      "kyuura_engine/effects.py:47953"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -26844,7 +26891,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:47945"
+     "kyuura_engine/effects.py:47953"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -27213,14 +27260,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:47713"
+    "kyuura_engine/effects.py:47721"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:47713"
+      "kyuura_engine/effects.py:47721"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -27696,7 +27743,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:47250",
+    "kyuura_engine/effects.py:47258",
     "kyuura_engine/resolution/questions.py:553"
    ],
    "implementation_sites_total": 2,
@@ -27704,7 +27751,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:47250",
+      "kyuura_engine/effects.py:47258",
       "kyuura_engine/resolution/questions.py:553"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -27737,7 +27784,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:47250",
+     "kyuura_engine/effects.py:47258",
      "kyuura_engine/resolution/questions.py:553"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -27848,16 +27895,16 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23004",
-    "kyuura_engine/effects.py:23011"
+    "kyuura_engine/effects.py:23012",
+    "kyuura_engine/effects.py:23019"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23004",
-      "kyuura_engine/effects.py:23011"
+      "kyuura_engine/effects.py:23012",
+      "kyuura_engine/effects.py:23019"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -27920,7 +27967,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:1284",
-    "kyuura_engine/effects.py:41503",
+    "kyuura_engine/effects.py:41511",
     "kyuura_engine/resolution/questions.py:323"
    ],
    "implementation_sites_total": 3,
@@ -27929,7 +27976,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:1284",
-      "kyuura_engine/effects.py:41503",
+      "kyuura_engine/effects.py:41511",
       "kyuura_engine/resolution/questions.py:323"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -28569,14 +28616,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:37166"
+    "kyuura_engine/effects.py:37174"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:37166"
+      "kyuura_engine/effects.py:37174"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -28607,7 +28654,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:37166"
+     "kyuura_engine/effects.py:37174"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -28720,7 +28767,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/kernel.py:1822",
+    "kyuura_engine/resolution/kernel.py:1828",
     "kyuura_engine/resolution/questions.py:319"
    ],
    "implementation_sites_total": 2,
@@ -28728,7 +28775,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/kernel.py:1822",
+      "kyuura_engine/resolution/kernel.py:1828",
       "kyuura_engine/resolution/questions.py:319"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -28792,14 +28839,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21458"
+    "kyuura_engine/effects.py:21466"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21458"
+      "kyuura_engine/effects.py:21466"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -28865,7 +28912,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:563",
-    "kyuura_engine/effects.py:21943"
+    "kyuura_engine/effects.py:21951"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -28873,7 +28920,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:563",
-      "kyuura_engine/effects.py:21943"
+      "kyuura_engine/effects.py:21951"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -28909,7 +28956,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:563",
-     "kyuura_engine/effects.py:21943"
+     "kyuura_engine/effects.py:21951"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    },
@@ -28941,14 +28988,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:46494"
+    "kyuura_engine/effects.py:46502"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:46494"
+      "kyuura_engine/effects.py:46502"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -28981,7 +29028,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:46494"
+     "kyuura_engine/effects.py:46502"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -29119,7 +29166,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:44364",
+    "kyuura_engine/effects.py:44372",
     "kyuura_engine/resolution/questions.py:270"
    ],
    "implementation_sites_total": 2,
@@ -29127,7 +29174,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:44364",
+      "kyuura_engine/effects.py:44372",
       "kyuura_engine/resolution/questions.py:270"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -29159,7 +29206,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:44364",
+     "kyuura_engine/effects.py:44372",
      "kyuura_engine/resolution/questions.py:270"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -29188,14 +29235,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:38109"
+    "kyuura_engine/effects.py:38117"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:38109"
+      "kyuura_engine/effects.py:38117"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -29260,7 +29307,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:38114",
+    "kyuura_engine/effects.py:38122",
     "kyuura_engine/resolution/questions.py:453"
    ],
    "implementation_sites_total": 2,
@@ -29268,7 +29315,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:38114",
+      "kyuura_engine/effects.py:38122",
       "kyuura_engine/resolution/questions.py:453"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -29300,7 +29347,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:38114",
+     "kyuura_engine/effects.py:38122",
      "kyuura_engine/resolution/questions.py:453"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -29329,14 +29376,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:30052"
+    "kyuura_engine/effects.py:30060"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:30052"
+      "kyuura_engine/effects.py:30060"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -29367,7 +29414,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:30052"
+     "kyuura_engine/effects.py:30060"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -29396,7 +29443,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:671",
-    "kyuura_engine/effects.py:30057"
+    "kyuura_engine/effects.py:30065"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -29404,7 +29451,7 @@
      "mechanism": "answer_rejection",
      "sites": [
       "kyuura_engine/conventions.py:671",
-      "kyuura_engine/effects.py:30057"
+      "kyuura_engine/effects.py:30065"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -29443,7 +29490,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:671",
-     "kyuura_engine/effects.py:30057"
+     "kyuura_engine/effects.py:30065"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -29537,14 +29584,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:31843"
+    "kyuura_engine/effects.py:31851"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:31843"
+      "kyuura_engine/effects.py:31851"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -29575,7 +29622,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:31843"
+     "kyuura_engine/effects.py:31851"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -30059,14 +30106,14 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:270",
-    "kyuura_engine/effects.py:49874"
+    "kyuura_engine/effects.py:49882"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
     {
      "mechanism": "deferred_interruption",
      "sites": [
-      "kyuura_engine/effects.py:49962"
+      "kyuura_engine/effects.py:49970"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -30074,7 +30121,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:270",
-      "kyuura_engine/effects.py:49874"
+      "kyuura_engine/effects.py:49882"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -30109,7 +30156,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:270",
-     "kyuura_engine/effects.py:49874"
+     "kyuura_engine/effects.py:49882"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -30137,14 +30184,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:49880"
+    "kyuura_engine/effects.py:49888"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:49880"
+      "kyuura_engine/effects.py:49888"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -30207,14 +30254,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:46488"
+    "kyuura_engine/effects.py:46496"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:46488"
+      "kyuura_engine/effects.py:46496"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -30245,7 +30292,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:46488"
+     "kyuura_engine/effects.py:46496"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -30273,7 +30320,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:45759",
+    "kyuura_engine/effects.py:45767",
     "kyuura_engine/resolution/questions.py:425"
    ],
    "implementation_sites_total": 2,
@@ -30281,7 +30328,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:45759",
+      "kyuura_engine/effects.py:45767",
       "kyuura_engine/resolution/questions.py:425"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -30316,7 +30363,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:45759",
+     "kyuura_engine/effects.py:45767",
      "kyuura_engine/resolution/questions.py:425"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -30346,7 +30393,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:2073",
-    "kyuura_engine/effects.py:45754",
+    "kyuura_engine/effects.py:45762",
     "kyuura_engine/resolution/questions.py:422"
    ],
    "implementation_sites_total": 3,
@@ -30355,7 +30402,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:2073",
-      "kyuura_engine/effects.py:45754",
+      "kyuura_engine/effects.py:45762",
       "kyuura_engine/resolution/questions.py:422"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -30391,7 +30438,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:2073",
-     "kyuura_engine/effects.py:45754",
+     "kyuura_engine/effects.py:45762",
      "kyuura_engine/resolution/questions.py:422"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -30493,14 +30540,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:31852"
+    "kyuura_engine/effects.py:31860"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:31852"
+      "kyuura_engine/effects.py:31860"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -30569,7 +30616,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:671",
-    "kyuura_engine/effects.py:31847"
+    "kyuura_engine/effects.py:31855"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
@@ -30577,7 +30624,7 @@
      "mechanism": "answer_rejection",
      "sites": [
       "kyuura_engine/conventions.py:671",
-      "kyuura_engine/effects.py:31847"
+      "kyuura_engine/effects.py:31855"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -30617,7 +30664,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/conventions.py:671",
-     "kyuura_engine/effects.py:31847"
+     "kyuura_engine/effects.py:31855"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -31012,7 +31059,7 @@
     "kyuura_engine/conventions.py:3904",
     "kyuura_engine/conventions.py:4189",
     "kyuura_engine/conventions.py:4259",
-    "kyuura_engine/effects.py:38249",
+    "kyuura_engine/effects.py:38257",
     "kyuura_engine/resolution/questions.py:235"
    ],
    "implementation_sites_total": 7,
@@ -31025,7 +31072,7 @@
       "kyuura_engine/conventions.py:3904",
       "kyuura_engine/conventions.py:4189",
       "kyuura_engine/conventions.py:4259",
-      "kyuura_engine/effects.py:38249",
+      "kyuura_engine/effects.py:38257",
       "kyuura_engine/resolution/questions.py:235"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -31353,7 +31400,7 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:4119",
     "kyuura_engine/conventions.py:4405",
-    "kyuura_engine/effects.py:47956"
+    "kyuura_engine/effects.py:47964"
    ],
    "implementation_sites_total": 3,
    "current_stop": [
@@ -31362,7 +31409,7 @@
      "sites": [
       "kyuura_engine/conventions.py:4119",
       "kyuura_engine/conventions.py:4405",
-      "kyuura_engine/effects.py:47956"
+      "kyuura_engine/effects.py:47964"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -31400,7 +31447,7 @@
     "evidence": [
      "kyuura_engine/conventions.py:4119",
      "kyuura_engine/conventions.py:4405",
-     "kyuura_engine/effects.py:47956"
+     "kyuura_engine/effects.py:47964"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -31587,14 +31634,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:46499"
+    "kyuura_engine/effects.py:46507"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:46499"
+      "kyuura_engine/effects.py:46507"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -31625,7 +31672,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:46499"
+     "kyuura_engine/effects.py:46507"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -31653,16 +31700,16 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:45826",
-    "kyuura_engine/effects.py:45844"
+    "kyuura_engine/effects.py:45834",
+    "kyuura_engine/effects.py:45852"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:45826",
-      "kyuura_engine/effects.py:45844"
+      "kyuura_engine/effects.py:45834",
+      "kyuura_engine/effects.py:45852"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -31694,8 +31741,8 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:45826",
-     "kyuura_engine/effects.py:45844"
+     "kyuura_engine/effects.py:45834",
+     "kyuura_engine/effects.py:45852"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -31723,7 +31770,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:22489",
+    "kyuura_engine/effects.py:22497",
     "kyuura_engine/resolution/questions.py:273"
    ],
    "implementation_sites_total": 2,
@@ -31731,7 +31778,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:22489",
+      "kyuura_engine/effects.py:22497",
       "kyuura_engine/resolution/questions.py:273"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -31766,7 +31813,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:22489",
+     "kyuura_engine/effects.py:22497",
      "kyuura_engine/resolution/questions.py:273"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -31795,14 +31842,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48869"
+    "kyuura_engine/effects.py:48877"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48869"
+      "kyuura_engine/effects.py:48877"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -31833,7 +31880,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48869"
+     "kyuura_engine/effects.py:48877"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -31861,14 +31908,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:22416"
+    "kyuura_engine/effects.py:22424"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:22416"
+      "kyuura_engine/effects.py:22424"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -31900,7 +31947,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:22416"
+     "kyuura_engine/effects.py:22424"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -31928,14 +31975,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48365"
+    "kyuura_engine/effects.py:48373"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48365"
+      "kyuura_engine/effects.py:48373"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -32069,14 +32116,14 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:48851"
+    "kyuura_engine/effects.py:48859"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:48851"
+      "kyuura_engine/effects.py:48859"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -32107,7 +32154,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:48851"
+     "kyuura_engine/effects.py:48859"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -32132,7 +32179,7 @@
     "kyuura_engine/decisions.py:739",
     "kyuura_engine/effects.py:16794",
     "kyuura_engine/effects.py:17506",
-    "kyuura_engine/effects.py:33200",
+    "kyuura_engine/effects.py:33208",
     "kyuura_engine/engine.py:1331"
    ],
    "implementation_sites_total": 8,
@@ -32146,7 +32193,7 @@
       "kyuura_engine/decisions.py:739",
       "kyuura_engine/effects.py:16794",
       "kyuura_engine/effects.py:17506",
-      "kyuura_engine/effects.py:33200",
+      "kyuura_engine/effects.py:33208",
       "kyuura_engine/engine.py:1331"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -32383,14 +32430,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/kernel.py:738"
+    "kyuura_engine/resolution/kernel.py:744"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/kernel.py:738"
+      "kyuura_engine/resolution/kernel.py:744"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -32436,14 +32483,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:23280"
+    "kyuura_engine/effects.py:23288"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:23280"
+      "kyuura_engine/effects.py:23288"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -32493,14 +32540,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/procedures.py:641"
+    "kyuura_engine/procedures.py:642"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/procedures.py:641"
+      "kyuura_engine/procedures.py:642"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -32529,7 +32576,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/procedures.py:641"
+     "kyuura_engine/procedures.py:642"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -32662,8 +32709,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:5039",
-    "kyuura_engine/conventions.py:5111",
+    "kyuura_engine/conventions.py:5073",
+    "kyuura_engine/conventions.py:5145",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -32671,8 +32718,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:5039",
-      "kyuura_engine/conventions.py:5111",
+      "kyuura_engine/conventions.py:5073",
+      "kyuura_engine/conventions.py:5145",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -32725,8 +32772,8 @@
     "kyuura_engine/conventions.py:4295",
     "kyuura_engine/effects.py:11519",
     "kyuura_engine/effects.py:12481",
-    "kyuura_engine/effects.py:42074",
-    "kyuura_engine/effects.py:48503",
+    "kyuura_engine/effects.py:42082",
+    "kyuura_engine/effects.py:48511",
     "kyuura_engine/resolution/programs.py:5049",
     "kyuura_engine/resolution/programs.py:5246",
     "kyuura_engine/resolution/questions.py:105"
@@ -32741,8 +32788,8 @@
       "kyuura_engine/conventions.py:4295",
       "kyuura_engine/effects.py:11519",
       "kyuura_engine/effects.py:12481",
-      "kyuura_engine/effects.py:42074",
-      "kyuura_engine/effects.py:48503",
+      "kyuura_engine/effects.py:42082",
+      "kyuura_engine/effects.py:48511",
       "kyuura_engine/resolution/programs.py:5049",
       "kyuura_engine/resolution/programs.py:5246",
       "kyuura_engine/resolution/questions.py:105"
@@ -32918,7 +32965,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/damage.py:170",
-    "kyuura_engine/resolution/kernel.py:1251",
+    "kyuura_engine/resolution/kernel.py:1257",
     "kyuura_engine/resolution/questions.py:116"
    ],
    "implementation_sites_total": 3,
@@ -32927,7 +32974,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/damage.py:170",
-      "kyuura_engine/resolution/kernel.py:1251",
+      "kyuura_engine/resolution/kernel.py:1257",
       "kyuura_engine/resolution/questions.py:116"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -32957,7 +33004,7 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/damage.py:170",
-     "kyuura_engine/resolution/kernel.py:1251",
+     "kyuura_engine/resolution/kernel.py:1257",
      "kyuura_engine/resolution/questions.py:116"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
@@ -33586,14 +33633,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:45774"
+    "kyuura_engine/effects.py:45782"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:45774"
+      "kyuura_engine/effects.py:45782"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -33621,7 +33668,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:45774"
+     "kyuura_engine/effects.py:45782"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -33691,16 +33738,16 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:35907",
-    "kyuura_engine/effects.py:35914"
+    "kyuura_engine/effects.py:35915",
+    "kyuura_engine/effects.py:35922"
    ],
    "implementation_sites_total": 2,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:35907",
-      "kyuura_engine/effects.py:35914"
+      "kyuura_engine/effects.py:35915",
+      "kyuura_engine/effects.py:35922"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -33725,8 +33772,8 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:35907",
-     "kyuura_engine/effects.py:35914"
+     "kyuura_engine/effects.py:35915",
+     "kyuura_engine/effects.py:35922"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -33812,7 +33859,7 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:21222",
+    "kyuura_engine/effects.py:21230",
     "kyuura_engine/resolution/programs.py:9810",
     "kyuura_engine/resolution/questions.py:356"
    ],
@@ -33821,7 +33868,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:21222",
+      "kyuura_engine/effects.py:21230",
       "kyuura_engine/resolution/programs.py:9810",
       "kyuura_engine/resolution/questions.py:356"
      ],
@@ -33871,21 +33918,21 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/procedures.py:477"
+    "kyuura_engine/procedures.py:478"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "pokemon_check_halt",
      "sites": [
-      "kyuura_engine/procedures.py:498"
+      "kyuura_engine/procedures.py:499"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/procedures.py:477"
+      "kyuura_engine/procedures.py:478"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -34068,14 +34115,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:45778"
+    "kyuura_engine/effects.py:45786"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:45778"
+      "kyuura_engine/effects.py:45786"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -34103,7 +34150,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:45778"
+     "kyuura_engine/effects.py:45786"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -34122,14 +34169,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:50174"
+    "kyuura_engine/effects.py:50182"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:50174"
+      "kyuura_engine/effects.py:50182"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -34157,7 +34204,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/effects.py:50174"
+     "kyuura_engine/effects.py:50182"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -34176,14 +34223,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/effects.py:50169"
+    "kyuura_engine/effects.py:50177"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/effects.py:50169"
+      "kyuura_engine/effects.py:50177"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -34485,7 +34532,7 @@
    "implementation_sites": [
     "kyuura_engine/effects.py:20587",
     "kyuura_engine/effects.py:20649",
-    "kyuura_engine/effects.py:38342",
+    "kyuura_engine/effects.py:38350",
     "kyuura_engine/legal_actions.py:1304"
    ],
    "implementation_sites_total": 4,
@@ -34495,7 +34542,7 @@
      "sites": [
       "kyuura_engine/effects.py:20587",
       "kyuura_engine/effects.py:20649",
-      "kyuura_engine/effects.py:38342",
+      "kyuura_engine/effects.py:38350",
       "kyuura_engine/legal_actions.py:1304"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -34968,7 +35015,7 @@
    "status": "active",
    "condition": "中断のある［ポイズンミスト］の記録の発生源（場の番号）のポケモンが、ポケモンチェックの時点で場にいない",
    "sites": [
-    "kyuura_engine/effects.py:47621"
+    "kyuura_engine/effects.py:47629"
    ],
    "secret_dependency": "public_only",
    "note": "続行規約 PC-POISON-MIST-SOURCE-LEFT@1（CS-KYUURA-PLAY-PO@1）の場面。厳密側は今のまま止める。道具の対戦で観測（v0.144 の仕様案の 7 局）"
@@ -34980,7 +35027,7 @@
    "status": "active",
    "condition": "中断のある記録の発生源のポケモンが、ポケモンチェックの時点で場にいる（かがくへんかガス・退化・へんしんなどで力が消えた・消えていた）",
    "sites": [
-    "kyuura_engine/effects.py:47609"
+    "kyuura_engine/effects.py:47617"
    ],
    "secret_dependency": "public_only",
    "note": "続行規約はない（両方の集合で止める。QK1 と同じ形の問い）。道具の対戦では観測していない"
@@ -35017,7 +35064,7 @@
    "status": "active",
    "condition": "選べる数が山札の中身で決まる: エネルギーアークで、山札の基本エネルギーカードがコインの枚数以上あると、配分を読まない下限（effects.deck_target_lower_bound）で確かめられない。ワザの要素（てじな・「おもて」の数ぶん山札からつける・はらだいこ）で、山札の選べるカードが決まった数より少ない（かもしれない）",
    "sites": [
-    "kyuura_engine/effects.py:32143",
+    "kyuura_engine/effects.py:32151",
     "kyuura_engine/resolution/programs.py:8743",
     "kyuura_engine/resolution/programs.py:15207",
     "kyuura_engine/resolution/programs.py:16072"
@@ -35034,11 +35081,11 @@
    "sites": [
     "kyuura_engine/effects.py:18064",
     "kyuura_engine/effects.py:19029",
-    "kyuura_engine/effects.py:32224",
-    "kyuura_engine/effects.py:32332",
-    "kyuura_engine/effects.py:32924",
-    "kyuura_engine/effects.py:32993",
-    "kyuura_engine/effects.py:33055",
+    "kyuura_engine/effects.py:32232",
+    "kyuura_engine/effects.py:32340",
+    "kyuura_engine/effects.py:32932",
+    "kyuura_engine/effects.py:33001",
+    "kyuura_engine/effects.py:33063",
     "kyuura_engine/resolution/programs.py:5376",
     "kyuura_engine/resolution/programs.py:11379"
    ],
@@ -35218,7 +35265,7 @@
    "status": "active",
    "condition": "場のカードと、この番にそのプレイヤーが使った同じ名前のカードのすべてが、「自分の番ごとに1回」のラッキースタジアム（CoinDrawStadium・once_stated）。このカードの記録がなく、トレーナーの使用の禁止がない",
    "sites": [
-    "kyuura_engine/effects.py:21981"
+    "kyuura_engine/effects.py:21989"
    ],
    "secret_dependency": "public_only",
    "note": "記録のカードの版は CardInstance.card_id（使ったときに場に表で出ていた）で、場所は読まない。v0.198 で、記録のカードを手札・山札へ移した双子で、判定と公開の記録が所在・並びによらないことを確かめた（tests/test_play_convention_tr8_v0_198.py）"
@@ -35230,7 +35277,7 @@
    "status": "active",
    "condition": "そのほかの RS1（エネルギースタジアム・キョウの忍者ジム・いやしの野原・ラジオとうの入れかえ、PRN-027 を使った記録がある入れかえ）",
    "sites": [
-    "kyuura_engine/effects.py:21986"
+    "kyuura_engine/effects.py:21994"
    ],
    "secret_dependency": "public_only",
    "note": ""

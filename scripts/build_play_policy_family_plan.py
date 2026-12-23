@@ -1358,6 +1358,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MAX_HP_DROP'],
      'note': 'MH1 の規約に、バトル場をはなれて「きょだいか」の効果が消える経路を加えたもの'},
 })
+# v0.419（docs/play-convention-tr113-v0.419.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.417.md）の O2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-SCRAM-NOT-WHILE-LEAVE-LOCKED": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.419.0',
+     'set': ['CS-KYUURA-PLAY-TR113', 1],
+     'document': 'docs/play-convention-tr113-v0.419.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.417.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-SCRAM-NOT-WHILE-LEAVE-LOCKED', 1],
+     'scenes': ['UNRESOLVED_LEAVE_LOCK_SCRAM'],
+     'note': 'AL3 の停止コードの全体'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
