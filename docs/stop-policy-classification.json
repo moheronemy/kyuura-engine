@@ -2625,6 +2625,25 @@
     "continuation_agreements（AGR-PLAY-TR122-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.432.0",
+   "work": "ワザの効果を受けない相手に「ロックオン」を使っても、自分への効果ははたらく続行規約 1 件（LO1。決定用の一覧の P4）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR123@1）",
+   "document": "docs/play-convention-tr123-v0.432.md",
+   "base": {
+    "commit": "27543cd",
+    "branch_of_base": "main（0.431.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR123-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-LASTING-READINGS の合意・注記）",
+    "UNRESOLVED_LOCK_ON_PROTECTED_TARGET の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR123-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -5588,6 +5607,28 @@
     },
     "statement": "PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT@1: ワザのダメージと、それを受けてはたらいた特殊能力のダメージで、両方のポケモンの残りHPがなくなり、ワザの残りの処理が決定を待つときも、ワザのあとに、同時のきぜつとして処理し、勝ち負けを p.311 の表で決める。はんげきのツメの場面は、PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT@1 と同じ。",
     "reading": "停止コード UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT（C18）で止める箇所のうち、v0.382 の場面と、ワザの途中の決定の前（kernel.check_simultaneous。経路 decision_after_power_damage）。ほかのきぜつの判定の効果がある場面・厳密側の停止は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR123-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-24",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P4 の案 A: 使える。効果ははたらく。「このワザを受けた相手」は、そのとき相手のバトル場にいたポケモンのことと読む。入れ方は続行規約・1 項目 1 版。規約 PC-LOCK-ON-PROTECTED-TARGET@1・集合 CS-KYUURA-PLAY-TR123@1・TR123 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR123@1（CS-KYUURA-PLAY-TR122@1 の 102 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR123@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR123-LOCK-ON-PROTECTED-TARGET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-24",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P4 の案 A: 使える。効果ははたらく。「このワザを受けた相手」は、そのとき相手のバトル場にいたポケモンのことと読む。入れ方は続行規約・1 項目 1 版。規約 PC-LOCK-ON-PROTECTED-TARGET@1・集合 CS-KYUURA-PLAY-TR123@1・TR123 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-LOCK-ON-PROTECTED-TARGET@1: 「ロックオン」の、次の自分の番に「でんじほう」が失敗しない効果は、ワザを使ったポケモン自身への効果なので、相手がワザの効果を受けないときも与える。「このワザを受けた相手」は、そのとき相手のバトル場にいたポケモンとする。",
+    "reading": "停止コード UNRESOLVED_LOCK_ON_PROTECTED_TARGET（LO1）で止める箇所（programs.SelfFailureWaiver）。厳密側の停止は active のまま"
    }
   ]
  },
@@ -6655,11 +6696,11 @@
     "current_sites": 632,
     "inventory_refs": 591,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:5471",
-     "kyuura_engine/conventions.py:5496",
-     "kyuura_engine/conventions.py:5535",
-     "kyuura_engine/conventions.py:5538",
-     "kyuura_engine/conventions.py:5515",
+     "kyuura_engine/conventions.py:5504",
+     "kyuura_engine/conventions.py:5529",
+     "kyuura_engine/conventions.py:5568",
+     "kyuura_engine/conventions.py:5571",
+     "kyuura_engine/conventions.py:5548",
      "kyuura_engine/effects.py:9283",
      "kyuura_engine/effects.py:22477",
      "kyuura_engine/effects.py:36205",
@@ -7924,9 +7965,10 @@
     "AGR-PLAY-TR64-MIRACLE-ENERGY-KEPT-UNDER-WIND",
     "AGR-PLAY-TR72-GOOP-GAS-IN-PLAY-AT-USE",
     "AGR-PLAY-TR83-LEAVE-LOCKED-POKEMON-KNOCKED-OUT",
-    "AGR-PLAY-TR113-SCRAM-NOT-WHILE-LEAVE-LOCKED"
+    "AGR-PLAY-TR113-SCRAM-NOT-WHILE-LEAVE-LOCKED",
+    "AGR-PLAY-TR123-LOCK-ON-PROTECTED-TARGET"
    ],
-   "note": "v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」のラッキースタジアムの別の個体）だけを、続行側の集合 CS-KYUURA-PLAY-TR8@1 の規約（個体で数えて 1 回使える）として採用。RS1 の #other・SX2・FG1・PC-ONCE-PER-TURN-IDENTITY の案・厳密側は未決のまま。v0.324: UNRESOLVED_DARK_WAVE_NEW_POKEMON（DW1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR47@1 の規約 PC-FIELD-SUPPRESSION-NEW-POKEMON@1（あとから出た・進化したポケモンの特殊能力も止まる）として採用。退化の経路・GG1・MG1・厳密側は未決のまま。v0.336: UNRESOLVED_LEAVE_LOCK_NO_EFFECT（AL2）のうち、ワザの要素のコインの経路を、CS-KYUURA-PLAY-TR57@1 の規約 PC-LEAVE-LOCKED-COIN-FLIPPED@1（コインは投げ、はなれない）として採用。AL2 のほかの問い・厳密側は未決のまま。v0.355: UNRESOLVED_MIRACLE_ENERGY_UNDER_WIND（MEW1）を、CS-KYUURA-PLAY-TR64@1 の規約 PC-MIRACLE-ENERGY-KEPT-UNDER-WIND@1（トラッシュする効果も消え、場に残る）として採用。厳密側は未決のまま。v0.363: UNRESOLVED_GOOP_GAS_NEW_POKEMON（GG1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR72@1 の規約 PC-GOOP-GAS-IN-PLAY-AT-USE@1（使った時に場にいたポケモンだけが止まる。kyuura の card_differences の二次資料の説明に合わせた）として採用。退化・厳密側は未決のまま。v0.377: UNRESOLVED_LEAVE_LOCK_KNOCKOUT（AL1）のうち、例外を書いていない効果を受けたポケモンのきぜつを、CS-KYUURA-PLAY-TR83@1 の規約 PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT@1（きぜつして、トラッシュに置く）として採用。ほかの場面・厳密側は未決のまま。v0.419: UNRESOLVED_LEAVE_LOCK_SCRAM（AL3）のうち、「バトル場をはなれられない」効果を受けたポケモンの［ずらかる］の全体を、CS-KYUURA-PLAY-TR113@1 の規約 PC-SCRAM-NOT-WHILE-LEAVE-LOCKED@1（［ずらかる］ははたらかず、バトル場に残る。「はなれられない」効果がなくなったあとにも、はたらかない）として採用。ほかの場面・厳密側は未決のまま",
+   "note": "v0.145: PO3 の #source-left（発生源が場をはなれた［ポイズンミスト］の記録）だけを続行側の規約 PC-POISON-MIST-SOURCE-LEFT@1 として採用。#power-lost・ほかの持続する効果の発生源（PC-LASTING-SOURCE-CHANGE の候補）・厳密側は未決のまま。v0.198: RS1 の #lucky-once-stated-replacement（「自分の番ごとに1回」のラッキースタジアムの別の個体）だけを、続行側の集合 CS-KYUURA-PLAY-TR8@1 の規約（個体で数えて 1 回使える）として採用。RS1 の #other・SX2・FG1・PC-ONCE-PER-TURN-IDENTITY の案・厳密側は未決のまま。v0.324: UNRESOLVED_DARK_WAVE_NEW_POKEMON（DW1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR47@1 の規約 PC-FIELD-SUPPRESSION-NEW-POKEMON@1（あとから出た・進化したポケモンの特殊能力も止まる）として採用。退化の経路・GG1・MG1・厳密側は未決のまま。v0.336: UNRESOLVED_LEAVE_LOCK_NO_EFFECT（AL2）のうち、ワザの要素のコインの経路を、CS-KYUURA-PLAY-TR57@1 の規約 PC-LEAVE-LOCKED-COIN-FLIPPED@1（コインは投げ、はなれない）として採用。AL2 のほかの問い・厳密側は未決のまま。v0.355: UNRESOLVED_MIRACLE_ENERGY_UNDER_WIND（MEW1）を、CS-KYUURA-PLAY-TR64@1 の規約 PC-MIRACLE-ENERGY-KEPT-UNDER-WIND@1（トラッシュする効果も消え、場に残る）として採用。厳密側は未決のまま。v0.363: UNRESOLVED_GOOP_GAS_NEW_POKEMON（GG1）のうち、場に出す・進化させる経路を、CS-KYUURA-PLAY-TR72@1 の規約 PC-GOOP-GAS-IN-PLAY-AT-USE@1（使った時に場にいたポケモンだけが止まる。kyuura の card_differences の二次資料の説明に合わせた）として採用。退化・厳密側は未決のまま。v0.377: UNRESOLVED_LEAVE_LOCK_KNOCKOUT（AL1）のうち、例外を書いていない効果を受けたポケモンのきぜつを、CS-KYUURA-PLAY-TR83@1 の規約 PC-LEAVE-LOCKED-POKEMON-KNOCKED-OUT@1（きぜつして、トラッシュに置く）として採用。ほかの場面・厳密側は未決のまま。v0.419: UNRESOLVED_LEAVE_LOCK_SCRAM（AL3）のうち、「バトル場をはなれられない」効果を受けたポケモンの［ずらかる］の全体を、CS-KYUURA-PLAY-TR113@1 の規約 PC-SCRAM-NOT-WHILE-LEAVE-LOCKED@1（［ずらかる］ははたらかず、バトル場に残る。「はなれられない」効果がなくなったあとにも、はたらかない）として採用。ほかの場面・厳密側は未決のまま。v0.432: UNRESOLVED_LOCK_ON_PROTECTED_TARGET（LO1）のうち、停止コードの全体を、CS-KYUURA-PLAY-TR123@1 の規約 PC-LOCK-ON-PROTECTED-TARGET@1（使える。効果ははたらく。「このワザを受けた相手」は、そのとき相手のバトル場にいたポケモンのことと読む）として採用。ほかの場面・厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-TEXT-READINGS": {
@@ -8280,11 +8322,11 @@
   "internal_guard_sites_current": 636,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:5471",
-   "kyuura_engine/conventions.py:5496",
-   "kyuura_engine/conventions.py:5535",
-   "kyuura_engine/conventions.py:5538",
-   "kyuura_engine/conventions.py:5515",
+   "kyuura_engine/conventions.py:5504",
+   "kyuura_engine/conventions.py:5529",
+   "kyuura_engine/conventions.py:5568",
+   "kyuura_engine/conventions.py:5571",
+   "kyuura_engine/conventions.py:5548",
    "kyuura_engine/effects.py:9283",
    "kyuura_engine/effects.py:22477",
    "kyuura_engine/effects.py:36205",
@@ -13437,7 +13479,7 @@
     {
      "mechanism": "deferred_interruption",
      "sites": [
-      "kyuura_engine/resolution/programs.py:17800"
+      "kyuura_engine/resolution/programs.py:17806"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -18909,14 +18951,16 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
+    "kyuura_engine/conventions.py:4829",
     "kyuura_engine/effects.py:48470",
     "kyuura_engine/resolution/questions.py:441"
    ],
-   "implementation_sites_total": 2,
+   "implementation_sites_total": 3,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
+      "kyuura_engine/conventions.py:4829",
       "kyuura_engine/effects.py:48470",
       "kyuura_engine/resolution/questions.py:441"
      ],
@@ -18925,13 +18969,15 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 3,
+    "mention_lines": 5,
     "files": [
+     "tests/log_audit.py",
      "tests/test_hand_bench_attack_conditions_v0_121.py",
+     "tests/test_play_convention_tr123_v0_432.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 3,
+    "files_total": 5,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -18949,6 +18995,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
+     "kyuura_engine/conventions.py:4829",
      "kyuura_engine/effects.py:48470",
      "kyuura_engine/resolution/questions.py:441"
     ],
@@ -33117,8 +33164,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:5412",
-    "kyuura_engine/conventions.py:5484",
+    "kyuura_engine/conventions.py:5445",
+    "kyuura_engine/conventions.py:5517",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -33126,8 +33173,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:5412",
-      "kyuura_engine/conventions.py:5484",
+      "kyuura_engine/conventions.py:5445",
+      "kyuura_engine/conventions.py:5517",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -34450,7 +34497,7 @@
     "kyuura_engine/effects.py:3713",
     "kyuura_engine/resolution/flow.py:185",
     "kyuura_engine/resolution/preflight.py:1",
-    "kyuura_engine/resolution/programs.py:17821",
+    "kyuura_engine/resolution/programs.py:17827",
     "kyuura_engine/resolution/programs.py:3290",
     "kyuura_engine/resolution/v013_checks.py:1"
    ],
@@ -34462,7 +34509,7 @@
       "kyuura_engine/effects.py:3713",
       "kyuura_engine/resolution/flow.py:185",
       "kyuura_engine/resolution/preflight.py:1",
-      "kyuura_engine/resolution/programs.py:17821",
+      "kyuura_engine/resolution/programs.py:17827",
       "kyuura_engine/resolution/programs.py:3290",
       "kyuura_engine/resolution/v013_checks.py:1"
      ],

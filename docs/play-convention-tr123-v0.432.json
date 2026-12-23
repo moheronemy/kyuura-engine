@@ -1,0 +1,47 @@
+{
+ "format": "kyuura-play-convention-tr123/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr123-v0.432.md",
+ "branch": "claude/p4-lock-on-protected-v0432",
+ "base_commit": "27543cd",
+ "engine_version": "0.432.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.426.md",
+  "item": "P4",
+  "statements": [
+   "案 A: 使える。効果ははたらく。「このワザを受けた相手」は、そのとき相手のバトル場にいたポケモンのことと読む"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-LOCK-ON-PROTECTED-TARGET",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:fd039814a70b62a517bc969c9a8fd0df490c156e71bea3efd210592d28af0efa",
+  "scenes": [
+   "UNRESOLVED_LOCK_ON_PROTECTED_TARGET"
+  ],
+  "paths": [],
+  "rulings": "LO1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "target"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR123",
+  "version": 1,
+  "digest": "sha256:c45d976a0cb2b6a4ed97f8bffd8d50d14557f99823961d25a3d860742ae5e5d7",
+  "members": 103,
+  "based_on": "CS-KYUURA-PLAY-TR122@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

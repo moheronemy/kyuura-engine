@@ -9565,7 +9565,11 @@
     "docs/hand-bench-attack-conditions-v0.121.md"
    ],
    "candidate": null,
-   "individual_reason": "対象の選び方・ダメージのない要素のあとの効果の読み方（コインの問いではない）"
+   "individual_reason": "対象の選び方・ダメージのない要素のあとの効果の読み方（コインの問いではない）",
+   "adopted_convention": [
+    "PC-LOCK-ON-PROTECTED-TARGET",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_LT_SURGE_WITHOUT_BASIC",

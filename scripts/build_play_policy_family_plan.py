@@ -1488,6 +1488,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT'],
      'note': 'C18 の規約に、ワザの途中の決定の前の経路を加えたもの'},
 })
+# v0.432（docs/play-convention-tr123-v0.432.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.426.md）の P4 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-LOCK-ON-PROTECTED-TARGET": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.432.0',
+     'set': ['CS-KYUURA-PLAY-TR123', 1],
+     'document': 'docs/play-convention-tr123-v0.432.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.426.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-LOCK-ON-PROTECTED-TARGET', 1],
+     'scenes': ['UNRESOLVED_LOCK_ON_PROTECTED_TARGET'],
+     'note': 'LO1 の停止コードの全体'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

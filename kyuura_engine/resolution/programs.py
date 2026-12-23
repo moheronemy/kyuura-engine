@@ -17350,7 +17350,7 @@ class SelfFailureWaiver(Element):
 
     - 効果を持つのはワザを使ったポケモン自身。失効を決める参照先は、このワザを受けた相手（今の相手の対戦ポケモンの場の番号）。失敗しなくなるワザは同じカードの ``target_name`` のワザの位置
     - 受けた相手がワザの効果の要素を受けない状態（「ワザをうけない」状態・バリアー・［クリスタルボディ］・［ニュートラルシールド］などの ``first_void``、「とうめい」）なら、相手への効果として
-      評価するかが決まらない（LO1。問い ``lock_on_protected_target``。コインを投げない）
+      評価するかが決まらない（LO1。問い ``lock_on_protected_target``。コインを投げない）。v0.432: 続行規約があれば、記録を書いて効果を与える（「このワザを受けた相手」は今の相手の対戦ポケモン）
     - 相手のワザとして使う（写す）効果は表せない（失敗しなくなるワザ ``target_name`` が、写したポケモンのカードにない。``UNSUPPORTED``）"""
 
     target_name: str
@@ -17368,7 +17368,13 @@ class SelfFailureWaiver(Element):
         defender = run.opponent_active()
         opponent = 1 - run.player
         if first_void(run.res, run.incoming(), opponent, defender, Window.BEFORE_EFFECT) is not None or E.evasion_power(state, defender) is not None:
-            raise run.res.question("lock_on_protected_target", f"ポケモン {defender.pokemon_id}（ワザ {run.key} を受けた相手）")
+            # v0.432（docs/play-convention-tr123-v0.432.md。決定用の一覧の P4）: 続行規約があれば、自分への効果として与える（相手への効果ではないので、「とうめい」のコインも投げない）
+            from ..conventions import continuation_for, record_application
+
+            lookup = continuation_for(state, QUESTIONS["lock_on_protected_target"].code)
+            if lookup is None:
+                raise run.res.question("lock_on_protected_target", f"ポケモン {defender.pokemon_id}（ワザ {run.key} を受けた相手）")
+            record_application(state, lookup, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id, target_owner=opponent, target=defender.pokemon_id)
         attacks = state.definitions[run.key.card_id].attacks
         target = next(attack.index for attack in attacks if attack.name_ja == self.target_name)
         effect = NextTurnFailureWaiver(source_card=attacker.card, source_player=run.player, created_turn=state.turn_number, active_turn=state.turn_number + 2,
