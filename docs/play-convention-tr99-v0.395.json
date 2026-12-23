@@ -1,0 +1,86 @@
+{
+ "format": "kyuura-play-convention-tr99/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr99-v0.395.md",
+ "branch": "claude/l5-same-ditto-v0395",
+ "base_commit": "fa151c6",
+ "engine_version": "0.395.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.389.md",
+  "item": "L5",
+  "statements": [
+   "案 A: 選べる。［すごいへんしん］は 1 つだけ持ち、次に使えるのは次の自分の番"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-TRANSFORM-POWERS-NOT-USABLE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:c278cea72c4ef3f56940b4d0e6156086eec261333e5df9c5151f64badb61d9be",
+  "scenes": [
+   "UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_transform",
+   "copied_super_transform"
+  ],
+  "rulings": "SV3",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": "PC-COPIED-TRANSFORM-NOT-USABLE"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR99",
+  "version": 1,
+  "digest": "sha256:990b372821a59e1f6eef57ebb28f4cd7130f89565879b71d05067561b13439bb",
+  "members": 95,
+  "based_on": "CS-KYUURA-PLAY-TR98@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "6283ca7",
+  "set": "CS-KYUURA-PLAY-TR99@1",
+  "games": 1,
+  "calls": [
+   1429
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr99_v0_395.py",
+  "new_tests": 11,
+  "full": [
+   {
+    "commit": "6283ca7",
+    "modules": 568,
+    "tests": 11520,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "ee21b93",
+    "modules": 568,
+    "tests": 11520,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

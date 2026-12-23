@@ -1176,6 +1176,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SCRAM_TIMING#command'],
      'note': 'SC1 の規約に、2 匹以上が同時にもどる経路を加えたもの'},
 })
+# v0.395（docs/play-convention-tr99-v0.395.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.389.md）の L5 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-TRANSFORM-POWERS-NOT-USABLE": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.395.0',
+     'set': ['CS-KYUURA-PLAY-TR99', 1],
+     'document': 'docs/play-convention-tr99-v0.395.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.389.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-TRANSFORM-POWERS-NOT-USABLE', 1],
+     'scenes': ['UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER'],
+     'note': 'SV3 の規約に、［すごいへんしん］のメタモンを選ぶ経路を加えたもの。使用回数の場面は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
