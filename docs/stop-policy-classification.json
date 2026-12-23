@@ -2606,6 +2606,25 @@
     "continuation_agreements（AGR-PLAY-TR121-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.431.0",
+   "work": "ワザの途中で決定を待つときも、［ショックボム］などで両方がきぜつするなら、同時のきぜつとして処理する続行規約 1 件（C18。決定用の一覧の P6）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR122@1）",
+   "document": "docs/play-convention-tr122-v0.431.md",
+   "base": {
+    "commit": "13aba24",
+    "branch_of_base": "main（0.430.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR122-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-KNOCKOUT-READINGS の合意・注記）",
+    "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR122-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -5547,6 +5566,28 @@
     },
     "statement": "PC-TRAINER-DAMAGE-REDUCED@1: トレーナーカードのダメージを受けるポケモンが、受けるダメージを減らす効果を持っていて、その説明が「ワザによるダメージ」に限っていないなら、そのダメージにも当てはめる。",
     "reading": "停止コード UNRESOLVED_TRAINER_DAMAGE_REDUCTION（TD1）で止める箇所（effects.trainer_damage）。ふやす効果・厳密側の停止は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR122-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-24",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P6 の案 A: 同時のきぜつとして処理する。おたがいがサイドを取り、勝ち負けは p.311 の表で決める。入れ方は続行規約・1 項目 1 版。規約 PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT@1・集合 CS-KYUURA-PLAY-TR122@1・TR122 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR122@1（CS-KYUURA-PLAY-TR121@1 の 102 規約のうち、PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT@1 をこの規約に入れかえた 102 規約）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR122@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR122-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT",
+    "source": {
+     "by": "user",
+     "on": "2026-12-24",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.426.md の P6 の案 A: 同時のきぜつとして処理する。おたがいがサイドを取り、勝ち負けは p.311 の表で決める。入れ方は続行規約・1 項目 1 版。規約 PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT@1・集合 CS-KYUURA-PLAY-TR122@1・TR122 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT@1: ワザのダメージと、それを受けてはたらいた特殊能力のダメージで、両方のポケモンの残りHPがなくなり、ワザの残りの処理が決定を待つときも、ワザのあとに、同時のきぜつとして処理し、勝ち負けを p.311 の表で決める。はんげきのツメの場面は、PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT@1 と同じ。",
+    "reading": "停止コード UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT（C18）で止める箇所のうち、v0.382 の場面と、ワザの途中の決定の前（kernel.check_simultaneous。経路 decision_after_power_damage）。ほかのきぜつの判定の効果がある場面・厳密側の停止は active のまま"
    }
   ]
  },
@@ -6614,11 +6655,11 @@
     "current_sites": 632,
     "inventory_refs": 591,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:5434",
-     "kyuura_engine/conventions.py:5459",
-     "kyuura_engine/conventions.py:5498",
-     "kyuura_engine/conventions.py:5501",
-     "kyuura_engine/conventions.py:5478",
+     "kyuura_engine/conventions.py:5471",
+     "kyuura_engine/conventions.py:5496",
+     "kyuura_engine/conventions.py:5535",
+     "kyuura_engine/conventions.py:5538",
+     "kyuura_engine/conventions.py:5515",
      "kyuura_engine/effects.py:9283",
      "kyuura_engine/effects.py:22477",
      "kyuura_engine/effects.py:36205",
@@ -7766,9 +7807,10 @@
     "AGR-PLAY-TR89-GUTS-AT-HP-ZERO",
     "AGR-PLAY-TR101-TRANSFORM-CHANGE-KNOCKOUT-RETREAT",
     "AGR-PLAY-TR106-STADIUM-REPLACED-KNOCKOUT",
-    "AGR-PLAY-TR112-LEFT-ACTIVE-MAX-HP-KNOCKOUT"
+    "AGR-PLAY-TR112-LEFT-ACTIVE-MAX-HP-KNOCKOUT",
+    "AGR-PLAY-TR122-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT"
    ],
-   "note": "v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま。v0.261: RD9（ワザの効果でバトル場のポケモンをもどすときのきぜつの順番）を、続行側の集合 CS-KYUURA-PLAY-TR14@1 の規約 PC-LEAVE-KNOCKOUT-ORDER@1（きぜつの処理を先に行い、次の番のプレイヤーからバトル場に出す。6 つの型のワザの要素）として採用。ほかのきぜつの読み方・厳密側は未決のまま。v0.273: TK1（変身がもどって HP がダメージ以下になったポケモンのきぜつの時点）のうち、ワザの終わりの解除の箇所を、続行側の集合 CS-KYUURA-PLAY-TR26@1 の規約 PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER@1（そのワザのきぜつといっしょに判定する）として採用。TK1 のほかの箇所・ほかのきぜつの読み方・厳密側は未決のまま。v0.294: FB1（きあいのハチマキのコインの時点）のうち、HP を変える前に止める 3 つの経路を、続行側の集合 CS-KYUURA-PLAY-TR44@1 の規約 PC-FOCUS-BAND-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で投げる）として採用。FB1 のダメージカウンターの経路・TW1（［ときわたり］）・ほかのきぜつの読み方・厳密側は未決のまま。v0.323: TK1 のうち、変身のもとが写したワザできぜつする経路と、きぜつのあとの交代で出したポケモンの経路を、CS-KYUURA-PLAY-TR46@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT@1（v0.273 の規約と入れかえ）として採用。TK1 のほかの箇所・厳密側は未決のまま。v0.332: UNRESOLVED_KO_SURVIVAL_TIMING（KS1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR53@1 の規約 PC-KO-SURVIVAL-AT-HP-ZERO@1（残りHPがなくなった時点で「10」にする）として採用。KS1 のほかの経路・KS2・厳密側は未決のまま。v0.351: UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT のうち、悪エネルギーの効果をふくむ場面を、CS-KYUURA-PLAY-TR60@1 の規約 PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1（どくまで終えてから同時のきぜつ）として採用。くろこげマーカー・きのみの場面・厳密側は未決のまま。v0.352: TK1 のうち、トレーナー・宣言する特殊能力の処理の終わりと、ポケモンチェックでの変身のもとのきぜつの経路を、CS-KYUURA-PLAY-TR61@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1（v0.323 の規約と入れかえ）として採用。TK1 のほかの箇所・厳密側は未決のまま。v0.382: UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT（C18）のうち、はんげきのツメによるきぜつとワザによるきぜつを、CS-KYUURA-PLAY-TR88@1 の規約 PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT@1（同時のきぜつとして処理し、勝ち負けの表で決める）として採用。ほかの場面・厳密側は未決のまま。v0.383: UNRESOLVED_KO_PREVENTION_ATTACK_EFFECT（G37）のうち、［こんじょう］を使う時点と、同じワザの効果を、CS-KYUURA-PLAY-TR89@1 の規約 PC-GUTS-AT-HP-ZERO@1（残りHPがなくなった時点で使うかを決める。「おもて」なら残りHP「10」になり、そのあとの効果も受ける）として採用。ほかの場面・厳密側は未決のまま。v0.402: UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）のうち、「にげる」で変身の姿が変わる場面を、CS-KYUURA-PLAY-TR101@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT@1（「にげる」のすぐあとに、きぜつさせる。v0.352 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.407: UNRESOLVED_MAX_HP_DROP（MH1）のうち、手札から出したスタジアムと入れかわって最大HP が下がる場面を、CS-KYUURA-PLAY-TR106@1 の規約 PC-STADIUM-REPLACED-KNOCKOUT@1（スタジアムを出したすぐあとに、きぜつさせる。両方のプレイヤーのポケモンが下がったら、同時のきぜつとする）として採用。ほかの場面・厳密側は未決のまま。v0.418: UNRESOLVED_MAX_HP_DROP（MH1）のうち、バトル場をはなれて「きょだいか」の効果が消える場面を、CS-KYUURA-PLAY-TR112@1 の規約 PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT@1（はなれられる。控えにもどったすぐあとに、きぜつさせる。相手はサイドを 1 枚取る。v0.407 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま",
+   "note": "v0.143: PK1（ポケモンチェックの 1 と 2 のあいだ）だけを続行側の規約 PC-CHECK-KO-POINT@1 として採用。ほかのきぜつの読み方・厳密側は未決のまま。v0.261: RD9（ワザの効果でバトル場のポケモンをもどすときのきぜつの順番）を、続行側の集合 CS-KYUURA-PLAY-TR14@1 の規約 PC-LEAVE-KNOCKOUT-ORDER@1（きぜつの処理を先に行い、次の番のプレイヤーからバトル場に出す。6 つの型のワザの要素）として採用。ほかのきぜつの読み方・厳密側は未決のまま。v0.273: TK1（変身がもどって HP がダメージ以下になったポケモンのきぜつの時点）のうち、ワザの終わりの解除の箇所を、続行側の集合 CS-KYUURA-PLAY-TR26@1 の規約 PC-TRANSFORM-REVERT-KNOCKOUT-TOGETHER@1（そのワザのきぜつといっしょに判定する）として採用。TK1 のほかの箇所・ほかのきぜつの読み方・厳密側は未決のまま。v0.294: FB1（きあいのハチマキのコインの時点）のうち、HP を変える前に止める 3 つの経路を、続行側の集合 CS-KYUURA-PLAY-TR44@1 の規約 PC-FOCUS-BAND-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で投げる）として採用。FB1 のダメージカウンターの経路・TW1（［ときわたり］）・ほかのきぜつの読み方・厳密側は未決のまま。v0.323: TK1 のうち、変身のもとが写したワザできぜつする経路と、きぜつのあとの交代で出したポケモンの経路を、CS-KYUURA-PLAY-TR46@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT@1（v0.273 の規約と入れかえ）として採用。TK1 のほかの箇所・厳密側は未決のまま。v0.332: UNRESOLVED_KO_SURVIVAL_TIMING（KS1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR53@1 の規約 PC-KO-SURVIVAL-AT-HP-ZERO@1（残りHPがなくなった時点で「10」にする）として採用。KS1 のほかの経路・KS2・厳密側は未決のまま。v0.351: UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT のうち、悪エネルギーの効果をふくむ場面を、CS-KYUURA-PLAY-TR60@1 の規約 PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1（どくまで終えてから同時のきぜつ）として採用。くろこげマーカー・きのみの場面・厳密側は未決のまま。v0.352: TK1 のうち、トレーナー・宣言する特殊能力の処理の終わりと、ポケモンチェックでの変身のもとのきぜつの経路を、CS-KYUURA-PLAY-TR61@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-EXTENDED@1（v0.323 の規約と入れかえ）として採用。TK1 のほかの箇所・厳密側は未決のまま。v0.382: UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT（C18）のうち、はんげきのツメによるきぜつとワザによるきぜつを、CS-KYUURA-PLAY-TR88@1 の規約 PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT@1（同時のきぜつとして処理し、勝ち負けの表で決める）として採用。ほかの場面・厳密側は未決のまま。v0.383: UNRESOLVED_KO_PREVENTION_ATTACK_EFFECT（G37）のうち、［こんじょう］を使う時点と、同じワザの効果を、CS-KYUURA-PLAY-TR89@1 の規約 PC-GUTS-AT-HP-ZERO@1（残りHPがなくなった時点で使うかを決める。「おもて」なら残りHP「10」になり、そのあとの効果も受ける）として採用。ほかの場面・厳密側は未決のまま。v0.402: UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）のうち、「にげる」で変身の姿が変わる場面を、CS-KYUURA-PLAY-TR101@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT@1（「にげる」のすぐあとに、きぜつさせる。v0.352 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.407: UNRESOLVED_MAX_HP_DROP（MH1）のうち、手札から出したスタジアムと入れかわって最大HP が下がる場面を、CS-KYUURA-PLAY-TR106@1 の規約 PC-STADIUM-REPLACED-KNOCKOUT@1（スタジアムを出したすぐあとに、きぜつさせる。両方のプレイヤーのポケモンが下がったら、同時のきぜつとする）として採用。ほかの場面・厳密側は未決のまま。v0.418: UNRESOLVED_MAX_HP_DROP（MH1）のうち、バトル場をはなれて「きょだいか」の効果が消える場面を、CS-KYUURA-PLAY-TR112@1 の規約 PC-LEFT-ACTIVE-MAX-HP-KNOCKOUT@1（はなれられる。控えにもどったすぐあとに、きぜつさせる。相手はサイドを 1 枚取る。v0.407 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.431: UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT（C18）のうち、ワザの途中の決定の前に、ワザと特殊能力のダメージで両方の残りHPがなくなった場面を、CS-KYUURA-PLAY-TR122@1 の規約 PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT@1（同時のきぜつとして処理する。おたがいがサイドを取り、勝ち負けは p.311 の表で決める。v0.382 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-TIMING-READINGS": {
@@ -8238,11 +8280,11 @@
   "internal_guard_sites_current": 636,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:5434",
-   "kyuura_engine/conventions.py:5459",
-   "kyuura_engine/conventions.py:5498",
-   "kyuura_engine/conventions.py:5501",
-   "kyuura_engine/conventions.py:5478",
+   "kyuura_engine/conventions.py:5471",
+   "kyuura_engine/conventions.py:5496",
+   "kyuura_engine/conventions.py:5535",
+   "kyuura_engine/conventions.py:5538",
+   "kyuura_engine/conventions.py:5515",
    "kyuura_engine/effects.py:9283",
    "kyuura_engine/effects.py:22477",
    "kyuura_engine/effects.py:36205",
@@ -11661,22 +11703,26 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:3590",
+    "kyuura_engine/conventions.py:4798",
     "kyuura_engine/effects.py:1028",
     "kyuura_engine/effects.py:1032",
     "kyuura_engine/resolution/kernel.py:2648",
     "kyuura_engine/resolution/kernel.py:2651",
+    "kyuura_engine/resolution/kernel.py:3004",
     "kyuura_engine/resolution/questions.py:51"
    ],
-   "implementation_sites_total": 6,
+   "implementation_sites_total": 8,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:3590",
+      "kyuura_engine/conventions.py:4798",
       "kyuura_engine/effects.py:1028",
       "kyuura_engine/effects.py:1032",
       "kyuura_engine/resolution/kernel.py:2648",
       "kyuura_engine/resolution/kernel.py:2651",
+      "kyuura_engine/resolution/kernel.py:3004",
       "kyuura_engine/resolution/questions.py:51"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -11684,7 +11730,7 @@
    ],
    "tests": {
     "assert_like_lines": 13,
-    "mention_lines": 29,
+    "mention_lines": 30,
     "files": [
      "tests/log_audit.py",
      "tests/test_barrier_resume_coin_bonus_v0_34.py",
@@ -33071,8 +33117,8 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:5375",
-    "kyuura_engine/conventions.py:5447",
+    "kyuura_engine/conventions.py:5412",
+    "kyuura_engine/conventions.py:5484",
     "kyuura_engine/conventions.py:63"
    ],
    "implementation_sites_total": 3,
@@ -33080,8 +33126,8 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:5375",
-      "kyuura_engine/conventions.py:5447",
+      "kyuura_engine/conventions.py:5412",
+      "kyuura_engine/conventions.py:5484",
       "kyuura_engine/conventions.py:63"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"

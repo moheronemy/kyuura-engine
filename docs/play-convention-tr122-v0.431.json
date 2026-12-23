@@ -1,0 +1,88 @@
+{
+ "format": "kyuura-play-convention-tr122/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr122-v0.431.md",
+ "branch": "claude/p6-shock-bomb-simultaneous-v0431",
+ "base_commit": "13aba24",
+ "engine_version": "0.431.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.426.md",
+  "item": "P6",
+  "statements": [
+   "案 A: 同時のきぜつとして処理する。おたがいがサイドを取り、勝ち負けは p.311 の表で決める"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:7c396c5b56b564ec6458db4d9ed4d8b4996bc2bcc4ac1dc8669ff45710e14e82",
+  "scenes": [
+   "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT"
+  ],
+  "paths": [
+   "decision_after_power_damage"
+  ],
+  "rulings": "C18",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "target",
+   "element"
+  ],
+  "replaces": "PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR122",
+  "version": 1,
+  "digest": "sha256:a92c51da75a21960c230679dd8c054e22b3279858d6ff309b79e4858c2aa4267",
+  "members": 102,
+  "based_on": "CS-KYUURA-PLAY-TR121@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "173f2f3",
+  "set": "CS-KYUURA-PLAY-TR122@1",
+  "games": 1,
+  "calls": [
+   51982
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 0,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr122_v0_431.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "173f2f3",
+    "modules": 600,
+    "tests": 11846,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "d025606",
+    "modules": 600,
+    "tests": 11846,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

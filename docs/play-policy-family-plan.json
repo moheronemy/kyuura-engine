@@ -6836,6 +6836,12 @@
    "adopted_convention": [
     "PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT",
+     1
+    ]
    ]
   },
   {
