@@ -2985,8 +2985,34 @@ def check_simultaneous(res: Resolution, *, after_attack: bool = False) -> None:
         if found:
             if after_attack and not _other_ko_window_effects(res, exp_all_group=True):
                 return
+            if kind is FrameKind.POWER_DAMAGE and not after_attack and mid_attack_simultaneous(res, res.frames[min(f.id for f in found)]):
+                return  # v0.431: ワザの途中の決定の前でも、続行規約があれば止めない
             raise res.question(key, f"枠 {sorted(frames)}", error(res, res.frames[min(f.id for f in found)]))
     raise RuntimeError(f"原因の枠が分かれたきぜつ（枠 {sorted(frames)}）の問いが questions にない（エンジンの不具合）")
+
+
+MID_ATTACK_KNOCKOUT_PATH = "decision_after_power_damage"  # v0.431: C18 の続行規約の経路
+
+
+def mid_attack_simultaneous(res: Resolution, fs: FrameState) -> bool:
+    """v0.431（docs/play-convention-tr122-v0.431.md。C18。決定用の一覧の P6）: ワザのダメージで HP 以上になったポケモンと、特殊能力のダメージ（［ショックボム］など。枠 ``fs``）で HP 以上になった
+    ポケモンがいて、ワザの残りの処理が決定を待つとき、続行規約があれば規約を当てた記録を書いて真（止めない。ワザのあとのきぜつの判定で、同時のきぜつとして処理する。決定をまたぐと原因の
+    枠の記録はなくなるが、判定はまとめて行う）。同じきぜつの判定ではたらくほかの効果（こんじょう・きあいのハチマキなど）があれば偽。同じワザの記録は 1 回。"""
+    from ..conventions import continuation_for_path, record_application
+
+    state = res.state
+    lookup = continuation_for_path(state, "UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT", MID_ATTACK_KNOCKOUT_PATH)
+    if lookup is None or _other_ko_window_effects(res, exp_all_group=True):
+        return False
+    for event in reversed(state.log):
+        if event["kind"] == "attack":
+            break
+        if event["kind"] == "convention_applied" and event.get("element") == MID_ATTACK_KNOCKOUT_PATH:
+            return True
+    parent = res.frames[fs.frame.parent].frame
+    record_application(state, lookup, player=fs.frame.player, source=str(parent.attack_key), pokemon_id=fs.frame.source_pid, target_owner=parent.player, target=parent.source_pid,
+                       element=MID_ATTACK_KNOCKOUT_PATH)
+    return True
 
 
 def _other_ko_window_effects(res: Resolution, *, exp_all_group: bool = False) -> bool:

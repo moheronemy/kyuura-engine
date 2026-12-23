@@ -1475,6 +1475,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRAINER_DAMAGE_REDUCTION'],
      'note': 'TD1 のうち、減らす効果の場面'},
 })
+# v0.431（docs/play-convention-tr122-v0.431.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.426.md）の P6 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.431.0',
+     'set': ['CS-KYUURA-PLAY-TR122', 1],
+     'document': 'docs/play-convention-tr122-v0.431.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.426.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-POWER-DAMAGE-SIMULTANEOUS-KNOCKOUT', 1],
+     'scenes': ['UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT'],
+     'note': 'C18 の規約に、ワザの途中の決定の前の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
