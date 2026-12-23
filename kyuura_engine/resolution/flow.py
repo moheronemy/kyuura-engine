@@ -23,7 +23,7 @@ from .. import judge
 from .. import procedures as PR
 from ..checks import PLAYERS, attack_request, require_turn
 from ..commands import EndTurn, PromoteActive, ResolveDecision, TakePrize, UseAttack
-from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DEFERRED_ORDER, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
+from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DEFERRED_ORDER, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, KO_PREVENTION, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
 from ..coins import CoinSide, flip_coins
 from .. import effects as E
 from ..effects import (AttackKey, AttackUse, PowerKey, usable_ninja_tricks, attach_converted_energy, attack_rebellion_powers, counts_as_knockout, dormant_scram, max_hp,
@@ -47,7 +47,7 @@ from .kernel import (DryRunComplete, Resolution, post_knockout_order_lookup, app
                      focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
                      knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, survive_knockout, time_travel_due, track_ko)
 from .programs import (
-    resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ninja_trick, decision_index, declare, discard_timing_convention, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
+    resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ko_prevention, apply_ninja_trick, decision_index, declare, discard_timing_convention, ko_prevention_lookup, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
                        with_stadium_self_damage)
 from .questions import QUESTIONS, OpenQuestion, to_error
 
@@ -241,6 +241,9 @@ def legacy_unknown_features(state, attacker) -> tuple[str, ...]:
         # v0.78: 場の悪・鋼エネルギー（ワザのダメージの 5・7 段階・ワザでないダメージの「-10」）。v0.13 の止める関数の特殊能力のダメージの見積もり（はんげきの 10 など）は、
         # 鋼エネルギー（NIP1X-010）で減らした量を知らない
         found.append("悪・鋼エネルギー")
+    if ko_prevention_lookup(state) is not None and any(E.ko_prevention_power(state, pokemon) for side in state.players for pokemon in side.in_play()):
+        # v0.383: ワザの途中で［こんじょう］を聞く続行規約（G37）。v0.13 の止める関数は知らない
+        found.append("ワザの途中のこんじょう")
     if E.energy_drain_holders(state):
         # v0.68: キョウのベトベトンの［だつりょくえき］（ダメージの要素のあとのコイン・持ち主が選ぶトラッシュ・DR8・DR13）。v0.13 の止める関数は知らない
         found.append("だつりょくえき")
@@ -1632,6 +1635,8 @@ def _resume_attack(res: Resolution, decision, cont: codec.AttackContinuation, ch
                 return
         elif decision.kind == REACTION_SWITCH:
             apply_flee(run, tuple(carried["flee"]), choices)
+        elif decision.kind == KO_PREVENTION:
+            apply_ko_prevention(run, tuple(carried["ko_prevention"]), choices)  # v0.383: G37 の続行規約。答えのあと、その要素を始めから処理する
         elif decision.kind == ENERGY_DRAIN_DISCARD:
             # v0.68: ［だつりょくえき］のトラッシュするカード（コインはもう投げた。送る効果はもう処理したので、続きの位置で窓を開き直しても何もしない）
             apply_energy_drain(state, tuple(carried["drain"]), choices)
@@ -1701,14 +1706,20 @@ def _resume_ko_check(res: Resolution, decision, cont: codec.KoCheckContinuation,
         _resume_knock_out_power(res, decision, pokemon, key, choices)  # v0.61: ［ファイナルビーム］
         _knock_out_after_attack(res)
         return
-    implementation, effect_definition = _offer_effect(res, state.cards[pokemon.card].card_id, power_index)
-    base = {"player": owner, "pokemon": pokemon.card, "pokemon_id": pokemon_id, "power": str(key)}
+    ko_prevention_answer(res, owner, pokemon, key, choices)
+    _knock_out_after_attack(res)
+
+
+def ko_prevention_answer(res: Resolution, owner: int, pokemon, key: PowerKey, choices) -> None:
+    """［こんじょう］の答え: 使わないなら ``ko_prevention_declined``、使うなら宣言 → コイン → 結果。v0.383: ワザの途中の答え（``programs.apply_ko_prevention``）も同じ処理を使う。"""
+    state = res.state
+    implementation, effect_definition = _offer_effect(res, state.cards[pokemon.card].card_id, key.power_index)
+    base = {"player": owner, "pokemon": pokemon.card, "pokemon_id": pokemon.pokemon_id, "power": str(key)}
     if not choices:
         state.add_event("ko_prevention_declined", **base, total_damage=pokemon.damage)
-    else:
-        state.add_event("ko_prevention_declared", **base, total_damage=pokemon.damage, hp=max_hp(state, pokemon))
-        OFFER_ACTIONS[effect_definition.action](state, owner, pokemon, key, implementation)
-    _knock_out_after_attack(res)
+        return
+    state.add_event("ko_prevention_declared", **base, total_damage=pokemon.damage, hp=max_hp(state, pokemon))
+    OFFER_ACTIONS[effect_definition.action](state, owner, pokemon, key, implementation)
 
 
 def _resume_knock_out_power(res: Resolution, decision, pokemon, key: PowerKey, choices) -> None:

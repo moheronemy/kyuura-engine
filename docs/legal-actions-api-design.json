@@ -3058,6 +3058,21 @@
    "order": "single"
   },
   {
+   "kind": "ko_prevention",
+   "file": "kyuura_engine/resolution/programs.py",
+   "class": null,
+   "func": "run_elements",
+   "player": "owner",
+   "options": [
+    "(pid,)"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
    "kind": "magma_pool_energy",
    "file": "kyuura_engine/reactions.py",
    "class": null,

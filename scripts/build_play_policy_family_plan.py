@@ -1046,6 +1046,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT'],
      'note': 'C18 の規約のうち、はんげきのツメ。ほかのきぜつの効果と重なる場面は入っていない'},
 })
+# v0.383（docs/play-convention-tr89-v0.383.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.370.md）の K5 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-GUTS-AT-HP-ZERO": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.383.0',
+     'set': ['CS-KYUURA-PLAY-TR89', 1],
+     'document': 'docs/play-convention-tr89-v0.383.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.370.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-GUTS-AT-HP-ZERO', 1],
+     'scenes': ['UNRESOLVED_KO_PREVENTION_ATTACK_EFFECT'],
+     'note': 'G37 の規約（残りHPがなくなった時点で［こんじょう］を使う）。ほかのきぜつの効果と重なる場面は入っていない'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

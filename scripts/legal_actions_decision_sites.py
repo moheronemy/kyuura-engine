@@ -250,6 +250,7 @@ AUDIT = {
     ('janken_hand', 'kyuura_engine/effects.py', 'RockPaperScissorsRefreshHand', 'resume'): ('public', 'single'),
     ('knock_out_power', 'kyuura_engine/resolution/flow.py', None, '_finish_attack'): ('public', 'single'),
     ('ko_prevention', 'kyuura_engine/resolution/flow.py', None, '_finish_attack'): ('public', 'single'),
+    ('ko_prevention', 'kyuura_engine/resolution/programs.py', None, 'run_elements'): ('public', 'single'),  # v0.383: ワザの途中の［こんじょう］
     ('magma_pool_energy', 'kyuura_engine/reactions.py', None, 'process'): ('public', 'single'),
     ('magma_pool_energy', 'kyuura_engine/resolution/programs.py', None, '_apply_move'): ('public', 'single'),
     ('move_energy', 'kyuura_engine/effects.py', 'ChargeBenchEnergyToSelf', 'resolve'): ('public', 'not_significant'),

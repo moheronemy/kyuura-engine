@@ -82,7 +82,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `heal_allocation` | 1 | public 1 | confirmed | single |
 | `janken_hand` | 2 | public 2 | confirmed | single |
 | `knock_out_power` | 1 | public 1 | confirmed | single |
-| `ko_prevention` | 1 | public 1 | confirmed | single |
+| `ko_prevention` | 2 | public 2 | confirmed | single |
 | `magma_pool_energy` | 2 | public 2 | confirmed | single |
 | `move_energy` | 5 | public 5 | confirmed | significant |
 | `move_opponent_energy` | 2 | public 2 | confirmed | single |
@@ -277,6 +277,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `janken_hand` | `effects.py` RockPaperScissorsRefreshHand.resume | `1 - use.player` | `range(len(JANKEN_HANDS))` | `1` | public | single |
 | `knock_out_power` | `resolution/flow.py` ._finish_attack | `owner` |  | `1` | public | single |
 | `ko_prevention` | `resolution/flow.py` ._finish_attack | `owner` |  | `1` | public | single |
+| `ko_prevention` | `resolution/programs.py` .run_elements | `owner` | `(pid,)` | `1` | public | single |
 | `magma_pool_energy` | `reactions.py` .process | `choice.player` | `choice.options` | `1` | public | single |
 | `magma_pool_energy` | `resolution/programs.py` ._apply_move | `choice.player` | `list(choice.options)` | `1` | public | single |
 | `move_energy` | `effects.py` ChargeBenchEnergyToSelf.resolve | `use.player` | `options` | `len(options)` | public | not_significant |

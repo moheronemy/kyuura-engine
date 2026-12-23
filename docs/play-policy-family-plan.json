@@ -9182,7 +9182,11 @@
     "docs/guts-v0.11.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）"
+   "individual_reason": "カード固有のきぜつの時点の読み方（きあいのハチマキ・こんじょう・ふしちょう・変身のもどり・山札にもどす効果など）",
+   "adopted_convention": [
+    "PC-GUTS-AT-HP-ZERO",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_KO_PREVENTION_ORDER",

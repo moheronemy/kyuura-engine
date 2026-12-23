@@ -1500,6 +1500,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT@1: ワザのダメージできぜつするポケモンのはんげきのツメで、ワザを使ったポケモンもきぜつするとき、2 つを同時のきぜつとして処理し、勝ち負けを p.311 の表で決める。",
      "reading": "停止コード UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT（C18）で止める箇所のうち、kernel.counters_to_damage_source_on_heads（はんげきのツメ）。同じきぜつの判定のほかの効果と重なる場面・kernel.check_simultaneous の停止・厳密側は active のまま"},
 ]
+# v0.383（docs/play-convention-tr89-v0.383.md）: ［こんじょう］を、残りHPがなくなった時点で使い、「おもて」なら同じワザの残りの効果を受ける続行規約の採用（2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K5 の案 A）。この記録は実装と同じ単位で入力へ
+TR89_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-23",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.370.md の K5 の案 A: 残りHPがなくなった時点で使うかを決める。「おもて」なら残りHP「10」になり、そのあとの効果も受ける。入れ方は続行規約・1 項目 1 版。規約 PC-GUTS-AT-HP-ZERO@1・集合 CS-KYUURA-PLAY-TR89@1・TR89 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR89-SET", "source": TR89_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR89@1（CS-KYUURA-PLAY-TR88@1 の 90 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR89@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR89-GUTS-AT-HP-ZERO", "source": TR89_AGREEMENT_SOURCE,
+     "statement": "PC-GUTS-AT-HP-ZERO@1: 相手のワザのダメージで残りHPがなくなったポケモンが、同じワザの効果の対象になるとき、［こんじょう］を使うかをその直前に決める。「おもて」なら残りHPが「10」になり、そのあとの効果も受ける。",
+     "reading": "停止コード UNRESOLVED_KO_PREVENTION_ATTACK_EFFECT（G37）で止める箇所のうち、programs.AttackRun.ko_prevention_conflict（経路 attack_element_target）。要素を始める前にもどって決定を出し、答えのあとに同じ要素を始めから処理する。kernel.trainer_poison_after_damage・ほかの効果と重なる場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -1696,6 +1708,8 @@ DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR87-COPIED-NEX
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.381: UNSUPPORTED_COPIED_ATTACK（HC9）のうち、写したワザの、次の自分の番に別のワザのダメージを変える効果を、CS-KYUURA-PLAY-TR87@1 の規約 PC-COPIED-NEXT-TURN-EFFECTS-HELD@1（使える。次の自分の番に、また同じカードのワザを写して使ったら、ダメージが変わる。v0.282 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR88-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT")  # v0.382
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.382: UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT（C18）のうち、はんげきのツメによるきぜつとワザによるきぜつを、CS-KYUURA-PLAY-TR88@1 の規約 PC-COUNTER-CLAW-SIMULTANEOUS-KNOCKOUT@1（同時のきぜつとして処理し、勝ち負けの表で決める）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR89-GUTS-AT-HP-ZERO")  # v0.383
+DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.383: UNRESOLVED_KO_PREVENTION_ATTACK_EFFECT（G37）のうち、［こんじょう］を使う時点と、同じワザの効果を、CS-KYUURA-PLAY-TR89@1 の規約 PC-GUTS-AT-HP-ZERO@1（残りHPがなくなった時点で使うかを決める。「おもて」なら残りHP「10」になり、そのあとの効果も受ける）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -3776,6 +3790,17 @@ UPDATES = [
                          'UNRESOLVED_COUNTERATTACK_DOUBLE_KNOCKOUT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR88-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.383.0',
+     'work': '［こんじょう］を、残りHPがなくなった時点で使い、「おもて」なら同じワザの残りの効果を受ける続行規約 1 件（G37。決定用の一覧の K5）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR89@1）',
+     'document': 'docs/play-convention-tr89-v0.383.md',
+     'base': {'commit': '7279a98', 'branch_of_base': 'main（0.382.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR89-* の 2 項目（2026-12-23。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-KNOCKOUT-READINGS の合意・注記）',
+                         'UNRESOLVED_KO_PREVENTION_ATTACK_EFFECT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR89-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
