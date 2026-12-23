@@ -1430,16 +1430,27 @@ def _other_players_heal(record: dict, following: dict) -> bool:
             and following.get("player") == 1 - record["player"] and following.get("attacker") == record["player"])
 
 
+def _damage_dodged(e: dict) -> bool:
+    """v0.388（docs/audit-rules-v0.388.md）: 受けるときのコイン（かげぶんしん・かわす・リフレクトシールドなど）で、ワザのダメージを受けなかった記録か。ダメージの要素の結果で、ログ ``damage`` は
+    ない（v0.109・v0.115 の確かめと同じ読み方）。"""
+    kind = e["kind"]
+    return not e.get("retaliation") and ((kind in ("damage_guard_check", "timed_damage_guard_check") and not e["received"]) or (kind == "reflect_shield_check" and e["reflected"]))
+
+
 def _own_part_heal(state, log, i: int) -> bool:
-    """v0.370（docs/audit-rules-v0.370.md）: 「ごくらくかふん」で、控えからとりのぞく数に 0 を選んだ記録（``i`` 番）のすぐあとが、同じ組で選んだ、ワザを使ったポケモン自身のぶんのとりのぞきか。"""
+    """v0.370（docs/audit-rules-v0.370.md）: 「ごくらくかふん」で、控えからとりのぞく数に 0 を選んだ記録（``i`` 番）のすぐあとが、同じ組で選んだ、ワザを使ったポケモン自身のぶんのとりのぞきか。
+    v0.388（docs/audit-rules-v0.388.md）: 自身からとりのぞく数に 0 を選んだ記録のあとの、控えの 1 匹のぶんも。どちらも、とりのぞきは 1 回だけ（両方からなら 0 を選んでいない）。"""
     record, following = log[i], log[i + 1]
     if record.get("scene") != "UNRESOLVED_HEAL_UP_TO_ZERO" or following["kind"] != "attack_heal" or following.get("player") != record.get("player"):
         return False
-    declared = next((x for x in reversed(log[:i]) if x["kind"] == "attack"), None)
     card_id, _, index = str(following.get("effect", "")).partition("#")
     definition = state.definitions.get(card_id)
     text = definition.attacks[int(index)].text_ja if definition is not None and index.isdigit() and int(index) < len(definition.attacks) else None
-    return declared is not None and declared.get("pokemon") == following.get("pokemon") and V118_BLISS.fullmatch(text or "") is not None
+    declared = next((x for x in reversed(log[:i]) if x["kind"] == "attack"), None)
+    coin = log[i - 1] if i else {}
+    if declared is None or V118_BLISS.fullmatch(text or "") is None or coin.get("kind") != "coin_flip" or (i + 2 < len(log) and log[i + 2]["kind"] == "attack_heal"):
+        return False
+    return (following.get("pokemon") == declared.get("pokemon")) == (following.get("pokemon_id") == coin.get("pokemon_id"))
 
 
 def _rainbow_as_typed(events: list[dict], e: dict, types: set) -> bool:
@@ -1856,9 +1867,9 @@ def _discard_energy_window_problems(state, effect, window: Counter, *, log_ended
             return ["1 回のワザで、エネルギーのトラッシュとダメージカウンターをすべてとりのぞく処理の数が違う（じこさいせい）"]
         return []
     if isinstance(effect, DiscardEnergyThenDamage):
-        if window["confusion_damage"] or window["discard_energy_failed"] or window["attack_failed:baby_rule"]:
+        if window["confusion_damage"] or window["discard_energy_failed"] or window["attack_failed:baby_rule"] or window["attack_failed:attack_check"]:
             # こんらんで「うら」なら、もとのワザの要素はない（p.309 の手順 5）。v0.82: 相手のワザとして使い、トラッシュできなかった（v0.31 から起こりうる。ログ
-            # discard_energy_failed。この確かめが数えていなかった）
+            # discard_energy_failed。この確かめが数えていなかった）。v0.388（docs/audit-rules-v0.388.md）: 「すなかけ」などのワザを使うときのコインの「うら」も、説明の処理の前の失敗
             expected = {0}
         elif log_ended and state.decision is not None and state.decision.kind == DISCARD_ENERGY:
             expected = {0}  # トラッシュするカードを選ぶ決定を待っている（最後のワザ）
@@ -2398,7 +2409,7 @@ def log_problems(state) -> list[str]:
         definition = state.in_play_def(top[pid])
         for power in definition.powers:
             if isinstance(state.effects.power_effect(definition.id, power), TransformIntoDefender):
-                if [g for _, g in working_gases() if g.suppresses(power)]:
+                if [g for _, g in working_gases() if g.suppresses(power)] or gas_on(pid):  # v0.388: 「モクモク」など、おたがいの場の特殊能力を止める期限のある効果
                     return None
                 target = active_of.get(1 - pokemon_owner.get(pid))
                 return target if target in in_play else None  # 相手のバトル場が空いている（きぜつのあと、出す前・対戦の終わり）なら、はたらく相手がいない
@@ -3672,7 +3683,7 @@ def log_problems(state) -> list[str]:
             w["unreached"].add((e["pokemon_id"], e["element"]))
         elif kind == "effect_skipped" and mine and e.get("pokemon_id") == w["pid"]:
             w["skipped"] = True
-        elif kind == "damage_prevented" and e.get("pokemon_id") == w["opponent"]:
+        elif (kind == "damage_prevented" or _damage_dodged(e)) and e.get("pokemon_id") == w["opponent"]:
             w["prevented"] += 1
         elif kind == "damage" and not e.get("retaliation") and ids.get(e["pokemon"]) == w["opponent"] and e["player"] != w["player"]:
             w["damages"].append((e["steps"][0][1] if e.get("steps") else None, e["amount"]))  # damage のログは effect を持たない
@@ -3806,7 +3817,7 @@ def log_problems(state) -> list[str]:
             w["flips"], w["heads"] = len(e["redone"]), list(e["redone"]).count("heads")
         elif kind == "attack_evaded" and mine and e.get("element") is not None:
             w["unreached"].add((e["pokemon_id"], e["element"]))
-        elif kind == "damage_prevented" and e.get("pokemon_id") == w["opponent"] and e.get("player") != w["player"]:
+        elif (kind == "damage_prevented" or _damage_dodged(e)) and e.get("pokemon_id") == w["opponent"] and e.get("player") != w["player"]:
             w["prevented"] += 1
         elif kind == "damage_prevented" and e.get("pokemon_id") == w["pid"]:
             w["self_prevented"] += 1
@@ -3977,6 +3988,8 @@ def log_problems(state) -> list[str]:
                 seq.append(("damage", label, receiver, e["steps"][0][1] if e.get("steps") else None, bool(e.get("ignore_weakness_resistance"))))
             else:
                 seq.append(("prevented" if kind == "damage_prevented" else "evaded", label, receiver))
+        elif _damage_dodged(e):
+            seq.append(("prevented", "opp" if e["pokemon_id"] == w["opponent"] else "opp_bench", e["pokemon_id"]))  # v0.388
         elif kind == "special_condition" and mine:
             seq.append(("status", e["pokemon_id"], e["condition"]))
         elif kind in ("effect_prevented", "attack_evaded", "flee_effect_skipped") and mine:
@@ -4551,6 +4564,8 @@ def log_problems(state) -> list[str]:
             pid = e["pokemon_id"] if "pokemon_id" in e else ids.get(e["pokemon"])
             if kind != "attack_evaded" or e.get("element") == "damage":
                 w["events"].append((kind, e, pid))
+            else:
+                w["events"].append(("element_evaded", e, pid))  # v0.388: ［とうめい］で受けなかった、ダメージ以外の要素
         else:
             w["events"].append((kind, e, None))
         return found
@@ -4589,7 +4604,9 @@ def log_problems(state) -> list[str]:
 
         matched = V115_SHOCK_WAVE.fullmatch(text)
         if matched is not None:
-            switched = [k for k, _, _ in events if k in ("forced_switch", "forced_switch_skipped")]
+            # v0.388: 相手の対戦ポケモンが入れ替えの効果を受けなかった（「かたくなる」などのワザの効果を受けない状態・［とうめい］）なら、そのログが 1 つ
+            switched = [k for k, x, _ in events if k in ("forced_switch", "forced_switch_skipped")
+                        or (k in ("effect_prevented", "element_evaded") and x.get("element") == "forced_switch" and x.get("pokemon_id") == w["opp_active"])]
             if len(w["coins"]) != 1:
                 found.append(f"{key} のコインが {len(w['coins'])} 枚（1 枚のはず）")
             elif w["coins"][0] == "tails":
@@ -6458,9 +6475,11 @@ def log_problems(state) -> list[str]:
                            or ev["player"] != w["player"] for ev in heals):
                 found.append(f"{key} でとりのぞいた {[(ev['pokemon_id'], ev['counters']) for ev in heals]}（コイン {sides}）が、「おもて」のときの、控え 1 匹から {bench_cap} つまで → "
                              f"自分から {self_cap} つまでではない")
-            if any(k == "convention_applied" and ev.get("scene") == "UNRESOLVED_HEAL_UP_TO_ZERO" for k, ev in events) and w["pid"] in targets \
-                    and (others or all(w["damage"].get(pid, 0) < per for pid in bench)):
+            zero_chosen = any(k == "convention_applied" and ev.get("scene") == "UNRESOLVED_HEAL_UP_TO_ZERO" for k, ev in events)
+            if zero_chosen and w["pid"] in targets and (others or all(w["damage"].get(pid, 0) < per for pid in bench)):
                 found.append(f"{key} の 0 個を選んだ規約の記録があるのに、控えとワザを使ったポケモンの両方からとりのぞいた・控えにダメージカウンターがない")  # v0.370
+            if zero_chosen and others and w["pid"] not in targets and w["damage"].get(w["pid"], 0) < per:
+                found.append(f"{key} の 0 個を選んだ規約の記録があるのに、控えからとりのぞき、ワザを使ったポケモンにダメージカウンターがない")  # v0.388
         matched = V118_AERO.fullmatch(text)
         if matched is not None and not ended:
             answers = [k for k in kinds if k in ("optional_coin_chosen", "optional_coin_declined")]
@@ -9157,7 +9176,8 @@ def log_problems(state) -> list[str]:
             user = trainer_user(e["trainer_card"])
             if using_trainer.get(user) != e["trainer_card"] or not isinstance(_trainer_effect_of(state, e["trainer_card"]), ChallengeBenchFromDecks) \
                     or any(owner.get(uid) != e["player"] or uid in hand[e["player"]] or uid in discard[e["player"]] or ids.get(uid) in in_play
-                           or not state.printed_def(uid).is_basic_pokemon for uid in e["cards"]) or not e["cards"] or e["count"] != len(e["cards"]):
+                           or not state.printed_def(uid).is_baby_or_basic_pokemon for uid in e["cards"]) or not e["cards"] or e["count"] != len(e["cards"]):
+                # v0.388: 説明は「ポケモンカード(進化カード以外)」なので、ベイビィポケモンも選べる
                 problems.append(f"{e['turn']} 番に挑戦状でうらにして出したカード {e['cards']} が、プレイヤー {e['player']} の山札のたねポケモンではない")
             set_aside_log[("face_down_bench", e["player"], e["trainer_card"])] = {"cards": tuple(e["cards"]), "return_turn": None}
         elif kind == "face_down_revealed":
