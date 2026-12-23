@@ -49571,7 +49571,9 @@ class CoinsPerOwnBenchDarkBonusDamage(AttackEffect):
 COPY_VERIFIED_DECLARED = (RemoveOwnCounterOncePerTurn, HealOwnPokemonOnHeads, EnergyTransfer, DiscardThenDraw)
 # v0.124: 写す（持つ）と、ワザの供給・カードの id・持ち主の取り違えのおそれがあり、エンジンが確かめていない常時・自動の特殊能力（未対応で止める）
 # v0.398（docs/copied-mimic-v0.398.md）: ウソッキーの［ものまね］（UseDefenderAttacks）を写すことを確かめて外した（バトル場・特殊状態・エネルギーは持ち主のポケモンで見る。``_mimic_options``）
-COPY_UNSUPPORTED_EFFECTS = (DollUsesHolderAttacks, PreEvolutionAttacksForEvolvedActives, AttacksOfOwnTypePokemon)
+# v0.409（docs/copied-prehistoric-v0.409.md）: プテラの［げんしのきおく］（PreEvolutionAttacksForEvolvedActives）も同じ（はたらく力の持ち主を場から探し、使えるワザはワザを使うポケモンの実際の重なりだけで
+# 決める。``_prehistoric_options``。変身したメタモンには重なりがない）
+COPY_UNSUPPORTED_EFFECTS = (DollUsesHolderAttacks, AttacksOfOwnTypePokemon)
 
 
 # v0.124 の登録（ワザ 1・特殊能力 2）。メタモン（拡張シート第2弾赤版）の［すごいへんしん］は最新の説明 LD-ES2-032-PWR0 の全文、GR団のミュウツーは kyuura の印刷の文面（訂正なし）

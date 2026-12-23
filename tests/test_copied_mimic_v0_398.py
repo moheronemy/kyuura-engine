@@ -72,8 +72,8 @@ class CopiedMimicTest(unittest.TestCase):
                 self.assertEqual((options(state, 0), E.form_problems(state)), ([], []))
 
     def test_other_supplying_powers_still_stop(self):
-        """［サイコリンク］・［げんしのきおく］・［にんぎょうつかい］は、確かめていないので今までどおり止める。"""
-        for card in ("PMCG6-053", "GD6-004", "neo3-042", "ES3-025"):
+        """［サイコリンク］・［にんぎょうつかい］は、確かめていないので今までどおり止める（［げんしのきおく］は v0.409 で確かめた）。"""
+        for card in ("PMCG6-053", "GD6-004", "ES3-025"):
             with self.subTest(card=card):
                 state = H.build_test_state([{"active": DITTO, "bench": [H.RATTATA]}, {"active": card, "bench": [H.RATTATA]}], turn_number=7)
                 self.assertEqual([code for code, _ in E.form_problems(state)], [UNSUPPORTED])
