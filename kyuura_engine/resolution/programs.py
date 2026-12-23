@@ -14237,6 +14237,7 @@ BUILDERS |= {
 # ---------------------------------------------------------------- v0.100（docs/sketch-perish-song-history-v0.100.md）。前の相手の番のワザを使う・前の自分の番に受けたワザで「きぜつ」させる
 
 SKETCH_NOT_IN_PLAY = "not_in_play"  # ログ attack_failed の reason（「スケッチ」の「前の相手の番、このカードが場に出ていなければ、このワザは失敗する」）
+SKETCH_FIRST_TURN_PATH = "first_turn"  # v0.379: SK1 の続行規約の経路（前の相手の番がない、先攻の最初の番）
 SKETCH_NO_ATTACK = "no_attack"  # ログ sketch_none の reason（前の相手の番に、相手がワザを使っていない）
 # ``sketch_presence`` の答え
 PRESENT = "present"  # 前の相手の番の始めから、同じポケモンとして場にいた
@@ -14302,6 +14303,15 @@ class UseLastOpponentAttack(Element):
         attacker = run.attacker()
         previous = state.turn_number - 1
         presence, why = sketch_presence(state, run.player, attacker)
+        if presence == PRESENCE_UNDETERMINED and previous < 1:
+            # v0.379（docs/play-convention-tr85-v0.379.md。決定用の一覧の K9）: 前の相手の番がないなら、続行規約があれば、場に出ていなかったとして失敗する
+            from ..conventions import continuation_for_path, record_application
+
+            lookup = continuation_for_path(state, QUESTIONS["sketch_presence"].code, SKETCH_FIRST_TURN_PATH)
+            if lookup is not None:
+                record_application(state, lookup, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id, element=SKETCH_FIRST_TURN_PATH)
+                run.fail(SKETCH_NOT_IN_PLAY)
+                return False
         if presence == PRESENCE_UNDETERMINED:
             raise run.res.question("sketch_presence", f"ポケモン {attacker.pokemon_id}: {why}")
         if presence == PRESENCE_UNRECORDED:

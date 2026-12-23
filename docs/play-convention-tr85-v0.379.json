@@ -1,0 +1,88 @@
+{
+ "format": "kyuura-play-convention-tr85/1",
+ "date": "2026-12-23",
+ "document": "docs/play-convention-tr85-v0.379.md",
+ "branch": "claude/k9-sketch-first-turn-v0379",
+ "base_commit": "d625b2d",
+ "engine_version": "0.379.0",
+ "decision": {
+  "date": "2026-12-23",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.370.md",
+  "item": "K9",
+  "statements": [
+   "案 A: 失敗する（番は終わる）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SKETCH-FAILS-ON-FIRST-TURN",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:c7548a8f6510640108869367b817340ff82fd354b1be83c97ff3124280b65381",
+  "scenes": [
+   "UNRESOLVED_SKETCH_PRESENCE"
+  ],
+  "paths": [
+   "first_turn"
+  ],
+  "rulings": "SK1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR85",
+  "version": 1,
+  "digest": "sha256:3357f0e5c13746c76aa69eaee28d02fa0e0acd83fd2b11984168ee1e74c2c1d3",
+  "members": 88,
+  "based_on": "CS-KYUURA-PLAY-TR84@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "515149c",
+  "set": "CS-KYUURA-PLAY-TR85@1",
+  "games": 3,
+  "calls": [
+   347,
+   887,
+   1427
+  ],
+  "rejections_before": 3,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 3
+  },
+  "convention_applied": 3,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr85_v0_379.py",
+  "new_tests": 10,
+  "full": [
+   {
+    "commit": "515149c",
+    "modules": 553,
+    "tests": 11346,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "1532172",
+    "modules": 553,
+    "tests": 11346,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
