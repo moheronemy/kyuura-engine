@@ -4342,9 +4342,45 @@ SETS = MappingProxyType({
                                     description="v0.414 の開発用の部分的な集合: CS-KYUURA-PLAY-TR108@1 の 98 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.415（docs/play-convention-tr110-v0.415.md）: ［すごいへんしん］で、タケシのキュウコンを選べる。写した［ばける］は使えない（SV3。2026-12-23 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.410.md の N2）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR110@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.395 の PC-COPIED-TRANSFORM-POWERS-NOT-USABLE@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR110_SET_ID = "CS-KYUURA-PLAY-TR110"
+TR110_ADOPTION = "利用者の決定（2026-12-23。決定用の一覧 docs/play-stop-decision-sheet-v0.410.md の N2 の案 A: 選べる。タケシのキュウコンの姿になる。写した［ばける］は使えない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR110_REFERENCES = ('docs/play-convention-tr110-v0.415.md',
+ 'docs/play-stop-decision-sheet-v0.410.md',
+ 'docs/play-convention-tr99-v0.395.md',
+ 'docs/play-convention-tr74-v0.365.md',
+ 'docs/super-transform-dark-pulse-v0.124.md')
+
+COPIED_CHANGING_POWERS_NOT_USABLE_ID = "PC-COPIED-CHANGING-POWERS-NOT-USABLE"
+
+_TR110_CONVENTIONS = (
+    Convention(COPIED_CHANGING_POWERS_NOT_USABLE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［すごいへんしん］で、［ばける］を持つ、ばけていないポケモンを選ぶと、そのポケモンと同じカードとしてあつかう。写した［ばける］は使えない。ほかの場面は、PC-COPIED-TRANSFORM-POWERS-NOT-USABLE@1 と同じ",
+               content={'adoption': TR110_ADOPTION,
+                        'applies_when': 'SV3 の停止コードで止める場面のうち、［すごいへんしん］で選んだポケモンが、［へんしん］・［すごいへんしん］・［ばける］のどれかを持つとき',
+                        'earlier_sites': 'PC-COPIED-TRANSFORM-POWERS-NOT-USABLE@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['copied_transform', 'copied_super_transform', 'copied_super_shapeshift'],
+                        'path_meanings': {'copied_super_shapeshift': '選んだポケモンが、進化カードがのっていない［ばける］のポケモン'},
+                        'identification': '停止コード UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.387 と同じ項目（持ち主・姿が変わったポケモンの場の番号・変身のもとの場の番号）', 'effect': '選んだポケモンの姿（HP・ワザ・タイプ）になる。写した［ばける］を使おうとすると、使えない操作として受け付けない', 'order': 'その姿になった操作の終わりに記録する。同じ組が続くあいだは、もう一度書かない'},
+                        'record': ['player', 'pokemon_id', 'target'],
+                        'unchanged': ['ばけているポケモンを選ぶ場面（SV1。止める）', '変身のあとで、変身のもとが［ばける］を使う場面（SV2。止める）', '回数に限りのあるほかの力を写す場面（SV3。止める）', '厳密側・既存の集合の停止']},
+               conflicts=(("PC-COPIED-TRANSFORM-POWERS-NOT-USABLE", 1),),
+               scenes=('UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER',), references=TR110_REFERENCES),
+)
+TR110_MEMBERS = tuple((c.id, c.version) for c in _TR110_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR110_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR110_SET_ID, 1): ConventionSet(TR110_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR109_SET_ID, 1)].members if m != ("PC-COPIED-TRANSFORM-POWERS-NOT-USABLE", 1)) + TR110_MEMBERS,
+                                    description="v0.415 の開発用の部分的な集合: CS-KYUURA-PLAY-TR109@1 の 99 規約のうち、PC-COPIED-TRANSFORM-POWERS-NOT-USABLE@1 を、その箇所と新しい経路を持つ PC-COPIED-CHANGING-POWERS-NOT-USABLE@1 に入れかえた 99 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -4491,6 +4527,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-DISCARD", 1): "sha256:37105516ada320e1a68f27d09e315406be1577f8c18c9903abd6773435d34a7c",  # v0.408: 相手の「ドライアップ」は、［へんしん］のメタモンについているどの色のエネルギーカードも「水」としてトラッシュさせる（TE1）
     ("PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD", 1): "sha256:313dbdee495e062c3da8b390504410cd4eefca637480a9becfb09f7a2123e9fa",  # v0.413: 「場に出てから、1回しか使えない」ワザを写せる。写したポケモンも、場に出てから 1 回だけ使える（VA1）
     ("PC-SUPER-TRANSFORM-ENERGY-ANY-COLOR", 1): "sha256:ac49d366d88bf02d3516b9c93c1c131035c098eac936b111a7695da0421b93f8",  # v0.414: ［すごいへんしん］のメタモンのエネルギーカードは、数える・トラッシュするときも、どの色としてもあつかう（SV5）
+    ("PC-COPIED-CHANGING-POWERS-NOT-USABLE", 1): "sha256:4eb044939577789d8873c44515c1edc1e094db9871f30e7fd2d41b410251aae2",  # v0.415: ［すごいへんしん］で、タケシのキュウコンを選べる。写した［ばける］は使えない（SV3）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -4603,6 +4640,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR107", 1): "sha256:e0ad31d8e15f6a788eb5cdfae554da98b4f59fc635cddd37f4f47d46fced729a",  # v0.408: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR108", 1): "sha256:8786cf684c0cdb29e1c87f734f61b0a45ac9916d489a73ee9440d7cbd1360459",  # v0.413: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR109", 1): "sha256:5df931167e606abc43dffdc6749927a1df9d8010527982af92aeb916ff5c7013",  # v0.414: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR110", 1): "sha256:414221d7ae9137f16705406f3db8338d679b45a521bdd2b18b0726089857109d",  # v0.415: 開発用の部分的な集合
 })
 
 

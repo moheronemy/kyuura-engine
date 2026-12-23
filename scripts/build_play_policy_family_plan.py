@@ -1319,6 +1319,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS'],
      'note': 'SV5 の規約。箇所は TE1 の規約と同じ'},
 })
+# v0.415（docs/play-convention-tr110-v0.415.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.410.md）の N2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-CHANGING-POWERS-NOT-USABLE": {'on': '2026-12-23',
+     'by': 'user',
+     'version': '0.415.0',
+     'set': ['CS-KYUURA-PLAY-TR110', 1],
+     'document': 'docs/play-convention-tr110-v0.415.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.410.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-CHANGING-POWERS-NOT-USABLE', 1],
+     'scenes': ['UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER'],
+     'note': 'SV3 の規約に、［ばける］の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
