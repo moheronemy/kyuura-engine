@@ -15468,7 +15468,32 @@ class DiscardFieldEnergyAnyNumber(OptionalDiscardForBonus):
             raise ValueError("自分の場の「好きなだけ」のトラッシュは、ベンチを含み、上限がない")
 
     def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
-        return [answer for answer in super().dry_choices(run, decision) if answer]  # 0 枚は答えのときに止める（HC5）
+        """v0.446（docs/fire-rush-preflight-v0.446.md）: 特殊能力を持たず、効果の要素の前の窓にはたらく効果もない控えについている、同じ基本エネルギーカード（版が同じ）は、どの控えから
+        トラッシュしても同じ結果になるので、1 つにまとめて枚数だけを試す（ベンチの並びの前から取る）。使い手と、そのほかの控えは、今までどおりポケモンごとに分ける。
+
+        まとめてよい理由: このワザのあとの処理が使うのは、トラッシュした枚数だけ（``HeadsOfDiscarded``）。「とうめい」などで受けないことも、ついているエネルギーで HP が変わる特殊能力
+        （``hp_bonus``）もない控えなので、どの控えに何枚残るかは、きぜつの判定までのどこにも使われない。0 枚は答えのときに止める（HC5）。"""
+        if not run.res.oracle.group:
+            return [answer for answer in super().dry_choices(run, decision) if answer]
+        state = run.state
+        groups: dict[tuple[int | None, str], list[int]] = {}
+        for pokemon in self.holders(run):
+            shared = self._interchangeable(run, pokemon)
+            for uid in pokemon.energy:
+                if uid in decision.options:
+                    plain = shared and state.card_def(uid).is_basic_energy and state.energy_role(uid) is None
+                    groups.setdefault((None if plain else pokemon.pokemon_id, state.cards[uid].card_id), []).append(uid)
+        answers: list[tuple[int, ...]] = [()]
+        for uids in groups.values():
+            answers = [answer + tuple(uids[:count]) for answer in answers for count in range(len(uids) + 1)]
+        return [answer for answer in answers if answer and len(answer) <= decision.max_choices]
+
+    @staticmethod
+    def _interchangeable(run: AttackRun, pokemon: PokemonInPlay) -> bool:
+        """控え ``pokemon`` が、特殊能力を持たず、うらのカードでもなく、効果の要素を受けない・受けないかもしれない効果（とうめい・バリアーなど）もないか（v0.446）。"""
+        state = run.state
+        return (pokemon is not run.attacker() and not state.is_face_down(pokemon) and not E.powers_of(state, pokemon)
+                and not C.in_window(state, Window.BEFORE_EFFECT, run.player, pokemon, run.res.catalog))
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:

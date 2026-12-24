@@ -2043,7 +2043,7 @@ tests/test_held_cards_v0_31_stops.py（以下「止める」）・tests/test_hel
 
 | 項目 | 状況 |
 |---|---|
-| 先読みの上限（4,096 通り） | れんぞくファイヤーボール（炎 8 枚以上）・エナジーボム・ほうでん・やまやき（エネルギーが多いとき）は `UNSUPPORTED_PREFLIGHT_LIMIT` で拒否（[held-cards-v0.31.md](held-cards-v0.31.md) 8 章。エナジーボムは v0.424 で、同じ基本エネルギーカードをまとめて数える） |
+| 先読みの上限（4,096 通り） | れんぞくファイヤーボール（炎 8 枚以上）・エナジーボム・ほうでん・やまやき（エネルギーが多いとき）は `UNSUPPORTED_PREFLIGHT_LIMIT` で拒否（[held-cards-v0.31.md](held-cards-v0.31.md) 8 章。エナジーボムは v0.424 で、同じ基本エネルギーカードをまとめて数える。ファイヤーラッシュは v0.446 で、特殊能力のない控えの同じ基本エネルギーカードを枚数だけにまとめる） |
 | 相手のワザとして使えないワザ | ほのおのかべ・こうらがえし・つるぎのまいは `UNSUPPORTED_COPIED_ATTACK`（エンジンの未対応。裁定の問いではない） |
 | 窓の途中の決定 | 加えていない（v0.18d の DEFER のまま） |
 
@@ -5901,3 +5901,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.443（2026-12-24。0.443.0）: クチバシティジムのコインを、ワザを失敗させるコインのあとに投げる（`flow._stadium_coin_order`）。停止コード `UNRESOLVED_VERMILION_GYM_ATTACK_ORDER`（VM1）のプレイ用の続行規約 `PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS@1` を、新しい開発用の部分的な集合 `CS-KYUURA-PLAY-TR131@1`（CS-KYUURA-PLAY-TR130@1 の 104 規約 + 1）に入れた。2026-12-24 の利用者の決定（決定用の一覧の Q6 の案 A）で、公式の裁定ではない。既定の集合・今までの集合は今までどおり止まる。文書: [play-convention-tr131-v0.443.md](play-convention-tr131-v0.443.md)
 - v0.444（2026-12-24。0.444.0）: 「オウムがえし」で、受けた回復と同じ数を相手からとりのぞく（`programs.ReflectedHeal`）。停止コード `UNSUPPORTED_MIRROR_MOVE_EFFECT`（UQ-COPIED-ATTACK）のプレイ用の続行規約 `PC-MIRROR-MOVE-REFLECT-HEAL@1` を、新しい開発用の部分的な集合 `CS-KYUURA-PLAY-TR132@1`（CS-KYUURA-PLAY-TR131@1 の 105 規約 + 1）に入れた。2026-12-24 の利用者の決定（決定用の一覧の Q3 の案 A）で、公式の裁定ではない。既定の集合・今までの集合は今までどおり止まる。文書: [play-convention-tr132-v0.444.md](play-convention-tr132-v0.444.md)
 - v0.445（2026-12-24。0.445.0）: 「オウムがえし」で、受けた「選んだワザを使えない」効果を、ワザを選び直して与える（`programs.ReflectedAttackLock`）。v0.440 の規約と入れかえた。停止コード `UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT`（OM1）のプレイ用の続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK@1` を、新しい開発用の部分的な集合 `CS-KYUURA-PLAY-TR133@1`（CS-KYUURA-PLAY-TR132@1 の 106 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1 をこの規約に入れかえた 106 規約）に入れた。2026-12-24 の利用者の決定（決定用の一覧の Q1 の案 A）で、公式の裁定ではない。既定の集合・今までの集合は今までどおり止まる。文書: [play-convention-tr133-v0.445.md](play-convention-tr133-v0.445.md)
+- v0.446（2026-12-24。0.446.0）: わるいバクフーンの「ファイヤーラッシュ」の宣言の前の先読みで、特殊能力のない控えについている同じ基本エネルギーカードを、枚数だけにまとめる（`programs.DiscardFieldEnergyAnyNumber.dry_choices`）。対戦で止まった 5 つの場面は 594〜1,028 通りになり、`UNSUPPORTED_PREFLIGHT_LIMIT` で止まらない。上限の数（4,096）は変えていない。新しい裁定・続行規約はない。文書: [fire-rush-preflight-v0.446.md](fire-rush-preflight-v0.446.md)
