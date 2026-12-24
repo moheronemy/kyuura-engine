@@ -4477,6 +4477,8 @@ def log_problems(state) -> list[str]:
             w["any_color"] = e.get("energy_type")  # v0.406: どの色も数える色（規約の記録）
         if kind == "copy_attack":
             w["key"] = e["copied"]
+        elif kind == "confusion_damage" or (kind == "attack_failed" and e.get("reason") in ("attack_check", "baby_rule")):
+            w["failed"] = True  # v0.436: 説明の処理の前の失敗（こんらん・手順 4・ベイビィポケモンのルール）
         elif kind == "coin_flip" and e.get("source") == "attack" and e.get("effect") == w["key"]:
             w["coins"].append(e["result"])
         elif kind == "draw" and e["player"] == w["player"]:
@@ -4493,6 +4495,11 @@ def log_problems(state) -> list[str]:
         found: list[str] = []
         text = v111_printed_text(w["key"])
         matched = V112_COINS_DRAW.fullmatch(text or "")
+        if w.get("failed") and (matched is not None or text == V112_PARALYZE_ELSE_LOCK_TEXT):
+            # v0.436（docs/audit-gaps-v0.436.md）: 説明の処理の前に失敗したワザは、説明のコイン・引くこと・効果のどれもない
+            if w["coins"] or w["draws"] or w["paralysis"] or w["locks"]:
+                found.append(f"{w['key']} が説明の処理の前に失敗したのに、そのあとに説明の処理（コイン {len(w['coins'])}・引いた回数 {len(w['draws'])}・マヒ {w['paralysis']}・効果 {len(w['locks'])}）がある")
+            return found
         if matched is not None:
             color = next(t for t in EnergyType if t.ja == matched.group(1))
             per = int(matched.group(2))
@@ -7208,7 +7215,8 @@ def log_problems(state) -> list[str]:
             # v0.116: 山札からつけたカードに、ついた時に発動するワザの持続効果（しこみどく・エナジーショック）がはたらく（特殊状態をつけたあとに山札を切る）
             shuffle_due.get("kind") == "attach_energy_from_deck" and kind in ("attach_energy_from_deck", "attach_status_triggered", "special_condition", "special_conditions_removed")
             and e.get("pokemon_id") == shuffle_due["pokemon_id"] and e["player"] == shuffle_due["player"]
-            and isinstance(_effect_of_event(state, shuffle_due), E.SelfCountersThenAttachBasicEnergyFromDeck)
+            # v0.436: 「もえあがる」など、山札から 1 枚つけるほかのワザでも、特殊状態のログははさんでよい（山札を切るまで待つことは変わらない）
+            and (kind != "attach_energy_from_deck" or isinstance(_effect_of_event(state, shuffle_due), E.SelfCountersThenAttachBasicEnergyFromDeck))
         ) and shuffle_due is not e:
             due_event, shuffle_due = shuffle_due, None
             if kind != "shuffle" and due_event["kind"] == "attach_energy_from_deck_none" and due_event.get("reason") == "no_candidates" \
@@ -7446,6 +7454,8 @@ def log_problems(state) -> list[str]:
             due = attack_window["due"]
             if kind in ("damage", "damage_prevented") or (kind == "attack_evaded" and e["element"] == DAMAGE_ELEMENT):
                 attack_window["any_damage"] = True  # v0.42: エネループのもどす処理はダメージの要素より前
+            if _damage_dodged(e):
+                attack_window.setdefault("guarded", set()).add(e["pokemon_id"])  # v0.436: コインでダメージだけを受けなかったポケモン（「かわす」など。ダメージのログはない）
             if kind == "damage" and e["amount"] > 0 and not e.get("retaliation"):
                 # v0.42: このワザのダメージ（0 より大きい）を受けたポケモン（「ぼうぎょかふん」がはたらく理由）
                 attack_window.setdefault("damaged", set()).add(e.get("pokemon_id", ids.get(e["pokemon"])))
@@ -10394,7 +10404,8 @@ def log_problems(state) -> list[str]:
                                   and e["player"] == user and e.get("zone") == ("active" if active_of.get(e["player"]) == pid else "bench"))
             elif _same_attack(attack_window, e) and isinstance(_effect_of_event(state, e), DamageThenReturnOpponentToHand):
                 # v0.62: ハリケーン（相手の対戦ポケモンを持ち主の手札へ。ダメージの要素のあと・きぜつしていないとき）
-                valid = e["player"] == 1 - attack_window["player"] and active_of.get(e["player"]) == pid and window_damaged(attack_window)
+                valid = e["player"] == 1 - attack_window["player"] and active_of.get(e["player"]) == pid \
+                    and (window_damaged(attack_window) or pid in attack_window.get("guarded", ()))
             elif _same_attack(attack_window, e) and isinstance(_effect_of_event(state, e), E.DamageThenReturnSelfAndEnergyToHand):
                 # v0.117: ぱっときえる（ワザを使ったポケモン自身とエネルギーカード。ついているトレーナーカードはない（あれば VH1 で止まる））
                 valid = e["player"] == attack_window["player"] and pid == attack_window["pokemon_id"] and not e["trainers"] \
@@ -12613,7 +12624,9 @@ def s2a_problems(state) -> list[str]:
             ok = player in (0, 1) and owner in (0, 1) and type(source) is str and "#" in source and type(pid) is int and element in TR27_ELEMENTS
             if ok:
                 declared = max((j for j in range(i) if log[j]["kind"] == "attack" and log[j].get("turn") == e.get("turn") and log[j].get("player") == player), default=None)
-                ok = (declared is not None and str(log[declared].get("attack_index")) == source.rsplit("#", 1)[1]
+                # v0.436: ほかのポケモンのワザを写したとき（サイコデュープなど）は、宣言の位置でなく、写したワザ（最後の copy_attack）と合う
+                copied = [x.get("copied") for x in log[declared + 1:i] if x["kind"] == "copy_attack"] if declared is not None else []
+                ok = (declared is not None and (copied[-1] == source if copied else str(log[declared].get("attack_index")) == source.rsplit("#", 1)[1])
                       and not any(x["kind"] in ("turn_end", "knock_out")
                                   or (x["kind"] == "damage" and x.get("pokemon_id") == pid and type(x.get("amount")) is int and x["amount"] > 0)
                                   for x in log[declared + 1:i]))
