@@ -1657,6 +1657,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_NEO_TEXT_BASIC_BABY'],
      'note': 'NB1 のうち「いかく」の場面だけの規約。同じ論点のほかの場面は止めたまま'},
 })
+# v0.453（docs/play-convention-tr136-v0.453.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.450.md）の R4 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.453.0',
+     'set': ['CS-KYUURA-PLAY-TR136', 1],
+     'document': 'docs/play-convention-tr136-v0.453.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.450.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
+     'note': 'TK1 の規約に、ワザの終わりに HP がダメージ以下でなくなる向きを加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

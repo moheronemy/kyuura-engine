@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.452.0。2026-12-24）
+### 現在の状態（0.453.0。2026-12-24）
 
-- **エンジン 0.452.0:** ベイビィポケモンに「いかく」を使うとき、ベイビィポケモンは「たねポケモン」に入らない（決定用の一覧の R1）。プレイ用の続行規約 `PC-NEO-TEXT-BABY-NOT-BASIC-ATTACK-LOCK@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR135@1` に入れました（2026-12-24 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr135-v0.452.md](docs/play-convention-tr135-v0.452.md)。
+- **エンジン 0.453.0:** ワザで HP がのっているダメージ以下になった変身のポケモンは、ワザの終わりにもとの姿にもどっても、もどる前の姿の HP で「きぜつ」させる（決定用の一覧の R4）。プレイ用の続行規約 `PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR136@1` に入れました（2026-12-24 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr136-v0.453.md](docs/play-convention-tr136-v0.453.md)。
+- **0.452.0:** ベイビィポケモンに「いかく」を使うとき、ベイビィポケモンは「たねポケモン」に入らない（決定用の一覧の R1）。プレイ用の続行規約 `PC-NEO-TEXT-BABY-NOT-BASIC-ATTACK-LOCK@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR135@1` に入れました（2026-12-24 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr135-v0.452.md](docs/play-convention-tr135-v0.452.md)。
 - **0.451.0:** ワザの効果を受けない相手に「げんかくおんぱ」を使うとき、コインは 2 枚とも投げ、結果は使わない（決定用の一覧の R2）。プレイ用の続行規約 `PC-PREVENTED-EFFECT-STATUS-COINS-FLIPPED@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR134@1` に入れました（2026-12-24 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr134-v0.451.md](docs/play-convention-tr134-v0.451.md)。
 - **0.450.0:** 0.446.0 の全デッキの対戦で残った、記録から決まらない 4 つの場面（R1〜R4）を、決定用の一覧にまとめました。文書だけの版で、まだどれも決まっていません。エンジンの動作は変わりません。詳しくは [play-stop-decision-sheet-v0.450.md](docs/play-stop-decision-sheet-v0.450.md)。
 - **0.449.0:** 「変わり身の術」で入れかわった相手へのワザなどで、監査（テストの側）が誤って指摘した場面を直しました。エンジンの動作は変わりません。詳しくは [audit-ninja-trick-v0.449.md](docs/audit-ninja-trick-v0.449.md)。
@@ -572,7 +573,8 @@
 - v0.449: 監査の数えもれ（「変わり身の術」の入れ替えのあとのワザ・コインでダメージを受けなかった相手への「メラメラ」）を直す。 文書: [audit-ninja-trick-v0.449.md](docs/audit-ninja-trick-v0.449.md)
 - v0.450: 0.446.0 の全デッキの対戦で残った停止の、決定用の一覧（R1〜R4。文書だけ）。 文書: [play-stop-decision-sheet-v0.450.md](docs/play-stop-decision-sheet-v0.450.md)
 - v0.451: ワザの効果を受けない相手に「げんかくおんぱ」を使うとき、コインは 2 枚とも投げ、結果は使わない（HC3）続行規約 `PC-PREVENTED-EFFECT-STATUS-COINS-FLIPPED@1` と、開発用の集合 `CS-KYUURA-PLAY-TR134@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr134-v0.451.md](docs/play-convention-tr134-v0.451.md)
-- v0.452（今のエンジンの版。`kyuura_engine` の版は 0.452.0）: ベイビィポケモンに「いかく」を使うとき、ベイビィポケモンは「たねポケモン」に入らない（NB1）続行規約 `PC-NEO-TEXT-BABY-NOT-BASIC-ATTACK-LOCK@1` と、開発用の集合 `CS-KYUURA-PLAY-TR135@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr135-v0.452.md](docs/play-convention-tr135-v0.452.md)
+- v0.452: ベイビィポケモンに「いかく」を使うとき、ベイビィポケモンは「たねポケモン」に入らない（NB1）続行規約 `PC-NEO-TEXT-BABY-NOT-BASIC-ATTACK-LOCK@1` と、開発用の集合 `CS-KYUURA-PLAY-TR135@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr135-v0.452.md](docs/play-convention-tr135-v0.452.md)
+- v0.453（今のエンジンの版。`kyuura_engine` の版は 0.453.0）: ワザで HP がのっているダメージ以下になった変身のポケモンは、ワザの終わりにもとの姿にもどっても、もどる前の姿の HP で「きぜつ」させる（TK1）続行規約 `PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END@1` と、開発用の集合 `CS-KYUURA-PLAY-TR136@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr136-v0.453.md](docs/play-convention-tr136-v0.453.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

@@ -1,0 +1,55 @@
+{
+ "format": "kyuura-play-convention-tr136/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr136-v0.453.md",
+ "branch": "claude/r4-attack-end-knockout-form-v0453",
+ "base_commit": "84c9233",
+ "engine_version": "0.453.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.450.md",
+  "item": "R4",
+  "statements": [
+   "案 A: きぜつする。ワザのダメージによるきぜつは、もどる前の姿の HP で判定する"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:6f1db1b6a3a909026691fd9c5610756cf1f84c8f77a4b71ca9902dddeb037235",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"
+  ],
+  "paths": [
+   "source_knocked_out",
+   "promoted",
+   "trainer_end",
+   "power_end",
+   "check_source_knocked_out",
+   "retreat",
+   "attack_end_knocked_out"
+  ],
+  "rulings": "TK1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element"
+  ],
+  "replaces": "PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR136",
+  "version": 1,
+  "digest": "sha256:170c58633d84042c53abbde901b09dfcdae526326d87399005c68c434dff2b76",
+  "members": 107,
+  "based_on": "CS-KYUURA-PLAY-TR135@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

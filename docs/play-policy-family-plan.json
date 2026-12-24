@@ -14510,6 +14510,10 @@
     [
      "PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT",
      1
+    ],
+    [
+     "PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END",
+     1
     ]
    ]
   },

@@ -709,6 +709,17 @@ def end_attack_power_suppression(res: Resolution) -> None:
             raise res.question("knockout_survival_timing", f"ポケモン {pid}・ワザを使っているあいだの特殊能力の抑止が終わって最大HPが変わる")
 
 
+def knockout_window_effects(res: Resolution) -> list[str]:
+    """v0.453（docs/play-convention-tr136-v0.453.md）: 今「きぜつ」するポケモンにかかわる、きぜつの判定の窓の効果（こらえる・こうてつか・［ときわたり］・こんじょう・［ファイナルビーム］・
+    きあいのハチマキ・学習装置・みちづれ）の名前。なければ空。状態・記録を変えない。"""
+    state, gone = res.state, knocked(res)
+    found = ["こらえる・こうてつか"] if any(knockout_survivals_of(res, pokemon) for _, pokemon in gone) else []
+    found += ["ときわたり"] if time_travel_candidates(res) else []
+    for name, offers in (("こんじょう", ko_prevention_offers), ("ファイナルビーム", knock_out_power_offers), ("きあいのハチマキ", focus_band_offers), ("学習装置", exp_all_offers)):
+        found += [name] if offers(res, record=False) else []
+    return found + (["みちづれ"] if any(owner != state.current_player and destiny_bond(state, pokemon) is not None for owner, pokemon in gone) else [])
+
+
 def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     """ワザの要素のあと: きぜつの判定の窓（同時のきぜつの原因・任意の効果の候補）→ 決定か、きぜつの処理。"""
     state = res.state
@@ -716,7 +727,12 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     # v0.124（CR-TRANSFORM-FROZEN-DURING-ACTION）: ワザによって起こることが終わったので、固定した変身の状態を解除する（きぜつの判定の前。姿が変わって HP がのっているダメージ以下かが
     # 変わるなら TK1 で止める）。v0.273（決定用の一覧の E4）: 状態の規約集合に続行規約があれば、もどって HP がのっているダメージ以下になるポケモンは止めずに、このあとの
     # このワザのきぜつの判定で、ほかのきぜつといっしょに判定する（``attack_end``）
-    E.release_frozen_forms(state, attack_end=(use[0], str(AttackKey(use[2], use[3]))))
+    still_knocked: set[int] = set()  # v0.453: もどる前の姿の HP で「きぜつ」するポケモン（TK1 の続行規約の経路 ``attack_end_knocked_out``）
+    window = knockout_window_effects(res) if state.frozen_forms else []
+    E.release_frozen_forms(state, attack_end=(use[0], str(AttackKey(use[2], use[3]))), still_knocked=still_knocked)
+    if still_knocked and window:
+        raise UnsupportedError(E.TRANSFORM_REVERT_KO_CODE, f"ポケモン {sorted(still_knocked)}・きぜつの判定の効果 {window}: {E.TRANSFORM_REVERT_KO_REASON}")
+    res.forced |= still_knocked
     settle_scram(res)  # v0.61: ［ずらかる］（ワザの要素のあとに残りHPが「10」になったポケモン。ワザの要素を処理しない経路（こんらん・手順 4 の失敗）も通る）
     res.trace.record(WindowOpened(Window.KO_CHECK, None))
     _time_travel(res)  # v0.117: ［ときわたり］（きぜつのかわりにコインで山札にもどる。ほかのきぜつの判定の効果とかかわるなら TW2）
@@ -729,6 +745,9 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     beams = knock_out_power_offers(res)  # v0.61: ［ファイナルビーム］
     bands = focus_band_offers(res)  # v0.81: きあいのハチマキ
     exps = exp_all_offers(res)  # v0.81: 学習装置
+    if still_knocked and (bonded or offers or beams or bands or exps):
+        # v0.453: もどる前の姿で「きぜつ」するポケモンと、きぜつの判定の効果が重なる場面は、規約の対象ではない
+        raise UnsupportedError(E.TRANSFORM_REVERT_KO_CODE, f"ポケモン {sorted(still_knocked)}・きぜつの判定の効果: {E.TRANSFORM_REVERT_KO_REASON}")
     if bonded and (offers or beams or bands):
         raise res.question("destiny_bond_with_ko_prevention", f"{[o[1].pokemon_id for o in offers + beams + bands]}")
     # v0.248（docs/multi-exp-all-v0.248.md）: 同じ持ち主の同じ対戦ポケモンのきぜつの学習装置は、何件でも 1 つの候補として数える（持ち主が順番を選んで 1 つずつ処理する。
