@@ -15692,6 +15692,7 @@ def revert_ko_drop_check(before: GameState, after: GameState, drops) -> None:
 
 # v0.352（docs/play-convention-tr61-v0.352.md。TK1。決定用の一覧の J1）: 続行規約の経路。トレーナーの処理の終わり・宣言する特殊能力の処理の終わり・ポケモンチェックで変身のもとがきぜつする
 TRANSFORM_TRAINER_END_PATH, TRANSFORM_POWER_END_PATH, TRANSFORM_CHECK_PATH = "trainer_end", "power_end", "check_source_knocked_out"
+TRANSFORM_ATTACK_KNOCKED_PATH = "attack_end_knocked_out"  # v0.453（docs/play-convention-tr136-v0.453.md。決定用の一覧の R4）: ワザで HP 以上になり、ワザの終わりに姿がもどる（変わる）と HP 以上でなくなる
 TRANSFORM_RETREAT_PATH = "retreat"  # v0.402（docs/play-convention-tr101-v0.402.md。決定用の一覧の M1）: 「にげる」の入れ替えで変身の姿が変わる
 
 
@@ -15723,7 +15724,7 @@ def transform_ended_ids(state: GameState) -> set[int]:
     return found
 
 
-def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None = None, effect_end: str | None = None) -> None:
+def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None = None, effect_end: str | None = None, still_knocked: set[int] | None = None) -> None:
     """v0.124（docs/super-transform-dark-pulse-v0.124.md 3.6 節）: 処理の終わり（ワザの要素のあと・きぜつの判定の前、特殊能力・トレーナーの効果のあと・使用後の処理の前）に、固定した姿を
     解除する。解除して姿が変わったポケモンで、HP がのっているダメージ以下かどうかが変わるなら、きぜつの判定の時点が決まらないので止める（TK1。``UnsupportedError``）。変わらなければ何もしない
     （HP が変わるだけでは止めない）。そのあと、もどる場面の［すごいへんしん］を消す（``settle_super_transforms``）。
@@ -15734,7 +15735,10 @@ def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None
     ほかの解除の箇所（特殊能力・トレーナー・先読みの入れ替え）・最大HPの低下の確かめ（``revert_ko_drop_check``）は、今までどおり止める。
 
     v0.352: ``effect_end``（経路 ``trainer_end``・``power_end``）を渡す解除（トレーナー・宣言する特殊能力の処理の終わりと、その先読み）も、同じ向きなら、その経路を持つ続行規約があれば
-    記録を残して進む（すぐあとの、使ったあとのきぜつの処理で判定する。``transform_ended_ids``）。"""
+    記録を残して進む（すぐあとの、使ったあとのきぜつの処理で判定する。``transform_ended_ids``）。
+
+    v0.453: ``attack_end`` の解除で、HP がのっているダメージ以下で**なくなる**向きも、経路 ``attack_end_knocked_out`` を持つ続行規約があれば、もどる前の姿の HP で判定する: 記録を残し、
+    ``still_knocked`` にそのポケモンの番号を加える（呼ぶ側が、このあとのワザのきぜつの判定で「きぜつ」させる）。"""
     if not state.frozen_forms:
         settle_super_transforms(state)
         return
@@ -15756,6 +15760,14 @@ def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None
                 lookup = continuation_for(state, TRANSFORM_REVERT_KO_CODE)
                 if lookup is not None:
                     record_application(state, lookup, player=attack_end[0], source=attack_end[1], pokemon_id=pid, target_owner=found[0])
+                    continue
+            if attack_end is not None and knocked and still_knocked is not None:
+                from .conventions import continuation_for_path, record_application
+
+                lookup = continuation_for_path(state, TRANSFORM_REVERT_KO_CODE, TRANSFORM_ATTACK_KNOCKED_PATH)
+                if lookup is not None:
+                    record_application(state, lookup, player=attack_end[0], source=attack_end[1], pokemon_id=pid, target_owner=found[0], element=TRANSFORM_ATTACK_KNOCKED_PATH)
+                    still_knocked.add(pid)
                     continue
             if effect_end is not None and not knocked:
                 from .conventions import continuation_for_path, record_application
