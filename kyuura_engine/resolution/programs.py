@@ -1867,7 +1867,8 @@ class Coin(Element):
                     raise run.res.question("leave_locked_coin", f"ワザ {run.key} のコインが決める要素 {[type(element).__name__ for element in targeted]} は、どれも"
                                                                 "はなれられないポケモンの移動だけ")
             void_coin_question(run, movable, allow_barrier=self.barrier_whole_coin_path(run),
-                               allow_light_pulse=self.light_pulse_whole_coin_path(run))  # v0.229（docs/light-pulse-multi-status-coin-v0.229.md）
+                               allow_light_pulse=self.light_pulse_whole_coin_path(run),  # v0.229（docs/light-pulse-multi-status-coin-v0.229.md）
+                               single=count == 1)
         by_heads = (self.count > 1 or self.per_attached is not None or self.per_opponent_energy or self.per_own_typed is not None
                     or self.per_pokemon is not None)
         if by_heads and any(isinstance(getattr(element, "gate", None), tuple) and element.gate[0] == self.name and isinstance(element.gate[1], CoinSide)
@@ -1879,7 +1880,7 @@ class Coin(Element):
         return False
 
 
-def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier: bool = False, allow_light_pulse: bool = False) -> None:
+def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier: bool = False, allow_light_pulse: bool = False, single: bool = False) -> None:
     """コインの前に（v0.34）: コインの結果で処理が決まる要素 ``decided`` がどれも相手の対戦ポケモンへの要素で（``coin_receiver``）、どれもその
     ポケモンにとって無効なら、コインを投げても場は変わらないので、投げるかが決められない（kyuura の UQ-COIN-IN-NULLIFIED-ELEMENT と同じ形の問い）。
 
@@ -1940,6 +1941,10 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
         code = QUESTIONS["prevented_effect_coin"].code
         lookup = continuation_for_path(run.state, code, WHOLE_ATTACK_MARKER_COIN_PATH) if all(
             isinstance(x, PlaceMarker) and x.target == OPP and x.chosen is None for x in decided) else None
+        # v0.438（docs/play-convention-tr126-v0.438.md。決定用の一覧の Q7）: ワザ全体のコイン 1 枚（``single``。ワザの失敗を決めるコインは呼ぶ側が渡さない）が、相手の対戦ポケモンの特殊状態
+        # だけを決めるなら、別の経路（どの特殊状態も、受けるかの評価が無効にする）
+        if lookup is None and single and all(isinstance(x, Status) and x.target == OPP and isinstance(x.condition, str) for x in decided):
+            lookup = continuation_for_path(run.state, code, WHOLE_ATTACK_PROTECTED_STATUS_COIN_PATH)
         if lookup is None:
             raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{kinds}。ダメージと効果を決めるコイン）")
         record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=target.pokemon_id)
@@ -1964,6 +1969,7 @@ def evaded_effect_coin_stop(run: AttackRun, target: PokemonInPlay, path: str | N
 
 
 OPPONENT_EFFECT_COIN_PATH = "opponent_effect_coin"  # v0.390: T19b の続行規約の経路（相手の対戦ポケモンへの効果だけを決める、要素のコイン）
+WHOLE_ATTACK_PROTECTED_STATUS_COIN_PATH = "whole_attack_protected_status_coin"  # v0.438: HC3 の続行規約の経路（相手の対戦ポケモンの特殊状態だけを決める、ワザ全体のコイン 1 枚）
 WHOLE_ATTACK_MARKER_COIN_PATH = "whole_attack_marker_coin"  # v0.405: HC3 の続行規約の経路（相手の対戦ポケモンにのせるマーカーだけを決める、ワザ全体のコイン）
 WHOLE_ATTACK_EFFECT_COIN_PATH = "whole_attack_effect_coin"  # v0.390: 同じ（相手の対戦ポケモンへのダメージ・効果だけを決める、ワザ全体のコイン）
 

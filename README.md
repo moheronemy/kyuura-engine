@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.437.0。2026-12-24）
+### 現在の状態（0.438.0。2026-12-24）
 
-- **エンジン 0.437.0:** 0.435.0 の全デッキの対戦で残った停止を、[決定用の一覧（Q1〜Q8）](docs/play-stop-decision-sheet-v0.437.md)にまとめました。文書だけの変更で、エンジンの動作は変わりません。どの項目もまだ決まっていません。詳しくは [play-stop-decision-sheet-v0.437.md](docs/play-stop-decision-sheet-v0.437.md)。
+- **エンジン 0.438.0:** ワザの効果を受けない相手に「しんけいどく」を使うとき、コインは説明どおり投げ、結果は使わない（決定用の一覧の Q7）。プレイ用の続行規約 `PC-PREVENTED-EFFECT-STATUS-COIN-FLIPPED@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR126@1` に入れました（2026-12-24 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr126-v0.438.md](docs/play-convention-tr126-v0.438.md)。
+- **0.437.0:** 0.435.0 の全デッキの対戦で残った停止を、[決定用の一覧（Q1〜Q8）](docs/play-stop-decision-sheet-v0.437.md)にまとめました。文書だけの変更で、エンジンの動作は変わりません。どの項目もまだ決まっていません。詳しくは [play-stop-decision-sheet-v0.437.md](docs/play-stop-decision-sheet-v0.437.md)。
 - **0.436.0:** 0.435.0 の全デッキの対戦（2,144 局）で、監査が誤って指摘した 4 つの場面を直しました。テストの側だけの変更で、エンジンの動作は変わりません。詳しくは [audit-gaps-v0.436.md](docs/audit-gaps-v0.436.md)。
 - **0.435.0:** ライコウの［いなびかり］でマグカルゴが控えにもどったとき、［やけのこり］が処理されない不具合を直しました。新しい裁定・続行規約はありません。詳しくは [burst-magma-pool-v0.435.md](docs/burst-magma-pool-v0.435.md)。
 - **0.434.0:** ［いなびかり］・［つるでひっぱる］で控えにもどって最大HP が下がったポケモンを、同じ時点の反応がすべて終わってから「きぜつ」させる（決定用の一覧の P8）。プレイ用の続行規約 `PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR125@1` に入れました（2026-12-24 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr125-v0.434.md](docs/play-convention-tr125-v0.434.md)。
@@ -542,7 +543,8 @@
 - v0.434: ［いなびかり］・［つるでひっぱる］で控えにもどって最大HP が下がったポケモンを、同じ時点の反応がすべて終わってから「きぜつ」させる（MH1）続行規約 `PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR125@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr125-v0.434.md](docs/play-convention-tr125-v0.434.md)
 - v0.435: ［いなびかり］のあとに［やけのこり］が処理されない不具合を直した（どの集合でも同じ動作）。 文書: [burst-magma-pool-v0.435.md](docs/burst-magma-pool-v0.435.md)
 - v0.436: 全デッキの対戦で、監査が誤って指摘した 4 つの場面の直し（テストだけ）。 文書: [audit-gaps-v0.436.md](docs/audit-gaps-v0.436.md)
-- v0.437（今のエンジンの版。`kyuura_engine` の版は 0.437.0）: 決定用の一覧（Q1〜Q8。0.435.0 の全デッキの対戦で残った停止。文書だけ）。 文書: [play-stop-decision-sheet-v0.437.md](docs/play-stop-decision-sheet-v0.437.md)
+- v0.437: 決定用の一覧（Q1〜Q8。0.435.0 の全デッキの対戦で残った停止。文書だけ）。 文書: [play-stop-decision-sheet-v0.437.md](docs/play-stop-decision-sheet-v0.437.md)
+- v0.438（今のエンジンの版。`kyuura_engine` の版は 0.438.0）: ワザの効果を受けない相手に「しんけいどく」を使うとき、コインは説明どおり投げ、結果は使わない（HC3）続行規約 `PC-PREVENTED-EFFECT-STATUS-COIN-FLIPPED@1` と、開発用の集合 `CS-KYUURA-PLAY-TR126@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr126-v0.438.md](docs/play-convention-tr126-v0.438.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

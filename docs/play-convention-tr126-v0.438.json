@@ -1,0 +1,87 @@
+{
+ "format": "kyuura-play-convention-tr126/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr126-v0.438.md",
+ "branch": "claude/q7-protected-status-coin-v0438",
+ "base_commit": "a6b61cb",
+ "engine_version": "0.438.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.437.md",
+  "item": "Q7",
+  "statements": [
+   "案 A: 使える。コインは投げる。「おもて」でも、相手は「どく」にも「マヒ」にもならない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-PREVENTED-EFFECT-STATUS-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:3f8e3d27434f6f97033f2e6bf5c69601e7b113b1b6edb454081379d507bf9fa3",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_EFFECT_COIN"
+  ],
+  "paths": [
+   "whole_attack_marker_coin",
+   "whole_attack_protected_status_coin"
+  ],
+  "rulings": "HC3",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ],
+  "replaces": "PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR126",
+  "version": 1,
+  "digest": "sha256:e817f39a217332672e3ccdea8391e8cb6bfebe5b7117426c24b59ec1e69d40fc",
+  "members": 103,
+  "based_on": "CS-KYUURA-PLAY-TR125@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "2d238df",
+  "set": "CS-KYUURA-PLAY-TR126@1",
+  "games": 1,
+  "calls": [
+   60870
+  ],
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr126_v0_438.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "2d238df",
+    "modules": 606,
+    "tests": 11904,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "cabfa00",
+    "modules": 606,
+    "tests": 11904,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
