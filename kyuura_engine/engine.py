@@ -3104,7 +3104,7 @@ def check_invariants(state: GameState) -> list[str]:
       未知の番号のカードはない。``new_game`` で作った対戦では、カードの組がデッキリストと同じ。
     - 場の形: 場のポケモンはポケモンのカード、ついているのは基本エネルギー、ダメージは 10 の倍数で HP 未満（v0.10: ワザの途中の
       決定を待つ間の、相手の「はんげき」で HP 以上になったワザを使ったポケモンだけを除く。``_counter_knocked_out_attacker_awaiting``。
-      v0.11: 「こんじょう」を使うかの決定を待つ間の、その対象のポケモンと、同じワザで HP 以上になったワザを使ったポケモンを除く。
+      v0.11: 「こんじょう」を使うかなど、きぜつの判定の窓の決定を待つ間の、同じワザで HP 以上になったポケモンを除く。
       ``_ko_prevention_awaiting``。v0.12: ワザの途中の決定を待つ間の、相手の「ほのおのかべ」で HP 以上になったワザを使ったポケモンも
       ``_counter_knocked_out_attacker_awaiting`` で除く）、
       ベンチは 5 匹まで、サイドはルールの枚数まで。
@@ -3176,7 +3176,7 @@ def check_invariants(state: GameState) -> list[str]:
             if pokemon.damage < 0 or pokemon.damage % 10:
                 problems.append(f"ポケモン {pokemon.card} のダメージ {pokemon.damage} が 10 の倍数でない")
             if knocked_by_hp(state, pokemon) and not (  # v0.48: 今有効な最大HP
-                _counter_knocked_out_attacker_awaiting(state, player, pokemon) or _ko_prevention_awaiting(state, player, pokemon)
+                _counter_knocked_out_attacker_awaiting(state, player, pokemon) or _ko_prevention_awaiting(state)
                 or _attack_damage_awaiting(state, player, pokemon)
                 or _sinkhole_guard_awaiting(state, player, pokemon)
                 or state.decision is not None and state.decision.resume != "attack" and pokemon is not state.players[player].active and pokemon.pokemon_id in left_active_ids(state)  # v0.418
@@ -3300,7 +3300,9 @@ def check_invariants(state: GameState) -> list[str]:
         problems.append(f"次の決定の番号 {state.next_decision_id!r} が正しくない")
 
     # v0.12: 「ふしちょう」を使うかの決定（きぜつの処理のあと、バトル場に出す前。再開先 "post_knockout"）を待つ間も、バトル場が空のことがある
-    after_knockout = phase is Phase.DECISION and state.decision is not None and state.decision.resume in ("post_knockout", PRIZE_FIRST)  # v0.139・v0.140: 先にサイドを取るプレイヤーの決定も
+    # v0.139・v0.140: 先にサイドを取るプレイヤーの決定も。v0.456: きぜつの判定の窓の決定（再開先 "knock_out"）も（そのワザの処理でバトル場のポケモンが［ずらかる］などで場をはなれ、
+    # かわりはきぜつの処理のあとに出す）
+    after_knockout = phase is Phase.DECISION and state.decision is not None and state.decision.resume in ("post_knockout", PRIZE_FIRST, "knock_out")
     # v0.38: ワザを使ったポケモンがワザの効果で場をはなれたあとのワザの途中の決定（キョウのポッポの「でんれい」）を待つ間も、そのプレイヤーのバトル場が
     # 空のことがある（かわりの対戦ポケモンを出す決定・控えがいないときの山札をさがす決定。``_returned_attacker``）
     left_play = phase is Phase.DECISION and state.decision is not None and _returned_attacker(state, state.decision) is not None
@@ -4857,36 +4859,17 @@ def _attack_damage_awaiting(state: GameState, player: int, pokemon: PokemonInPla
     return False
 
 
-def _ko_prevention_awaiting(state: GameState, player: int, pokemon: PokemonInPlay) -> bool:
-    """v0.11: 「こんじょう」を使うかの決定（``KO_PREVENTION``。再開先 ``"knock_out"``）を待つ間だけ、HP 以上のダメージのポケモンが場に
-    残る（きぜつの判定から、実際のきぜつの処理までのあいだ。docs/ko-prevention-v0.11.md）。許すのは、
+def _ko_prevention_awaiting(state: GameState) -> bool:
+    """きぜつの判定の窓の決定（再開先 ``"knock_out"``。v0.11 の「こんじょう」``KO_PREVENTION``・v0.61 の［ファイナルビーム］・v0.81 と v0.248 の学習装置）を待つ間だけ、HP 以上のダメージの
+    ポケモンが場に残る（きぜつの判定から、実際のきぜつの処理までのあいだ。docs/ko-prevention-v0.11.md）。
 
-    - 決定の対象のポケモン（決定するプレイヤーの、選べるもののポケモン。形・ログは ``_ko_prevention_decision_problems`` が確かめる）と、
-    - 同じワザで HP 以上になったワザを使ったポケモン（決定の ``"attack"`` が指すポケモンで、今の番の最後のワザの宣言のあとの、自分への
-      ダメージ（``damage`` の ``target`` が ``self``）か「はんげき」（``counterattack``）で、今のダメージになっている）。
+    1 つのワザによるきぜつは同時で（p.324・G38）、答えのあとのきぜつの処理で、そのとき HP 以上のポケモンをまとめて処理する。だから決定の対象だけでなく、同じワザで HP 以上になった
+    ほかのポケモン（どちらのプレイヤーの対戦ポケモン・控えポケモンでも）も残る。決定の対象の形・ログは ``_ko_prevention_decision_problems`` などが確かめる。
 
-    ほかのポケモン・ほかの段階・決定のないときは、これまでどおり許さない。"""
+    v0.456（docs/guts-knockout-check-v0.456.md）: 「こんじょう」の決定も、ほかの 3 種類の決定と同じ扱いにした（v0.455 までは、対象とワザを使ったポケモンしか残れず、控えも同時に
+    きぜつするワザが StateIntegrityError になった）。ほかの段階・決定のないときは、これまでどおり許さない。"""
     d = state.decision
-    if state.phase is not Phase.DECISION or d is None or d.resume != "knock_out":
-        return False
-    if player == d.player and pokemon.pokemon_id in d.options:
-        return True
-    if d.kind in (KNOCK_OUT_POWER, EXP_ALL_ENERGY, EXP_ALL_ORDER):
-        # v0.61: ［ファイナルビーム］（v0.81: 学習装置も。v0.248: 学習装置の順番も）の決定を待つ間は、同じワザで HP 以上になったほかのポケモンも残る（答えのあとのきぜつの処理で
-        # まとめて処理する）
-        return True
-    attack = d.context_value("attack")
-    if not isinstance(attack, tuple) or len(attack) != 4 or (attack[0], attack[1]) != (player, pokemon.pokemon_id):
-        return False
-    for event in _events_since_turn_start(state):  # 新しい順
-        if event["kind"] == "attack":
-            return False
-        if (event["kind"] == "damage" and event.get("target") == "self" and event.get("pokemon_id") == pokemon.pokemon_id) or (
-            event["kind"] == "counterattack" and event.get("attacker_pokemon_id") == pokemon.pokemon_id
-        ) or (event["kind"] == "tool_damage_counters" and event.get("target_pokemon_id") == pokemon.pokemon_id) or (  # v0.81: はんげきのツメ
-            event["kind"] == "shock_blast_damage" and event.get("target_pokemon_id") == pokemon.pokemon_id):  # v0.87: ［ショックボム］
-            return event.get("total_damage") == pokemon.damage
-    return False
+    return state.phase is Phase.DECISION and d is not None and d.resume == "knock_out"
 
 
 def _knock_out_power_decision_problems(state: GameState, d) -> list[str]:
@@ -5014,12 +4997,13 @@ def _ko_prevention_decision_problems(state: GameState, d) -> list[str]:
     - 種類と再開先の組、選ぶ数（0〜1）、選べるもの（ポケモン 1 匹）、決定するのはワザを使われた側（番でないプレイヤー）。v0.12 から、
       番のプレイヤーのワザを使ったポケモンが、相手の「ほのおのかべ」のダメージ（ログ ``damage`` の ``retaliation``）で HP 以上になった
       場合は、番のプレイヤーが決定する（対象はワザを使ったポケモン）。
-    - ``"attack"``（ワザ）: 番のプレイヤーのバトル場のポケモンで、いちばん上のカードがそのカード。今の番にそのワザのログ ``attack`` が
-      ちょうど 1 回。
+    - ``"attack"``（ワザ）: 番のプレイヤーのポケモンで、今の番にそのワザのログ ``attack`` がちょうど 1 回。場にいれば、ログのカードがそのポケモンのカード（いちばん上か、重なり。
+      v0.456 から、そのワザの処理でバトル場をはなれた・進化したポケモンも認める）。
     - 対象のポケモン: 決定するプレイヤーの場にいて、いちばん上のカードの ``"power"`` の位置に「こんじょう」（``PreventKnockOutOnHeads``）が
       登録され、HP 以上のダメージ、今ねむり・マヒ・こんらんでない（ダメージを受けたあとにワザの効果で特殊状態を変えるワザは、G37 で
       止めているので、今の特殊状態はダメージを受けたときと同じ）、かがくへんかガスに消されていない（G31）。
-    - ログ: 今の番の最後のワザの宣言のあとに、対象のポケモンがワザのダメージを受けて今のダメージになった ``damage`` があり、そのあとに
+    - ログ: 今の番の最後のワザの宣言のあとに、対象のポケモンがワザのダメージを受けて今のダメージになった ``damage``（相手の対戦ポケモンか、v0.456 から控えポケモンへの
+      ダメージ。場所の制限はない。G8）があり、そのあとに
       きぜつ・「こんじょう」の宣言や結果がない（同じきぜつの判定で 2 度決めさせない。G14）。
     """
     problems = []
@@ -5039,15 +5023,18 @@ def _ko_prevention_decision_problems(state: GameState, d) -> list[str]:
         return problems + [f"「こんじょう」の決定の続きの情報 {attack!r}・{power!r} が正しくない"]
     player, pokemon_id, card_id, attack_index = attack
     found = state.find_pokemon(pokemon_id)
-    if player != state.current_player or found is None or found[0] != player or state.players[player].active is not found[1]:
-        return problems + [f"「こんじょう」の決定のワザ {attack!r} が、番のプレイヤーのバトル場のポケモンのワザではない"]
-    attacker = found[1]
+    if player != state.current_player or found is not None and found[0] != player:
+        return problems + [f"「こんじょう」の決定のワザ {attack!r} が、番のプレイヤーのポケモンのワザではない"]
     events = _events_since_turn_start(state)  # 新しい順
     attacks = [event for event in events if event["kind"] == "attack" and event.get("player") == player]
-    if len(attacks) != 1 or attacks[0].get("pokemon") != attacker.card or attacks[0].get("attack_index") != attack_index:
-        problems.append(f"「こんじょう」の決定のワザ {attack!r} に対応する、今の番のワザのログ attack がない（{len(attacks)} 回）")
-    # v0.49: ワザのカード id は、ワザを印刷したカード（ログ attack の ``card_id``。ワザの出どころがいちばん上のカードと違うときだけ書く。なければいちばん上のカード）
-    expected = attacks[0].get("card_id", state.cards[attacker.card].card_id) if len(attacks) == 1 else state.cards[attacker.card].card_id
+    if len(attacks) != 1 or attacks[0].get("attack_index") != attack_index:
+        return problems + [f"「こんじょう」の決定のワザ {attack!r} に対応する、今の番のワザのログ attack がない（{len(attacks)} 回）"]
+    # v0.456: ワザを使ったポケモンは、そのワザの処理で、控えに入れ替わる（けりにげ）・進化していちばん上のカードが変わる（ばくれつしんか）・場をはなれる（［ずらかる］）ことがある
+    used = attacks[0].get("pokemon")
+    if used not in (state.cards if found is None else (found[1].card, *found[1].evolution_stack)):
+        return problems + [f"「こんじょう」の決定のワザ {attack!r} を使ったポケモン {pokemon_id} が、ログ attack のカード {used!r} のポケモンではない"]
+    # v0.49: ワザのカード id は、ワザを印刷したカード（ログ attack の ``card_id``。ワザの出どころがいちばん上のカードと違うときだけ書く。なければ宣言のときのいちばん上のカード）
+    expected = attacks[0].get("card_id", state.cards[used].card_id)
     if expected != card_id:
         problems.append(f"「こんじょう」の決定のワザのカード id {card_id} が、ワザを使ったポケモン {pokemon_id} の使ったワザのカード {expected} と違う")
     target = state.find_pokemon(d.options[0]) if len(d.options) == 1 else None
@@ -5071,7 +5058,7 @@ def _ko_prevention_decision_problems(state: GameState, d) -> list[str]:
         if event["kind"] in ("knock_out", "ko_prevention_declined", "ko_prevention_declared", "ko_prevented", "ko_prevention_failed"):
             problems.append(f"「こんじょう」の決定の前に、同じワザのあとの {event['kind']} がある（同じきぜつの判定で 2 度決めさせない）")
         if (received is None and event["kind"] == "damage" and event.get("player") == d.player and event.get("pokemon") == pokemon.card
-                and event.get("target", "opponent_active") == "opponent_active" and bool(event.get("retaliation")) == by_attacker):
+                and event.get("target", "opponent_active") in ("opponent_active", "opponent_bench") and bool(event.get("retaliation")) == by_attacker):
             received = event
     if received is None or received.get("total_damage") != pokemon.damage:
         problems.append(f"「こんじょう」の決定の対象のポケモン {pokemon.pokemon_id} が、今の番のワザのダメージで今のダメージになったログがない")
