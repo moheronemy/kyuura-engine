@@ -500,7 +500,9 @@ class AttackRun:
         for name, cards, outcome in carried.get("discarded_results", ()):
             self.fs.results[name] = Discarded(tuple(cards), outcome)  # v0.113: ESPのやり直しのあとの要素が読むトラッシュの結果
         for name, pokemon_id in carried.get("switched_results", ()):
-            self.fs.results[name] = int(pokemon_id)  # v0.114: ESPのやり直しのあとの要素が読む入れ替えの結果（入れ替えて出た控えポケモンの番号）
+            self.fs.results[name] = int(pokemon_id)  # v0.114: ESPのやり直しのあとの要素が読む入れ替えの結果（入れ替えて出た控えポケモンの番号）。v0.447: 要素のあいだの決定のあとも
+        for name, value in carried.get("checked_results", ()):
+            self.fs.results[name] = bool(value)  # v0.447: 並びの最初の確かめの結果（確かめ直さない）
         self.esp_asked = tuple(E.AttackKey(*key) for key in carried.get("esp_asked", ()))  # v0.120
         frame = dict(carried.get("frame", ()))
         for pid, value in frame.get("reception", ()):
@@ -699,6 +701,15 @@ class AttackRun:
                                   if isinstance(result, E.DamageResult) and name in used_later))
             if damage:
                 extra += (("damage_results", damage),)
+            # v0.447（docs/decision-carried-results-v0.447.md）: 入れ替えて出た控えポケモンの番号（``ForceSwitch``。「ベトベトハンド」「からめとる」の ``Status.after_switch``）と、
+            # 並びの最初の確かめの結果（``SelfStatusCheck``。「ポイズンパワー」の ``Status.if_result``）も運ぶ。v0.446 までは運ばず、［やけのこり］の決定のあとにどく・マヒを
+            # 黙って省き、［ぶんれつ］などの決定のあとは内部エラー（``KeyError``）になっていた
+            switched = tuple(sorted((name, result) for name, result in self.fs.results.items() if type(result) is int and name in used_later))
+            if switched:
+                extra += (("switched_results", switched),)
+            checked = tuple(sorted((name, int(result)) for name, result in self.fs.results.items() if type(result) is bool and name in used_later))
+            if checked:
+                extra += (("checked_results", checked),)
         esp = dict(extra).get("esp")
         if esp is not None:
             # v0.113: ナツメのESPのやり直しのあとにもう一度処理する要素（とそのあと）が、前の要素の結果を名前で読むなら、その結果を運ぶ（読まなければ書かない。v0.112 までの決定の形は
