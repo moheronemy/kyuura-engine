@@ -91,7 +91,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(convention.content["record"], ["player", "source", "target_owner", "pokemon_id"])
         self.assertIn("2026-12-18", convention.content["adoption"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if HC3 in c.scenes], [(CONV_ID, 1), ("PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED", 1)])
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if HC3 in c.scenes], [(CONV_ID, 1), ("PC-PREVENTED-EFFECT-MARKER-COIN-FLIPPED", 1), ("PC-PREVENTED-EFFECT-STATUS-COIN-FLIPPED", 1)])
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in EXISTING_SET_DIGESTS.items():
