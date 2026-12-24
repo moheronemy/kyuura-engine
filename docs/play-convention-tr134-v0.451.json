@@ -1,0 +1,89 @@
+{
+ "format": "kyuura-play-convention-tr134/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr134-v0.451.md",
+ "branch": "claude/r2-protected-status-coins-v0451",
+ "base_commit": "196e65d",
+ "engine_version": "0.451.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.450.md",
+  "item": "R2",
+  "statements": [
+   "案 A: 使える。コインは 2 枚とも投げる。「おもて」が出ても、ミュウはダメージも「こんらん」も受けない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-PREVENTED-EFFECT-STATUS-COINS-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:6df9449a8088991b071dcb20be7ddd57190620f4db7fafba7fa96ca5002118fe",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_EFFECT_COIN"
+  ],
+  "paths": [
+   "whole_attack_marker_coin",
+   "whole_attack_protected_status_coin",
+   "whole_attack_protected_status_coins"
+  ],
+  "rulings": "HC3",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ],
+  "replaces": "PC-PREVENTED-EFFECT-STATUS-COIN-FLIPPED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR134",
+  "version": 1,
+  "digest": "sha256:b162deafd7b1b8875488cf58ca493d017ec68a05ae6e6171164e7be8caf64adc",
+  "members": 106,
+  "based_on": "CS-KYUURA-PLAY-TR133@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "8364724",
+  "set": "CS-KYUURA-PLAY-TR134@1",
+  "games": 2,
+  "calls": [
+   70955,
+   71572
+  ],
+  "rejections_before": 10,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 2
+  },
+  "convention_applied": 8,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr134_v0_451.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "8364724",
+    "modules": 618,
+    "tests": 12029,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "6a3b58b",
+    "modules": 618,
+    "tests": 12029,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

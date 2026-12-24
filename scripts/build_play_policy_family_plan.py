@@ -1631,6 +1631,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
      'note': 'OM1 の規約に、選んだワザを使えなくする効果の経路を加えたもの'},
 })
+# v0.451（docs/play-convention-tr134-v0.451.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.450.md）の R2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-PREVENTED-EFFECT-STATUS-COINS-FLIPPED": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.451.0',
+     'set': ['CS-KYUURA-PLAY-TR134', 1],
+     'document': 'docs/play-convention-tr134-v0.451.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.450.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-PREVENTED-EFFECT-STATUS-COINS-FLIPPED', 1],
+     'scenes': ['UNRESOLVED_PREVENTED_EFFECT_COIN'],
+     'note': 'HC3 の規約に、特殊状態だけを決めるワザ全体の 2 枚以上のコインの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
