@@ -2158,11 +2158,11 @@ def log_problems(state) -> list[str]:
             effect = window_effect
             program = _program_of(effect)
             damaged = (window["damage:opponent"] + window["damage:self"] + window["prevented:opponent_active"] + window["prevented:self"]
-                       + window["evade_check"])
+                       + window["evade_check"] + window["damage_dodged"])
             position = "before" if isinstance(effect, DiscardEnergyThenDamage) else _discard_position(program)
             if position == "before" and damaged:
                 problems.append(f"{e['turn']} 番のワザのエネルギーのトラッシュが、そのワザのダメージの要素のあと")
-            if position == "after" and not (window["damage:opponent"] + window["prevented:opponent_active"] + window["attack_evaded"]):
+            if position == "after" and not (window["damage:opponent"] + window["prevented:opponent_active"] + window["attack_evaded"] + window["damage_dodged"]):
                 problems.append(f"{e['turn']} 番のワザのエネルギーのトラッシュが、そのワザの相手へのダメージの要素より前")
             bench_discard = ((isinstance(effect, OptionalDiscardEnergyBonusDamage) and effect.include_bench or isinstance(effect, E.DiscardFieldEnergyThenCoinsDamage))
                              and e["player"] == attack_event["player"]
@@ -2208,6 +2208,8 @@ def log_problems(state) -> list[str]:
         else:
             if not (kind == "bench_from_deck" and "power" in e):  # v0.368: 特殊能力（［ぶんれつ］）で出したものは、1 回のワザの処理の数に入れない（2 匹が別々に出せる）
                 window[kind] += 1
+            if _damage_dodged(e):
+                window["damage_dodged"] += 1  # v0.449: 受けるときのコイン（かわすなど）で、ワザのダメージを受けなかった（ダメージの要素の結果）
             if kind == "convention_applied" and e.get("convention") in TR35_RULES:
                 window["tr35:cards"] += len(e.get("cards") or ()) - 1
             if kind == "attack_failed" and e.get("reason") == "attack_check":
@@ -3559,6 +3561,32 @@ def log_problems(state) -> list[str]:
         elif isinstance(effect, E.CoinChooseOwnPokemonHealAll) and (w["flips"][key] != 1 or (w["heads"][key] == 0 and healed)):
             found.append(f"{where}: コイン {w['flips'][key]} 枚・「おもて」{w['heads'][key]} 枚で、とりのぞいたポケモン {sorted(healed)}")
         return found
+
+    def v449_switched(e: dict) -> None:
+        """v0.449（docs/audit-ninja-trick-v0.449.md）: 変わり身の術の入れ替えは、ワザのダメージ・効果より前（カードの文面の「そのワザのダメージや効果は、入れ替えの後でおこる」）。宣言の時点の
+        相手の対戦ポケモン・控えを写した窓を、入れ替えのあとの場に合わせる。"""
+        old, new = e["pokemon_id"], e["new_pokemon_id"]
+        for w in (v104_window, v105_window, v106_window, v107_window, v108_window):
+            if w is None or w["opponent"] != old or e["player"] == w["player"]:
+                continue
+            w["opponent"] = new
+            if "damage" in w:
+                w["damage"][new] = damage.get(new, 0)
+            if "units" in w:
+                w["units"] = v105_units(new)
+            if "opp_bench" in w:
+                w["opp_bench"] = [old if p == new else p for p in w["opp_bench"]]
+            if "opp_exclusive" in w:
+                w["opp_exclusive"], w["opp_poisoned"] = exclusive.get(new), new in poisoned
+        for w in (v115_window, v116_window):
+            if w is None or w["opp_active"] != old or e["player"] == w["player"]:
+                continue
+            w["opp_active"], w["opp_bench"] = new, (w["opp_bench"] - {new}) | {old}
+            if "opp_active_energy" in w:
+                w["opp_active_energy"] = list(energy.get(new, ()))
+        w = v121["window"]
+        if w is not None and w["defender"] == old and e["player"] != w["player"]:
+            w["defender"] = new
 
     def v104_problems(e: dict) -> list[str]:
         """v0.104: 回復のワザ（あまいみつ・ミルクのみ・おひるね・ひとやすみ・かいふく・ねむる・やさしいうた。相手のワザとして使ったものも）の、とりのぞいた対象と数・取り除くかの
@@ -7656,6 +7684,8 @@ def log_problems(state) -> list[str]:
         problems.extend(v101_problems(e))  # v0.101: ［KEEP］
         problems.extend(v102_problems(e))  # v0.102: ［グリーンシールド］・［ニュートラルダメージ］
         problems.extend(v103_problems(e))  # v0.103: ［ニュートラルシールド］
+        if e["kind"] == "ninja_trick":
+            v449_switched(e)
         problems.extend(v104_problems(e))  # v0.104: 回復のワザ・フラワーダンス
         problems.extend(v105_problems(e))  # v0.105: 回復のあとの山札からの進化・与えたぶんの回復・プレゼント
         problems.extend(v106_problems(e))  # v0.106: 数とコインの組み合わせ（カウンター・表・カードの枚数・取ったサイド・同じコインの自分へのダメージ・名前の数）
