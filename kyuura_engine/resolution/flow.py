@@ -26,7 +26,7 @@ from ..commands import EndTurn, PromoteActive, ResolveDecision, TakePrize, UseAt
 from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DEFERRED_ORDER, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, KO_PREVENTION, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
 from ..coins import CoinSide, flip_coins
 from .. import effects as E
-from ..effects import (AttackKey, AttackUse, PowerKey, usable_ninja_tricks, attach_converted_energy, attack_rebellion_powers, counts_as_knockout, dormant_scram, max_hp,
+from ..effects import (AttackKey, AttackUse, PowerKey, usable_ninja_tricks, attach_converted_energy, attack_rebellion_powers, counts_as_knockout, dormant_scram, scram_slots, max_hp,
                        received_modifiers_log, received_power_damage, retreat_trap_powers, stadium_attack_coin_available, status_at_attack_blocked)
 from ..errors import IllegalActionError, UnsupportedError
 from ..state import AttackEffectGuard, BenchAttackDamageGuard, BenchPowersStopped, BenchProtection, GameState, Phase, PowersStopped, StatusImmunityNextTurn, ZeroDamageAtLeast
@@ -45,7 +45,7 @@ from ..persistent import RETURN_IN_PLAY_TO_DECK, attack_coin_checks, destiny_bon
 from .kernel import effect_ko_entries, restore_effect_ko
 from .kernel import (DryRunComplete, Resolution, post_knockout_order_lookup, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
                      focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
-                     knockout_survivals_of, ko_prevention_offers, scram_restored_question, settle_scram, survive_knockout, time_travel_due, track_ko)
+                     knockout_survivals_of, ko_prevention_offers, record_scram_back, scram_restored_question, settle_scram, survive_knockout, time_travel_due, track_ko)
 from .programs import (
     resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ko_prevention, apply_ninja_trick, decision_index, declare, discard_timing_convention, ko_prevention_lookup, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
                        with_stadium_self_damage)
@@ -1018,7 +1018,7 @@ def _knock_out_after_attack(res: Resolution) -> None:
     settle_replacement_poisons(state, gone)  # v0.119: 「ガスばくはつ」の記録（このワザで「きぜつ」したポケモンだけ残す）
     candidates = capture_post_knockout(res, gone)
     gone = gone + transform_reverted_with(res, gone)  # v0.323: 変身のもとがきぜつして、もどって HP がのっているダメージ以下になるポケモン（TK1 の続行規約）
-    _after_knockouts(res, _knock_out_all(state, gone, simultaneous=len(gone) > 1), None, candidates)
+    _after_knockouts(res, _knock_out_all(res, gone, simultaneous=len(gone) > 1), None, candidates)
 
 
 TRANSFORM_SOURCE_KNOCKED_PATH, TRANSFORM_PROMOTED_PATH = "source_knocked_out", "promoted"  # v0.323: TK1 の続行規約の経路
@@ -1121,19 +1121,22 @@ def apply_replacement_poison(res: Resolution, owner: int, promoted) -> None:
         poison(state, owner, promoted, effect=str(key))
 
 
-def _knock_out_all(state: GameState, gone, **how) -> list[int]:
+def _knock_out_all(res: Resolution, gone, **how) -> list[int]:
     """きぜつした (持ち主, ポケモン) をきぜつの処理（トラッシュ）に送り、サイドを取るプレイヤーの並びを返す（きぜつ 1 匹につき相手側のプレイヤー 1 人。p.323）。
     v0.47: カウントされないきぜつ（なにかの化石・ピッピ人形。``effects.counts_as_knockout``。トラッシュの前に、場にいるうちに聞く）では、相手はサイドを取らない。
     v0.93: AL1 のポケモンがいれば、どれもトラッシュに送る前に止める（ワザのあとは ``_finish_attack`` が先に問いにする。ポケモンチェックは ``procedures._pokemon_check_plan`` がダメージの前に対戦を止める）。"""
+    state = res.state
     error = _leave_lock_knockout_error(state, gone)
     if error is not None:
         raise error
+    before = state.clone() if scram_slots(state) else None  # v0.458: かがくへんかガスの発生源がきぜつして、［ずらかる］の力がもどる（SC2 の続行規約の記録）
     prize_takers = []
     for owner, pokemon in gone:
         counted = counts_as_knockout(state, pokemon)
         PR.knock_out(state, owner, pokemon, counted=counted, **how)
         if counted:
             prize_takers.append(1 - owner)
+    record_scram_back(res, before)
     return prize_takers
 
 
@@ -1253,7 +1256,7 @@ def _next_promotion_or_end(res: Resolution, queue: tuple, then) -> None:
         res.trace.record(Suspended(PROMOTE_ACTIVE, PROMOTE_ACTIVE, queue[0]))
         return
     if then == NEXT_TURN:
-        PR.pokemon_check_sleep_and_paralysis(state)  # ポケモンチェックの 3・4 と次の番（v0.13 の部品）
+        _sleep_and_paralysis(res)
     elif then == CONTINUE_TURN:
         state.phase = Phase.MAIN  # v0.42: 特殊能力の処理のあと。番は終わらない（p.311・p.323）
     else:
@@ -1296,7 +1299,7 @@ def after_power(state: GameState, ctx: Context, *, knock_outs: bool, converted=N
             candidates = capture_post_knockout(res, gone)
         except OpenQuestion as question:
             raise to_error(question.key, question.detail, question.error) from None
-        _after_knockouts(res, _knock_out_all(state, gone, timing="power"), CONTINUE_TURN, candidates)
+        _after_knockouts(res, _knock_out_all(res, gone, timing="power"), CONTINUE_TURN, candidates)
         return
     if any(state.players[p].active is None for p in PLAYERS):
         _next_prize_or_judge(res, (), CONTINUE_TURN, ())
@@ -1353,7 +1356,7 @@ def after_energy(state: GameState, ctx: Context) -> None:
         candidates = capture_post_knockout(res, gone)
     except OpenQuestion as question:
         raise to_error(question.key, question.detail, question.error) from None
-    _after_knockouts(res, _knock_out_all(state, gone, timing="energy"), CONTINUE_TURN, candidates)
+    _after_knockouts(res, _knock_out_all(res, gone, timing="energy"), CONTINUE_TURN, candidates)
 
 
 # ---------------------------------------------------------------- トレーナーの使用のあと（v0.50。docs/mew-devolution-spray-v0.50.md 4 章）
@@ -1398,7 +1401,7 @@ def after_trainer(state: GameState, ctx: Context) -> None:
         candidates = capture_post_knockout(res, gone)
     except OpenQuestion as question:
         raise to_error(question.key, question.detail, question.error) from None
-    _after_knockouts(res, _knock_out_all(state, gone, timing="trainer"), CONTINUE_TURN, candidates)
+    _after_knockouts(res, _knock_out_all(res, gone, timing="trainer"), CONTINUE_TURN, candidates)
 
 
 def _trainer_damaged(state: GameState) -> set[int]:
@@ -1436,7 +1439,7 @@ def after_effects(state: GameState, ctx: Context) -> None:
         candidates = capture_post_knockout(res, gone)
     except OpenQuestion as question:
         raise to_error(question.key, question.detail, question.error) from None
-    _after_knockouts(res, _knock_out_all(state, gone, timing="entry"), CONTINUE_TURN, candidates)
+    _after_knockouts(res, _knock_out_all(res, gone, timing="entry"), CONTINUE_TURN, candidates)
 
 
 def settle_after_retreat(state: GameState, ctx: Context, player: int, retreated: int) -> None:
@@ -1455,7 +1458,7 @@ def settle_after_retreat(state: GameState, ctx: Context, player: int, retreated:
         candidates = capture_post_knockout(res, gone)
     except OpenQuestion as question:
         raise to_error(question.key, question.detail, question.error) from None
-    _after_knockouts(res, _knock_out_all(state, gone, timing="retreat"), CONTINUE_TURN, candidates)
+    _after_knockouts(res, _knock_out_all(res, gone, timing="retreat"), CONTINUE_TURN, candidates)
 
 
 def _settle_outside_attack(res: Resolution) -> None:
@@ -1529,7 +1532,7 @@ def after_retreat(state: GameState, ctx: Context, player: int, retreated) -> Non
         candidates = capture_post_knockout(res, gone)
     except OpenQuestion as question:
         raise to_error(question.key, question.detail, question.error) from None
-    _after_knockouts(res, _knock_out_all(state, gone, timing="retreat"), CONTINUE_TURN, candidates)
+    _after_knockouts(res, _knock_out_all(res, gone, timing="retreat"), CONTINUE_TURN, candidates)
 
 
 def settle_after_stadium(state: GameState, ctx: Context) -> None:
@@ -1542,7 +1545,7 @@ def settle_after_stadium(state: GameState, ctx: Context) -> None:
         candidates = capture_post_knockout(res, gone)
     except OpenQuestion as question:
         raise to_error(question.key, question.detail, question.error) from None
-    _after_knockouts(res, _knock_out_all(state, gone, timing="trainer"), CONTINUE_TURN, candidates)
+    _after_knockouts(res, _knock_out_all(res, gone, timing="trainer"), CONTINUE_TURN, candidates)
 
 
 def after_stadium(state: GameState, ctx: Context) -> None:
@@ -1620,11 +1623,18 @@ def _pokemon_check(res: Resolution) -> None:
         if any(state.players[p].active is None for p in PLAYERS):
             _next_prize_or_judge(res, (), NEXT_TURN, ())  # v0.61: ［ずらかる］でバトル場が空いた（交代のあと、ポケモンチェックの 3・4 → 次の番）
             return
-        PR.pokemon_check_sleep_and_paralysis(state)
+        _sleep_and_paralysis(res)
         return
     candidates = capture_post_knockout(res, knocked)
     knocked = knocked + transform_reverted_with(res, knocked, E.TRANSFORM_CHECK_PATH)  # v0.352（TK1 の続行規約）: 変身のもとがきぜつして、いっしょに「きぜつ」するポケモン
-    _after_knockouts(res, _knock_out_all(state, knocked, timing="pokemon_check"), NEXT_TURN, candidates)
+    _after_knockouts(res, _knock_out_all(res, knocked, timing="pokemon_check"), NEXT_TURN, candidates)
+
+
+def _sleep_and_paralysis(res: Resolution) -> None:
+    """ポケモンチェックの 3・4 と次の番（v0.13 の部品）。v0.458: ねむり・マヒからの回復で［ずらかる］の力がもどったら、SC2 の続行規約の記録を書く。"""
+    before = res.state.clone() if scram_slots(res.state) else None
+    PR.pokemon_check_sleep_and_paralysis(res.state)
+    record_scram_back(res, before)
 
 
 def _end_turn_command(ctx: Context, state, cmd: EndTurn) -> None:
@@ -1905,7 +1915,7 @@ def _resume_promote(res: Resolution, decision, cont: codec.AftermathContinuation
                 candidates = capture_post_knockout(res, gone)
             except OpenQuestion as question:
                 raise to_error(question.key, question.detail, question.error) from None
-            _after_knockouts(res, _knock_out_all(state, gone, timing="power"), cont.then, candidates)
+            _after_knockouts(res, _knock_out_all(res, gone, timing="power"), cont.then, candidates)
             return
         if state.players[decision.player].active is None:
             _next_prize_or_judge(res, cont.remaining, cont.then, ())
@@ -1919,7 +1929,7 @@ def _resume_promote(res: Resolution, decision, cont: codec.AftermathContinuation
             candidates = capture_post_knockout(res, gone)
         except OpenQuestion as question:
             raise to_error(question.key, question.detail, question.error) from None
-        _after_knockouts(res, _knock_out_all(state, gone, timing="transform"), cont.then, candidates)
+        _after_knockouts(res, _knock_out_all(res, gone, timing="transform"), cont.then, candidates)
         return
     _next_promotion_or_end(res, cont.remaining, cont.then)
 

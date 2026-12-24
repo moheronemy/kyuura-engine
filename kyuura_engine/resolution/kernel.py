@@ -169,7 +169,9 @@ class Resolution:
         # v0.61: ［ずらかる］（``effects.ReturnToDeckAtRemainingHp``）。``dormant`` はコマンドの始めに、残りHPが「10」で力が消えていた場のポケモンの番号（SC2 の比べのもと。
         # 渡さなければ、この解決を作った時点の状態から求める。コマンドの途中で作る解決（特殊能力・トレーナー・にげるのあと）は、コマンドの入口の状態から求めて渡す）。
         # ``scram_touched`` は、この解決のダメージで、力がはたらいたまま残りHPが「10」になった場のポケモンの番号（ダメージの処理のまとまりの途中で「10」を通ったか。SC1）
+        # v0.458（docs/scram-power-return-v0.458.md）: ``dormant_later`` は、この解決の途中で残りHPが「10」になり、［ずらかる］を確かめた時点（``settle_scram``）で力が消えていた場のポケモンの番号
         self.dormant: frozenset[int] = E.dormant_scram(state) if dormant is None else dormant
+        self.dormant_later: set[int] = set()
         self.scram_touched: set[int] = set()
         # v0.61: 決定をまたいで運んだ、HP 以上になった場のポケモンのきぜつの原因（番号 → (原因の枠のプレイヤー, ダメージを与えたポケモン, ワザの分類か)）。決定の前の
         # ``knocked_by`` の枠は残らないので、［ファイナルビーム］の候補はこれで求める（``AttackRun.suspend``・``restore``）
@@ -603,7 +605,8 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[in
     ［ファイナルビーム］のダメージのあと・特殊能力・エネルギー・トレーナー・にげる・ポケモンチェックのどくのあと。
 
     - 決まった時点のあいだに残りHPが「10」を通って変わった（「10」になったあと、同じまとまりでさらにダメージを受けた）なら、はたらく時点で結果が変わるので SC1
-    - コマンドの始めに残りHPが「10」で力が消えていて、今もどった（``res.dormant``）なら SC2
+    - コマンドの始めに残りHPが「10」で力が消えていて、今もどった（``res.dormant``）なら SC2。v0.458: 前の時点で残りHPが「10」になっていて力が消えていた（``res.dormant_later``）なら、
+      同じ解決の中で力がもどっても同じ（続行規約があれば、ここで記録を書いてはたらかせない）
     - ワザの途中（``rest`` がワザの残りの要素）なら、残りの要素がどれもポケモンによらないもの（``independent_of_pokemon``。スタジアムのトラッシュ）でなければ SC1。2 匹以上が
       同時にもどるなら、山札を切る順番が決まらないので SC1
     - v0.326（docs/play-convention-tr48-v0.326.md。決定用の一覧の H7）: ワザの途中でもどるのが、ワザを使ったプレイヤーの相手のポケモン 1 匹だけで、事例 ``command`` の続行規約があれば、
@@ -617,8 +620,10 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[in
         if not E.scram_due(state, pokemon, slot):
             if pokemon.pokemon_id in touched:
                 raise res.question("scram_timing", f"ポケモン {pokemon.pokemon_id} の残りHPが「10」を通って変わった")
+            res.dormant_later.discard(pokemon.pokemon_id)
             continue
         if not E.scram_working(state, pokemon, slot):
+            res.dormant_later.add(pokemon.pokemon_id)
             continue
         if pokemon.pokemon_id in res.dormant and pokemon.pokemon_id not in touched and E.scram_restored_lookup(state) is not None:
             continue  # v0.354（SC2 の続行規約）: 力がもどっても、はたらかせない（記録はコマンドの終わりに書く）
@@ -627,6 +632,12 @@ def settle_scram(res: Resolution, *, rest: tuple | None = None, attack: tuple[in
         from ..conventions import record_application
         from ..persistent import leave_lock
 
+        if pokemon.pokemon_id in res.dormant_later and pokemon.pokemon_id not in touched:
+            restored = E.scram_restored_lookup(state)
+            if restored is None:
+                raise res.question("scram_power_restored", f"ポケモン {pokemon.pokemon_id}")
+            record_application(state, restored, player=owner, pokemon_id=pokemon.pokemon_id, amount=pokemon.damage)
+            continue
         if leave_lock(state, owner, pokemon) is not None:
             # v0.93（AL3）: 「バトル場をはなれられない」効果を受けたバトル場のポケモンは、山札にもどれない。もどれないまま、あとではたらくのかが決まらない
             # v0.419（docs/play-convention-tr113-v0.419.md）: 続行規約があれば、記録を書いてはたらかせない（残りHPが変わらないあいだ、あとからもはたらかない。``effects.scram_passed``）
@@ -681,6 +692,20 @@ def fire_scram(res: Resolution, owner: int, pokemon: PokemonInPlay, slot, *, shu
     remove_persistent_effects(state, owner, pokemon, RETURN_IN_PLAY_TO_DECK)
     if shuffle and not res.dry_run:
         shuffle_deck(state, owner, power=key)
+
+
+def record_scram_back(res: Resolution, before: GameState | None) -> None:
+    """v0.458（docs/scram-power-return-v0.458.md）: ``before``（きぜつの処理・ポケモンチェックの 3・4 の前の状態。なければ何もしない）で残りHPが「10」で力が消えていた［ずらかる］の力がもどったら、
+    SC2 の続行規約の記録を書く（はたらかせない）。コマンドの始めから「10」だったポケモン（``res.dormant``）の記録は、今までどおりコマンドの終わりに書く（``engine``）。規約がなければ、
+    もどる前に止めている（``scram_restored_question``・``procedures._recovery_stop``）ので、何もしない。"""
+    from ..conventions import record_application
+
+    lookup = None if before is None else E.scram_restored_lookup(res.state)
+    if lookup is None:
+        return
+    for owner, pokemon in E.scram_powers_back(before, res.state):
+        if pokemon.pokemon_id not in res.dormant:
+            record_application(res.state, lookup, player=owner, pokemon_id=pokemon.pokemon_id, amount=pokemon.damage)
 
 
 def scram_restored_question(res: Resolution, gone) -> None:
