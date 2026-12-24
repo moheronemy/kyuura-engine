@@ -425,7 +425,8 @@ class BattleFrenzyTest(unittest.TestCase):
 
         def board(**extra):
             me = spec(URSARING, (W, W), below=(TEDDIURSA,), **extra)
-            return table(me, bench=[spec(H.CHANSEY) for _ in range(5)], opponent=spec(H.HITMONCHAN), opponent_bench=[spec(H.CHANSEY) for _ in range(5)])
+            # v0.455: 同じ条件の控えはまとめて試すので、のっているダメージを変えて、どれも 1 匹ずつにする
+            return table(me, bench=[spec(H.CHANSEY, damage=10 * n) for n in range(5)], opponent=spec(H.HITMONCHAN), opponent_bench=[spec(H.CHANSEY, damage=10 * n) for n in range(5)])
 
         branches = []
         original = preflight.explore

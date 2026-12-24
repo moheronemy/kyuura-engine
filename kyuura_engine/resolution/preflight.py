@@ -29,6 +29,9 @@ docs/energy-bomb-preflight-v0.424.md）。``Oracle`` の ``group`` が偽なら�
 
 v0.446: 「ファイヤーラッシュ」のトラッシュの決定は、特殊能力のない控えについている同じ基本エネルギーカードを、枚数だけにまとめる（``programs.DiscardFieldEnergyAnyNumber.dry_choices``。
 docs/fire-rush-preflight-v0.446.md）。``group`` が偽なら、これもまとめない。
+
+v0.455: 「だいらんとう」の 1 匹 1 枚のコインは、面を入れかえても結果が同じ控え（``programs.CoinPerPokemonInPlay.coin_classes``）の中では、「うら」→「おもて」の順の並びだけを試す
+（``Oracle.coin_classes``。docs/battle-frenzy-preflight-v0.455.md）。``group`` が偽なら、これもまとめない。
 """
 
 from __future__ import annotations
@@ -92,6 +95,20 @@ class Oracle:
             return tuple(self._next(2) for _ in range(count))
         heads = self._next(count + 1)
         return (0,) * (count - heads) + (1,) * heads
+
+    def coin_classes(self, classes: tuple[int, ...]) -> tuple[int, ...]:
+        """面を入れかえても結果が同じ組 ``classes`` のあるコイン（v0.455。``coins.flip_coins`` の ``classes``）。前から 1 枚ずつ選び、同じ組の前のコインが「おもて」なら、値を使わずに
+        「おもて」にする。試す並びは、面を入れかえた並びのうち、1 枚ずつ試す先読みで最初に試すものだけ（だから、当たる問いと理由の文が 1 枚ずつ試すときと同じになる）。"""
+        if not self.group:
+            return tuple(self._next(2) for _ in classes)
+        bits: list[int] = []
+        heads: set[int] = set()
+        for label in classes:
+            bit = 1 if label in heads else self._next(2)
+            if bit:
+                heads.add(label)
+            bits.append(bit)
+        return tuple(bits)
 
     def coin_run(self, classes) -> int:
         """「うら」が出るまで投げるコイン（v0.64。``coins.flip_until_tails``）。台本の 1 つの値で、「おもて」の数の組の代表（``resolution.unbounded``）の
@@ -193,6 +210,23 @@ class RecordingRandom:
     def coin_group(self, count: int) -> tuple[int, ...]:
         bits = tuple(self._rng.getrandbits(1) for _ in range(count))
         self.tokens.append((sum(bits), count + 1))
+        return bits
+
+    def coin_classes(self, classes: tuple[int, ...]) -> tuple[int, ...]:
+        """v0.455: 元の乱数で 1 枚ずつ投げた結果をそのまま返し、同じ組の中で「うら」→「おもて」の順に並べかえた並びを、``Oracle.coin_classes`` と同じ値の意味で記録する（面を入れかえても
+        結果は同じなので、実際の処理が試した結果はその並びのもの。2 つめからの「おもて」は値を使わない）。"""
+        bits = tuple(self._rng.getrandbits(1) for _ in classes)
+        tails = {label: sum(1 for other, bit in zip(classes, bits) if other == label and not bit) for label in set(classes)}
+        heads: set[int] = set()
+        for label in classes:
+            if label in heads:
+                continue
+            if tails[label]:
+                tails[label] -= 1
+                self.tokens.append((0, 2))
+            else:
+                heads.add(label)
+                self.tokens.append((1, 2))
         return bits
 
     def record_run(self, classes) -> tuple[int, ...]:

@@ -70,6 +70,7 @@ def flip_coins(
     card: int,
     pokemon_id: int | None = None,
     by_heads: bool = False,
+    classes: tuple[int, ...] | None = None,
 ) -> CoinFlips:
     """コインを ``count`` 枚、1 枚ずつ投げて、結果を返す。1 枚ごとに ``coin_flip`` をログに残す。
 
@@ -85,15 +86,22 @@ def flip_coins(
       値として記録する。どちらでも、ここで残すログ・返す結果の形は同じ。ふつうの乱数（``random.Random``）は ``coin_group`` を持たないので、
       実際の対戦では今までどおり 1 枚ずつ ``getrandbits(1)``
 
+    - ``classes``（v0.455。docs/battle-frenzy-preflight-v0.455.md）: コインごとの組の番号（``count`` 個）。同じ組のコインは、面を入れかえても結果が同じ。先読みの乱数は、組の中では
+      「うら」→「おもて」の順の並びだけを試し、記録する乱数は、実際の結果（そのまま返す）を同じ組の中でその順に並べかえた並びを記録する。実際の対戦の投げ方・ログは変わらない
+
     枚数・プレイヤーが正しくなければ、乱数を使う前に ``ValueError``（効果の実装の誤り。プレイヤーの
     操作の誤りではない）。
     """
+    if classes is not None and (by_heads or len(classes) != count):
+        raise ValueError(f"コインの組 {classes!r} は、「おもて」の数でまとめない {count} 枚のコインに 1 つずつ")
     if not isinstance(count, int) or isinstance(count, bool) or count < 1:
         raise ValueError(f"投げるコインの枚数は 1 以上の整数（{count!r}）")
     if player not in (0, 1):
         raise ValueError(f"コインを投げるプレイヤーは 0 か 1（{player!r}）")
     group = getattr(type(state.rng), "coin_group", None) if by_heads and count > 1 else None
     bits = tuple(state.rng.coin_group(count)) if group is not None else None
+    if classes is not None and len(set(classes)) < count and getattr(type(state.rng), "coin_classes", None) is not None:
+        bits = tuple(state.rng.coin_classes(tuple(classes)))
     if bits is not None and (len(bits) != count or any(bit not in (0, 1) for bit in bits)):
         raise RuntimeError(f"まとめて投げたコインの結果 {bits!r} が {count} 枚の 0・1 ではない（エンジンの不具合）")
     results = []
