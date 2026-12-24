@@ -413,7 +413,8 @@ def _after_declaration(res: Resolution, player: int, attacker, key: AttackKey, a
     # v0.290（docs/play-convention-tr40-v0.290.md）: 時点の決まらない「はがす」要素（HC1）を、続行規約でワザの効果として扱うとき、その規約（なければ None）。コインでワザが失敗したら
     # はがさない（要素を処理しない）ので、失敗のあとに規約の記録を書く
     removal_lookup = discard_timing_convention(program, state)
-    if baby is not None and _baby_rule_failed(res, player, attacker, key, baby, coin_stadium):  # v0.114: GR-2000-P314-BABY-RULE
+    ordered = _stadium_coin_order(res, player, attacker, key, program, coin_stadium, baby)  # v0.443: クチバシティジムのコインを最後に投げる続行規約を当てたか
+    if baby is not None and _baby_rule_failed(res, player, attacker, key, baby, None if ordered else coin_stadium):  # v0.114: GR-2000-P314-BABY-RULE
         _removal_not_done(res, removal_lookup, player, attacker, key)
         _finish_attack(res, use)
         return
@@ -436,7 +437,7 @@ def _after_declaration(res: Resolution, player: int, attacker, key: AttackKey, a
         _finish_attack(res, use)
         return
     if coin_stadium is not None:
-        program = _stadium_attack_coin(res, player, attacker, key, program, coin_stadium)
+        program = _stadium_attack_coin(res, player, attacker, key, program, coin_stadium, ordered)
     if run is not None:
         # v0.291: コインの前に入れ替えを聞いた。クチバシティジムの「うら」の要素を入れた並びで、ワザの要素を処理する（入れ替えは聞き直さない）
         run.program = program
@@ -550,12 +551,29 @@ def _baby_rule_failed(res: Resolution, player: int, attacker, key: AttackKey, ba
     return True
 
 
-def _stadium_attack_coin(res: Resolution, player: int, attacker, key: AttackKey, program: tuple, stadium: int) -> tuple:
+def _stadium_coin_order(res: Resolution, player: int, attacker, key: AttackKey, program: tuple, stadium: int | None, baby) -> bool:
+    """v0.443（docs/play-convention-tr131-v0.443.md。VM1。決定用の一覧の Q6）: クチバシティジムのコインと、ワザを失敗させうるほかのコイン（ベイビィポケモンのルール・手順 4・手順 5）が重なるとき、
+    続行規約があれば、最初のコインの前に規約の記録を書いて True（ジムのコインは最後。失敗したら投げない）。［はんこう］・ワザの説明による失敗があるとき、規約がないときは False（今までどおり止まる）。"""
+    state = res.state
+    if stadium is None or baby is None and not attack_coin_checks(state, attacker) and not attacker.conditions.confused:
+        return False
+    if attack_rebellion_powers(state, attacker) or program_may_fail(program):
+        return False
+    from ..conventions import continuation_for, record_application
+
+    lookup = continuation_for(state, QUESTIONS["vermilion_attack_order"].code)
+    if lookup is None:
+        return False
+    record_application(state, lookup, player=player, source=str(key), pokemon_id=attacker.pokemon_id, card=stadium)
+    return True
+
+
+def _stadium_attack_coin(res: Resolution, player: int, attacker, key: AttackKey, program: tuple, stadium: int, ordered: bool = False) -> tuple:
     """クチバシティジムのコイン（v0.57。docs/stadiums-v0.57.md 6 章）。ワザの宣言（p.309 の手順 3）のあと・ワザの要素の前に、ワザを使ったプレイヤーが 1 枚投げる。結果は
     ``res.stadium_coin``（決定をまたいでも運ぶ。投げ直さない）。「おもて」なら相手の対戦ポケモンへのダメージに 6 段階の +10（``kernel.deal_damage``）、「うら」なら
     並びに自分へのダメージの要素を入れる（``programs.with_stadium_self_damage``）。手順 4・5・ワザの失敗との順番が決まらない場合（VM1）はコインの前に止める。"""
     state = res.state
-    if attack_coin_checks(state, attacker) or attack_rebellion_powers(state, attacker) or attacker.conditions.confused or program_may_fail(program):
+    if not ordered and (attack_coin_checks(state, attacker) or attack_rebellion_powers(state, attacker) or attacker.conditions.confused or program_may_fail(program)):
         raise res.question("vermilion_attack_order", f"ポケモン {attacker.pokemon_id}")
     heads = flip_coins(state, player, 1, source="stadium", effect=state.cards[stadium].card_id, card=stadium,
                        pokemon_id=attacker.pokemon_id).results[0] is CoinSide.HEADS

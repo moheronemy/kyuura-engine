@@ -1,0 +1,84 @@
+{
+ "format": "kyuura-play-convention-tr131/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr131-v0.443.md",
+ "branch": "claude/q6-vermilion-coin-order-v0443",
+ "base_commit": "b26f0c8",
+ "engine_version": "0.443.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.437.md",
+  "item": "Q6",
+  "statements": [
+   "案 A: 手順 4・5 のコインを先に投げる。どれかでワザが失敗したら、クチバシティジムのコインは投げない（10 ダメージもない）"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:3c832d630d5e8d1c9471029982ca26211e5311cb86086b19f477c5315635a993",
+  "scenes": [
+   "UNRESOLVED_VERMILION_GYM_ATTACK_ORDER"
+  ],
+  "paths": [],
+  "rulings": "VM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "card"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR131",
+  "version": 1,
+  "digest": "sha256:b7592ed13eac03ac81aeb96c1acdf6125ae2e9ee277d48fee66a3f0b0ef94759",
+  "members": 105,
+  "based_on": "CS-KYUURA-PLAY-TR130@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "980bb18",
+  "set": "CS-KYUURA-PLAY-TR131@1",
+  "games": 1,
+  "calls": [
+   60399
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr131_v0_443.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "980bb18",
+    "modules": 611,
+    "tests": 11968,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "a7fdfe2",
+    "modules": 611,
+    "tests": 11968,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
