@@ -1,0 +1,92 @@
+{
+ "format": "kyuura-play-convention-tr128/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr128-v0.440.md",
+ "branch": "claude/q2-mirror-move-growl-v0440",
+ "base_commit": "8779d5c",
+ "engine_version": "0.440.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.437.md",
+  "item": "Q2",
+  "statements": [
+   "案 A: 効果を与える。「このカード」は、オニスズメのことと読む。相手が、次の相手の番にオニスズメに与えるダメージは「-10」される"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-REFLECT-ONCE-GROWL",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:80889967ae8989d1c4808f1c213252e4132a7d52f8766c9987de66737636b771",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"
+  ],
+  "paths": [
+   "poison",
+   "retreat_lock",
+   "attack_check",
+   "damage_taken",
+   "leave_lock",
+   "leave_lock_source_active",
+   "reduced_damage"
+  ],
+  "rulings": "OM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR128",
+  "version": 1,
+  "digest": "sha256:b9e085c33f18f601299c7cb8c75d04058c56e0ac040fd8c0a30f2d1da1fe0cc8",
+  "members": 103,
+  "based_on": "CS-KYUURA-PLAY-TR127@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "105d8ed",
+  "set": "CS-KYUURA-PLAY-TR128@1",
+  "games": 1,
+  "calls": [
+   60887
+  ],
+  "rejections_before": 9,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 9,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr128_v0_440.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "105d8ed",
+    "modules": 608,
+    "tests": 11928,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "4384057",
+    "modules": 608,
+    "tests": 11928,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

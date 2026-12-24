@@ -9898,7 +9898,8 @@ class ReflectCheck(Element):
             code = QUESTIONS["mirror_move_lasting_effect"].code
             lookup = continuation_for(state, code)
             statuses = [kind for kind in record.reached if kind in (SLEEP, CONFUSION, PARALYSIS)]
-            if lasting in ([POISON], [E.RETREAT_LOCK_ELEMENT], [E.ATTACK_CHECK_ELEMENT], [E.DAMAGE_TAKEN_ELEMENT], [E.LEAVE_LOCK_ELEMENT]):
+            if lasting in ([POISON], [E.RETREAT_LOCK_ELEMENT], [E.ATTACK_CHECK_ELEMENT], [E.DAMAGE_TAKEN_ELEMENT], [E.LEAVE_LOCK_ELEMENT], [E.REDUCED_DAMAGE_ELEMENT]):
+                # v0.440（docs/play-convention-tr128-v0.440.md）: 「このカード」に与えるダメージがへる効果（TR128 からの集合）
                 # v0.367: 受けるダメージが「+20」される効果（TR76 からの集合）。v0.421: 「バトル場をはなれられない」効果（TR115 からの集合）
                 # v0.331（docs/play-convention-tr52-v0.331.md。決定用の一覧の H4）: どく・「にげる」の禁止・手順 4 のコインの効果も、その経路を持つ続行規約（TR52 からの集合）があれば、
                 # 1 度だけ与える。量・期間などは、受けたワザの説明（登録の要素）どおり。受けたワザのその効果の要素を 1 つに決められない・特殊状態もいっしょに受けたなら、今までどおり止める
@@ -9976,6 +9977,8 @@ LEAVE_LOCK_SOURCE_PATH = "leave_lock_source_active"  # v0.433: 「このカー�
 def reflected_path(element, kind: str) -> str:
     """v0.433（docs/play-convention-tr124-v0.433.md）: 受けた続く効果 ``kind`` を与える、OM1 の続行規約の経路。発生源の場所で決まる「バトル場をはなれられない」効果は、与えたあとの「このカード」を
     決めた規約（TR124 からの集合）だけが持つ別の経路にする（v0.421 の規約では、今までどおり止める）。"""
+    if kind == E.REDUCED_DAMAGE_ELEMENT and not element.until_turn_end:
+        return "reduced_damage_until_own_turn"  # v0.440: 「なきつく」（期限の書き方が違う）は、経路を持つ規約がまだない
     return LEAVE_LOCK_SOURCE_PATH if kind == E.LEAVE_LOCK_ELEMENT and element.while_source_active else kind
 
 
@@ -9991,7 +9994,7 @@ def received_element(run: AttackRun, record, kind: str):
         return None
     found = [element for element in builder(effect) if kind in element.opponent_elements]
     expected = {POISON: Status, E.RETREAT_LOCK_ELEMENT: OpponentRetreatLock, E.ATTACK_CHECK_ELEMENT: OpponentAttackCheck,
-                E.DAMAGE_TAKEN_ELEMENT: OpponentDamageTakenBonus, E.LEAVE_LOCK_ELEMENT: OpponentPeriodLock}[kind]
+                E.DAMAGE_TAKEN_ELEMENT: OpponentDamageTakenBonus, E.LEAVE_LOCK_ELEMENT: OpponentPeriodLock, E.REDUCED_DAMAGE_ELEMENT: OpponentReducedDamage}[kind]
     if len(found) != 1 or type(found[0]) is not expected or kind == E.LEAVE_LOCK_ELEMENT and found[0].ends_on:
         return None
     return found[0]
@@ -10027,6 +10030,8 @@ class ReflectedOpponentLock(Element):
         source = received_element(run, record, self.element)
         if self.element == E.DAMAGE_TAKEN_ELEMENT:
             given = OpponentDamageTakenBonus(source.amount, source.start, source.end)  # v0.367: 量と、使った番から数える長さは、受けたワザの要素の値
+        elif self.element == E.REDUCED_DAMAGE_ELEMENT:
+            given = OpponentReducedDamage(source.amount, until_turn_end=source.until_turn_end)  # v0.440: 「このカード」は、「オウムがえし」を使ったポケモン（発生源）
         elif self.element == E.LEAVE_LOCK_ELEMENT:
             # v0.421: 長さ・きぜつの例外も同じ。コインは投げない。v0.433: 「このカードがバトル場にいるかぎり」の「このカード」は、「オウムがえし」を使ったポケモン（発生源）
             given = OpponentPeriodLock(source.lock, source.start, source.end, source.while_source_active, knockout_exception=source.knockout_exception)
@@ -12383,7 +12388,8 @@ BUILDERS: dict[type, Any] = {
                                          ReflectedLasting(SLEEP), ReflectedLasting(CONFUSION),
                                          ReflectedPoison(POISON), ReflectedOpponentLock(E.RETREAT_LOCK_ELEMENT), ReflectedOpponentLock(E.ATTACK_CHECK_ELEMENT),  # v0.331
                                          ReflectedOpponentLock(E.DAMAGE_TAKEN_ELEMENT),  # v0.367
-                                         ReflectedOpponentLock(E.LEAVE_LOCK_ELEMENT)),  # v0.421
+                                         ReflectedOpponentLock(E.LEAVE_LOCK_ELEMENT),  # v0.421
+                                         ReflectedOpponentLock(E.REDUCED_DAMAGE_ELEMENT)),  # v0.440
     E.DamageThenReturnOpponentToHand: lambda e: (Damage(OPP, Printed()), ReturnOpponentToHand()),
     # v0.72（docs/status-coins-effect-reuse-v0.72.md）
     E.CoinsHeadsTimesBonusDamage: lambda e: (Damage(OPP, PrintedPlusHeadsTimes(e.coins, e.per)),),

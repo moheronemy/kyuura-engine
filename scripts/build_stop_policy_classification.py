@@ -1968,6 +1968,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-FLASH-SEARCH-DECK-SHORT@1: 「自分の山札の上からカードを3枚見る。その中から好きなカードを1枚選び出し、自分の手札に加える。その後、その山札をよく切る。」というワザで、山札が 3 枚より少なければ、あるだけ見て、その中から 1 枚を手札に加え、山札を切る。0 枚なら何もしない。「みらいよち」「みずかき」は、PC-ATTACK-DECK-TOP-SHORT@1 と同じ。",
      "reading": "停止コード UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）で止める箇所（programs.attack_deck_top_short）のうち、v0.361 の経路と、programs.LookTopTakeOne（経路 own_take_one_looked）。厳密側の停止は active のまま"},
 ]
+# v0.440（docs/play-convention-tr128-v0.440.md）: オニスズメの「オウムがえし」で、受けた「なきごえ」の「-10」の効果も、1 度だけ与える続行規約の採用（2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q2 の案 A）。この記録は実装と同じ単位で入力へ
+TR128_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-24",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q2 の案 A: 効果を与える。「このカード」は、オニスズメのことと読む。相手が、次の相手の番にオニスズメに与えるダメージは「-10」される。入れ方は続行規約・1 項目 1 版。規約 PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1・集合 CS-KYUURA-PLAY-TR128@1・TR128 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR128-SET", "source": TR128_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR128@1（CS-KYUURA-PLAY-TR127@1 の 103 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 をこの規約に入れかえた 103 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR128@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR128-MIRROR-MOVE-REFLECT-ONCE-GROWL", "source": TR128_AGREEMENT_SOURCE,
+     "statement": "PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1: オニスズメの「オウムがえし」は、受けた続く効果が、「次の相手の番でこのカードにダメージを与える時、そのダメージが「-10」される」効果 1 つだけのときも、それを 1 度だけ与える。「このカード」は、「オウムがえし」を使ったポケモンとする。ほかの場面は、PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）で止める箇所（programs.ReflectCheck）のうち、v0.433 の経路と、受けた「なきごえ」の効果（経路 reduced_damage）。ほかの続く効果・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2242,6 +2254,8 @@ DECISION_STATUS["DEC-NULLIFIED-COINS"]["agreements"].append("AGR-PLAY-TR126-PREV
 DECISION_STATUS["DEC-NULLIFIED-COINS"]["note"] += "。v0.438: UNRESOLVED_PREVENTED_EFFECT_COIN（HC3）のうち、相手の対戦ポケモンの特殊状態だけを決めるワザ全体のコイン 1 枚を、CS-KYUURA-PLAY-TR126@1 の規約 PC-PREVENTED-EFFECT-STATUS-COIN-FLIPPED@1（使える。コインは投げる。「おもて」でも、相手は「どく」にも「マヒ」にもならない。v0.405 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-STATED-COUNT-SHORT"]["agreements"].append("AGR-PLAY-TR127-FLASH-SEARCH-DECK-SHORT")  # v0.439
 DECISION_STATUS["DEC-STATED-COUNT-SHORT"]["note"] += "。v0.439: UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）のうち、自分の山札の上を見て 1 枚を手札に加えるワザを、CS-KYUURA-PLAY-TR127@1 の規約 PC-FLASH-SEARCH-DECK-SHORT@1（使える。あるだけ見て、その中から 1 枚を手札に加える。残りがあれば、山札を切る。v0.361 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR128-MIRROR-MOVE-REFLECT-ONCE-GROWL")  # v0.440
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.440: UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）のうち、受けた「なきごえ」の効果を与える場面を、CS-KYUURA-PLAY-TR128@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1（効果を与える。「このカード」は、オニスズメのことと読む。相手が、次の相手の番にオニスズメに与えるダメージは「-10」される。v0.433 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4751,6 +4765,17 @@ UPDATES = [
                          'UNRESOLVED_ATTACK_DECK_TOP_SHORT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR127-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.440.0',
+     'work': 'オニスズメの「オウムがえし」で、受けた「なきごえ」の「-10」の効果も、1 度だけ与える続行規約 1 件（OM1。決定用の一覧の Q2）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR128@1）',
+     'document': 'docs/play-convention-tr128-v0.440.md',
+     'base': {'commit': '8779d5c', 'branch_of_base': 'main（0.439.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR128-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR128-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
