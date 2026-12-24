@@ -2028,6 +2028,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-MIRROR-MOVE-REFLECT-HEAL@1: オニスズメの「オウムがえし」は、前の相手の番に相手のワザでとりのぞかれたダメージカウンターと同じ数を、相手の対戦ポケモンからとりのぞく（足りなければ、あるだけ）。いっしょに受けたダメージは先に、特殊状態はあとに与える。",
      "reading": "停止コード UNSUPPORTED_MIRROR_MOVE_EFFECT で止める箇所（programs.ReflectCheck）のうち、与え方のない効果が回復だけのとき。ほかの効果・厳密側の停止は active のまま"},
 ]
+# v0.445（docs/play-convention-tr133-v0.445.md）: オニスズメの「オウムがえし」で、受けた「選んだワザを使えない」効果を、相手のワザを新しく 1 つ選んで与える続行規約の採用（2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q1 の案 A）。この記録は実装と同じ単位で入力へ
+TR133_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-24",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q1 の案 A: 「オウムがえし」を使うプレイヤーが、相手のワザを新しく 1 つ選ぶ。相手は、次の相手の番、そのワザを使えない。コインは投げない。入れ方は続行規約・1 項目 1 版。規約 PC-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK@1・集合 CS-KYUURA-PLAY-TR133@1・TR133 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR133-SET", "source": TR133_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR133@1（CS-KYUURA-PLAY-TR132@1 の 106 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1 をこの規約に入れかえた 106 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR133@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR133-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK", "source": TR133_AGREEMENT_SOURCE,
+     "statement": "PC-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK@1: オニスズメの「オウムがえし」は、受けた続く効果が、「相手のワザを1つ選ぶ。次の相手の番、そのワザを使えない」効果 1 つだけのときも、それを 1 度だけ与える。使えなくなるワザは、「オウムがえし」を使うプレイヤーが、相手の対戦ポケモンのワザから新しく 1 つ選ぶ。ほかの場面は、PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）で止める箇所（programs.ReflectCheck）のうち、v0.440 の経路と、選んだワザを次の相手の番に使えなくする効果（経路 attack_lock）。ほかの続く効果・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2312,6 +2324,8 @@ DECISION_STATUS["DEC-ORDER-RULE"]["agreements"].append("AGR-PLAY-TR131-VERMILION
 DECISION_STATUS["DEC-ORDER-RULE"]["note"] += "。v0.443: UNRESOLVED_VERMILION_GYM_ATTACK_ORDER（VM1）のうち、［はんこう］も、ワザの説明による失敗もない場面を、CS-KYUURA-PLAY-TR131@1 の規約 PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS@1（手順 4・5 のコインを先に投げる。どれかでワザが失敗したら、クチバシティジムのコインは投げない（10 ダメージもない））として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR132-MIRROR-MOVE-REFLECT-HEAL")  # v0.444
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.444: UNSUPPORTED_MIRROR_MOVE_EFFECT（UQ-COPIED-ATTACK）のうち、受けた回復を与える場面を、CS-KYUURA-PLAY-TR132@1 の規約 PC-MIRROR-MOVE-REFLECT-HEAL@1（受けたのと同じ数のダメージカウンターを、相手からとりのぞく（足りなければ、あるだけ）。そのあと、相手を「ねむり」にする）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR133-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK")  # v0.445
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.445: UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）のうち、受けた「選んだワザを使えない」効果を与える場面を、CS-KYUURA-PLAY-TR133@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK@1（「オウムがえし」を使うプレイヤーが、相手のワザを新しく 1 つ選ぶ。相手は、次の相手の番、そのワザを使えない。コインは投げない。v0.440 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4876,6 +4890,17 @@ UPDATES = [
                          'UNSUPPORTED_MIRROR_MOVE_EFFECT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR132-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.445.0',
+     'work': 'オニスズメの「オウムがえし」で、受けた「選んだワザを使えない」効果を、相手のワザを新しく 1 つ選んで与える続行規約 1 件（OM1。決定用の一覧の Q1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR133@1）',
+     'document': 'docs/play-convention-tr133-v0.445.md',
+     'base': {'commit': '0f81d13', 'branch_of_base': 'main（0.444.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR133-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR133-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

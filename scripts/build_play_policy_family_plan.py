@@ -1618,6 +1618,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNSUPPORTED_MIRROR_MOVE_EFFECT'],
      'note': '「オウムがえし」の未対応の効果のうち、ダメージカウンターをとりのぞく効果'},
 })
+# v0.445（docs/play-convention-tr133-v0.445.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.437.md）の Q1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.445.0',
+     'set': ['CS-KYUURA-PLAY-TR133', 1],
+     'document': 'docs/play-convention-tr133-v0.445.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.437.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK', 1],
+     'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
+     'note': 'OM1 の規約に、選んだワザを使えなくする効果の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
