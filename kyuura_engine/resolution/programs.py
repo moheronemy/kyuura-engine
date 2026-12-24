@@ -5133,6 +5133,15 @@ def copy_status(run: AttackRun, definition, attack, clause: str | None) -> tuple
         index = next(i for i, a in enumerate(definition.attacks) if a is attack)
         if isinstance(attack_locked(run.state, copier, E.AttackKey(definition.id, index)), CannotUseOwnAttack):
             return ILLEGAL, f"このポケモンは、この番「{attack.name_ja}」を使えない（写したワザの効果）"
+    elif copied_effect_lookup(run, COPIED_OTHER_ATTACK_LOCK_PATH) is not None:
+        # v0.441（docs/play-convention-tr129-v0.441.md。決定用の一覧の Q4）: 前に写した「きあいいっぱつ」の「うら」の効果がはたらく番は、同じカードの「どつく」を写して使えない（効果を
+        # 与えたワザと使えなくなるワザが違う形だけ。同じワザの形は上で見る）
+        from ..persistent import attack_locked
+
+        index = next(i for i, a in enumerate(definition.attacks) if a is attack)
+        lock = attack_locked(run.state, copier, E.AttackKey(definition.id, index))
+        if isinstance(lock, CannotUseOwnAttack) and lock.attack_index != lock.target_attack_index:
+            return ILLEGAL, f"このポケモンは、この番「{attack.name_ja}」を使えない（写したワザの効果）"
     return None
 
 
@@ -5140,6 +5149,8 @@ def copy_status(run: AttackRun, definition, attack, clause: str | None) -> tuple
 COPIED_SELF_ATTACK_LOCK_PATH = "copied_self_attack_lock"
 # v0.381（docs/play-convention-tr87-v0.381.md）: 写したワザの「次の自分の番、このカードが使う「（別のワザ）」のダメージは…」（``SelfNextTurnAttackDamage``）を、写したポケモンが持つ経路
 COPIED_NEXT_TURN_DAMAGE_PATH = "copied_next_turn_damage"
+# v0.441（docs/play-convention-tr129-v0.441.md）: 写したワザの「次の自分の番、この「○」は「（別のワザ）」を使えない」（``SelfAttackLock.target_attack_index``）を、写したポケモンが持つ経路
+COPIED_OTHER_ATTACK_LOCK_PATH = "copied_other_attack_lock"
 
 
 def note_copied_once(run: AttackRun, key: E.AttackKey) -> None:
@@ -5991,12 +6002,17 @@ class SelfAttackLock(Element):
     gate: tuple | None = None
     phase: ClassVar[Phase] = Phase.EFFECT
 
+    def _copied_path(self) -> str:
+        """v0.441: ほかのワザとして使ったときの、続行規約の経路（使えなくなるのが、このワザ自身か、同じカードの別のワザか）。"""
+        return COPIED_SELF_ATTACK_LOCK_PATH if self.target_attack_index is None else COPIED_OTHER_ATTACK_LOCK_PATH
+
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
         # 番をまたぐ効果を、効果を持つポケモンのカードのワザの位置で記録する（v0.31 の SelfNextTurnAttackDamage と同じ）。相手のワザとして使ったときの
         # 「このカードは「あわあわ」を使えない」は、写したポケモンが同じワザを写して使えるかが決まらないので、エンジンの未対応のまま止める。
         # v0.282（docs/play-convention-tr33-v0.282.md）: 状態の規約集合に続行規約があれば、効果を写したポケモンが持ち（v0.49 の ``attack_card`` で記録する）、その番は同じワザを
         # 写して使えない（``copy_status``）。使えなくなるワザが別のワザ（``target_attack_index``。ワンリキーの「きあいいっぱつ」）なら、規約があっても今までどおり止める
-        if self.target_attack_index is None and copied_self_attack_lock_lookup(run) is not None:
+        # v0.441: 別のワザの形も、その経路を持つ続行規約（TR129 からの集合）があれば写せる
+        if copied_effect_lookup(run, self._copied_path()) is not None:
             return None
         return UNSUPPORTED, "番をまたぐ効果を、効果を持つポケモンのカードのワザの位置で記録するので、相手のワザとして使った効果を表せない"
 
@@ -6008,7 +6024,7 @@ class SelfAttackLock(Element):
             # v0.282: 写したワザの要素（規約があるときだけ選べる）。規約を当てた記録を、この要素の処理（コイン・効果）の前に書く
             from ..conventions import record_application
 
-            lookup = copied_self_attack_lock_lookup(run)
+            lookup = copied_effect_lookup(run, self._copied_path())
             if lookup is None:
                 raise RuntimeError(f"写したワザ {run.key} の「次の自分の番、使えない」の効果を、続行規約なしで処理しようとした（エンジンの不具合）")
             record_application(run.state, lookup, player=run.player, source=str(run.declared), pokemon_id=attacker.pokemon_id, copied=str(run.key))
