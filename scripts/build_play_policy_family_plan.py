@@ -1553,6 +1553,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_ATTACK_DECK_TOP_SHORT'],
      'note': 'LT1 の規約に、自分の山札の上を見て 1 枚を手札に加えるワザの経路を加えたもの'},
 })
+# v0.440（docs/play-convention-tr128-v0.440.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.437.md）の Q2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REFLECT-ONCE-GROWL": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.440.0',
+     'set': ['CS-KYUURA-PLAY-TR128', 1],
+     'document': 'docs/play-convention-tr128-v0.440.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.437.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRROR-MOVE-REFLECT-ONCE-GROWL', 1],
+     'scenes': ['UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT'],
+     'note': 'OM1 の規約に、「このカード」に与えるダメージがへる効果の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

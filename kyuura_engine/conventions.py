@@ -4981,9 +4981,44 @@ SETS = MappingProxyType({
                                     description="v0.439 の開発用の部分的な集合: CS-KYUURA-PLAY-TR126@1 の 103 規約のうち、PC-ATTACK-DECK-TOP-SHORT@1 を、その箇所と新しい経路を持つ PC-FLASH-SEARCH-DECK-SHORT@1 に入れかえた 103 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.440（docs/play-convention-tr128-v0.440.md）: オニスズメの「オウムがえし」で、受けた「なきごえ」の「-10」の効果も、1 度だけ与える（OM1。2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q2）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR128@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.433 の PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR128_SET_ID = "CS-KYUURA-PLAY-TR128"
+TR128_ADOPTION = "利用者の決定（2026-12-24。決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q2 の案 A: 効果を与える。「このカード」は、オニスズメのことと読む。相手が、次の相手の番にオニスズメに与えるダメージは「-10」される。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR128_REFERENCES = ('docs/play-convention-tr128-v0.440.md',
+ 'docs/play-stop-decision-sheet-v0.437.md',
+ 'docs/play-convention-tr124-v0.433.md',
+ 'docs/persistent-attack-modifiers-v0.76.md')
+
+MIRROR_MOVE_REFLECT_ONCE_GROWL_ID = "PC-MIRROR-MOVE-REFLECT-ONCE-GROWL"
+
+_TR128_CONVENTIONS = (
+    Convention(MIRROR_MOVE_REFLECT_ONCE_GROWL_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "オニスズメの「オウムがえし」は、受けた続く効果が、「次の相手の番でこのカードにダメージを与える時、そのダメージが「-10」される」効果 1 つだけのときも、それを 1 度だけ与える。「このカード」は、「オウムがえし」を使ったポケモンとする。ほかの場面は、PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 と同じ",
+               content={'adoption': TR128_ADOPTION,
+                        'applies_when': 'OM1 の停止コードで止める場面のうち、PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 と同じ場面と、受けた続く効果が、次の相手の番の終わりまで「このカード」に与えるダメージがへる効果 1 つだけのとき',
+                        'earlier_sites': 'PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['poison', 'retreat_lock', 'attack_check', 'damage_taken', 'leave_lock', 'leave_lock_source_active', 'reduced_damage'],
+                        'path_meanings': {'reduced_damage': '次の相手の番に「このカード」に与えるダメージがへる効果（「なきごえ」。「このカード」は、「オウムがえし」を使ったポケモン）'},
+                        'identification': '停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '受けたダメージを与えてから、受けた効果を 1 度だけ与える。へる量は同じ。はたらく番は、「オウムがえし」を使った番から数える', 'log': 'v0.433 と同じ項目（element は reduced_damage）のあとに、与えるものの記録'},
+                        'record': ['player', 'source', 'pokemon_id', 'element'],
+                        'unchanged': ['続く効果を 2 つ以上受けた・マヒもいっしょに受けた場面（止める）', '期限の書き方が違う「なきつく」の効果（止める）', 'ほかの続く効果（止める）', 'ワザ以外で受けたもの（OM2 の規約のとおり）', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK', 1),),
+               scenes=('UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT',), references=TR128_REFERENCES),
+)
+TR128_MEMBERS = tuple((c.id, c.version) for c in _TR128_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR128_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR128_SET_ID, 1): ConventionSet(TR128_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR127_SET_ID, 1)].members if m not in (('PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK', 1),)) + TR128_MEMBERS,
+                                    description="v0.440 の開発用の部分的な集合: CS-KYUURA-PLAY-TR127@1 の 103 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 を、その箇所と新しい経路を持つ PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1 に入れかえた 103 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -5148,6 +5183,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-REACTION-SWITCH-MAX-HP-KNOCKOUT", 1): "sha256:314e3eb35c7ebaf19d30a73dac4cb8f90b49c466e18c7317e1d2d92e9c4a7812",  # v0.434: ［いなびかり］・［つるでひっぱる］で控えにもどって最大HP が下がったポケモンを、同じ時点の反応がすべて終わってから「きぜつ」させる（MH1）
     ("PC-PREVENTED-EFFECT-STATUS-COIN-FLIPPED", 1): "sha256:3f8e3d27434f6f97033f2e6bf5c69601e7b113b1b6edb454081379d507bf9fa3",  # v0.438: ワザの効果を受けない相手に「しんけいどく」を使うとき、コインは説明どおり投げ、結果は使わない（HC3）
     ("PC-FLASH-SEARCH-DECK-SHORT", 1): "sha256:258306e22751a5e8f38cec15d00e2a4a22277b79e0ca222b635bc6e7d2a47438",  # v0.439: 山札が 3 枚より少ないときの「フラッシュサーチ」は、あるだけ見て、1 枚を手札に加える（LT1）
+    ("PC-MIRROR-MOVE-REFLECT-ONCE-GROWL", 1): "sha256:80889967ae8989d1c4808f1c213252e4132a7d52f8766c9987de66737636b771",  # v0.440: オニスズメの「オウムがえし」で、受けた「なきごえ」の「-10」の効果も、1 度だけ与える（OM1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -5278,6 +5314,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR125", 1): "sha256:01e900316becf598b83fee02c0277a03f47166be250c693c87ac20eb0319be54",  # v0.434: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR126", 1): "sha256:e817f39a217332672e3ccdea8391e8cb6bfebe5b7117426c24b59ec1e69d40fc",  # v0.438: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR127", 1): "sha256:ea96680198bf5ccb6537491f82df2e5d6346f347f3f9d8adffa508841113394a",  # v0.439: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR128", 1): "sha256:b9e085c33f18f601299c7cb8c75d04058c56e0ac040fd8c0a30f2d1da1fe0cc8",  # v0.440: 開発用の部分的な集合
 })
 
 

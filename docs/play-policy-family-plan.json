@@ -10091,6 +10091,10 @@
     [
      "PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK",
      1
+    ],
+    [
+     "PC-MIRROR-MOVE-REFLECT-ONCE-GROWL",
+     1
     ]
    ]
   },
