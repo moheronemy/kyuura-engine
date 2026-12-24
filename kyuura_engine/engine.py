@@ -6584,8 +6584,8 @@ def _with_attack_power(state: GameState, context: dict, attacker: PokemonInPlay,
 
 def _damage_option_decision_problems(state: GameState, d, player: int, attacker: PokemonInPlay) -> list[str]:
     """v0.119（docs/damage-reactions-poison-sleep-v0.119.md 3 章）: 受けるポケモンの 8 段階の使うかを選ぶ効果（［シェルアーマー］）の決定（``DAMAGE_OPTION``）。決めるのは受けるポケモンの
-    持ち主、選べるものは受けるポケモンの番号 1 つ（0〜1 個）。受けるポケモンは、相手の対戦ポケモン・自分（ダメージの要素の ``target``）か、控えポケモンへのダメージの運ぶ並び
-    （``bench_guard``）の最初のダメージの控えポケモン。続きの情報の基本となるダメージ・前に選んだ順番・減らす量から今の場で計算し直すと、選べる使うかを選ぶ効果の決定が要り
+    持ち主、選べるものは受けるポケモンの番号 1 つ（0〜1 個）。受けるポケモンは、相手の対戦ポケモン・自分（ダメージの要素の ``target``）か、順に与えるダメージの運ぶ並び
+    （``bench_guard``）の最初のダメージのポケモン（控えポケモンか、v0.457 から、相手の対戦ポケモン・自分も。「だいらんとう」は場のポケモン全員に順にダメージを与える）。続きの情報の基本となるダメージ・前に選んだ順番・減らす量から今の場で計算し直すと、選べる使うかを選ぶ効果の決定が要り
     （``damage.DamageOptionRequired`` の ``OPTION_OFFER``）、効果・8 段階の前のダメージ・使わないときの最終ダメージが続きの情報と同じ。"""
     from .damage import OPTION_OFFER, DamageOptionRequired
     from .effects import (
@@ -6606,8 +6606,10 @@ def _damage_option_decision_problems(state: GameState, d, player: int, attacker:
             return [f"使うかを選ぶ効果の決定の運ぶ並び {carried!r} が正しくない"]
         target, pid, base, wr = carried[0][0][:4]
         located = state.find_pokemon(pid)
-        if target not in BENCH_TARGETS or located is None or not any(p is located[1] for p in state.players[located[0]].bench):
-            return [f"使うかを選ぶ効果の決定の受けるポケモン {pid!r} が控えにいない"]
+        places = {OPPONENT_ACTIVE: (1 - player, state.players[1 - player].active), SELF: (player, attacker)}
+        if located is None or not (any(p is located[1] for p in state.players[located[0]].bench) if target in BENCH_TARGETS
+                                   else target in places and places[target][0] == located[0] and places[target][1] is located[1]):
+            return [f"使うかを選ぶ効果の決定の受けるポケモン {pid!r} が、場の {target} ではない"]
         owner, receiver = located
         weakness_resistance, resistance, orders, reduction = bool(wr), True, {}, None
     else:

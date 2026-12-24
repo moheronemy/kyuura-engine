@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.456.0。2026-12-25）
+### 現在の状態（0.457.0。2026-12-25）
 
-- **エンジン 0.456.0:** 相手のサカキのカイリキーが［こんじょう］を使えるとき、控えもいっしょにきぜつするワザや、控えのカイリキーをきぜつさせるワザなどが、内部の検査（`STATE_INTEGRITY`）で断られる不具合を直しました。新しい裁定・続行規約はありません。詳しくは [guts-knockout-check-v0.456.md](docs/guts-knockout-check-v0.456.md)。
+- **エンジン 0.457.0:** カスミのパルシェンの［シェルアーマー］を使うかを聞くところで、「だいらんとう」「ロックブラスト」「みだれうち」「ひばしら」「かえんだん」が断られる不具合を直しました。新しい裁定・続行規約はありません。詳しくは [shell-armor-check-v0.457.md](docs/shell-armor-check-v0.457.md)。
+- **0.456.0:** 相手のサカキのカイリキーが［こんじょう］を使えるとき、控えもいっしょにきぜつするワザや、控えのカイリキーをきぜつさせるワザなどが、内部の検査（`STATE_INTEGRITY`）で断られる不具合を直しました。新しい裁定・続行規約はありません。詳しくは [guts-knockout-check-v0.456.md](docs/guts-knockout-check-v0.456.md)。
 - **0.455.0:** わるいリングマの「だいらんとう」で、場のポケモンが 12 匹いるときに、先読みの上限（`UNSUPPORTED_PREFLIGHT_LIMIT`）で使えないことがある制限をゆるめました。同じ条件の控えのコインをまとめて試します。上限の数は変えていません。新しい裁定・続行規約はありません。詳しくは [battle-frenzy-preflight-v0.455.md](docs/battle-frenzy-preflight-v0.455.md)。
 - **0.454.0:** 「ちょうのうりょく」で相手の「ちょうのうりょく」を選んだら、もう一度コインを 3 枚投げる（決定用の一覧の R3）。プレイ用の続行規約 `PC-COPIED-ATTACK-REPEATS-COPYING@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR137@1` に入れました（2026-12-24 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr137-v0.454.md](docs/play-convention-tr137-v0.454.md)。
 - **0.453.0:** ワザで HP がのっているダメージ以下になった変身のポケモンは、ワザの終わりにもとの姿にもどっても、もどる前の姿の HP で「きぜつ」させる（決定用の一覧の R4）。プレイ用の続行規約 `PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR136@1` に入れました（2026-12-24 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr136-v0.453.md](docs/play-convention-tr136-v0.453.md)。
@@ -580,7 +581,8 @@
 - v0.453: ワザで HP がのっているダメージ以下になった変身のポケモンは、ワザの終わりにもとの姿にもどっても、もどる前の姿の HP で「きぜつ」させる（TK1）続行規約 `PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END@1` と、開発用の集合 `CS-KYUURA-PLAY-TR136@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr136-v0.453.md](docs/play-convention-tr136-v0.453.md)
 - v0.454: 「ちょうのうりょく」で相手の「ちょうのうりょく」を選んだら、もう一度コインを 3 枚投げる（HC9）続行規約 `PC-COPIED-ATTACK-REPEATS-COPYING@1` と、開発用の集合 `CS-KYUURA-PLAY-TR137@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr137-v0.454.md](docs/play-convention-tr137-v0.454.md)
 - v0.455: 「だいらんとう」の先読みで、同じ条件の控えのコインをまとめる（エンジンの制限をゆるめた）。 文書: [battle-frenzy-preflight-v0.455.md](docs/battle-frenzy-preflight-v0.455.md)
-- v0.456（今のエンジンの版。`kyuura_engine` の版は 0.456.0）: ［こんじょう］の決定を待つ状態の検査を直した（エンジンの不具合）。 文書: [guts-knockout-check-v0.456.md](docs/guts-knockout-check-v0.456.md)
+- v0.456: ［こんじょう］の決定を待つ状態の検査を直した（エンジンの不具合）。 文書: [guts-knockout-check-v0.456.md](docs/guts-knockout-check-v0.456.md)
+- v0.457（今のエンジンの版。`kyuura_engine` の版は 0.457.0）: ［シェルアーマー］の決定で、順にダメージを与えるワザなどが断られる不具合を直した（エンジンの不具合）。 文書: [shell-armor-check-v0.457.md](docs/shell-armor-check-v0.457.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
