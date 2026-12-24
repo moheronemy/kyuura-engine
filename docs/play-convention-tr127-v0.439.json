@@ -1,0 +1,52 @@
+{
+ "format": "kyuura-play-convention-tr127/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr127-v0.439.md",
+ "branch": "claude/q8-flash-search-short-v0439",
+ "base_commit": "086ce69",
+ "engine_version": "0.439.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.437.md",
+  "item": "Q8",
+  "statements": [
+   "案 A: 使える。あるだけ見て、その中から 1 枚を手札に加える。残りがあれば、山札を切る"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FLASH-SEARCH-DECK-SHORT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:258306e22751a5e8f38cec15d00e2a4a22277b79e0ca222b635bc6e7d2a47438",
+  "scenes": [
+   "UNRESOLVED_ATTACK_DECK_TOP_SHORT"
+  ],
+  "paths": [
+   "arrange_deck_top",
+   "each_player_take_looked",
+   "own_take_one_looked"
+  ],
+  "rulings": "LT1",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "required",
+   "available",
+   "processed"
+  ],
+  "replaces": "PC-ATTACK-DECK-TOP-SHORT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR127",
+  "version": 1,
+  "digest": "sha256:ea96680198bf5ccb6537491f82df2e5d6346f347f3f9d8adffa508841113394a",
+  "members": 103,
+  "based_on": "CS-KYUURA-PLAY-TR126@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
