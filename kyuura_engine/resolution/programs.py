@@ -9941,7 +9941,8 @@ class ReflectCheck(Element):
             code = QUESTIONS["mirror_move_lasting_effect"].code
             lookup = continuation_for(state, code)
             statuses = [kind for kind in record.reached if kind in (SLEEP, CONFUSION, PARALYSIS)]
-            if lasting in ([POISON], [E.RETREAT_LOCK_ELEMENT], [E.ATTACK_CHECK_ELEMENT], [E.DAMAGE_TAKEN_ELEMENT], [E.LEAVE_LOCK_ELEMENT], [E.REDUCED_DAMAGE_ELEMENT]):
+            if lasting in ([POISON], [E.RETREAT_LOCK_ELEMENT], [E.ATTACK_CHECK_ELEMENT], [E.DAMAGE_TAKEN_ELEMENT], [E.LEAVE_LOCK_ELEMENT], [E.REDUCED_DAMAGE_ELEMENT], [E.ATTACK_LOCK_ELEMENT]):
+                # v0.445（docs/play-convention-tr133-v0.445.md）: 選んだワザを使えなくする効果（TR133 からの集合。使えなくなるワザは選び直す）
                 # v0.440（docs/play-convention-tr128-v0.440.md）: 「このカード」に与えるダメージがへる効果（TR128 からの集合）
                 # v0.367: 受けるダメージが「+20」される効果（TR76 からの集合）。v0.421: 「バトル場をはなれられない」効果（TR115 からの集合）
                 # v0.331（docs/play-convention-tr52-v0.331.md。決定用の一覧の H4）: どく・「にげる」の禁止・手順 4 のコインの効果も、その経路を持つ続行規約（TR52 からの集合）があれば、
@@ -10060,7 +10061,8 @@ def received_element(run: AttackRun, record, kind: str):
         return None
     found = [element for element in builder(effect) if kind in element.opponent_elements]
     expected = {POISON: Status, E.RETREAT_LOCK_ELEMENT: OpponentRetreatLock, E.ATTACK_CHECK_ELEMENT: OpponentAttackCheck,
-                E.DAMAGE_TAKEN_ELEMENT: OpponentDamageTakenBonus, E.LEAVE_LOCK_ELEMENT: OpponentPeriodLock, E.REDUCED_DAMAGE_ELEMENT: OpponentReducedDamage}[kind]
+                E.DAMAGE_TAKEN_ELEMENT: OpponentDamageTakenBonus, E.LEAVE_LOCK_ELEMENT: OpponentPeriodLock, E.REDUCED_DAMAGE_ELEMENT: OpponentReducedDamage,
+                E.ATTACK_LOCK_ELEMENT: OpponentAttackLock}[kind]
     if len(found) != 1 or type(found[0]) is not expected or kind == E.LEAVE_LOCK_ELEMENT and found[0].ends_on:
         return None
     return found[0]
@@ -10104,6 +10106,23 @@ class ReflectedOpponentLock(Element):
         else:
             given = OpponentRetreatLock() if self.element == E.RETREAT_LOCK_ELEMENT else OpponentAttackCheck(single_use=source.single_use, lasting=source.lasting)
         return given.run(run)
+
+
+@dataclass(frozen=True)
+class ReflectedAttackLock(OpponentAttackLock):
+    """受けた「選んだワザを次の相手の番に使えない」効果（「いかく」「かなしばり」「ドわすれ」）を、相手の対戦ポケモンに与える要素（v0.445。docs/play-convention-tr133-v0.445.md）。使えなくなるワザは、
+    「オウムがえし」を使ったプレイヤーが、相手の対戦ポケモンのワザから新しく 1 つ選ぶ（決定・効果はほかの同じワザと同じ ``OpponentAttackLock``）。もとのワザのコイン・「たねポケモン」の条件は
+    確かめ直さない。受けていなければ何もしない。並びから求める効果の種類には入れない（``ReflectedLasting`` と同じ）。"""
+
+    @property
+    def opponent_elements(self) -> tuple[str, ...]:
+        return ()
+
+    def run(self, run: AttackRun) -> bool:
+        record = reflected_record(run)
+        if record is None or E.ATTACK_LOCK_ELEMENT not in record.reached:
+            return False
+        return super().run(run)
 
 
 @dataclass(frozen=True)
@@ -12455,7 +12474,8 @@ BUILDERS: dict[type, Any] = {
                                          ReflectedPoison(POISON), ReflectedOpponentLock(E.RETREAT_LOCK_ELEMENT), ReflectedOpponentLock(E.ATTACK_CHECK_ELEMENT),  # v0.331
                                          ReflectedOpponentLock(E.DAMAGE_TAKEN_ELEMENT),  # v0.367
                                          ReflectedOpponentLock(E.LEAVE_LOCK_ELEMENT),  # v0.421
-                                         ReflectedOpponentLock(E.REDUCED_DAMAGE_ELEMENT)),  # v0.440
+                                         ReflectedOpponentLock(E.REDUCED_DAMAGE_ELEMENT),  # v0.440
+                                         ReflectedAttackLock()),  # v0.445
     E.DamageThenReturnOpponentToHand: lambda e: (Damage(OPP, Printed()), ReturnOpponentToHand()),
     # v0.72（docs/status-coins-effect-reuse-v0.72.md）
     E.CoinsHeadsTimesBonusDamage: lambda e: (Damage(OPP, PrintedPlusHeadsTimes(e.coins, e.per)),),

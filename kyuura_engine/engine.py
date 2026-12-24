@@ -3942,6 +3942,11 @@ def _attack_lock_problems(state: GameState, pokemon: PokemonInPlay, effect, wher
     if not 0 <= effect.attack_index < len(source.attacks):
         return [f"{where} {effect!r} の効果を与えたワザの位置が、カード {source.id} のワザではない"]
     entry = state.effects.attack_entry(source.id, effect.attack_index)
+    if entry is not None and isinstance(entry.effect, ReflectReceivedDamageAndEffects):
+        # v0.445: 「オウムがえし」で与えた効果は、受けたワザの登録と照らす（v0.331 の ``_given_by_attack_problems`` と同じ）
+        added = next((e for e in reversed(state.log) if e["kind"] == "persistent_effect_added" and e["turn"] == effect.created_turn and e.get("pokemon_id") == pokemon.pokemon_id
+                      and e.get("persistent_effect") == effect.kind), None)
+        entry = None if added is None else _reflected_entry(state, added)
     terms = getattr(entry.effect, "attack_lock_terms", None) if entry is not None else None
     if terms is None or terms()[0] is not type(effect) or (terms()[1] is not None and terms()[1] != effect.target_attack_index):
         return [f"{where} {effect!r} が、カード {source.id} の {effect.attack_index} 番目のワザ（登録された実装）の効果と合わない"]

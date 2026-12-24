@@ -1,0 +1,55 @@
+{
+ "format": "kyuura-play-convention-tr133/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr133-v0.445.md",
+ "branch": "claude/q1-mirror-move-attack-lock-v0445",
+ "base_commit": "0f81d13",
+ "engine_version": "0.445.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.437.md",
+  "item": "Q1",
+  "statements": [
+   "案 A: 「オウムがえし」を使うプレイヤーが、相手のワザを新しく 1 つ選ぶ。相手は、次の相手の番、そのワザを使えない。コインは投げない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:17378520c72baf20190e0183bb744b8d213d09a3034349bcede44c4e8fc0517d",
+  "scenes": [
+   "UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT"
+  ],
+  "paths": [
+   "poison",
+   "retreat_lock",
+   "attack_check",
+   "damage_taken",
+   "leave_lock",
+   "leave_lock_source_active",
+   "reduced_damage",
+   "attack_lock"
+  ],
+  "rulings": "OM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-MIRROR-MOVE-REFLECT-ONCE-GROWL"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR133",
+  "version": 1,
+  "digest": "sha256:1fdf31a5613d2d2385a1edbaf09a101dcd8f21d7ff4d56ead851d6eca0a6c265",
+  "members": 106,
+  "based_on": "CS-KYUURA-PLAY-TR132@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

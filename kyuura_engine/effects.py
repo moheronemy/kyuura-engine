@@ -3939,22 +3939,28 @@ class LockOpponentAttack(AttackEffect):
         problems = super().decision_problems(state, use, decision)
         if decision.kind != SELECT_OPPONENT_ATTACK:
             return problems + [f"ドわすれの決定の種類 {decision.kind!r} が {SELECT_OPPONENT_ATTACK} ではない"]
-        target = state.players[1 - use.player].active
-        if target is None or decision.context_value("target") != target.pokemon_id:
-            return problems + ["ドわすれの決定の対象が、相手の対戦ポケモンではない"]
-        # v0.49: 選べるものは、相手の対戦ポケモンが今持つワザ（``held_attack_keys``）の並びの位置。並びがいちばん上のカードのワザと同じなら v0.48 と同じ形
-        # （ワザの位置）、違えば ``lock_attacks`` に (カードの id, 位置) の並び
-        entries, legacy = held_attack_keys(state, target)
-        keys = [(key.card_id, key.attack_index) for key, _ in entries]
-        locked = decision.context_value("lock_attacks")
-        if decision.options != tuple(range(len(entries))) or not entries or (decision.min_choices, decision.max_choices) != (1, 1):
-            problems.append(f"ドわすれの決定の選べるもの {decision.options!r} が、相手の対戦ポケモンのワザの位置ではない")
-        if (locked is not None) == legacy or (locked is not None and [tuple(key) for key in locked] != keys):
-            problems.append(f"ドわすれの決定のワザの並び {locked!r} が、相手の対戦ポケモンが今持つワザ {keys} ではない")
-        held = [i for i, (_, problem) in enumerate(entries) if problem is not None]
-        if not set(held) <= set(decision.context_value("unresolved_choices", ())):
-            problems.append(f"持つかが読み方で変わるワザ {held} が、選ぶと止めるものにない")
-        return problems
+        return problems + opponent_attack_choice_problems(state, use, decision)
+
+
+def opponent_attack_choice_problems(state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
+    """「相手のワザを1つ選ぶ」決定（``SELECT_OPPONENT_ATTACK``）の形の問題（v0.35。v0.445 で、「オウムがえし」と共通の関数にした）。"""
+    problems: list[str] = []
+    target = state.players[1 - use.player].active
+    if target is None or decision.context_value("target") != target.pokemon_id:
+        return problems + ["ドわすれの決定の対象が、相手の対戦ポケモンではない"]
+    # v0.49: 選べるものは、相手の対戦ポケモンが今持つワザ（``held_attack_keys``）の並びの位置。並びがいちばん上のカードのワザと同じなら v0.48 と同じ形
+    # （ワザの位置）、違えば ``lock_attacks`` に (カードの id, 位置) の並び
+    entries, legacy = held_attack_keys(state, target)
+    keys = [(key.card_id, key.attack_index) for key, _ in entries]
+    locked = decision.context_value("lock_attacks")
+    if decision.options != tuple(range(len(entries))) or not entries or (decision.min_choices, decision.max_choices) != (1, 1):
+        problems.append(f"ドわすれの決定の選べるもの {decision.options!r} が、相手の対戦ポケモンのワザの位置ではない")
+    if (locked is not None) == legacy or (locked is not None and [tuple(key) for key in locked] != keys):
+        problems.append(f"ドわすれの決定のワザの並び {locked!r} が、相手の対戦ポケモンが今持つワザ {keys} ではない")
+    held = [i for i, (_, problem) in enumerate(entries) if problem is not None]
+    if not set(held) <= set(decision.context_value("unresolved_choices", ())):
+        problems.append(f"持つかが読み方で変わるワザ {held} が、選ぶと止めるものにない")
+    return problems
 
 
 @dataclass(frozen=True)
@@ -21311,6 +21317,8 @@ class ReflectReceivedDamageAndEffects(AttackEffect):
                                                                                                     (MIRROR_MOVE_REFLECT_TEXT,))
 
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
+        if decision.kind == SELECT_OPPONENT_ATTACK and decision.player == use.player:
+            return opponent_attack_choice_problems(state, use, decision)  # v0.445: 受けた「選んだワザを使えない」効果を与える（続行規約のある集合だけ）
         if decision.kind != DAMAGE_STEP_ORDER or decision.player != use.player:
             return [f"受けたダメージと効果を与えるワザの決定 {decision.kind} が、ダメージの計算の順番の決定ではない"]
         return []

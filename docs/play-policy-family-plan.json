@@ -10095,6 +10095,10 @@
     [
      "PC-MIRROR-MOVE-REFLECT-ONCE-GROWL",
      1
+    ],
+    [
+     "PC-MIRROR-MOVE-REFLECT-ONCE-ATTACK-LOCK",
+     1
     ]
    ]
   },
