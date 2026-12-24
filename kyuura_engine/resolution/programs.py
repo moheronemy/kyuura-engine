@@ -10896,6 +10896,7 @@ class EachPlayerRecoversFromDiscard(EachPlayerStep):
 
 
 ATTACK_LOOK_COUNT = 3
+OWN_TAKE_ONE_PATH = "own_take_one_looked"  # v0.439: LT1 の続行規約の経路（自分の山札の上を見て、1 枚を手札に加える）
 EACH_PLAYER_LOOK_PATH = "each_player_take_looked"  # v0.361: LT1 の続行規約の経路（おたがいのプレイヤーが、それぞれ自分の山札の上を見て選ぶ）
 
 
@@ -10992,8 +10993,18 @@ class LookTopTakeOne(Element):
     decision_kind: ClassVar[str] = TAKE_LOOKED_CARDS
 
     def run(self, run: AttackRun) -> bool:
-        attack_deck_top_short(run, (run.player,), self.look)
+        from ..conventions import continuation_for_path, record_application
+
         looked = tuple(run.state.players[run.player].deck[:self.look])
+        if len(looked) < self.look:
+            # v0.439（docs/play-convention-tr127-v0.439.md。LT1。決定用の一覧の Q8）: 続行規約があれば、記録を書いて、あるだけ見る。0 枚なら何もしない（見ないので、切らない）
+            lookup = continuation_for_path(run.state, QUESTIONS["attack_deck_top_short"].code, OWN_TAKE_ONE_PATH)
+            if lookup is None:
+                attack_deck_top_short(run, (run.player,), self.look)
+            record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=run.player, required=self.look, available=len(looked), processed=len(looked))
+            if not looked:
+                run.state.add_event("look_at_deck_top_none", player=run.player, owner=run.player, effect=str(run.key))
+                return False
         run.state.add_event("look_at_deck_top", player=run.player, owner=run.player, count=len(looked), cards=looked, effect=str(run.key))
         run.suspend(kind=TAKE_LOOKED_CARDS, player=run.player, options=looked, min_choices=1, max_choices=1)
         return True
