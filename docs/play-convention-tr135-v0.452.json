@@ -1,0 +1,88 @@
+{
+ "format": "kyuura-play-convention-tr135/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr135-v0.452.md",
+ "branch": "claude/r1-intimidate-baby-v0452",
+ "base_commit": "d9d7804",
+ "engine_version": "0.452.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.450.md",
+  "item": "R1",
+  "statements": [
+   "案 A: ベイビィポケモンは「たねポケモン」に入らない。「いかく」は使えるが、効果はなく、番が終わる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-NEO-TEXT-BABY-NOT-BASIC-ATTACK-LOCK",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:068e419e982db96aadfcc678fe0b4a3c6a7e75dce6e69e93808cf48721d38ceb",
+  "scenes": [
+   "UNRESOLVED_NEO_TEXT_BASIC_BABY"
+  ],
+  "paths": [
+   "attack_lock_if_basic"
+  ],
+  "rulings": "NB1",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR135",
+  "version": 1,
+  "digest": "sha256:0423f2d093c55184f2c8130e4314ef04a656ffda9aa7b2305ec6bff6bdee0267",
+  "members": 107,
+  "based_on": "CS-KYUURA-PLAY-TR134@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "2b4fd87",
+  "set": "CS-KYUURA-PLAY-TR135@1",
+  "games": 3,
+  "calls": [
+   71654,
+   71655,
+   71656
+  ],
+  "rejections_before": 6,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 3
+  },
+  "convention_applied": 10,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr135_v0_452.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "2b4fd87",
+    "modules": 619,
+    "tests": 12041,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "1e644c5",
+    "modules": 619,
+    "tests": 12041,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
