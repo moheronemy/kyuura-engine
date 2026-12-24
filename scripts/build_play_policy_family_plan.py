@@ -1605,6 +1605,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_VERMILION_GYM_ATTACK_ORDER'],
      'note': 'VM1 のうち、［はんこう］も、ワザの説明による失敗もない場面'},
 })
+# v0.444（docs/play-convention-tr132-v0.444.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.437.md）の Q3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MIRROR-MOVE-REFLECT-HEAL": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.444.0',
+     'set': ['CS-KYUURA-PLAY-TR132', 1],
+     'document': 'docs/play-convention-tr132-v0.444.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.437.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MIRROR-MOVE-REFLECT-HEAL', 1],
+     'scenes': ['UNSUPPORTED_MIRROR_MOVE_EFFECT'],
+     'note': '「オウムがえし」の未対応の効果のうち、ダメージカウンターをとりのぞく効果'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
