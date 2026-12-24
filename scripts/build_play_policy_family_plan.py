@@ -1579,6 +1579,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNSUPPORTED_COPIED_ATTACK', 'UNSUPPORTED_MIRROR_MOVE_ATTACK', 'UNRESOLVED_VIRTUAL_ONCE_ATTACK'],
      'note': 'HC9 の規約に、写したワザが同じカードの別のワザを使えなくする経路を加えたもの'},
 })
+# v0.442（docs/play-convention-tr130-v0.442.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.437.md）の Q5 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-VANISH-OTHER-ATTACHED-DISCARDED": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.442.0',
+     'set': ['CS-KYUURA-PLAY-TR130', 1],
+     'document': 'docs/play-convention-tr130-v0.442.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.437.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-VANISH-OTHER-ATTACHED-DISCARDED', 1],
+     'scenes': ['UNRESOLVED_VANISH_OTHER_ATTACHED'],
+     'note': 'VH1 のうち、ついているのがトレーナーカードだけの場面'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
