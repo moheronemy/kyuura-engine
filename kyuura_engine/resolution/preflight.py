@@ -26,6 +26,9 @@ v0.35: 結果を「おもて」の数だけで使うコイン（``coins.flip_coi
 
 v0.424: 「エナジーボム」のつける控えの決定は、同じ基本エネルギーカードの写しを入れかえただけの答えをまとめる（``programs.MoveOwnEnergyToBench.dry_choices``。
 docs/energy-bomb-preflight-v0.424.md）。``Oracle`` の ``group`` が偽なら、どちらもまとめない（比べるテストのため）。
+
+v0.446: 「ファイヤーラッシュ」のトラッシュの決定は、特殊能力のない控えについている同じ基本エネルギーカードを、枚数だけにまとめる（``programs.DiscardFieldEnergyAnyNumber.dry_choices``。
+docs/fire-rush-preflight-v0.446.md）。``group`` が偽なら、これもまとめない。
 """
 
 from __future__ import annotations
