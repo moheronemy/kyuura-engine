@@ -1980,6 +1980,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1: オニスズメの「オウムがえし」は、受けた続く効果が、「次の相手の番でこのカードにダメージを与える時、そのダメージが「-10」される」効果 1 つだけのときも、それを 1 度だけ与える。「このカード」は、「オウムがえし」を使ったポケモンとする。ほかの場面は、PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 と同じ。",
      "reading": "停止コード UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）で止める箇所（programs.ReflectCheck）のうち、v0.433 の経路と、受けた「なきごえ」の効果（経路 reduced_damage）。ほかの続く効果・厳密側の停止は active のまま"},
 ]
+# v0.441（docs/play-convention-tr129-v0.441.md）: 「きあいいっぱつ」を写せる。次の自分の番に写す「どつく」が、2 倍になるか、使えなくなる続行規約の採用（2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q4 の案 A）。この記録は実装と同じ単位で入力へ
+TR129_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-24",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q4 の案 A: 使える。「この「ワンリキー」」は、写したポケモンのことと読む。次の自分の番にまた同じカードの「どつく」を写すと、「おもて」ならダメージが 2 倍になり、「うら」なら選べない。入れ方は続行規約・1 項目 1 版。規約 PC-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD@1・集合 CS-KYUURA-PLAY-TR129@1・TR129 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR129-SET", "source": TR129_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR129@1（CS-KYUURA-PLAY-TR128@1 の 103 規約のうち、PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1 をこの規約に入れかえた 103 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR129@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR129-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD", "source": TR129_AGREEMENT_SOURCE,
+     "statement": "PC-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD@1: ほかのポケモンが自分のワザとして使ったワザの「「うら」なら、次の自分の番、この「○」は「（別のワザ）」を使えない」も、写したポケモンが持つ。次の自分の番、写したポケモンは、同じカードのそのワザを写して使えない。「おもて」の、別のワザのダメージが 2 倍になる効果は、今までと同じ。ほかの場面は、PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1 と同じ。",
+     "reading": "停止コード UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK の、v0.413 の経路と、programs.SelfAttackLock の別のワザを使えなくする形（経路 copied_other_attack_lock）。「ロックオン」・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2256,6 +2268,8 @@ DECISION_STATUS["DEC-STATED-COUNT-SHORT"]["agreements"].append("AGR-PLAY-TR127-F
 DECISION_STATUS["DEC-STATED-COUNT-SHORT"]["note"] += "。v0.439: UNRESOLVED_ATTACK_DECK_TOP_SHORT（LT1）のうち、自分の山札の上を見て 1 枚を手札に加えるワザを、CS-KYUURA-PLAY-TR127@1 の規約 PC-FLASH-SEARCH-DECK-SHORT@1（使える。あるだけ見て、その中から 1 枚を手札に加える。残りがあれば、山札を切る。v0.361 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR128-MIRROR-MOVE-REFLECT-ONCE-GROWL")  # v0.440
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.440: UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT（OM1）のうち、受けた「なきごえ」の効果を与える場面を、CS-KYUURA-PLAY-TR128@1 の規約 PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1（効果を与える。「このカード」は、オニスズメのことと読む。相手が、次の相手の番にオニスズメに与えるダメージは「-10」される。v0.433 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR129-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD")  # v0.441
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.441: UNSUPPORTED_COPIED_ATTACK（HC9）のうち、「きあいいっぱつ」を写す場面を、CS-KYUURA-PLAY-TR129@1 の規約 PC-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD@1（使える。「この「ワンリキー」」は、写したポケモンのことと読む。次の自分の番にまた同じカードの「どつく」を写すと、「おもて」ならダメージが 2 倍になり、「うら」なら選べない。v0.413 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4776,6 +4790,17 @@ UPDATES = [
                          'UNRESOLVED_MIRROR_MOVE_LASTING_EFFECT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR128-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.441.0',
+     'work': '「きあいいっぱつ」を写せる。次の自分の番に写す「どつく」が、2 倍になるか、使えなくなる続行規約 1 件（HC9。決定用の一覧の Q4）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR129@1）',
+     'document': 'docs/play-convention-tr129-v0.441.md',
+     'base': {'commit': '6cd8d2c', 'branch_of_base': 'main（0.440.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR129-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNSUPPORTED_COPIED_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR129-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

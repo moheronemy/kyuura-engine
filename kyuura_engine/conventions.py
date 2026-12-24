@@ -5016,9 +5016,45 @@ SETS = MappingProxyType({
                                     description="v0.440 の開発用の部分的な集合: CS-KYUURA-PLAY-TR127@1 の 103 規約のうち、PC-MIRROR-MOVE-REFLECT-ONCE-SOURCE-LOCK@1 を、その箇所と新しい経路を持つ PC-MIRROR-MOVE-REFLECT-ONCE-GROWL@1 に入れかえた 103 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.441（docs/play-convention-tr129-v0.441.md）: 「きあいいっぱつ」を写せる。次の自分の番に写す「どつく」が、2 倍になるか、使えなくなる（HC9。2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q4）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR129@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.413 の PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR129_SET_ID = "CS-KYUURA-PLAY-TR129"
+TR129_ADOPTION = "利用者の決定（2026-12-24。決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q4 の案 A: 使える。「この「ワンリキー」」は、写したポケモンのことと読む。次の自分の番にまた同じカードの「どつく」を写すと、「おもて」ならダメージが 2 倍になり、「うら」なら選べない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR129_REFERENCES = ('docs/play-convention-tr129-v0.441.md',
+ 'docs/play-stop-decision-sheet-v0.437.md',
+ 'docs/play-convention-tr108-v0.413.md',
+ 'docs/play-convention-tr87-v0.381.md',
+ 'docs/play-convention-tr33-v0.282.md')
+
+COPIED_EFFECTS_ON_OTHER_ATTACKS_HELD_ID = "PC-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD"
+
+_TR129_CONVENTIONS = (
+    Convention(COPIED_EFFECTS_ON_OTHER_ATTACKS_HELD_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ほかのポケモンが自分のワザとして使ったワザの「「うら」なら、次の自分の番、この「○」は「（別のワザ）」を使えない」も、写したポケモンが持つ。次の自分の番、写したポケモンは、同じカードのそのワザを写して使えない。「おもて」の、別のワザのダメージが 2 倍になる効果は、今までと同じ。ほかの場面は、PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1 と同じ",
+               content={'adoption': TR129_ADOPTION,
+                        'applies_when': 'PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1 と同じ場面と、ほかのワザを自分のワザとして使う要素で、写すワザが、次の自分の番に同じカードの別のワザを使えなくする効果を持つとき',
+                        'earlier_sites': 'PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['copied_self_attack_lock', 'copied_next_turn_damage', 'copied_once_attack', 'copied_other_attack_lock'],
+                        'path_meanings': {'copied_other_attack_lock': '写したワザの「次の自分の番、この「○」は「（別のワザ）」を使えない」（「きあいいっぱつ」の「うら」）'},
+                        'identification': '停止コード UNSUPPORTED_COPIED_ATTACK・UNSUPPORTED_MIRROR_MOVE_ATTACK・UNRESOLVED_VIRTUAL_ONCE_ATTACK の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'log': 'v0.381 と同じ項目（element を書かない）を、コインのあと・効果の前に書く', 'effect': 'コインの面にしたがって、ダメージが変わる効果か、使えなくなる効果のどちらか 1 つを、写したポケモンが持つ'},
+                        'record': ['player', 'source', 'pokemon_id', 'copied', 'element'],
+                        'unchanged': ['「ロックオン」を写す場面（止める）', '写せるワザが、もう使った・使えないワザだけのとき（今までどおり）', '自分のカードのワザとして使うとき', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD', 1),),
+               scenes=('UNSUPPORTED_COPIED_ATTACK', 'UNSUPPORTED_MIRROR_MOVE_ATTACK', 'UNRESOLVED_VIRTUAL_ONCE_ATTACK'), references=TR129_REFERENCES),
+)
+TR129_MEMBERS = tuple((c.id, c.version) for c in _TR129_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR129_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR129_SET_ID, 1): ConventionSet(TR129_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR128_SET_ID, 1)].members if m not in (('PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD', 1),)) + TR129_MEMBERS,
+                                    description="v0.441 の開発用の部分的な集合: CS-KYUURA-PLAY-TR128@1 の 103 規約のうち、PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD@1 を、その箇所と新しい経路を持つ PC-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD@1 に入れかえた 103 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -5184,6 +5220,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-PREVENTED-EFFECT-STATUS-COIN-FLIPPED", 1): "sha256:3f8e3d27434f6f97033f2e6bf5c69601e7b113b1b6edb454081379d507bf9fa3",  # v0.438: ワザの効果を受けない相手に「しんけいどく」を使うとき、コインは説明どおり投げ、結果は使わない（HC3）
     ("PC-FLASH-SEARCH-DECK-SHORT", 1): "sha256:258306e22751a5e8f38cec15d00e2a4a22277b79e0ca222b635bc6e7d2a47438",  # v0.439: 山札が 3 枚より少ないときの「フラッシュサーチ」は、あるだけ見て、1 枚を手札に加える（LT1）
     ("PC-MIRROR-MOVE-REFLECT-ONCE-GROWL", 1): "sha256:80889967ae8989d1c4808f1c213252e4132a7d52f8766c9987de66737636b771",  # v0.440: オニスズメの「オウムがえし」で、受けた「なきごえ」の「-10」の効果も、1 度だけ与える（OM1）
+    ("PC-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD", 1): "sha256:eeb796516aabeaf3cbe512cbc25f84f6f7320873c23d6a29d240ecaa6138faa9",  # v0.441: 「きあいいっぱつ」を写せる。次の自分の番に写す「どつく」が、2 倍になるか、使えなくなる（HC9）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -5315,6 +5352,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR126", 1): "sha256:e817f39a217332672e3ccdea8391e8cb6bfebe5b7117426c24b59ec1e69d40fc",  # v0.438: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR127", 1): "sha256:ea96680198bf5ccb6537491f82df2e5d6346f347f3f9d8adffa508841113394a",  # v0.439: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR128", 1): "sha256:b9e085c33f18f601299c7cb8c75d04058c56e0ac040fd8c0a30f2d1da1fe0cc8",  # v0.440: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR129", 1): "sha256:90970fd809e1366329b6bb387b934ac5a935254e9c5bfc59ae6c5254c86c1ca7",  # v0.441: 開発用の部分的な集合
 })
 
 

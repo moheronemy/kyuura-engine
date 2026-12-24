@@ -1,0 +1,54 @@
+{
+ "format": "kyuura-play-convention-tr129/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr129-v0.441.md",
+ "branch": "claude/q4-copied-focus-blow-v0441",
+ "base_commit": "6cd8d2c",
+ "engine_version": "0.441.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.437.md",
+  "item": "Q4",
+  "statements": [
+   "案 A: 使える。「この「ワンリキー」」は、写したポケモンのことと読む。次の自分の番にまた同じカードの「どつく」を写すと、「おもて」ならダメージが 2 倍になり、「うら」なら選べない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-EFFECTS-ON-OTHER-ATTACKS-HELD",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:eeb796516aabeaf3cbe512cbc25f84f6f7320873c23d6a29d240ecaa6138faa9",
+  "scenes": [
+   "UNSUPPORTED_COPIED_ATTACK",
+   "UNSUPPORTED_MIRROR_MOVE_ATTACK",
+   "UNRESOLVED_VIRTUAL_ONCE_ATTACK"
+  ],
+  "paths": [
+   "copied_self_attack_lock",
+   "copied_next_turn_damage",
+   "copied_once_attack",
+   "copied_other_attack_lock"
+  ],
+  "rulings": "HC9",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "copied",
+   "element"
+  ],
+  "replaces": "PC-COPIED-EFFECTS-AND-ONCE-ATTACKS-HELD"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR129",
+  "version": 1,
+  "digest": "sha256:90970fd809e1366329b6bb387b934ac5a935254e9c5bfc59ae6c5254c86c1ca7",
+  "members": 103,
+  "based_on": "CS-KYUURA-PLAY-TR128@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
