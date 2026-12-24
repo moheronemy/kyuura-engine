@@ -4975,7 +4975,7 @@ class OptionalDiscardBenchDamage(Element):
     guards_bench: ClassVar[bool] = True  # v0.65
 
     def decides(self, kind: str) -> bool:
-        return kind in (DISCARD_ENERGY, SELECT_POKEMON, BENCH_GUARD)
+        return kind in (DISCARD_ENERGY, SELECT_POKEMON) or super().decides(kind)  # v0.457: 控えへのダメージの［ベンチガード］・［シェルアーマー］は共通の答え
 
     def run(self, run: AttackRun) -> bool:
         attacker = run.attacker()
