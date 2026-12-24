@@ -14063,6 +14063,23 @@ def _card_values(node, found: set) -> set:
     return found
 
 
+def _record_uids(node, found: set) -> set:
+    """v0.448（docs/observation-hidden-uids-v0.448.md）: 観測の中の、記録が指すカードの uid（``"source_card"``・``"attacker_card"`` の数と、``"cards"`` の並びの数）をすべて集める。
+    ``_card_values`` は ``"card"`` だけを見ていて、番ごとの記録の場のカードなどを見落としていた。"""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in ("source_card", "attacker_card") and type(value) is int:
+                found.add(value)
+            elif key == "cards" and isinstance(value, (list, tuple)) and any(type(uid) is int for uid in value):
+                found.update(uid for uid in value if type(uid) is int)
+            else:
+                _record_uids(value, found)
+    elif isinstance(node, (list, tuple)):
+        for value in node:
+            _record_uids(value, found)
+    return found
+
+
 def _face_up_from_log(state) -> set[int]:
     """v0.63: ログから組み立てた、いまおもてのサイドのカード（prizes_revealed で加え、サイドをはなれたログで除く）。"""
     face_up: set[int] = set()
@@ -14387,7 +14404,7 @@ def observation_problems(state) -> list[str]:
         if view.get("segment") != expected_segment or ("segment" in view) != bool(state.segments):
             problems.append(f"観測（{viewer}）の区間 {view.get('segment')} が、区間の記録から求めた {expected_segment} と違う")
         board = {key: value for key, value in view.items() if key != "decision"}
-        leaked = _card_values(board, set()) - visible
+        leaked = _record_uids(board, _card_values(board, set())) - visible
         if leaked:
             problems.append(f"観測（{viewer}）に、見えないカードの uid {sorted(leaked)} がある")
         d, dv = state.decision, view["decision"]

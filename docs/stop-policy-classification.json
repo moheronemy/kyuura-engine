@@ -33928,7 +33928,7 @@
    "implementation_sites": [
     "kyuura_engine/decisions.py:430",
     "kyuura_engine/engine.py:908",
-    "kyuura_engine/observation.py:525",
+    "kyuura_engine/observation.py:539",
     "kyuura_engine/serialize.py:1"
    ],
    "implementation_sites_total": 4,
@@ -33938,7 +33938,7 @@
      "sites": [
       "kyuura_engine/decisions.py:430",
       "kyuura_engine/engine.py:908",
-      "kyuura_engine/observation.py:525",
+      "kyuura_engine/observation.py:539",
       "kyuura_engine/serialize.py:1"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"

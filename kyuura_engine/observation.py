@@ -266,6 +266,10 @@ def _printed_name(item) -> dict[str, Any]:
     return {} if item.printed_name_ja is None else {"printed_name_ja": item.printed_name_ja}
 
 
+# v0.448: 観測が書き出しと同じ形で渡す記録のうち、カードの uid を書く項目
+RECORD_UID_FIELDS = frozenset({"card", "cards", "source_card", "attacker_card"})
+
+
 def _seen_uid(state: GameState, uid: int, viewer: int | None) -> int | None:
     """v0.122（docs/unown-fossil-retreat-reactions-v0.122.md 7 章）: 場の外の記録（番の効果・色の効果）が指すカード ``uid`` を、``viewer`` に見える場所にあるときだけ返す（見えない
     手札・山札・うらのサイド・見られない置いておくカードなら None。カードの id は記録のとおり公開）。［げんしのゆめ］を使ったオムナイトが、その番のうちに［かせきか］で手札に
@@ -281,6 +285,16 @@ def _seen_uid(state: GameState, uid: int, viewer: int | None) -> int | None:
         if uid in group.cards:
             return uid if viewer in group.visible_to else None
     return uid
+
+
+def _seen_record(state: GameState, record: dict[str, Any], viewer: int | None) -> dict[str, Any]:
+    """v0.448（docs/observation-hidden-uids-v0.448.md）: 書き出しと同じ形の記録（番ごとの記録・ワザの履歴など）の、カードの uid を書く項目（``RECORD_UID_FIELDS``）を、``viewer`` に見える
+    場所にあるカードだけにした写し。見えない場所（手札・山札・うらのサイドなど）のカードは None（枚数・カードの id・ポケモンの番号は変えない）。"""
+    seen = dict(record)
+    for name in RECORD_UID_FIELDS & seen.keys():
+        value = seen[name]
+        seen[name] = [_seen_uid(state, uid, viewer) for uid in value] if isinstance(value, list) else _seen_uid(state, value, viewer)
+    return seen
 
 
 def _deck(state: GameState, owner: int, viewer: int | None) -> dict[str, Any]:
@@ -377,11 +391,11 @@ def _pokemon(state: GameState, pokemon: PokemonInPlay, viewer: int | None = None
         "devolved_turn": pokemon.devolved_turn,
         # v0.62（docs/history-attacks-v0.62.md 9 章）: ワザの履歴（使ったワザ・受けたワザと受けた結果・ワザ以外で受けたこと）。どれも表の情報（使った・受けたワザ、場のダメージと
         # 効果）で、見えないカードを含まない。書き出しの最新の形式と同じ形（v0.99: 形式 25 の受けた記録の、ダメージを受けた場所 ``active_damage``。場所は場の表の情報）
-        "history": [history_record(record) for record in pokemon.history],
+        "history": [_seen_record(state, history_record(record), viewer) for record in pokemon.history],
         # v0.120: 進化元を重ねずに出し、場ではたねポケモンとしてあつかう進化カードの事実（場の表の情報。書き出しの最新の形式と同じ形。ないときは None）
-        "basic_entry": None if pokemon.basic_entry is None else basic_entry_record(state, pokemon.basic_entry),
+        "basic_entry": None if pokemon.basic_entry is None else _seen_record(state, basic_entry_record(state, pokemon.basic_entry), viewer),
         # v0.124: ［すごいへんしん］で選んだ変身のもと（場の表の情報。書き出しの最新の形式と同じ形。ないときは None）
-        "super_transform": None if pokemon.super_transform is None else super_transform_record(state, pokemon.super_transform),
+        "super_transform": None if pokemon.super_transform is None else _seen_record(state, super_transform_record(state, pokemon.super_transform), viewer),
         "attacks": [
             {"card": _seen_uid(state, option.card, viewer), "card_id": state.cards[option.card].card_id, "attack_index": option.attack_index, "name_ja": attack_of(state, option.key).name_ja,
              **_printed_name(attack_of(state, option.key)), "route": option.route,
@@ -583,12 +597,13 @@ def observe(state: GameState, viewer: int | None) -> dict[str, Any]:
                            "target": e.target, "color": e.color.value, "turn": e.turn, "left_play": e.left_play}
                           for e in state.color_effects],
         # v0.100（docs/sketch-perish-song-history-v0.100.md 7 章）: プレイヤーの番ごとの記録（使ったワザ・番でないプレイヤーの場にいたカード）。どちらも両方のプレイヤーが見た
-        # 表の情報（うらのカードは数だけで、uid を書かない）。書き出しの形式 26 と同じ形
-        "turn_history": [turn_record(record) for record in state.turn_history],
+        # 表の情報（うらのカードは数だけで、uid を書かない）。書き出しの形式 26 と同じ形。v0.448: 山札・手札などにもどって見えなくなったカードの uid は None（``_seen_record``。
+        # 下の 2 つと、場のポケモンの履歴・進化元のない出し方・変身のもとの記録も同じ）
+        "turn_history": [_seen_record(state, turn_record(record), viewer) for record in state.turn_history],
         # v0.119（docs/damage-reactions-poison-sleep-v0.119.md 5 章・6 章）: ［ポイズンミスト］の効果と、「ガスばくはつ」のかわりに出てくる対戦ポケモンへのまだ与えていないどく（どちらも場・
         # コインの表の情報。書き出しの形式 27 と同じ形）
-        "poison_mists": [poison_mist_record(state, record) for record in state.poison_mists],
-        "replacement_poisons": [replacement_poison_record(record) for record in state.replacement_poisons],
+        "poison_mists": [_seen_record(state, poison_mist_record(state, record), viewer) for record in state.poison_mists],
+        "replacement_poisons": [_seen_record(state, replacement_poison_record(record), viewer) for record in state.replacement_poisons],
         "decision": _decision(state, viewer),
         "result": None if state.result is None else {"outcome": state.result.outcome, "winner": state.result.winner},
         # v0.142（docs/ruleset-foundation-v0.142.md 7 章）: この対戦の規約集合の識別（全員に見える。両方のプレイヤーが同じ規約で対戦していることを確かめられる。秘密の情報は入らない）。
