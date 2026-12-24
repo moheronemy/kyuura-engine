@@ -86,7 +86,7 @@ from . import catalog as C
 from . import codec
 from .events import Activated, ElementStarted, FrameKind, Incoming, KnockedOutRecorded, Suspended, Window, WindowOpened
 from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, DeferredOrderRequest, EnergyDrainRequest, Resolution, SplitRequest, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_ordered, fire_pending, fire_returned, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
-from .kernel import effect_ko_entries, knock_out_by_effect, note_source_form, restore_effect_ko, time_travel_flipped
+from .kernel import DryRunComplete, effect_ko_entries, knock_out_by_effect, note_source_form, restore_effect_ko, time_travel_flipped
 from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DAMAGE_REDUCTION, ESP_REDO, KO_PREVENTION, NINJA_TRICK, REACTION_SWITCH
 from ..decisions import MAGMA_POOL_ENERGY, REACTION_ORDER, SPLIT_FROM_DECK
 from .. import movement as M
@@ -5041,7 +5041,16 @@ class CopyOpponentAttack(Element):
     copy_unsupported_question: ClassVar[str] = "copied_attack_unsupported"  # v0.282: 写すワザがエンジンの未対応のときの問い（``copied_attack_unsupported_code``）
 
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
-        return UNRESOLVED, "相手のワザを自分のワザとして使うワザを、さらに自分のワザとして使う"
+        return None if self.repeat_lookup(run) is not None else (UNRESOLVED, "相手のワザを自分のワザとして使うワザを、さらに自分のワザとして使う")
+
+    def repeat_lookup(self, run: AttackRun):
+        """v0.454（docs/play-convention-tr137-v0.454.md。HC9。決定用の一覧の R3）: この要素（選んだワザの要素）が、今使っているワザの写す要素と同じ形で、コインの「おもて」の数で写す（「ちょうの
+        うりょく」どうし）なら、そのワザを説明どおりもう一度処理する続行規約（なければ None）。「ゆびをふる」（コインのない形・コイン 1 枚の面で決まる形）には当てない。状態を変えない。"""
+        from ..conventions import continuation_for_path
+
+        if type(self) is not CopyOpponentAttack or self.gate is None or type(self.gate[1]) is not int or self not in run.program:
+            return None
+        return continuation_for_path(run.state, COPIED_ATTACK_CODE, COPIED_REPEAT_PATH)
 
     def _status(self, run: AttackRun, definition, attack) -> tuple[str, str] | None:
         return copy_status(run, definition, attack, self.clause)
@@ -5107,7 +5116,18 @@ class CopyOpponentAttack(Element):
         run.state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                             copied=str(key), copied_attack=attack.name_ja)
         note_copied_once(run, key)
-        run.redirect = (key, attack, BUILDERS[type(effect)](effect))
+        program = BUILDERS[type(effect)](effect)
+        repeated = next((element for element in program if isinstance(element, CopyOpponentAttack)), None)
+        lookup = None if repeated is None else repeated.repeat_lookup(run)
+        if lookup is not None:
+            from ..conventions import record_application
+
+            record_application(run.state, lookup, player=run.player, source=str(run.declared), copied=str(key), pokemon_id=attacker.pokemon_id)
+            if run.res.dry_run and run.key == key:
+                # v0.454: 先読みで、今処理しているのと同じワザを、同じ場（写す要素より前の「おもて」の数の処理は、どれも起こっていない）からもう一度始める。その結果はもうすべて試しているので、
+                # くり返しを打ち切る
+                raise DryRunComplete()
+        run.redirect = (key, attack, program)
 
     def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
         blocked = set(decision.context_value("unresolved_choices", ())) | set(decision.context_value("unsupported_choices", ()))
@@ -5348,6 +5368,7 @@ def combined_copy_usage_problem(state: GameState, attacker: PokemonInPlay, effec
     return IllegalActionError("COPIED_ATTACK_CONDITIONS", f"ワザ「{attack.name_ja}」: 必要なエネルギーを払える相手のワザ {[str(k) for k in payable]} は、どれもほかに必要な条件を満たせない")
 
 
+COPIED_REPEAT_PATH = "same_copying_attack"  # v0.454: HC9 の続行規約の経路（「ちょうのうりょく」で、相手の「ちょうのうりょく」を選ぶ）
 COPIED_REQUIREMENTS_PATH = "requirements_lacking"  # v0.391: HC9 の続行規約の経路（説明が「ほかに必要な条件…がたりないときには使えない」と書くワザで、どのワザも条件がたりない）
 
 
