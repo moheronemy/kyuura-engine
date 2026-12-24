@@ -8449,12 +8449,18 @@ class ReturnAttackerToHand(Element):
     def run(self, run: AttackRun) -> bool:
         state = run.state
         attacker = run.attacker()
+        discarded = None
         if run.knocked_out(attacker):
             run.ko_prevention_conflict(attacker, run.player)
             return False
         if self.energy_only:
             others = tuple(t.card for t in attacker.trainers) + tuple(uid for uid in attacker.energy if state.card_def(uid).category != "energy")
-            if others:
+            if len(others) == len(attacker.trainers) > 0:
+                # v0.442（docs/play-convention-tr130-v0.442.md。決定用の一覧の Q5）: トレーナーカードだけなら、続行規約があれば、手札にもどすすぐ前にトラッシュする
+                from ..conventions import continuation_for
+
+                discarded = continuation_for(state, E.VANISH_OTHER_ATTACHED_CODE)
+            if others and discarded is None:
                 raise UnsupportedError(E.VANISH_OTHER_ATTACHED_CODE, f"ポケモン {attacker.pokemon_id}・カード {list(others)}: {E.VANISH_OTHER_ATTACHED_REASON}")
         if _leave_prevented(run, run.player, attacker, E.LEAVE_TO_HAND, self.local_coin):
             return False  # v0.93
@@ -8466,6 +8472,16 @@ class ReturnAttackerToHand(Element):
 
         gone = knocked(run.res)
         lookup = leave_knockout_lookup(run, gone, f"手札にもどす。ポケモン {[p.pokemon_id for _, p in gone]}") if gone else None  # v0.261
+        if discarded is not None:
+            from ..conventions import record_application
+
+            record_application(state, discarded, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id, processed=len(attacker.trainers))
+            for attached in list(attacker.trainers):
+                attacker.trainers.remove(attached)
+                owner = state.cards[attached.card].owner
+                state.players[owner].discard.append(attached.card)
+                state.add_event("discard_attached_trainer", player=owner, card=attached.card, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, reason="left_play",
+                                effect=str(run.key))
         ninja_trick_leave_question(run, attacker)  # v0.65（NT2）
         if lookup is not None:
             leave_knockout_record(run, lookup, gone, run.player, attacker)

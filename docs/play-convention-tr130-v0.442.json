@@ -1,0 +1,46 @@
+{
+ "format": "kyuura-play-convention-tr130/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr130-v0.442.md",
+ "branch": "claude/q5-vanish-attached-v0442",
+ "base_commit": "458a0be",
+ "engine_version": "0.442.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.437.md",
+  "item": "Q5",
+  "statements": [
+   "案 A: ゴースとエネルギーカードは手札にもどす。ほかについているカードは、持ち主がトラッシュする"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-VANISH-OTHER-ATTACHED-DISCARDED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:eda01288c45727bb9b476a5f76596571921d5a9d2b8126f8de398f9a10f9c25d",
+  "scenes": [
+   "UNRESOLVED_VANISH_OTHER_ATTACHED"
+  ],
+  "paths": [],
+  "rulings": "VH1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "processed"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR130",
+  "version": 1,
+  "digest": "sha256:8fcf88428bccd885e67502d1b36b8ef03a052429562737262f2fb9b0cabecb0c",
+  "members": 104,
+  "based_on": "CS-KYUURA-PLAY-TR129@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
