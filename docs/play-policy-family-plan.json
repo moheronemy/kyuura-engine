@@ -14679,7 +14679,11 @@
     "docs/stadiums-v0.57.md"
    ],
    "candidate": "PC-ORDER-ATTACK-PRECHECK",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_VINE_PULL_TIMING",

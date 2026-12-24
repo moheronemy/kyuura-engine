@@ -1592,6 +1592,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_VANISH_OTHER_ATTACHED'],
      'note': 'VH1 のうち、ついているのがトレーナーカードだけの場面'},
 })
+# v0.443（docs/play-convention-tr131-v0.443.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.437.md）の Q6 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.443.0',
+     'set': ['CS-KYUURA-PLAY-TR131', 1],
+     'document': 'docs/play-convention-tr131-v0.443.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.437.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS', 1],
+     'scenes': ['UNRESOLVED_VERMILION_GYM_ATTACK_ORDER'],
+     'note': 'VM1 のうち、［はんこう］も、ワザの説明による失敗もない場面'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
