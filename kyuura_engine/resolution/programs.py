@@ -6055,6 +6055,9 @@ class SelfAttackLock(Element):
         return False
 
 
+ATTACK_LOCK_IF_BASIC_PATH = "attack_lock_if_basic"  # v0.452: NB1 の続行規約の経路（「相手が「たねポケモン」なら」、相手のワザを 1 つ使えなくするワザ）
+
+
 @dataclass(frozen=True)
 class OpponentAttackLock(Element):
     """相手の対戦ポケモンのワザを 1 つ、ワザを使ったプレイヤーが選び（決定 ``SELECT_OPPONENT_ATTACK``）、次の相手の番、そのポケモンはそのワザを使えない
@@ -6066,7 +6069,7 @@ class OpponentAttackLock(Element):
     # 与えない（ワザの失敗ではない）。コインは選ぶ前で、決定をまたいで投げ直さない（決定のあとは ``resume`` だけ）
     local_coin: CoinSide | None = None
     # v0.117: 「相手が「たねポケモン」なら」（オドシシの「いかく」）。相手の対戦ポケモンが説明の「たねポケモン」（``effects.field_is_basic_in_text``。ワザを印刷したカードの説明の版）で
-    # なければ選ばず、効果を与えない（処理の対象がない。p.309）。決まらない（neo の説明の場のベイビィポケモン）なら NB1
+    # なければ選ばず、効果を与えない（処理の対象がない。p.309）。決まらない（neo の説明の場のベイビィポケモン）なら NB1（v0.452: 続行規約があれば当たらない）
     basic_only: bool = False
     # v0.279（docs/copied-lasting-effects-v0.279.md）: 相手のワザとして使える。効果を与えたワザを印刷したカードは、v0.49 の ``attack_card`` で記録する。写した
     # ポケモンのカードにないワザを指さない効果なので、``copy_problem`` を持たない（v0.278 までは ``UNSUPPORTED``）
@@ -6089,7 +6092,13 @@ class OpponentAttackLock(Element):
         if self.basic_only:
             basic = E.field_is_basic_in_text(run.state, target, E.text_era(run.key.card_id))
             if basic is None:
-                raise E.neo_basic_baby_error(f"ポケモン {target.pokemon_id}（ワザ {run.key} の「相手が「たねポケモン」なら」）")
+                # v0.452（docs/play-convention-tr135-v0.452.md。決定用の一覧の R1）: 続行規約（NB1 の経路 ``attack_lock_if_basic``）があれば、場のベイビィポケモンは「たねポケモン」に当たらない
+                from ..conventions import continuation_for_path, record_application
+
+                lookup = continuation_for_path(run.state, E.NEO_BASIC_BABY_CODE, ATTACK_LOCK_IF_BASIC_PATH)
+                if lookup is None:
+                    raise E.neo_basic_baby_error(f"ポケモン {target.pokemon_id}（ワザ {run.key} の「相手が「たねポケモン」なら」）")
+                record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=opponent, pokemon_id=target.pokemon_id)
             if not basic:
                 return False
         if self.local_coin is not None:

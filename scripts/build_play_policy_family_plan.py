@@ -1644,6 +1644,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_PREVENTED_EFFECT_COIN'],
      'note': 'HC3 の規約に、特殊状態だけを決めるワザ全体の 2 枚以上のコインの経路を加えたもの'},
 })
+# v0.452（docs/play-convention-tr135-v0.452.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.450.md）の R1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-NEO-TEXT-BABY-NOT-BASIC-ATTACK-LOCK": {'on': '2026-12-24',
+     'by': 'user',
+     'version': '0.452.0',
+     'set': ['CS-KYUURA-PLAY-TR135', 1],
+     'document': 'docs/play-convention-tr135-v0.452.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.450.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-NEO-TEXT-BABY-NOT-BASIC-ATTACK-LOCK', 1],
+     'scenes': ['UNRESOLVED_NEO_TEXT_BASIC_BABY'],
+     'note': 'NB1 のうち「いかく」の場面だけの規約。同じ論点のほかの場面は止めたまま'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
