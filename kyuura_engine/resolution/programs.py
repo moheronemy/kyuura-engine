@@ -244,13 +244,15 @@ class AttackRun:
             return lost_pokemon(self.res, 1 - self.player)  # v0.67: おもてにしてトラッシュしたバトル場のうらのカード（対象がいない。``knocked_out`` が真）
         return active
 
-    def flip(self, count: int, *, by_heads: bool = False, player: int | None = None) -> CoinFlips:
+    def flip(self, count: int, *, by_heads: bool = False, player: int | None = None, classes: tuple[int, ...] | None = None) -> CoinFlips:
         """コインを ``count`` 枚投げる。``by_heads``（v0.35）: 結果を「おもて」の数だけで使うコイン（先読みが「おもて」の数でまとめて試せる。
         ``coins.flip_coins``。実際の対戦の投げ方・乱数・ログは同じ）。並びの順番（1 枚目の面など）を使う要素は渡さない。
 
         ``player``（v0.40）: コインを投げるプレイヤー（既定はワザを使ったプレイヤー）。説明が「相手プレイヤーに…コインを投げさせ」と書くワザ（わるいスリーパーの
         「ベンチをあやつる」）は相手。乱数の使い方（1 枚 1 回 ``getrandbits(1)``）は同じで、ログ ``coin_flip`` の ``player`` だけが変わる（``card``・
-        ``pokemon_id``・``effect`` はワザを使ったポケモンとワザ）。"""
+        ``pokemon_id``・``effect`` はワザを使ったポケモンとワザ）。
+
+        ``classes``（v0.455）: 面を入れかえても結果が同じコインの組（``coins.flip_coins``）。ナツメのESP（やり直し）のあるワザでは使わない（1 枚ずつ試す）。"""
         attacker = self.attacker()
         flipper = self.player if player is None else player
         if self.esp_preset is not None:
@@ -261,7 +263,7 @@ class AttackRun:
             self.esp_preset = None
             return CoinFlips(tuple(results))
         flips = flip_coins(self.state, flipper, count, source="attack", effect=str(self.key), card=attacker.card,
-                           pokemon_id=attacker.pokemon_id, by_heads=by_heads)
+                           pokemon_id=attacker.pokemon_id, by_heads=by_heads, classes=None if E.esp_cards(self.state, attacker) else classes)
         cards = E.esp_cards(self.state, attacker)
         if not cards or count == 0:
             return flips
@@ -17648,6 +17650,10 @@ class CoinPerPokemonInPlay(Element):
         found += [(E.SELF_BENCH, run.player, p) for p in state.players[run.player].bench]
         return found
 
+    def coin_classes(self, run: AttackRun, targets) -> tuple[int, ...]:
+        """v0.455: 先読みでまとめて試すコインの組（面を入れかえても結果が同じ控え。``same_condition_bench``）。実際のコイン・面と個体の対応・ログは変わらない。"""
+        return same_condition_bench(run, targets)
+
     def run(self, run: AttackRun) -> bool:
         from .kernel import first_void
 
@@ -17657,7 +17663,7 @@ class CoinPerPokemonInPlay(Element):
             raise run.res.question("bench_coin_transparency_order", f"おたがいの場のポケモン {[p.pokemon_id for _, _, p in targets]}")
         if all(first_void(run.res, run.incoming(), owner, pokemon) is not None for _, owner, pokemon in targets):
             raise run.res.question("prevented_coin_damage", f"ダメージを受けない場のポケモン {[p.pokemon_id for _, _, p in targets]} へのダメージだけを決めるコイン")
-        flips = run.flip(len(targets))
+        flips = run.flip(len(targets), classes=self.coin_classes(run, targets))
         run.fs.coins[self.name] = flips
         attacker = run.attacker()
         state.add_event("pokemon_coin_results", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key),
@@ -17665,6 +17671,34 @@ class CoinPerPokemonInPlay(Element):
                         results=tuple(face.value for face in flips.results))
         entries = [(kind, pokemon.pokemon_id, self.amount, False) for (kind, _, pokemon), face in zip(targets, flips.results) if face is HEADS]
         return guarded_damages(run, self, entries)
+
+
+def _referenced_numbers(state: GameState) -> set[int]:
+    """v0.455: 場に続いている効果・記録（持続する効果・マーカー・変身のもと・番の効果など）が指すポケモンの番号・カードの uid（どちらかを区別せずに広めに集める）。"""
+    records = [r for side in state.players for p in side.in_play() for r in (*p.persistent_effects, *p.markers, p.type_shift, p.super_transform, p.basic_entry) if r is not None]
+    records += [*state.trainer_effects, *state.trainer_locks, *state.color_effects, *state.poison_mists, *state.replacement_poisons, *state.frozen_forms, *state.recalls]
+    names = ("source_card", "source", "source_pokemon", "pokemon", "pokemon_id", "card", "target", "target_pokemon", "attacker_card", "attacker_pokemon_id", "knocked_pokemon_id")
+    return {value for r in records for name in names if type(value := getattr(r, name, None)) is int}
+
+
+def same_condition_bench(run: AttackRun, targets) -> tuple[int, ...]:
+    """v0.455（docs/battle-frenzy-preflight-v0.455.md）: 同じ量のダメージを受けるかをそれぞれのコインで決める対象 ``targets``（(受けるもの, 持ち主, ポケモン) の並び）の、組の番号。同じ組の
+    ポケモンどうしは、どちらが受けても、きぜつの判定までの結果が同じ。組になるのは、同じ側の控えで、いちばん上のカード・進化の重なり（カードの id）・ダメージが同じものだけ。どれも、
+    特殊能力・ついているトレーナー・特殊エネルギー・持続する効果・マーカーがなく、うらのカードでも姿や色を変えたものでもなく、場に続いている効果の発生源・対象でもないもの。基本エネルギーカード
+    の色と枚数は比べない（ダメージの計算ときぜつの判定で控えのエネルギーを読むのは、そのポケモン自身の特殊能力と特殊エネルギーだけ）。ほかは 1 匹ずつ別の組。"""
+    state = run.state
+    referenced = _referenced_numbers(state)
+    found: dict[tuple, int] = {}
+    labels = []
+    for i, (kind, owner, pokemon) in enumerate(targets):
+        numbers = {pokemon.pokemon_id, pokemon.card, *pokemon.evolution_stack}
+        plain = (kind in (E.OPPONENT_BENCH, E.SELF_BENCH) and not state.is_face_down(pokemon) and pokemon.disguise is None and pokemon.type_shift is None
+                 and pokemon.super_transform is None and pokemon.basic_entry is None and not pokemon.trainers and not pokemon.persistent_effects and not pokemon.markers
+                 and not E.powers_of(state, pokemon) and not numbers & referenced
+                 and all(state.card_def(uid).is_basic_energy and state.energy_role(uid) is None for uid in pokemon.energy))
+        key = (owner, state.cards[pokemon.card].card_id, tuple(state.cards[uid].card_id for uid in pokemon.evolution_stack), pokemon.damage) if plain else (i,)
+        labels.append(found.setdefault(key, len(found)))
+    return tuple(labels)
 
 
 def attack_hand_bench_reaction(state: GameState, owner: int) -> str | None:
