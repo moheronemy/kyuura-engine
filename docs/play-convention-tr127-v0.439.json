@@ -48,5 +48,43 @@
   "based_on": "CS-KYUURA-PLAY-TR126@1",
   "usage": "development",
   "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "98a7452",
+  "set": "CS-KYUURA-PLAY-TR127@1",
+  "games": 1,
+  "calls": [
+   61464
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr127_v0_439.py",
+  "new_tests": 12,
+  "full": [
+   {
+    "commit": "98a7452",
+    "modules": 607,
+    "tests": 11916,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "fb393cf",
+    "modules": 607,
+    "tests": 11916,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
  }
 }
