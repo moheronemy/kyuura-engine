@@ -2076,6 +2076,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END@1: 変身しているポケモンが、ワザのために HP がのっているダメージ以下になり、ワザの終わりに姿がもどって（変わって）以下でなくなるとき、もどる前の姿の HP で判定し、そのワザの「きぜつ」として処理する。ほかの場面は、PC-TRANSFORM-CHANGE-KNOCKOUT-RETREAT@1 と同じ。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）で止める箇所のうち、v0.402 の経路と、effects.release_frozen_forms のワザの終わりの解除で HP がのっているダメージ以下でなくなる向き（経路 attack_end_knocked_out）。きぜつの判定の効果が重なる場面・ほかの箇所・厳密側の停止は active のまま"},
 ]
+# v0.454（docs/play-convention-tr137-v0.454.md）: 「ちょうのうりょく」で相手の「ちょうのうりょく」を選んだら、もう一度コインを 3 枚投げる続行規約の採用（2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.450.md の R3 の案 A）。この記録は実装と同じ単位で入力へ
+TR137_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-24",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.450.md の R3 の案 A: 選べる。「ちょうのうりょく」を自分のワザとして使い、もう一度コインを 3 枚投げて、その結果を処理する。また「おもて」が 3 枚なら、同じことをくり返す。入れ方は続行規約・1 項目 1 版。規約 PC-COPIED-ATTACK-REPEATS-COPYING@1・集合 CS-KYUURA-PLAY-TR137@1・TR137 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR137-SET", "source": TR137_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR137@1（CS-KYUURA-PLAY-TR136@1 の 107 規約のうち、PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS@1 をこの規約に入れかえた 107 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR137@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR137-COPIED-ATTACK-REPEATS-COPYING", "source": TR137_AGREEMENT_SOURCE,
+     "statement": "PC-COPIED-ATTACK-REPEATS-COPYING@1: コインの「おもて」の数で相手のワザを写すワザが、同じ形のワザを選んだら、自分のワザとして説明どおりもう一度処理する。くり返しに回数の上限はない。ほかの場面は、PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_COPIED_ATTACK（HC9）で止める箇所のうち、v0.391 の経路と、programs.CopyOpponentAttack の、「おもて」の数で写すワザが同じ形のワザを選ぶとき（経路 same_copying_attack）。ほかの写すワザ・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2368,6 +2380,8 @@ DECISION_STATUS["DEC-TEXT-READINGS"]["agreements"].append("AGR-PLAY-TR135-NEO-TE
 DECISION_STATUS["DEC-TEXT-READINGS"]["note"] += "。v0.452: UNRESOLVED_NEO_TEXT_BASIC_BABY（NB1）のうち、「いかく」を場のベイビィポケモンに使う場面を、CS-KYUURA-PLAY-TR135@1 の規約 PC-NEO-TEXT-BABY-NOT-BASIC-ATTACK-LOCK@1（ベイビィポケモンは「たねポケモン」に入らない。「いかく」は使えるが、効果はなく、番が終わる）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR136-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END")  # v0.453
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.453: UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）のうち、ワザの終わりに変身の姿がもどり、HP がダメージ以下でなくなる場面を、CS-KYUURA-PLAY-TR136@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END@1（きぜつする。ワザのダメージによるきぜつは、もどる前の姿の HP で判定する。v0.402 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR137-COPIED-ATTACK-REPEATS-COPYING")  # v0.454
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.454: UNRESOLVED_COPIED_ATTACK（HC9）のうち、「ちょうのうりょく」で相手の「ちょうのうりょく」を選ぶ場面を、CS-KYUURA-PLAY-TR137@1 の規約 PC-COPIED-ATTACK-REPEATS-COPYING@1（選べる。「ちょうのうりょく」を自分のワザとして使い、もう一度コインを 3 枚投げて、その結果を処理する。また「おもて」が 3 枚なら、同じことをくり返す。v0.391 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4976,6 +4990,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR136-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.454.0',
+     'work': '「ちょうのうりょく」で相手の「ちょうのうりょく」を選んだら、もう一度コインを 3 枚投げる続行規約 1 件（HC9。決定用の一覧の R3）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR137@1）',
+     'document': 'docs/play-convention-tr137-v0.454.md',
+     'base': {'commit': 'ada5ae8', 'branch_of_base': 'main（0.453.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR137-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNRESOLVED_COPIED_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR137-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

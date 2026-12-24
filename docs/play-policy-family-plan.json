@@ -6805,6 +6805,10 @@
     [
      "PC-COPIED-ATTACK-FOLLOWS-BOTH-TEXTS",
      1
+    ],
+    [
+     "PC-COPIED-ATTACK-REPEATS-COPYING",
+     1
     ]
    ]
   },
