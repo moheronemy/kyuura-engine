@@ -2016,6 +2016,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS@1: クチバシティジムのコインは、ベイビィポケモンのルールのコイン・ワザを失敗させる効果のコイン（p.309 の手順 4）・こんらんのコイン（手順 5）のあとに投げる。どれかでワザが失敗したら、クチバシティジムのコインは投げず、「+10」も自分への 10 ダメージもない。",
      "reading": "停止コード UNRESOLVED_VERMILION_GYM_ATTACK_ORDER（VM1）で止める箇所（flow._baby_rule_failed・flow._stadium_attack_coin）。［はんこう］・ワザの説明による失敗・厳密側の停止は active のまま"},
 ]
+# v0.444（docs/play-convention-tr132-v0.444.md）: オニスズメの「オウムがえし」で、受けた回復も、同じ数だけ相手に与える続行規約の採用（2026-12-24 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q3 の案 A）。この記録は実装と同じ単位で入力へ
+TR132_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-24",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.437.md の Q3 の案 A: 受けたのと同じ数のダメージカウンターを、相手からとりのぞく（足りなければ、あるだけ）。そのあと、相手を「ねむり」にする。入れ方は続行規約・1 項目 1 版。規約 PC-MIRROR-MOVE-REFLECT-HEAL@1・集合 CS-KYUURA-PLAY-TR132@1・TR132 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR132-SET", "source": TR132_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR132@1（CS-KYUURA-PLAY-TR131@1 の 105 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR132@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR132-MIRROR-MOVE-REFLECT-HEAL", "source": TR132_AGREEMENT_SOURCE,
+     "statement": "PC-MIRROR-MOVE-REFLECT-HEAL@1: オニスズメの「オウムがえし」は、前の相手の番に相手のワザでとりのぞかれたダメージカウンターと同じ数を、相手の対戦ポケモンからとりのぞく（足りなければ、あるだけ）。いっしょに受けたダメージは先に、特殊状態はあとに与える。",
+     "reading": "停止コード UNSUPPORTED_MIRROR_MOVE_EFFECT で止める箇所（programs.ReflectCheck）のうち、与え方のない効果が回復だけのとき。ほかの効果・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2298,6 +2310,8 @@ DECISION_STATUS["DEC-TEXT-READINGS"]["agreements"].append("AGR-PLAY-TR130-VANISH
 DECISION_STATUS["DEC-TEXT-READINGS"]["note"] += "。v0.442: UNRESOLVED_VANISH_OTHER_ATTACHED（VH1）のうち、ついているのがトレーナーカードだけの場面を、CS-KYUURA-PLAY-TR130@1 の規約 PC-VANISH-OTHER-ATTACHED-DISCARDED@1（ゴースとエネルギーカードは手札にもどす。ほかについているカードは、持ち主がトラッシュする）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-ORDER-RULE"]["agreements"].append("AGR-PLAY-TR131-VERMILION-GYM-COIN-AFTER-FAILURE-COINS")  # v0.443
 DECISION_STATUS["DEC-ORDER-RULE"]["note"] += "。v0.443: UNRESOLVED_VERMILION_GYM_ATTACK_ORDER（VM1）のうち、［はんこう］も、ワザの説明による失敗もない場面を、CS-KYUURA-PLAY-TR131@1 の規約 PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS@1（手順 4・5 のコインを先に投げる。どれかでワザが失敗したら、クチバシティジムのコインは投げない（10 ダメージもない））として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR132-MIRROR-MOVE-REFLECT-HEAL")  # v0.444
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.444: UNSUPPORTED_MIRROR_MOVE_EFFECT（UQ-COPIED-ATTACK）のうち、受けた回復を与える場面を、CS-KYUURA-PLAY-TR132@1 の規約 PC-MIRROR-MOVE-REFLECT-HEAL@1（受けたのと同じ数のダメージカウンターを、相手からとりのぞく（足りなければ、あるだけ）。そのあと、相手を「ねむり」にする）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -4851,6 +4865,17 @@ UPDATES = [
                          'UNRESOLVED_VERMILION_GYM_ATTACK_ORDER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR131-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.444.0',
+     'work': 'オニスズメの「オウムがえし」で、受けた回復も、同じ数だけ相手に与える続行規約 1 件（UQ-COPIED-ATTACK。決定用の一覧の Q3）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR132@1）',
+     'document': 'docs/play-convention-tr132-v0.444.md',
+     'base': {'commit': 'de89ac8', 'branch_of_base': 'main（0.443.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR132-* の 2 項目（2026-12-24。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNSUPPORTED_MIRROR_MOVE_EFFECT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR132-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

@@ -1,0 +1,85 @@
+{
+ "format": "kyuura-play-convention-tr132/1",
+ "date": "2026-12-24",
+ "document": "docs/play-convention-tr132-v0.444.md",
+ "branch": "claude/q3-mirror-move-heal-v0444",
+ "base_commit": "de89ac8",
+ "engine_version": "0.444.0",
+ "decision": {
+  "date": "2026-12-24",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.437.md",
+  "item": "Q3",
+  "statements": [
+   "案 A: 受けたのと同じ数のダメージカウンターを、相手からとりのぞく（足りなければ、あるだけ）。そのあと、相手を「ねむり」にする"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MIRROR-MOVE-REFLECT-HEAL",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:496b88aacf5a9a0161ad06a7de51f6122f44ba0f46c4e0507f4e55c874ef7563",
+  "scenes": [
+   "UNSUPPORTED_MIRROR_MOVE_EFFECT"
+  ],
+  "paths": [],
+  "rulings": "UQ-COPIED-ATTACK",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "element",
+   "processed"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR132",
+  "version": 1,
+  "digest": "sha256:8ad2de0dc63232789bb0793685e4414d45e2038a17a37d9e3192928916b95eda",
+  "members": 106,
+  "based_on": "CS-KYUURA-PLAY-TR131@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "def50b3",
+  "set": "CS-KYUURA-PLAY-TR132@1",
+  "games": 1,
+  "calls": [
+   60303
+  ],
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr132_v0_444.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "def50b3",
+    "modules": 612,
+    "tests": 11981,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "862b950",
+    "modules": 612,
+    "tests": 11981,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

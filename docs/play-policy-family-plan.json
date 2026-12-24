@@ -15468,7 +15468,11 @@
    "ruling_ids": [],
    "kyuura_issue": null,
    "ruling_documents": [],
-   "candidate": null
+   "candidate": null,
+   "adopted_convention": [
+    "PC-MIRROR-MOVE-REFLECT-HEAL",
+    1
+   ]
   },
   {
    "id": "UNSUPPORTED_POKEMON_CHECK_CHAR_COINS",

@@ -9921,6 +9921,17 @@ class ReflectCheck(Element):
             _mirror_none(run, MIRROR_NO_ATTACK if record is None else MIRROR_NOT_RECEIVED)
             return False
         lasting = sorted(kind for kind in record.reached if kind in E.LASTING_RECEIVED_ELEMENTS)
+        other = sorted(kind for kind in record.reached if kind not in E.REFLECTABLE_RECEIVED_ELEMENTS and kind not in lasting)  # v0.278: 規約で与える続く効果は lasting
+        healed = received_heal(run, record) if other == [E.HEAL_ELEMENT] else 0
+        if healed:
+            # v0.444（docs/play-convention-tr132-v0.444.md。決定用の一覧の Q3）: 与え方のない効果が回復だけで、続行規約があれば、同じ数を相手からとりのぞく（あとの要素 ``ReflectedHeal``）。
+            # 記録は、続く効果の規約の記録より前（続く効果の記録のすぐあとは、与えるものの記録）
+            from ..conventions import continuation_for, record_application
+
+            heal_lookup = continuation_for(state, QUESTIONS["mirror_move_unsupported_effect"].code)
+            if heal_lookup is not None:
+                record_application(state, heal_lookup, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id, element=E.HEAL_ELEMENT, processed=healed)
+                other = []
         if lasting:
             # v0.278（docs/play-convention-tr31-v0.278.md）: 状態の規約集合に OM1 の続行規約があり、受けた続く効果がねむり・こんらんのどちらか 1 つだけ（マヒもいっしょに
             # 受けていない。特殊状態は上書きし合うので、与える順番が要る）なら、止めずに、その特殊状態を 1 度だけ与える（あとの要素 ``ReflectedLasting``。与えた特殊状態は
@@ -9944,13 +9955,36 @@ class ReflectCheck(Element):
             if lookup is None:
                 raise run.res.question("mirror_move_lasting_effect", f"ポケモン {attacker.pokemon_id}（{lasting}）")
             record_application(state, lookup, player=run.player, source=str(run.key), pokemon_id=attacker.pokemon_id, element=lasting[0])
-        other = sorted(kind for kind in record.reached if kind not in E.REFLECTABLE_RECEIVED_ELEMENTS and kind not in lasting)  # v0.278: 規約で与える続く効果は lasting
         if other:
             raise run.res.question("mirror_move_unsupported_effect", f"ポケモン {attacker.pokemon_id}（{other}）")
         state.add_event("reflect_received", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key), received_turn=turn,
                         received_attack=str(E.AttackKey(*record.processed)), damage=record.damage,
                         effects=tuple(kind for kind in record.reached if kind != E.DAMAGE_ELEMENT))
         return False
+
+
+def received_heal(run: AttackRun, record) -> int:
+    """v0.444: 受けた記録 ``record`` のワザで、このポケモンから実際にとりのぞかれたダメージカウンターの数（公開のログ ``attack_heal``。なければ 0）。状態を変えない。"""
+    pid, key = run.attacker().pokemon_id, str(E.AttackKey(*record.processed))
+    return sum(e["counters"] for e in run.state.log if e["kind"] == "attack_heal" and e["turn"] == record.turn and e["pokemon_id"] == pid and e.get("effect") == key and e.get("attacker") == record.player)
+
+
+@dataclass(frozen=True)
+class ReflectedHeal(Element):
+    """受けた回復と同じ数のダメージカウンターを、相手の対戦ポケモンからとりのぞく要素（v0.444。docs/play-convention-tr132-v0.444.md）。受けていなければ何もしない。ここまで進むのは、``ReflectCheck`` が
+    続行規約を当てたときだけ。とりのぞき方はほかの回復と同じ（``HealCounters``）。並びから求める効果の種類には入れない（``ReflectedLasting`` と同じ）。"""
+
+    phase: ClassVar[Phase] = Phase.EFFECT
+
+    @property
+    def opponent_elements(self) -> tuple[str, ...]:
+        return ()
+
+    def run(self, run: AttackRun) -> bool:
+        record = reflected_record(run)
+        if record is None or E.HEAL_ELEMENT not in record.reached:
+            return False
+        return HealCounters(counters=received_heal(run, record), scope=E.HEAL_OPPONENT_ACTIVE).run(run)
 
 
 @dataclass(frozen=True)
@@ -12416,7 +12450,7 @@ BUILDERS: dict[type, Any] = {
     # v0.62（docs/history-attacks-v0.62.md）
     E.DamageIfUsedAttackLastTurn: lambda e: (UsedAttackCondition(e.target_attack_index, e.target_attack_name), Damage(OPP, Printed())),
     E.RepeatReceivedAttack: lambda e: (RepeatReceivedAttack(),),
-    E.ReflectReceivedDamageAndEffects: lambda e: (ReflectCheck(), ReflectedDamage(OPP, ReceivedDamageAmount()), ReflectedParalysis(PARALYSIS, reparalysis_check=True),
+    E.ReflectReceivedDamageAndEffects: lambda e: (ReflectCheck(), ReflectedDamage(OPP, ReceivedDamageAmount()), ReflectedHeal(), ReflectedParalysis(PARALYSIS, reparalysis_check=True),
                                          ReflectedLasting(SLEEP), ReflectedLasting(CONFUSION),
                                          ReflectedPoison(POISON), ReflectedOpponentLock(E.RETREAT_LOCK_ELEMENT), ReflectedOpponentLock(E.ATTACK_CHECK_ELEMENT),  # v0.331
                                          ReflectedOpponentLock(E.DAMAGE_TAKEN_ELEMENT),  # v0.367
