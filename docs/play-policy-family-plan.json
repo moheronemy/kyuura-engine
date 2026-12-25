@@ -13174,6 +13174,12 @@
    "adopted_convention": [
     "PC-SELF-EXCLUDING-POWER-ONE-WORKS",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS",
+     1
+    ]
    ]
   },
   {

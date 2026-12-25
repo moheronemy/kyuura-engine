@@ -1425,6 +1425,10 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
                                                 resistance=resistance, orders=orders, reduction=reduction)
         if copies is not None:
             raise res.question("self_excluding_power_copies", copies)
+        one_works = self_excluding_applied(res, fs, attacker, receiver, target, base, excludes=excludes, weakness_resistance=weakness_resistance, resistance=resistance, orders=orders,
+                                           reduction=reduction)
+    else:
+        one_works = ()
     modifiers = base_modifiers if ignored is not None else with_stadium_coin(res, frame, target, base_modifiers)
     if ignored is None:
         primal_dream_questions(res, frame, attacker, receiver, target, base, modifiers, weakness_resistance, resistance, orders, reduction)  # v0.122: FE3・PM1・PM2
@@ -1586,6 +1590,7 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
         extra.update(log_extra)
     if guarded:
         extra["bench_guard"] = tuple((pid, 10) for pid in guarded)  # v0.65: かわりに受けたサイドン（計算した最終ダメージは steps の最後。のせたのは amount）
+    record_self_excluding(res, frame, receiver, one_works)
     state.add_event(
         "damage",
         player=receiver_player,
@@ -1843,8 +1848,30 @@ def _damage_outcome(compute, orders, reduction, optional=None):
         return ("option", tuple(_damage_outcome(compute, orders, reduction, used) for used in (False, True)))
 
 
+def self_excluding_applied(res: Resolution, fs: FrameState, attacker: PokemonInPlay, receiver: PokemonInPlay, target: str, base: int, **options) -> tuple:
+    """v0.471（docs/play-convention-tr143-v0.471.md）: 続行規約で、同じ力の 2 匹以上の候補のうち 1 つだけがはたらくとしたダメージ（規約がなければ DF1 で止まるもの）なら、力ごとの
+    (候補の場の番号, 記録のための代表) の並び。そうでなければ空。状態を変えない。"""
+    state = res.state
+    if E.self_excluding_one_works(state) is None or self_excluding_copies_question(res, fs, attacker, receiver, target, base, strict=True, **options) is None:
+        return ()
+    groups = {key: tuple(holder.pokemon_id for _, holder, _, _ in members) for key, members in E.self_excluding_groups(E.continuous_powers(state, attack_status=res.attack_status)).items()}
+    relevant = E.self_excluding_readings(state, attacker, receiver, attack_status=res.attack_status)[0] or {}
+    return tuple((groups[key], groups[key][0]) for key in groups if key in relevant)
+
+
+def record_self_excluding(res: Resolution, frame, receiver: PokemonInPlay, one_works: tuple) -> None:
+    """v0.471: 同じ力が 1 つだけはたらくとした続行規約の記録を、ダメージの記録の直前に書く。"""
+    if one_works:
+        from ..conventions import record_application
+
+        lookup = E.self_excluding_one_works(res.state)
+        for candidates, representative in one_works:
+            record_application(res.state, lookup, player=frame.player, source=str(frame.attack_key), pokemon_ids=candidates, pokemon_id=representative,
+                               target=receiver.pokemon_id, element=E.SELF_EXCLUDING_MODIFIER_PATH)
+
+
 def self_excluding_copies_question(res: Resolution, fs: FrameState, attacker: PokemonInPlay, receiver: PokemonInPlay, target: str, base: int, *,
-                                   excludes: tuple, weakness_resistance: bool, resistance: bool, orders=None, reduction: int | None = None) -> str | None:
+                                   excludes: tuple, weakness_resistance: bool, resistance: bool, orders=None, reduction: int | None = None, strict: bool = False) -> str | None:
     """v0.97（DF1。docs/unown-research-idfnj-v0.97.md 8 章）: 「自分の場のほかの…がはたらいているとき、この力は、はたらかない」の常にはたらく特殊能力（``self_excluding``。［DARK df］・
     ［NORMAL df］）が、このダメージにはたらきうる 2 匹以上のとき、どれがはたらくか（1 つもはたらかないか）の読み方（``effects.self_excluding_readings``。0 と各候補）で、受けるダメージ・
     要る決定（``_damage_outcome``）が変わるなら、その違い（理由の文の一部）。変わらなければ None。
@@ -1852,10 +1879,10 @@ def self_excluding_copies_question(res: Resolution, fs: FrameState, attacker: Po
     ``excludes`` は除く効果の範囲の読み方（ふつうのダメージは ``(None,)``、スピードスターは ``(EXCLUDE_DEFENDER_HELD, EXCLUDE_DEFENDER_SIDE)``、だましうち（ブラッキー）も同じ 2 つ
     （すべての効果を除く読み方 B には特殊能力がない）、ヤミカラスのだましうちは ``(EXCLUDE_DEFENDER_HELD,)``）。範囲の読み方を 1 つに決めたうえで、どれがはたらくかの読み方で変わるか
     を比べる（範囲の読み方だけで変わる場合は SS1・FA1 が見る）。無視される力も、はたらいている候補として数える（無視される力を存在しなかったことにして、ほかの候補がはたらく読み方を
-    暗黙に選ばない）。状態を変えず、乱数を使わない。"""
+    暗黙に選ばない）。状態を変えず、乱数を使わない。v0.471: 続行規約があれば、1 つだけはたらく読み方のあいだだけで比べる（``strict`` が真なら、規約があっても厳密側の読み方で比べる）。"""
     state = res.state
     frame = fs.frame
-    readings = E.self_excluding_readings(state, attacker, receiver, attack_status=res.attack_status)
+    readings = E.self_excluding_readings(state, attacker, receiver, attack_status=res.attack_status, strict=strict)
     if len(readings) <= 1:
         return None
     for exclude in excludes:

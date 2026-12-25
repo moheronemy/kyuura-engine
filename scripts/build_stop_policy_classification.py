@@ -2148,6 +2148,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS@1: ［へんしん］のメタモンについている基本エネルギーカードは、相手のワザが「○」エネルギーカードの枚数・「○」エネルギーの数を数えるときと、選んだ色のエネルギーがついているかを見るときも、どの色としてもあつかう。ほかの場面は、PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED@1 と同じ。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_ENERGY_COUNT（TE1）・UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS（SV5）で止める箇所のうち、v0.420 の経路と、［へんしん］についての programs.OpponentFieldEnergyCardsTimes・TargetTypedEnergyTimes・color_filter_hit（経路 opponent_energy_cards・opponent_energy_units・opponent_energy_presence）。ほかの箇所・厳密側の停止は active のまま"},
 ]
+# v0.471（docs/play-convention-tr143-v0.471.md）: アンノーンの［DARK df］などが 2 匹以上ではたらきうるとき、1 つだけはたらく続行規約の採用（2026-12-25 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.470.md の V2 の案 A）。この記録は実装と同じ単位で入力へ
+TR143_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-25",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.470.md の V2 の案 A: 1 つだけはたらく。ダメージは「-30」。同じ書き方の、アンノーン[N] の［NORMAL df］とアンノーンM の［METAL df］にもまとめて当てる。どちらのアンノーンがはたらいても結果が同じときだけ当てる。入れ方は続行規約・1 項目 1 版。規約 PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1・集合 CS-KYUURA-PLAY-TR143@1・TR143 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR143-SET", "source": TR143_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR143@1（CS-KYUURA-PLAY-TR142@1 の 110 規約のうち、PC-SELF-EXCLUDING-POWER-ONE-WORKS@1 をこの規約に入れかえた 110 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR143@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR143-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS", "source": TR143_AGREEMENT_SOURCE,
+     "statement": "PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1: 「自分の場のほかの…がはたらいているとき、この力は、はたらかない」と書く、受けるダメージをへらす同じ力が、自分の場の 2 匹以上ではたらきうるとき、1 つだけはたらく。［わるいはどう］の場面は、PC-SELF-EXCLUDING-POWER-ONE-WORKS@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_SELF_EXCLUDING_POWER_COPIES（DF1）で止める箇所のうち、［わるいはどう］の箇所と、受けるワザのダメージの計算（経路 damage_modifier）で候補による違いがないとき。ほかの場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2452,6 +2464,8 @@ DECISION_STATUS["DEC-ORDER-RULE"]["agreements"].append("AGR-PLAY-TR141-ALL-ATTAC
 DECISION_STATUS["DEC-ORDER-RULE"]["note"] += "。v0.467: UNRESOLVED_BENCH_COIN_TRANSPARENCY_ORDER（TS1）のうち、1 匹に 1 枚ずつコインを投げるワザの場面を、CS-KYUURA-PLAY-TR141@1 の規約 PC-ALL-ATTACK-COINS-BEFORE-DAMAGE@1（ワザのコインを先に全員ぶん投げる。そのあと、「おもて」のポケモンに順にダメージを与える。［とうめい］のコインは、ゴーストがダメージを受ける時に投げる。同じ形の 4 つのワザにまとめて当てる）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR142-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS")  # v0.468
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.468: UNRESOLVED_TRANSFORM_ENERGY_COUNT（TE1・SV5）のうち、相手のワザが［へんしん］のメタモンのエネルギーの色を見る場面を、CS-KYUURA-PLAY-TR142@1 の規約 PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS@1（バトル場の［へんしん］のメタモンについているカードは、どれも「超」として数える。相手のワザがメタモンのエネルギーの色を見る、「ろうでん」と「コアストリーム」にもまとめて当てる。「コアストリーム」は、どの色を選んでもメタモンに当たる。v0.420 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-TEXT-READINGS"]["agreements"].append("AGR-PLAY-TR143-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS")  # v0.471
+DECISION_STATUS["DEC-TEXT-READINGS"]["note"] += "。v0.471: UNRESOLVED_SELF_EXCLUDING_POWER_COPIES（DF1）のうち、受けるワザのダメージの計算の箇所を、CS-KYUURA-PLAY-TR143@1 の規約 PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1（1 つだけはたらく。ダメージは「-30」。同じ書き方の、アンノーン[N] の［NORMAL df］とアンノーンM の［METAL df］にもまとめて当てる。どちらのアンノーンがはたらいても結果が同じときだけ当てる。v0.272 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5126,6 +5140,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_ENERGY_COUNT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR142-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.471.0',
+     'work': 'アンノーンの［DARK df］などが 2 匹以上ではたらきうるとき、1 つだけはたらく続行規約 1 件（DF1。決定用の一覧の V2）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR143@1）',
+     'document': 'docs/play-convention-tr143-v0.471.md',
+     'base': {'commit': 'c1b0eda', 'branch_of_base': 'main（0.470.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR143-* の 2 項目（2026-12-25。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-TEXT-READINGS の合意・注記）',
+                         'UNRESOLVED_SELF_EXCLUDING_POWER_COPIES の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR143-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

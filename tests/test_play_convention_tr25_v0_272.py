@@ -99,7 +99,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(convention.content["record"], FIELDS)
         self.assertIn("2026-12-18", convention.content["adoption"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if DF1 in c.scenes], [(CONV_ID, 1)])
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if DF1 in c.scenes], [(CONV_ID, 1), ("PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS", 1)])  # v0.471: TR143 で入れかえる規約（同じ集合には置けない）
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in EXISTING_SET_DIGESTS.items():
