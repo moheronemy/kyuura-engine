@@ -13256,7 +13256,7 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:1588",
     "kyuura_engine/effects.py:49879",
-    "kyuura_engine/engine.py:6289",
+    "kyuura_engine/engine.py:6291",
     "kyuura_engine/resolution/questions.py:490"
    ],
    "implementation_sites_total": 4,
@@ -13266,7 +13266,7 @@
      "sites": [
       "kyuura_engine/conventions.py:1588",
       "kyuura_engine/effects.py:49879",
-      "kyuura_engine/engine.py:6289",
+      "kyuura_engine/engine.py:6291",
       "kyuura_engine/resolution/questions.py:490"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -13304,7 +13304,7 @@
     "evidence": [
      "kyuura_engine/conventions.py:1588",
      "kyuura_engine/effects.py:49879",
-     "kyuura_engine/engine.py:6289"
+     "kyuura_engine/engine.py:6291"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }

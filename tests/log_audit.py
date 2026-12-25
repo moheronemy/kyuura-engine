@@ -8650,8 +8650,9 @@ def log_problems(state) -> list[str]:
                 continue
             # v0.8: 宣言した時点の場で、宣言しない特殊能力でないこと・はたらいているかがくへんかガスに消されていないこと
             definition = state.in_play_def(power_card)
-            if power_card != top[e["pokemon_id"]] and disguised.get(e["pokemon_id"]) != power_card:
-                problems.append(f"{e['turn']} 番の特殊能力の宣言のカード {power_card}（ポケモン {e['pokemon_id']}）が、いちばん上のカードでも「ばける」でのせたカードでもない")
+            # v0.486: 変身して写したカードの特殊能力（処理のはじめに固定した姿）も使える
+            if power_card != top[e["pokemon_id"]] and disguised.get(e["pokemon_id"]) != power_card and copied_card(e["pokemon_id"]) != power_card:
+                problems.append(f"{e['turn']} 番の特殊能力の宣言のカード {power_card}（ポケモン {e['pokemon_id']}）が、いちばん上のカードでも「ばける」でのせたカードでも、変身して写したカードでもない")
             power = definition.powers[e["power_index"]] if 0 <= e["power_index"] < len(definition.powers) else None
             if power is None or power.name_ja != e["power"]:
                 problems.append(f"{e['turn']} 番の特殊能力の宣言 {e['power']!r} が、ポケモン {e['pokemon_id']} のいちばん上のカードの特殊能力ではない")
