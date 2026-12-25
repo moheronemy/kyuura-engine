@@ -14929,6 +14929,22 @@ def _audit_masked(event, hidden):
     return masked
 
 
+# 選べるものの数も、決めるプレイヤーでない人に見せない決定の種類（観測の ``HIDDEN_COUNT_KINDS`` を読まずに、監査が独立に持つ一覧。v0.487 から定数。同じかは tests/test_audit_hidden_counts_v0_487.py が確かめる）
+HIDDEN_COUNT_DECISIONS = (
+    "challenge_bench", "quiz_card", "quiz_attack", "search_deck_or_discard", "take_looked_pokemon", "bench_from_deck",
+    "search_deck", "attach_from_deck", "take_looked_trainer",  # v0.74: bench_from_deck。v0.80: ポケモンギア
+    # v0.81: 手札（見た相手の手札）から種類でしぼったカードを選ぶ決定（docs/pokemon-tools-stadiums-v0.81.md 2 章）
+    "return_to_deck", "select_evolution_card", "attach_from_hand", "hand_to_active", "discard_from_hand",
+    "opponent_hand_to_deck", "opponent_hand_to_bench",
+    "take_looked_cards",  # v0.83: 見た山札の上のカードから選ぶ決定（docs/shining-gentle-pokemon-v0.83.md 3.1）
+    "split_from_deck",  # v0.88: v0.87 の［ぶんれつ］（観測の HIDDEN_COUNT_KINDS にあり、監査の一覧から漏れていた）
+    # v0.120: たまごの化石の手札・山札の選択（手札に出せるカードがあるかを漏らす）と、手札・山札から出すカード
+    "revive_source", "bench_from_deck_or_hand",
+    "deck_top_from_hand",  # v0.487: カイリューの［トランスポート］（v0.118。監査の一覧から漏れていた）
+    "evolution_song_pokemon",  # v0.487: 「しんかのうた」の、進化させるポケモンの決定（v0.84。同じく漏れていた）
+)
+
+
 def observation_problems(state) -> list[str]:
     """v0.47: プレイヤー（と観戦者）に渡す観測（``observation.observe``・``visible_log``。docs/fossil-hidden-info-v0.47.md 5 章）が、その人が見てよい情報だけを渡すか。
 
@@ -15040,15 +15056,7 @@ def observation_problems(state) -> list[str]:
         if d is not None:
             # v0.63: 選ぶ数・選べるものの数も見せない決定。v0.73: 化石の発掘・マスターボール（選べるものの数が山札の中身を漏らす）
             # v0.75: search_deck・attach_from_deck（くらげのむれ・しおまねきの選べるものの数が山札の中身を漏らす）
-            hidden_count = d.kind in ("challenge_bench", "quiz_card", "quiz_attack", "search_deck_or_discard", "take_looked_pokemon", "bench_from_deck",
-                                      "search_deck", "attach_from_deck", "take_looked_trainer",  # v0.74: bench_from_deck。v0.80: ポケモンギア
-                                      # v0.81: 手札（見た相手の手札）から種類でしぼったカードを選ぶ決定（docs/pokemon-tools-stadiums-v0.81.md 2 章）
-                                      "return_to_deck", "select_evolution_card", "attach_from_hand", "hand_to_active", "discard_from_hand",
-                                      "opponent_hand_to_deck", "opponent_hand_to_bench",
-                                      "take_looked_cards",  # v0.83: 見た山札の上のカードから選ぶ決定（docs/shining-gentle-pokemon-v0.83.md 3.1）
-                                      "split_from_deck",  # v0.88: v0.87 の［ぶんれつ］（観測の HIDDEN_COUNT_KINDS にあり、監査の一覧から漏れていた）
-                                      # v0.120: たまごの化石の手札・山札の選択（手札に出せるカードがあるかを漏らす）と、手札・山札から出すカード
-                                      "revive_source", "bench_from_deck_or_hand")
+            hidden_count = d.kind in HIDDEN_COUNT_DECISIONS
             bounds = d.context_value("value_range")
             if bounds is not None:
                 # v0.129: 値で答える決定（カツラのクイズ その1の身長）。どの見る人にも、種類・決める人・選ぶ数・範囲（単位 cm）・伝えた名前だけ（選べるもの・置いたカード・正解の値はない）

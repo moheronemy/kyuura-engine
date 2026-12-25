@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.486.0。2026-12-26）
+### 現在の状態（0.487.0。2026-12-26）
 
-- **エンジン 0.486.0:** 変身したメタモンが、わるいユンゲラーの［ぶっしつこうかん］やラフレシアの［ヒーリング］を使うと、選ぶ場面で内部エラーになっていました。使えるように直しました。詳しくは [copied-power-decision-v0.486.md](docs/copied-power-decision-v0.486.md)。
+- **エンジン 0.487.0:** 選べるものの数を相手に見せない決定の、監査の一覧から、2 種類が漏れていました。一覧に足しました。テストの側だけの直しで、エンジンの動作は変えていません。詳しくは [audit-hidden-counts-v0.487.md](docs/audit-hidden-counts-v0.487.md)。
+- **0.486.0:** 変身したメタモンが、わるいユンゲラーの［ぶっしつこうかん］やラフレシアの［ヒーリング］を使うと、選ぶ場面で内部エラーになっていました。使えるように直しました。詳しくは [copied-power-decision-v0.486.md](docs/copied-power-decision-v0.486.md)。
 - **0.485.0:** 自分の対戦ポケモンの［でんせつのからだ］がはたらいていると、「ポケモンぎゃくしめい」を内部エラーで断っていました。使えるように直しました。使った側は入れ替わらず、相手の側だけを入れ替えます。詳しくは [reverse-switch-legend-body-v0.485.md](docs/reverse-switch-legend-body-v0.485.md)。
 - **0.484.0:** 「まきちらせ!ベトベトガス」などを使い、「ダウジングマシーン」で手札にもどして、同じ番にもう一度使うと、内部エラーで断っていました。状態の確かめが、同じカードの効果が 2 つあるのを不具合とみなしていたためです。使えるように直しました。詳しくは [reused-turn-effect-trainer-v0.484.md](docs/reused-turn-effect-trainer-v0.484.md)。
 - **0.483.0:** 「まきちらせ!ベトベトガス」を使った時、バトル場で［でんせつのからだ］がはたらいているポケモンの特殊能力は止まらない（決定用の一覧の AA1）。プレイ用の続行規約 `PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR149@1` に入れました（2026-12-26 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr149-v0.483.md](docs/play-convention-tr149-v0.483.md)。
@@ -640,7 +641,8 @@
 - v0.483: 「まきちらせ!ベトベトガス」を使った時、バトル場で［でんせつのからだ］がはたらいているポケモンの特殊能力は止まらない（LB2）続行規約 `PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR149@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr149-v0.483.md](docs/play-convention-tr149-v0.483.md)
 - v0.484: 期限のある効果のトレーナーを、手札にもどして同じ番にもう一度使うと、内部エラーになるのを直す。 文書: [reused-turn-effect-trainer-v0.484.md](docs/reused-turn-effect-trainer-v0.484.md)
 - v0.485: ［でんせつのからだ］のポケモンがバトル場にいると、「ポケモンぎゃくしめい」が内部エラーになるのを直す。 文書: [reverse-switch-legend-body-v0.485.md](docs/reverse-switch-legend-body-v0.485.md)
-- v0.486（今のエンジンの版。`kyuura_engine` の版は 0.486.0）: 変身したメタモンが、写した特殊能力で選ぶ場面になると、内部エラーになるのを直す。 文書: [copied-power-decision-v0.486.md](docs/copied-power-decision-v0.486.md)
+- v0.486: 変身したメタモンが、写した特殊能力で選ぶ場面になると、内部エラーになるのを直す。 文書: [copied-power-decision-v0.486.md](docs/copied-power-decision-v0.486.md)
+- v0.487（今のエンジンの版。`kyuura_engine` の版は 0.487.0）: ［トランスポート］・「しんかのうた」の選ぶ場面で、監査が誤って指摘するのを直す。 文書: [audit-hidden-counts-v0.487.md](docs/audit-hidden-counts-v0.487.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
