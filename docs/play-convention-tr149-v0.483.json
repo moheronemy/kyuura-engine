@@ -1,0 +1,49 @@
+{
+ "format": "kyuura-play-convention-tr149/1",
+ "date": "2026-12-26",
+ "document": "docs/play-convention-tr149-v0.483.md",
+ "branch": "claude/aa1-legend-body-goop-gas-v0483",
+ "base_commit": "0a7c9ca",
+ "engine_version": "0.483.0",
+ "decision": {
+  "date": "2026-12-26",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.482.md",
+  "item": "AA1",
+  "statements": [
+   "案 A: 使った時に、バトル場で［でんせつのからだ］がはたらいているポケモンは、効果を受けない。その力は止まらない。ほかのすべてのポケモンの特殊能力は止まる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:edf072901d5bed040e764e32eebff4b4336b1e356ab6857ba22e86a27eca32b5",
+  "scenes": [
+   "UNRESOLVED_LEGEND_BODY_GOOP_GAS"
+  ],
+  "paths": [
+   "spared",
+   "stopped"
+  ],
+  "rulings": "LB2",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "card",
+   "element"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR149",
+  "version": 1,
+  "digest": "sha256:d038e80d55697af1733e1a2697232f6ed14bbd0e35b67a98714e30ab48cc194b",
+  "members": 112,
+  "based_on": "CS-KYUURA-PLAY-TR148@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

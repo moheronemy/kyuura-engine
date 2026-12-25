@@ -92,13 +92,15 @@ def goop_gas_effects(state: GameState) -> tuple[TrainerTurnEffect, ...]:
 
 def goop_gas_spared(state: GameState, card: int) -> bool:
     """v0.363（docs/play-convention-tr72-v0.363.md。GG1。決定用の一覧の J11 の案 B）: ``card`` がいちばん上のポケモンが、今はたらいているどのまきちらせ!ベトベトガスを使ったあとにも、場に出た・進化した
-    もので、特殊能力が止まらないか。続行規約を当てた記録（``effects.note_field_suppression_entry``）と、最後に加わった効果のログの順で決める。規約がなければ偽。状態を変えない。"""
-    from .effects import GOOP_GAS_SCOPE_CODE
+    もので、特殊能力が止まらないか。続行規約を当てた記録（``effects.note_field_suppression_entry``）と、最後に加わった効果のログの順で決める。規約がなければ偽。状態を変えない。
+    v0.483（docs/play-convention-tr149-v0.483.md。LB2）: 最後に使った時に、バトル場で［でんせつのからだ］がはたらいていたので効果を受けなかったポケモン（記録の ``element`` が ``spared``）も同じ。"""
+    from .effects import GOOP_GAS_SCOPE_CODE, GOOP_GAS_SPARED, LEGEND_BODY_GOOP_GAS_CODE
 
     for event in reversed(state.log):
         if event["kind"] == "trainer_effect_added" and event.get("effect_kind") == POWER_SUPPRESSION:
             return False
-        if event["kind"] == "convention_applied" and event.get("code") == GOOP_GAS_SCOPE_CODE and event.get("card") == card:
+        if event["kind"] == "convention_applied" and event.get("card") == card and (
+                event.get("code") == GOOP_GAS_SCOPE_CODE or event.get("code") == LEGEND_BODY_GOOP_GAS_CODE and event.get("element") == GOOP_GAS_SPARED):
             return True
     return False
 

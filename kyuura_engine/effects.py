@@ -19875,8 +19875,12 @@ def add_trainer_turn_effect(state: GameState, use: TrainerUse, effect: TrainerEf
     kind, offset, _, _ = effect.turn_effect_terms()
     record = TrainerTurnEffect(kind=kind, player=use.player, source_card=use.card, card_id=use.card_id, created_turn=state.turn_number,
                                expires_turn=state.turn_number + offset)
+    lookup = legend_body_goop_gas_lookup(state) if kind == POWER_SUPPRESSION else None
+    spared = trainer_immune_pokemon(state) if lookup is not None else []  # v0.483: 効果を与える前に、［でんせつのからだ］がはたらいているかを決める
     state.trainer_effects = state.trainer_effects + (record,)
     state.add_event("trainer_effect_added", player=use.player, effect_kind=kind, trainer_card=use.card, card_id=use.card_id, expires_turn=record.expires_turn)
+    for owner, pokemon in spared:
+        _note_legend_body_goop_gas(state, lookup, owner, pokemon, GOOP_GAS_SPARED)
     return record
 
 
@@ -46569,11 +46573,52 @@ def legend_body_option_stops(state: GameState, kind: str, options: Iterable[int]
     return ()
 
 
+# v0.483（docs/play-convention-tr149-v0.483.md）: LB2 の続行規約の経路（規約の記録の element）
+GOOP_GAS_SPARED = "spared"  # 使った時に［でんせつのからだ］がはたらいていたので、特殊能力が止まらない
+GOOP_GAS_STOPPED = "stopped"  # 使った時に効果を受けたので、バトル場にいても力が止まったまま
+
+
+def legend_body_goop_gas_lookup(state: GameState):
+    """v0.483（LB2。決定用の一覧の AA1 の案 A）: まきちらせ!ベトベトガスを使った時に、バトル場で［でんせつのからだ］がはたらいているポケモンの特殊能力は止まらない続行規約（なければ None）。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, LEGEND_BODY_GOOP_GAS_CODE)
+
+
+def _note_legend_body_goop_gas(state: GameState, lookup, owner: int, pokemon: PokemonInPlay, path: str) -> None:
+    from .conventions import record_application
+
+    record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id, card=pokemon.card, element=path)
+
+
+def note_legend_body_stopped(state: GameState) -> None:
+    """v0.483: コマンドの終わりに、まきちらせ!ベトベトガスで［でんせつのからだ］が止まっているバトル場のポケモンについて、続行規約（LB2）を当てた記録を書く（最後に使った効果 1 つにつき、
+    ポケモン 1 匹に 1 回）。規約がなければ何もしない（``legend_body_goop_gas_problem`` が止める）。"""
+    from .continuous import goop_gas_effects, goop_gas_stops
+
+    if not goop_gas_effects(state):
+        return
+    lookup = legend_body_goop_gas_lookup(state)
+    if lookup is None:
+        return
+    noted = set()
+    for event in reversed(state.log):
+        if event["kind"] == "trainer_effect_added" and event.get("effect_kind") == POWER_SUPPRESSION:
+            break
+        if event["kind"] == "convention_applied" and event.get("code") == LEGEND_BODY_GOOP_GAS_CODE:
+            noted.add((event["pokemon_id"], event["element"]))
+    for owner, side in enumerate(state.players):
+        active = side.active
+        if (active is not None and not state.is_face_down(active) and (active.pokemon_id, GOOP_GAS_STOPPED) not in noted and goop_gas_stops(state, active.card)
+                and any(isinstance(slot.effect, ImmuneToTrainersWhileActive) for slot in powers_of(state, active))):
+            _note_legend_body_goop_gas(state, lookup, owner, active, GOOP_GAS_STOPPED)
+
+
 def legend_body_goop_gas_problem(state: GameState) -> tuple[str, str] | None:
     """v0.117（LB2）: まきちらせ!ベトベトガスの効果がはたらいていて、バトル場のポケモンが［でんせつのからだ］を持っている（力がはたらいているかを問わない）なら (コード, 理由の文)。"""
     from .continuous import goop_gas_effects, goop_gas_stops
 
-    if not goop_gas_effects(state):
+    if not goop_gas_effects(state) or legend_body_goop_gas_lookup(state) is not None:  # v0.483: 続行規約があれば、使った時に決めている
         return None
     for owner, side in enumerate(state.players):
         active = side.active
