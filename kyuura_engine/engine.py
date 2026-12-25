@@ -212,7 +212,11 @@ from .effects import (
     MAX_HP_DROP_REASON,
     STADIUM_REPLACED_PATH,
     stadium_replaced_knockouts,
+    HP_POWER_RETREAT_PATH,
+    HP_POWER_TRAINER_PATH,
     LEFT_ACTIVE_PATH,
+    hp_power_drops,
+    hp_power_values,
     left_active_drops,
     left_active_ids,
     reaction_switch_knockout,
@@ -2077,7 +2081,25 @@ def _retreat_knockouts(state: GameState, player: int, discard: tuple[int, ...], 
     for uid in discard:
         active.energy.remove(uid)
         tp.discard.append(uid)
+    powers = hp_power_values(state)
     drops = max_hp_drops(state, trial)
+    paid = hp_power_drops(powers, trial) if drops else []
+    if paid and len(paid) == len(drops) == 1 and paid[0][1] is active and not active.conditions.confused and continuation_for_path(state, MAX_HP_DROP_CODE, HP_POWER_RETREAT_PATH) is not None:
+        # v0.472（docs/play-convention-tr144-v0.472.md。MH1。決定用の一覧の V3）: にげるエネルギーの支払いで［ガスのからだ］の大きくする数がへった、にげるポケモン。こんらん（失敗しうる）・ほかの反応が
+        # 重なる場面は、下の確かめのとおり止める
+        tp.active, tp.bench[index] = tp.bench[index], active
+        clear_special_conditions(trial, player, active, RETREAT)
+        remove_persistent_effects(trial, player, active, RETREAT)
+        movement.note_switch(trial, player, active, tp.active)
+        for reaction in movement.take(trial):
+            for step in reaction[2]:
+                if step[0] == movement.SPIKES:
+                    movement.power_damage(trial, step)
+        after = max_hp_drops(state, trial)
+        if (len(after) == 1 and after[0][1] is active and not scram_restored(state, trial) and not retreat_trap_powers(state, player) and not retreat_chase_holders(state, player)
+                and not retreat_pursuits(state, state.players[player].active) and not knocked_by_hp(trial, tp.active)):
+            return [(player, active.pokemon_id, MAX_HP_DROP_CODE, HP_POWER_RETREAT_PATH)]
+        raise max_hp_drop_error(drops)
     if not drops:
         tp.active, tp.bench[index] = tp.bench[index], active
         clear_special_conditions(trial, player, active, RETREAT)
@@ -2273,7 +2295,15 @@ def _trainer_step(state: GameState, effect, use: TrainerUse, context: resolution
     before = legend_body_footprints(state)
     lookup = legend_body_no_effect_lookup(state, use) if before else None
     snapshot = state.clone() if lookup is not None else None
+    # v0.472（docs/play-convention-tr144-v0.472.md。MH1。決定用の一覧の V3）: この段で［ガスのからだ］の大きくする数がへって、最大HPがのっているダメージ以下に下がったポケモンは、続行規約があれば記録を書き、
+    # 使い終わったすぐあとに、そのときのダメージで「きぜつ」させる（``resolution.after_trainer``）。ダメージでのきぜつ・姿が変わったことによるもの（TK1）・進化（H1）は入らない
+    powers = {} if continuation_for_path(state, MAX_HP_DROP_CODE, HP_POWER_TRAINER_PATH) is None else hp_power_values(state)
+    damages = {pokemon.pokemon_id: pokemon.damage for side in state.players for pokemon in side.in_play()} if powers else {}
     outcome = run()
+    for owner, pokemon in hp_power_drops(powers, state) if powers else ():
+        if pokemon.damage <= damages[pokemon.pokemon_id]:
+            record_application(state, continuation_for_path(state, MAX_HP_DROP_CODE, HP_POWER_TRAINER_PATH), player=use.player, pokemon_id=pokemon.pokemon_id, target_owner=owner,
+                               element=HP_POWER_TRAINER_PATH)
     if lookup is not None:
         changed = legend_body_changed(state, before)
         if changed:
@@ -3186,6 +3216,7 @@ def check_invariants(state: GameState) -> list[str]:
                 or _attack_damage_awaiting(state, player, pokemon)
                 or _sinkhole_guard_awaiting(state, player, pokemon)
                 or state.decision is not None and state.decision.resume != "attack" and pokemon is not state.players[player].active and pokemon.pokemon_id in left_active_ids(state)  # v0.418
+                or state.decision is not None and state.trainer_in_use is not None and pokemon.pokemon_id in left_active_ids(state, HP_POWER_TRAINER_PATH)  # v0.472: 使い終わるまで判定しない
             ):
                 problems.append(f"ポケモン {pokemon.card} が HP 以上のダメージで場に残っている")
             if (pokemon.evolution_stack or pokemon.devolved_turn is not None) and evolve_events is None:
@@ -6145,7 +6176,7 @@ def _decision_problems(state: GameState) -> list[str]:
         kinds = {TAKE_PRIZE: TAKE_PRIZE, PROMOTE_ACTIVE: PROMOTE_ACTIVE, POST_KNOCKOUT_POWER: "post_knockout", PRIZE_FIRST: PRIZE_FIRST}
         if then not in (NEXT_TURN, CONTINUE_TURN) or kinds.get(d.kind) != d.resume:
             problems.append(f"決定 {d.kind} の続き {then!r} が正しくない")
-        both = then == NEXT_TURN and _pokemon_check_knocked_both(state) or then == CONTINUE_TURN and stadium_replaced_knockouts(state)  # v0.407: スタジアムが入れかわったとき
+        both = then == NEXT_TURN and _pokemon_check_knocked_both(state) or then == CONTINUE_TURN and (stadium_replaced_knockouts(state) or bool(left_active_ids(state, HP_POWER_TRAINER_PATH)))  # v0.407: スタジアムが入れかわったとき。v0.472: ［ガスのからだ］の最大HP がトレーナーで下がったとき
         if d.kind == PRIZE_FIRST and then == NEXT_TURN and not both:
             # v0.139・v0.140: ポケモンチェックはどちらの番でもない。v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつした場合だけ、番を終えたプレイヤーが選ぶ
             # （それ以外の両方のきぜつは、ダメージの前に止めている。UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）

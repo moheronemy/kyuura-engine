@@ -1241,9 +1241,9 @@ def _promotions_after_judge(res: Resolution, then) -> None:
     state = res.state
     order = (1 - state.current_player, state.current_player)
     queue = tuple(p for p in order if state.players[p].active is None)
-    if then == CONTINUE_TURN and len(queue) > 1 and not E.stadium_replaced_knockouts(state):
+    if then == CONTINUE_TURN and len(queue) > 1 and not E.stadium_replaced_knockouts(state) and not E.left_active_ids(state, E.HP_POWER_TRAINER_PATH):
         # v0.42: 特殊能力の処理のあと（1 回の使用できぜつする・場をはなれるのは 1 匹）は、両方のバトル場が空くことはない。v0.407: スタジアムが入れかわったときの同時のきぜつは、両方が空く
-        # ことがある（番でないプレイヤーから出す。GR-2000-P323-KNOCKOUT。``order``）
+        # ことがある（番でないプレイヤーから出す。GR-2000-P323-KNOCKOUT。``order``）。v0.472: ［ガスのからだ］の最大HP がトレーナーで両方下がったときも同じ
         raise RuntimeError("特殊能力の処理のあとで両方のプレイヤーがバトル場に出そうとした（エンジンの不具合）")
     # v0.253: ポケモンチェックの「どく」で両方のバトル場が空いたら、次の番のプレイヤーから出す（``order``。docs/pokemon-check-double-knockout-v0.253.md）
     _next_promotion_or_end(res, queue, then)

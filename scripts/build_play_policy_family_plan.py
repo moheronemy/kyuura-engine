@@ -1761,6 +1761,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SELF_EXCLUDING_POWER_COPIES'],
      'note': 'DF1 の規約に、受けるワザのダメージの計算の箇所を加えたもの'},
 })
+# v0.472（docs/play-convention-tr144-v0.472.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.470.md）の V3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-HP-POWER-WEAKENED-KNOCKOUT": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.472.0',
+     'set': ['CS-KYUURA-PLAY-TR144', 1],
+     'document': 'docs/play-convention-tr144-v0.472.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.470.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-HP-POWER-WEAKENED-KNOCKOUT', 1],
+     'scenes': ['UNRESOLVED_MAX_HP_DROP'],
+     'note': 'MH1 の規約に、最大HPを大きくする特殊能力の大きくする数がトレーナー・「にげる」でへる経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
