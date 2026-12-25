@@ -1,0 +1,84 @@
+{
+ "format": "kyuura-play-convention-tr141/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr141-v0.467.md",
+ "branch": "claude/u2-attack-coins-before-damage-v0467",
+ "base_commit": "0158fad",
+ "engine_version": "0.467.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.465.md",
+  "item": "U2",
+  "statements": [
+   "案 A: ワザのコインを先に全員ぶん投げる。そのあと、「おもて」のポケモンに順にダメージを与える。［とうめい］のコインは、ゴーストがダメージを受ける時に投げる。同じ形の 4 つのワザにまとめて当てる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-ALL-ATTACK-COINS-BEFORE-DAMAGE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:851f0cf3dfe441b2e740c2c1d25acdc53dfc5d6f9955175bf26311b7f9c90e54",
+  "scenes": [
+   "UNRESOLVED_BENCH_COIN_TRANSPARENCY_ORDER"
+  ],
+  "paths": [],
+  "rulings": "TS1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR141",
+  "version": 1,
+  "digest": "sha256:0814f545fc54f4d810665d77ae6562bbc42ed7dd344508c2af748294f17b3344",
+  "members": 110,
+  "based_on": "CS-KYUURA-PLAY-TR140@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "4653479",
+  "set": "CS-KYUURA-PLAY-TR141@1",
+  "games": 2,
+  "calls": [
+   91995,
+   91996
+  ],
+  "rejections_before": 17,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 2
+  },
+  "convention_applied": 6,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr141_v0_467.py",
+  "new_tests": 13,
+  "full": [
+   {
+    "commit": "4653479",
+    "modules": 632,
+    "tests": 12163,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "6593015",
+    "modules": 632,
+    "tests": 12163,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}
