@@ -1709,6 +1709,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_BALLOON_BERRY_FAILED_RETREAT'],
      'note': 'こんらん状態のポケモンが、ふうせんのみをつけて「にげる」場面の規約'},
 })
+# v0.466（docs/play-convention-tr140-v0.466.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.465.md）の U1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-RECEIVED-DAMAGE-POWERS-APPLY-TO-CHECK-AND-CARD-DAMAGE": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.466.0',
+     'set': ['CS-KYUURA-PLAY-TR140', 1],
+     'document': 'docs/play-convention-tr140-v0.466.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.465.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-RECEIVED-DAMAGE-POWERS-APPLY-TO-CHECK-AND-CARD-DAMAGE', 1],
+     'scenes': ['UNRESOLVED_POISON_DAMAGE_RECEIVED_POWER', 'UNRESOLVED_RAINBOW_DAMAGE_RECEIVED_POWER', 'UNRESOLVED_MINEFIELD_DAMAGE_RECEIVED_POWER', 'UNRESOLVED_DARKNESS_DAMAGE_RECEIVED_POWER'],
+     'note': 'ワザ・特殊能力でないダメージに、受けるダメージを変える常にはたらく特殊能力を当てはめる規約（KA1・RB4・EX1・DE1）'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
