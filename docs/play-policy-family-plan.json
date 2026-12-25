@@ -11880,6 +11880,10 @@
     [
      "PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT",
      1
+    ],
+    [
+     "PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED",
+     1
     ]
    ]
   },

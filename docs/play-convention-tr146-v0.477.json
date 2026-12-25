@@ -1,0 +1,53 @@
+{
+ "format": "kyuura-play-convention-tr146/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr146-v0.477.md",
+ "branch": "claude/y2-prevented-damage-and-effect-coin-v0477",
+ "base_commit": "4631bb3",
+ "engine_version": "0.477.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.476.md",
+  "item": "Y2",
+  "statements": [
+   "案 A: 使える。コインは説明どおり投げる。守られた相手は、ダメージも効果も受けない。「うら」なら失敗するワザは、「うら」なら失敗する。同じ形の 9 つのワザにまとめて当てる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:86f011532f8ff1ce7c5c9d2976eeecdf99c3df6b5c653c570038ec3bb062939e",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_EFFECT_COIN"
+  ],
+  "paths": [
+   "whole_attack_marker_coin",
+   "whole_attack_protected_status_coin",
+   "whole_attack_protected_status_coins",
+   "whole_attack_protected_effect_coin",
+   "whole_attack_protected_damage_and_effect_coin",
+   "energy_discard_protected_coin"
+  ],
+  "rulings": "HC3",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ],
+  "replaces": "PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR146",
+  "version": 1,
+  "digest": "sha256:60c951c0866a28365c9ab779396b647e59fa55365f4b9b0c54681969a2e723fd",
+  "members": 111,
+  "based_on": "CS-KYUURA-PLAY-TR145@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

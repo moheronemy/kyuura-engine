@@ -1902,7 +1902,8 @@ class Coin(Element):
         return False
 
 
-def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier: bool = False, allow_light_pulse: bool = False, coins: int = 0) -> None:
+def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier: bool = False, allow_light_pulse: bool = False, coins: int = 0,
+                       failure: bool = False) -> None:
     """コインの前に（v0.34）: コインの結果で処理が決まる要素 ``decided`` がどれも相手の対戦ポケモンへの要素で（``coin_receiver``）、どれもその
     ポケモンにとって無効なら、コインを投げても場は変わらないので、投げるかが決められない（kyuura の UQ-COIN-IN-NULLIFIED-ELEMENT と同じ形の問い）。
 
@@ -1971,6 +1972,10 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
         # どの効果でも別の経路（どの要素も、カードや控えを選ぶ前に、受けるかを評価して無効にする）
         if lookup is None and coins and not bench and set(roles) == {"effect"}:
             lookup = continuation_for_path(run.state, code, WHOLE_ATTACK_PROTECTED_EFFECT_COIN_PATH)
+        # v0.477（docs/play-convention-tr146-v0.477.md。決定用の一覧の Y2）: コインが、相手の対戦ポケモンへのダメージ（の量）と効果だけを決めるか、それだけのワザの成否（``failure``）を決め、
+        # そのダメージも効果も無効なら、別の経路（どの要素も、受けるかを評価して無効にする。「うら」の失敗は説明どおり）。控えへのダメージ・自分への処理も決めるなら当てない
+        if lookup is None and (coins or failure) and not bench and set(roles) == {"effect", "damage"}:
+            lookup = continuation_for_path(run.state, code, PROTECTED_DAMAGE_AND_EFFECT_COIN_PATH)
         if lookup is None:
             raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{kinds}。ダメージと効果を決めるコイン）")
         record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=target.pokemon_id)
@@ -1998,6 +2003,7 @@ OPPONENT_EFFECT_COIN_PATH = "opponent_effect_coin"  # v0.390: T19b の続行規�
 WHOLE_ATTACK_PROTECTED_STATUS_COIN_PATH = "whole_attack_protected_status_coin"  # v0.438: HC3 の続行規約の経路（相手の対戦ポケモンの特殊状態だけを決める、ワザ全体のコイン 1 枚）
 WHOLE_ATTACK_PROTECTED_STATUS_COINS_PATH = "whole_attack_protected_status_coins"  # v0.451: 同じ（2 枚以上）
 WHOLE_ATTACK_PROTECTED_EFFECT_COIN_PATH = "whole_attack_protected_effect_coin"  # v0.461: 同じ（相手の対戦ポケモンへの効果だけを決める、ワザ全体のコイン。効果の種類によらない）
+PROTECTED_DAMAGE_AND_EFFECT_COIN_PATH = "whole_attack_protected_damage_and_effect_coin"  # v0.477: 同じ（相手の対戦ポケモンへのダメージと効果、またはそのワザの成否を決める、ワザ全体のコイン）
 ENERGY_DISCARD_PROTECTED_COIN_PATH = "energy_discard_protected_coin"  # v0.461: 同じ（相手の対戦ポケモンのエネルギーカードのトラッシュだけを決める、要素のコイン）
 WHOLE_ATTACK_MARKER_COIN_PATH = "whole_attack_marker_coin"  # v0.405: HC3 の続行規約の経路（相手の対戦ポケモンにのせるマーカーだけを決める、ワザ全体のコイン）
 WHOLE_ATTACK_EFFECT_COIN_PATH = "whole_attack_effect_coin"  # v0.390: 同じ（相手の対戦ポケモンへのダメージ・効果だけを決める、ワザ全体のコイン）
@@ -2112,7 +2118,7 @@ class FailOnTails(Element):
         # v0.80（docs/neo-trainer-components-v0.80.md 2 章）: ワザが失敗しても処理する要素（``after_failure``。メタルクラッシュの「(その場合も、…)」）は、このコインの結果で
         # 処理が決まらないので、コインが決める要素に数えない（v0.79 は数えていて、「ダメージを受けない」相手にも投げていた）
         void_coin_question(run, [element for element in run.program[index + 1:] if not element.after_failure],
-                           allow_barrier=self.barrier_failure_coin_path(run))  # v0.214（docs/barrier-failure-coin-v0.214.md）
+                           allow_barrier=self.barrier_failure_coin_path(run), failure=True)  # v0.214（docs/barrier-failure-coin-v0.214.md）
         flips = run.flip(self.count, by_heads=True)  # v0.35: すべて「おもて」か（「おもて」の数が枚数か）だけを使う
         run.fs.coins[self.name] = flips
         if any(side is TAILS for side in flips.results):
