@@ -1813,9 +1813,10 @@ def check_retreat(state: GameState, cmd: Retreat) -> tuple:
     # v0.122（docs/unown-fossil-retreat-reactions-v0.122.md 5 章）: にげるポケモン自身の［つるでひっぱる］。「にげる」とき（入れ替えの前）とベンチにもどったとき（入れ替えのあと）で、はたらくかが
     # 違えば VL1（エネルギーのトラッシュ・コインの前）
     _vine_pull_timing_check(state, cmd.player, active, index, discard)
-    if cost.zeroed and active.conditions.confused:
+    if cost.zeroed and active.conditions.confused and continuation_for(state, BALLOON_BERRY_FAILED_RETREAT_CODE) is None:
         # v0.81（BB1）: ふうせんのみの「「にげる」とき、このカードをトラッシュする」が、こんらんのコインの「うら」で失敗した「にげる」にも当てはまるかは決まらない。
-        # コインの結果で受け付けるかを変えないよう、エネルギーのトラッシュ・コインの前に止める
+        # コインの結果で受け付けるかを変えないよう、エネルギーのトラッシュ・コインの前に止める。v0.462（docs/play-convention-tr139-v0.462.md。決定用の一覧の S2）: 続行規約があれば止めず、
+        # 失敗してもトラッシュする（``_retreat``）
         raise UnsupportedError(BALLOON_BERRY_FAILED_RETREAT_CODE, f"こんらん状態のポケモン {active.pokemon_id}（ふうせんのみ {list(cost.zeroed)}）: {BALLOON_BERRY_FAILED_RETREAT_REASON}")
     return p, active, index, cost, discard, chases, pursuits
 
@@ -1859,6 +1860,10 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
         cost_log["retreat_cost_markers"] = cost.marker_increases  # v0.90: ベトベトマーカー（(マーカーの種類, 増やす数)）
     if cost.effect_increases:
         cost_log["retreat_cost_effects"] = cost.effect_increases  # v0.118: しめつづけるの持続する効果（(ワザ, 増やす数)）
+    balloon = tool_effect_of(state, active, BalloonBerry)
+    if balloon is not None and active.conditions.confused:
+        # v0.462（docs/play-convention-tr139-v0.462.md。BB1 の続行規約）: こんらんのコインの前に、規約を当てた記録を書く
+        record_application(state, continuation_for(state, BALLOON_BERRY_FAILED_RETREAT_CODE), player=cmd.player, pokemon_id=active.pokemon_id, card=balloon[0].card)
     if active.conditions.confused and not _confusion_check(state, cmd.player, active, action="retreat", effect="retreat"):
         # 「にげる」は失敗。トラッシュしたエネルギーは取り戻せず、入れ替えはしない（p.311 の手順 3・4。v0.3c）
         active.retreat_failed_turn = state.turn_number
@@ -1866,6 +1871,8 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
             "retreat_failed", player=cmd.player, pokemon=active.card, pokemon_id=active.pokemon_id, discarded=discard, **cost_log,
         )
         return_discarded_energy(state, returns)
+        if balloon is not None:
+            discard_attached_tool(state, active, balloon[0], TOOL_RETREAT)  # v0.462: 失敗しても、ふうせんのみをトラッシュする（BB1 の続行規約）
         return
     # ついているカード・ダメージはいっしょに移動する（p.311）
     require_can_leave(state, cmd.player, active)  # v0.93: 宣言の前に拒否した（ここに来たら確かめの漏れ）
@@ -1880,7 +1887,6 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
     remove_on_entering_active(state, cmd.player, p.active)  # v0.114: バトル場に出てきたら消える効果（じっとみる）
     mark_returned_to_bench(active)  # v0.48: 特殊能力で色を変えた記録に、ベンチにもどったことを残す（VS1）
     discard_on_leaving_active(state, cmd.player, active)  # v0.65: バトル場をはなれた時にトラッシュするついているトレーナー（変わり身の術）
-    balloon = tool_effect_of(state, active, BalloonBerry)
     if balloon is not None:
         discard_attached_tool(state, active, balloon[0], TOOL_RETREAT)  # v0.81: ふうせんのみ（「にげる」とき、このカードをトラッシュする）
     if reverted:

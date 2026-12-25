@@ -1,0 +1,45 @@
+{
+ "format": "kyuura-play-convention-tr139/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr139-v0.462.md",
+ "branch": "claude/s2-balloon-berry-failed-retreat-v0462",
+ "base_commit": "a049c50",
+ "engine_version": "0.462.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.460.md",
+  "item": "S2",
+  "statements": [
+   "案 A: 失敗しても、トラッシュする。エネルギーは要らない。そのポケモンは、その番はもう「にげる」を宣言できない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:3d947184b66d78775ba21f6ee6902e5b08c9b7359a2475d16899961f6f290b5e",
+  "scenes": [
+   "UNRESOLVED_BALLOON_BERRY_FAILED_RETREAT"
+  ],
+  "paths": [],
+  "rulings": "BB1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "card"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR139",
+  "version": 1,
+  "digest": "sha256:10911df80e68c4af58229f5cd04c455a880e3fe50ed383e1b02ec7089ea7e269",
+  "members": 108,
+  "based_on": "CS-KYUURA-PLAY-TR138@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
