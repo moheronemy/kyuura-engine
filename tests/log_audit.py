@@ -8457,11 +8457,14 @@ def log_problems(state) -> list[str]:
             pid, holder = e["target_pokemon_id"], e["pokemon_id"]
             effect = _power_effect(state, e["power"])
             if not isinstance(effect, DamageOnOpponentHandEnergyAttach) or pokemon_owner.get(pid) != e["target_player"] or pokemon_owner.get(holder) != e["player"] \
-                    or e["player"] == e["target_player"] or e["energy"] not in energy.get(pid, ()) or e.get("amount_before", e["amount"]) != effect.amount:
+                    or e["player"] == e["target_player"] or e["energy"] not in energy.get(pid, ()) \
+                    or e.get("amount_before", e["amount"] + sum(n for _, n in e.get("bench_guard", ()))) != effect.amount:
                 problems.append(f"{e['turn']} 番の［かんでん］（ポケモン {holder} → {pid}）が、相手の場のポケモンにつけたエネルギーカードへの反応と合わない")
             damage[pid] += e["amount"]
             if damage[pid] != e["total_damage"]:
                 problems.append(f"{e['turn']} 番の［かんでん］のあとのダメージ {e['total_damage']} が、ログから組み立てた {damage[pid]} と違う")
+            last_damage = e  # v0.474: ［ベンチガード］
+            guard_total_problem(e, pid, None if effect is None else received_power_expected(pid, holder, effect.amount)[0])
         elif kind in ("damage", "poison_damage", "confusion_damage", "drain_heal", "remove_damage_counters", "remove_all_damage_counters"):
             pid = e["pokemon_id"] if "pokemon_id" in e else ids[e["pokemon"]]
             if kind == "drain_heal":
@@ -9910,7 +9913,7 @@ def log_problems(state) -> list[str]:
             # v0.65: ［ベンチガード］でタケシのサイドンがかわりに受けた 10（ワザのダメージの要素の一部。すぐ前のログ damage の bench_guard に、このサイドンと量がある）
             pid = e["pokemon_id"]
             source = last_damage
-            receiver = None if source is None else source.get("target_pokemon_id" if source["kind"] in ("sinkhole_damage", "hot_plate_damage") else "pokemon_id")  # v0.366: ［おとしあな］・v0.371: ［ヒートプレート］のダメージも
+            receiver = None if source is None else source.get("target_pokemon_id" if source["kind"] in ("sinkhole_damage", "hot_plate_damage", "conductivity") else "pokemon_id")  # v0.366: ［おとしあな］・v0.371: ［ヒートプレート］のダメージも
             if using_trainer.get(turn_player) is not None:
                 trainer_damaged.add((pid, e["turn"]))  # v0.371: トレーナーで出させたポケモンのダメージをかわりに受けた
             if source is None or (pid, e["amount"]) not in tuple(source.get("bench_guard", ())) or receiver != e["from_pokemon_id"]:

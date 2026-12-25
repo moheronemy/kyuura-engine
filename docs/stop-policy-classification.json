@@ -7595,7 +7595,7 @@
     "remediation-plan R10"
    ],
    "guards": {
-    "current_sites": 632,
+    "current_sites": 633,
     "inventory_refs": 591,
     "new_since_inventory": [
      "kyuura_engine/conventions.py:6337",
@@ -7613,7 +7613,8 @@
      "kyuura_engine/engine.py:2324",
      "kyuura_engine/engine.py:2570",
      "kyuura_engine/faceup.py:419",
-     "kyuura_engine/movement.py:421",
+     "kyuura_engine/movement.py:310",
+     "kyuura_engine/movement.py:468",
      "kyuura_engine/resolution/flow.py:835",
      "kyuura_engine/resolution/flow.py:1222",
      "kyuura_engine/resolution/flow.py:1247",
@@ -7654,7 +7655,7 @@
      "kyuura_engine/history.py": 5,
      "kyuura_engine/interruption.py": 3,
      "kyuura_engine/markers.py": 2,
-     "kyuura_engine/movement.py": 3,
+     "kyuura_engine/movement.py": 4,
      "kyuura_engine/persistent.py": 1,
      "kyuura_engine/procedures.py": 4,
      "kyuura_engine/reactions.py": 7,
@@ -9217,7 +9218,7 @@
   "nonprefix_unsupported_literals": [],
   "halt_sites": 48,
   "guard_sites_by_type": {
-   "RuntimeError": 621,
+   "RuntimeError": 622,
    "NotImplementedError": 10,
    "AssertionError": 0,
    "StateIntegrityError": 4,
@@ -9246,7 +9247,7 @@
    "implementation_assumption": 3,
    "card_data_correction": 1
   },
-  "internal_guard_sites_current": 636,
+  "internal_guard_sites_current": 637,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
    "kyuura_engine/conventions.py:6337",
@@ -9266,7 +9267,8 @@
    "kyuura_engine/engine.py:2324",
    "kyuura_engine/engine.py:2570",
    "kyuura_engine/faceup.py:419",
-   "kyuura_engine/movement.py:421",
+   "kyuura_engine/movement.py:310",
+   "kyuura_engine/movement.py:468",
    "kyuura_engine/resolution/flow.py:835",
    "kyuura_engine/resolution/flow.py:1222",
    "kyuura_engine/resolution/flow.py:1247",
@@ -15747,7 +15749,7 @@
     "kyuura_engine/engine.py:1532",
     "kyuura_engine/engine.py:1545",
     "kyuura_engine/evolution.py:112",
-    "kyuura_engine/reactions.py:717"
+    "kyuura_engine/reactions.py:708"
    ],
    "implementation_sites_total": 21,
    "current_stop": [
@@ -15765,7 +15767,7 @@
       "kyuura_engine/engine.py:1532",
       "kyuura_engine/engine.py:1545",
       "kyuura_engine/evolution.py:112",
-      "kyuura_engine/reactions.py:717"
+      "kyuura_engine/reactions.py:708"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -33961,14 +33963,15 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 3,
+    "assert_like_lines": 4,
     "mention_lines": 0,
     "files": [
      "tests/test_bench_guard_entry_v0_371.py",
+     "tests/test_conductivity_bench_guard_v0_474.py",
      "tests/test_darkness_metal_energy_v0_78.py",
      "tests/test_reactive_decisions_v0_65.py"
     ],
-    "files_total": 3,
+    "files_total": 4,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -33985,6 +33988,7 @@
     "status": "constructed_board",
     "evidence": [
      "tests/test_bench_guard_entry_v0_371.py",
+     "tests/test_conductivity_bench_guard_v0_474.py",
      "tests/test_darkness_metal_energy_v0_78.py",
      "tests/test_reactive_decisions_v0_65.py"
     ],
@@ -35827,7 +35831,7 @@
    "implementation_sites": [
     "kyuura_engine/engine.py:1131",
     "kyuura_engine/engine.py:1197",
-    "kyuura_engine/movement.py:193",
+    "kyuura_engine/movement.py:194",
     "kyuura_engine/zones.py:141",
     "kyuura_engine/zones.py:51"
    ],
@@ -35838,7 +35842,7 @@
      "sites": [
       "kyuura_engine/engine.py:1131",
       "kyuura_engine/engine.py:1197",
-      "kyuura_engine/movement.py:193",
+      "kyuura_engine/movement.py:194",
       "kyuura_engine/zones.py:141",
       "kyuura_engine/zones.py:51"
      ],
