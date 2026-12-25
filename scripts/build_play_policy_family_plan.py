@@ -1826,6 +1826,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_COPIED_ATTACK'],
      'note': 'HC9 の規約に、写すワザで写すワザを選ぶ経路を加えたもの'},
 })
+# v0.483（docs/play-convention-tr149-v0.483.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.482.md）の AA1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS": {'on': '2026-12-26',
+     'by': 'user',
+     'version': '0.483.0',
+     'set': ['CS-KYUURA-PLAY-TR149', 1],
+     'document': 'docs/play-convention-tr149-v0.483.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.482.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS', 1],
+     'scenes': ['UNRESOLVED_LEGEND_BODY_GOOP_GAS'],
+     'note': 'LB2 の規約。使った時に、力がはたらいているかで決める'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

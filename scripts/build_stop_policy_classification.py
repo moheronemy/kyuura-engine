@@ -2220,6 +2220,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COPIED-ATTACK-CHOOSES-COPYING@1: 相手のワザを選んで写すワザで、「ゆびをふる」「おおきくゆびをふる」「ちょうのうりょく」を選んだら、自分のワザとして説明どおり使い、そのワザの範囲から相手のワザを選ぶ。2 段めまで。ほかの場面は、PC-COPIED-ATTACK-REPEATS-COPYING@1 と同じ。",
      "reading": "停止コード UNRESOLVED_COPIED_ATTACK（HC9）で止める場面のうち、v0.454 の規約と同じ場面と、相手のワザを選んで写すワザで、必要なエネルギーを問わない同じ種類のワザを選ぶとき（経路 copying_attack_chosen。2 段めまで）。ほかの場面・厳密側の停止は active のまま"},
 ]
+# v0.483（docs/play-convention-tr149-v0.483.md）: 「まきちらせ!ベトベトガス」を使った時、バトル場で［でんせつのからだ］がはたらいているポケモンの特殊能力は止まらない続行規約の採用（2026-12-26 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.482.md の AA1 の案 A）。この記録は実装と同じ単位で入力へ
+TR149_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-26",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.482.md の AA1 の案 A: 使った時に、バトル場で［でんせつのからだ］がはたらいているポケモンは、効果を受けない。その力は止まらない。ほかのすべてのポケモンの特殊能力は止まる。入れ方は続行規約・1 項目 1 版。規約 PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS@1・集合 CS-KYUURA-PLAY-TR149@1・TR149 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR149-SET", "source": TR149_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR149@1（CS-KYUURA-PLAY-TR148@1 の 111 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR149@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR149-LEGEND-BODY-KEPT-UNDER-GOOP-GAS", "source": TR149_AGREEMENT_SOURCE,
+     "statement": "PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS@1: まきちらせ!ベトベトガスを使った時に、バトル場で［でんせつのからだ］がはたらいているポケモンは、その効果を受けず、特殊能力は止まらない。その時に場にいたほかのポケモンの特殊能力は止まる。控えで効果を受けた［でんせつのからだ］のポケモンは、効果のあいだにバトル場に出ても、力は止まったまま。",
+     "reading": "停止コード UNRESOLVED_LEGEND_BODY_GOOP_GAS（LB2）で止める箇所（effects.legend_body_goop_gas_problem）。続行規約があれば、使った時に決めた記録（effects.add_trainer_turn_effect）を continuous.goop_gas_spared が読み、止める範囲から除く。厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2538,6 +2550,8 @@ DECISION_STATUS["DEC-ORDER-RULE"]["agreements"].append("AGR-PLAY-TR147-FOCUS-BAN
 DECISION_STATUS["DEC-ORDER-RULE"]["note"] += "。v0.478: UNRESOLVED_KO_PREVENTION_ORDER（G40・G16）のうち、2 つ以上のきあいのハチマキの場面を、CS-KYUURA-PLAY-TR147@1 の規約 PC-FOCUS-BANDS-IN-BOARD-ORDER@1（ハチマキの持ち主が、バトル場 → ベンチの並びの順に、1 匹につき 1 枚ずつコインを投げる。「おもて」のポケモンだけが残りHP「10」で残る。全員ぶん投げたあと、「うら」のポケモンが同時にきぜつする。v0.337 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR148-COPIED-ATTACK-CHOOSES-COPYING")  # v0.479
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.479: UNRESOLVED_COPIED_ATTACK（HC9）のうち、写すワザで「ゆびをふる」などを選ぶ場面を、CS-KYUURA-PLAY-TR148@1 の規約 PC-COPIED-ATTACK-CHOOSES-COPYING@1（選べる。「ゆびをふる」をミュウのワザとして説明どおり使い、相手の対戦ポケモンのワザを 1 つ選ぶ。写すワザで「ゆびをふる」（ピクシー・ピッピ・トゲピー）・「おおきくゆびをふる」・「ちょうのうりょく」を選ぶ場面に、まとめて当てる。v0.454 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-SUPPRESSION-READINGS"]["agreements"].append("AGR-PLAY-TR149-LEGEND-BODY-KEPT-UNDER-GOOP-GAS")  # v0.483
+DECISION_STATUS["DEC-SUPPRESSION-READINGS"]["note"] += "。v0.483: UNRESOLVED_LEGEND_BODY_GOOP_GAS（LB2）のうち、まきちらせ!ベトベトガスと［でんせつのからだ］を、CS-KYUURA-PLAY-TR149@1 の規約 PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS@1（使った時に、バトル場で［でんせつのからだ］がはたらいているポケモンは、効果を受けない。その力は止まらない。ほかのすべてのポケモンの特殊能力は止まる）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5278,6 +5292,17 @@ UPDATES = [
                          'UNRESOLVED_COPIED_ATTACK の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR148-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.483.0',
+     'work': '「まきちらせ!ベトベトガス」を使った時、バトル場で［でんせつのからだ］がはたらいているポケモンの特殊能力は止まらない続行規約 1 件（LB2。決定用の一覧の AA1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR149@1）',
+     'document': 'docs/play-convention-tr149-v0.483.md',
+     'base': {'commit': '0a7c9ca', 'branch_of_base': 'main（0.482.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR149-* の 2 項目（2026-12-26。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-SUPPRESSION-READINGS の合意・注記）',
+                         'UNRESOLVED_LEGEND_BODY_GOOP_GAS の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR149-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
