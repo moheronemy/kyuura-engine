@@ -6038,7 +6038,11 @@
     "docs/pokemon-tools-stadiums-v0.81.md"
    ],
    "candidate": null,
-   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）"
+   "individual_reason": "カード固有の効果の時点の読み方（ずらかる・おとしあな・はかいのはどう・時間の歪みなど）",
+   "adopted_convention": [
+    "PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_BENCH_COIN_TRANSPARENCY_ORDER",
