@@ -1800,6 +1800,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_PREVENTED_EFFECT_COIN'],
      'note': 'HC3 の規約に、ダメージと効果・ワザの成否を決めるコインの経路を加えたもの'},
 })
+# v0.478（docs/play-convention-tr147-v0.478.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.476.md）の Y1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-FOCUS-BANDS-IN-BOARD-ORDER": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.478.0',
+     'set': ['CS-KYUURA-PLAY-TR147', 1],
+     'document': 'docs/play-convention-tr147-v0.478.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.476.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-FOCUS-BANDS-IN-BOARD-ORDER', 1],
+     'scenes': ['UNRESOLVED_KO_PREVENTION_ORDER'],
+     'note': 'G40・G16 の規約に、2 つ以上のきあいのハチマキの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

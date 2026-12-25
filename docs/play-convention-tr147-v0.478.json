@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr147/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr147-v0.478.md",
+ "branch": "claude/y1-focus-bands-in-board-order-v0478",
+ "base_commit": "b855851",
+ "engine_version": "0.478.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.476.md",
+  "item": "Y1",
+  "statements": [
+   "案 A: ハチマキの持ち主が、バトル場 → ベンチの並びの順に、1 匹につき 1 枚ずつコインを投げる。「おもて」のポケモンだけが残りHP「10」で残る。全員ぶん投げたあと、「うら」のポケモンが同時にきぜつする"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FOCUS-BANDS-IN-BOARD-ORDER",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:dd104cda5be410cfce41cb66ee50a1671c66b741391553cbf313b3f5a39ff894",
+  "scenes": [
+   "UNRESOLVED_KO_PREVENTION_ORDER"
+  ],
+  "paths": [
+   "focus_band_then_exp_all",
+   "focus_bands_in_order"
+  ],
+  "rulings": "G40・G16",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-FOCUS-BAND-BEFORE-EXP-ALL"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR147",
+  "version": 1,
+  "digest": "sha256:ff04832465c4193f6796dcc09c4c1b6dda319f0e5959f8fcd427a6e0b9be5e10",
+  "members": 111,
+  "based_on": "CS-KYUURA-PLAY-TR146@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
