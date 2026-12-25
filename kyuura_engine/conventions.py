@@ -5553,9 +5553,51 @@ SETS = MappingProxyType({
                                     description="v0.471 の開発用の部分的な集合: CS-KYUURA-PLAY-TR142@1 の 110 規約のうち、PC-SELF-EXCLUDING-POWER-ONE-WORKS@1 を、その箇所と新しい経路を持つ PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1 に入れかえた 110 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.472（docs/play-convention-tr144-v0.472.md）: ［ガスのからだ］の最大 HP が下がってダメージ以下になったポケモンは、カードを使い終わったすぐあとにきぜつする（MH1。2026-12-25 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.470.md の V3）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR144@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.434 の PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR144_SET_ID = "CS-KYUURA-PLAY-TR144"
+TR144_ADOPTION = "利用者の決定（2026-12-25。決定用の一覧 docs/play-stop-decision-sheet-v0.470.md の V3 の案 A: カードを使い終わったすぐあとに、きぜつさせる。相手がサイドを 1 枚取り、番は続く。同じように止まる、ほかのカードと「にげる」にもまとめて当てる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR144_REFERENCES = ('docs/play-convention-tr144-v0.472.md',
+ 'docs/play-stop-decision-sheet-v0.470.md',
+ 'docs/play-convention-tr125-v0.434.md',
+ 'docs/play-convention-tr112-v0.418.md',
+ 'docs/play-convention-tr106-v0.407.md',
+ 'docs/effective-pokemon-properties-v0.48.md')
+
+HP_POWER_WEAKENED_KNOCKOUT_ID = "PC-HP-POWER-WEAKENED-KNOCKOUT"
+
+_TR144_CONVENTIONS = (
+    Convention(HP_POWER_WEAKENED_KNOCKOUT_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "最大HPを大きくする特殊能力（［ガスのからだ］）の大きくする数が、トレーナーの処理か「にげる」のエネルギーの支払いでへり、最大HP がのっているダメージ以下に下がったポケモンは、そのトレーナーを使い終わったすぐあと・「にげる」のすぐあとに「きぜつ」する。ほかの場面は、PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1 と同じ",
+               content={'adoption': TR144_ADOPTION,
+                        'applies_when': 'MH1 の停止コードで止める場面のうち、PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1 と同じ場面と、最大HPを大きくする特殊能力の大きくする数が、トレーナーの処理・「にげる」のエネルギーの支払いでへって下がるとき',
+                        'earlier_sites': 'PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['stadium_replaced', 'left_active', 'left_active_reaction', 'hp_power_trainer', 'hp_power_retreat'],
+                        'path_meanings': {'hp_power_trainer': 'トレーナーの処理で、エネルギーカードがへる・特殊能力が消える', 'hp_power_retreat': '「にげる」のエネルギーの支払いで、エネルギーカードがへる'},
+                        'identification': '停止コード UNRESOLVED_MAX_HP_DROP の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': 'トレーナーを使い終わったところ・「にげる」の入れ替えのあとで、そのときのダメージが最大HP 以上なら「きぜつ」させる（ログの timing は trainer・retreat）。2 匹以上なら同時。相手がサイドを取り、番は続く',
+                                     'log': '下がったときに、規約を当てた記録（使ったプレイヤー・ポケモンの場の番号・その持ち主・経路）'},
+                        'record': ['player', 'pokemon_id', 'target_owner', 'card', 'element'],
+                        'unchanged': ['こんらん状態のポケモンの「にげる」（失敗しうる。止める）',
+                                      '「にげる」に、相手の［おとしあな］・［CHASE］・おいうちが重なる・出たポケモンが［まきびし］できぜつする場面（止める）',
+                                      '特殊能力・進化・スタジアムで［ガスのからだ］の最大HP が下がる場面（かがくへんかガスのポケモンが場に出るなど。止める）',
+                                      'ワザの効果で下がる場面（前から、ワザのあとのきぜつの判定で処理する）',
+                                      '厳密側・既存の集合の停止']},
+               conflicts=(('PC-REACTION-SWITCH-MAX-HP-KNOCKOUT', 1),),
+               scenes=('UNRESOLVED_MAX_HP_DROP',), references=TR144_REFERENCES),
+)
+TR144_MEMBERS = tuple((c.id, c.version) for c in _TR144_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR144_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR144_SET_ID, 1): ConventionSet(TR144_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR143_SET_ID, 1)].members if m not in (('PC-REACTION-SWITCH-MAX-HP-KNOCKOUT', 1),)) + TR144_MEMBERS,
+                                    description="v0.472 の開発用の部分的な集合: CS-KYUURA-PLAY-TR143@1 の 110 規約のうち、PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1 を、その箇所と新しい経路を持つ PC-HP-POWER-WEAKENED-KNOCKOUT@1 に入れかえた 110 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -5736,6 +5778,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-ALL-ATTACK-COINS-BEFORE-DAMAGE", 1): "sha256:851f0cf3dfe441b2e740c2c1d25acdc53dfc5d6f9955175bf26311b7f9c90e54",  # v0.467: ［とうめい］のポケモンがいるときも、1 匹に 1 枚ずつのワザのコインを、先にすべて投げる（TS1）
     ("PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS", 1): "sha256:58c0cbf9e6c4fd3f3f01702b1e3cb0988dcd7844b7b91497cd9558c111d01c11",  # v0.468: 相手の「サイコクラッシュ」などは、［へんしん］のメタモンについているどの色のエネルギーカードも、その色として数える（TE1・SV5）
     ("PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS", 1): "sha256:cd4735e5084db7a102107f5068bf0da4b3933326e7e03f349ce43355b4382992",  # v0.471: アンノーンの［DARK df］などが 2 匹以上ではたらきうるとき、1 つだけはたらく（DF1）
+    ("PC-HP-POWER-WEAKENED-KNOCKOUT", 1): "sha256:81763585168b03c0af45bd83ec980cd119774c17d34f3aef2d4e1a5bc989d680",  # v0.472: ［ガスのからだ］の最大 HP が下がってダメージ以下になったポケモンは、カードを使い終わったすぐあとにきぜつする（MH1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -5882,6 +5925,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR141", 1): "sha256:0814f545fc54f4d810665d77ae6562bbc42ed7dd344508c2af748294f17b3344",  # v0.467: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR142", 1): "sha256:85d169432c761290e64091d401ec64b84cb757e2e6963f3ecf66e28e59bc2ceb",  # v0.468: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR143", 1): "sha256:9403f56ffff8f9b9ba8127c295ef448d9abeaa6fbca31204157f00e450fa08f5",  # v0.471: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR144", 1): "sha256:4237f196fed8cdcda55e96666e02dc14f35c4547e03d9c4f80a2e4e9757ecf1d",  # v0.472: 開発用の部分的な集合
 })
 
 

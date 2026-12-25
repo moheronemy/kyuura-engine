@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.471.0。2026-12-25）
+### 現在の状態（0.472.0。2026-12-25）
 
-- **エンジン 0.471.0:** アンノーンの［DARK df］などが 2 匹以上ではたらきうるとき、1 つだけはたらく（決定用の一覧の V2）。プレイ用の続行規約 `PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR143@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr143-v0.471.md](docs/play-convention-tr143-v0.471.md)。
+- **エンジン 0.472.0:** ［ガスのからだ］の最大 HP が下がってダメージ以下になったポケモンは、カードを使い終わったすぐあとにきぜつする（決定用の一覧の V3）。プレイ用の続行規約 `PC-HP-POWER-WEAKENED-KNOCKOUT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR144@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr144-v0.472.md](docs/play-convention-tr144-v0.472.md)。
+- **0.471.0:** アンノーンの［DARK df］などが 2 匹以上ではたらきうるとき、1 つだけはたらく（決定用の一覧の V2）。プレイ用の続行規約 `PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR143@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr143-v0.471.md](docs/play-convention-tr143-v0.471.md)。
 - **0.470.0:** 0.468.0 の全デッキの対戦で残った停止の、決定用の一覧（V1〜V3）を加えました。文書だけで、エンジンの動作は変えていません。どの項目もまだ決まっていません。詳しくは [play-stop-decision-sheet-v0.470.md](docs/play-stop-decision-sheet-v0.470.md)。
 - **0.469.0:** 監査の誤った指摘を直しました（コクーンの「どくをだす」のダメージ、2 回目の「フラッシュ」、コインで写すワザ）。エンジンの動作は変えていません。詳しくは [audit-gaps-v0.469.md](docs/audit-gaps-v0.469.md)。
 - **0.468.0:** 相手の「サイコクラッシュ」などは、［へんしん］のメタモンについているどの色のエネルギーカードも、その色として数える（決定用の一覧の U3）。プレイ用の続行規約 `PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR142@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr142-v0.468.md](docs/play-convention-tr142-v0.468.md)。
@@ -610,7 +611,8 @@
 - v0.468: 相手の「サイコクラッシュ」などは、［へんしん］のメタモンについているどの色のエネルギーカードも、その色として数える（TE1・SV5）続行規約 `PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR142@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr142-v0.468.md](docs/play-convention-tr142-v0.468.md)
 - v0.469: 監査の誤った指摘の直し（「どくをだす」・2 回目の「フラッシュ」・コインで写すワザ）。テストの側だけ。 文書: [audit-gaps-v0.469.md](docs/audit-gaps-v0.469.md)
 - v0.470: 0.468.0 の全デッキの対戦で残った停止の、決定用の一覧（V1〜V3）。文書だけ。 文書: [play-stop-decision-sheet-v0.470.md](docs/play-stop-decision-sheet-v0.470.md)
-- v0.471（今のエンジンの版。`kyuura_engine` の版は 0.471.0）: アンノーンの［DARK df］などが 2 匹以上ではたらきうるとき、1 つだけはたらく（DF1）続行規約 `PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR143@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr143-v0.471.md](docs/play-convention-tr143-v0.471.md)
+- v0.471: アンノーンの［DARK df］などが 2 匹以上ではたらきうるとき、1 つだけはたらく（DF1）続行規約 `PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR143@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr143-v0.471.md](docs/play-convention-tr143-v0.471.md)
+- v0.472（今のエンジンの版。`kyuura_engine` の版は 0.472.0）: ［ガスのからだ］の最大 HP が下がってダメージ以下になったポケモンは、カードを使い終わったすぐあとにきぜつする（MH1）続行規約 `PC-HP-POWER-WEAKENED-KNOCKOUT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR144@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr144-v0.472.md](docs/play-convention-tr144-v0.472.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

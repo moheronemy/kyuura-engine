@@ -14376,6 +14376,8 @@ ABSENT_WEAKNESS_RESISTANCE_REASON = (
 MAX_HP_DROP_CODE = "UNRESOLVED_MAX_HP_DROP"
 STADIUM_REPLACED_PATH = "stadium_replaced"  # v0.407: MH1 の続行規約の経路（手札から別のスタジアムを出して、古いスタジアムの効果がなくなる）
 LEFT_ACTIVE_REACTION_PATH = "left_active_reaction"  # v0.434: 同じく、ほかの反応と同じ時点に起こる入れ替え（［いなびかり］・［つるでひっぱる］）で、はなれるとき
+# v0.472（docs/play-convention-tr144-v0.472.md。決定用の一覧の V3）: MH1 の続行規約の経路。最大HPを大きくする特殊能力（［ガスのからだ］）の大きくする数が、トレーナーの処理・「にげる」のエネルギーの支払いでへる
+HP_POWER_TRAINER_PATH, HP_POWER_RETREAT_PATH = "hp_power_trainer", "hp_power_retreat"
 LEFT_ACTIVE_PATH = "left_active"  # v0.418: MH1 の続行規約の経路（バトル場をはなれて、最大HPを決まった数にする効果が消える）
 MAX_HP_DROP_REASON = (
     "場のポケモンの最大HPが、ダメージ以外の原因（ついている「超」エネルギーカードが減る・［ガスのからだ］がかがくへんかガスで消える・「きょだいか」の効果が消える）で"
@@ -14771,12 +14773,39 @@ def stadium_replaced_knockouts(state: GameState) -> bool:
 def left_active_ids(state: GameState, *paths: str) -> set[int]:
     """v0.418（docs/play-convention-tr112-v0.418.md。MH1。決定用の一覧の O1）: 今の番に、バトル場をはなれて最大HPがのっているダメージ以下に下がり、続行規約（経路
     ``left_active``。v0.434 から ``left_active_reaction`` も。``paths`` を渡せばその経路だけ）の記録を書いたポケモンの番号（場をはなれたものも含む）。状態を変えない。"""
-    found = set()
+    found, later = set(), False
     for event in reversed(state.log):
         if event["kind"] == "turn_start":
             break
-        if event["kind"] == "convention_applied" and event.get("code") == MAX_HP_DROP_CODE and event.get("element") in (paths or (LEFT_ACTIVE_PATH, LEFT_ACTIVE_REACTION_PATH)):
-            found.add(event["pokemon_id"])
+        if event["kind"] == "convention_applied" and event.get("code") == MAX_HP_DROP_CODE and event.get("element") in (
+                paths or (LEFT_ACTIVE_PATH, LEFT_ACTIVE_REACTION_PATH, HP_POWER_TRAINER_PATH, HP_POWER_RETREAT_PATH)):
+            # v0.472: 特殊能力の大きくする数がへった記録は、その操作のあいだだけ（使い終わるまでに回復して残ったポケモンの、あとの操作で下がるのは別の判定）
+            if not (later and event["element"] in (HP_POWER_TRAINER_PATH, HP_POWER_RETREAT_PATH)):
+                found.add(event["pokemon_id"])
+        later = later or event["kind"] in ("play_trainer", "retreat", "pokemon_power", "attach_energy", "evolve", "play_to_bench", "attack", "stadium_used")
+    return found
+
+
+def hp_power_values(state: GameState) -> dict[int, tuple[int, str]]:
+    """v0.472: 最大HPを大きくする特殊能力（［ガスのからだ］）で今大きくなっている、まだきぜつしない場のポケモンの (今有効な最大HP, 今の姿のカード)（場の番号ごと）。状態を変えない。"""
+    found = {}
+    for side in state.players:
+        for pokemon in side.in_play():
+            if not state.is_face_down(pokemon) and max_hp_set(pokemon) is None and not knocked_by_hp(state, pokemon) and any(
+                    effect.hp_bonus(state, pokemon) for _, effect in _own_working_continuous(state, pokemon, MaxHpPerAttachedEnergyCards)):
+                found[pokemon.pokemon_id] = (max_hp(state, pokemon), form_def(state, pokemon).id)
+    return found
+
+
+def hp_power_drops(before: dict[int, tuple[int, str]], state: GameState) -> list[tuple[int, PokemonInPlay]]:
+    """v0.472: ``hp_power_values`` で控えたポケモンのうち、姿が同じまま、特殊能力の大きくする数だけがへって、最大HPがのっているダメージ以下に下がったもの（持ち主, ポケモン）。状態を変えない。"""
+    found = []
+    for owner, side in enumerate(state.players):
+        for pokemon in side.in_play():
+            old = before.get(pokemon.pokemon_id)
+            if (old is not None and not state.is_face_down(pokemon) and max_hp_set(pokemon) is None and form_def(state, pokemon).id == old[1]
+                    and max_hp(state, pokemon) < old[0] and knocked_by_hp(state, pokemon)):
+                found.append((owner, pokemon))
     return found
 
 

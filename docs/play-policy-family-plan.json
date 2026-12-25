@@ -9707,6 +9707,10 @@
     [
      "PC-REACTION-SWITCH-MAX-HP-KNOCKOUT",
      1
+    ],
+    [
+     "PC-HP-POWER-WEAKENED-KNOCKOUT",
+     1
     ]
    ]
   },
