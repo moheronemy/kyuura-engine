@@ -2592,8 +2592,11 @@ def copy_decision_problems(state: GameState, use: AttackUse, decision: PendingDe
     if copied is not None:
         card_id, index = copied
         entry = state.effects.attack_entry(card_id, index)
-        if entry is None or decision.kind == SELECT_ATTACK:
+        if entry is None or decision.kind == SELECT_ATTACK and not decision.context_value("copied_copying"):
             return [f"自分のワザとして使った相手のワザ {copied!r} の決定 {decision.kind} が正しくない"]
+        if decision.kind == SELECT_ATTACK:
+            # v0.479（docs/play-convention-tr148-v0.479.md）: 写した「ゆびをふる」などで、ワザを選ぶ決定。写したワザを宣言したときの決定と同じ確かめ（``copied`` を除いた決定で見る）
+            decision = _dataclass_replace(decision, context=tuple(item for item in decision.context if item[0] != "copied"))
         return entry.effect.decision_problems(state, AttackUse(use.player, use.pokemon_id, AttackKey(card_id, index)), decision)
     source = state.players[1 - use.player].active
     problems = []

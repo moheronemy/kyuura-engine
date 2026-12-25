@@ -214,6 +214,7 @@ class AttackRun:
         # v0.120（docs/fossil-basic-virtual-attacks-v0.120.md 2 章）: このワザで、ナツメのESPのやり直しを聞いた（説明文のコイントスを投げた）要素の並びのワザ（``key``）。v0.66〜v0.119 は
         # 真偽値（``esp_done``）で、どのワザの説明文のコインかを区別せず、決定をまたいで運ばなかった。続きの情報 ``esp_asked`` で運ぶ（``suspend``・``restore``）
         self.esp_asked: tuple[E.AttackKey, ...] = ()
+        self.copied_copying = False  # v0.479: 写したワザが、ワザを選んで写すワザで、それを自分のワザとして処理している（続きの情報 ``copied_copying`` で運ぶ。もう一段は写さない）
         self.ko_prevention_open = False  # v0.383: 要素の始めからの処理の中（決定の答えのあとの続きではない）。要素をもう一度処理できるので、［こんじょう］を聞ける
         self.element_log = 0  # v0.66: 処理している要素を始めたときのログの長さ（もう一度処理する要素が、コインの前にログを残していないか）
 
@@ -484,6 +485,8 @@ class AttackRun:
         """決定をまたいで運んだ値（``suspend`` の ``coins``・``frame``。v0.31）を、新しい枠にもどす。"""
         from ..coins import CoinFlips
 
+        self.copied_copying = bool(carried.get("copied_copying"))
+
         for name, sides in carried.get("coins", ()):
             self.fs.coins[name] = CoinFlips(tuple(CoinSide(side) for side in sides))
         for entry in carried.get("chosen_targets", ()):
@@ -637,6 +640,8 @@ class AttackRun:
         extra = tuple(extra)
         if self.key != self.declared:
             extra += (("copied", (self.key.card_id, self.key.attack_index)),)
+        if self.copied_copying:
+            extra += (("copied_copying", 1),)  # v0.479: なければ書かない（v0.478 までの決定の形は変えない）
         if self.fs.coins:
             extra += (("coins", tuple((name, tuple(side.value for side in flips.results)) for name, flips in self.fs.coins.items())),)
         if self.res.attack_status:
@@ -5072,7 +5077,35 @@ class CopyOpponentAttack(Element):
     copy_unsupported_question: ClassVar[str] = "copied_attack_unsupported"  # v0.282: 写すワザがエンジンの未対応のときの問い（``copied_attack_unsupported_code``）
 
     def copy_problem(self, run: AttackRun, copier: PokemonInPlay, clause: str | None) -> tuple[str, str] | None:
-        return None if self.repeat_lookup(run) is not None else (UNRESOLVED, "相手のワザを自分のワザとして使うワザを、さらに自分のワザとして使う")
+        return None if self.repeat_lookup(run) is not None or self.nested_lookup(run) is not None else (UNRESOLVED, "相手のワザを自分のワザとして使うワザを、さらに自分のワザとして使う")
+
+    def nested_lookup(self, run: AttackRun):
+        """v0.479（docs/play-convention-tr148-v0.479.md。HC9。決定用の一覧の Y3）: ワザを選んで写すワザ（「ゆびをふる」・「おおきくゆびをふる」・「ちょうのうりょく」・「サイコデュープ」）で、この要素の
+        ワザ（必要なエネルギーのいらない、相手のワザを選んで写すワザ。``chosen_copying``）を選んだとき、自分のワザとして説明どおり使う続行規約（なければ None）。2 段めまで（``copied_copying`` なら
+        当てない）。2 段めで選べるワザがどれも使えないか決まらないなら、当てない（選ぶと止めるまま）。状態を変えない。"""
+        from ..conventions import continuation_for_path
+
+        if run.copied_copying or not self.chosen_copying() or not any(isinstance(element, CopyOpponentAttack) and element.copies_by_choice() for element in run.program):
+            return None
+        lookup = continuation_for_path(run.state, COPIED_ATTACK_CODE, COPIED_COPYING_PATH)
+        if lookup is None:
+            return None
+        inner = AttackRun(run.res, run.fs, (self,), run.attack, declared=run.declared)
+        inner.copied_copying = True
+        return lookup if self.has_settled_choice(inner) else None
+
+    def copies_by_choice(self) -> bool:
+        """v0.479: 相手のワザを選んで写すワザの要素か（受けたワザ・前の番のワザ・進化前のワザを使うものは違う）。"""
+        return type(self) is CopyOpponentAttack
+
+    def chosen_copying(self) -> bool:
+        """v0.479: 2 段めとして使えるか（写すワザに必要なエネルギーを問わないもの）。"""
+        return self.copies_by_choice()
+
+    def has_settled_choice(self, run: AttackRun) -> bool:
+        """v0.479: 止めずに選べるワザがあるか（相手にワザがなければ、何もしないので真）。状態を変えない。"""
+        entries, _ = E.held_attack_keys(run.state, run.opponent_active())
+        return not entries or any(problem is None and self._status(run, run.state.definitions[key.card_id], E.attack_of(run.state, key)) is None for key, problem in entries)
 
     def repeat_lookup(self, run: AttackRun):
         """v0.454（docs/play-convention-tr137-v0.454.md。HC9。決定用の一覧の R3）: この要素（選んだワザの要素）が、今使っているワザの写す要素と同じ形で、コインの「おもて」の数で写す（「ちょうの
@@ -5150,7 +5183,9 @@ class CopyOpponentAttack(Element):
         program = BUILDERS[type(effect)](effect)
         repeated = next((element for element in program if isinstance(element, CopyOpponentAttack)), None)
         lookup = None if repeated is None else repeated.repeat_lookup(run)
-        if lookup is not None:
+        if lookup is None:
+            note_copied_copying(run, key, program)  # v0.479
+        else:
             from ..conventions import record_application
 
             record_application(run.state, lookup, player=run.player, source=str(run.declared), copied=str(key), pokemon_id=attacker.pokemon_id)
@@ -5216,6 +5251,18 @@ COPIED_NEXT_TURN_DAMAGE_PATH = "copied_next_turn_damage"
 COPIED_OTHER_ATTACK_LOCK_PATH = "copied_other_attack_lock"
 
 
+def note_copied_copying(run: AttackRun, key: E.AttackKey, program: tuple) -> None:
+    """v0.479: 選んだワザ ``key`` が、続行規約で 2 段めとして使う写すワザなら、規約の記録を書き（``copy_attack`` のログのあと）、2 段めの処理に入ったことを残す。"""
+    inner = next((element for element in program if isinstance(element, CopyOpponentAttack)), None)
+    lookup = None if inner is None else inner.nested_lookup(run)
+    if lookup is None:
+        return
+    from ..conventions import record_application
+
+    record_application(run.state, lookup, player=run.player, source=str(run.declared), copied=str(key), pokemon_id=run.attacker().pokemon_id, element=COPIED_COPYING_PATH)
+    run.copied_copying = True
+
+
 def note_copied_once(run: AttackRun, key: E.AttackKey) -> None:
     """v0.413: 写したワザ ``key`` が「場に出てから、1回しか使えない」ワザなら、写したポケモンが使った 1 回の規約の記録を書く（``copy_attack`` のログのすぐあと。``E.copied_once_used`` が読む）。"""
     definition = run.state.definitions[key.card_id]
@@ -5277,6 +5324,17 @@ class CopyChosenAttack(CopyOpponentAttack):
 
     def entries(self, run: AttackRun) -> list[tuple[E.AttackKey, tuple[str, str] | None]]:
         return E.copy_source_entries(run.state, run.player, run.attacker(), self.source)
+
+    def copies_by_choice(self) -> bool:
+        return type(self) is CopyChosenAttack and self.source != E.COPY_FROM_PRE_EVOLUTION
+
+    def chosen_copying(self) -> bool:
+        return self.copies_by_choice() and self.cost == E.COPY_COST_EXEMPT
+
+    def has_settled_choice(self, run: AttackRun) -> bool:
+        entries = self.entries(run)
+        options, stops, unsupported = self.choices(run, entries)
+        return not entries or any(i not in stops and i not in unsupported for i in options)
 
     def has_target(self, run: AttackRun) -> bool:
         return bool(self.entries(run))
@@ -5365,7 +5423,9 @@ class CopyChosenAttack(CopyOpponentAttack):
         run.state.add_event("copy_attack", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.declared),
                             copied=str(key), copied_attack=attack.name_ja, copy_source=self.source)
         note_copied_once(run, key)
-        run.redirect = (key, attack, BUILDERS[type(effect)](effect))
+        program = BUILDERS[type(effect)](effect)
+        note_copied_copying(run, key, program)  # v0.479
+        run.redirect = (key, attack, program)
 
 
 def combined_copy_usage_problem(state: GameState, attacker: PokemonInPlay, effect) -> Exception | None:
@@ -5399,6 +5459,7 @@ def combined_copy_usage_problem(state: GameState, attacker: PokemonInPlay, effec
     return IllegalActionError("COPIED_ATTACK_CONDITIONS", f"ワザ「{attack.name_ja}」: 必要なエネルギーを払える相手のワザ {[str(k) for k in payable]} は、どれもほかに必要な条件を満たせない")
 
 
+COPIED_COPYING_PATH = "copying_attack_chosen"  # v0.479: HC9 の続行規約の経路（ワザを選んで写すワザで、「ゆびをふる」などを選ぶ）
 COPIED_REPEAT_PATH = "same_copying_attack"  # v0.454: HC9 の続行規約の経路（「ちょうのうりょく」で、相手の「ちょうのうりょく」を選ぶ）
 COPIED_REQUIREMENTS_PATH = "requirements_lacking"  # v0.391: HC9 の続行規約の経路（説明が「ほかに必要な条件…がたりないときには使えない」と書くワザで、どのワザも条件がたりない）
 

@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.478.0。2026-12-25）
+### 現在の状態（0.479.0。2026-12-25）
 
-- **エンジン 0.478.0:** きあいのハチマキをつけた 2 匹以上が残りHPをなくしたとき、バトル場 → ベンチの順に 1 匹ずつコインを投げる（決定用の一覧の Y1）。プレイ用の続行規約 `PC-FOCUS-BANDS-IN-BOARD-ORDER@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR147@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr147-v0.478.md](docs/play-convention-tr147-v0.478.md)。
+- **エンジン 0.479.0:** 「サイコデュープ」などで「ゆびをふる」を選んだら、自分のワザとして使い、相手のワザを 1 つ選ぶ（決定用の一覧の Y3）。プレイ用の続行規約 `PC-COPIED-ATTACK-CHOOSES-COPYING@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR148@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr148-v0.479.md](docs/play-convention-tr148-v0.479.md)。
+- **0.478.0:** きあいのハチマキをつけた 2 匹以上が残りHPをなくしたとき、バトル場 → ベンチの順に 1 匹ずつコインを投げる（決定用の一覧の Y1）。プレイ用の続行規約 `PC-FOCUS-BANDS-IN-BOARD-ORDER@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR147@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr147-v0.478.md](docs/play-convention-tr147-v0.478.md)。
 - **0.477.0:** ダメージも効果も受けない相手への、「からではさむ」などのコインを、説明どおり投げる（決定用の一覧の Y2）。プレイ用の続行規約 `PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR146@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr146-v0.477.md](docs/play-convention-tr146-v0.477.md)。
 - **0.476.0:** 0.473.0 の全デッキの対戦で残った停止の、決定用の一覧（Y1〜Y3）を加えました。文書だけで、エンジンの動作は変えていません。どの項目もまだ決まっていません。詳しくは [play-stop-decision-sheet-v0.476.md](docs/play-stop-decision-sheet-v0.476.md)。
 - **0.475.0:** ブーバーの「ファイヤーバーン」を、自分の場に炎エネルギーが多いときも使えるようにしました。詳しくは [fire-burn-preflight-v0.475.md](docs/fire-burn-preflight-v0.475.md)。
@@ -624,7 +625,8 @@
 - v0.475: 「ファイヤーバーン」の宣言の前の先読みで、控えの同じ基本エネルギーカードを枚数だけにまとめる（エンジンの制限の直し）。 文書: [fire-burn-preflight-v0.475.md](docs/fire-burn-preflight-v0.475.md)
 - v0.476: 0.473.0 の全デッキの対戦で残った停止の、決定用の一覧（Y1〜Y3）。文書だけ。 文書: [play-stop-decision-sheet-v0.476.md](docs/play-stop-decision-sheet-v0.476.md)
 - v0.477: ダメージも効果も受けない相手への、「からではさむ」などのコインを、説明どおり投げる（HC3）続行規約 `PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED@1` と、開発用の集合 `CS-KYUURA-PLAY-TR146@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr146-v0.477.md](docs/play-convention-tr146-v0.477.md)
-- v0.478（今のエンジンの版。`kyuura_engine` の版は 0.478.0）: きあいのハチマキをつけた 2 匹以上が残りHPをなくしたとき、バトル場 → ベンチの順に 1 匹ずつコインを投げる（G40・G16）続行規約 `PC-FOCUS-BANDS-IN-BOARD-ORDER@1` と、開発用の集合 `CS-KYUURA-PLAY-TR147@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr147-v0.478.md](docs/play-convention-tr147-v0.478.md)
+- v0.478: きあいのハチマキをつけた 2 匹以上が残りHPをなくしたとき、バトル場 → ベンチの順に 1 匹ずつコインを投げる（G40・G16）続行規約 `PC-FOCUS-BANDS-IN-BOARD-ORDER@1` と、開発用の集合 `CS-KYUURA-PLAY-TR147@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr147-v0.478.md](docs/play-convention-tr147-v0.478.md)
+- v0.479（今のエンジンの版。`kyuura_engine` の版は 0.479.0）: 「サイコデュープ」などで「ゆびをふる」を選んだら、自分のワザとして使い、相手のワザを 1 つ選ぶ（HC9）続行規約 `PC-COPIED-ATTACK-CHOOSES-COPYING@1` と、開発用の集合 `CS-KYUURA-PLAY-TR148@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr148-v0.479.md](docs/play-convention-tr148-v0.479.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
