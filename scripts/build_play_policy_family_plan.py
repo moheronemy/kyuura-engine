@@ -1683,6 +1683,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_COPIED_ATTACK'],
      'note': 'HC9 の規約に、「ちょうのうりょく」どうしの経路を加えたもの'},
 })
+# v0.461（docs/play-convention-tr138-v0.461.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.460.md）の S1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.461.0',
+     'set': ['CS-KYUURA-PLAY-TR138', 1],
+     'document': 'docs/play-convention-tr138-v0.461.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.460.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT', 1],
+     'scenes': ['UNRESOLVED_PREVENTED_EFFECT_COIN'],
+     'note': 'HC3 の規約に、相手の対戦ポケモンへの効果だけを決めるコイン（ワザ全体・エネルギーカードのトラッシュの要素）の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

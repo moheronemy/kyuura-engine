@@ -11847,6 +11847,10 @@
     [
      "PC-PREVENTED-EFFECT-STATUS-COINS-FLIPPED",
      1
+    ],
+    [
+     "PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT",
+     1
     ]
    ]
   },

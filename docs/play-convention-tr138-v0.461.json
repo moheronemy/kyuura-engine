@@ -1,0 +1,52 @@
+{
+ "format": "kyuura-play-convention-tr138/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr138-v0.461.md",
+ "branch": "claude/s1-protected-effect-coin-v0461",
+ "base_commit": "e8da464",
+ "engine_version": "0.461.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.460.md",
+  "item": "S1",
+  "statements": [
+   "案 A: 使える。コインは説明どおり投げ、結果は使わない。カードや控えを選ぶこともしない。コインが相手の対戦ポケモンへの効果だけを決める、同じ形のワザにもまとめて当てる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f977fdf9d12219c28e06bedd73cc023edcf476bf42fa914c2cb819f13a9ce96b",
+  "scenes": [
+   "UNRESOLVED_PREVENTED_EFFECT_COIN"
+  ],
+  "paths": [
+   "whole_attack_marker_coin",
+   "whole_attack_protected_status_coin",
+   "whole_attack_protected_status_coins",
+   "whole_attack_protected_effect_coin",
+   "energy_discard_protected_coin"
+  ],
+  "rulings": "HC3",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id"
+  ],
+  "replaces": "PC-PREVENTED-EFFECT-STATUS-COINS-FLIPPED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR138",
+  "version": 1,
+  "digest": "sha256:781e7b62802e35e8841a18756a9e6c34ae589089342a841db6fbea230aef3853",
+  "members": 107,
+  "based_on": "CS-KYUURA-PLAY-TR137@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
