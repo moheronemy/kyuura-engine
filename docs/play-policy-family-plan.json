@@ -6068,7 +6068,11 @@
     "docs/coins-defense-rebellion-v0.60.md"
    ],
    "candidate": "PC-ORDER-ATTACK-PRECHECK",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-ALL-ATTACK-COINS-BEFORE-DAMAGE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_BENCH_DAMAGE_WEAKNESS_RESISTANCE",

@@ -25,7 +25,7 @@ import itertools
 import math
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, Callable, ClassVar
 
 from .. import effects as E
 from ..cards import EnergyType
@@ -6814,6 +6814,25 @@ class TailsOfOpponentBenchCoins:
         return (0 if flips is None else flips.tails) * self.per
 
 
+def all_coins_before_damage(run: AttackRun, targets: list[PokemonInPlay], label: str, ready: Callable[[], None] | None = None) -> None:
+    """ポケモン 1 匹に 1 枚ずつコインを投げるワザ（TS1）の、コインを投げる直前の確かめ。「とうめい」がはたらいているポケモンのあとに対象 ``targets`` がいれば、状態の規約集合の続行規約（v0.467。
+    docs/play-convention-tr141-v0.467.md: ワザのコインを先にすべて投げる）がなければ止め、あれば規約を当てた記録を書く。``ready`` は、記録の前にする、ほかの問いの確かめ。"""
+    evading = tuple(pokemon.pokemon_id for pokemon in targets[:-1] if E.evasion_power(run.state, pokemon) is not None)
+    lookup = None
+    if evading:
+        from ..conventions import continuation_for
+
+        lookup = continuation_for(run.state, QUESTIONS["bench_coin_transparency_order"].code)
+        if lookup is None:
+            raise run.res.question("bench_coin_transparency_order", f"{label} {[p.pokemon_id for p in targets]}")
+    if ready is not None:
+        ready()
+    if lookup is not None:
+        from ..conventions import record_application
+
+        record_application(run.state, lookup, player=run.player, source=str(run.key), pokemon_ids=evading)
+
+
 @dataclass(frozen=True)
 class CoinPerOpponentBench(Element):
     """相手の控えポケモンそれぞれに対してコインを投げ、「おもて」ならそのポケモンに（「弱点・抵抗力」に関係なく）``bench_damage``。全員に対してコインを投げ終わったら、
@@ -6841,8 +6860,7 @@ class CoinPerOpponentBench(Element):
         if not bench:
             run.fs.coins[self.name] = CoinFlips(())
             return False
-        if any(E.evasion_power(state, pokemon) is not None for pokemon in bench[:-1]):
-            raise run.res.question("bench_coin_transparency_order", f"控えのポケモン {[p.pokemon_id for p in bench]}")
+        all_coins_before_damage(run, bench, "控えのポケモン")
         flips = run.flip(len(bench))
         run.fs.coins[self.name] = flips
         state.add_event("bench_coin_results", player=run.player, pokemon=run.attacker().card, pokemon_id=run.attacker().pokemon_id, effect=str(run.key),
@@ -12734,8 +12752,7 @@ class CoinPerOpponentPokemon(Element):
         if not targets:
             run.fs.results[self.name] = DealtTotal(0)
             return False
-        if any(E.evasion_power(state, pokemon) is not None for pokemon in targets[:-1]):
-            raise run.res.question("bench_coin_transparency_order", f"相手の場のポケモン {[p.pokemon_id for p in targets]}")
+        all_coins_before_damage(run, targets, "相手の場のポケモン")
         flips = run.flip(len(targets))
         run.fs.coins[self.name] = flips
         state.add_event("pokemon_coin_results", player=run.player, pokemon=run.attacker().card, pokemon_id=run.attacker().pokemon_id, effect=str(run.key),
@@ -15880,10 +15897,12 @@ class CoinPerBenchPokemon(Element):
         if not targets:
             run.fs.coins[self.name] = CoinFlips(())
             return False
-        if any(E.evasion_power(state, pokemon) is not None for _, pokemon in targets[:-1]):
-            raise run.res.question("bench_coin_transparency_order", f"おたがいの控えのポケモン {[p.pokemon_id for _, p in targets]}")
-        if all(first_void(run.res, run.incoming(), owner, pokemon) is not None for owner, pokemon in targets):
-            raise run.res.question("prevented_coin_damage", f"ダメージを受けない控えポケモン {[p.pokemon_id for _, p in targets]} へのダメージだけを決めるコイン")
+
+        def any_receives() -> None:
+            if all(first_void(run.res, run.incoming(), owner, pokemon) is not None for owner, pokemon in targets):
+                raise run.res.question("prevented_coin_damage", f"ダメージを受けない控えポケモン {[p.pokemon_id for _, p in targets]} へのダメージだけを決めるコイン")
+
+        all_coins_before_damage(run, [p for _, p in targets], "おたがいの控えのポケモン", any_receives)
         flips = run.flip(len(targets))
         run.fs.coins[self.name] = flips
         attacker = run.attacker()
@@ -17673,10 +17692,12 @@ class CoinPerPokemonInPlay(Element):
 
         state = run.state
         targets = self.targets(run)
-        if any(E.evasion_power(state, pokemon) is not None for _, _, pokemon in targets[:-1]):
-            raise run.res.question("bench_coin_transparency_order", f"おたがいの場のポケモン {[p.pokemon_id for _, _, p in targets]}")
-        if all(first_void(run.res, run.incoming(), owner, pokemon) is not None for _, owner, pokemon in targets):
-            raise run.res.question("prevented_coin_damage", f"ダメージを受けない場のポケモン {[p.pokemon_id for _, _, p in targets]} へのダメージだけを決めるコイン")
+
+        def any_receives() -> None:
+            if all(first_void(run.res, run.incoming(), owner, pokemon) is not None for _, owner, pokemon in targets):
+                raise run.res.question("prevented_coin_damage", f"ダメージを受けない場のポケモン {[p.pokemon_id for _, _, p in targets]} へのダメージだけを決めるコイン")
+
+        all_coins_before_damage(run, [p for _, _, p in targets], "おたがいの場のポケモン", any_receives)
         flips = run.flip(len(targets), classes=self.coin_classes(run, targets))
         run.fs.coins[self.name] = flips
         attacker = run.attacker()
