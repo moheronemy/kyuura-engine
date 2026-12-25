@@ -7361,7 +7361,10 @@ def log_problems(state) -> list[str]:
             ninja_first = True
         anger_first = kind == "group_attack_power" and any(V122_ANGER.fullmatch(power.text_ja or "") for _, _, power in power_defs(e["pokemon_id"]) if power.name_ja == e["power"])
         # v0.370: ［ANGER］（コインを投げない）を使う記録は、ワザの宣言と手順 4 のコインのあいだにある
-        if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check") and not ninja_first and not anger_first:
+        # v0.464: 宣言の時点の記録（1 度だけ使えるワザを使った記録・ほかのカードのそのワザの規約の記録・ワザといっしょに使う特殊能力）も、手順 4 のコインの前にある（宣言のすぐあとに
+        # あるかは、それぞれの規則が確かめる）
+        declared_with = kind in ("once_attack_recorded", "attack_power") or kind == "convention_applied" and _copied_once(e)
+        if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check") and not ninja_first and not anger_first and not declared_with:
             due_check, check_due = check_due, None
             if kind != "attack_check" or (e["pokemon_id"], e["created_turn"]) != due_check[:2] or prior is None \
                     or prior["kind"] != "coin_flip" or prior["source"] != "attack_check" or prior["result"] != e["result"] \
@@ -8743,8 +8746,10 @@ def log_problems(state) -> list[str]:
                     stadium_terms.append((stadium_zone[0], stadium_effect.amount))
                 elif isinstance(stadium_effect, OwnerRetreatReductionStadium) and form_def(pid).name_ja.startswith(f"{stadium_effect.owner}の"):
                     stadium_terms.append((stadium_zone[0], -stadium_effect.amount))
-                elif isinstance(stadium_effect, BasicRetreatIncreaseStadium) and form_def(pid).stage == "basic":
-                    stadium_terms.append((stadium_zone[0], stadium_effect.amount))  # v0.81: でこぼこジム（今の姿の段階が「たね」）
+                elif isinstance(stadium_effect, BasicRetreatIncreaseStadium) and basic_in_text(pid, E.TEXT_PRE_NEO):
+                    # v0.81: でこぼこジム。v0.464（docs/audit-gaps-v0.464.md）: 説明は「ベイビィポケモン」と「たねポケモン」を並べて書くので、場のベイビィポケモンをふくみ、
+                    # ベイビィポケモンから進化したたねポケモンはふくまない（GR-2000-P315-EVOLVED-BABY）
+                    stadium_terms.append((stadium_zone[0], stadium_effect.amount))
             # v0.90: ログから組み立てたベトベトマーカー（のっていれば決まって 1 増やす。［ねんちゃくえき］と同じ増やす数）
             marker_terms = (("sticky", 1),) if any(m["marker"] == "sticky" for m in marks.get(pid, [])) else ()
             # v0.118: ログから組み立てた、はたらく番のしめつづけるの効果（retreat_cost_increase。(ワザ, 量)。決まって増やす）
@@ -8908,6 +8913,8 @@ def log_problems(state) -> list[str]:
                 kind_ok = definition.category == "pokemon" and definition.name_ja in revealer.names  # v0.75: くらげのむれ（名前の完全一致）
             elif "power" in e and isinstance(_power_effect(state, e["power"]), E.SearchDeckWithBenchLettersToHand):
                 kind_ok = _power_effect(state, e["power"]).target.matches(definition)  # v0.97: ［FIND］はトレーナーカード、［JOIN］はたねポケモン・進化カード
+            elif "power" in e and isinstance(_power_effect(state, e["power"]), E.EachPlayerSearchToolOnEntry):
+                kind_ok = is_pokemon_tool_card(state, uid)  # v0.464: ［おくりもの］は「ポケモンのどうぐ」
             else:
                 kind_ok = definition.is_basic_pokemon or definition.is_evolution_pokemon
             if owner.get(uid) != e["player"] or uid in hand[e["player"]] or uid in discard[e["player"]] or not kind_ok:
@@ -8916,7 +8923,7 @@ def log_problems(state) -> list[str]:
             if "power" in e:
                 # v0.43: しんかのひかり。山札の進化カードを見せて手札に加え、すぐあとに山札を切る。v0.97: ［FIND］・［JOIN］も 1 枚を見せて手札に加え、すぐあとに山札を切る
                 # （カードの種類は上の kind_ok で確かめた）
-                searched = isinstance(_power_effect(state, e["power"]), E.SearchDeckWithBenchLettersToHand)
+                searched = isinstance(_power_effect(state, e["power"]), (E.SearchDeckWithBenchLettersToHand, E.EachPlayerSearchToolOnEntry))  # v0.464: ［おくりもの］
                 if not searched and (not isinstance(_power_effect(state, e["power"]), SearchEvolutionCardToHand) or not state.printed_def(uid).is_evolution_pokemon):
                     problems.append(f"{e['turn']} 番に特殊能力 {e['power']} で山札から見せて手札に加えたカード {uid} が、しんかのひかりの進化カードではない")
                 shuffle_due = e
