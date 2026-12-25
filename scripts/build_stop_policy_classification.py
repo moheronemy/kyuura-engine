@@ -2184,6 +2184,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1: ワザの効果で、手札の「たねポケモン」「ベイビィポケモン」をベンチに出すときも、「ロケット団の爆発ジム」が場にあれば、1 匹出すごとに、そのポケモンの持ち主がコインを投げ、「うら」ならすぐに 20 ダメージ。",
      "reading": "停止コード UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）で止める場面のうち、ロケット団の爆発ジムだけがかかわるとき（programs.attack_hand_bench_minefield）。ほかの場面・厳密側の停止は active のまま"},
 ]
+# v0.477（docs/play-convention-tr146-v0.477.md）: ダメージも効果も受けない相手への、「からではさむ」などのコインを、説明どおり投げる続行規約の採用（2026-12-25 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.476.md の Y2 の案 A）。この記録は実装と同じ単位で入力へ
+TR146_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-25",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.476.md の Y2 の案 A: 使える。コインは説明どおり投げる。守られた相手は、ダメージも効果も受けない。「うら」なら失敗するワザは、「うら」なら失敗する。同じ形の 9 つのワザにまとめて当てる。入れ方は続行規約・1 項目 1 版。規約 PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED@1・集合 CS-KYUURA-PLAY-TR146@1・TR146 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR146-SET", "source": TR146_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR146@1（CS-KYUURA-PLAY-TR145@1 の 111 規約のうち、PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT@1 をこの規約に入れかえた 111 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR146@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR146-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED", "source": TR146_AGREEMENT_SOURCE,
+     "statement": "PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED@1: ダメージも効果も受けない相手の対戦ポケモンへの、ダメージと効果（またはそのワザの成否）だけを決めるコインは、説明どおり投げる。相手はダメージも効果も受けない。ほかの箇所は、PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_PREVENTED_EFFECT_COIN（HC3）で止める箇所のうち、v0.461 の規約と同じ箇所と、ワザ全体のコインが相手の対戦ポケモンへのダメージと効果（またはそのワザの成否）だけを決め、どちらも無効なとき。ほかの場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2496,6 +2508,8 @@ DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR144-HP
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.472: UNRESOLVED_MAX_HP_DROP（MH1）のうち、［ガスのからだ］の最大HP がトレーナー・「にげる」で下がる場面を、CS-KYUURA-PLAY-TR144@1 の規約 PC-HP-POWER-WEAKENED-KNOCKOUT@1（カードを使い終わったすぐあとに、きぜつさせる。相手がサイドを 1 枚取り、番は続く。同じように止まる、ほかのカードと「にげる」にもまとめて当てる。v0.434 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-REACTION-READINGS"]["agreements"].append("AGR-PLAY-TR145-MINEFIELD-ON-ATTACK-HAND-BENCH")  # v0.473
 DECISION_STATUS["DEC-REACTION-READINGS"]["note"] += "。v0.473: UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）のうち、ロケット団の爆発ジムだけがかかわる場面を、CS-KYUURA-PLAY-TR145@1 の規約 PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1（コインを投げる。1 匹出すごとに、そのポケモンの持ち主が投げ、「うら」ならすぐに 20 ダメージ。そのあと、次のポケモンを出す。わるいヘルガーの「ぶきみなとおぼえ」にもまとめて当て、入れ替える前にコインを投げる）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-NULLIFIED-COINS"]["agreements"].append("AGR-PLAY-TR146-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED")  # v0.477
+DECISION_STATUS["DEC-NULLIFIED-COINS"]["note"] += "。v0.477: UNRESOLVED_PREVENTED_EFFECT_COIN（HC3）のうち、ダメージと効果・ワザの成否を決めるコインを、CS-KYUURA-PLAY-TR146@1 の規約 PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED@1（使える。コインは説明どおり投げる。守られた相手は、ダメージも効果も受けない。「うら」なら失敗するワザは、「うら」なら失敗する。同じ形の 9 つのワザにまとめて当てる。v0.461 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5203,6 +5217,17 @@ UPDATES = [
                          'UNRESOLVED_ATTACK_HAND_BENCH_REACTION の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR145-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.477.0',
+     'work': 'ダメージも効果も受けない相手への、「からではさむ」などのコインを、説明どおり投げる続行規約 1 件（HC3。決定用の一覧の Y2）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR146@1）',
+     'document': 'docs/play-convention-tr146-v0.477.md',
+     'base': {'commit': '4631bb3', 'branch_of_base': 'main（0.476.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR146-* の 2 項目（2026-12-25。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-NULLIFIED-COINS の合意・注記）',
+                         'UNRESOLVED_PREVENTED_EFFECT_COIN の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR146-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

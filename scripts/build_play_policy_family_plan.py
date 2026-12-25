@@ -1787,6 +1787,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_ATTACK_HAND_BENCH_REACTION'],
      'note': 'ワザの効果で手札からベンチに出したポケモンと、爆発ジムのコインの規約'},
 })
+# v0.477（docs/play-convention-tr146-v0.477.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.476.md）の Y2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.477.0',
+     'set': ['CS-KYUURA-PLAY-TR146', 1],
+     'document': 'docs/play-convention-tr146-v0.477.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.476.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED', 1],
+     'scenes': ['UNRESOLVED_PREVENTED_EFFECT_COIN'],
+     'note': 'HC3 の規約に、ダメージと効果・ワザの成否を決めるコインの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
