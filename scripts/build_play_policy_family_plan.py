@@ -1735,6 +1735,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_BENCH_COIN_TRANSPARENCY_ORDER'],
      'note': '1 匹に 1 枚ずつコインを投げるワザと、［とうめい］のコインの順番の規約'},
 })
+# v0.468（docs/play-convention-tr142-v0.468.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.465.md）の U3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.468.0',
+     'set': ['CS-KYUURA-PLAY-TR142', 1],
+     'document': 'docs/play-convention-tr142-v0.468.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.465.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT', 'UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS'],
+     'note': 'TE1・SV5 の規約に、相手のワザが［へんしん］のメタモンのエネルギーの色を見る 3 つの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
