@@ -1748,6 +1748,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_ENERGY_COUNT', 'UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS'],
      'note': 'TE1・SV5 の規約に、相手のワザが［へんしん］のメタモンのエネルギーの色を見る 3 つの経路を加えたもの'},
 })
+# v0.471（docs/play-convention-tr143-v0.471.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.470.md）の V2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.471.0',
+     'set': ['CS-KYUURA-PLAY-TR143', 1],
+     'document': 'docs/play-convention-tr143-v0.471.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.470.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS', 1],
+     'scenes': ['UNRESOLVED_SELF_EXCLUDING_POWER_COPIES'],
+     'note': 'DF1 の規約に、受けるワザのダメージの計算の箇所を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

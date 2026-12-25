@@ -1,0 +1,89 @@
+{
+ "format": "kyuura-play-convention-tr143/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr143-v0.471.md",
+ "branch": "claude/v2-self-excluding-damage-powers-v0471",
+ "base_commit": "c1b0eda",
+ "engine_version": "0.471.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.470.md",
+  "item": "V2",
+  "statements": [
+   "案 A: 1 つだけはたらく。ダメージは「-30」。同じ書き方の、アンノーン[N] の［NORMAL df］とアンノーンM の［METAL df］にもまとめて当てる。どちらのアンノーンがはたらいても結果が同じときだけ当てる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:cd4735e5084db7a102107f5068bf0da4b3933326e7e03f349ce43355b4382992",
+  "scenes": [
+   "UNRESOLVED_SELF_EXCLUDING_POWER_COPIES"
+  ],
+  "paths": [
+   "dark_pulse",
+   "damage_modifier"
+  ],
+  "rulings": "DF1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids",
+   "pokemon_id",
+   "target",
+   "element"
+  ],
+  "replaces": "PC-SELF-EXCLUDING-POWER-ONE-WORKS"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR143",
+  "version": 1,
+  "digest": "sha256:9403f56ffff8f9b9ba8127c295ef448d9abeaa6fbca31204157f00e450fa08f5",
+  "members": 110,
+  "based_on": "CS-KYUURA-PLAY-TR142@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "163ffa7",
+  "set": "CS-KYUURA-PLAY-TR143@1",
+  "games": 1,
+  "calls": [
+   101504
+  ],
+  "rejections_before": 1,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr143_v0_471.py",
+  "new_tests": 14,
+  "full": [
+   {
+    "commit": "163ffa7",
+    "modules": 635,
+    "tests": 12199,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "2ee1557",
+    "modules": 635,
+    "tests": 12199,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

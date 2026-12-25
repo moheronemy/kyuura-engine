@@ -6349,7 +6349,7 @@ def attack_damage_modifiers(
     if attack is not None and defender_held:
         # v0.60: 「スピードスター」。受けるポケモンの持っている持続する効果（8 段階）は集めない。常にはたらく特殊能力は持ち主で分ける
         defender_owner = state.find_pokemon(defender.pokemon_id)[0]
-        for holder_owner, holder, key, effect in with_copies(continuous_powers(state, attack_status=attack_status), copies):
+        for holder_owner, holder, key, effect in with_copies(state, continuous_powers(state, attack_status=attack_status), copies):
             if holder is defender or (exclude == EXCLUDE_DEFENDER_SIDE and holder_owner == defender_owner):
                 continue
             modifiers.extend(effect.attack_damage_modifiers(state, holder, _power_label(state, holder, key), attacker, defender, attack=attack))
@@ -13045,29 +13045,46 @@ def self_excluding_groups(found) -> dict[tuple, list]:
     return groups
 
 
-def with_copies(found, copies=None) -> list:
+SELF_EXCLUDING_MODIFIER_PATH = "damage_modifier"  # v0.471: DF1 の続行規約の経路（受けるダメージの計算の変更効果。［DARK df］・［NORMAL df］・［METAL df］）
+
+
+def self_excluding_one_works(state: GameState):
+    """v0.471（docs/play-convention-tr143-v0.471.md）: 同じ力が 2 匹以上ではたらきうるとき、受けるダメージの計算で 1 つだけはたらくとする続行規約の照会の結果。なければ None。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, SELF_EXCLUDING_COPIES_CODE, SELF_EXCLUDING_MODIFIER_PATH)
+
+
+def with_copies(state: GameState, found, copies=None) -> list:
     """v0.97: ``continuous_powers`` の結果に、同じ力がはたらきうる 2 匹以上のときの読み方 ``copies``（(持ち主, 実装) → はたらく候補のポケモンの番号。書いていない・None なら
     1 つもはたらかない）を当てはめたもの。候補が 1 匹ならそのまま。どの読み方にするかは呼ぶ側が決める（``self_excluding_readings``。代表を uid・場の並び・場に出た順で選ばない）。
-    読み方を渡さない呼び方（既定）は 1 つもはたらかない読み方で、ダメージの要素（``kernel.self_excluding_copies_question``）が、読み方で結果が変わらないことを確かめてから使う。"""
+    読み方を渡さない呼び方（既定）は 1 つもはたらかない読み方で、ダメージの要素（``kernel.self_excluding_copies_question``）が、読み方で結果が変わらないことを確かめてから使う。
+    v0.471: 続行規約（``self_excluding_one_works``）があれば、既定は候補の最初を記録のための代表にした、1 つだけはたらく読み方（どの候補でも結果が同じことを、同じ確かめで見る）。"""
     groups = self_excluding_groups(found)
+    if copies is None and any(len(members) > 1 for members in groups.values()) and self_excluding_one_works(state) is not None:
+        copies = {key: members[0][1].pokemon_id for key, members in groups.items() if len(members) > 1}
     chosen = dict(copies or {})
     return [item for item in found if not getattr(item[3], "self_excluding", False) or len(groups[(item[0], item[3])]) == 1
             or chosen.get((item[0], item[3])) == item[1].pokemon_id]
 
 
 def self_excluding_readings(state: GameState, attacker: PokemonInPlay, defender: PokemonInPlay, *, attack_status: frozenset[int] | None = None,
-                            ignore_status: bool = False) -> tuple[dict | None, ...]:
+                            ignore_status: bool = False, strict: bool = False) -> tuple[dict | None, ...]:
     """v0.97（DF1）: ``attacker`` が ``defender`` に与えるワザのダメージに当たりうる、同じ力がはたらきうる 2 匹以上の組（``self_excluding_groups``）ごとの、どれがはたらくかの読み方
     （1 つもはたらかない読み方と、候補ごとの読み方。組が 2 つ以上なら組み合わせ）。当たる組がなければ ``(None,)``（読み方は 1 つ）。最初の読み方はどの組も 1 つもはたらかない読み方
-    （``with_copies`` の既定）。状態を変えず、乱数を使わない。"""
+    （``with_copies`` の既定）。状態を変えず、乱数を使わない。v0.471: 続行規約（``self_excluding_one_works``）があれば、1 つもはたらかない読み方を入れない。``strict`` が真なら、規約が
+    あっても厳密側の読み方をすべて返す。"""
     found = continuous_powers(state, attack_status=attack_status, ignore_status=ignore_status)
     choices = []
+    ruled = None
     for key, members in self_excluding_groups(found).items():
         # 同じ力（［DARK df］・［NORMAL df］）の当たりうるかはワザによらない（v0.99 の ``attack`` は名前で限られる力だけが読む）
         if len(members) < 2 or not any(effect.attack_damage_modifiers(state, holder, _power_label(state, holder, power_key), attacker, defender, attack=None)
                                        for _, holder, power_key, effect in members):
             continue
-        choices.append([(key, None)] + [(key, holder.pokemon_id) for _, holder, _, _ in members])
+        if ruled is None:
+            ruled = not strict and self_excluding_one_works(state) is not None
+        choices.append(([] if ruled else [(key, None)]) + [(key, holder.pokemon_id) for _, holder, _, _ in members])
     if not choices:
         return (None,)
     return tuple(dict(combo) for combo in itertools.product(*choices))
@@ -13089,7 +13106,7 @@ def continuous_attack_damage_modifiers(state: GameState, attacker: PokemonInPlay
     """``attacker`` が ``defender`` にワザのダメージを与えるときの、場の常にはたらく特殊能力の変更効果（v0.46。``attack_damage_modifiers`` から呼ぶ）。v0.97: ``copies`` は同じ力が
     2 匹以上ではたらきうるときの読み方（``with_copies``）。v0.99: ``attack`` は処理しているワザ（``ContinuousPower.attack_damage_modifiers`` に渡す。省略できない）。"""
     modifiers: list[DamageModifier] = []
-    for _, holder, key, effect in with_copies(continuous_powers(state, attack_status=attack_status, ignore_status=ignore_status), copies):
+    for _, holder, key, effect in with_copies(state, continuous_powers(state, attack_status=attack_status, ignore_status=ignore_status), copies):
         modifiers.extend(effect.attack_damage_modifiers(state, holder, _power_label(state, holder, key), attacker, defender, attack=attack))
     return modifiers
 
