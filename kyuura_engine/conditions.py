@@ -37,7 +37,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from .errors import UnsupportedError
-from .state import ASLEEP, CONFUSED, NO_SPECIAL_CONDITIONS, Asleep, Confused, Paralyzed, Poison, turn_owner
+from .state import ASLEEP, CONFUSED, NO_SPECIAL_CONDITIONS, Asleep, Confused, Paralyzed, Poison, StatusImmunityWhileActive, turn_owner
 
 if TYPE_CHECKING:
     from .state import GameState, PokemonInPlay
@@ -88,7 +88,9 @@ def _prevented(state: GameState, owner: int, pokemon: PokemonInPlay, condition: 
     if key is None:
         return False
     # v0.84: 「きらめきタッチ」の効果（持続する効果）で防いだら、``power`` のかわりに ``persistent_effect``・``source_card``（効果を与えたポケモンのカード）
-    source = {"power": str(key)} if not hasattr(key, "kind") else {"persistent_effect": key.kind, "source_card": key.given_by}
+    # v0.463: 「しんぴのこな」はワザを使ったポケモン自身に与えるので、効果を与えたカードは ``source_card``（``given_by`` はない）
+    source = {"power": str(key)} if not hasattr(key, "kind") else {
+        "persistent_effect": key.kind, "source_card": key.given_by if isinstance(key, StatusImmunityWhileActive) else key.source_card}
     state.add_event("special_condition_prevented", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, condition=condition, **fields,
                     effect=effect, **source)
     return True

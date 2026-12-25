@@ -13487,9 +13487,10 @@ class SpecialConditionImmunity(ContinuousPower):
         return (IMMUNITY_TEXT,)
 
 
-def status_immunity(state: GameState, owner: int, pokemon: PokemonInPlay) -> PowerKey | StatusImmunityWhileActive | None:
+def status_immunity(state: GameState, owner: int, pokemon: PokemonInPlay) -> PowerKey | StatusImmunityWhileActive | StatusImmunityNextTurn | None:
     """場のポケモン ``pokemon``（持ち主 ``owner``）の、今はたらいている特殊状態にならない特殊能力（v0.46。［めんえき］）の ``PowerKey``。v0.84: なければ、バトル場にいる
-    ``pokemon`` が受けている「きらめきタッチ」の効果（``state.StatusImmunityWhileActive``。「バトル場にいるかぎり」）。どちらもなければ None。"""
+    ``pokemon`` が受けている「きらめきタッチ」の効果（``state.StatusImmunityWhileActive``。「バトル場にいるかぎり」）。v0.85: 「しんぴのこな」の効果
+    （``state.StatusImmunityNextTurn``。はたらく番だけ）も。どれもなければ None。"""
     from .continuous import power_suppressed  # continuous.py は effects.py を読み込むので、使うときに読み込む
 
     for slot in powers_of(state, pokemon):  # v0.49: 今持つ特殊能力
