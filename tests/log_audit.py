@@ -6897,6 +6897,9 @@ def log_problems(state) -> list[str]:
         tails = len(w["coins"]) - heads
         events = w["events"]
         damages = [(i, x) for i, (k, x) in enumerate(events) if k == "damage" and not x.get("retaliation")]
+        # v0.459（docs/audit-gaps-v0.459.md）: ダメージの要素の位置。受けなかった記録（バリアーなど・とうめい・かわすなどのコイン）も、ダメージの処理の結果
+        hits = [i for i, (k, x) in enumerate(events) if (k == "damage" and not x.get("retaliation")) or k == "damage_prevented" or (k == "attack_evaded" and x.get("element") == DAMAGE_ELEMENT)
+                or k != "coin" and _damage_dodged(x)]
         opponent = [x for _, x in damages if (x.get("target") or "opponent_active") == "opponent_active"]
         own = [x for _, x in damages if x.get("target") == "self"]
         first_coin = next((i for i, (k, _) in enumerate(events) if k == "coin"), None)
@@ -6985,13 +6988,13 @@ def log_problems(state) -> list[str]:
                 if discarded or damages or attached or any(state.printed_def(uid).is_basic_energy and state.printed_def(uid).provides is color for uid in w["attacker_energy"]):
                     found.append(f"{key} でトラッシュできずに失敗したのに、使い手に「{color.ja}」の基本エネルギーカードがある・ダメージ・つけたカードがある")
             elif not log_ended:
-                if len(discarded) != 1 or not damages or discarded[0][0] > damages[0][0] or discarded[0][1]["pokemon_id"] != w["pokemon_id"] or not (
+                if len(discarded) != 1 or not hits or discarded[0][0] > hits[0] or discarded[0][1]["pokemon_id"] != w["pokemon_id"] or not (
                         state.printed_def(discarded[0][1]["energy"]).is_basic_energy and state.printed_def(discarded[0][1]["energy"]).provides is color):
                     found.append(f"{key} のトラッシュ {[x['energy'] for _, x in discarded]} が、ダメージの前に使い手の「{color.ja}」の基本エネルギーカード 1 枚ではない")
                 if opponent and base(opponent[0]) != printed:
                     found.append(f"{key} の基本となるダメージ {base(opponent[0])} が目安 {printed} ではない")
                 cards = [uid for _, x in attached for uid in x["cards"]]
-                if len(cards) > 1 or any(not v113_typed_card(uid, attach) or owner.get(uid) != player for uid in cards) or (attached and damages and attached[0][0] < damages[-1][0]):
+                if len(cards) > 1 or any(not v113_typed_card(uid, attach) or owner.get(uid) != player for uid in cards) or (attached and hits and attached[0][0] < hits[-1]):
                     found.append(f"{key} でつけたカード {cards} が、ダメージのあとの自分のトラッシュの「{attach.ja}」エネルギーカード 1 枚までではない")
         matched = V113_OWN_TYPED_COINS_BONUS.fullmatch(text)
         if matched is not None and opponent:
@@ -7992,6 +7995,10 @@ def log_problems(state) -> list[str]:
             bench_count = sum(1 for pid in in_play if pokemon_owner.get(pid) == e["player"]) - (1 if active_of.get(e["player"]) in in_play else 0)
             call_back = isinstance(effect, E.BenchBabyOrBasicFromOpponentDiscardOrFail)  # v0.116: よびもどすはベイビィポケモンのカードも選べる
             baby_ok = call_back or isinstance(effect, BenchBabyOrBasicFromOwnDiscardAttack)  # v0.301: むかえびも
+            # v0.459（docs/audit-gaps-v0.459.md）: ネオより前の説明の「たねポケモン」「進化カードを選ぶことはできない」は、ベイビィポケモンのカードもふくむ（よみがえらせる・元気のかけらなど。
+            # GR-2000-P325-PRE-NEO-BABY。版は、説明を印刷したカードの登録）
+            source_card = state.cards[via].card_id if via in state.cards else _attack_key(e["effect"])[0] if via is None and "effect" in e else None
+            baby_ok = baby_ok or E.TEXT_ERAS.get(source_card) == E.TEXT_PRE_NEO
             if not source_ok or owner.get(uid) != e["player"] or uid not in discard[e["player"]] \
                     or not (state.printed_def(uid).is_basic_pokemon or baby_ok and state.printed_def(uid).is_baby_pokemon) \
                     or bench_count >= bench_limit_now() or (e["from_zone"], e["to_zone"]) != ("discard", "bench"):
@@ -12487,6 +12494,8 @@ def s2a_problems(state) -> list[str]:
                       and not any(x["kind"] == "turn_end" or (x["kind"] == "convention_applied" and x.get("convention") in TR38_RULES and x.get("source") == source)
                                   for x in between)
                       and any((x["kind"] == "damage" and x.get("player") == 1 - player and x.get("pokemon_id") is None) or x["kind"] == "effect_prevented"
+                              # v0.459（docs/audit-gaps-v0.459.md）: 選んだポケモンがダメージを受けなかった記録（かくれる・ぬるぬるのコインなど）も、そのダメージの処理の結果
+                              or (x["kind"] == "damage_prevented" or x["kind"] == "attack_evaded" and x.get("element") == DAMAGE_ELEMENT or _damage_dodged(x)) and x.get("pokemon_id") == target
                               for x in after))
             if not ok:
                 problems.append(f"{where} の {i} 番の「いしなだれ」で相手の対戦ポケモンを選んだ規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {target!r}）が、"
