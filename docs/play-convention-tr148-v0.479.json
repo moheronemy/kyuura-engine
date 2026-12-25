@@ -1,0 +1,92 @@
+{
+ "format": "kyuura-play-convention-tr148/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr148-v0.479.md",
+ "branch": "claude/y3-copied-attack-chooses-copying-v0479",
+ "base_commit": "c8f89bd",
+ "engine_version": "0.479.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.476.md",
+  "item": "Y3",
+  "statements": [
+   "案 A: 選べる。「ゆびをふる」をミュウのワザとして説明どおり使い、相手の対戦ポケモンのワザを 1 つ選ぶ。写すワザで「ゆびをふる」（ピクシー・ピッピ・トゲピー）・「おおきくゆびをふる」・「ちょうのうりょく」を選ぶ場面に、まとめて当てる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-ATTACK-CHOOSES-COPYING",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:d95cdabfe274910afd4f990d7ee04ae83194118ad098569bb7cb2b84b009e85b",
+  "scenes": [
+   "UNRESOLVED_COPIED_ATTACK"
+  ],
+  "paths": [
+   "return_to_hand_without_card",
+   "bench_full",
+   "sketch_mirror_move",
+   "requirements_lacking",
+   "same_copying_attack",
+   "copying_attack_chosen"
+  ],
+  "rulings": "HC9",
+  "record_fields": [
+   "player",
+   "source",
+   "copied",
+   "pokemon_id",
+   "element"
+  ],
+  "replaces": "PC-COPIED-ATTACK-REPEATS-COPYING"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR148",
+  "version": 1,
+  "digest": "sha256:9cb01ac3a19ccc03d7b5766c7323932e86787a687347d5e9609daa6fdf0fb335",
+  "members": 111,
+  "based_on": "CS-KYUURA-PLAY-TR147@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "72e3025",
+  "set": "CS-KYUURA-PLAY-TR148@1",
+  "games": 1,
+  "calls": [
+   112053
+  ],
+  "rejections_before": 2,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr148_v0_479.py",
+  "new_tests": 16,
+  "full": [
+   {
+    "commit": "72e3025",
+    "modules": 642,
+    "tests": 12283,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "86099d4",
+    "modules": 642,
+    "tests": 12283,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

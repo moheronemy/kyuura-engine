@@ -6821,6 +6821,10 @@
     [
      "PC-COPIED-ATTACK-REPEATS-COPYING",
      1
+    ],
+    [
+     "PC-COPIED-ATTACK-CHOOSES-COPYING",
+     1
     ]
    ]
   },

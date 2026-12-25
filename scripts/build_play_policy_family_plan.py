@@ -1813,6 +1813,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_KO_PREVENTION_ORDER'],
      'note': 'G40・G16 の規約に、2 つ以上のきあいのハチマキの経路を加えたもの'},
 })
+# v0.479（docs/play-convention-tr148-v0.479.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.476.md）の Y3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-ATTACK-CHOOSES-COPYING": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.479.0',
+     'set': ['CS-KYUURA-PLAY-TR148', 1],
+     'document': 'docs/play-convention-tr148-v0.479.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.476.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-ATTACK-CHOOSES-COPYING', 1],
+     'scenes': ['UNRESOLVED_COPIED_ATTACK'],
+     'note': 'HC9 の規約に、写すワザで写すワザを選ぶ経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
