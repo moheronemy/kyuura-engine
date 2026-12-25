@@ -11157,9 +11157,10 @@ def log_problems(state) -> list[str]:
                 problems.append(f"{e['turn']} 番のかげぶんしんの判定（ポケモン {e['pokemon_id']}）の直前のコイン・結果が合わない")
         elif kind == "persistent_effect_removed":
             removed[(e["pokemon_id"], e["created_turn"], e["persistent_effect"])] += 1
-            if e["reason"] == "damaged" and (e["persistent_effect"] != TailsDamageGuard.kind or prior is None
-                                             or (prior["attacker_pokemon_id"] if prior["kind"] == "counterattack" else prior.get("pokemon_id", ids.get(prior.get("pokemon")))) != e["pokemon_id"]
-                                             or not prior.get("amount", 0)):
+            # v0.481: 受けたポケモンは、target_pokemon_id のある記録（［わんぱくパンチ］・［かんでん］・［ファイナルビーム］など）ではその番号（pokemon_id は与えたポケモン）
+            receiver = None if prior is None else prior["attacker_pokemon_id"] if prior["kind"] == "counterattack" \
+                else prior.get("target_pokemon_id", prior.get("pokemon_id", ids.get(prior.get("pokemon"))))
+            if e["reason"] == "damaged" and (e["persistent_effect"] != TailsDamageGuard.kind or prior is None or receiver != e["pokemon_id"] or not prior.get("amount", 0)):
                 problems.append(f"{e['turn']} 番に、ダメージを受けて消えた持続する効果（ポケモン {e['pokemon_id']}）が、ダメージのすぐあとのかげぶんしんではない")
             info = alive.pop((e["pokemon_id"], e["created_turn"], e["persistent_effect"]), None)
             if e["reason"] == "source_left_active" and (info is None or SOURCE_LEAVES_ACTIVE not in info.get("ends_on", ())
