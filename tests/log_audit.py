@@ -2695,6 +2695,18 @@ def log_problems(state) -> list[str]:
                     found.append((pid, effect))
         return found
 
+    def again_key(e) -> tuple[tuple, bool]:
+        """v0.484: トレーナーカードで与えた期限のある効果のログ ``e`` を ``trainer_effects_log`` に持つ組と、与えてよいか。同じカードの効果がまだあるなら、その効果のあとに、そのカードをもう一度
+        使っている（手札にもどして使った）ときだけよい。"""
+        first = (e["player"], e["trainer_card"])
+        if first not in trainer_effects_log:
+            return first, True
+        same = [first] + [key for key in trainer_effects_log if len(key) == 4 and key[:2] == first]
+        last = trainer_effects_log[same[-1]]
+        at = next(i for i in range(len(log) - 1, -1, -1) if log[i] is e)
+        since = next(i for i in range(len(log) - 1, -1, -1) if log[i] is last)
+        return (*first, e["expires_turn"], len(same)), any(x["kind"] == "play_trainer" and x.get("card") == e["trainer_card"] for x in log[since:at])
+
     def legend_bodies(pid: int) -> list:
         """v0.483: ログから組み立てた今の場で、ポケモン ``pid`` が今持つ［でんせつのからだ］（はたらいているかは問わない）。"""
         return [power for definition, _, power in power_defs(pid) if isinstance(state.effects.power_effect(definition.id, power), E.ImmuneToTrainersWhileActive)]
@@ -9774,18 +9786,20 @@ def log_problems(state) -> list[str]:
                 if using_trainer.get(user) != e["trainer_card"] or e["player"] != user or e["effect_kind"] != "evolution_ban" or e["expires_turn"] != e["turn"] \
                         or devolved is None or devolved["kind"] != "devolve" or devolved.get("trainer_card") != e["trainer_card"] or devolved["pokemon_id"] != e.get("pokemon_id"):
                     problems.append(f"{e['turn']} 番の退化スプレーHYPER の期限のある効果が、そのトレーナーで退化させたすぐあとの、その番の終わりまでのものではない")
-                trainer_effects_log[(e["player"], e["trainer_card"])] = e
+                trainer_effects_log[again_key(e)[0]] = e
             elif using_trainer.get(user) != e["trainer_card"] or not isinstance(trainer_effect, expected) \
                     or e["player"] != (1 - user if kind == "request_answered" else user):
                 problems.append(f"{e['turn']} 番の {kind} が、使っている最中のトレーナーの処理のものではない")
             elif kind == "trainer_effect_added":
                 terms = trainer_effect.turn_effect_terms()
-                if e["effect_kind"] != terms[0] or e["expires_turn"] != e["turn"] + terms[1] or (e["player"], e["trainer_card"]) in trainer_effects_log:
+                if e["effect_kind"] != terms[0] or e["expires_turn"] != e["turn"] + terms[1] or not again_key(e)[1]:
                     problems.append(f"{e['turn']} 番に与えた期限のある効果 {e['effect_kind']}（{e['expires_turn']} 番まで）が、登録の実装 {terms} と合わない")
-                trainer_effects_log[(e["player"], e["trainer_card"])] = e
+                trainer_effects_log[again_key(e)[0]] = e
         elif kind == "trainer_effect_removed":
             # v0.114: おたがいの場の特殊能力を止める効果は (プレイヤー, カード, 消える番) で持つ（上）。ほかの効果は (プレイヤー, カード)
-            info = trainer_effects_log.pop((e["player"], e["trainer_card"], e["expires_turn"]), None) or trainer_effects_log.pop((e["player"], e["trainer_card"]), None)
+            again = [key for key, x in trainer_effects_log.items() if len(key) == 4 and key[:3] == (e["player"], e["trainer_card"], e["expires_turn"])]  # v0.484: 同じカードをもう一度使った効果
+            info = trainer_effects_log.pop(again[-1]) if again else \
+                trainer_effects_log.pop((e["player"], e["trainer_card"], e["expires_turn"]), None) or trainer_effects_log.pop((e["player"], e["trainer_card"]), None)
             reason = "attack_end" if e.get("effect_kind") == "attack_power_suppression" else "expired"  # v0.91: ワザを使っているあいだの抑止はワザの処理のあとに消す
             if info is None or e["reason"] != reason or e["turn"] != e["expires_turn"] or e["created_turn"] != info["turn"] or e["effect_kind"] != info["effect_kind"]:
                 problems.append(f"{e['turn']} 番に消した期限のある効果（プレイヤー {e['player']}・カード {e['trainer_card']}）が、与えた効果の期限と合わない")
