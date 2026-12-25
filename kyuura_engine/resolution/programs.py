@@ -1415,7 +1415,11 @@ TRANSFORM_MIXED_COST_PATH = "extra_energy_damage_mixed"  # v0.330: TE1 の続行
 TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH = E.TRANSFORM_DISCARD_EACH_PATH, E.TRANSFORM_DISCARD_BONUS_PATH
 TRANSFORM_COINS_PATH = "own_energy_coins"  # v0.406（docs/play-convention-tr105-v0.406.md。決定用の一覧の M4）: 自分についている「○」エネルギーの数ぶんコインを投げる（``Coin.per_own_typed``・``PlusHeadsPerAttachedType``・``HeadsPerOwnTypedEnergy``）
 TRANSFORM_OPPONENT_DISCARD_PATH = "opponent_discard_until_tails"  # v0.408（docs/play-convention-tr107-v0.408.md。決定用の一覧の M5）: 相手のワザが、「おもて」の数ぶんの「○」エネルギーカードをトラッシュする
-TRANSFORM_PATHS = (TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH, TRANSFORM_COINS_PATH, TRANSFORM_OPPONENT_DISCARD_PATH, E.TRANSFORM_MOVE_ONE_PATH)  # その経路を持つ続行規約だけが当たる箇所
+# v0.468（docs/play-convention-tr142-v0.468.md。決定用の一覧の U3）: 相手のワザが、［へんしん］のメタモンについている「○」エネルギーカードの枚数（「サイコクラッシュ」）・「○」エネルギーの数（「ろうでん」）を数える、
+# 選んだ色のエネルギーがついているかを見る（「コアストリーム」）
+TRANSFORM_OPPONENT_CARDS_PATH, TRANSFORM_OPPONENT_UNITS_PATH, TRANSFORM_OPPONENT_PRESENCE_PATH = "opponent_energy_cards", "opponent_energy_units", "opponent_energy_presence"
+TRANSFORM_OPPONENT_COUNT_PATHS = (TRANSFORM_OPPONENT_CARDS_PATH, TRANSFORM_OPPONENT_UNITS_PATH, TRANSFORM_OPPONENT_PRESENCE_PATH)
+TRANSFORM_PATHS = (*TRANSFORM_OPPONENT_COUNT_PATHS, TRANSFORM_MIXED_COST_PATH, TRANSFORM_DISCARD_EACH_PATH, TRANSFORM_DISCARD_BONUS_PATH, TRANSFORM_COINS_PATH, TRANSFORM_OPPONENT_DISCARD_PATH, E.TRANSFORM_MOVE_ONE_PATH)  # その経路を持つ続行規約だけが当たる箇所
 
 
 def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, site: str, *, record: bool = True) -> bool:
@@ -1426,11 +1430,16 @@ def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ene
 
     v0.330（docs/play-convention-tr51-v0.330.md。決定用の一覧の H3）: 箇所 ``TRANSFORM_MIXED_COST_PATH`` は、その経路を持つ続行規約（TR51 からの集合）だけが当たる。
 
-    v0.408: ``record`` が偽なら、規約が当たるかだけを答える（記録を書かない。選べるポケモンを確かめるときなど）。"""
+    v0.408: ``record`` が偽なら、規約が当たるかだけを答える（記録を書かない。選べるポケモンを確かめるときなど）。
+
+    v0.468: 箇所 ``TRANSFORM_OPPONENT_COUNT_PATHS`` は［へんしん］だけ（［すごいへんしん］は決めていないので止める）。``TRANSFORM_OPPONENT_PRESENCE_PATH`` は、利用者の決定が「どの色を選んでも」なので、
+    色の範囲（TC1）を見ない。"""
     from ..conventions import continuation_for, continuation_for_path, record_application
 
     code = QUESTIONS["transform_energy_count"].code
     if E.current_form(run.state, pokemon).kind == E.FORM_SUPER_TRANSFORM:
+        if site in TRANSFORM_OPPONENT_COUNT_PATHS:
+            return False
         # v0.414（docs/play-convention-tr109-v0.414.md。SV5。決定用の一覧の N3）: ［すごいへんしん］は、その場面の続行規約の経路（箇所の名前は TE1 の規約と同じ）
         lookup = continuation_for_path(run.state, QUESTIONS["super_transform_energy_count"].code, site)
     else:
@@ -1439,7 +1448,7 @@ def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ene
         return False
     if not all(run.state.card_def(uid).is_basic_energy for uid in pokemon.energy):
         return False
-    if not all(energy_type in colors for colors in E.transform_color_lists(run.state, pokemon)):
+    if site != TRANSFORM_OPPONENT_PRESENCE_PATH and not all(energy_type in colors for colors in E.transform_color_lists(run.state, pokemon)):
         return False
     if not record:
         return True
@@ -12968,6 +12977,9 @@ def color_filter_hit(run: AttackRun, pokemon: PokemonInPlay, color_filter: tuple
     if mode == COLOR_BY_ENERGY:
         answer, problem = E.energy_color_presence(run.state, pokemon, chosen.color)
         if problem is not None and not answer:
+            if (problem.code == E.TRANSFORM_ENERGY_COUNT_CODE and run.state.find_pokemon(pokemon.pokemon_id)[0] != run.player
+                    and transform_any_color(run, pokemon, chosen.color, TRANSFORM_OPPONENT_PRESENCE_PATH)):
+                return True  # v0.468: TE1 の続行規約（どの色を選んでも、［へんしん］のメタモンについている）
             raise_color_problem(run, problem, f"ワザ {run.key} の対象（「{chosen.color.ja}」のエネルギーのついているポケモン {pokemon.pokemon_id}）")
         return answer
     if mode == COLOR_BY_TYPE:
@@ -13409,10 +13421,10 @@ class TargetHeal(Element):
         return False
 
 
-def typed_units_for(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, any_color_site: str | None = None) -> int:
+def typed_units_for(run: AttackRun, pokemon: PokemonInPlay, energy_type: EnergyType, *, any_color_site: str | None = None, record: bool = True) -> int:
     """v0.89: ``pokemon`` についている「``energy_type``」エネルギーの数（エネルギーの個数。``typed_energy_units`` と同じ数え方）。［おいしげる］で個数が決まらないカードは、
     「草」を数えるときだけ止める（ほかの色の数は変わらない。v0.85 の ``wild_growth_question`` を、関係のない色の数え方に当てはめない）。"""
-    if transform_energy_question(run, pokemon, energy_type, cards=False, wild=energy_type is EnergyType.GRASS, any_color_site=any_color_site):
+    if transform_energy_question(run, pokemon, energy_type, cards=False, wild=energy_type is EnergyType.GRASS, any_color_site=any_color_site, record=record):
         return all_energy_units(run.state, pokemon, run)  # v0.406: TE1 の続行規約で、ついているエネルギーをどれもその色として数える
     return E.typed_unit_count(run.state, pokemon, energy_type)
 
@@ -13469,12 +13481,17 @@ class TargetTypedEnergyTimes:
         found = chosen_pokemon(run, self.chosen)
         if not found:
             raise RuntimeError("エネルギーを数える選んだ個体がいない（エンジンの不具合）")
-        return typed_units_for(run, found[0], self.energy_type) * self.per
+        return typed_units_for(run, found[0], self.energy_type, any_color_site=self._site(run, found[0])) * self.per
+
+    @staticmethod
+    def _site(run: AttackRun, pokemon: PokemonInPlay) -> str | None:
+        """v0.468: 相手のポケモンについているエネルギーを数えるときだけ、TE1 の続行規約の経路。"""
+        return TRANSFORM_OPPONENT_UNITS_PATH if run.state.find_pokemon(pokemon.pokemon_id)[0] != run.player else None
 
     def choice_problem(self, run: AttackRun, pokemon: PokemonInPlay) -> tuple[str, str] | None:
         """選ぶ前に、このポケモンの「X」エネルギーの数え方が決まらないか（決まらなければ、そのポケモンを選ぶと止める。ほかのポケモンを選ぶ答えは止めない）。"""
         try:
-            typed_units_for(run, pokemon, self.energy_type)
+            typed_units_for(run, pokemon, self.energy_type, any_color_site=self._site(run, pokemon), record=False)
         except OpenQuestion as question:
             return question.key, question.detail
         return None
@@ -15306,15 +15323,17 @@ class OpponentFieldEnergyCardsTimes:
             receiver = run.opponent_active()
             if receiver is not None and first_void(run.res, run.incoming(), owner, receiver) is not None:
                 return 0  # このダメージの要素は無効（量を計算しない）。色の決まらないカードで結果は変わらない
-            for pokemon in state.players[owner].in_play():
-                if pokemon.energy:
-                    transform_energy_question(run, pokemon, self.energy_type, cards=True, wild=False, opponent_cards=True)
-            remaining = [uid for uid in E.field_energy_card_ambiguities(state, owner, self.energy_type) if not any(
+            any_color = [pokemon for pokemon in state.players[owner].in_play() if pokemon.energy
+                         and transform_energy_question(run, pokemon, self.energy_type, cards=True, wild=False, opponent_cards=True, any_color_site=TRANSFORM_OPPONENT_CARDS_PATH)]
+            extra = sum(len(pokemon.energy) - len(E.attached_basic_energy(state, pokemon, self.energy_type)) for pokemon in any_color)  # v0.468: ［へんしん］のメタモンの、ほかの色のカード
+            recorded = {uid for pokemon in any_color for uid in pokemon.energy}
+            remaining = [uid for uid in E.field_energy_card_ambiguities(state, owner, self.energy_type) if uid not in recorded and not any(
                 uid in p.energy and E.rainbow_as_typed_recorded(state, p, self.energy_type) and uid in E.ambiguous_rainbow_cards(state, p, self.energy_type)
                 for p in state.players[owner].in_play())]  # v0.429: 規約で「○」エネルギーカードとして数えるレインボーエネルギー
             if remaining:
                 # 残るのはエナジーバーンの「炎」だけ（使った番の自分のポケモンにだけ起こるので、相手の場にはない）
                 raise RuntimeError(f"相手の場のカード {list(remaining)} がエナジーバーンで「炎」になっている（使った番の自分のポケモンだけに起こる。エンジンの不具合）")
+            return (E.field_energy_cards_of_type(state, owner, self.energy_type) + extra) * self.per
         return E.field_energy_cards_of_type(state, owner, self.energy_type) * self.per
 
 

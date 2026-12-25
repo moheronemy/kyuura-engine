@@ -1,0 +1,99 @@
+{
+ "format": "kyuura-play-convention-tr142/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr142-v0.468.md",
+ "branch": "claude/u3-opponent-counts-transformed-energy-v0468",
+ "base_commit": "10a042c",
+ "engine_version": "0.468.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.465.md",
+  "item": "U3",
+  "statements": [
+   "案 A: バトル場の［へんしん］のメタモンについているカードは、どれも「超」として数える。相手のワザがメタモンのエネルギーの色を見る、「ろうでん」と「コアストリーム」にもまとめて当てる。「コアストリーム」は、どの色を選んでもメタモンに当たる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:58c0cbf9e6c4fd3f3f01702b1e3cb0988dcd7844b7b91497cd9558c111d01c11",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_ENERGY_COUNT",
+   "UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS"
+  ],
+  "paths": [
+   "extra_energy_damage",
+   "discard_own_energy",
+   "extra_energy_damage_mixed",
+   "discard_each_type",
+   "optional_discard_bonus",
+   "own_energy_coins",
+   "opponent_discard_until_tails",
+   "move_one_energy",
+   "opponent_energy_cards",
+   "opponent_energy_units",
+   "opponent_energy_presence"
+  ],
+  "rulings": "TE1・SV5",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element",
+   "energy_type"
+  ],
+  "replaces": "PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR142",
+  "version": 1,
+  "digest": "sha256:85d169432c761290e64091d401ec64b84cb757e2e6963f3ecf66e28e59bc2ceb",
+  "members": 110,
+  "based_on": "CS-KYUURA-PLAY-TR141@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "c3d0b27",
+  "set": "CS-KYUURA-PLAY-TR142@1",
+  "games": 1,
+  "calls": [
+   90467
+  ],
+  "rejections_before": 3,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 2,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr142_v0_468.py",
+  "new_tests": 16,
+  "full": [
+   {
+    "commit": "c3d0b27",
+    "modules": 633,
+    "tests": 12179,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "9646a4e",
+    "modules": 633,
+    "tests": 12179,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

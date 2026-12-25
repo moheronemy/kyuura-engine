@@ -13916,6 +13916,10 @@
     [
      "PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED",
      1
+    ],
+    [
+     "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS",
+     1
     ]
    ]
   },
@@ -14472,6 +14476,10 @@
     ],
     [
      "PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED",
+     1
+    ],
+    [
+     "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS",
      1
     ]
    ]

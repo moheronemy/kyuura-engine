@@ -5465,9 +5465,60 @@ SETS = MappingProxyType({
                                     description="v0.467 の開発用の部分的な集合: CS-KYUURA-PLAY-TR140@1 の 109 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.468（docs/play-convention-tr142-v0.468.md）: 相手の「サイコクラッシュ」などは、［へんしん］のメタモンについているどの色のエネルギーカードも、その色として数える（TE1・SV5。2026-12-25 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.465.md の U3）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR142@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.420 の PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR142_SET_ID = "CS-KYUURA-PLAY-TR142"
+TR142_ADOPTION = "利用者の決定（2026-12-25。決定用の一覧 docs/play-stop-decision-sheet-v0.465.md の U3 の案 A: バトル場の［へんしん］のメタモンについているカードは、どれも「超」として数える。相手のワザがメタモンのエネルギーの色を見る、「ろうでん」と「コアストリーム」にもまとめて当てる。「コアストリーム」は、どの色を選んでもメタモンに当たる。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR142_REFERENCES = ('docs/play-convention-tr142-v0.468.md',
+ 'docs/play-stop-decision-sheet-v0.465.md',
+ 'docs/play-convention-tr114-v0.420.md',
+ 'docs/play-convention-tr107-v0.408.md',
+ 'docs/field-energy-card-counts-v0.111.md',
+ 'docs/type-energy-colors-v0.88.md',
+ 'docs/selected-target-damage-v0.89.md')
+
+TRANSFORM_ENERGY_ANY_COLOR_OPPONENT_COUNTS_ID = "PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS"
+
+_TR142_CONVENTIONS = (
+    Convention(TRANSFORM_ENERGY_ANY_COLOR_OPPONENT_COUNTS_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［へんしん］のメタモンについている基本エネルギーカードは、相手のワザが「○」エネルギーカードの枚数・「○」エネルギーの数を数えるときと、選んだ色のエネルギーがついているかを見るときも、どの色としてもあつかう。ほかの場面は、PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED@1 と同じ",
+               content={'adoption': TR142_ADOPTION,
+                        'applies_when': 'TE1・SV5 の停止コードで止める箇所のうち、PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED@1 '
+                                        'と同じ箇所と、［へんしん］のメタモン（TE1）について、相手のワザが「○」エネルギーカードの枚数・「○」エネルギーの数を数える要素、選んだ色のエネルギーがついているかを見る要素。どれも、ついているカードがすべて基本エネルギーカードのとき',
+                        'earlier_sites': 'PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED@1 と同じ箇所・同じ処理・同じ記録の項目',
+                        'paths': ['extra_energy_damage',
+                                  'discard_own_energy',
+                                  'extra_energy_damage_mixed',
+                                  'discard_each_type',
+                                  'optional_discard_bonus',
+                                  'own_energy_coins',
+                                  'opponent_discard_until_tails',
+                                  'move_one_energy',
+                                  'opponent_energy_cards',
+                                  'opponent_energy_units',
+                                  'opponent_energy_presence'],
+                        'path_meanings': {'opponent_energy_cards': '相手の場のポケモンについている「○」エネルギーカードの枚数を数える要素（「サイコクラッシュ」）',
+                                          'opponent_energy_units': '選んだ相手のポケモンについている「○」エネルギーの数を数える要素（「ろうでん」）',
+                                          'opponent_energy_presence': '選んだ色のエネルギーがついている相手のポケモンを対象にする要素（「コアストリーム」）。どの色を選んでも当てはまる（「悪」「鋼」も）'},
+                        'identification': '停止コード UNRESOLVED_TRANSFORM_ENERGY_COUNT・UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': 'ついているカードを、どれも「○」エネルギーカード・「○」エネルギーとして数える。選んだ色のエネルギーがついているものとする', 'log': '入れかえた規約と同じ項目（element は経路の名前。target_owner はメタモンの持ち主）を、ダメージの前に、同じワザで 1 回'},
+                        'record': ['player', 'source', 'pokemon_id', 'target_owner', 'element', 'energy_type'],
+                        'unchanged': ['ベンチのメタモン（［へんしん］がはたらかないので、カードのもとの色で見る）', '特殊エネルギーがついているとき（止める）', '［すごいへんしん］のメタモンを相手のワザが数える 3 つの経路（SV5。止める）', '聞かれた色のカードだけがついているとき（止まらない）', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED', 1),),
+               scenes=('UNRESOLVED_TRANSFORM_ENERGY_COUNT', 'UNRESOLVED_SUPER_TRANSFORM_ENERGY_COLORS'), references=TR142_REFERENCES),
+)
+TR142_MEMBERS = tuple((c.id, c.version) for c in _TR142_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR142_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR142_SET_ID, 1): ConventionSet(TR142_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR141_SET_ID, 1)].members if m not in (('PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED', 1),)) + TR142_MEMBERS,
+                                    description="v0.468 の開発用の部分的な集合: CS-KYUURA-PLAY-TR141@1 の 110 規約のうち、PC-TRANSFORMED-ENERGY-ANY-COLOR-MOVED@1 を、その箇所と新しい経路を持つ PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS@1 に入れかえた 110 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -5646,6 +5697,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT", 1): "sha256:3d947184b66d78775ba21f6ee6902e5b08c9b7359a2475d16899961f6f290b5e",  # v0.462: こんらんのコインで「にげる」が失敗しても、「ふうせんのみ」をトラッシュする（BB1）
     ("PC-RECEIVED-DAMAGE-POWERS-APPLY-TO-CHECK-AND-CARD-DAMAGE", 1): "sha256:aacc5289d0c0d2b9790d32952008780ebb01ea779a8699d58b694e7ac10b2cd4",  # v0.466: ［カブトアーマー］を、「どく」・レインボーエネルギー・悪エネルギー・「ロケット団の爆発ジム」のダメージにも当てはめる（KA1・RB4・EX1・DE1）
     ("PC-ALL-ATTACK-COINS-BEFORE-DAMAGE", 1): "sha256:851f0cf3dfe441b2e740c2c1d25acdc53dfc5d6f9955175bf26311b7f9c90e54",  # v0.467: ［とうめい］のポケモンがいるときも、1 匹に 1 枚ずつのワザのコインを、先にすべて投げる（TS1）
+    ("PC-TRANSFORM-ENERGY-ANY-COLOR-OPPONENT-COUNTS", 1): "sha256:58c0cbf9e6c4fd3f3f01702b1e3cb0988dcd7844b7b91497cd9558c111d01c11",  # v0.468: 相手の「サイコクラッシュ」などは、［へんしん］のメタモンについているどの色のエネルギーカードも、その色として数える（TE1・SV5）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -5790,6 +5842,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR139", 1): "sha256:10911df80e68c4af58229f5cd04c455a880e3fe50ed383e1b02ec7089ea7e269",  # v0.462: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR140", 1): "sha256:9438c04c91d83c5f773d2eef8a33400512529268c7b8c4ced211efdc80d696b6",  # v0.466: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR141", 1): "sha256:0814f545fc54f4d810665d77ae6562bbc42ed7dd344508c2af748294f17b3344",  # v0.467: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR142", 1): "sha256:85d169432c761290e64091d401ec64b84cb757e2e6963f3ecf66e28e59bc2ceb",  # v0.468: 開発用の部分的な集合
 })
 
 
