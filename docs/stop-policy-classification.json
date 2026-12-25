@@ -3043,6 +3043,25 @@
     "continuation_agreements（AGR-PLAY-TR144-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.473.0",
+   "work": "ワザで手札からベンチに出したポケモンにも、「ロケット団の爆発ジム」のコインを投げる続行規約 1 件（HB1。決定用の一覧の V1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR145@1）",
+   "document": "docs/play-convention-tr145-v0.473.md",
+   "base": {
+    "commit": "ecde3e7",
+    "branch_of_base": "main（0.472.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR145-* の 2 項目（2026-12-25。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-REACTION-READINGS の合意・注記）",
+    "UNRESOLVED_ATTACK_HAND_BENCH_REACTION の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR145-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -6490,6 +6509,28 @@
     },
     "statement": "PC-HP-POWER-WEAKENED-KNOCKOUT@1: 最大HPを大きくする特殊能力（［ガスのからだ］）の大きくする数が、トレーナーの処理か「にげる」のエネルギーの支払いでへり、最大HP がのっているダメージ以下に下がったポケモンは、そのトレーナーを使い終わったすぐあと・「にげる」のすぐあとに「きぜつ」する。ほかの場面は、PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1 と同じ。",
     "reading": "停止コード UNRESOLVED_MAX_HP_DROP（MH1）で止める場面のうち、v0.434 の経路と、［ガスのからだ］の大きくする数がトレーナーの処理（経路 hp_power_trainer）・「にげる」の支払い（経路 hp_power_retreat）でへるとき。ほかの場面・厳密側の停止は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR145-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-25",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.470.md の V1 の案 A: コインを投げる。1 匹出すごとに、そのポケモンの持ち主が投げ、「うら」ならすぐに 20 ダメージ。そのあと、次のポケモンを出す。わるいヘルガーの「ぶきみなとおぼえ」にもまとめて当て、入れ替える前にコインを投げる。入れ方は続行規約・1 項目 1 版。規約 PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1・集合 CS-KYUURA-PLAY-TR145@1・TR145 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR145@1（CS-KYUURA-PLAY-TR144@1 の 110 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR145@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR145-MINEFIELD-ON-ATTACK-HAND-BENCH",
+    "source": {
+     "by": "user",
+     "on": "2026-12-25",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.470.md の V1 の案 A: コインを投げる。1 匹出すごとに、そのポケモンの持ち主が投げ、「うら」ならすぐに 20 ダメージ。そのあと、次のポケモンを出す。わるいヘルガーの「ぶきみなとおぼえ」にもまとめて当て、入れ替える前にコインを投げる。入れ方は続行規約・1 項目 1 版。規約 PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1・集合 CS-KYUURA-PLAY-TR145@1・TR145 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1: ワザの効果で、手札の「たねポケモン」「ベイビィポケモン」をベンチに出すときも、「ロケット団の爆発ジム」が場にあれば、1 匹出すごとに、そのポケモンの持ち主がコインを投げ、「うら」ならすぐに 20 ダメージ。",
+    "reading": "停止コード UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）で止める場面のうち、ロケット団の爆発ジムだけがかかわるとき（programs.attack_hand_bench_minefield）。ほかの場面・厳密側の停止は active のまま"
    }
   ]
  },
@@ -7557,11 +7598,11 @@
     "current_sites": 632,
     "inventory_refs": 591,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:6304",
-     "kyuura_engine/conventions.py:6329",
-     "kyuura_engine/conventions.py:6368",
-     "kyuura_engine/conventions.py:6371",
-     "kyuura_engine/conventions.py:6348",
+     "kyuura_engine/conventions.py:6337",
+     "kyuura_engine/conventions.py:6362",
+     "kyuura_engine/conventions.py:6401",
+     "kyuura_engine/conventions.py:6404",
+     "kyuura_engine/conventions.py:6381",
      "kyuura_engine/effects.py:9291",
      "kyuura_engine/effects.py:22620",
      "kyuura_engine/effects.py:36349",
@@ -8872,7 +8913,11 @@
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-REACTION-READINGS": {
-   "status": "decision_required",
+   "status": "partly_agreed",
+   "agreements": [
+    "AGR-PLAY-TR145-MINEFIELD-ON-ATTACK-HAND-BENCH"
+   ],
+   "note": "処理の途中の反応の族。族の全体の決定はない。v0.473: UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）のうち、ロケット団の爆発ジムだけがかかわる場面を、CS-KYUURA-PLAY-TR145@1 の規約 PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1（コインを投げる。1 匹出すごとに、そのポケモンの持ち主が投げ、「うら」ならすぐに 20 ダメージ。そのあと、次のポケモンを出す。わるいヘルガーの「ぶきみなとおぼえ」にもまとめて当て、入れ替える前にコインを投げる）として採用。ほかの場面・厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-SUPPRESSION-READINGS": {
@@ -9204,11 +9249,11 @@
   "internal_guard_sites_current": 636,
   "internal_guard_sites_matched_to_inventory": 593,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:6304",
-   "kyuura_engine/conventions.py:6329",
-   "kyuura_engine/conventions.py:6368",
-   "kyuura_engine/conventions.py:6371",
-   "kyuura_engine/conventions.py:6348",
+   "kyuura_engine/conventions.py:6337",
+   "kyuura_engine/conventions.py:6362",
+   "kyuura_engine/conventions.py:6401",
+   "kyuura_engine/conventions.py:6404",
+   "kyuura_engine/conventions.py:6381",
    "kyuura_engine/effects.py:9291",
    "kyuura_engine/effects.py:22620",
    "kyuura_engine/effects.py:36349",
@@ -10083,14 +10128,16 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
+    "kyuura_engine/conventions.py:5618",
     "kyuura_engine/effects.py:48630",
     "kyuura_engine/resolution/questions.py:447"
    ],
-   "implementation_sites_total": 2,
+   "implementation_sites_total": 3,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
+      "kyuura_engine/conventions.py:5618",
       "kyuura_engine/effects.py:48630",
       "kyuura_engine/resolution/questions.py:447"
      ],
@@ -10099,13 +10146,15 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 3,
+    "mention_lines": 5,
     "files": [
+     "tests/log_audit.py",
      "tests/test_hand_bench_attack_conditions_v0_121.py",
+     "tests/test_play_convention_tr145_v0_473.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 3,
+    "files_total": 5,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -10124,6 +10173,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
+     "kyuura_engine/conventions.py:5618",
      "kyuura_engine/effects.py:48630",
      "kyuura_engine/resolution/questions.py:447"
     ],
@@ -14376,7 +14426,7 @@
     {
      "mechanism": "deferred_interruption",
      "sites": [
-      "kyuura_engine/resolution/programs.py:18081"
+      "kyuura_engine/resolution/programs.py:18105"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -34124,18 +34174,18 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/conventions.py:6245",
+    "kyuura_engine/conventions.py:6278",
     "kyuura_engine/conventions.py:63",
-    "kyuura_engine/conventions.py:6317"
+    "kyuura_engine/conventions.py:6350"
    ],
    "implementation_sites_total": 3,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/conventions.py:6245",
+      "kyuura_engine/conventions.py:6278",
       "kyuura_engine/conventions.py:63",
-      "kyuura_engine/conventions.py:6317"
+      "kyuura_engine/conventions.py:6350"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -35467,7 +35517,7 @@
     "kyuura_engine/effects.py:3713",
     "kyuura_engine/resolution/flow.py:185",
     "kyuura_engine/resolution/preflight.py:1",
-    "kyuura_engine/resolution/programs.py:18102",
+    "kyuura_engine/resolution/programs.py:18126",
     "kyuura_engine/resolution/programs.py:3325",
     "kyuura_engine/resolution/v013_checks.py:1"
    ],
@@ -35479,7 +35529,7 @@
       "kyuura_engine/effects.py:3713",
       "kyuura_engine/resolution/flow.py:185",
       "kyuura_engine/resolution/preflight.py:1",
-      "kyuura_engine/resolution/programs.py:18102",
+      "kyuura_engine/resolution/programs.py:18126",
       "kyuura_engine/resolution/programs.py:3325",
       "kyuura_engine/resolution/v013_checks.py:1"
      ],

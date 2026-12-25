@@ -5956,7 +5956,11 @@
     "docs/hand-bench-attack-conditions-v0.121.md"
    ],
    "candidate": null,
-   "individual_reason": "途中の反応を使えるか（継続の実装と組）のカード固有の問い"
+   "individual_reason": "途中の反応を使えるか（継続の実装と組）のカード固有の問い",
+   "adopted_convention": [
+    "PC-MINEFIELD-ON-ATTACK-HAND-BENCH",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_ATTACK_LOCK_SOURCE_RETURNED",
