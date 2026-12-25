@@ -1958,6 +1958,10 @@ def void_coin_question(run: AttackRun, decided: list[Element], *, allow_barrier:
         # だけを決めるなら、別の経路（どの特殊状態も、受けるかの評価が無効にする）。v0.451（docs/play-convention-tr134-v0.451.md。決定用の一覧の R2）: 2 枚以上なら、さらに別の経路
         if lookup is None and coins and all(isinstance(x, Status) and x.target == OPP and isinstance(x.condition, str) for x in decided):
             lookup = continuation_for_path(run.state, code, WHOLE_ATTACK_PROTECTED_STATUS_COIN_PATH if coins == 1 else WHOLE_ATTACK_PROTECTED_STATUS_COINS_PATH)
+        # v0.461（docs/play-convention-tr138-v0.461.md。決定用の一覧の S1）: ワザ全体のコインが、相手の対戦ポケモンへの効果だけを決めるなら（ダメージの量・控えへのダメージも決めるなら当てない）、
+        # どの効果でも別の経路（どの要素も、カードや控えを選ぶ前に、受けるかを評価して無効にする）
+        if lookup is None and coins and not bench and set(roles) == {"effect"}:
+            lookup = continuation_for_path(run.state, code, WHOLE_ATTACK_PROTECTED_EFFECT_COIN_PATH)
         if lookup is None:
             raise run.res.question("prevented_effect_coin", f"ポケモン {target.pokemon_id}（{kinds}。ダメージと効果を決めるコイン）")
         record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=target.pokemon_id)
@@ -1984,6 +1988,8 @@ def evaded_effect_coin_stop(run: AttackRun, target: PokemonInPlay, path: str | N
 OPPONENT_EFFECT_COIN_PATH = "opponent_effect_coin"  # v0.390: T19b の続行規約の経路（相手の対戦ポケモンへの効果だけを決める、要素のコイン）
 WHOLE_ATTACK_PROTECTED_STATUS_COIN_PATH = "whole_attack_protected_status_coin"  # v0.438: HC3 の続行規約の経路（相手の対戦ポケモンの特殊状態だけを決める、ワザ全体のコイン 1 枚）
 WHOLE_ATTACK_PROTECTED_STATUS_COINS_PATH = "whole_attack_protected_status_coins"  # v0.451: 同じ（2 枚以上）
+WHOLE_ATTACK_PROTECTED_EFFECT_COIN_PATH = "whole_attack_protected_effect_coin"  # v0.461: 同じ（相手の対戦ポケモンへの効果だけを決める、ワザ全体のコイン。効果の種類によらない）
+ENERGY_DISCARD_PROTECTED_COIN_PATH = "energy_discard_protected_coin"  # v0.461: 同じ（相手の対戦ポケモンのエネルギーカードのトラッシュだけを決める、要素のコイン）
 WHOLE_ATTACK_MARKER_COIN_PATH = "whole_attack_marker_coin"  # v0.405: HC3 の続行規約の経路（相手の対戦ポケモンにのせるマーカーだけを決める、ワザ全体のコイン）
 WHOLE_ATTACK_EFFECT_COIN_PATH = "whole_attack_effect_coin"  # v0.390: 同じ（相手の対戦ポケモンへのダメージ・効果だけを決める、ワザ全体のコイン）
 
@@ -4488,7 +4494,15 @@ class DiscardOpponentEnergy(Element):
             # ポケモンが 1 匹でもいれば今までどおり問わない。守られたポケモンがどれも経路の守りなら、コインを通常どおり投げ、「おもて」でも ``_next`` の ``reaches`` で防ぐ
             allowed = {name for name, on in (("barrier", self.barrier_coin_path(run)), ("light_pulse", self.light_pulse_effect_coin_path(run))) if on}
             if all(void is not None for void in voids) and not all(void.definition.name in allowed for void in voids):
-                raise run.res.question("prevented_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}")
+                from ..conventions import continuation_for_path, record_application
+
+                # v0.461（docs/play-convention-tr138-v0.461.md。決定用の一覧の S1）: 相手の対戦ポケモンだけのトラッシュを決めるコインなら、続行規約で説明どおり投げる（「おもて」でも、下の
+                # ``_next`` の ``reaches`` が、カードを選ぶ前に無効にする）。控え全員・選んだポケモンのトラッシュも決めるコインは今までどおり止める
+                only_active = not self.each_bench and self.chosen is None and live == [run.opponent_active()]
+                lookup = continuation_for_path(run.state, QUESTIONS["prevented_effect_coin"].code, ENERGY_DISCARD_PROTECTED_COIN_PATH) if only_active else None
+                if lookup is None:
+                    raise run.res.question("prevented_effect_coin", f"ポケモン {[pokemon.pokemon_id for pokemon in live]}")
+                record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=opponent, pokemon_id=live[0].pokemon_id)
             if run.flip(1).results[0] is not self.local_coin:
                 return False
         return self._next(run, [pokemon.pokemon_id for pokemon in targets])
