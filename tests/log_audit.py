@@ -14252,7 +14252,7 @@ def s2a_problems(state) -> list[str]:
                                 "ワザの宣言・ダメージの計算と合わない")
         # 15. v0.261: ワザの効果でバトル場のポケモンをもどすときのきぜつの順番の規約の記録（TR14）。ワザを使ったプレイヤー・ワザ（「版#位置」）・もどすポケモンの持ち主と場の番号・
         # 同じワザで HP 以上のポケモンの場の番号（1 匹以上。もどすポケモンは入らない）。同じ番に、そのプレイヤーのワザの宣言がある。すぐあとに、同じポケモンを同じワザの効果で
-        # 山札・手札にもどす記録がある。同じ番のそのあとのきぜつの処理より前に、バトル場に出す記録がない（きぜつの処理が先）
+        # 山札・手札にもどす記録がある。同じ番のそのあとのきぜつの処理（または全部のポケモンが残る処理。v0.480）より前に、バトル場に出す記録がない（きぜつの処理が先）
         for i, e in enumerate(log):
             if e["kind"] != "convention_applied" or e.get("convention") not in TR14_RULES:
                 continue
@@ -14267,8 +14267,12 @@ def s2a_problems(state) -> list[str]:
                       and following is not None and following["kind"] in ("return_in_play_to_deck", "return_in_play_to_hand")
                       and following.get("player") == e.get("target_owner") and following.get("pokemon_id") == pid and following.get("effect") == source)
             if ok:
+                # v0.480: きあいのハチマキ・［こんじょう］・こらえるなどで残ったポケモンには、きぜつの処理がない。記録の全部のポケモンが残ったら、そのあとバトル場に出してよい
+                waiting = set(ids)
                 for x in log[i + 1:]:
-                    if x.get("turn") != e.get("turn") or x["kind"] == "knock_out":
+                    if x["kind"] in ("ko_prevented", "knockout_survived") or x["kind"] == "focus_band" and x.get("survived"):
+                        waiting.discard(x.get("pokemon_id"))
+                    if x.get("turn") != e.get("turn") or x["kind"] == "knock_out" or not waiting:
                         break
                     if x["kind"] == "promote_active":
                         ok = False
