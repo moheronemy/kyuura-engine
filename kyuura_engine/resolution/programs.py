@@ -10581,16 +10581,33 @@ class OptionalDiscardForBonus(Element):
         return True
 
     def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
-        # 同じポケモンについている同じカード id のカードは、どれを選んでも同じ形の状態（ポケモンごと・カード id ごとの枚数の組だけを試す。組み合わせ・順番は区別しない）
-        groups: dict[tuple[int, str], list[int]] = {}
+        """同じポケモンについている同じカード id のカードは、どれを選んでも同じ形の状態なので、ポケモンごと・カード id ごとの枚数の組だけを試す（組み合わせ・順番は区別しない）。
+
+        v0.446（docs/fire-rush-preflight-v0.446.md。「ファイヤーラッシュ」）・v0.475（docs/fire-burn-preflight-v0.475.md。「ファイヤーバーン」）: 特殊能力を持たず、効果の要素の前の窓に
+        はたらく効果もない控えについている、同じ基本エネルギーカード（版が同じ）は、どの控えからトラッシュしても同じ結果になるので、1 つにまとめて枚数だけを試す（ベンチの並びの前から
+        取る）。使い手と、そのほかの控えは、ポケモンごとに分ける。
+
+        まとめてよい理由: このワザのあとの処理が使うのは、トラッシュした枚数だけ（``PlusPerDiscarded``・``HeadsOfDiscarded``）。「とうめい」などで受けないことも、ついているエネルギーで HP が
+        変わる特殊能力（``hp_bonus``）もない控えなので、どの控えに何枚残るかは、きぜつの判定までのどこにも使われない。"""
+        state = run.state
+        groups: dict[tuple[int | None, str], list[int]] = {}
         for pokemon in self.holders(run):
+            shared = run.res.oracle.group and self._interchangeable(run, pokemon)
             for uid in pokemon.energy:
                 if uid in decision.options:
-                    groups.setdefault((pokemon.pokemon_id, run.state.cards[uid].card_id), []).append(uid)
+                    plain = shared and state.card_def(uid).is_basic_energy and state.energy_role(uid) is None
+                    groups.setdefault((None if plain else pokemon.pokemon_id, state.cards[uid].card_id), []).append(uid)
         answers: list[tuple[int, ...]] = [()]
         for uids in groups.values():
             answers = [answer + tuple(uids[:count]) for answer in answers for count in range(len(uids) + 1)]
         return [answer for answer in answers if len(answer) <= decision.max_choices]
+
+    @staticmethod
+    def _interchangeable(run: AttackRun, pokemon: PokemonInPlay) -> bool:
+        """控え ``pokemon`` が、特殊能力を持たず、うらのカードでもなく、効果の要素を受けない・受けないかもしれない効果（とうめい・バリアーなど）もないか（v0.446）。"""
+        state = run.state
+        return (pokemon is not run.attacker() and not state.is_face_down(pokemon) and not E.powers_of(state, pokemon)
+                and not C.in_window(state, Window.BEFORE_EFFECT, run.player, pokemon, run.res.catalog))
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         state = run.state
@@ -15562,32 +15579,8 @@ class DiscardFieldEnergyAnyNumber(OptionalDiscardForBonus):
             raise ValueError("自分の場の「好きなだけ」のトラッシュは、ベンチを含み、上限がない")
 
     def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
-        """v0.446（docs/fire-rush-preflight-v0.446.md）: 特殊能力を持たず、効果の要素の前の窓にはたらく効果もない控えについている、同じ基本エネルギーカード（版が同じ）は、どの控えから
-        トラッシュしても同じ結果になるので、1 つにまとめて枚数だけを試す（ベンチの並びの前から取る）。使い手と、そのほかの控えは、今までどおりポケモンごとに分ける。
-
-        まとめてよい理由: このワザのあとの処理が使うのは、トラッシュした枚数だけ（``HeadsOfDiscarded``）。「とうめい」などで受けないことも、ついているエネルギーで HP が変わる特殊能力
-        （``hp_bonus``）もない控えなので、どの控えに何枚残るかは、きぜつの判定までのどこにも使われない。0 枚は答えのときに止める（HC5）。"""
-        if not run.res.oracle.group:
-            return [answer for answer in super().dry_choices(run, decision) if answer]
-        state = run.state
-        groups: dict[tuple[int | None, str], list[int]] = {}
-        for pokemon in self.holders(run):
-            shared = self._interchangeable(run, pokemon)
-            for uid in pokemon.energy:
-                if uid in decision.options:
-                    plain = shared and state.card_def(uid).is_basic_energy and state.energy_role(uid) is None
-                    groups.setdefault((None if plain else pokemon.pokemon_id, state.cards[uid].card_id), []).append(uid)
-        answers: list[tuple[int, ...]] = [()]
-        for uids in groups.values():
-            answers = [answer + tuple(uids[:count]) for answer in answers for count in range(len(uids) + 1)]
-        return [answer for answer in answers if answer and len(answer) <= decision.max_choices]
-
-    @staticmethod
-    def _interchangeable(run: AttackRun, pokemon: PokemonInPlay) -> bool:
-        """控え ``pokemon`` が、特殊能力を持たず、うらのカードでもなく、効果の要素を受けない・受けないかもしれない効果（とうめい・バリアーなど）もないか（v0.446）。"""
-        state = run.state
-        return (pokemon is not run.attacker() and not state.is_face_down(pokemon) and not E.powers_of(state, pokemon)
-                and not C.in_window(state, Window.BEFORE_EFFECT, run.player, pokemon, run.res.catalog))
+        """``OptionalDiscardForBonus`` と同じ（v0.446・v0.475）。0 枚は答えのときに止める（HC5）ので試さない。"""
+        return [answer for answer in super().dry_choices(run, decision) if answer]
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         if not choices:
