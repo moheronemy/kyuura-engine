@@ -23,7 +23,7 @@ from .coins import CoinSide, flip_coins
 from .conditions import CONFUSION_DAMAGE, paralysis_recovery_turn, recover_from_paralysis, recover_from_sleep
 from .effects import (
     DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE, PENALTY_DAMAGE, bench_guard_outside_attack_check, darkness_penalties, darkness_received_power_problem,
-    energy_received_damage, energy_reduction_log, scram_watch, SCRAM_TIMING_CODE,
+    non_attack_received_damage, poison_received_damage, record_non_attack_received, POISON_RECEIVED_POWER_CODE, scram_watch, SCRAM_TIMING_CODE,
     knocked_by_hp, discard_expiring_energy, miracle_turn_end_problem,
     EXPIRE_TO_HAND,
     TypeReadingsDiffer, attack_damage_modifiers, confusion_power_modifiers, cursed_weakness_multiplier, definition_views, max_hp, poison_received_power_problem,
@@ -57,7 +57,7 @@ CONTINUE_TURN = "continue_turn"
 # v0.47（KA1。docs/fossil-hidden-info-v0.47.md 4 章）: ポケモンチェックの「どく」のダメージ（ワザによるダメージではない。p.321・p.322）に、受けるダメージを変える
 # 常にはたらく特殊能力（カブトの［カブトアーマー］「このカードが受けるダメージは半分(切りすて)になる。(ダメージ以外の効果はそのまま)」）を当てはめるか
 POISON_RECEIVED_POWER = Halt(
-    code="UNRESOLVED_POISON_DAMAGE_RECEIVED_POWER",
+    code=POISON_RECEIVED_POWER_CODE,
     message=(
         "説明の「受けるダメージ」がポケモンチェックの「どく」のダメージを含むかは、公式ルール 2000.02.14版（p.321 のダメージの計算はワザによるダメージ・p.322 の"
         "「どく」）とカードの文面から決められないので、ダメージを与える前に対戦を止める（KA1）"
@@ -221,10 +221,12 @@ def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[in
     per = state.rules.damage_per_counter
     for owner, pokemon, uid, kind in penalties:
         if kind == PENALTY_DAMAGE:
-            amount, cards = energy_received_damage(state, pokemon, DARKNESS_BONUS)
+            received = non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE)
+            amount = received.amount
+            record_non_attack_received(state, owner, pokemon, received)
             pokemon.damage += amount
             state.add_event("darkness_energy_damage", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, energy=uid, amount=amount,
-                            total_damage=pokemon.damage, **energy_reduction_log(DARKNESS_BONUS, amount, cards))
+                            total_damage=pokemon.damage, **received.log())
             remove_on_damage(state, owner, pokemon, amount)
         else:
             pokemon.damage += per
@@ -245,7 +247,9 @@ def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[in
         # v0.119: どくの量は共通の問い合わせ（どく状態の性質・［ポイズンミスト］・鋼エネルギー（v0.78。NIP1X-010））。決まらない場合は、ダメージを与える前の確かめ（``_pokemon_check_plan``）で
         # 止めた（同じ状態で求め直す）
         found = poison_check_amount(state, owner, pokemon)
-        amount = found.amount
+        received = poison_received_damage(state, pokemon, found)  # v0.466: KA1 の続行規約（受けるダメージを変える特殊能力）。規約がなければ found.amount と同じ
+        amount = received.amount
+        record_non_attack_received(state, owner, pokemon, received)
         for code, case in found.conventions:
             # v0.145（docs/poison-mist-play-po-v0.145.md）: どくの量を決めた続行規約ごとに 1 つ、このポケモンの poison_damage の直前に書く（実際の処理だけ。先読み・確かめは書かない）
             record_application(state, continuation_for(state, code, case), pokemon_id=pokemon.pokemon_id, amount=amount,
@@ -258,7 +262,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[in
             pokemon_id=pokemon.pokemon_id,
             amount=amount,
             total_damage=pokemon.damage,
-            **energy_reduction_log(found.before_metal, amount, found.cards),
+            **received.log(),
             **_poison_change_log(pokemon, found),
         )
         remove_on_damage(state, owner, pokemon, amount)  # v0.60: 「かげぶんしん」はダメージを受けたら消える（どくのダメージも「ダメージ」）
@@ -337,7 +341,7 @@ def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: 
     track = _StepTrack(canonical.track)
     for pid in poisoned_ids:
         owner, pokemon = after_two.find_pokemon(pid)
-        pokemon.damage += amounts[pid].amount  # v0.78: 鋼エネルギー（NIP1X-010）。v0.119: 共通の問い合わせの量（1 のあとの場で求めた。2 の中で量を変える効果は変わらない）
+        pokemon.damage += poison_received_damage(after_one, after_one.find_pokemon(pid)[1], amounts[pid]).amount  # v0.78: 鋼エネルギー（NIP1X-010）。v0.119: 共通の問い合わせの量（1 のあとの場で求めた。2 の中で量を変える効果は変わらない）
         track.record(after_two, order)
     for owner in order:
         for pokemon in after_two.players[owner].in_play():
@@ -678,9 +682,9 @@ def _run_penalties(state: GameState, order: tuple[int, int], reading: _StepOneRe
         if problem is not None:
             raise UnsupportedError(DARKNESS_RECEIVED_POWER_CODE, problem)
         if state.players[owner].active is not pokemon:
-            bench_guard_outside_attack_check(state, owner, pokemon, energy_received_damage(state, pokemon, DARKNESS_BONUS)[0])
+            bench_guard_outside_attack_check(state, owner, pokemon, non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE).amount)
     for owner, pokemon, uid, kind in penalties:
-        amount = energy_received_damage(state, pokemon, DARKNESS_BONUS)[0] if kind == PENALTY_DAMAGE else per
+        amount = non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE).amount if kind == PENALTY_DAMAGE else per
         pokemon.damage += amount
         reading.penalties.append((owner, pokemon.pokemon_id, uid, kind, amount))
         reading.track.record(state, order)
@@ -885,7 +889,7 @@ def _mid_check_view(state: GameState, order: tuple[int, int], keep: frozenset[in
                     if poison_received_power_problem(state, owner, pokemon, found.before_metal) is not None:
                         received = POISON_RECEIVED_POWER.code
                     else:
-                        received = found.amount
+                        received = poison_received_damage(state, pokemon, found).amount
                 final = pokemon.damage + (received if isinstance(received, int) else 0)
                 hp = max_hp(state, pokemon)
                 knocked = final >= hp

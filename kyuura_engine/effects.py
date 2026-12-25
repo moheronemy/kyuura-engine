@@ -10223,23 +10223,22 @@ class RainbowEnergy(SpecialEnergyEffect):
             if isinstance(slot.effect, HealOnEnergyAttach) and slot.effect.energy_type in BASIC_ENERGY_COLORS:
                 return (RAINBOW_TYPE_CODE, f"ポケモン {target.pokemon_id} の［{slot.power.name_ja}］（「{slot.effect.energy_type.ja}」エネルギーカードをつけたとき）: "
                         + RAINBOW_TYPE_REASON.format(type=slot.effect.energy_type.ja))
-        for _, holder, key, effect in continuous_powers(state):
-            if holder is not target:
-                continue
-            modifier = effect.poison_damage_modifier(state, holder, _power_label(state, holder, key))
-            if modifier is not None and _power_change_matters(state, target, self.amount, modifier):
-                return (RAINBOW_RECEIVED_POWER_CODE,
-                        (f"ポケモン {target.pokemon_id} の {modifier.label} を、レインボーエネルギーの {self.amount} ダメージ（特殊エネルギーカードによるダメージ。ワザ・特殊能力の"
-                         "ダメージではない）に当てはめるかは決められないので扱わない（RB4。v0.57 の EX1 と同じ形の別の問い）"))
+        modifier = undecided_received_power(state, target, self.amount, RAINBOW_RECEIVED_POWER_CODE)
+        if modifier is not None:
+            return (RAINBOW_RECEIVED_POWER_CODE,
+                    (f"ポケモン {target.pokemon_id} の {modifier.label} を、レインボーエネルギーの {self.amount} ダメージ（特殊エネルギーカードによるダメージ。ワザ・特殊能力の"
+                     "ダメージではない）に当てはめるかは決められないので扱わない（RB4。v0.57 の EX1 と同じ形の別の問い）"))
         if bench_guard_holders(state, player, target):  # v0.65: 控えのポケモンにつけて 10 ダメージを与える場面（エンジンの未対応）
             return (BENCH_GUARD_OUTSIDE_ATTACK_CODE, f"控えのポケモン {target.pokemon_id} の {self.amount} ダメージ: {BENCH_GUARD_OUTSIDE_ATTACK_REASON}")
         return None
 
     def on_attached_from_hand(self, state: GameState, player: int, card: int, target: PokemonInPlay) -> None:
-        amount, cards = energy_received_damage(state, target, self.amount)  # v0.78: 鋼エネルギー（NIP1X-010。ワザに限らない「-10」）
+        received = non_attack_received_damage(state, target, self.amount, RAINBOW_RECEIVED_POWER_CODE)  # v0.78: 鋼エネルギー（NIP1X-010。ワザに限らない「-10」）。v0.466: RB4 の規約
+        amount = received.amount
+        record_non_attack_received(state, player, target, received)
         target.damage += amount
         state.add_event("energy_damage", player=player, pokemon=target.card, pokemon_id=target.pokemon_id, energy=card, amount=amount,
-                        total_damage=target.damage, **energy_reduction_log(self.amount, amount, cards))
+                        total_damage=target.damage, **received.log())
         remove_on_damage(state, player, target, amount)  # v0.60: 「かげぶんしん」はダメージを受けたら消える
 
 
@@ -10430,6 +10429,73 @@ def _power_change_matters(state: GameState, pokemon: PokemonInPlay, amount: int,
     return bool(non_attack_change_matters(state, pokemon, amount, (lambda value: modifier.apply(value, per),)))
 
 
+@dataclass(frozen=True)
+class NonAttackDamage:
+    """v0.466: ワザ・特殊能力でないダメージを受けた結果（``non_attack_received_damage``）。``amount`` は受けるダメージ、``cards`` は減らした鋼エネルギーカード、``applied`` は続行規約で当てはめた
+    特殊能力の変更、``lookup`` はその規約の照会の結果（当てはめなければ None）。"""
+
+    printed: int
+    amount: int
+    cards: tuple[int, ...]
+    applied: tuple[DamageModifier, ...] = ()
+    lookup: Any = None
+
+    def log(self) -> dict[str, Any]:
+        if self.lookup is None:
+            return energy_reduction_log(self.printed, self.amount, self.cards)
+        return {"amount_before": self.printed, "received_modifiers": received_modifiers_log(self.applied), **({"energy_reduction": self.cards} if self.cards else {})}
+
+
+def _undecided_received_powers(state: GameState, pokemon: PokemonInPlay, amount: int) -> list[DamageModifier]:
+    """ワザ・特殊能力でないダメージ ``amount`` に当てはめると最終の量が変わる、受けるダメージを変える ``pokemon`` の常にはたらく特殊能力。状態を変えない。"""
+    found = [effect.poison_damage_modifier(state, holder, _power_label(state, holder, key)) for _, holder, key, effect in continuous_powers(state) if holder is pokemon]
+    return [modifier for modifier in found if modifier is not None and _power_change_matters(state, pokemon, amount, modifier)]
+
+
+def non_attack_received_damage(state: GameState, pokemon: PokemonInPlay, amount: int, code: str) -> NonAttackDamage:
+    """v0.466（docs/play-convention-tr140-v0.466.md。KA1・RB4・EX1・DE1）: ワザ・特殊能力でないダメージ ``amount`` を ``pokemon`` が受ける量。受けるダメージを変える特殊能力で量が変わり、
+    状態の規約集合に停止コード ``code`` の続行規約があれば、鋼エネルギーの前に当てはめる。当てはめる順番（鋼エネルギーの前後）で最終の量が変わるなら当てはめない（呼ぶ側の確かめが止める）。
+    当てはめないときは、鋼エネルギーだけの量。状態を変えない。"""
+    final, cards = energy_received_damage(state, pokemon, amount)
+    plain = NonAttackDamage(amount, final, cards)
+    modifiers = _undecided_received_powers(state, pokemon, amount)
+    if not modifiers:
+        return plain
+    from .conventions import continuation_for
+
+    lookup = continuation_for(state, code)
+    if lookup is None:
+        return plain
+    per = state.rules.damage_per_counter
+    finals = set()
+    for order in itertools.permutations((*modifiers, None)):
+        value = amount
+        for modifier in order:
+            value = energy_received_damage(state, pokemon, value)[0] if modifier is None else modifier.apply(value, per)
+        finals.add(value)
+    if len(finals) != 1:
+        return plain
+    value = amount
+    for modifier in modifiers:
+        value = modifier.apply(value, per)
+    final, cards = energy_received_damage(state, pokemon, value)
+    return NonAttackDamage(amount, final, cards, tuple(modifiers), lookup)
+
+
+def undecided_received_power(state: GameState, pokemon: PokemonInPlay, amount: int, code: str) -> DamageModifier | None:
+    """ワザ・特殊能力でないダメージ ``amount`` に当てはめるかが決まらない特殊能力の変更（最初の 1 つ）。続行規約で決まる・当てはめても量が変わらないなら None（v0.466）。状態を変えない。"""
+    modifiers = _undecided_received_powers(state, pokemon, amount)
+    return modifiers[0] if modifiers and non_attack_received_damage(state, pokemon, amount, code).lookup is None else None
+
+
+def record_non_attack_received(state: GameState, owner: int, pokemon: PokemonInPlay, received: NonAttackDamage) -> None:
+    """v0.466: 続行規約で特殊能力を当てはめたなら、その記録をダメージの前に書く（実際の処理だけ。先読み・確かめは書かない）。"""
+    if received.lookup is not None:
+        from .conventions import record_application
+
+        record_application(state, received.lookup, player=owner, pokemon_id=pokemon.pokemon_id, amount=received.amount)
+
+
 # DE1（v0.78）: 悪エネルギー（neo1-094・PRN-002）のポケモンチェックの 10 ダメージ（ワザ・特殊能力のダメージではない）に、受けるダメージを変える常にはたらく特殊能力
 # （カブトアーマー・なぞのかべ）を当てはめるか（v0.47 の KA1・v0.57 の EX1・v0.58 の RB4 と同じ形の別の問い）
 DARKNESS_RECEIVED_POWER_CODE = "UNRESOLVED_DARKNESS_DAMAGE_RECEIVED_POWER"
@@ -10437,13 +10503,10 @@ DARKNESS_RECEIVED_POWER_CODE = "UNRESOLVED_DARKNESS_DAMAGE_RECEIVED_POWER"
 
 def darkness_received_power_problem(state: GameState, pokemon: PokemonInPlay, amount: int) -> str | None:
     """悪エネルギーのポケモンチェックのダメージ ``amount`` を ``pokemon`` が受けるとき、受けるダメージを変える常にはたらく特殊能力を当てはめると量が変わるなら、止める理由（DE1）。"""
-    for _, holder, key, effect in continuous_powers(state):
-        if holder is not pokemon:
-            continue
-        modifier = effect.poison_damage_modifier(state, holder, _power_label(state, holder, key))
-        if modifier is not None and _power_change_matters(state, pokemon, amount, modifier):
-            return (f"ポケモン {pokemon.pokemon_id} の {modifier.label} を、悪エネルギーのポケモンチェックのダメージ {amount}（特殊エネルギーカードによるダメージ。ワザ・特殊能力の"
-                    "ダメージではない）に当てはめるか（説明の「受けるダメージ」がそのダメージを含むか）は決められないので扱わない（DE1。v0.47 の KA1 と同じ形の別の問い）")
+    modifier = undecided_received_power(state, pokemon, amount, DARKNESS_RECEIVED_POWER_CODE)
+    if modifier is not None:
+        return (f"ポケモン {pokemon.pokemon_id} の {modifier.label} を、悪エネルギーのポケモンチェックのダメージ {amount}（特殊エネルギーカードによるダメージ。ワザ・特殊能力の"
+                "ダメージではない）に当てはめるか（説明の「受けるダメージ」がそのダメージを含むか）は決められないので扱わない（DE1。v0.47 の KA1 と同じ形の別の問い）")
     return None
 
 
@@ -13982,20 +14045,18 @@ def evolution_preventers(state: GameState) -> tuple[tuple[int, int, str], ...]:
     return tuple((owner, holder.pokemon_id, str(key)) for owner, holder, key, _ in continuous_powers(state, PreventEvolution))
 
 
-# どくのダメージに受けるダメージを変える特殊能力を当てはめるか（KA1。``procedures.pokemon_check_poison`` が止める。停止コードは ``procedures.POISON_RECEIVED_POWER``）
+# どくのダメージに受けるダメージを変える特殊能力を当てはめるか（KA1。``procedures.pokemon_check_poison`` が止める）
+POISON_RECEIVED_POWER_CODE = "UNRESOLVED_POISON_DAMAGE_RECEIVED_POWER"
 
 
 def poison_received_power_problem(state: GameState, owner: int, pokemon: PokemonInPlay, amount: int) -> str | None:
     """ポケモンチェックのどくのダメージ ``amount`` を ``pokemon`` が受けるとき、受けるダメージを変える常にはたらく特殊能力（カブトアーマー・なぞのかべ）を当てはめると
     量が変わるなら、止める理由（KA1。v0.47）。変わらない（なぞのかべのしきい値より小さい）・当てはまる特殊能力がないなら None。ふしぎなバリアー（「たねポケモンから」）は、
     どくがポケモンから受けるダメージではない（GR-2000-P319-HP-AND-DAMAGE）ので当てはめない（v0.46）。"""
-    for holder_owner, holder, key, effect in continuous_powers(state):
-        if holder is not pokemon:
-            continue
-        modifier = effect.poison_damage_modifier(state, holder, _power_label(state, holder, key))
-        if modifier is not None and _power_change_matters(state, pokemon, amount, modifier):
-            return (f"ポケモン {pokemon.pokemon_id} の {modifier.label} を、ポケモンチェックのどくのダメージ {amount}（ワザによるダメージではない。p.321・p.322）に"
-                    "当てはめるか（説明の「受けるダメージ」がどくのダメージを含むか）は決められないので扱わない（KA1）")
+    modifier = undecided_received_power(state, pokemon, amount, POISON_RECEIVED_POWER_CODE)
+    if modifier is not None:
+        return (f"ポケモン {pokemon.pokemon_id} の {modifier.label} を、ポケモンチェックのどくのダメージ {amount}（ワザによるダメージではない。p.321・p.322）に"
+                "当てはめるか（説明の「受けるダメージ」がどくのダメージを含むか）は決められないので扱わない（KA1）")
     return None
 
 
@@ -22496,13 +22557,10 @@ class BenchEntryDamageStadium(StadiumEffect):
 def minefield_received_power_problem(state: GameState, owner: int, pokemon: PokemonInPlay, amount: int) -> str | None:
     """ロケット団の爆発ジムのダメージ ``amount``（ポケモンからのダメージでも、ワザによるダメージでもない）を ``pokemon`` が受けるとき、受けるダメージ全体を書き、与える
     ポケモンを書かない常にはたらく特殊能力（カブトアーマー・なぞのかべ）を当てはめると量が変わるなら、止める理由（EX1。v0.47 の KA1 と同じ形の別の問い）。"""
-    for _, holder, key, effect in continuous_powers(state):
-        if holder is not pokemon:
-            continue
-        modifier = effect.poison_damage_modifier(state, holder, _power_label(state, holder, key))
-        if modifier is not None and _power_change_matters(state, pokemon, amount, modifier):
-            return (f"ポケモン {pokemon.pokemon_id} の {modifier.label} を、ロケット団の爆発ジムのダメージ {amount}（スタジアムカードによるダメージ。ワザによるダメージではない）に"
-                    "当てはめるか（説明の「受けるダメージ」がスタジアムのダメージを含むか）は決められないので扱わない（EX1。docs/stadiums-v0.57.md 5 章）")
+    modifier = undecided_received_power(state, pokemon, amount, MINEFIELD_RECEIVED_POWER_CODE)
+    if modifier is not None:
+        return (f"ポケモン {pokemon.pokemon_id} の {modifier.label} を、ロケット団の爆発ジムのダメージ {amount}（スタジアムカードによるダメージ。ワザによるダメージではない）に"
+                "当てはめるか（説明の「受けるダメージ」がスタジアムのダメージを含むか）は決められないので扱わない（EX1。docs/stadiums-v0.57.md 5 章）")
     return None
 
 
@@ -22531,8 +22589,9 @@ def bench_entry_coin(state: GameState, owner: int, pokemon: PokemonInPlay) -> bo
 def apply_bench_entry_damage(state: GameState, owner: int, pokemon: PokemonInPlay, guard: tuple[int, ...] = ()) -> None:
     """爆発ジムのダメージをのせる。``guard`` は、10 ずつをかわりに受けるサイドンの番号（v0.371。サイドンにのせるのは呼ぶ側）。"""
     stadium, effect = stadium_of(state, BenchEntryDamageStadium)
-    amount, cards = energy_received_damage(state, pokemon, effect.amount)  # v0.78: 出したばかりのたねポケモンにはエネルギーがないので、今は変わらない
-    log = energy_reduction_log(effect.amount, amount, cards)
+    received = non_attack_received_damage(state, pokemon, effect.amount, MINEFIELD_RECEIVED_POWER_CODE)  # v0.78: 出したばかりのたねポケモンにはエネルギーがないので、鋼エネルギーは当たらない
+    amount, log = received.amount, received.log()
+    record_non_attack_received(state, owner, pokemon, received)
     if guard:
         amount -= 10 * len(guard)
         log["bench_guard"] = tuple((pid, 10) for pid in guard)
@@ -47754,6 +47813,11 @@ _POISON_CONTINUATIONS = (
     ("targets", POISON_MIST_EARLIER_CODE, None),
     ("order", POISON_CHANGE_ORDER_CODE, None),
 )
+
+
+def poison_received_damage(state: GameState, pokemon: PokemonInPlay, found: PoisonCheckAmount) -> NonAttackDamage:
+    """v0.466: ポケモンチェックの「どく」の量 ``found`` を ``pokemon`` が受ける量（KA1 の続行規約があれば、受けるダメージを変える特殊能力も）。状態を変えない。"""
+    return non_attack_received_damage(state, pokemon, found.before_metal, POISON_RECEIVED_POWER_CODE)
 
 
 def poison_check_amount(state: GameState, owner: int, pokemon: PokemonInPlay) -> PoisonCheckAmount:

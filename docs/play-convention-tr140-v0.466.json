@@ -1,0 +1,86 @@
+{
+ "format": "kyuura-play-convention-tr140/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr140-v0.466.md",
+ "branch": "claude/u1-kabuto-armor-poison-v0466",
+ "base_commit": "6f8f1ec",
+ "engine_version": "0.466.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.465.md",
+  "item": "U1",
+  "statements": [
+   "案 A: 当てはめる。20 は 10 に、ふつうの「どく」の 10 は 0 になる。レインボーエネルギーをつけたときの 10 ダメージ・「ロケット団の爆発ジム」のダメージ・悪エネルギーがポケモンチェックで与えるダメージにも、まとめて当てる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-RECEIVED-DAMAGE-POWERS-APPLY-TO-CHECK-AND-CARD-DAMAGE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:aacc5289d0c0d2b9790d32952008780ebb01ea779a8699d58b694e7ac10b2cd4",
+  "scenes": [
+   "UNRESOLVED_POISON_DAMAGE_RECEIVED_POWER",
+   "UNRESOLVED_RAINBOW_DAMAGE_RECEIVED_POWER",
+   "UNRESOLVED_MINEFIELD_DAMAGE_RECEIVED_POWER",
+   "UNRESOLVED_DARKNESS_DAMAGE_RECEIVED_POWER"
+  ],
+  "paths": [],
+  "rulings": "KA1・RB4・EX1・DE1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "amount"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR140",
+  "version": 1,
+  "digest": "sha256:9438c04c91d83c5f773d2eef8a33400512529268c7b8c4ced211efdc80d696b6",
+  "members": 109,
+  "based_on": "CS-KYUURA-PLAY-TR139@1",
+  "usage": "development",
+  "default_set_changed": false
+ },
+ "rerun": {
+  "commit": "feaea45",
+  "set": "CS-KYUURA-PLAY-TR140@1",
+  "games": 1,
+  "calls": [
+   90163
+  ],
+  "rejections_before": 0,
+  "rejections_after": 0,
+  "other_rejections": {},
+  "termination": {
+   "game_over": 1
+  },
+  "convention_applied": 1,
+  "audit_problems": 0
+ },
+ "tests": {
+  "new_module": "tests/test_play_convention_tr140_v0_466.py",
+  "new_tests": 14,
+  "full": [
+   {
+    "commit": "feaea45",
+    "modules": 631,
+    "tests": 12150,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   },
+   {
+    "commit": "91edc55",
+    "modules": 631,
+    "tests": 12150,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+   }
+  ]
+ }
+}

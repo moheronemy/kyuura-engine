@@ -6968,7 +6968,11 @@
     "docs/darkness-metal-energy-v0.78.md"
    ],
    "candidate": "PC-NON-ATTACK-DAMAGE-MODIFIERS",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-RECEIVED-DAMAGE-POWERS-APPLY-TO-CHECK-AND-CARD-DAMAGE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_DARK_PULSE_TIMING",
@@ -9908,7 +9912,11 @@
     "docs/stadiums-v0.57.md"
    ],
    "candidate": "PC-NON-ATTACK-DAMAGE-MODIFIERS",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-RECEIVED-DAMAGE-POWERS-APPLY-TO-CHECK-AND-CARD-DAMAGE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_MIRACLE_ENERGY_AS_TYPE",
@@ -11005,6 +11013,7 @@
    "plan_class": "A",
    "class_reason": "研究上の未決の裁定（固定研究基準の対応表の停止コード）",
    "mechanisms": [
+    "command_rejection",
     "pokemon_check_halt"
    ],
    "reachability": "constructed_board",
@@ -11020,7 +11029,11 @@
    ],
    "candidate": "PC-NON-ATTACK-DAMAGE-MODIFIERS",
    "coverage": "unverified",
-   "coverage_note": "ポケモンチェックの HALTED（KA1）"
+   "coverage_note": "ポケモンチェックの HALTED（KA1）",
+   "adopted_convention": [
+    "PC-RECEIVED-DAMAGE-POWERS-APPLY-TO-CHECK-AND-CARD-DAMAGE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_POISON_MIST_EARLIER_POISON",
@@ -12064,7 +12077,11 @@
     "docs/stadium-reuse-special-energy-v0.58.md"
    ],
    "candidate": "PC-NON-ATTACK-DAMAGE-MODIFIERS",
-   "coverage": "unverified"
+   "coverage": "unverified",
+   "adopted_convention": [
+    "PC-RECEIVED-DAMAGE-POWERS-APPLY-TO-CHECK-AND-CARD-DAMAGE",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_RAINBOW_ENERGY_TYPE",

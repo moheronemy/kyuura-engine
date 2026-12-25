@@ -305,8 +305,8 @@ def entry_guards(state: GameState, hit: tuple) -> tuple | None:
     found = E.stadium_of(state, E.BenchEntryDamageStadium)
     if kind != MINEFIELD or position != 0 or found is None or found[0].card != source:
         return None
-    return _guard_form(state, owner, receiver, E.energy_received_damage(state, receiver, found[1].amount)[0],
-                       lambda p: None if E.minefield_received_power_problem(state, owner, p, 10) else E.energy_received_damage(state, p, 10)[0])
+    return _guard_form(state, owner, receiver, E.non_attack_received_damage(state, receiver, found[1].amount, E.MINEFIELD_RECEIVED_POWER_CODE).amount,
+                       lambda p: None if E.minefield_received_power_problem(state, owner, p, 10) else E.non_attack_received_damage(state, p, 10, E.MINEFIELD_RECEIVED_POWER_CODE).amount)
 
 
 def _offer_entry_guard(state: GameState, hit: tuple) -> bool:
