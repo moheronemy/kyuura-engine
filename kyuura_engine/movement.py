@@ -49,6 +49,7 @@ HOT_PLATE = "hot_plate"
 MAGMA = "magma_pool"
 MINEFIELD = "minefield"
 SINKHOLE = "sinkhole"
+CONDUCTIVITY = "conductivity"  # v0.474: ［かんでん］（集める・順番を決めるのは ``reactions``。ここでは［ベンチガード］の決定とダメージだけ）
 CHASE = "chase"  # v0.117: ［CHASE］
 PURSUIT = "pursuit"  # v0.117: おいうち
 VINE_PULL = "vine_pull"  # v0.122: ［つるでひっぱる］
@@ -288,6 +289,44 @@ def minefield_damage(state: GameState, reaction: tuple, *, guard: tuple[int, ...
     _guards_take(state, owner, pid, guard, state.cards[stadium_card].card_id)
 
 
+def _conductivity_source(state: GameState, source: tuple):
+    """［かんでん］の発生源 ``source``（(持ち主, 番号, 特殊能力のカード, 特殊能力の位置, つけたエネルギーカード)）の (ポケモン, 特殊能力)。場にいない・持っていないなら None。"""
+    owner, pid, power_card, index, _ = source
+    holder = _locate(state, owner, pid)
+    slot = None if holder is None else next((s for s in E.powers_of(state, holder) if s.card == power_card and s.key.power_index == index
+                                             and isinstance(s.effect, E.DamageOnOpponentHandEnergyAttach)), None)
+    return None if slot is None else (holder, slot)
+
+
+def conductivity_damage(state: GameState, hit: tuple, *, guard: tuple[int, ...] | None = None) -> None:
+    """［かんでん］のダメージ（v0.86 の ``reactions._conductivity`` と同じ処理。``hit`` は (種類, 受ける持ち主, 番号, 0, 発生源)）。
+
+    v0.474（docs/conductivity-bench-guard-v0.474.md）: 受けるのが控えのポケモンで、ほかの控えに使える［ベンチガード］があれば、のせる前に持ち主に使うかを聞く（決定 ``BENCH_GUARD``。再開先
+    ``"reaction"``）。答えのあとは ``guard``（かわりに受けるサイドンの番号）で続ける。"""
+    _, owner, pid, _, source = hit
+    target = _locate(state, owner, pid)
+    found = _conductivity_source(state, source)
+    if found is None:
+        raise RuntimeError(f"［かんでん］の発生源 {source!r} が場にいない（エンジンの不具合）")
+    holder, slot = found
+    if guard is None:
+        if _offer_entry_guard(state, hit):
+            return
+        guard = ()
+    amount, applied = E.received_power_damage(state, owner, target, holder, slot.effect.amount)
+    amount -= 10 * len(guard)
+    target.damage += amount
+    extra = {} if not applied else {"amount_before": slot.effect.amount, "received_modifiers": E.received_modifiers_log(applied)}
+    if guard:
+        extra["bench_guard"] = tuple((guard_pid, 10) for guard_pid in guard)
+    state.add_event("conductivity", player=source[0], pokemon=holder.card, pokemon_id=holder.pokemon_id, power=str(slot.key), target_player=owner,
+                    target=target.card, target_pokemon_id=target.pokemon_id, energy=source[4], amount=amount, total_damage=target.damage,
+                    knocked_out=E.knocked_by_hp(state, target), **extra)
+    if amount or not guard:
+        E.remove_on_damage(state, owner, target, amount)
+    _guards_take(state, owner, pid, guard, str(slot.key))
+
+
 def entry_guards(state: GameState, hit: tuple) -> tuple | None:
     """v0.371: ベンチに出したポケモンへの 1 つのダメージ ``hit``（(反応の種類, 持ち主, 番号, 何番目の発生源か, 発生源の並びかスタジアムカード)）に使える［ベンチガード］の決定の形
     （``_guard_form``）。なければ None。状態を変えない。"""
@@ -295,6 +334,12 @@ def entry_guards(state: GameState, hit: tuple) -> tuple | None:
     receiver = _locate(state, owner, pid)
     if receiver is None or E.knocked_by_hp(state, receiver):
         return None
+    if kind == CONDUCTIVITY:  # v0.474
+        located = _conductivity_source(state, source) if position == 0 else None
+        if located is None:
+            return None
+        return _guard_form(state, owner, receiver, E.received_power_damage(state, owner, receiver, located[0], located[1].effect.amount)[0],
+                           lambda p: E.received_power_damage(state, owner, p, located[0], 10)[0])
     if kind == HOT_PLATE and 0 <= position < len(source):
         holder = _locate(state, *source[position])
         slot = None if holder is None else next((s for s in E.powers_of(state, holder) if isinstance(s.effect, E.DamageOnHandBasicWhileActive)), None)
@@ -329,6 +374,8 @@ def resume_guard(state: GameState, hit: tuple, guard: tuple[int, ...]) -> None:
         sinkhole_damage(state, (kind, owner, pid, 1), start=position, guard=guard)
     elif kind == HOT_PLATE:
         power_damage(state, (kind, owner, pid, hit[4], 1), start=position, guard=guard)
+    elif kind == CONDUCTIVITY:
+        conductivity_damage(state, hit, guard=guard)  # v0.474
     else:
         minefield_damage(state, (kind, owner, pid, hit[4], 1), guard=guard)
 

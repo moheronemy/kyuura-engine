@@ -65,7 +65,7 @@ ENERGY = "energy"  # 手札からつけた特殊エネルギーの、つけた�
 HEAL = "heal"  # ほのおでかいふく（つけたときの回復）
 ENERGY_EVOLUTION = "energy_evolution"  # エナジーしんか
 LIGHTNING_BURST = "lightning_burst"  # いなびかり
-CONDUCTIVITY = "conductivity"  # かんでん
+CONDUCTIVITY = M.CONDUCTIVITY  # かんでん
 CHAIN_EVOLUTION = "chain_evolution"  # れんさしんか
 ENTRY = "entry"  # 場に出たときに使える特殊能力の機会（v0.43 の ``offer_entry_power``）
 # v0.116（docs/energy-movement-attachment-devolution-v0.116.md 4 章）: ついた時に発動するワザの持続効果（しこみどく・エナジーショック。``StatusOnEnergyAttach``）。記述は
@@ -521,19 +521,10 @@ def process(state: GameState, reaction: tuple, after: tuple) -> tuple:
 
 
 def _conductivity(state: GameState, reaction: tuple) -> None:
-    """［かんでん］: つけたポケモンに特殊能力のダメージ（弱点・抵抗力を計算しない。受けるダメージを変える特殊能力・鋼エネルギーは ``received_power_damage``）。ログ ``conductivity``。"""
+    """［かんでん］: つけたポケモンに特殊能力のダメージ（弱点・抵抗力を計算しない。受けるダメージを変える特殊能力・鋼エネルギーは ``received_power_damage``）。ログ ``conductivity``。v0.474: 控えのポケモンなら、［ベンチガード］を使うかを
+    先に聞く（``movement.conductivity_damage``）。"""
     _, src_owner, src_pid, power_card, index, target_owner, target_pid, card, _ = reaction
-    holder = _locate(state, src_owner, src_pid)
-    target = _locate(state, target_owner, target_pid)
-    slot = _slot(state, holder, power_card, index)
-    amount, applied = E.received_power_damage(state, target_owner, target, holder, slot.effect.amount)
-    E.bench_guard_outside_attack_check(state, target_owner, target, amount)
-    target.damage += amount
-    extra = {} if not applied else {"amount_before": slot.effect.amount, "received_modifiers": E.received_modifiers_log(applied)}
-    state.add_event("conductivity", player=src_owner, pokemon=holder.card, pokemon_id=holder.pokemon_id, power=str(slot.key), target_player=target_owner,
-                    target=target.card, target_pokemon_id=target.pokemon_id, energy=card, amount=amount, total_damage=target.damage,
-                    knocked_out=E.knocked_by_hp(state, target), **extra)
-    E.remove_on_damage(state, target_owner, target, amount)
+    M.conductivity_damage(state, (CONDUCTIVITY, target_owner, target_pid, 0, (src_owner, src_pid, power_card, index, card)))
 
 
 def _lightning_burst(state: GameState, reaction: tuple, after: tuple) -> tuple:
@@ -680,7 +671,7 @@ def answer(state: GameState, decision, choices: tuple[int, ...]) -> tuple:
     if tag == "search":
         return _answer_search(state, reaction, choices)
     if tag == "guard":
-        # v0.366: ［おとしあな］のダメージの［ベンチガード］。記述の 4 つめの値は、何番目の［おとしあな］か。v0.371: ベンチに出したポケモンへの［ヒートプレート］・爆発ジムのダメージも
+        # v0.366: ［おとしあな］のダメージの［ベンチガード］。記述の 4 つめの値は、何番目の［おとしあな］か。v0.371: ベンチに出したポケモンへの［ヒートプレート］・爆発ジムのダメージも。v0.474: ［かんでん］も
         if set(choices) & set(decision.context_value("unresolved_choices", ())):
             raise UnsupportedError(decision.context_value("unresolved_code"), decision.context_value("unresolved_reason"))
         M.resume_guard(state, reaction, tuple(choices))
