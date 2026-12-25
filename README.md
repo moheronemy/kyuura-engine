@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.462.0。2026-12-25）
+### 現在の状態（0.463.0。2026-12-25）
 
-- **エンジン 0.462.0:** こんらんのコインで「にげる」が失敗しても、「ふうせんのみ」をトラッシュする（決定用の一覧の S2）。プレイ用の続行規約 `PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR139@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr139-v0.462.md](docs/play-convention-tr139-v0.462.md)。
+- **エンジン 0.463.0:** ベイリーフの「しんぴのこな」がはたらく番に、特殊状態にする効果を受けると内部エラーになる不具合を直しました。新しい裁定・続行規約はありません。詳しくは [pollen-shield-crash-v0.463.md](docs/pollen-shield-crash-v0.463.md)。
+- **0.462.0:** こんらんのコインで「にげる」が失敗しても、「ふうせんのみ」をトラッシュする（決定用の一覧の S2）。プレイ用の続行規約 `PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR139@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr139-v0.462.md](docs/play-convention-tr139-v0.462.md)。
 - **0.461.0:** 効果を受けない相手の対戦ポケモンへの効果だけを決めるコインは、どの効果でも説明どおり投げ、結果は使わない（決定用の一覧の S1）。プレイ用の続行規約 `PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR138@1` に入れました（2026-12-25 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr138-v0.461.md](docs/play-convention-tr138-v0.461.md)。
 - **0.460.0:** 0.458.0 の全デッキの対戦で残った、記録から決まらない場面（S1・S2）を、決定用の一覧にまとめました。文書だけの版で、まだどれも決まっていません。エンジンの動作は変わりません。詳しくは [play-stop-decision-sheet-v0.460.md](docs/play-stop-decision-sheet-v0.460.md)。
 - **0.459.0:** ダメージを受けない相手への「ダークフレイム」「いしなだれ」と、「よみがえらせる」などでベイビィポケモンを出す場面で、ログの監査が誤って指摘していたのを直しました。テストの側だけの直しで、エンジンの動作は変えていません。詳しくは [audit-gaps-v0.459.md](docs/audit-gaps-v0.459.md)。
@@ -592,7 +593,8 @@
 - v0.459: 監査の数えもれを直した（ダメージを受けなかった記録・ネオより前の説明のベイビィポケモン）。エンジンの動作は変えない。 文書: [audit-gaps-v0.459.md](docs/audit-gaps-v0.459.md)
 - v0.460: 0.458.0 の全デッキの対戦で残った停止の、決定用の一覧（S1・S2。文書だけ）。 文書: [play-stop-decision-sheet-v0.460.md](docs/play-stop-decision-sheet-v0.460.md)
 - v0.461: 効果を受けない相手の対戦ポケモンへの効果だけを決めるコインは、どの効果でも説明どおり投げ、結果は使わない（HC3）続行規約 `PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR138@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr138-v0.461.md](docs/play-convention-tr138-v0.461.md)
-- v0.462（今のエンジンの版。`kyuura_engine` の版は 0.462.0）: こんらんのコインで「にげる」が失敗しても、「ふうせんのみ」をトラッシュする（BB1）続行規約 `PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR139@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr139-v0.462.md](docs/play-convention-tr139-v0.462.md)
+- v0.462: こんらんのコインで「にげる」が失敗しても、「ふうせんのみ」をトラッシュする（BB1）続行規約 `PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR139@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr139-v0.462.md](docs/play-convention-tr139-v0.462.md)
+- v0.463（今のエンジンの版。`kyuura_engine` の版は 0.463.0）: 「しんぴのこな」がはたらく番に、特殊状態にする効果を受けると内部エラーになる不具合を直す。 文書: [pollen-shield-crash-v0.463.md](docs/pollen-shield-crash-v0.463.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
