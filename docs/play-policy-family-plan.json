@@ -9277,6 +9277,12 @@
    "adopted_convention": [
     "PC-FOCUS-BAND-BEFORE-EXP-ALL",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-FOCUS-BANDS-IN-BOARD-ORDER",
+     1
+    ]
    ]
   },
   {

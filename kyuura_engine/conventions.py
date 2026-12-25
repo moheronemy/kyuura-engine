@@ -5667,9 +5667,45 @@ SETS = MappingProxyType({
                                     description="v0.477 の開発用の部分的な集合: CS-KYUURA-PLAY-TR145@1 の 111 規約のうち、PC-PREVENTED-EFFECT-COIN-FLIPPED-OPPONENT@1 を、その箇所と新しい経路を持つ PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED@1 に入れかえた 111 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.478（docs/play-convention-tr147-v0.478.md）: きあいのハチマキをつけた 2 匹以上が残りHPをなくしたとき、バトル場 → ベンチの順に 1 匹ずつコインを投げる（G40・G16。2026-12-25 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.476.md の Y1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR147@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.337 の PC-FOCUS-BAND-BEFORE-EXP-ALL@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR147_SET_ID = "CS-KYUURA-PLAY-TR147"
+TR147_ADOPTION = "利用者の決定（2026-12-25。決定用の一覧 docs/play-stop-decision-sheet-v0.476.md の Y1 の案 A: ハチマキの持ち主が、バトル場 → ベンチの並びの順に、1 匹につき 1 枚ずつコインを投げる。「おもて」のポケモンだけが残りHP「10」で残る。全員ぶん投げたあと、「うら」のポケモンが同時にきぜつする。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR147_REFERENCES = ('docs/play-convention-tr147-v0.478.md',
+ 'docs/play-stop-decision-sheet-v0.476.md',
+ 'docs/play-convention-tr58-v0.337.md',
+ 'docs/play-convention-tr34-v0.283.md',
+ 'docs/pokemon-tools-stadiums-v0.81.md')
+
+FOCUS_BANDS_IN_BOARD_ORDER_ID = "PC-FOCUS-BANDS-IN-BOARD-ORDER"
+
+_TR147_CONVENTIONS = (
+    Convention(FOCUS_BANDS_IN_BOARD_ORDER_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "1 つのワザで、きあいのハチマキをつけた 2 匹以上のポケモンが残りHPをなくしたとき、持ち主が、バトル場 → ベンチの並びの順に、1 匹につき 1 枚ずつコインを投げる。「うら」のポケモンは、全員ぶん投げたあとに同時にきぜつする。きあいのハチマキ 1 つと学習装置の場面は、PC-FOCUS-BAND-BEFORE-EXP-ALL@1 と同じ",
+               content={'adoption': TR147_ADOPTION,
+                        'applies_when': 'G40・G16 の停止コードで止める場面のうち、PC-FOCUS-BAND-BEFORE-EXP-ALL@1 と同じ場面と、きぜつの判定の候補が、同じ持ち主の 2 匹以上のきあいのハチマキ（と、その持ち主の対戦ポケモンの「きぜつ」の学習装置）だけのとき',
+                        'earlier_sites': 'PC-FOCUS-BAND-BEFORE-EXP-ALL@1 と同じ場面・同じ処理・同じ記録の項目（element を書かない）',
+                        'paths': ['focus_band_then_exp_all', 'focus_bands_in_order'],
+                        'path_meanings': {'focus_band_then_exp_all': 'きあいのハチマキのコイン → 「うら」なら学習装置の決定', 'focus_bands_in_order': '2 つ以上のきあいのハチマキのコインを、並びの順に投げる'},
+                        'identification': '停止コード UNRESOLVED_KO_PREVENTION_ORDER の、上の候補の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '今までのきあいのハチマキの処理を、並びの順に 1 匹ずつ。対戦ポケモンが「きぜつ」するなら、全員ぶんのあとに今までの学習装置の処理', 'log': '規約を当てた記録（ポケモンの持ち主・場の番号・経路）を、それぞれのコインの直前に書く'},
+                        'record': ['player', 'pokemon_id', 'element'],
+                        'unchanged': ['こんじょう・［ファイナルビーム］が並ぶ場面（止める）', '控えのきあいのハチマキ 1 つと、対戦ポケモンの「きぜつ」の学習装置が並ぶ場面（止める）', 'みちづれと重なる場面・同時のきぜつ（C18 など）と重なる場面（止める）', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-FOCUS-BAND-BEFORE-EXP-ALL', 1),),
+               scenes=('UNRESOLVED_KO_PREVENTION_ORDER',), references=TR147_REFERENCES),
+)
+TR147_MEMBERS = tuple((c.id, c.version) for c in _TR147_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR147_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR147_SET_ID, 1): ConventionSet(TR147_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR146_SET_ID, 1)].members if m not in (('PC-FOCUS-BAND-BEFORE-EXP-ALL', 1),)) + TR147_MEMBERS,
+                                    description="v0.478 の開発用の部分的な集合: CS-KYUURA-PLAY-TR146@1 の 111 規約のうち、PC-FOCUS-BAND-BEFORE-EXP-ALL@1 を、その箇所と新しい経路を持つ PC-FOCUS-BANDS-IN-BOARD-ORDER@1 に入れかえた 111 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS + TR145_MEMBERS + TR146_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS + TR145_MEMBERS + TR146_MEMBERS + TR147_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -5853,6 +5889,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-HP-POWER-WEAKENED-KNOCKOUT", 1): "sha256:81763585168b03c0af45bd83ec980cd119774c17d34f3aef2d4e1a5bc989d680",  # v0.472: ［ガスのからだ］の最大 HP が下がってダメージ以下になったポケモンは、カードを使い終わったすぐあとにきぜつする（MH1）
     ("PC-MINEFIELD-ON-ATTACK-HAND-BENCH", 1): "sha256:d31a080230b8c287af33ca03e649de60717d9abb58ef1b4aa4f144bbf693f660",  # v0.473: ワザで手札からベンチに出したポケモンにも、「ロケット団の爆発ジム」のコインを投げる（HB1）
     ("PC-PREVENTED-DAMAGE-AND-EFFECT-COIN-FLIPPED", 1): "sha256:86f011532f8ff1ce7c5c9d2976eeecdf99c3df6b5c653c570038ec3bb062939e",  # v0.477: ダメージも効果も受けない相手への、「からではさむ」などのコインを、説明どおり投げる（HC3）
+    ("PC-FOCUS-BANDS-IN-BOARD-ORDER", 1): "sha256:dd104cda5be410cfce41cb66ee50a1671c66b741391553cbf313b3f5a39ff894",  # v0.478: きあいのハチマキをつけた 2 匹以上が残りHPをなくしたとき、バトル場 → ベンチの順に 1 匹ずつコインを投げる（G40・G16）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -6002,6 +6039,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR144", 1): "sha256:4237f196fed8cdcda55e96666e02dc14f35c4547e03d9c4f80a2e4e9757ecf1d",  # v0.472: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR145", 1): "sha256:6adfcc0e5d41b732db9b3d1b63563846f3f0e6d53d99f8c542fc13a9f1073b11",  # v0.473: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR146", 1): "sha256:60c951c0866a28365c9ab779396b647e59fa55365f4b9b0c54681969a2e723fd",  # v0.477: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR147", 1): "sha256:ff04832465c4193f6796dcc09c4c1b6dda319f0e5959f8fcd427a6e0b9be5e10",  # v0.478: 開発用の部分的な集合
 })
 
 

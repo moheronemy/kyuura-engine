@@ -754,7 +754,8 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
     # ``_offer_exp_all``）
     exp_count = 1 if is_exp_all_group(exps) else len(exps)
     band_first = band_before_exp_all(res, offers, beams, bands, exps)  # v0.337: きあいのハチマキが先の続行規約（なければ None）
-    if len(offers) + len(beams) + len(bands) + exp_count > 1 and band_first is None:
+    bands_in_order = focus_bands_in_order(res, offers, beams, bands, exps)  # v0.478: 2 つ以上のきあいのハチマキを、並びの順に投げる続行規約（なければ None）
+    if len(offers) + len(beams) + len(bands) + exp_count > 1 and band_first is None and bands_in_order is None:
         # v0.61: こんじょうと［ファイナルビーム］・2 匹の［ファイナルビーム］など、きぜつするときに使える特殊能力の候補が 2 つ以上（G40 と同じ問い）。v0.81: きあいのハチマキ・
         # 学習装置（きぜつの判定の窓ではたらくどうぐ）も同じ窓の候補として数える（どれを先に処理するかで結果・コインの割り当てが変わる。ポケモンの番号・学習装置をつけたポケモン）
         raise res.question("multiple_ko_prevention", f"{[o[1].pokemon_id for o in offers + beams + bands]}・学習装置 {[e[2].pokemon_id for e in exps]}")
@@ -792,7 +793,15 @@ def _finish_attack(res: Resolution, use: tuple[int, int, str, int]) -> None:
         from ..conventions import record_application
 
         record_application(state, band_first, player=bands[0][0], pokemon_id=bands[0][1].pokemon_id)  # v0.337: すぐあとにきあいのハチマキのコイン
-    if bands:
+    if bands_in_order is not None:
+        # v0.478（決定用の一覧の Y1）: 1 匹ずつ、記録のあとにコイン。全員ぶん投げたあと、対戦ポケモンが「きぜつ」しないなら学習装置の機会はない。「うら」のポケモンは、あとの処理でいっしょにきぜつする
+        from ..conventions import record_application
+
+        for band in bands:
+            record_application(state, bands_in_order, player=band[0], pokemon_id=band[1].pokemon_id, element=FOCUS_BANDS_PATH)
+            if _focus_band(res, *band) and exps and exps[0][1] is band[1]:
+                exps = []
+    elif bands:
         survived = _focus_band(res, *bands[0])  # v0.81: きあいのハチマキ（決定を出さない。コインはここ）
         if band_first is not None and survived:
             exps = []  # v0.337: 「おもて」で「きぜつ」しないので、学習装置（「きぜつ」するとき）の機会はない。「うら」なら、このあと学習装置を聞く
@@ -952,6 +961,20 @@ def band_before_exp_all(res: Resolution, offers, beams, bands, exps):
     from ..conventions import continuation_for_path
 
     return continuation_for_path(res.state, QUESTIONS["multiple_ko_prevention"].code, "focus_band_then_exp_all")
+
+
+FOCUS_BANDS_PATH = "focus_bands_in_order"  # v0.478: G40・G16 の続行規約の経路（2 つ以上のきあいのハチマキ）
+
+
+def focus_bands_in_order(res: Resolution, offers, beams, bands, exps):
+    """v0.478（docs/play-convention-tr147-v0.478.md。G40・G16。決定用の一覧の Y1）: きぜつの判定の窓の候補が、同じ持ち主の 2 匹以上のきあいのハチマキ（と、その持ち主の対戦ポケモンの「きぜつ」の
+    学習装置）だけのとき、バトル場 → ベンチの並びの順に 1 匹ずつコインを投げる続行規約（なければ None）。``bands`` は並びの順（``kernel.knocked_out``）。ほかの候補が並ぶ場面には当てない。
+    状態を変えない。"""
+    if offers or beams or len(bands) < 2 or len({band[0] for band in bands}) != 1 or (exps and not is_exp_all_group(exps)):
+        return None
+    from ..conventions import continuation_for_path
+
+    return continuation_for_path(res.state, QUESTIONS["multiple_ko_prevention"].code, FOCUS_BANDS_PATH)
 
 
 def _focus_band(res: Resolution, owner: int, pokemon, attached, effect) -> bool:
