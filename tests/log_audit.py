@@ -3106,6 +3106,8 @@ def log_problems(state) -> list[str]:
         if e.get("retaliation"):
             ret = attack_window.get("ret")
             attacker_pid = ret["pokemon_id"] if ret is not None else None
+        elif e.get("secrete_poison"):
+            attacker_pid = (attack_window.get("secrete") or {}).get("pokemon_id")  # v0.469: 「どくをだす」のダメージを与えるのは、その効果を持つポケモン（ワザを使ったポケモンではない）
         else:
             attacker_pid = attack_window["pokemon_id"]
         receiver_pid = e["pokemon_id"] if "pokemon_id" in e else ids.get(e["pokemon"])
@@ -4456,7 +4458,7 @@ def log_problems(state) -> list[str]:
             return found
         if w is not None:
             if kind == "copy_attack":
-                w["key"], w["terms"] = e["copied"], v110_text_terms(e["copied"])
+                w.update(key=e["copied"], terms=v110_text_terms(e["copied"]), coins=[])  # v0.469: 写すワザ自身のコインは数えない
             elif kind in ("confusion_damage", "attack_failed"):
                 w["interrupted"] = True
             elif kind == "coin_flip" and e.get("source") == "attack" and e["player"] == w["player"]:
@@ -4605,7 +4607,7 @@ def log_problems(state) -> list[str]:
         if _te1_coins(e, w["pokemon_id"]):
             w["any_color"] = e.get("energy_type")  # v0.406: どの色も数える色（規約の記録）
         if kind == "copy_attack":
-            w["key"] = e["copied"]
+            w.update(key=e["copied"], coins=[], draws=[])  # v0.469: 写すワザ（「おおきくゆびをふる」など）自身のコインは数えない
         elif kind == "confusion_damage" or (kind == "attack_failed" and e.get("reason") in ("attack_check", "baby_rule")):
             w["failed"] = True  # v0.436: 説明の処理の前の失敗（こんらん・手順 4・ベイビィポケモンのルール）
         elif kind == "coin_flip" and e.get("source") == "attack" and e.get("effect") == w["key"]:
@@ -6332,7 +6334,7 @@ def log_problems(state) -> list[str]:
                                 "opp_active": active_of.get(1 - e["player"]), "coins": []}
         elif w is not None:
             if kind == "copy_attack":
-                w.update(key=e["copied"], events=[])
+                w.update(key=e["copied"], events=[], coins=[])  # v0.469: 同じ
             elif kind == "coin_flip" and e.get("source") == "attack":
                 w["coins"].append(e["result"])
             w["events"].append((kind, e))
@@ -9109,6 +9111,7 @@ def log_problems(state) -> list[str]:
             else:
                 v126["flash"].setdefault(e["trainer_card"], []).append(e["owner"])
                 v126["marks"][e["owner"]] = list(prior["cards"])
+                v126["covered"][e["owner"]] = []  # v0.469: いちばん上の 5 枚をおもてにしたので、その上にうらのカードはない
             v126["pending_look"] = None
         elif kind in ("look_at_hand", "exchange_selected", "cards_exchanged") and isinstance(_trainer_effect_of(state, e.get("trainer_card")), E.SwapPleaseTrainer):
             # v0.130: とりかえっこプリーズ。使ったプレイヤーが相手の手札を見て選び、相手が使ったプレイヤーの手札を見て選ぶ。交換が成立したら、2 枚を受け取ったプレイヤーの手札に移し、
@@ -12454,6 +12457,7 @@ def s2a_problems(state) -> list[str]:
                 problems.append(f"{where} の {i} 番の、うらで置く規約の記録（プレイヤー {e.get('player')!r}）のすぐあとに、その山札の上に置いた記録がない")
             if kind == "flash_face_up" and prior43 is not None and prior43["kind"] == "arrange_deck_top" and prior43.get("owner") == e.get("owner") and e.get("owner") in (0, 1):
                 marks43[e["owner"]] = list(prior43["cards"])
+                covered43[e["owner"]] = []  # v0.469: いちばん上の 5 枚をおもてにしたので、その上にうらのカードはない
             elif kind == "shuffle" and e.get("player") in (0, 1):
                 marks43[e["player"]] = []
                 covered43[e["player"]] = []
