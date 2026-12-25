@@ -17755,6 +17755,19 @@ def same_condition_bench(run: AttackRun, targets) -> tuple[int, ...]:
     return tuple(labels)
 
 
+def attack_hand_bench_minefield(state: GameState, owner: int):
+    """v0.473（docs/play-convention-tr145-v0.473.md。HB1。決定用の一覧の V1）: ワザで手札からプレイヤー ``owner`` のベンチに出したポケモンに、ロケット団の爆発ジムのコインを投げる続行規約の照会の結果。
+    ジムがない・規約がない・控えに使える［ベンチガード］がある（ワザの処理の途中に、使うかを聞けない）なら None。状態を変えない。"""
+    from ..conventions import continuation_for
+
+    if E.stadium_of(state, E.BenchEntryDamageStadium) is None:
+        return None
+    bench = state.players[owner].bench
+    if any(E.bench_guard_holders(state, owner, pokemon) for pokemon in bench) or len(bench) == 1 and any(isinstance(slot.effect, E.TakeBenchDamageInstead) for slot in E.powers_of(state, bench[0])):
+        return None
+    return continuation_for(state, E.ATTACK_HAND_BENCH_REACTION_CODE)
+
+
 def attack_hand_bench_reaction(state: GameState, owner: int) -> str | None:
     """v0.121（HB1）: プレイヤー ``owner`` の手札のたね・ベイビィポケモンをワザの効果でベンチに出すとき、手札から出したことへの場の反応・特殊能力を止める効果の範囲がかかわるなら、その名前
     （公開の情報だけで決める。手札の中身によらない）。なければ None。状態を変えない。"""
@@ -17762,7 +17775,7 @@ def attack_hand_bench_reaction(state: GameState, owner: int) -> str | None:
 
     if E.hot_plates(state):
         return "［ヒートプレート］"
-    if E.stadium_of(state, E.BenchEntryDamageStadium) is not None:
+    if E.stadium_of(state, E.BenchEntryDamageStadium) is not None and attack_hand_bench_minefield(state, owner) is None:
         return "ロケット団の爆発ジム"
     if goop_gas_effects(state) or E.strange_gas_effects(state, owner) or any(r.kind == E.ATTACK_FIELD_POWER_SUPPRESSION for r in state.trainer_effects):
         return "特殊能力を止める効果"
@@ -17789,7 +17802,18 @@ def place_from_hand_in_attack(run: AttackRun, owner: int, cards: tuple[int, ...]
     """v0.121: プレイヤー ``owner`` の手札のカード ``cards``（手札の並びの順）を、ワザの効果で ``owner`` のベンチの最後に出す（``zones.hand_to_bench_by_effect`` の ``effect``。ログ
     ``attack_bench_from_hand``。選ぶ人は ``chooser``）。出したポケモン（場の番号の個体）を返す。場に出たときの特殊能力を持つカードは、呼ぶ側が選べるが選ぶと止める選択にしている。"""
     attacker = run.attacker()
-    return hand_to_bench_by_effect(run.state, owner, cards, chooser=chooser, effect=str(run.key), attacker=run.player, attacker_pokemon_id=attacker.pokemon_id)
+    lookup = attack_hand_bench_minefield(run.state, owner)
+    if lookup is None:
+        return hand_to_bench_by_effect(run.state, owner, cards, chooser=chooser, effect=str(run.key), attacker=run.player, attacker_pokemon_id=attacker.pokemon_id)
+    # v0.473: 1 匹出すごとに、持ち主が爆発ジムのコインを投げ、「うら」ならすぐにダメージ（エリカの香水と同じ ``effects.bench_entry_damage``）。そのあと、次のポケモンを出す
+    from ..conventions import record_application
+
+    placed: tuple[PokemonInPlay, ...] = ()
+    for card in cards:
+        placed += hand_to_bench_by_effect(run.state, owner, (card,), chooser=chooser, effect=str(run.key), attacker=run.player, attacker_pokemon_id=attacker.pokemon_id)
+        record_application(run.state, lookup, player=run.player, source=str(run.key), target_owner=owner, pokemon_id=placed[-1].pokemon_id, card=run.state.stadium.card)
+        E.bench_entry_damage(run.state, owner, placed[-1])
+    return placed
 
 
 @dataclass(frozen=True)

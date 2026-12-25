@@ -2172,6 +2172,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-HP-POWER-WEAKENED-KNOCKOUT@1: 最大HPを大きくする特殊能力（［ガスのからだ］）の大きくする数が、トレーナーの処理か「にげる」のエネルギーの支払いでへり、最大HP がのっているダメージ以下に下がったポケモンは、そのトレーナーを使い終わったすぐあと・「にげる」のすぐあとに「きぜつ」する。ほかの場面は、PC-REACTION-SWITCH-MAX-HP-KNOCKOUT@1 と同じ。",
      "reading": "停止コード UNRESOLVED_MAX_HP_DROP（MH1）で止める場面のうち、v0.434 の経路と、［ガスのからだ］の大きくする数がトレーナーの処理（経路 hp_power_trainer）・「にげる」の支払い（経路 hp_power_retreat）でへるとき。ほかの場面・厳密側の停止は active のまま"},
 ]
+# v0.473（docs/play-convention-tr145-v0.473.md）: ワザで手札からベンチに出したポケモンにも、「ロケット団の爆発ジム」のコインを投げる続行規約の採用（2026-12-25 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.470.md の V1 の案 A）。この記録は実装と同じ単位で入力へ
+TR145_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-25",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.470.md の V1 の案 A: コインを投げる。1 匹出すごとに、そのポケモンの持ち主が投げ、「うら」ならすぐに 20 ダメージ。そのあと、次のポケモンを出す。わるいヘルガーの「ぶきみなとおぼえ」にもまとめて当て、入れ替える前にコインを投げる。入れ方は続行規約・1 項目 1 版。規約 PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1・集合 CS-KYUURA-PLAY-TR145@1・TR145 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR145-SET", "source": TR145_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR145@1（CS-KYUURA-PLAY-TR144@1 の 110 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR145@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR145-MINEFIELD-ON-ATTACK-HAND-BENCH", "source": TR145_AGREEMENT_SOURCE,
+     "statement": "PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1: ワザの効果で、手札の「たねポケモン」「ベイビィポケモン」をベンチに出すときも、「ロケット団の爆発ジム」が場にあれば、1 匹出すごとに、そのポケモンの持ち主がコインを投げ、「うら」ならすぐに 20 ダメージ。",
+     "reading": "停止コード UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）で止める場面のうち、ロケット団の爆発ジムだけがかかわるとき（programs.attack_hand_bench_minefield）。ほかの場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2344,6 +2356,8 @@ DECISION_STATUS = {
                                      "厳密側は未決のまま。v0.328: UNRESOLVED_PREVENTED_COIN_DAMAGE（v0.4b）のうち、先に選んだ 1 匹へのダメージだけを決めるコインの経路を、CS-KYUURA-PLAY-TR49@1 の規約 PC-NULLIFIED-DAMAGE-COIN-FLIPPED@1（v0.269 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま。v0.334: UNRESOLVED_EVADED_EFFECT_COIN（T19b）のうち、「おもて」と「うら」で別の特殊状態にするコインの経路を、CS-KYUURA-PLAY-TR55@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED-EXTENDED@1（v0.270 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま。v0.338: UNRESOLVED_COUNTER_TRANSFER_PROTECTED（CX1）のうち、自分の側からとりのぞいて相手にのせるワザを、CS-KYUURA-PLAY-TR59@1 の規約 PC-COUNTER-SHIFT-OWN-SIDE-ONLY@1（自分の側だけとりのぞく）として採用。取り替える・のせかえるワザ・厳密側は未決のまま。v0.358: UNRESOLVED_EVADED_EFFECT_COIN（T19b）のうち、2 つ以上の特殊状態を決めるワザ全体のコインと、ダメージの決まった「どく」のコインの経路を、CS-KYUURA-PLAY-TR67@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED-STATUSES@1（v0.334 の規約と入れかえ）として採用。ほかの箇所・厳密側は未決のまま")},
     "DEC-EXISTING-USER-SPECS": {"status": "partly_agreed", "agreements": ["AGR-MODE-BASELINE-USER"],
                                 "note": "利用者指定（12 件・USER-ID 9 つ）は基礎集合に入れる。エンジンの簡略化・実装上の仮定・データの訂正の扱いは DEC-BASELINE-NONUSER・DEC-CARD-DATA-CORRECTIONS で未決"},
+    # v0.473（docs/play-convention-tr145-v0.473.md）: 族 PF-REACTION-DURING-PROCESS の、はじめての採用
+    "DEC-REACTION-READINGS": {"status": "partly_agreed", "agreements": [], "note": "処理の途中の反応の族。族の全体の決定はない"},
 }
 DECISION_STATUS["DEC-NULLIFIED-COINS"]["agreements"].append("AGR-PLAY-TR78-EVADED-EFFECT-COIN-FLIPPED-CARDS")  # v0.372
 DECISION_STATUS["DEC-NULLIFIED-COINS"]["note"] += "。v0.372: UNRESOLVED_EVADED_EFFECT_COIN（T19b）のうち、エネルギーのトラッシュ・カードをもどす効果・自分のカウンターをとりのぞいたあとの特殊状態を決めるコインを、CS-KYUURA-PLAY-TR78@1 の規約 PC-EVADED-EFFECT-COIN-FLIPPED-CARDS@1（コインは説明どおり投げ、結果は使わない。v0.358 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
@@ -2480,6 +2494,8 @@ DECISION_STATUS["DEC-TEXT-READINGS"]["agreements"].append("AGR-PLAY-TR143-SELF-E
 DECISION_STATUS["DEC-TEXT-READINGS"]["note"] += "。v0.471: UNRESOLVED_SELF_EXCLUDING_POWER_COPIES（DF1）のうち、受けるワザのダメージの計算の箇所を、CS-KYUURA-PLAY-TR143@1 の規約 PC-SELF-EXCLUDING-DAMAGE-POWERS-ONE-WORKS@1（1 つだけはたらく。ダメージは「-30」。同じ書き方の、アンノーン[N] の［NORMAL df］とアンノーンM の［METAL df］にもまとめて当てる。どちらのアンノーンがはたらいても結果が同じときだけ当てる。v0.272 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR144-HP-POWER-WEAKENED-KNOCKOUT")  # v0.472
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.472: UNRESOLVED_MAX_HP_DROP（MH1）のうち、［ガスのからだ］の最大HP がトレーナー・「にげる」で下がる場面を、CS-KYUURA-PLAY-TR144@1 の規約 PC-HP-POWER-WEAKENED-KNOCKOUT@1（カードを使い終わったすぐあとに、きぜつさせる。相手がサイドを 1 枚取り、番は続く。同じように止まる、ほかのカードと「にげる」にもまとめて当てる。v0.434 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-REACTION-READINGS"]["agreements"].append("AGR-PLAY-TR145-MINEFIELD-ON-ATTACK-HAND-BENCH")  # v0.473
+DECISION_STATUS["DEC-REACTION-READINGS"]["note"] += "。v0.473: UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）のうち、ロケット団の爆発ジムだけがかかわる場面を、CS-KYUURA-PLAY-TR145@1 の規約 PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1（コインを投げる。1 匹出すごとに、そのポケモンの持ち主が投げ、「うら」ならすぐに 20 ダメージ。そのあと、次のポケモンを出す。わるいヘルガーの「ぶきみなとおぼえ」にもまとめて当て、入れ替える前にコインを投げる）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5176,6 +5192,17 @@ UPDATES = [
                          'UNRESOLVED_MAX_HP_DROP の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR144-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.473.0',
+     'work': 'ワザで手札からベンチに出したポケモンにも、「ロケット団の爆発ジム」のコインを投げる続行規約 1 件（HB1。決定用の一覧の V1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR145@1）',
+     'document': 'docs/play-convention-tr145-v0.473.md',
+     'base': {'commit': 'ecde3e7', 'branch_of_base': 'main（0.472.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR145-* の 2 項目（2026-12-25。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-REACTION-READINGS の合意・注記）',
+                         'UNRESOLVED_ATTACK_HAND_BENCH_REACTION の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR145-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

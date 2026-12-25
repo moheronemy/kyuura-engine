@@ -1,0 +1,47 @@
+{
+ "format": "kyuura-play-convention-tr145/1",
+ "date": "2026-12-25",
+ "document": "docs/play-convention-tr145-v0.473.md",
+ "branch": "claude/v1-minefield-attack-hand-bench-v0473",
+ "base_commit": "ecde3e7",
+ "engine_version": "0.473.0",
+ "decision": {
+  "date": "2026-12-25",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.470.md",
+  "item": "V1",
+  "statements": [
+   "案 A: コインを投げる。1 匹出すごとに、そのポケモンの持ち主が投げ、「うら」ならすぐに 20 ダメージ。そのあと、次のポケモンを出す。わるいヘルガーの「ぶきみなとおぼえ」にもまとめて当て、入れ替える前にコインを投げる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-MINEFIELD-ON-ATTACK-HAND-BENCH",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:d31a080230b8c287af33ca03e649de60717d9abb58ef1b4aa4f144bbf693f660",
+  "scenes": [
+   "UNRESOLVED_ATTACK_HAND_BENCH_REACTION"
+  ],
+  "paths": [],
+  "rulings": "HB1",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id",
+   "card"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR145",
+  "version": 1,
+  "digest": "sha256:6adfcc0e5d41b732db9b3d1b63563846f3f0e6d53d99f8c542fc13a9f1073b11",
+  "members": 111,
+  "based_on": "CS-KYUURA-PLAY-TR144@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

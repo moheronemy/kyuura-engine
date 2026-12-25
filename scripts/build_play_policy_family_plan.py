@@ -1774,6 +1774,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MAX_HP_DROP'],
      'note': 'MH1 の規約に、最大HPを大きくする特殊能力の大きくする数がトレーナー・「にげる」でへる経路を加えたもの'},
 })
+# v0.473（docs/play-convention-tr145-v0.473.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.470.md）の V1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-MINEFIELD-ON-ATTACK-HAND-BENCH": {'on': '2026-12-25',
+     'by': 'user',
+     'version': '0.473.0',
+     'set': ['CS-KYUURA-PLAY-TR145', 1],
+     'document': 'docs/play-convention-tr145-v0.473.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.470.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-MINEFIELD-ON-ATTACK-HAND-BENCH', 1],
+     'scenes': ['UNRESOLVED_ATTACK_HAND_BENCH_REACTION'],
+     'note': 'ワザの効果で手札からベンチに出したポケモンと、爆発ジムのコインの規約'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
