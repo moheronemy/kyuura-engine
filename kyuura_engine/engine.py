@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import dataclasses
 import random
+from collections import Counter
 from typing import Callable, Sequence
 
 from .cards import BABY_STAGE, EVOLUTION_STAGES, CardPool, EnergyType, load_card_pool
@@ -4585,6 +4586,7 @@ def _trainer_effect_problems(state: GameState) -> list[str]:
         return [f"期限のあるトレーナーの効果 {records!r} がタプルではない"]
     problems: list[str] = []
     keys = []
+    reusable = set()  # v0.484: トレーナーカードで与えた効果の組。使ったカードを手札にもどして、同じ番にもう一度使うと、同じ組の効果が 2 つになる（それぞれはたらく）
     for record in records:
         if not isinstance(record, TrainerTurnEffect):
             problems.append(f"期限のあるトレーナーの効果 {record!r} の型が TrainerTurnEffect ではない")
@@ -4673,6 +4675,7 @@ def _trainer_effect_problems(state: GameState) -> list[str]:
                 problems.append(f"{where} が、与えた番 {record.created_turn}〜消える番 {record.expires_turn} の外の今の番 {state.turn_number} に残っている")
             keys.append(_turn_effect_key(record.player, record.source_card, record.expires_turn, record.kind, record.pokemon_id))
             continue
+        reusable.add(_turn_effect_key(record.player, record.source_card, record.expires_turn, record.kind, record.pokemon_id))
         if record.attack_index is not None:
             problems.append(f"{where} にワザの位置 {record.attack_index!r} がある（ワザで与えた効果だけ）")
         entry = state.effects.trainer_entry(record.card_id)
@@ -4697,11 +4700,11 @@ def _trainer_effect_problems(state: GameState) -> list[str]:
         if card is None or card.card_id != record.card_id or card.owner != record.player:
             problems.append(f"{where} の使ったトレーナーのカード {record.source_card!r} が、使ったプレイヤーのそのカードではない")
         keys.append(_turn_effect_key(record.player, record.source_card, record.expires_turn, record.kind, record.pokemon_id))
-    if len(set(keys)) != len(keys):
+    if any(count > 1 and key not in reusable for key, count in Counter(keys).items()):
         # v0.122: 特殊能力の効果は使ったポケモンの番号でも分ける（［げんしのゆめ］を使ったオムナイトのカードが、同じ番に［かせきか］で手札にもどり、別のなにかの化石に重ねられて
         # もう一度使うと、同じカード・同じ消える番の記録が 2 つになる）
         problems.append(f"同じカードで与えた期限のあるトレーナーの効果が重なっている {keys}")
-    added: dict[tuple, dict] = {}
+    added: dict[tuple, list[dict]] = {}  # v0.484: 同じ組の効果のログ（新しい順）
     removed: set[tuple] = set()
     starts = 0
     # v0.114: 見るログの番の数は、効果の期間（消える番 − 与えた番）のいちばん長いもの + 1（ブビィの「モクモク」は 2（次の自分の番の終わり）なので、今の番・前の番・前の前の番）。
@@ -4715,16 +4718,17 @@ def _trainer_effect_problems(state: GameState) -> list[str]:
                 break
         elif kind == "trainer_effect_added":
             added.setdefault(_turn_effect_key(event.get("player"), event.get("trainer_card"), event.get("expires_turn"), event.get("effect_kind"), event.get("pokemon_id")),
-                             event)
+                             []).append(event)
         elif kind == "trainer_effect_removed":
             removed.add((event.get("player"), event.get("trainer_card"), event.get("expires_turn")))
     # 消したログは使ったポケモンの番号を書かない（特殊能力の効果は期限でだけ消え、同じカード・同じ消える番の記録はいっしょに消える）
-    live = {key for key in added if key[:3] not in removed and key[2] >= state.turn_number}
-    if live != set(keys):
+    live = Counter({key: len(events) for key, events in added.items() if key[:3] not in removed and key[2] >= state.turn_number})
+    if live != Counter(keys):
         problems.append(f"期限のあるトレーナーの効果 {sorted(keys)} が、ログで与えてまだ消していない効果 {sorted(live)} と違う")
     for record in records:
-        event = added.get(_turn_effect_key(record.player, record.source_card, record.expires_turn, record.kind, record.pokemon_id)) \
+        events = added.get(_turn_effect_key(record.player, record.source_card, record.expires_turn, record.kind, record.pokemon_id)) \
             if isinstance(record, TrainerTurnEffect) else None
+        event = events[0] if events else None
         if event is not None and (event.get("effect_kind"), event.get("card_id")) != (record.kind, record.card_id):
             problems.append(f"プレイヤー {record.player} のトレーナーの効果 {record!r} が、与えたログ {event!r} と合わない")
         elif event is not None and record.kind in (ATTACK_FIELD_POWER_SUPPRESSION, ATTACK_FIELD_WEAKNESS_IMMUNITY) and (
