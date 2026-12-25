@@ -32927,7 +32927,8 @@ class OpponentChoosesMySwitchThenISwitchTheirs(TrainerEffect):
         blocked = self._blocked(state, use) if stage == 1 else ()
         if tuple(decision.context_value("unresolved_choices", ())) != tuple(blocked):
             problems.append(f"{what}の選ぶと止める選択 {decision.context_value('unresolved_choices', ())} が {blocked} ではない")
-        if stage == 1 and not any(e["kind"] in ("switch", "trainer_switch_skipped", "leave_prevented") and e["player"] == use.player
+        # v0.485: ［でんせつのからだ］で使ったプレイヤーの側が入れ替わらなかったログ（trainer_effect_blocked。ワープポイントと同じ）も、段階 0 を終えた印
+        if stage == 1 and not any(e["kind"] in ("switch", "trainer_switch_skipped", "leave_prevented", "trainer_effect_blocked") and e["player"] == use.player
                                   for e in _last_trainer_events(state, use)):
             problems.append(f"{what}の段階 1 の決定が、使ったプレイヤーの側の入れ替えのまえに出ている")
         return problems
