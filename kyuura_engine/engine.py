@@ -5280,10 +5280,12 @@ def _power_decision_problems(state: GameState, d) -> list[str]:
     if found is None or found[0] != player:
         return problems + [f"特殊能力の決定の続きのポケモン {pokemon_id!r} が、プレイヤー {player!r} の場にいない"]
     pokemon = found[1]
-    # v0.49: 特殊能力を印刷したカード（``power_card``。なければいちばん上のカード）。いちばん上のカードでないのは「ばける」でのせたカードだけ
+    # v0.49: 特殊能力を印刷したカード（``power_card``。なければいちばん上のカード）。いちばん上のカードでないのは「ばける」でのせたカードと、v0.486 から、変身して同じカードとして
+    # あつかうカード（［へんしん］・［すごいへんしん］で写した特殊能力。処理のあいだは固定した姿）だけ
     power_card = d.context_value("power_card")
-    if power_card is not None and (power_card == pokemon.card or power_card != pokemon.disguise):
-        return problems + [f"特殊能力の決定の続きの特殊能力のカード {power_card!r} が、ポケモン {pokemon_id} の「ばける」でのせたカードではない"]
+    form = current_form(state, pokemon)
+    if power_card is not None and (power_card == pokemon.card or (power_card != pokemon.disguise and not (form.kind in COPIED_FORMS and form.card == power_card))):
+        return problems + [f"特殊能力の決定の続きの特殊能力のカード {power_card!r} が、ポケモン {pokemon_id} の「ばける」でのせたカード・変身して同じカードとしてあつかうカードではない"]
     definition = state.card_def(pokemon.card if power_card is None else power_card)
     if definition.id != card_id:
         return problems + [f"特殊能力の決定の続きのカード id {card_id!r} が、ポケモン {pokemon_id} の特殊能力のカード {definition.id} と違う"]
