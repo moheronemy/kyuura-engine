@@ -19728,6 +19728,7 @@ class SwitchBothActivesTrainer(TrainerEffect):
 
     text: str
     implementation_id = "switch_both_actives_trainer"
+    switches_only: ClassVar[bool] = True  # v0.514
 
     def check(self, definition: CardDefinition) -> list[str]:
         problems = _require_text(definition, self.text, self)
@@ -32880,6 +32881,7 @@ class OpponentChoosesMySwitchThenISwitchTheirs(TrainerEffect):
 
     text: str
     implementation_id = "opponent_chooses_my_switch_then_i_switch_theirs"
+    switches_only: ClassVar[bool] = True  # v0.514
 
     def check(self, definition: CardDefinition) -> list[str]:
         return _require_v080_text(definition, self.text, self, "相手プレイヤーに、あなたの控えポケモンを1匹選ばせ", "その後、相手の控えポケモンを1匹選び",
@@ -36165,11 +36167,21 @@ def settle_miracle_energy(state: GameState) -> None:
             "miracle_energy_discarded", player=o, card=u, pokemon=p.card, pokemon_id=p.pokemon_id, reason="not_shining_or_light"))
 
 
+def miracle_settles_in_decision(state: GameState) -> bool:
+    """v0.514（docs/miracle-energy-between-switches-v0.514.md）: 待っている決定が、控えポケモンを選ぶだけの入れ替えのトレーナー（``switches_only``。ポケモンぎゃくしめい・ワープポイント）のものか。
+    選べるもの・答えのあとの処理がエネルギーカードを使わないので、決定を待つあいだでも、操作の終わりにミラクルエネルギーをトラッシュできる。"""
+    use = state.trainer_in_use
+    if state.decision is None or state.decision.kind != SELECT_POKEMON or use is None:
+        return False
+    entry = state.effects.trainer_entry(state.cards[use.card].card_id)
+    return entry is not None and getattr(entry.effect, "switches_only", False)
+
+
 def miracle_pending_problem(state: GameState) -> tuple[str, str] | None:
     """v0.85: 決定を待っている間に、「ひかる」「やさしい」でないポケモンにミラクルエネルギーがついている（トラッシュする時が、効果の途中に来た）なら、エンジンの未対応
     （``UNSUPPORTED_MIRACLE_ENERGY_DURING_EFFECT``。決定の選べるもの・途中の計算がそのカードを使うかもしれないので、効果の途中で動かさない）。今の写しの効果の途中の決定では
     起こらない（ミラクルエネルギーをつけ替える効果はどれも MEC1 で止まるか、決定のあとに動かす）。"""
-    if state.decision is None or miraculous_wind_sources(state):
+    if state.decision is None or miraculous_wind_sources(state) or miracle_settles_in_decision(state):
         return None
     for _, pokemon, uid in miracle_cards_in_play(state):
         if not _face_down_safe_light(state, pokemon):

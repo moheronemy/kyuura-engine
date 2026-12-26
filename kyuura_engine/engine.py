@@ -142,7 +142,7 @@ from .effects import (
     energy_unit_count,
     applicable_entry_power,
     offer_entry_power,
-    forced_entry_check, miracle_pending_problem, settle_miracle_energy, energy_attach_target_check, wild_growth_ambiguities, wild_growth_error,
+    forced_entry_check, miracle_pending_problem, miracle_settles_in_decision, settle_miracle_energy, energy_attach_target_check, wild_growth_ambiguities, wild_growth_error,
     settle_color_effects,
     poison_mist_upkeep,
     ko_prevention_power,
@@ -1009,7 +1009,7 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         pending = miracle_pending_problem(new)
         if pending is not None:
             raise UnsupportedError(*pending)
-        if new.decision is None:
+        if new.decision is None or miracle_settles_in_decision(new):  # v0.514: 控えを選ぶだけの決定なら、待っているあいだでも
             settle_miracle_energy(new)
         # v0.117（docs/retreat-return-active-powers-v0.117.md 5 章）: ［でんせつのからだ］。まきちらせ!ベトベトガスと同じ時にかかわるなら LB2。決定を待つあいだにトラッシュするカードが
         # あればエンジンの未対応。なければコマンドの終わりに、バトル場で力がはたらくポケモンについているトレーナーカードをトラッシュする（読み取りの問い合わせの中ではトラッシュしない）
