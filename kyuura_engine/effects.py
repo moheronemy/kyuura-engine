@@ -16479,13 +16479,22 @@ def _recall_options(state: GameState, owner: int, pokemon: PokemonInPlay, form: 
     return options
 
 
+def link_hidden_supplier(state: GameState, owner: int, pokemon: PokemonInPlay) -> PokemonInPlay | None:
+    """v0.492: はたらいている［サイコリンク］で ``pokemon`` にワザを供給するかが決まらない、自分の場のうらのカード（マチスの秘策。タイプ・ワザは FD1）。なければ None。"""
+    if not state.face_down_cards or not link_types(state, owner, pokemon):
+        return None
+    return next((supplier for supplier in state.players[owner].in_play() if supplier is not pokemon and state.is_face_down(supplier)), None)
+
+
 def _link_options(state: GameState, owner: int, pokemon: PokemonInPlay, form: Form) -> list[AttackOption]:
+    """［サイコリンク］で持つワザ。v0.492: うらのカードのワザは、だれにも指せないので並べない（おもてのポケモンのワザは、うらのカードによらず決まる）。うらのカードを指した使用は
+    ``checks.attack_request`` が、ほかの効果がこのポケモンの持つワザから選ぶときは ``held_attack_keys`` が、FD1 で止める。"""
     types = link_types(state, owner, pokemon)
     if not types:
         return []
     options = []
     for supplier in state.players[owner].in_play():
-        if supplier is pokemon:
+        if supplier is pokemon or state.is_face_down(supplier):
             continue
         matches = [color in types for color in type_readings(state, supplier)]
         if not any(matches):
@@ -16708,6 +16717,11 @@ def held_attack_keys(state: GameState, pokemon: PokemonInPlay) -> tuple[list[tup
     """
     order: list[AttackKey] = []
     problems: dict[AttackKey, tuple[str, str] | None] = {}
+    located = state.find_pokemon(pokemon.pokemon_id)
+    if located is not None and link_hidden_supplier(state, located[0], pokemon) is not None:
+        from .errors import HiddenPropertyRead
+
+        raise HiddenPropertyRead("attacks")  # v0.492: うらのカードのワザも持つかが決まらない（v0.491 までと同じく、選ぶ効果は受け付けない）
     for option in available_attacks(state, pokemon):
         problem = option.problem if option.problem is not None and option.problem[0] in TYPE_READING_CODES else None
         if option.route in PERMISSION_ROUTES:
