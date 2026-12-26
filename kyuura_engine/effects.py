@@ -44538,7 +44538,10 @@ class DiscardFieldEnergyThenCoinsDamage(AttackEffect):
         return DamageProfile(opponent=tuple(self.per * heads for heads in range(count + 1)))
 
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
-        expected = tuple(uid for pokemon in state.players[use.player].in_play() for uid in attached_basic_energy(state, pokemon, self.energy_type))
+        # v0.507: 要素（``programs.OptionalDiscardForBonus``）と同じ並び（ワザを使ったポケモン → ベンチ）で、変身したメタモンの、続行規約（TE1）を当てた記録があれば、ついているどのカードも
+        expected = tuple(uid for pokemon in state.players[use.player].in_play()
+                         for uid in (pokemon.energy if transform_any_color_recorded(state, pokemon, TRANSFORM_DISCARD_BONUS_PATH, self.energy_type)
+                                     else attached_basic_energy(state, pokemon, self.energy_type)))
         problems = _decision_form(decision, _label(state, use), kind=DISCARD_ENERGY, player=use.player, choices=(0, len(expected)), options=expected)
         return problems + ([f"「{_label(state, use)}」の決定に選べるカードがない（決定を出さないはず）"] if not expected else [])
 
@@ -45391,7 +45394,9 @@ class DiscardEnergyUpToThenAllocateToOpponentPokemon(AttackEffect):
         if decision.kind == ALLOCATE_DAMAGE:
             return allocation_decision_problems(state, use, decision, scope=TARGET_IN_PLAY, per=self.per, max_units=self.max_cards)
         _, attacker = state.find_pokemon(use.pokemon_id)
-        options = attached_basic_energy(state, attacker, self.energy_type)
+        # v0.507: 変身したメタモンの、続行規約（TE1）を当てた記録があれば、ついているどのカードも（要素と同じ）
+        options = (list(attacker.energy) if transform_any_color_recorded(state, attacker, TRANSFORM_DISCARD_BONUS_PATH, self.energy_type)
+                   else attached_basic_energy(state, attacker, self.energy_type))
         return _decision_form(decision, _label(state, use), kind=DISCARD_ENERGY, player=use.player, choices=(0, min(self.max_cards, len(options))), options=options)
 
 
