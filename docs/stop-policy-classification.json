@@ -22801,7 +22801,7 @@
     "kyuura_engine/conventions.py:1957",
     "kyuura_engine/effects.py:23503",
     "kyuura_engine/resolution/questions.py:368",
-    "kyuura_engine/zones.py:1603"
+    "kyuura_engine/zones.py:1605"
    ],
    "implementation_sites_total": 4,
    "current_stop": [
@@ -22811,7 +22811,7 @@
       "kyuura_engine/conventions.py:1957",
       "kyuura_engine/effects.py:23503",
       "kyuura_engine/resolution/questions.py:368",
-      "kyuura_engine/zones.py:1603"
+      "kyuura_engine/zones.py:1605"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
