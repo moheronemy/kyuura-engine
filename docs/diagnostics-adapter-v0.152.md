@@ -45,7 +45,7 @@
 コード表（`kyuura_engine/data/diagnostic_catalog.json`）は `scripts/build_diagnostic_catalog.py` が作ります（手で直さない。`--check` が漏れと違いを見つける）。
 
 - 中身: エンジンが返す元のコード 479 個 → 分類・事例・決まった文。停止の方針の台帳の停止コード 356（研究上の停止 316・実行時の停止 40。台帳の分類 C → 未裁定、B → 技術的制限 5、A → 未対応 31・互換性 3（仕様案の `compatibility_codes`）、E は理由を書いた `UNRESOLVED_RULING` だけ）と、台帳の外のコード 123（`IllegalActionError` の 120・`STATE_INTEGRITY`・`INVALID_DECK`・`INVALID_CONVENTION_SET`）。台帳の外のコードは台帳に加えていない（別の集合）
-- 不正な操作のコードはエンジンのソースの `IllegalActionError(...)` から集める。f 文字列・変数・タプルの展開の呼び出し箇所（9 か所）は `DYNAMIC_SITES` に作りうるコードを書く。表にない動的な呼び出し箇所・ソースにない表の行は `--check` の問題になる。関数の中の変数を定数として読まない（大文字のモジュール・クラス直下の定数だけ）
+- 不正な操作のコードはエンジンのソースの `IllegalActionError(...)` から集める。f 文字列・変数・タプルの展開の呼び出し箇所（9 か所）は `DYNAMIC_SITES` に作りうるコードを書く（v0.510 から、続行規約の拒否を作る関数のコードは、その呼び出しの引数から集める）。表にない動的な呼び出し箇所・ソースにない表の行は `--check` の問題になる。関数の中の変数を定数として読まない（大文字のモジュール・クラス直下の定数だけ）
 - 事例: 場面の索引でコードの場面が 1 つなら、その場面を事例にする。2 つ以上（9 コード。`UNRESOLVED_STATED_CARDS_SHORT` など）は選ばない（`not_identified`）
 - 分類の手順（`diagnostics.classify_error`）: EngineError でない例外 → `internal_error`。EngineError は、コードが表にあり、例外の型の区分（`illegal`・`unsupported`・`state_integrity`・`deck_validation`・`convention_set`）が表の `raised_as` にあるときだけその行の分類。どちらかが合わなければ `unmapped`（`DIAGNOSTIC_UNMAPPED`。元のコードは検証者用の記録だけ）。接頭辞・例外の型の名前からは推測しない
 - 停止（`Phase.HALTED`）の `halt.code` も同じ表で引く（停止の文は「止めました」の文。不正な操作・状態の不整合のコードでの停止は対応漏れ）

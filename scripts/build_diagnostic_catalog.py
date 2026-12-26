@@ -50,7 +50,8 @@ FIXED_CODES = {
     "INVALID_CONVENTION_SET": ("invalid_input", ("convention_set",), "ConventionSetError（conventions.py）"),
 }
 
-# IllegalActionError の動的な呼び出し箇所: (ファイル, 囲む関数, 引数の式) → 作りうるコード、または ("from_function", ファイル, 関数)
+# IllegalActionError の動的な呼び出し箇所: (ファイル, 囲む関数, 引数の式) → 作りうるコード、("from_function", ファイル, 関数)、または
+# ("from_argument", 関数, 引数の位置)（エンジンの中のその関数の呼び出しが、その位置に渡すコード。v0.510）
 DYNAMIC_SITES = {
     ("kyuura_engine/effects.py", "_own_pokemon", "f'{role}_NOT_IN_PLAY'"): ("SOURCE_NOT_IN_PLAY", "TARGET_NOT_IN_PLAY"),
     ("kyuura_engine/effects.py", "_own_pokemon", "f'{role}_NOT_YOURS'"): ("SOURCE_NOT_YOURS", "TARGET_NOT_YOURS"),
@@ -62,8 +63,8 @@ DYNAMIC_SITES = {
     ("kyuura_engine/effects.py", "check_playable", "*prevented"): ("from_function", "kyuura_engine/evolution.py", "evolution_prevented"),
     # evolution_block のタプルのうち DEVOLVED_THIS_TURN_CODE は、この呼び出しの直前で UnsupportedError として投げる（engine.check_evolve。v0.165 で engine._evolve_pokemon の前半を関数にした）ので、不正な操作のコードから除く
     ("kyuura_engine/engine.py", "check_evolve", "*block"): ("from_function", "kyuura_engine/evolution.py", "evolution_block", ("DEVOLVED_THIS_TURN_CODE",)),
-    # v0.186: 続行規約による不正な操作（突風・ポケモンいれかえ・きずぐすりの check_playable が渡すコード）
-    ("kyuura_engine/effects.py", "unresolved_or_convention_rejection", "illegal_code"): ("NO_OPPONENT_BENCH", "NO_BENCH", "NO_DAMAGE_COUNTERS"),
+    # v0.186: 続行規約による不正な操作。v0.510: 手で並べると漏れる（v0.257・v0.258 の 2 つが漏れていた）ので、この関数の呼び出しの 4 つめの引数から集める
+    ("kyuura_engine/effects.py", "unresolved_or_convention_rejection", "illegal_code"): ("from_argument", "unresolved_or_convention_rejection", 3),
 }
 
 CATEGORY_TEXTS = {
@@ -115,6 +116,8 @@ CODE_TEXTS = {
     "TRAINER_PREVENTED": "効果によって、今はトレーナーカードを使えません。",
     "POWER_ALREADY_USED": "その特殊能力は、もう使っています。",
     "POWER_SUPPRESSED": "その特殊能力は、ほかの効果で使えません。",
+    "NO_CARDS_FOR_STATED_COUNT": "選べるカード・ポケモンがないので、このカードは使えません。",
+    "NO_CARDS_FOR_UP_TO_CHOICE": "選べるカード・ポケモンがないので、このカードは使えません。",
     "SUDDEN_DEATH_NOT_STARTED": "サドン・デスの延長戦を始める操作だけを受け付けます。",
     "NOT_SUDDEN_DEATH": "今はサドン・デスの延長戦を始める段階ではありません。",
     "INVALID_PRIZE_INDEX": "サイドの位置の指定が正しくありません。",
@@ -165,6 +168,31 @@ def _function_tuple_codes(path: str, name: str) -> set[str]:
     raise SystemExit(f"{path} に関数 {name} がない")
 
 
+def _argument_codes(name: str, position: int) -> tuple[set[str], list[str]]:
+    """エンジンの中の関数 ``name`` の呼び出しが ``position`` 番目に渡すコードと、コードを読みとれない呼び出し箇所（v0.510）。"""
+    constants = _string_constants()
+    codes: set[str] = set()
+    unread: list[str] = []
+    for path in sorted(ENGINE.rglob("*.py")):
+        for node in ast.walk(_parse(path)):
+            if not isinstance(node, ast.Call):
+                continue
+            called = node.func.id if isinstance(node.func, ast.Name) else node.func.attr if isinstance(node.func, ast.Attribute) else None
+            if called != name:
+                continue
+            arg = node.args[position] if len(node.args) > position and not any(isinstance(a, ast.Starred) for a in node.args[: position + 1]) else None
+            values: set[str] = set()
+            if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                values = {arg.value}
+            elif isinstance(arg, ast.Name) and arg.id.isupper():
+                values = constants.get(arg.id, set())
+            if len(values) == 1:
+                codes |= values
+            else:
+                unread.append(f"{rel(path)}:{node.lineno}（{name} の {position + 1} つめの引数のコードを読みとれない）")
+    return codes, unread
+
+
 def illegal_codes() -> tuple[dict[str, list[str]], list[str]]:
     """IllegalActionError のコード → 出どころ（ファイル:行）と、表にない動的な呼び出し箇所。"""
     constants = _string_constants()
@@ -210,6 +238,9 @@ def illegal_codes() -> tuple[dict[str, list[str]], list[str]]:
                     if not values or not values <= produced:
                         unknown.append(f"{where}: 除くコードの定数 {excluded} が {entry[2]} のタプルにない（表を直す）")
                     produced -= values
+            elif entry[0] == "from_argument":
+                produced, unread = _argument_codes(entry[1], entry[2])
+                unknown.extend(unread)
             else:
                 produced = set(entry)
             for code in produced:
