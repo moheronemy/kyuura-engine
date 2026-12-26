@@ -723,6 +723,14 @@ class AttackRun:
             checked = tuple(sorted((name, int(result)) for name, result in self.fs.results.items() if type(result) is bool and name in used_later))
             if checked:
                 extra += (("checked_results", checked),)
+        if kind in (DAMAGE_STEP_ORDER, DAMAGE_REDUCTION, DAMAGE_OPTION) and "element" in dict(extra):
+            # v0.513（docs/decision-after-discard-v0.513.md）: ダメージの要素の決定のあとの要素が、前のトラッシュの結果を名前で読むなら、その結果を運ぶ（読まなければ書かない。
+            # v0.512 までの決定の形は変えない）。v0.512 までは、この並びではエンジンの未対応として止めていた
+            used_later = {value for later in self.program[dict(extra)["element"] + 1:] for value in _result_names(later)}
+            discarded = tuple(sorted((name, tuple(result.cards), result.outcome) for name, result in self.fs.results.items()
+                                     if isinstance(result, Discarded) and name in used_later))
+            if discarded:
+                extra += (("discarded_results", discarded),)
         esp = dict(extra).get("esp")
         if esp is not None:
             # v0.113: ナツメのESPのやり直しのあとにもう一度処理する要素（とそのあと）が、前の要素の結果を名前で読むなら、その結果を運ぶ（読まなければ書かない。v0.112 までの決定の形は
@@ -2526,10 +2534,11 @@ def _carry_check(run: AttackRun, element: Element, what: str) -> int:
 def _uncarried_results_used_later(run: AttackRun, element: Element, index: int) -> bool:
     """決定を出す要素（位置 ``index``）より前の要素の結果のうち、あとの要素が名前で読み、続きの情報で運ばないものがあるか（v0.35 の確かめ）。v0.89: 先に選んだ個体
     （``ChosenTarget``。v0.83 から ``chosen_targets`` で運ぶ）・色（``ChosenColor``。v0.88 から ``chosen_colors`` で運ぶ）は運ぶので数えない（v0.88 までは数えていて、
-    選んだ相手の対戦ポケモンへのダメージ・ひかるライチュウの「サンダースコール」の相手の対戦ポケモンへのダメージが順番・お上品攻撃の決定を出せず、エンジンの未対応で止まっていた）。"""
+    選んだ相手の対戦ポケモンへのダメージ・ひかるライチュウの「サンダースコール」の相手の対戦ポケモンへのダメージが順番・お上品攻撃の決定を出せず、エンジンの未対応で止まっていた）。
+    v0.513: 自分のエネルギーカードのトラッシュの結果（``Discarded``）も ``discarded_results`` で運ぶ（「かえんぐるま」の控えへのダメージ・「しゃくねつのほのお」の自分へのダメージが読む）。"""
     used_later = {value for later in run.program[index + 1:] for value in _result_names(later)}
     return any(name in used_later for name, value in run.fs.results.items()
-               if name != getattr(element, "name", None) and not isinstance(value, (ChosenTarget, ChosenColor, ChosenOption)))  # v0.118: ChosenOption も運ぶ
+               if name != getattr(element, "name", None) and not isinstance(value, (ChosenTarget, ChosenColor, ChosenOption, Discarded)))  # v0.118: ChosenOption も運ぶ
 
 
 def element_target(run: AttackRun, element: Element) -> str:
