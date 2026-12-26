@@ -4341,7 +4341,7 @@ def _type_shift_problems(state: GameState, player: int, pokemon: PokemonInPlay) 
     - 型は ``TypeShift``。色は ``EnergyType``、使った番は、いまの姿になった番〜今の番で、持ち主の番。使ったときのいちばん上のカード（``source_card``）は今のいちばん上の
       カードで、そのカードに色を変える特殊能力（``effects.ShiftColor``）が登録されている（進化したら記録は消える）
     - ログとの対応: そのポケモンの最後の ``type_shift`` が、この記録の番・色。そのあとに、このポケモンがバトル場からベンチにもどったログ（``retreat``・``switch``・
-      ``forced_switch``）があることと ``returned_to_bench`` が同じ（エンジンは記録をログから決めない。食い違っていないかだけを確かめる）"""
+      ``forced_switch``・``trainer_hand_to_active``）があることと ``returned_to_bench`` が同じ（エンジンは記録をログから決めない。食い違っていないかだけを確かめる）"""
     shift = pokemon.type_shift
     if shift is None:
         return []
@@ -4367,7 +4367,7 @@ def _type_shift_problems(state: GameState, player: int, pokemon: PokemonInPlay) 
                 problems.append(f"{where} {shift!r} のベンチにもどったか（{shift.returned_to_bench}）が、ログ（{benched}）と違う")
             return problems
         if (kind == "retreat" and event.get("old_active") == pokemon.card) or (
-                kind in ("switch", "forced_switch") and event.get("old_active_pokemon_id") == pokemon.pokemon_id):
+                kind in ("switch", "forced_switch", "trainer_hand_to_active") and event.get("old_active_pokemon_id") == pokemon.pokemon_id):  # v0.496: マチス
             benched = True
     return problems + [f"{where} {shift!r} に対応するログ type_shift がない"]
 
