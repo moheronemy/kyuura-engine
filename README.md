@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.489.0。2026-12-26）
+### 現在の状態（0.490.0。2026-12-26）
 
-- **エンジン 0.489.0:** 「ナツメのサイキックコントロール」で、相手のカスミ・まきちらせ!ベトベトガス・思い出させるなどを使うと、内部エラーで断っていました。状態の確かめが、使ったカードの持ち主を、使ったプレイヤーに限っていたためです。使えるように直しました。詳しくは [borrowed-trainer-effects-v0.489.md](docs/borrowed-trainer-effects-v0.489.md)。
+- **エンジン 0.490.0:** トラッシュにミラクルエネルギーがあると、ミュウツーの「エネルギーきゅうしゅう」を内部エラーで断っていました。使えるように直しました。ミラクルエネルギーは、今までどおりミュウツーにはつけられません。詳しくは [energy-absorption-miracle-v0.490.md](docs/energy-absorption-miracle-v0.490.md)。
+- **0.489.0:** 「ナツメのサイキックコントロール」で、相手のカスミ・まきちらせ!ベトベトガス・思い出させるなどを使うと、内部エラーで断っていました。状態の確かめが、使ったカードの持ち主を、使ったプレイヤーに限っていたためです。使えるように直しました。詳しくは [borrowed-trainer-effects-v0.489.md](docs/borrowed-trainer-effects-v0.489.md)。
 - **0.488.0:** 「ボロのつりざお」が手札にあり、トラッシュにベイビィポケモンカードがあると、操作の候補を出せず、使うこともできませんでした。kyuura の裁定（CR-BORO-ROD-POKEMON-CARDS）のとおり、ベイビィポケモンカードもポケモンのカードとして選べるようにしました。詳しくは [old-rod-baby-v0.488.md](docs/old-rod-baby-v0.488.md)。
 - **0.487.0:** 選べるものの数を相手に見せない決定の、監査の一覧から、2 種類が漏れていました。一覧に足しました。テストの側だけの直しで、エンジンの動作は変えていません。詳しくは [audit-hidden-counts-v0.487.md](docs/audit-hidden-counts-v0.487.md)。
 - **0.486.0:** 変身したメタモンが、わるいユンゲラーの［ぶっしつこうかん］やラフレシアの［ヒーリング］を使うと、選ぶ場面で内部エラーになっていました。使えるように直しました。詳しくは [copied-power-decision-v0.486.md](docs/copied-power-decision-v0.486.md)。
@@ -646,7 +647,8 @@
 - v0.486: 変身したメタモンが、写した特殊能力で選ぶ場面になると、内部エラーになるのを直す。 文書: [copied-power-decision-v0.486.md](docs/copied-power-decision-v0.486.md)
 - v0.487: ［トランスポート］・「しんかのうた」の選ぶ場面で、監査が誤って指摘するのを直す。 文書: [audit-hidden-counts-v0.487.md](docs/audit-hidden-counts-v0.487.md)
 - v0.488: トラッシュにベイビィポケモンがいると、「ボロのつりざお」が内部エラーになるのを直す。 文書: [old-rod-baby-v0.488.md](docs/old-rod-baby-v0.488.md)
-- v0.489（今のエンジンの版。`kyuura_engine` の版は 0.489.0）: 「ナツメのサイキックコントロール」で使った、相手の「カスミ」などが内部エラーになるのを直す。 文書: [borrowed-trainer-effects-v0.489.md](docs/borrowed-trainer-effects-v0.489.md)
+- v0.489: 「ナツメのサイキックコントロール」で使った、相手の「カスミ」などが内部エラーになるのを直す。 文書: [borrowed-trainer-effects-v0.489.md](docs/borrowed-trainer-effects-v0.489.md)
+- v0.490（今のエンジンの版。`kyuura_engine` の版は 0.490.0）: トラッシュにミラクルエネルギーがあると、ミュウツーの「エネルギーきゅうしゅう」が内部エラーになるのを直す。 文書: [energy-absorption-miracle-v0.490.md](docs/energy-absorption-miracle-v0.490.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

@@ -31076,7 +31076,9 @@ class AttachDiscardEnergyCardsToSelf(AttackEffect):
         return _check_form(attack, what, damage="none") + _check_exact_text(attack, what, (ENERGY_ABSORPTION_TEXT.format(n=self.max_cards),))
 
     def decision_problems(self, state: GameState, use: AttackUse, decision: PendingDecision) -> list[str]:
-        options = [uid for uid in state.players[use.player].discard if state.card_def(uid).category == "energy"]
+        attacker = state.players[use.player].active
+        # v0.490: ミラクルエネルギーは、つけられるポケモンのときだけ（``programs.AttachFromDiscard._candidates`` と同じ）
+        options = [uid for uid in state.players[use.player].discard if state.card_def(uid).category == "energy" and energy_attach_target_allowed(state, uid, attacker)]
         return _decision_form(decision, _label(state, use), kind=ATTACH_FROM_DISCARD, player=use.player, choices=(0, min(self.max_cards, len(options))),
                               options=options)
 
