@@ -7795,8 +7795,8 @@
      "kyuura_engine/resolution/programs.py:8927",
      "kyuura_engine/resolution/programs.py:9018",
      "kyuura_engine/resolution/programs.py:15590",
-     "kyuura_engine/resolution/programs.py:16458",
-     "kyuura_engine/resolution/programs.py:17327",
+     "kyuura_engine/resolution/programs.py:16463",
+     "kyuura_engine/resolution/programs.py:17332",
      "kyuura_engine/resolution/programs.py:3529",
      "kyuura_engine/resolution/programs.py:6178",
      "kyuura_engine/resolution/programs.py:6686",
@@ -9453,8 +9453,8 @@
    "kyuura_engine/resolution/programs.py:8927",
    "kyuura_engine/resolution/programs.py:9018",
    "kyuura_engine/resolution/programs.py:15590",
-   "kyuura_engine/resolution/programs.py:16458",
-   "kyuura_engine/resolution/programs.py:17327",
+   "kyuura_engine/resolution/programs.py:16463",
+   "kyuura_engine/resolution/programs.py:17332",
    "kyuura_engine/resolution/programs.py:3529",
    "kyuura_engine/resolution/programs.py:6178",
    "kyuura_engine/resolution/programs.py:6686",
@@ -14600,7 +14600,7 @@
     {
      "mechanism": "deferred_interruption",
      "sites": [
-      "kyuura_engine/resolution/programs.py:18196"
+      "kyuura_engine/resolution/programs.py:18201"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -29442,9 +29442,10 @@
    ],
    "tests": {
     "assert_like_lines": 3,
-    "mention_lines": 19,
+    "mention_lines": 20,
     "files": [
      "tests/helpers.py",
+     "tests/test_baton_pass_face_down_v0_504.py",
      "tests/test_counts_coins_compositions_v0_106.py",
      "tests/test_final_pmcg_cards_v0_68.py",
      "tests/test_legal_actions_r2_stadium_coin_v0_188.py",
@@ -29459,7 +29460,7 @@
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/test_variable_coins_search_attachments_v0_113.py"
     ],
-    "files_total": 14,
+    "files_total": 15,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -29479,10 +29480,10 @@
     "status": "constructed_board",
     "evidence": [
      "tests/helpers.py",
+     "tests/test_baton_pass_face_down_v0_504.py",
      "tests/test_counts_coins_compositions_v0_106.py",
      "tests/test_final_pmcg_cards_v0_68.py",
-     "tests/test_legal_actions_r2_stadium_coin_v0_188.py",
-     "tests/test_preflight_face_down_attacker_v0_189.py"
+     "tests/test_legal_actions_r2_stadium_coin_v0_188.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
@@ -35704,7 +35705,7 @@
     "kyuura_engine/effects.py:3716",
     "kyuura_engine/resolution/flow.py:185",
     "kyuura_engine/resolution/preflight.py:1",
-    "kyuura_engine/resolution/programs.py:18217",
+    "kyuura_engine/resolution/programs.py:18222",
     "kyuura_engine/resolution/programs.py:3360",
     "kyuura_engine/resolution/v013_checks.py:1"
    ],
@@ -35716,7 +35717,7 @@
       "kyuura_engine/effects.py:3716",
       "kyuura_engine/resolution/flow.py:185",
       "kyuura_engine/resolution/preflight.py:1",
-      "kyuura_engine/resolution/programs.py:18217",
+      "kyuura_engine/resolution/programs.py:18222",
       "kyuura_engine/resolution/programs.py:3360",
       "kyuura_engine/resolution/v013_checks.py:1"
      ],
@@ -36732,7 +36733,7 @@
     "kyuura_engine/effects.py:32404",
     "kyuura_engine/resolution/programs.py:9002",
     "kyuura_engine/resolution/programs.py:15588",
-    "kyuura_engine/resolution/programs.py:16456"
+    "kyuura_engine/resolution/programs.py:16461"
    ],
    "secret_dependency": "owner_known_pool",
    "note": "v0.137 で修正（PSP-FC1-ENERGY-ARK-ORACLE）。分類の時点（基点 3e25ac5。effects.py:31101）は実際の山札の枚数を読み、理由の文にも枚数を書いていた（depends_on_hidden）。v0.137 の記録の site は effects.py:31143（v0.138 の編集で行がずれた）。v0.257: sites を今のコードの行にし、ワザの要素の場面（v0.151 で配分を読まない確かめにした。てじなは v0.252 で途中停止）を加えた"
