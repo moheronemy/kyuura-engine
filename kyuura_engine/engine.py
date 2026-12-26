@@ -78,6 +78,7 @@ from .decisions import (
     push_trainer_decision,
     DAMAGE_STEP_ORDER,
     DAMAGE_REDUCTION,
+    OPPONENT_HAND_TO_BENCH,
     ESP_REDO,
     OPTIONAL_COIN,
     DAMAGE_OPTION,
@@ -6301,6 +6302,9 @@ def _decision_problems(state: GameState) -> list[str]:
         no_choice_answers = no_choice_answers or (d.kind == DISCARD_ENERGY and d.resume == "attack" and d.min_choices == 0 and d.context_value("unresolved_code") == "UNRESOLVED_DARK_PULSE_TIMING")
         # v0.94: ワザの任意の入れ替え（きつねび。RX1 で止める控え）も、入れ替えない（0 個）が答え。v0.96: 特殊能力の「のぞむなら」の決定（［ENGAGE］で手札をもどすか。
         # 手札 0 枚の「もどす」は EG1）も、もどさない（0 個）がいつも答えになる
+        # v0.494: わるいリングマの「ちょうはつ」の、相手の手札からベンチに出すカード（OPPONENT_HAND_TO_BENCH の選ぶ数 0〜。HB1 で選ぶと止めるカードだけのとき）も、出さない（0 枚。
+        # 「のぞむなら」）がいつも答えになる
+        no_choice_answers = no_choice_answers or (d.kind == OPPONENT_HAND_TO_BENCH and d.resume == "attack" and d.min_choices == 0)
         needed = 0 if no_choice_answers and d.min_choices == 0 else max(d.min_choices, 1)
         if len(set(d.options) - set(unresolved)) < needed:
             problems.append(f"決定 {d.kind} に、扱いを決められる選択が足りない（答えられない）")
