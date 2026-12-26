@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.514.0。2026-12-27）
+### 現在の状態（0.515.0。2026-12-27）
 
-- **エンジン 0.514.0:** 「ポケモンぎゃくしめい」「ワープポイント」の 1 つめの入れ替えで［きせきのかぜ］が止むと、2 つめを選べずに止まっていました。2 つめを選ぶ前にミラクルエネルギーをトラッシュして、続けられるようにしました。詳しくは [miracle-energy-between-switches-v0.514.md](docs/miracle-energy-between-switches-v0.514.md)。
+- **エンジン 0.515.0:** ワザの効果で「受けるダメージ」が変わっているポケモンが、特殊能力のダメージを受けるときの、決定用の一覧（AB1）を加えました。文書だけで、エンジンの動作は変えていません。まだ決まっていません。詳しくは [play-stop-decision-sheet-v0.515.md](docs/play-stop-decision-sheet-v0.515.md)。
+- **0.514.0:** 「ポケモンぎゃくしめい」「ワープポイント」の 1 つめの入れ替えで［きせきのかぜ］が止むと、2 つめを選べずに止まっていました。2 つめを選ぶ前にミラクルエネルギーをトラッシュして、続けられるようにしました。詳しくは [miracle-energy-between-switches-v0.514.md](docs/miracle-energy-between-switches-v0.514.md)。
 - **0.513.0:** お上品攻撃をつけて「かえんぐるま」「しゃくねつのほのお」を使うときや、［シェルアーマー］のカスミのパルシェンに「かえんぐるま」を使うとき、どの答えでも止まっていました。続けられるようにしました。詳しくは [decision-after-discard-v0.513.md](docs/decision-after-discard-v0.513.md)。
 - **0.512.0:** 「フラッシュ」でおもてになった山札を、ギャンブラー・ウツギはかせなどで切ってから引くと、引いたカードが相手に公開されていました（TR43 からの集合）。既定の集合では、使えるはずのカードを断っていました。どちらも直しました。詳しくは [face-up-deck-shuffled-first-v0.512.md](docs/face-up-deck-shuffled-first-v0.512.md)。
 - **0.511.0:** ログの監査（tests/log_audit.py）が、正しい処理を誤って指摘していた場面を直しました。ベイビィポケモン、錯乱ジム、特殊能力を止める効果、鋼エネルギー、続行規約の記録などです。エンジンの処理は変えていません。指摘のうち 235 の盤面・対戦は、エンジンの不具合（切ったあとの山札から引いたカードも、おもてのカードとして公開する）と分かり、この版では直していません。詳しくは [audit-sweep-v0.511.md](docs/audit-sweep-v0.511.md)。
@@ -696,7 +697,8 @@
 - v0.511: 全カードの無作為の調べで見つかった、ログの監査の誤った指摘を直す。 文書: [audit-sweep-v0.511.md](docs/audit-sweep-v0.511.md)
 - v0.512: 切ったあとの山札から引いたカードを、おもてのカードとして公開していたのを直す。 文書: [face-up-deck-shuffled-first-v0.512.md](docs/face-up-deck-shuffled-first-v0.512.md)
 - v0.513: エネルギーをトラッシュしたあとのダメージで、お上品攻撃と［シェルアーマー］を使えるようにする。 文書: [decision-after-discard-v0.513.md](docs/decision-after-discard-v0.513.md)
-- v0.514（今のエンジンの版。`kyuura_engine` の版は 0.514.0）: 2 つの入れ替えの途中で［きせきのかぜ］が止んだとき、ミラクルエネルギーをトラッシュして続ける。 文書: [miracle-energy-between-switches-v0.514.md](docs/miracle-energy-between-switches-v0.514.md)
+- v0.514: 2 つの入れ替えの途中で［きせきのかぜ］が止んだとき、ミラクルエネルギーをトラッシュして続ける。 文書: [miracle-energy-between-switches-v0.514.md](docs/miracle-energy-between-switches-v0.514.md)
+- v0.515（今のエンジンの版。`kyuura_engine` の版は 0.515.0）: どの答えでも止まる場面のうち、裁定の問い 1 つの決定用の一覧（AB1）。 文書: [play-stop-decision-sheet-v0.515.md](docs/play-stop-decision-sheet-v0.515.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

@@ -5970,3 +5970,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.512（2026-12-27。0.512.0）: 切ったあとの山札から引いたカードを、おもてのカードとして公開していたのを直す。エンジンの不具合の直しで、余分な公開と、余分な停止がなくなった。文書: [face-up-deck-shuffled-first-v0.512.md](face-up-deck-shuffled-first-v0.512.md)
 - v0.513（2026-12-27。0.513.0）: エネルギーをトラッシュしたあとのダメージで、お上品攻撃と［シェルアーマー］を使えるようにする。エンジンの未対応だった場面の処理。文書: [decision-after-discard-v0.513.md](decision-after-discard-v0.513.md)
 - v0.514（2026-12-27。0.514.0）: 2 つの入れ替えの途中で［きせきのかぜ］が止んだとき、ミラクルエネルギーをトラッシュして続ける。エンジンの未対応だった場面の処理。文書: [miracle-energy-between-switches-v0.514.md](miracle-energy-between-switches-v0.514.md)
+- v0.515（2026-12-27。0.515.0）: どの答えでも止まる場面のうち、裁定の問い 1 つの決定用の一覧（AB1）。文書だけ。エンジンの動作は変えていない。文書: [play-stop-decision-sheet-v0.515.md](play-stop-decision-sheet-v0.515.md)
