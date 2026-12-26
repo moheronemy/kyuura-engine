@@ -3225,6 +3225,7 @@ def check_invariants(state: GameState) -> list[str]:
                 _counter_knocked_out_attacker_awaiting(state, player, pokemon) or _ko_prevention_awaiting(state)
                 or _attack_damage_awaiting(state, player, pokemon)
                 or _sinkhole_guard_awaiting(state, player, pokemon)
+                or _reaction_damage_awaiting(state, player, pokemon)
                 or state.decision is not None and state.decision.resume != "attack" and pokemon is not state.players[player].active and pokemon.pokemon_id in left_active_ids(state)  # v0.418
                 or state.decision is not None and state.trainer_in_use is not None and pokemon.pokemon_id in left_active_ids(state, HP_POWER_TRAINER_PATH)  # v0.472: 使い終わるまで判定しない
             ):
@@ -4884,6 +4885,21 @@ def _counter_knocked_out_attacker_awaiting(state: GameState, player: int, pokemo
         if (event["kind"] == "tool_damage_counters" and event.get("target_pokemon_id") == pokemon.pokemon_id
                 and event.get("total_damage") == pokemon.damage):
             return True  # v0.81: 相手のはんげきのツメのダメージカウンター（「ダメージを受けたとき」の効果の窓。効果の前）
+    return False
+
+
+def _reaction_damage_awaiting(state: GameState, player: int, pokemon: PokemonInPlay) -> bool:
+    """v0.502: 2 回入れ替えるトレーナー（ポケモンぎゃくしめい・ワープポイント）の決定を待つ間、1 つめの入れ替えへの反応（［まきびし］など）のダメージで HP 以上になったポケモンは、まだ場にいる
+    （きぜつの処理は、トレーナーを使い終えたあと。``_finish_trainer``）。今のトレーナーを使ったあとのログに、そのダメージがあることを確かめる。"""
+    used = state.trainer_in_use
+    if state.decision is None or used is None:
+        return False
+    for event in _events_since_turn_start(state):  # 新しい順
+        if event["kind"] == "play_trainer" and event.get("card") == used.card:
+            return False
+        if event["kind"] in ("spikes_damage", "hot_plate_damage") and (event.get("target_player"), event.get("target_pokemon_id"), event.get("total_damage")) \
+                == (player, pokemon.pokemon_id, pokemon.damage):
+            return True
     return False
 
 
