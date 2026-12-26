@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.492.0。2026-12-26）
+### 現在の状態（0.493.0。2026-12-26）
 
-- **エンジン 0.492.0:** ［サイコリンク］のナツメのフーディンと、「マチスの秘策」のうらのカードが自分の場にあると、操作の候補も観測も作れませんでした。作れるように直し、おもてのポケモンのワザは使えるようにしました。うらのカードのワザは、決まらないものとして止めます。詳しくは [psychic-link-face-down-v0.492.md](docs/psychic-link-face-down-v0.492.md)。
+- **エンジン 0.493.0:** 「ポケモン育て屋夫婦」「エネルギーサーキュレート」の対象が［でんせつのからだ］のポケモンだけのとき、内部エラーになっていました。未裁定（LB1）として止めるように直しました。使えるかどうかは決めていません。詳しくは [legend-body-only-targets-v0.493.md](docs/legend-body-only-targets-v0.493.md)。
+- **0.492.0:** ［サイコリンク］のナツメのフーディンと、「マチスの秘策」のうらのカードが自分の場にあると、操作の候補も観測も作れませんでした。作れるように直し、おもてのポケモンのワザは使えるようにしました。うらのカードのワザは、決まらないものとして止めます。詳しくは [psychic-link-face-down-v0.492.md](docs/psychic-link-face-down-v0.492.md)。
 - **0.491.0:** 「思い出させる」と同じ番に「トラッシュ交換」か「ダウジングマシーン」を使うと、内部エラーで断ることがありました。使えるように直しました。進化前のワザは、今までどおり使った番だけ使えます。詳しくは [recall-after-moving-v0.491.md](docs/recall-after-moving-v0.491.md)。
 - **0.490.0:** トラッシュにミラクルエネルギーがあると、ミュウツーの「エネルギーきゅうしゅう」を内部エラーで断っていました。使えるように直しました。ミラクルエネルギーは、今までどおりミュウツーにはつけられません。詳しくは [energy-absorption-miracle-v0.490.md](docs/energy-absorption-miracle-v0.490.md)。
 - **0.489.0:** 「ナツメのサイキックコントロール」で、相手のカスミ・まきちらせ!ベトベトガス・思い出させるなどを使うと、内部エラーで断っていました。状態の確かめが、使ったカードの持ち主を、使ったプレイヤーに限っていたためです。使えるように直しました。詳しくは [borrowed-trainer-effects-v0.489.md](docs/borrowed-trainer-effects-v0.489.md)。
@@ -652,7 +653,8 @@
 - v0.489: 「ナツメのサイキックコントロール」で使った、相手の「カスミ」などが内部エラーになるのを直す。 文書: [borrowed-trainer-effects-v0.489.md](docs/borrowed-trainer-effects-v0.489.md)
 - v0.490: トラッシュにミラクルエネルギーがあると、ミュウツーの「エネルギーきゅうしゅう」が内部エラーになるのを直す。 文書: [energy-absorption-miracle-v0.490.md](docs/energy-absorption-miracle-v0.490.md)
 - v0.491: 「思い出させる」のカードが同じ番にトラッシュをはなれると、内部エラーになるのを直す。 文書: [recall-after-moving-v0.491.md](docs/recall-after-moving-v0.491.md)
-- v0.492（今のエンジンの版。`kyuura_engine` の版は 0.492.0）: ［サイコリンク］のナツメのフーディンと、うらのカードがいっしょにあると、例外になるのを直す。 文書: [psychic-link-face-down-v0.492.md](docs/psychic-link-face-down-v0.492.md)
+- v0.492: ［サイコリンク］のナツメのフーディンと、うらのカードがいっしょにあると、例外になるのを直す。 文書: [psychic-link-face-down-v0.492.md](docs/psychic-link-face-down-v0.492.md)
+- v0.493（今のエンジンの版。`kyuura_engine` の版は 0.493.0）: ［でんせつのからだ］のポケモンだけが対象のトレーナーを、内部エラーでなく未裁定として止める。 文書: [legend-body-only-targets-v0.493.md](docs/legend-body-only-targets-v0.493.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

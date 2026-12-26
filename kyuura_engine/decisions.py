@@ -586,6 +586,7 @@ def push_trainer_decision(
     from .effects import (
         LEGEND_BODY_TARGET_CODE,
         LEGEND_BODY_TARGET_REASON,
+        legend_body_error,
         legend_body_no_effect_lookup,
         legend_body_option_stops,
         trainer_card_effect,
@@ -601,6 +602,9 @@ def push_trainer_decision(
         entries.append(("legend_body_choices", stops))
         detail += tuple((o, LEGEND_BODY_TARGET_CODE, LEGEND_BODY_TARGET_REASON) for o in stops)
         unresolved += stops
+        if set(options) <= set(unresolved):
+            # v0.493: 選べるものがどれも止める選択なら、使えるかも決まらない（LB1 の「そのポケモンだけが対象のトレーナーを使えるか」）。0 個を選べる決定でも、出さずに止める
+            raise legend_body_error(f"トレーナー {use.card_id} の決定の選べるものが、どれも選ぶと止める選択（{list(options)}）")
     if unresolved:
         entries += [("unresolved_choices", unresolved), ("unresolved_code", unresolved_code), ("unresolved_reason", unresolved_reason)]
     if detail:
