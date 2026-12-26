@@ -6457,7 +6457,8 @@ def _knockout_bookkeeping(event) -> bool:
         or (kind == "energy_returned_to_hand" and event.get("cause") == "knock_out") \
         or (kind == "color_effect_removed" and event.get("reason") == "target_gone") \
         or (kind == "convention_applied" and event.get("code") == LEAVE_LOCK_KNOCKOUT_CODE) \
-        or kind == "poison_mist_interrupted"  # v0.377: 同時のきぜつのあいだの、AL1 の続行規約の記録。v0.119: きぜつで場をはなれた［ポイズンミスト］の発生源の中断を、コマンドの終わり（effects.poison_mist_upkeep）に書いた
+        or kind == "face_up_deck_top" \
+        or kind == "poison_mist_interrupted"  # v0.508: ワザでおもての山札をトラッシュした（「まきこむ」など）あとの、山札の上のカードの記録（コマンドの終わり。``faceup.settle``）も。 v0.377: 同時のきぜつのあいだの、AL1 の続行規約の記録。v0.119: きぜつで場をはなれた［ポイズンミスト］の発生源の中断を、コマンドの終わり（effects.poison_mist_upkeep）に書いた
 
 
 def _pokemon_check_knocked_both(state: GameState) -> bool:
