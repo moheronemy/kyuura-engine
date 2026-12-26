@@ -6370,7 +6370,8 @@ def _set_aside_problems(state: GameState) -> list[str]:
         if not put:
             problems.append(f"置いておくカード {group} を置いたログがない")
         else:
-            after = state.log[state.log.index(put[-1]) + 1:]
+            # v0.498: 同じカードで同じ番に 2 回置くと、置いたログの中身が同じになるので、最後に置いた位置は同じオブジェクトで探す
+            after = state.log[max(i for i, e in enumerate(state.log) if e is put[-1]) + 1:]
             if any(e["kind"] in ("set_aside_returned", "face_down_revealed") and e.get("trainer_card") == group.trainer_card and e.get("player") == group.owner
                    and tuple(e.get("cards", ())) == cards for e in after):
                 problems.append(f"置いておくカード {group} を、もどした・表にしたログのあとに、まだ置いている")
