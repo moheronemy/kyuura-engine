@@ -281,6 +281,12 @@ def _first_moves(events, gone: set[int]) -> dict[int, int]:
     return found
 
 
+def _turned_down_first(events, owner: int, moved_at: int | None) -> bool:
+    """山札をはなれる前に、同じコマンドで ``owner`` の山札を切っていたか。切る前におもてのカードはおもてを下にもどす（CR-FLASH-PROCEDURE）ので、そのあと山札をはなれたカードは
+    おもてのカードではない（ギャンブラー・ナツメの眼など、手札を山札にもどして切ってから引く処理）。"""
+    return moved_at is not None and any(e["kind"] == "shuffle" and e.get("player") == owner for e in events[:moved_at])
+
+
 def _hidden_take_case(d0, remaining, moved_at, events, uid) -> str | None:
     """手札に移った（見せていない）おもてのカード ``uid`` が FU3 の事例か。いちばん上だったカード（同じコマンドで上のカードが先に 1 枚ずつ別のログで動いた
     （てつだうふりのあとの番の最初のドローなど）なら、そのときのいちばん上）は None（見えているカード）。上のカードがすべて同じコマンドで山札をはなれたなら上からまとめて移した
@@ -309,7 +315,7 @@ def hidden_takes(before: GameState, after: GameState) -> list[tuple[int, str, in
         remaining = set(after.players[owner].deck)
         moved_at = _first_moves(events, set(d0) - remaining)
         for uid in marked:
-            if uid in remaining or uid in shown or place_of(after, uid) != HAND:
+            if uid in remaining or uid in shown or place_of(after, uid) != HAND or _turned_down_first(events, owner, moved_at.get(uid)):
                 continue
             case = _hidden_take_case(d0, remaining, moved_at, events, uid)
             if case is not None:
@@ -343,6 +349,8 @@ def command_problem(before: GameState, after: GameState) -> tuple[str, str] | No
         moved_at = _first_moves(events, set(d0) - remaining)
         for uid in marked:
             if uid in remaining:
+                continue
+            if _turned_down_first(events, owner, moved_at.get(uid)):
                 continue
             place = place_of(after, uid)
             position = d0.index(uid)
