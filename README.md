@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.497.0。2026-12-26）
+### 現在の状態（0.498.0。2026-12-26）
 
-- **エンジン 0.497.0:** 「お上品攻撃」をつけたポケモンが、弱点か抵抗力のある相手に「スピードスター」を使うと、内部エラーになっていました。使えるように直しました。詳しくは [reduced-swift-v0.497.md](docs/reduced-swift-v0.497.md)。
+- **エンジン 0.498.0:** 「ダウジングマシーン」で手札にもどしたクイズを、同じ番にもう一度使うと、内部エラーになっていました。使えるように直しました。詳しくは [repeated-quiz-v0.498.md](docs/repeated-quiz-v0.498.md)。
+- **0.497.0:** 「お上品攻撃」をつけたポケモンが、弱点か抵抗力のある相手に「スピードスター」を使うと、内部エラーになっていました。使えるように直しました。詳しくは [reduced-swift-v0.497.md](docs/reduced-swift-v0.497.md)。
 - **0.496.0:** ［へんしょく］で色を変えたモルフォンを「マチス」で控えにもどすと、内部エラーになっていました。使えるように直しました。詳しくは [color-change-surge-v0.496.md](docs/color-change-surge-v0.496.md)。
 - **0.495.0:** 「ポケモンぎゃくしめい」「ワープポイント」の 1 つめの入れ替えで、［やけのこり］のマグカルゴが控えにもどると、内部エラーになっていました。エネルギーをつけ替えてから、2 つめの入れ替えに進めるように直しました。詳しくは [afterburn-between-switches-v0.495.md](docs/afterburn-between-switches-v0.495.md)。
 - **0.494.0:** わるいリングマの「ちょうはつ」で、出せるカードが、選ぶと止まるカードだけのとき、内部エラーになっていました。「出さない」と答えて進めるように直しました。詳しくは [taunt-stopped-choices-v0.494.md](docs/taunt-stopped-choices-v0.494.md)。
@@ -662,7 +663,8 @@
 - v0.494: わるいリングマの「ちょうはつ」で、選ぶと止まるカードしかないと内部エラーになるのを直す。 文書: [taunt-stopped-choices-v0.494.md](docs/taunt-stopped-choices-v0.494.md)
 - v0.495: 「ポケモンぎゃくしめい」「ワープポイント」で、［やけのこり］のマグカルゴが控えにもどると内部エラーになるのを直す。 文書: [afterburn-between-switches-v0.495.md](docs/afterburn-between-switches-v0.495.md)
 - v0.496: 色を変えたモルフォンを「マチス」で控えにもどすと、内部エラーになるのを直す。 文書: [color-change-surge-v0.496.md](docs/color-change-surge-v0.496.md)
-- v0.497（今のエンジンの版。`kyuura_engine` の版は 0.497.0）: 「お上品攻撃」をつけた「スピードスター」が内部エラーになるのを直す。 文書: [reduced-swift-v0.497.md](docs/reduced-swift-v0.497.md)
+- v0.497: 「お上品攻撃」をつけた「スピードスター」が内部エラーになるのを直す。 文書: [reduced-swift-v0.497.md](docs/reduced-swift-v0.497.md)
+- v0.498（今のエンジンの版。`kyuura_engine` の版は 0.498.0）: 同じクイズ・「ポケモン性格判定」を同じ番に 2 回使うと、内部エラーになるのを直す。 文書: [repeated-quiz-v0.498.md](docs/repeated-quiz-v0.498.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
