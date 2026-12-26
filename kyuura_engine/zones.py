@@ -995,7 +995,8 @@ DISGUISE_SPECIAL_CONDITION = "special_condition"  # ねむり・マヒ・こん�
 def remove_disguise(state: GameState, player: int, pokemon: PokemonInPlay, *, reason: str, effect: str | None = None) -> int:
     """自分の場のポケモン ``pokemon`` の上に「ばける」でのせた進化カードを、持ち主のトラッシュに置き、のせる前の姿にもどす（v0.49）。``reason`` は
     ``DISGUISE_REVERT``・``DISGUISE_SPECIAL_CONDITION``。ログ ``disguise_removed``（``player``・``pokemon``・``pokemon_id``・``card``・``reason``、特殊状態にした効果が
-    あれば ``effect``）。場のポケモンの番号・ダメージ・エネルギー・ついているトレーナー・持続する効果・特殊状態は変えない（進化・退化・ベンチにもどることではない）。
+    あれば ``effect``）。場のポケモンの番号・ダメージ・エネルギー・ついているトレーナー・持続する効果・特殊状態は変えない（進化・退化・ベンチにもどることではない）。v0.509: のせたカードの
+    ［へんしょく］で変えた色の記録は消す。
 
     のせたカードがない・場にいない（確認の漏れ）なら ``RuntimeError``（状態を変える前）。トラッシュしたカードを返す。"""
     p = state.players[player]
@@ -1004,6 +1005,7 @@ def remove_disguise(state: GameState, player: int, pokemon: PokemonInPlay, *, re
     if card is None or not on_field or state.cards[card].owner != player or reason not in (DISGUISE_REVERT, DISGUISE_SPECIAL_CONDITION):
         raise RuntimeError(f"プレイヤー {player} の場のポケモン {pokemon.pokemon_id} の「ばける」でのせたカードをトラッシュできない（確認の漏れ。エンジンの不具合）")
     pokemon.disguise = None
+    pokemon.type_shift = None  # v0.509: のせたモルフォンの［へんしょく］で変えた色（「このカードの色」）の記録は、そのカードが場をはなれたら消える（進化・退化と同じ）
     p.discard.append(card)
     extra = {} if effect is None else {"effect": effect}
     state.add_event("disguise_removed", player=player, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, card=card, reason=reason, **extra)

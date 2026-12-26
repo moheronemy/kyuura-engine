@@ -10353,6 +10353,7 @@ def log_problems(state) -> list[str]:
                     or (e["reason"] == "revert" and e["player"] != turn_player):
                 problems.append(f"{e['turn']} 番の disguise_removed（ポケモン {pid}・カード {e['card']}）が、ログから組み立てたのせたカード {disguised.get(pid)} と合わない")
             disguised.pop(pid, None)
+            shifts.pop(pid, None)  # v0.509: のせたカードの［へんしょく］の記録も消える
             discard[e["player"]].append(e["card"])
         elif kind == "recall":
             # v0.49: 「思い出させる」。使っている最中のそのトレーナーの効果で、番のプレイヤーの対戦ポケモン（進化していて、進化前のカードにワザがある）の記録
