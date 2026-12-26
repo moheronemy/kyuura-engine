@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.502.0。2026-12-26）
+### 現在の状態（0.503.0。2026-12-26）
 
-- **エンジン 0.502.0:** 「ポケモンぎゃくしめい」「ワープポイント」の 1 つめの入れ替えで、［まきびし］のダメージでポケモンがきぜつすると、内部エラーになっていました。2 つめの入れ替えのあとにきぜつを処理して、続けられるように直しました。詳しくは [knockout-between-switches-v0.502.md](docs/knockout-between-switches-v0.502.md)。
+- **エンジン 0.503.0:** 「マチスの秘策」のうらのカードがトレーナーカードで、バトル場にいるとき、相手がコインでマヒにするワザを使うと、内部エラーになっていました。使えるように直しました。詳しくは [lost-face-down-paralysis-v0.503.md](docs/lost-face-down-paralysis-v0.503.md)。
+- **0.502.0:** 「ポケモンぎゃくしめい」「ワープポイント」の 1 つめの入れ替えで、［まきびし］のダメージでポケモンがきぜつすると、内部エラーになっていました。2 つめの入れ替えのあとにきぜつを処理して、続けられるように直しました。詳しくは [knockout-between-switches-v0.502.md](docs/knockout-between-switches-v0.502.md)。
 - **0.501.0:** わるいヘルガーの「ぶきみなとおぼえ」で、相手の手札から選べるカードが、どれも未裁定（HB1）で止まるカードのとき、内部エラーになっていました。未裁定として対戦を止めるように直しました。使えないと断ると手札の中身が分かるので、断りません。詳しくは [eerie-howl-dead-end-v0.501.md](docs/eerie-howl-dead-end-v0.501.md)。
 - **0.500.0:** 「ふしぎなガス」がはたらく場で、やさしいトゲチックなどの、場に出たときの特殊能力を持つカードを手札に持つと、操作の候補を作れませんでした。作れるように直しました。詳しくは [entry-power-strange-gas-v0.500.md](docs/entry-power-strange-gas-v0.500.md)。
 - **0.499.0:** わるいクロバットの「ダークドレイン」の途中に、［ぶんれつ］や［ベンチガード］の決定が入ると、内部エラーになっていました。続けられるように直しました。［ベンチガード］のサイドンがかわりに受けた 10 も、与えたダメージの合計に数えます（実装上の読み方）。詳しくは [dark-drain-decisions-v0.499.md](docs/dark-drain-decisions-v0.499.md)。
@@ -672,7 +673,8 @@
 - v0.499: わるいクロバットの「ダークドレイン」の途中に決定が入ると、内部エラーになるのを直す。 文書: [dark-drain-decisions-v0.499.md](docs/dark-drain-decisions-v0.499.md)
 - v0.500: ［ふしぎなガス］がはたらく場で、やさしいトゲチックなどを手札に持つと例外になるのを直す。 文書: [entry-power-strange-gas-v0.500.md](docs/entry-power-strange-gas-v0.500.md)
 - v0.501: わるいヘルガーの「ぶきみなとおぼえ」で、選べるカードがどれも止まるとき、内部エラーでなく未裁定として対戦を止める。 文書: [eerie-howl-dead-end-v0.501.md](docs/eerie-howl-dead-end-v0.501.md)
-- v0.502（今のエンジンの版。`kyuura_engine` の版は 0.502.0）: 「ポケモンぎゃくしめい」「ワープポイント」の途中で、［まきびし］によりきぜつすると内部エラーになるのを直す。 文書: [knockout-between-switches-v0.502.md](docs/knockout-between-switches-v0.502.md)
+- v0.502: 「ポケモンぎゃくしめい」「ワープポイント」の途中で、［まきびし］によりきぜつすると内部エラーになるのを直す。 文書: [knockout-between-switches-v0.502.md](docs/knockout-between-switches-v0.502.md)
+- v0.503（今のエンジンの版。`kyuura_engine` の版は 0.503.0）: うらのトレーナーカードがバトル場にいて、相手がマヒのワザを使うと内部エラーになるのを直す。 文書: [lost-face-down-paralysis-v0.503.md](docs/lost-face-down-paralysis-v0.503.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
