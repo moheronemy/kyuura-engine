@@ -2806,6 +2806,8 @@ class Status(Element):
             return False
         if target is None or run.redirect is not None or run.index != len(run.program) - 1 or run.program[run.index] is not self:
             return False
+        if target.pokemon_id in run.res.secret_lost:
+            return False  # v0.503: このワザでおもてにしてトラッシュしたうらのカード（HP のないトレーナーカードのことがある）。対象がいない
         if run.state.is_face_down(target) or not E.knocked_by_hp(run.state, target):
             return False
         from .kernel import focus_band_of
@@ -17614,7 +17616,7 @@ class ReplacementPoisonOnKnockOut(Element):
         state = run.state
         opponent = 1 - run.player
         target = run.opponent_active()
-        if target is None or run.state.is_face_down(target) or not E.knocked_by_hp(state, target):
+        if target is None or target.pokemon_id in run.res.secret_lost or run.state.is_face_down(target) or not E.knocked_by_hp(state, target):  # v0.503
             return False
         attacker = run.attacker()
         if any(r.knocked_pokemon_id == target.pokemon_id for r in state.replacement_poisons):
