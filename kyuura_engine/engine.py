@@ -7276,6 +7276,14 @@ def _trainer_problems(state: GameState) -> list[str]:
         if tuple(pending_finish[0]) != expected:
             problems.append(f"決定の続きのトレーナーの段 {pending_finish[0]!r} が、使用中のトレーナー {expected} と違う")
         return problems
+    restored = next((step[1] for step in followup if step[0] == reactions.RESTORE), None)
+    if restored is not None and restored[5] == "trainer":
+        # v0.495: 効果の途中の入れ替えへの反応（［やけのこり］など）の決定を待つ間。続きに、このトレーナーの次の決定（2 つめの入れ替え）を出し直す段がある
+        expected = (used.using_player, used.card, state.card_def(used.card).id)
+        stashed = dict(restored[6]).get("use")
+        if stashed != expected:
+            problems.append(f"決定の続きで出し直す決定のトレーナー {stashed!r} が、使用中のトレーナー {expected} と違う")
+        return problems
     if returning or healing:
         expected = ("trainer", used.using_player, used.card, state.card_def(used.card).id)
         back = tuple(d.context_value("return_to")) if returning else tuple(d.context_value("after_heal")[2])
