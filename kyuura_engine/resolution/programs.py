@@ -49,7 +49,7 @@ from ..decisions import DISCARD_TO_DECK, RECOVER_POKEMON, SELECT_DRAW_COUNT, TAK
 from ..decisions import DISCARD_STADIUM, EVOLUTION_SONG_POKEMON
 from ..stadiums import bench_limit
 from .. import faceup as FU  # v0.126: おもての山札（フラッシュ）
-from ..errors import SECRET_PLAN_HIDDEN_CODE, IllegalActionError, UnsupportedError
+from ..errors import HiddenChoiceDeadEnd, SECRET_PLAN_HIDDEN_CODE, IllegalActionError, UnsupportedError
 from ..evolution import DEVOLVE_TO_DECK, DEVOLVE_TO_DISCARD, DEVOLVE_TO_HAND, devolve, evolution_block, place_evolution_card
 from ..persistent import (RETURN_IN_PLAY_TO_DECK, RETURN_IN_PLAY_TO_HAND, add_persistent_effect, attack_coin_checks, leave_lock, max_hp_set, remove_on_entering_active,
                           remove_persistent_effects, remove_source_left_effects, replace_persistent_effect, require_can_leave)
@@ -17910,7 +17910,8 @@ class OpponentHandToBenchThenSwitch(Element):
     - 相手のベンチに空きがなければ、手札を見る前にワザの失敗（ログ ``attack_failed`` の ``reason`` ``opponent_bench_full``。中身を得ない）
     - 手札から出したことへの場の反応・特殊能力を止める効果がかかわるなら HB1（見る前。公開の情報と手札の枚数だけで決め、手札の中身で宣言の受け付けを変えない）
     - 見る（``zones.look_at_hand``。ログの ``cards`` は見たプレイヤーと持ち主だけ）→ 候補（``effects.hand_baby_or_basic``。手札の並び）がなければ何もしない（p.309。ログ
-      ``attack_bench_from_hand_none``）→ 選ぶ（決定 ``OPPONENT_HAND_TO_BENCH``。ワザを使ったプレイヤー。ちょうど 1 枚。場に出たときの特殊能力を持つカードは選べるが選ぶと止める（HB1））
+      ``attack_bench_from_hand_none``）→ 選ぶ（決定 ``OPPONENT_HAND_TO_BENCH``。ワザを使ったプレイヤー。ちょうど 1 枚。場に出たときの特殊能力を持つカードは選べるが選ぶと止める（HB1）。
+      候補がそのカードだけなら、対戦を止める（v0.501。``errors.HiddenChoiceDeadEnd``））
     - 出す（``place_from_hand_in_attack``。持ち主・出すベンチは相手）→ 出したその個体（場の番号）を相手の対戦ポケモンと入れ替える。相手の対戦ポケモンが「バトル場をはなれられない」・
       効果の要素を受けないなら入れ替えない（``ForceSwitch`` と同じ確かめ。発生元は ``run.incoming``）。出した個体がベンチにいなければ、ベンチの別のポケモンにすりかえない"""
 
@@ -17932,6 +17933,8 @@ class OpponentHandToBenchThenSwitch(Element):
             state.add_event("attack_bench_from_hand_none", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key), owner=opponent)
             return False
         stops = () if run.res.dry_run else hand_entry_power_cards(state, candidates)
+        if len(stops) == len(candidates):
+            raise HiddenChoiceDeadEnd(E.ATTACK_HAND_BENCH_REACTION_CODE, E.ATTACK_HAND_BENCH_REACTION_REASON)  # v0.501: ちょうど 1 枚なので、答えのない決定を出さない
         run.suspend(kind=OPPONENT_HAND_TO_BENCH, player=run.player, options=candidates,
                     extra=(("owner", opponent),) + _unresolved_extra(stops, E.ATTACK_HAND_BENCH_REACTION_CODE, E.ATTACK_HAND_BENCH_REACTION_REASON))
         return True

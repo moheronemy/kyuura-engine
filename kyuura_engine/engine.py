@@ -271,7 +271,7 @@ from .effects import (
 from .continuous import goop_gas_effects, goop_gas_stops, power_suppressed, suppressors_of
 from .deck import deck_problems
 from .evolution import DEVOLVED_THIS_TURN_CODE, evolution_block, place_evolution_card, skipped_stage1_basic
-from .errors import DeckValidationError, HiddenPropertyRead, IllegalActionError, StateIntegrityError, UnsupportedError
+from .errors import DeckValidationError, HiddenChoiceDeadEnd, HiddenPropertyRead, IllegalActionError, StateIntegrityError, UnsupportedError
 from .persistent import (DISCARD_FROM_PLAY, KNOCK_OUT, SOURCE_LEFT_ACTIVE, TARGET_LEFT_ACTIVE, cannot_retreat, effect_attack_card, end_turn, energy_attach_blocked, expires_at_turn_start, lasting, leave_lock,
                          powers_stopped, powers_use_prevented, remove_on_entering_active, remove_persistent_effects, remove_source_left_effects, require_can_leave,
                          require_source_card_present, retreat_pursuits)
@@ -653,6 +653,12 @@ def _apply(state: GameState, command, context: resolution.Context | None) -> Gam
     require_state_conventions(state)  # v0.142: 状態の規約集合を、この版が扱える（登録の内容と同じ・記録のない旧状態は条件つき）。扱えなければ処理の前に UnsupportedError
     try:
         return _apply_checked(state, command, context)
+    except HiddenChoiceDeadEnd as exc:
+        halted = state.clone()
+        _halt(halted, Halt(code=exc.code, message=f"ワザの途中で選ぶカードが、どれを選んでも次の処理になるので、対戦を止める: {exc.message}",
+                           references=("docs/hand-bench-attack-conditions-v0.121.md", "docs/eerie-howl-dead-end-v0.501.md")), outside_convention=True)
+        _require_integrity(halted)
+        return halted
     except HiddenPropertyRead as exc:
         # v0.67（FD1）: 決定への答えが、どの答えでもうらのカードの決まらない項目を読むなら（［へんしん］のメタモンの前にうらのカードしか出せないなど）、答えのない決定を
         # 残さずに、その前の状態で対戦を止める。ほかの答えがあれば、この答えを受け付けないだけ

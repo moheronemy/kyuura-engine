@@ -51,6 +51,11 @@ class StateIntegrityError(EngineError):
 SECRET_PLAN_HIDDEN_CODE = "UNRESOLVED_SECRET_PLAN_HIDDEN_PROPERTY"
 
 
+class HiddenChoiceDeadEnd(UnsupportedError):
+    """v0.501: 使うことを受け付けたワザの途中で、相手の手札を見て選ぶカードが、どれも選ぶと止めるカードだった（ぶきみなとおぼえの HB1）。使えないと断ると、手札の中身で受け付けが変わるので、
+    コマンドの入口（``engine._apply``）が、使う前の状態で対戦を止める（``Phase.HALTED``）。理由の文に手札のカードを書かない。"""
+
+
 class HiddenPropertyRead(UnsupportedError):
     """うらにしてベンチに出したカード（v0.67。マチスの秘策）の、うらのあいだは決まらない項目（名前・HP・タイプ・弱点・抵抗力・にげる・ワザ・カードの id）を読んだ
     （FD1。docs/secret-plan-preflight-v0.67.md 5 章）。

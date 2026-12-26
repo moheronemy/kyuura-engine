@@ -991,12 +991,13 @@ def finish(state: GameState, result: GameResult) -> None:
     state.add_event("game_end", outcome=result.outcome, winner=result.winner, conditions=result.conditions)
 
 
-def halt(state: GameState, halt: Halt) -> None:
+def halt(state: GameState, halt: Halt, *, outside_convention: bool = False) -> None:
     """原典で決められない処理に当たったので、対戦を止める（``Phase.HALTED``。終端）。
 
     v0.142: 止める前に、規約集合の続行規約を照会する（``conventions.stop_without_continuation``。この版はいつも「なし」で、今までどおり止める。停止コードに 2 つ以上の事例があるコードは、
-    ここでは事例を特定しない）。"""
-    if not path_limited(state, halt.code):  # v0.351: 経路を限った規約の、ほかの経路は止める
+    ここでは事例を特定しない）。v0.501: ``outside_convention`` は、同じ停止コードの続行規約が当てない場面だと、呼ぶ側が決めているとき（HB1 の規約は爆発ジムのコインだけを続け、場に出たときの
+    特殊能力を持つカードは止める）。"""
+    if not outside_convention and not path_limited(state, halt.code):  # v0.351: 経路を限った規約の、ほかの経路は止める
         stop_without_continuation(state, halt.code)
     state.phase = Phase.HALTED
     state.halt = halt
