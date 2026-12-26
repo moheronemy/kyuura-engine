@@ -40943,8 +40943,11 @@ class ArrangeDeckTopExactlyEffect(AttackEffect):
             short = tuple(owner for owner in (use.player, 1 - use.player) if len(state.players[owner].deck) < self.count)
             if short and arrange_deck_top_short_lookup(state) is not None:
                 short = ()  # v0.335: 続行規約があれば、足りない山札も選べる
-            if tuple(decision.context_value("unresolved_choices", ())) != short:
-                problems.append(f"{label} の決定の選ぶと止める山札の持ち主 {decision.context_value('unresolved_choices', ())} が、山札が {self.count} 枚より少ない持ち主 {short} と違う")
+            # v0.505: おもてのカードのある山札の持ち主（FU5。v0.126）も、選ぶと止める
+            blocked = tuple(owner for owner in (use.player, 1 - use.player) if owner in short or _faceup.has_face_up(state, owner))
+            if tuple(decision.context_value("unresolved_choices", ())) != blocked:
+                problems.append(f"{label} の決定の選ぶと止める山札の持ち主 {decision.context_value('unresolved_choices', ())} が、山札が {self.count} 枚より少ないか、おもてのカードのある"
+                                f"持ち主 {blocked} と違う")
             return problems
         owner = decision.context_value("owner")
         if owner not in (0, 1):

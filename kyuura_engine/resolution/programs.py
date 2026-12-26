@@ -9424,8 +9424,9 @@ class ArrangeDeckTop(Element):
                 extra = _unresolved_extra(short, error.code, error.message)
         face_up = self._face_up_owners(run.state, owners)
         if face_up:
-            # v0.126（FU5）: おもてのカードのある山札の持ち主は、選べるが選ぶと止める（もう一方の山札は止めない。両方なら宣言のあとすぐ止めている）
-            if extra:
+            # v0.126（FU5）: おもてのカードのある山札の持ち主は、選べるが選ぶと止める（もう一方の山札は止めない。両方なら宣言のあとすぐ止めている）。v0.505: 同じ持ち主の山札が
+            # 足りないとき（LT1）も、止める持ち主は同じ 1 人なので、FU5 の理由で止める
+            if extra and dict(extra)["unresolved_choices"] != face_up:
                 raise RuntimeError(f"みらいよちで、山札が足りない持ち主と、おもてのカードのある持ち主 {face_up} が両方いる（宣言のあとに止めるはず。エンジンの不具合）")
             error = FU.stop(FU.FACE_UP_DECK_LOOK_RETURN_CODE, f"ワザ {run.key}・見て並べかえる山札の持ち主 {list(face_up)}")
             extra = _unresolved_extra(face_up, error.code, error.message)
