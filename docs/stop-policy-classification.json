@@ -19944,10 +19944,11 @@
    ],
    "tests": {
     "assert_like_lines": 2,
-    "mention_lines": 17,
+    "mention_lines": 18,
     "files": [
      "tests/log_audit.py",
      "tests/test_exp_all_legend_body_v0_250.py",
+     "tests/test_legend_body_only_targets_v0_493.py",
      "tests/test_play_convention_tr13_v0_260.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_retreat_return_active_powers_v0_117.py",
@@ -19955,7 +19956,7 @@
      "tests/test_verification_ai_rules_v11.py",
      "tests/v017_games.py"
     ],
-    "files_total": 8,
+    "files_total": 9,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -19975,9 +19976,9 @@
     "evidence": [
      "tests/log_audit.py",
      "tests/test_exp_all_legend_body_v0_250.py",
+     "tests/test_legend_body_only_targets_v0_493.py",
      "tests/test_play_convention_tr13_v0_260.py",
-     "tests/test_research_links_v0_18e.py",
-     "tests/test_retreat_return_active_powers_v0_117.py"
+     "tests/test_research_links_v0_18e.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
@@ -33818,9 +33819,9 @@
    },
    "implementation_sites": [
     "kyuura_engine/decisions.py:570",
-    "kyuura_engine/decisions.py:634",
-    "kyuura_engine/decisions.py:686",
-    "kyuura_engine/decisions.py:739",
+    "kyuura_engine/decisions.py:638",
+    "kyuura_engine/decisions.py:690",
+    "kyuura_engine/decisions.py:743",
     "kyuura_engine/effects.py:16963",
     "kyuura_engine/effects.py:17675",
     "kyuura_engine/effects.py:33461",
@@ -33832,9 +33833,9 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/decisions.py:570",
-      "kyuura_engine/decisions.py:634",
-      "kyuura_engine/decisions.py:686",
-      "kyuura_engine/decisions.py:739",
+      "kyuura_engine/decisions.py:638",
+      "kyuura_engine/decisions.py:690",
+      "kyuura_engine/decisions.py:743",
       "kyuura_engine/effects.py:16963",
       "kyuura_engine/effects.py:17675",
       "kyuura_engine/effects.py:33461",
@@ -33867,8 +33868,8 @@
     "status": "static_only",
     "evidence": [
      "kyuura_engine/decisions.py:570",
-     "kyuura_engine/decisions.py:634",
-     "kyuura_engine/decisions.py:686"
+     "kyuura_engine/decisions.py:638",
+     "kyuura_engine/decisions.py:690"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
