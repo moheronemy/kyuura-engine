@@ -502,6 +502,8 @@ class AttackRun:
                                  else (() if group_power is None else (tuple(group_power),)))
         for name, values in carried.get("damage_results", ()):
             self.fs.results[name] = E.DamageResult(*values)  # v0.87
+        for name, dealt in carried.get("dealt_totals", ()):
+            self.fs.results[name] = DealtTotal(int(dealt))  # v0.499
         for name, cards, outcome in carried.get("discarded_results", ()):
             self.fs.results[name] = Discarded(tuple(cards), outcome)  # v0.113: ESPのやり直しのあとの要素が読むトラッシュの結果
         for name, pokemon_id in carried.get("switched_results", ()):
@@ -708,6 +710,10 @@ class AttackRun:
                                   if isinstance(result, E.DamageResult) and name in used_later))
             if damage:
                 extra += (("damage_results", damage),)
+            # v0.499: 与えたダメージの合計（「ダークドレイン」の ``DealtTotal``）も運ぶ。v0.498 までは運ばず、［ぶんれつ］などの決定のあとに内部エラー（``KeyError``）になっていた
+            totals = tuple(sorted((name, result.dealt) for name, result in self.fs.results.items() if isinstance(result, DealtTotal) and name in used_later))
+            if totals:
+                extra += (("dealt_totals", totals),)
             # v0.447（docs/decision-carried-results-v0.447.md）: 入れ替えて出た控えポケモンの番号（``ForceSwitch``。「ベトベトハンド」「からめとる」の ``Status.after_switch``）と、
             # 並びの最初の確かめの結果（``SelfStatusCheck``。「ポイズンパワー」の ``Status.if_result``）も運ぶ。v0.446 までは運ばず、［やけのこり］の決定のあとにどく・マヒを
             # 黙って省き、［ぶんれつ］などの決定のあとは内部エラー（``KeyError``）になっていた
@@ -1253,6 +1259,9 @@ def resume_guarded(run: AttackRun, element: Element, decision: PendingDecision, 
     """［ベンチガード］の答えのあと: 運んだ並びの最初のダメージを答えで与え（計算をやり直す。「とうめい」の結果は続きの情報。コインは投げ直さない）、残りを続け、要素の続き
     （``Element.after_guarded``）を処理する。v0.119: 使うかを選ぶ効果の決定（``DAMAGE_OPTION``）の答えのあとも同じ（最初のダメージに答えを渡す。そのあとの［ベンチガード］の決定は
     もう一度出しうる）。"""
+    if element.resumes_guard:
+        element.resume(run, decision, choices)
+        return
     entries, after, record = run.carried["bench_guard"]
     if decision.kind == DAMAGE_OPTION:
         guard, optional = None, bool(choices)
@@ -1633,6 +1642,8 @@ class Element:
         """決定の種類 ``kind`` を出す要素か（再開する要素を決定の種類から探す。v0.16b から要素が答える）。v0.65: 控えポケモンへのダメージの要素は［ベンチガード］の決定も出す。"""
         return (self.decision_kind is not None and self.decision_kind == kind) or (kind in (BENCH_GUARD, DAMAGE_OPTION) and self.guards_bench)
 
+    # v0.499: ［ベンチガード］の決定のあとを、この要素の ``resume`` が続けるか（要素の結果を自分で合計する「ダークドレイン」。既定は ``resume_guarded`` の共通の処理）
+    resumes_guard: ClassVar[bool] = False
     # v0.65: 控えポケモンへのダメージを ``guarded_damages`` で与える要素（［ベンチガード］の決定を出して続けられる）
     guards_bench: ClassVar[bool] = False
 
@@ -12867,6 +12878,7 @@ class CoinPerOpponentPokemon(Element):
 
     def _deal(self, run: AttackRun, entries: tuple, total: int, guard: tuple[int, ...] | None = None) -> bool:
         for i, (kind, pid, base, wr) in enumerate(entries):
+            before = len(run.state.log)
             try:
                 result = deal_damage(run.res, run.fs, kind, base, pokemon_id=pid, weakness_resistance=bool(wr), guard=guard if i == 0 else None,
                                      guard_suspend=True)
@@ -12874,13 +12886,16 @@ class CoinPerOpponentPokemon(Element):
                 run.suspend(kind=BENCH_GUARD, player=request.owner, options=list(request.options), min_choices=0, max_choices=request.max_choices, carry=True,
                             extra=(("element", run.index), ("bench_guard", (entries[i:], total, 0))) + request.extra())
                 return True
-            total += result.dealt
+            # v0.499: ［ベンチガード］のサイドンがかわりに受けた 10 も、このワザが相手の場のポケモンに与えたダメージ（v0.65 の ``DamageApplied`` と同じ扱い。docs/dark-drain-decisions-v0.499.md）
+            total += result.dealt + sum(e["amount"] for e in run.state.log[before:] if e["kind"] == "bench_guard")
         run.fs.results[self.name] = DealtTotal(total)
         return False
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         entries, total, _ = run.carried["bench_guard"]
         self._deal(run, tuple(tuple(e) for e in entries), total, tuple(choices))
+
+    resumes_guard: ClassVar[bool] = True  # v0.499: ［ベンチガード］の答えのあとも、与えたダメージを合計に加えて、結果を残す
 
 
 @dataclass(frozen=True)
