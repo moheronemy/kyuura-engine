@@ -3684,7 +3684,7 @@ def _skip_evolution_log_problems(state: GameState, player: int, where: str, even
         if "trainer_card" in event:
             return [f"{where} の進化のログ（{transition[0]} → {transition[1]}）に trainer_card {trainer!r} があるが、1 進化を飛ばした進化ではない"]
         return []
-    if type(trainer) is not int or trainer not in state.cards or state.cards[trainer].owner != player:
+    if type(trainer) is not int or trainer not in state.cards or not _used_by(state, player, trainer, event["turn"]):
         return [f"{where} の 1 進化を飛ばした進化のログの trainer_card {trainer!r} が、持ち主 {player} のカードではない"]
     entry = state.effects.trainer_entry(state.cards[trainer].card_id)
     if entry is None or not entry.effect.skips_stage1_evolution:
@@ -4035,6 +4035,16 @@ def _disguise_problems(state: GameState, player: int, pokemon: PokemonInPlay) ->
     return problems
 
 
+def _used_by(state: GameState, player: int, card: int, turn: int) -> bool:
+    """v0.489: ``turn`` 番にトレーナーのカード ``card`` を使ったのが ``player`` でありうるか。自分のカードなら真。相手のカードなら、その番に ``player`` が相手のトラッシュから使った
+    （ログ ``play_trainer`` の ``source_zone``。サイキックコントロール）か、かわりに使うと答えた（ログ ``chaos_answered``。錯乱ジム）記録があるときだけ真。"""
+    if state.cards[card].owner == player:
+        return True
+    return any(e["turn"] == turn and e.get("player") == player and e.get("card") == card
+               and (e["kind"] == "play_trainer" and e.get("source_zone") == "discard" or e["kind"] == "chaos_answered" and e.get("accepted") is True)
+               for e in state.log)
+
+
 def _recall_problems(state: GameState) -> list[str]:
     """v0.49（形式 14）: 「思い出させる」の記録（``GameState.recalls``）は、今の番に番のプレイヤーが使ったもので、使ったトレーナーは持ち主のトラッシュ（使い終えた）か
     使用中にあり、今の番のログに、同じプレイヤー・対戦ポケモン・トレーナーの ``recall`` がちょうど 1 回ある。重ならない。番の終わりのあとには残らない。"""
@@ -4054,11 +4064,11 @@ def _recall_problems(state: GameState) -> list[str]:
         if record.turn != state.turn_number or record.player != state.current_player:
             problems.append(f"{where} が、今の番の番のプレイヤーのものではない")
             continue
-        if record.trainer not in state.cards or state.cards[record.trainer].owner != record.player:
+        if record.trainer not in state.cards or not _used_by(state, record.player, record.trainer, record.turn):
             problems.append(f"{where} のトレーナーが、使ったプレイヤーのカードではない")
             continue
         used = state.trainer_in_use
-        if record.trainer not in state.players[record.player].discard and not (used is not None and used.card == record.trainer):
+        if record.trainer not in state.players[state.cards[record.trainer].owner].discard and not (used is not None and used.card == record.trainer):
             problems.append(f"{where} のトレーナーが、トラッシュにも使用中にもない")
         matching = [e for e in recent if e["kind"] == "recall" and e.get("player") == record.player and e.get("card") == record.trainer
                     and e.get("pokemon_id") == record.pokemon_id and e.get("pokemon") == record.card]
@@ -4516,7 +4526,8 @@ def _trainer_lock_problems(state: GameState) -> list[str]:
             if entry is None or not getattr(entry.effect, "tails_self_lock", False):
                 problems.append(f"{where} を与えたトレーナー {lock.effect!r} の登録された実装が、使ったプレイヤーにトレーナーの使用を禁止する実装ではない")
             elif lock.source_card not in state.cards or state.cards[lock.source_card].card_id != lock.effect \
-                    or state.cards[lock.source_card].owner != (1 - lock.player if borrowed else lock.player):  # v0.57: 借りて使ったカードの持ち主は相手
+                    or (state.cards[lock.source_card].owner != 1 - lock.player if borrowed  # v0.57: 借りて使ったカードの持ち主は相手
+                        else not _used_by(state, lock.player, lock.source_card, lock.created_turn)):
                 problems.append(f"{where} の使ったトレーナーのカード {lock.source_card!r} が、使ったプレイヤーのそのカードではない")
         else:
             card_id, _, index = str(lock.effect).partition("#")
@@ -4697,7 +4708,7 @@ def _trainer_effect_problems(state: GameState) -> list[str]:
         if state.first_player in PLAYERS and turn_owner(state, record.created_turn) != record.player:
             problems.append(f"{where} を与えた番 {record.created_turn} が、使ったプレイヤーの番ではない")
         card = state.cards.get(record.source_card)
-        if card is None or card.card_id != record.card_id or card.owner != record.player:
+        if card is None or card.card_id != record.card_id or not _used_by(state, record.player, record.source_card, record.created_turn):
             problems.append(f"{where} の使ったトレーナーのカード {record.source_card!r} が、使ったプレイヤーのそのカードではない")
         keys.append(_turn_effect_key(record.player, record.source_card, record.expires_turn, record.kind, record.pokemon_id))
     if any(count > 1 and key not in reusable for key, count in Counter(keys).items()):
