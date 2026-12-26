@@ -6707,6 +6707,13 @@ def _damage_option_decision_problems(state: GameState, d, player: int, attacker:
     return ["使うかを選ぶ効果の決定の続きの情報で計算し直すと、使うかの決定が要らない"]
 
 
+def _ignored_scope(context) -> str | None:
+    """v0.497: 決定の続きの情報の ``defender_effects`` が偽（スピードスター）なら、受けるポケモンの持っている効果を集めない（``attack_damage_modifiers`` の ``exclude``）。"""
+    from .effects import EXCLUDE_DEFENDER_HELD
+
+    return None if context.get("defender_effects", True) else EXCLUDE_DEFENDER_HELD
+
+
 def _damage_reduction_decision_problems(state: GameState, d, player: int, attacker: PokemonInPlay) -> list[str]:
     """v0.66（docs/optional-trainers-v0.66.md 2 章）: お上品攻撃の減らす量の決定（``DAMAGE_REDUCTION``）。決めるのはワザを使ったプレイヤー、選ぶのは 1 つ。受けるポケモンは
     相手の対戦ポケモンで、続きの情報の基本となるダメージ・前に選んだ順番から今の場で計算し直すと、減らす量の決定が要り（``damage.DamageReductionRequired``）、選べるものが
@@ -6737,7 +6744,8 @@ def _damage_reduction_decision_problems(state: GameState, d, player: int, attack
     use = d.context_value("use")
     key = AttackKey(*copied) if copied is not None else AttackKey(use[2], use[3])
     orders = {k: tuple(v) for k, v in context.get("orders", ())}
-    collected = attack_damage_modifiers(state, attacker, receiver, attack=key, attack_status=frozenset(context.get("attack_status", ())))
+    collected = attack_damage_modifiers(state, attacker, receiver, attack=key, attack_status=frozenset(context.get("attack_status", ())),
+                                        exclude=_ignored_scope(context))
     collected = _with_attack_power(state, context, attacker, key, target, collected)  # v0.88
     coin = context.get("stadium_coin")
     if coin is not None and coin[1]:
@@ -7049,7 +7057,8 @@ def _damage_order_decision_problems(state: GameState, d, player: int, attacker: 
     use = d.context_value("use")
     key = AttackKey(*copied) if copied is not None else AttackKey(use[2], use[3])
     # v0.46: ワザが使われた時の特殊状態（くつろぐかおり）は、決定の続きの情報で運んだ値（書いていなければ空）
-    collected = attack_damage_modifiers(state, attacker, receiver, attack=key, attack_status=frozenset(context.get("attack_status", ())))
+    collected = attack_damage_modifiers(state, attacker, receiver, attack=key, attack_status=frozenset(context.get("attack_status", ())),
+                                        exclude=_ignored_scope(context))
     collected = _with_attack_power(state, context, attacker, key, target, collected)  # v0.88
     at_step = tuple(m for m in collected if m.step == step)
     if tuple((m.label, m.source, m.operation, m.amount) for m in at_step) != modifiers:

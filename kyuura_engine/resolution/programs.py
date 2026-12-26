@@ -2496,7 +2496,7 @@ def suspend_step_order(run: AttackRun, element: Element, need: DamageOrderRequir
     reduced += (("optional", int(optional)),) if optional is not None else ()
     run.suspend(kind=DAMAGE_STEP_ORDER, player=chooser, options=tuple(range(len(permutations))),
                 extra=(("element", index), ("base", base), ("orders", tuple(sorted(orders.items()))), ("step", need.step), ("target", target),
-                       ("receiver", receiver.pokemon_id), ("weakness_resistance", getattr(element, "weakness_resistance", True)),
+                       ("receiver", receiver.pokemon_id), ("weakness_resistance", _counts_weakness(element)), *_ignored_defender(element),
                        *resistance, *reduced, ("modifiers", described), ("permutations", permutations)),
                 carry=True)
 
@@ -2536,11 +2536,12 @@ def reduction_answers(run: AttackRun, element: Element, base: int, orders: dict[
     target = element_target(run, element)
     _owner, receiver = receiver_of_target(run, target)
     attacker = run.attacker()
-    modifiers = with_coin_modifiers(run, target, attack_modifiers_of(run.res, run.fs.frame, attacker, receiver, target))
+    modifiers = with_coin_modifiers(run, target, attack_modifiers_of(run.res, run.fs.frame, attacker, receiver, target,
+                                                                  defender_effects=getattr(element, "defender_effects", True)))
     seen: dict = {}
     for amount in need.choices:
         try:
-            calc = compute_damage(state, attacker, receiver, base, modifiers, weakness_resistance=element.weakness_resistance, orders=orders or None,
+            calc = compute_damage(state, attacker, receiver, base, modifiers, weakness_resistance=_counts_weakness(element), orders=orders or None,
                                   resistance=element.resistance, reduction=amount)
             key = ("final", calc.final, calc.stopped_after_step_2, calc.nonpositive_alternative)
         except DamageOrderRequired as order:
@@ -2549,6 +2550,16 @@ def reduction_answers(run: AttackRun, element: Element, base: int, orders: dict[
             key = ("option", amount)  # v0.119: 受けるポケモンの使うかを選ぶ効果の決定が要る量も、まとめずに試す
         seen.setdefault(key, amount)
     return list(seen.values())
+
+
+def _counts_weakness(element: Element) -> bool:
+    """ダメージの要素が弱点・抵抗力を計算するか。v0.497: 相手の持っている効果の影響を受けない要素（スピードスター。``defender_effects`` が偽）は計算しない（``kernel.deal_damage`` と同じ）。"""
+    return getattr(element, "weakness_resistance", True) and getattr(element, "defender_effects", True)
+
+
+def _ignored_defender(element: Element) -> tuple:
+    """v0.497: 決定の続きの情報に書く、受けるポケモンの持っている効果の影響を受けない印（受けるなら書かない。v0.496 までの決定の形は変えない）。"""
+    return () if getattr(element, "defender_effects", True) else (("defender_effects", False),)
 
 
 def with_coin_modifiers(run: AttackRun, target: str, modifiers: list) -> list:
@@ -2566,7 +2577,7 @@ def suspend_damage_reduction(run: AttackRun, element: Element, need, base: int, 
     resistance = (("resistance", False),) if getattr(element, "resistance", True) is False else ()
     run.suspend(kind=DAMAGE_REDUCTION, player=run.player, options=tuple(need.choices),
                 extra=(("element", index), ("base", base), ("orders", tuple(sorted(orders.items()))), ("target", target), ("receiver", receiver.pokemon_id),
-                       ("weakness_resistance", getattr(element, "weakness_resistance", True)), *resistance, ("value", need.value),
+                       ("weakness_resistance", _counts_weakness(element)), *_ignored_defender(element), *resistance, ("value", need.value),
                        ("reducers", tuple(m.source for m in need.modifiers))),
                 carry=True)
 
@@ -2599,7 +2610,7 @@ def suspend_damage_option(run: AttackRun, element: Element, need: DamageOptionRe
     reduced = (("reduction", reduction),) if reduction is not None else ()
     run.suspend(kind=DAMAGE_OPTION, player=owner, options=(receiver.pokemon_id,), min_choices=0, max_choices=1,
                 extra=(("element", index), ("base", base), ("orders", tuple(sorted(orders.items()))), ("target", target), ("receiver", receiver.pokemon_id),
-                       ("weakness_resistance", getattr(element, "weakness_resistance", True)), *resistance, *reduced, *_option_extra(need)),
+                       ("weakness_resistance", _counts_weakness(element)), *_ignored_defender(element), *resistance, *reduced, *_option_extra(need)),
                 carry=True)
 
 
