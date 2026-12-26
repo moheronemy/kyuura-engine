@@ -5968,7 +5968,9 @@ def _turn_power_problems(state: GameState) -> list[str]:
     if burn and any(e["kind"] == "turn_end" for e in recent):
         problems.append(f"「炎」エネルギーになったエネルギー {burn} が、番の終わりのあとに残っている（自分の番の終わりにもとにもどる）")
     for pid, uid in burn:
-        if uid not in state.cards or state.card_def(uid).category != "energy":
+        # v0.506: ［エネエネ］でエネルギーになってついたポケモンのカード（マルマイン）も「すべてのエネルギー」に入る。ワザなどでトラッシュしたあとも、番の終わりまで記録に残る
+        converted = any(e["kind"] == "energy_conversion" and e.get("card") == uid for e in state.log)
+        if uid not in state.cards or state.card_def(uid).category != "energy" and not converted:
             # v0.58: 特殊エネルギーカード（無色2個エネルギーなど）も「エナジーバーン」で「炎」になる（「すべてのエネルギー」）
             problems.append(f"「炎」エネルギーになったカード {uid!r} がエネルギーカードではない")
     return problems
