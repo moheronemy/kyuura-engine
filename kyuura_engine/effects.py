@@ -9717,7 +9717,8 @@ def applicable_entry_power(state: GameState, card: int, *, from_hand: bool, towe
         return None  # v0.84: ベンチで進化させたときだけ（場所が分からない問い合わせ（None）では機会がない）
     holder_found = next(((owner, pk) for owner, player in enumerate(state.players) for pk in player.in_play() if pk.card == card), None)
     holder = None if holder_found is None else holder_found[1]
-    if power_suppressed(state, state.card_def(card).powers[index], holder):  # v0.87: ふしぎなガスはその側だけを止めるので、持ち主のポケモンを渡す
+    # v0.87: ふしぎなガスはその側だけを止めるので、持ち主のポケモンを渡す。v0.500: まだ場にないカード（出す・進化させる前の確かめ）なら、カードの持ち主（場に出すのは持ち主の場）を渡す
+    if power_suppressed(state, state.card_def(card).powers[index], holder, owner=None if holder is not None else state.cards[card].owner):
         return None
     if holder_found is not None and effect.entry_blocked(state, *holder_found):
         return None  # v0.97: 説明の「…とき、この力は使えない」（［INCREASE］のベンチの空き。機会がない）
