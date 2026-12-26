@@ -48938,7 +48938,7 @@ class CoinsTakePokemonOrTrainerFromDiscard(TrainerEffect):
 
     text: str
     implementation_id = "coins_take_pokemon_or_trainer_from_discard"
-    POKEMON: ClassVar[CardFilter] = CardFilter("pokemon")
+    POKEMON: ClassVar[CardFilter] = CardFilter("pokemon", babies=BABY_NAMED)  # v0.488: 「ポケモンのカード」はベイビィポケモンカードをふくむ（CR-BORO-ROD-POKEMON-CARDS）
     TRAINER: ClassVar[CardFilter] = CardFilter("trainer")
 
     def check(self, definition: CardDefinition) -> list[str]:
