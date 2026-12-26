@@ -16373,6 +16373,11 @@ class BatonPass(Element):
         run.suspend(kind=SELECT_POKEMON, player=run.player, options=options, carry=True, extra=extra)
         return True
 
+    def dry_choices(self, run: AttackRun, decision: PendingDecision) -> list[tuple[int, ...]]:
+        """v0.504: 選ぶと止める控え（うらのカードの FD1 など）は、答えのときに止めるので、先読みでは試さない。"""
+        blocked = set(decision.context_value("unresolved_choices", ()))
+        return [answer for answer in all_answers(decision) if not blocked & set(answer)]
+
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         state = run.state
         attacker = run.attacker()
