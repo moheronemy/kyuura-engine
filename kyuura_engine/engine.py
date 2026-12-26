@@ -4046,16 +4046,15 @@ def _used_by(state: GameState, player: int, card: int, turn: int) -> bool:
 
 
 def _recall_problems(state: GameState) -> list[str]:
-    """v0.49（形式 14）: 「思い出させる」の記録（``GameState.recalls``）は、今の番に番のプレイヤーが使ったもので、使ったトレーナーは持ち主のトラッシュ（使い終えた）か
-    使用中にあり、今の番のログに、同じプレイヤー・対戦ポケモン・トレーナーの ``recall`` がちょうど 1 回ある。重ならない。番の終わりのあとには残らない。"""
+    """v0.49（形式 14）: 「思い出させる」の記録（``GameState.recalls``）は、今の番に番のプレイヤーが使ったもので、使ったトレーナーは使用中か、使い終えた
+    （ログ ``discard_trainer``）。今の番のログに、同じプレイヤー・対戦ポケモン・トレーナーの ``recall`` が、同じ記録の数だけある。番の終わりのあとには残らない。
+    v0.491: 使い終えたカードは、同じ番に山札・手札へ移ることがある（トラッシュ交換・ダウジングマシーン）ので、今ある場所は決めない。手札にもどしてもう一度使えば、同じ記録が 2 つになる。"""
     recalls = state.recalls
     if not isinstance(recalls, tuple):
         return [f"「思い出させる」の記録 {recalls!r} がタプルではない"]
     if not recalls:
         return []
     problems = []
-    if len(set(recalls)) != len(recalls):
-        problems.append(f"「思い出させる」の記録 {recalls} が重なっている")
     recent = _events_since_turn_start(state)
     if any(e["kind"] == "turn_end" for e in recent):
         problems.append(f"「思い出させる」の記録 {recalls} が、番の終わりのあとに残っている")
@@ -4068,12 +4067,12 @@ def _recall_problems(state: GameState) -> list[str]:
             problems.append(f"{where} のトレーナーが、使ったプレイヤーのカードではない")
             continue
         used = state.trainer_in_use
-        if record.trainer not in state.players[state.cards[record.trainer].owner].discard and not (used is not None and used.card == record.trainer):
-            problems.append(f"{where} のトレーナーが、トラッシュにも使用中にもない")
+        if not (used is not None and used.card == record.trainer) and not any(e["kind"] == "discard_trainer" and e.get("card") == record.trainer for e in recent):
+            problems.append(f"{where} のトレーナーが、使用中でも使い終えたものでもない")
         matching = [e for e in recent if e["kind"] == "recall" and e.get("player") == record.player and e.get("card") == record.trainer
                     and e.get("pokemon_id") == record.pokemon_id and e.get("pokemon") == record.card]
-        if len(matching) != 1:
-            problems.append(f"{where} に対応する、今の番のログ recall が {len(matching)} 回")
+        if len(matching) != recalls.count(record):
+            problems.append(f"{where}（{recalls.count(record)} つ）に対応する、今の番のログ recall が {len(matching)} 回")
     return problems
 
 
