@@ -19,10 +19,11 @@ from .effects import (
     copied_once_used,
     attack_cost_problem,
     find_attack_option,
+    link_hidden_supplier,
     form_def,
     scared_by,
 )
-from .errors import IllegalActionError, StateIntegrityError, UnsupportedError
+from .errors import HiddenPropertyRead, IllegalActionError, StateIntegrityError, UnsupportedError
 from .persistent import attack_locked, cannot_attack, cannot_attack_while_source_active
 from .state import Phase
 
@@ -106,6 +107,9 @@ def attack_request(state: GameState, cmd: UseAttack) -> AttackRequest:
     # 今の姿のカード）と位置で探す。今の姿（［へんしん］・「ばける」）・［サイコリンク］・「思い出させる」のワザも、ここで同じに確かめる
     option = find_attack_option(state, attacker, cmd.card, cmd.attack_index)
     if option is None:
+        hidden = link_hidden_supplier(state, cmd.player, attacker)
+        if hidden is not None and cmd.card == hidden.card:
+            raise HiddenPropertyRead("attacks")  # v0.492: ［サイコリンク］で、うらのカード（マチスの秘策）のワザを指した（FD1）
         name = form_def(state, attacker).name_ja
         where = "" if cmd.card is None else f"（カード {cmd.card!r} の）"
         raise IllegalActionError("INVALID_ATTACK", f"{name} に{where} {cmd.attack_index!r} 番目のワザはない")
