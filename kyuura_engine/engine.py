@@ -4935,6 +4935,10 @@ def _attack_damage_awaiting(state: GameState, player: int, pokemon: PokemonInPla
         if (event["kind"] in ("damage", "bench_guard") and event.get("player") == player and event.get("pokemon") == pokemon.card
                 and event.get("total_damage") == pokemon.damage):
             return True  # v0.65: ［ベンチガード］でかわりに受けたダメージ（ログ bench_guard）も同じワザのダメージの要素
+        if (event["kind"] in ("spikes_damage", "hot_plate_damage") and (event.get("target_player"), event.get("target_pokemon_id"), event.get("total_damage"))
+                == (player, pokemon.pokemon_id, pokemon.damage)):
+            # v0.525（docs/spikes-during-attack-decision-v0.525.md）: ワザの途中の場の移動への反応（「でんれい」で控えから出したポケモンへの［まきびし］など）で HP 以上になった
+            return True
         if (event["kind"] == "shock_blast_damage" and event.get("target_player") == player and event.get("target_pokemon_id") == pokemon.pokemon_id
                 and event.get("total_damage") == pokemon.damage):
             # v0.87: ［ショックボム］の特殊能力のダメージ（そのワザのダメージの要素のあとの窓。両方の対戦ポケモン。持つポケモン自身も受ける）で HP 以上になった
