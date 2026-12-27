@@ -9511,9 +9511,9 @@
   "families": 23,
   "decisions": 37,
   "by_reachability": {
-   "constructed_board": 160,
+   "constructed_board": 161,
    "legal_sequence": 25,
-   "static_only": 172
+   "static_only": 171
   },
   "by_family": {
    "PF-COPY-TRANSFORM": 34,
@@ -32547,15 +32547,16 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 0,
+    "assert_like_lines": 1,
     "mention_lines": 4,
     "files": [
      "tests/test_research_links_v0_18e.py",
+     "tests/test_retreat_cost_stop_candidates_v0_523.py",
      "tests/test_super_transform_dark_pulse_v0_124.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/v017_games.py"
     ],
-    "files_total": 4,
+    "files_total": 5,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -32572,11 +32573,15 @@
    "mode_policy_status": "decision_required",
    "policy_basis": "族の案（families）。承認されていない",
    "reachability": {
-    "status": "static_only",
+    "status": "constructed_board",
     "evidence": [
-     "kyuura_engine/effects.py:16035"
+     "tests/test_research_links_v0_18e.py",
+     "tests/test_retreat_cost_stop_candidates_v0_523.py",
+     "tests/test_super_transform_dark_pulse_v0_124.py",
+     "tests/test_unresolved_boundaries_v0_4e.py",
+     "tests/v017_games.py"
     ],
-    "basis": "エンジンに定義・参照がある。発生は未確認"
+    "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
   },
   {
@@ -36270,7 +36275,7 @@
     "kyuura_engine/effects.py:20898",
     "kyuura_engine/effects.py:20962",
     "kyuura_engine/effects.py:38720",
-    "kyuura_engine/legal_actions.py:1304"
+    "kyuura_engine/legal_actions.py:1306"
    ],
    "implementation_sites_total": 4,
    "current_stop": [
@@ -36280,7 +36285,7 @@
       "kyuura_engine/effects.py:20898",
       "kyuura_engine/effects.py:20962",
       "kyuura_engine/effects.py:38720",
-      "kyuura_engine/legal_actions.py:1304"
+      "kyuura_engine/legal_actions.py:1306"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
