@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.531.0。2026-12-27）
+### 現在の状態（0.532.0。2026-12-27）
 
-- **エンジン 0.531.0:** 「ポケモンぎゃくしめい」で相手が選べる控えがうらのカードだけのとき、使ったあとにどの答えも受け付けられませんでした。使う前に断るようにしました。ロケット団員も、コインの結果によらず使う前に断ります。詳しくは [face-down-switch-dead-end-v0.531.md](docs/face-down-switch-dead-end-v0.531.md)。
+- **エンジン 0.532.0:** 全カードの無作為の調べで、監査が誤って指摘していた場面（10 の盤面・対戦）を直しました。直したのはテスト用の監査だけで、エンジンの動作は変えていません。詳しくは [audit-sweep-v0.532.md](docs/audit-sweep-v0.532.md)。
+- **0.531.0:** 「ポケモンぎゃくしめい」で相手が選べる控えがうらのカードだけのとき、使ったあとにどの答えも受け付けられませんでした。使う前に断るようにしました。ロケット団員も、コインの結果によらず使う前に断ります。詳しくは [face-down-switch-dead-end-v0.531.md](docs/face-down-switch-dead-end-v0.531.md)。
 - **0.530.0:** ［エネエネ］でつけられるのが、たねポケモンでない自分のうらのカードだけのとき、使ったあとにどの答えも受け付けられませんでした。使う前に断るようにしました。［かおりのわな］も、コインの結果によらず使う前に断ります。詳しくは [face-down-dead-end-v0.530.md](docs/face-down-dead-end-v0.530.md)。
 - **0.529.0:** やさしいマリルリの「バブルジャンプ」でミラクルエネルギーをつけ替えると、どの控えを選んでも止まっていました。サイドを取る・バトル場に出す決定の前にトラッシュして、続けられるようにしました。詳しくは [miracle-energy-after-knockout-v0.529.md](docs/miracle-energy-after-knockout-v0.529.md)。
 - **0.528.0:** 「しんかのうた」で、次に選ぶプレイヤーのポケモンがどれも選ぶと止まるとき、「選ばない」と答える前に断られていました。答えられるようにしました。詳しくは [evolution-song-declined-v0.528.md](docs/evolution-song-declined-v0.528.md)。
@@ -730,7 +731,8 @@
 - v0.528: 「しんかのうた」で、どのポケモンも選ぶと止まるときに、「選ばない」と答えられるようにする。 文書: [evolution-song-declined-v0.528.md](docs/evolution-song-declined-v0.528.md)
 - v0.529: サイドを取る決定・バトル場に出す決定の前に、ミラクルエネルギーをトラッシュする。 文書: [miracle-energy-after-knockout-v0.529.md](docs/miracle-energy-after-knockout-v0.529.md)
 - v0.530: ［エネエネ］でつけられるのが、たねポケモンでない自分のうらのカードだけなら、使う前に断る。 文書: [face-down-dead-end-v0.530.md](docs/face-down-dead-end-v0.530.md)
-- v0.531（今のエンジンの版。`kyuura_engine` の版は 0.531.0）: 「ポケモンぎゃくしめい」で、相手が選べる控えがうらのカードだけなら、使う前に断る。 文書: [face-down-switch-dead-end-v0.531.md](docs/face-down-switch-dead-end-v0.531.md)
+- v0.531: 「ポケモンぎゃくしめい」で、相手が選べる控えがうらのカードだけなら、使う前に断る。 文書: [face-down-switch-dead-end-v0.531.md](docs/face-down-switch-dead-end-v0.531.md)
+- v0.532（今のエンジンの版。`kyuura_engine` の版は 0.532.0）: 3 回目の seed の無作為の調べで見つかった、ログの監査の見落としを直す。 文書: [audit-sweep-v0.532.md](docs/audit-sweep-v0.532.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
