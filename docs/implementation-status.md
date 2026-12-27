@@ -5984,3 +5984,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.526（2026-12-27。0.526.0）: 錯乱ジムで相手が借りたトレーナーで出したポケモンの、場に出たときの特殊能力を使えるようにする。エンジンの不具合の直し。文書: [chaos-gym-entry-power-v0.526.md](chaos-gym-entry-power-v0.526.md)
 - v0.527（2026-12-27。0.527.0）: 「サカキ」で場に出した番に進化したポケモンを、次の自分の番に進化できるようにする。エンジンの不具合の直し。文書: [permitted-evolution-next-turn-v0.527.md](permitted-evolution-next-turn-v0.527.md)
 - v0.528（2026-12-27。0.528.0）: 「しんかのうた」で、どのポケモンも選ぶと止まるときに、「選ばない」と答えられるようにする。エンジンの不具合の直し。文書: [evolution-song-declined-v0.528.md](evolution-song-declined-v0.528.md)
+- v0.529（2026-12-27。0.529.0）: サイドを取る決定・バトル場に出す決定の前に、ミラクルエネルギーをトラッシュする。エンジンの未対応だった場面の処理。文書: [miracle-energy-after-knockout-v0.529.md](miracle-energy-after-knockout-v0.529.md)
