@@ -537,7 +537,7 @@ def _lightning_burst(state: GameState, reaction: tuple, after: tuple) -> tuple:
     if not state.players[opponent].bench:
         state.add_event("lightning_burst_skipped", player=owner, pokemon=holder.card, pokemon_id=pid, power=str(slot.key), energy=card, reason="no_bench")
         return after
-    state.add_event("pokemon_power", player=owner, pokemon=holder.card, pokemon_id=pid, power=slot.power.name_ja, power_index=index, forced=True, trigger=card)
+    state.add_event("pokemon_power", player=owner, pokemon=holder.card, pokemon_id=pid, power=slot.power.name_ja, power_index=index, forced=True, trigger=card, **_copied_card(holder, slot))
     lock = E.active_leave_lock(state, opponent)
     if lock is not None:
         # v0.93: 相手の対戦ポケモンが「バトル場をはなれられない」なら、入れ替える部分は起こらない（相手に選ばせない）
@@ -568,9 +568,8 @@ def _vine_pull(state: GameState, reaction: tuple, after: tuple) -> tuple:
         return after
     use = E.PowerUse(owner, pid, slot.key, card=slot.card)
     state.power_uses_this_turn = state.power_uses_this_turn + (E.power_use_record(state, use),)
-    extra_log = {} if slot.card == holder.card else {"card": slot.card}
     state.add_event("pokemon_power", player=owner, pokemon=holder.card, pokemon_id=pid, power=slot.power.name_ja, power_index=index, forced=True, on_retreat=True,
-                    **extra_log)
+                    **_copied_card(holder, slot))
     lock = E.active_leave_lock(state, opponent)
     if lock is not None:
         E.note_leave_prevented(state, opponent, state.players[opponent].active, lock, E.LEAVE_SWITCH, power=str(slot.key))
@@ -679,6 +678,11 @@ def answer(state: GameState, decision, choices: tuple[int, ...]) -> tuple:
     raise RuntimeError(f"知らない反応の決定 {item!r}（エンジンの不具合）")
 
 
+def _copied_card(holder: PokemonInPlay, slot) -> dict[str, int]:
+    """v0.518: 特殊能力 ``slot`` がいちばん上のカードのものでなければ、ログ ``pokemon_power`` に書くそのカード（``card``）。回数の記録の確かめ・監査が、どのカードの力かをここから読む。"""
+    return {} if slot.card == holder.card else {"card": slot.card}
+
+
 def _answer_use(state: GameState, reaction: tuple, choices: tuple[int, ...]) -> tuple:
     owner, pid, power_card, index = reaction[1], reaction[2], reaction[3], reaction[4]
     holder = _locate(state, owner, pid)
@@ -687,7 +691,8 @@ def _answer_use(state: GameState, reaction: tuple, choices: tuple[int, ...]) -> 
     if not choices:
         state.add_event("reaction_power_declined", player=owner, pokemon=holder.card, pokemon_id=pid, power=name, power_index=index, trigger=reaction[5])
         return ()
-    state.add_event("pokemon_power", player=owner, pokemon=holder.card, pokemon_id=pid, power=name, power_index=index, trigger=reaction[5])
+    # v0.518（docs/copied-reaction-power-log-v0.518.md）: 変身・「ばける」で写したカードの力なら、そのカードも書く（宣言する特殊能力の v0.49 と同じ）
+    state.add_event("pokemon_power", player=owner, pokemon=holder.card, pokemon_id=pid, power=name, power_index=index, trigger=reaction[5], **_copied_card(holder, slot))
     if reaction[0] == ENERGY_EVOLUTION:
         flips = flip_coins(state, owner, 1, source="power", effect=str(slot.key), card=holder.card, pokemon_id=pid)
         if flips.results[0] is not CoinSide.HEADS:
