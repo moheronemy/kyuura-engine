@@ -115,7 +115,12 @@ def check_use_attack(state, cmd: UseAttack) -> tuple:
     （確かめて、だめなら例外を投げるだけ）。宣言の前の先読み（``preflight``）は含まない。合法手 API（U7-4）の候補の作成と入力の検査も、これを呼ぶ。
 
     返す値: (確認したワザの宣言 ``AttackRequest``, 要素の並び, クチバシティジムのカード（投げないなら None）, ワザといっしょに使う力を持つポケモンの番号の並び)。"""
-    request = attack_request(state, cmd)  # v0.13 の経路と同じ確認（checks.attack_request）
+    try:
+        request = attack_request(state, cmd)  # v0.13 の経路と同じ確認（checks.attack_request）
+    except OpenQuestion as question:
+        # v0.522（docs/combined-copy-question-v0.522.md）: ワザを使うための条件の確かめ（「サイコデュープ」の選べるワザ）で止まる問い。ワザの宣言（``handle``）と同じエラーにする。v0.521 までは
+        # 候補の API にそのまま漏れて、候補の取得が例外で失敗していた
+        raise to_error(question.key, question.detail, question.error) from None
     attacker, attack, effect, key = request.attacker, request.attack, request.effect, request.key
     program = program_for(effect, attack.name_ja)  # 対応表にもなく v0.13 の約束でも処理できない実装は、ここで拒否（状態を変える前）
     coin_stadium = None

@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.521.0。2026-12-27）
+### 現在の状態（0.522.0。2026-12-27）
 
-- **エンジン 0.521.0:** 全カードの無作為の調べで、監査が誤って指摘していた場面（22 の盤面・対戦）を直しました。直したのはテスト用の監査だけで、エンジンの動作は変えていません。詳しくは [audit-sweep-v0.521.md](docs/audit-sweep-v0.521.md)。
+- **エンジン 0.522.0:** ミラクルエネルギーをつけたミュウがバトル場にいると、番の操作の候補を取り出せないことがありました。取り出せるようにしました。詳しくは [combined-copy-question-v0.522.md](docs/combined-copy-question-v0.522.md)。
+- **0.521.0:** 全カードの無作為の調べで、監査が誤って指摘していた場面（22 の盤面・対戦）を直しました。直したのはテスト用の監査だけで、エンジンの動作は変えていません。詳しくは [audit-sweep-v0.521.md](docs/audit-sweep-v0.521.md)。
 - **0.520.0:** ［すごいへんしん］で同じメタモンを続けて選ぶと、2 回目からの規約の記録が抜けていました。1 回ごとに書くようにしました。対戦の進み方は変わりません。詳しくは [super-transform-again-record-v0.520.md](docs/super-transform-again-record-v0.520.md)。
 - **0.519.0:** 「おいうち」を受けたポケモンが鋼エネルギーを払ってにげるとき、規約の記録の量が、実際のダメージと違っていました。止まるはずの場面の見落としもありました。どちらも直しました。詳しくは [pursuit-after-retreat-energy-v0.519.md](docs/pursuit-after-retreat-energy-v0.519.md)。
 - **0.518.0:** ［すごいへんしん］でイーブイの姿になった番に、写した［エナジーしんか］を使うと、状態の不整合として断られていました。使えるようにしました。詳しくは [copied-reaction-power-log-v0.518.md](docs/copied-reaction-power-log-v0.518.md)。
@@ -710,7 +711,8 @@
 - v0.518: ［すごいへんしん］をした番に、写した［エナジーしんか］を使えるようにする。 文書: [copied-reaction-power-log-v0.518.md](docs/copied-reaction-power-log-v0.518.md)
 - v0.519: 「おいうち」のダメージの確かめを、「にげる」ためのエネルギーをトラッシュしたあとの場で計算する。 文書: [pursuit-after-retreat-energy-v0.519.md](docs/pursuit-after-retreat-energy-v0.519.md)
 - v0.520: 同じメタモンを続けて選んだ［すごいへんしん］も、規約の記録を 1 回ごとに書く。 文書: [super-transform-again-record-v0.520.md](docs/super-transform-again-record-v0.520.md)
-- v0.521（今のエンジンの版。`kyuura_engine` の版は 0.521.0）: 新しい seed の無作為の調べで見つかった、ログの監査の見落としを直す。 文書: [audit-sweep-v0.521.md](docs/audit-sweep-v0.521.md)
+- v0.521: 新しい seed の無作為の調べで見つかった、ログの監査の見落としを直す。 文書: [audit-sweep-v0.521.md](docs/audit-sweep-v0.521.md)
+- v0.522（今のエンジンの版。`kyuura_engine` の版は 0.522.0）: ミラクルエネルギーをつけたミュウの「サイコデュープ」で、操作の候補を取り出せないのを直す。 文書: [combined-copy-question-v0.522.md](docs/combined-copy-question-v0.522.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
