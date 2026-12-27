@@ -1264,9 +1264,10 @@ def _promotions_after_judge(res: Resolution, then) -> None:
     state = res.state
     order = (1 - state.current_player, state.current_player)
     queue = tuple(p for p in order if state.players[p].active is None)
-    if then == CONTINUE_TURN and len(queue) > 1 and not E.stadium_replaced_knockouts(state) and not E.left_active_ids(state, E.HP_POWER_TRAINER_PATH):
+    if then == CONTINUE_TURN and len(queue) > 1 and not E.stadium_replaced_knockouts(state) and not E.left_active_ids(state, E.HP_POWER_TRAINER_PATH) and not E.transform_ended_knockouts(state):
         # v0.42: 特殊能力の処理のあと（1 回の使用できぜつする・場をはなれるのは 1 匹）は、両方のバトル場が空くことはない。v0.407: スタジアムが入れかわったときの同時のきぜつは、両方が空く
-        # ことがある（番でないプレイヤーから出す。GR-2000-P323-KNOCKOUT。``order``）。v0.472: ［ガスのからだ］の最大HP がトレーナーで両方下がったときも同じ
+        # ことがある（番でないプレイヤーから出す。GR-2000-P323-KNOCKOUT。``order``）。v0.472: ［ガスのからだ］の最大HP がトレーナーで両方下がったときも同じ。
+        # v0.517: 退化した対戦ポケモンと、その姿を写していた相手のメタモンの同時のきぜつ（TK1 の続行規約）も同じ
         raise RuntimeError("特殊能力の処理のあとで両方のプレイヤーがバトル場に出そうとした（エンジンの不具合）")
     # v0.253: ポケモンチェックの「どく」で両方のバトル場が空いたら、次の番のプレイヤーから出す（``order``。docs/pokemon-check-double-knockout-v0.253.md）
     _next_promotion_or_end(res, queue, then)
@@ -1393,7 +1394,8 @@ def after_trainer(state: GameState, ctx: Context) -> None:
       分ける）→ サイド → 勝ち負け → ふしちょう → バトル場に出す（``_after_knockouts``）。続きは ``CONTINUE_TURN``（終わったら番のプレイヤーの番にもどる。トレーナーを
       使っても番は終わらない。p.310）。こんじょう（相手のワザのダメージで「きぜつ」するとき）・みちづれ（ワザのあと）は候補にしない
     - ほかのポケモン（［へんしん］で退化したポケモンと同じカードとしてあつかう相手のメタモンなど）の最大HPが下がってダメージ以下になっても、ここではきぜつさせない
-      （トレーナーの効果でほかのポケモンの最大HPが下がったときの判定は v0.48 の MH1。コマンドの入口が受け付けない）
+      （トレーナーの効果でほかのポケモンの最大HPが下がったときの判定は v0.48 の MH1。コマンドの入口が受け付けない）。v0.352 の続行規約（TK1）の記録があるポケモンは、退化したポケモンと
+      同時のきぜつにする（v0.517。docs/devolve-copied-form-knockout-v0.517.md）
     - v0.52: きぜつがなく、バトル場が空いたプレイヤーがいれば（ポケモン回収で自分のバトル場のポケモンを手札にもどした。きぜつではないのでサイドはない）、勝ち負けの判定
       （場にポケモンがいない。p.311）→ バトル場に出す（``promote_active``。ワザ・特殊能力の効果で場をはなれたあとと同じ。v0.42 の ``after_power`` と同じ形）。続きは
       ``CONTINUE_TURN``（同じ番の ``Phase.MAIN``）。トレーナーの効果の途中では出さない（使用中のカードをトラッシュしてから）
@@ -1417,7 +1419,7 @@ def after_trainer(state: GameState, ctx: Context) -> None:
         if any(state.players[p].active is None or not state.players[p].prizes for p in PLAYERS):
             _next_prize_or_judge(res, (), CONTINUE_TURN, ())
         return
-    if len(gone) > 1 and not all(pokemon.pokemon_id in damaged for _, pokemon in gone):
+    if sum(pokemon.pokemon_id not in damaged for _, pokemon in gone) > 1:  # v0.517: 退化したポケモン 1 匹と、その姿を写していたメタモン（TK1 の続行規約）の同時のきぜつは受け付ける
         raise RuntimeError(f"トレーナーの使用のあとで 2 匹以上が HP 以上（{[p.pokemon_id for _, p in gone]}。1 回の使用で退化するのは 1 匹。エンジンの不具合）")
     try:
         scram_restored_question(res, gone)  # v0.61

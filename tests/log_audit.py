@@ -11162,13 +11162,19 @@ def log_problems(state) -> list[str]:
                 problems.append(f"場にいないポケモン {pid} がきぜつした")
             # v0.59: ［エネエネ］のきぜつは HP によらない。v0.122: ［かせきか］で退化して最大HPが下がったポケモンも、特殊能力の処理のあとのきぜつ
             # v0.352: 処理の終わりに変身の姿が変わったポケモンの、続行規約（TR61）によるきぜつ。すぐ前が、そのポケモンの規約の記録
-            form_changed = prior is not None and prior["kind"] == "convention_applied" and prior.get("element") in ("trainer_end", "power_end") and prior.get("pokemon_id") == pid
+            # v0.517: 退化したポケモンとの同時のきぜつなら、あいだにほかのきぜつ・同じ規約の記録があってよい
+            back = next(i for i in range(len(log) - 1, -1, -1) if log[i] is e) - 1
+            while back >= 0 and (log[back]["kind"] == "knock_out" and log[back].get("timing") == e.get("timing")
+                                 or log[back]["kind"] == "convention_applied" and log[back].get("element") in ("trainer_end", "power_end") and log[back].get("pokemon_id") != pid):
+                back -= 1
+            form_note = log[back] if back >= 0 else {}
+            form_changed = form_note.get("kind") == "convention_applied" and form_note.get("element") in ("trainer_end", "power_end") and form_note.get("pokemon_id") == pid
             left_active = any(x["kind"] == "convention_applied" and x.get("element") == "left_active" and x.get("pokemon_id") == pid and x["turn"] == e["turn"] for x in state.log)  # v0.418
-            if (e.get("timing") == "power") != (power_knock_out or "to_energy" in e or promotion_spikes or form_changed and prior["element"] == "power_end" or left_active and e.get("timing") == "power" or ((pid, e["turn"]) in power_devolved and e.get("timing") == "power")):
+            if (e.get("timing") == "power") != (power_knock_out or "to_energy" in e or promotion_spikes or form_changed and form_note["element"] == "power_end" or left_active and e.get("timing") == "power" or ((pid, e["turn"]) in power_devolved and e.get("timing") == "power")):
                 problems.append(f"{e['turn']} 番のきぜつ（ポケモン {pid}・timing {e.get('timing')}）が、特殊能力の処理のすぐあとのきぜつと合わない")
             # v0.61: バトル場は穴だらけ!（使い終えたあと）でダメージを受けたポケモン（どちらのプレイヤーのポケモンでもよい）のきぜつも
             devolved_ko = (pid, e["turn"]) in trainer_devolved and e["player"] == turn_player
-            if e.get("timing") == "trainer" and (not (devolved_ko or (pid, e["turn"]) in trainer_damaged or form_changed and prior["element"] == "trainer_end"
+            if e.get("timing") == "trainer" and (not (devolved_ko or (pid, e["turn"]) in trainer_damaged or form_changed and form_note["element"] == "trainer_end"
                                                       or any(x["kind"] == "convention_applied" and x.get("convention") in (*TR106_RULES, *TR112_RULES, *TR125_RULES, *TR144_RULES) and x.get("pokemon_id") == pid and x["turn"] == e["turn"] for x in state.log)) or using_trainer.get(turn_player) is not None):
                 # v0.50: トレーナー（退化スプレー）を使い終えたあと（トラッシュしたあと）の、その番に退化した自分のポケモンのきぜつ
                 problems.append(f"{e['turn']} 番のきぜつ（ポケモン {pid}・timing trainer）が、使い終えたトレーナーで退化した自分のポケモンのきぜつではない")
@@ -11193,7 +11199,11 @@ def log_problems(state) -> list[str]:
             if e.get("simultaneous") and (prior is None or prior["kind"] != "knock_out" or not prior.get("simultaneous")):
                 ko_batch_hp.clear()
                 ko_batch_hp.update({p: form_def(p).hp for p in in_play if p in top})
-            form_hp = ko_batch_hp.get(pid) if e.get("simultaneous") and pid in ko_batch_hp else (form_def(pid).hp if pid in top else 10 ** 6)
+            # v0.517: トレーナー・特殊能力のあとの、変身の姿が変わったポケモンの同時のきぜつも同じ（写したポケモンが先にログに出る）
+            if e.get("timing") in ("trainer", "power") and not e.get("simultaneous") and (prior is None or prior["kind"] != "knock_out"):
+                ko_batch_hp.clear()
+                ko_batch_hp.update({p: form_def(p).hp for p in in_play if p in top})
+            form_hp = ko_batch_hp.get(pid) if (e.get("simultaneous") or form_changed) and pid in ko_batch_hp else (form_def(pid).hp if pid in top else 10 ** 6)
             hp_floor = fixed_hp if fixed_hp is not None else min(state.in_play_def(e["pokemon"]).hp, form_hp)
             if v453["knocked"].get(pid) == e["turn"]:
                 hp_floor = v453["forms"].get(pid, 10 ** 6)  # v0.453（TR136）: 規約の記録があれば、ワザの宣言の時の姿の HP で確かめる

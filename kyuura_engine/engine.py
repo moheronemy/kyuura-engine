@@ -214,6 +214,7 @@ from .effects import (
     MAX_HP_DROP_REASON,
     STADIUM_REPLACED_PATH,
     stadium_replaced_knockouts,
+    transform_ended_knockouts,
     HP_POWER_RETREAT_PATH,
     HP_POWER_TRAINER_PATH,
     LEFT_ACTIVE_PATH,
@@ -6219,7 +6220,7 @@ def _decision_problems(state: GameState) -> list[str]:
         kinds = {TAKE_PRIZE: TAKE_PRIZE, PROMOTE_ACTIVE: PROMOTE_ACTIVE, POST_KNOCKOUT_POWER: "post_knockout", PRIZE_FIRST: PRIZE_FIRST}
         if then not in (NEXT_TURN, CONTINUE_TURN) or kinds.get(d.kind) != d.resume:
             problems.append(f"決定 {d.kind} の続き {then!r} が正しくない")
-        both = then == NEXT_TURN and _pokemon_check_knocked_both(state) or then == CONTINUE_TURN and (stadium_replaced_knockouts(state) or bool(left_active_ids(state, HP_POWER_TRAINER_PATH)))  # v0.407: スタジアムが入れかわったとき。v0.472: ［ガスのからだ］の最大HP がトレーナーで下がったとき
+        both = then == NEXT_TURN and _pokemon_check_knocked_both(state) or then == CONTINUE_TURN and (stadium_replaced_knockouts(state) or bool(left_active_ids(state, HP_POWER_TRAINER_PATH)) or transform_ended_knockouts(state))  # v0.407: スタジアムが入れかわったとき。v0.472: ［ガスのからだ］の最大HP がトレーナーで下がったとき。v0.517: 退化と変身の姿
         if d.kind == PRIZE_FIRST and then == NEXT_TURN and not both:
             # v0.139・v0.140: ポケモンチェックはどちらの番でもない。v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつした場合だけ、番を終えたプレイヤーが選ぶ
             # （それ以外の両方のきぜつは、ダメージの前に止めている。UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
