@@ -1750,6 +1750,9 @@ def _resume_attack(res: Resolution, decision, cont: codec.AttackContinuation, ch
         elif decision.kind == SPLIT_FROM_DECK:
             # v0.87: ［ぶんれつ］の答え（出すなら山札を切る。送る効果はもう処理した）
             apply_split(state, tuple(carried["split"]), choices)
+        elif decision.kind == BENCH_GUARD:
+            # v0.524: 「どくをだす」の控えへのダメージの［ベンチガード］。その位置で窓を開き直し、答えた控えのダメージから続ける（``programs.fire_or_suspend``）
+            res.secrete_bench = (tuple(carried["secrete"]), tuple(choices))
         elif decision.kind == DEFERRED_ORDER:
             # v0.285: 次に処理する送る効果を持つポケモン（C34・C35 の続行規約）。その位置で窓を開き直し、選んだ効果から処理する（``programs.fire_ordered``）
             res.deferred_choice = choices[0]
