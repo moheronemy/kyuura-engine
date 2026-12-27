@@ -2823,6 +2823,7 @@ def power_damage_both_actives_on_tails(res: Resolution, fs: FrameState, deferred
         before = target.damage
         hp = hp_of(state, target)
         dealt, applied = received_power_damage(state, side, target, holder, amount)
+        E.note_lasting_power_damage(state, instance.owner, instance.power_key, holder, side, target, amount, dealt)  # v0.516
         target.damage += dealt
         child.applied[target.pokemon_id] = dealt
         extra = {} if not applied else {"amount_before": amount, "received_modifiers": received_modifiers_log(applied)}

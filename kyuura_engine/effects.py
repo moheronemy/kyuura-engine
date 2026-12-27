@@ -9827,6 +9827,7 @@ class DamageOpponentPokemonOnEntry(EntryPower):
         # 小さく、わるいゴルバットはたねポケモンではない）が、当てはめたら記録する
         amount, applied = received_power_damage(state, 1 - use.player, target, user, self.amount)
         bench_guard_outside_attack_check(state, 1 - use.player, target, amount)  # v0.65: 状態を変える前
+        note_lasting_power_damage(state, use.player, use.key, user, 1 - use.player, target, self.amount, amount)  # v0.516
         target.damage += amount
         extra = {} if not applied else {"amount_before": self.amount, "received_modifiers": received_modifiers_log(applied)}
         state.add_event("power_damage", player=use.player, pokemon=user.card, pokemon_id=user.pokemon_id, power=str(use.key),
@@ -13588,13 +13589,77 @@ def status_immunity(state: GameState, owner: int, pokemon: PokemonInPlay) -> Pow
     return status_immunity_next_turn(state, pokemon)  # v0.85: しんぴのこな（次の相手の番）
 
 
+def attack_effect_limited_to_attacks(state: GameState, pokemon: PokemonInPlay, effect) -> bool | None:
+    """v0.430・v0.516: ``pokemon`` が持つ持続する効果 ``effect`` を与えたワザの説明が、「ワザによ（る・って受ける）」ダメージに限っているか。説明を確かめられなければ None。状態を変えない。"""
+    added = next((e for e in reversed(state.log) if e["kind"] == "persistent_effect_added" and e.get("pokemon_id") == pokemon.pokemon_id
+                  and e.get("persistent_effect") == effect.kind and e["turn"] == effect.created_turn), None)
+    card_id, _, index = str((added or {}).get("effect", "")).partition("#")
+    definition = state.definitions.get(card_id)
+    return None if definition is None or not index.isdigit() else "ワザによ" in (definition.attacks[int(index)].text_ja or "")
+
+
+def lasting_power_damage_changes(state: GameState, receiver: PokemonInPlay, source: PokemonInPlay | None, amount: int) -> list[tuple[Any, DamageModifier]]:
+    """v0.516（docs/play-convention-tr150-v0.516.md。DB1・IF1・GN1。決定用の一覧の AB1）: 続行規約で、特殊能力のダメージ ``amount`` に当てはめる、ワザで与えた持続する効果の
+    (規約の照会の結果, 変更) の並び。続行規約がなければ空（``received_power_damage`` が今までどおり止めるか、当てはめない）。状態を変えない。
+
+    - 受けるポケモンの「受けるダメージ」の効果（もろばバサミ・ふくらむ・ちいさくなる・リフレクター・かたくなるなど。はたらく番だけ）。説明がワザに限る効果（バリアアタックなど）は入れない
+    - ダメージを与えるポケモンが受けている「なきごえ」（「このカードにダメージを与える時」）
+    - 量が変わらないものは入れない（どれも単独で比べる）"""
+    from .conventions import continuation_for
+    from .state import DamageReduction, DoubledDamage, HalvedDamage, ZeroDamageBelow
+
+    lookups = [continuation_for(state, code) for code in (DOUBLED_POWER_DAMAGE_CODE, INFLATE_NON_ATTACK_DAMAGE_CODE, GROWL_NON_ATTACK_DAMAGE_CODE)]
+    if amount <= 0 or None in lookups:
+        return []
+    doubled, reduced, growled = lookups
+    found = []
+    for effect in receiver.persistent_effects:
+        if getattr(effect, "active_turn", None) != state.turn_number:
+            continue
+        if isinstance(effect, DoubledDamage):
+            lookup, change = doubled, {"amount": 2, "operation": MULTIPLY}
+        elif isinstance(effect, DamageReduction):
+            lookup, change = reduced, {"amount": -effect.amount}
+        elif isinstance(effect, HalvedDamage):
+            lookup, change = reduced, {"amount": 2, "operation": HALVE_DOWN}
+        elif isinstance(effect, ZeroDamageBelow):
+            lookup, change = reduced, {"amount": effect.threshold, "operation": ZERO_IF_BELOW}
+        else:
+            continue
+        limited = attack_effect_limited_to_attacks(state, receiver, effect)
+        if limited is None:
+            raise UnsupportedError(INFLATE_NON_ATTACK_DAMAGE_CODE, f"ポケモン {receiver.pokemon_id} の効果 {effect.kind}（与えたワザの説明を確かめられない）: {INFLATE_NON_ATTACK_DAMAGE_REASON}")
+        if limited:
+            continue
+        found.append((lookup, DamageModifier(step=8, label=_persistent_effect_name(state, effect), source=effect.source_card, **change)))
+    growl = None if source is None else reduced_damage_to_source(state, source)
+    if growl is not None and not expires_at_turn_start(growl) and growl.source_card == receiver.card:
+        found.append((growled, DamageModifier(step=8, amount=-growl.amount, label=_persistent_effect_name(state, growl), source=growl.source_card)))
+    per = state.rules.damage_per_counter
+    return [(lookup, m) for lookup, m in found if max(0, m.apply(amount, per)) != amount]
+
+
+def note_lasting_power_damage(state: GameState, player: int, power, source: PokemonInPlay | None, owner: int, receiver: PokemonInPlay, amount: int, dealt: int) -> None:
+    """v0.516: 特殊能力のダメージをのせるすぐ前に、当てはめた続行規約の記録を、場面ごとに 1 回書く（特殊能力を使ったプレイヤー・特殊能力・受けるポケモンの持ち主と番号・受ける量）。"""
+    from .conventions import record_application
+
+    for lookup in {lookup.scene: lookup for lookup, _ in lasting_power_damage_changes(state, receiver, source, amount)}.values():
+        record_application(state, lookup, player=player, source=str(power), target_owner=owner, pokemon_id=receiver.pokemon_id, amount=dealt)
+
+
 def received_power_damage(state: GameState, owner: int, receiver: PokemonInPlay, source: PokemonInPlay, amount: int) -> tuple[int, tuple[DamageModifier, ...]]:
     """特殊能力のダメージ（はんげき・わるいねぞう・こっそりかみつく。ワザによるダメージではない）を ``receiver`` が受けるときの、受けるダメージ全体を書く常にはたらく
     特殊能力（なぞのかべ・ふしぎなバリアー）を当てはめた数と、当てはめた変更（v0.46）。p.321 の計算の順番（ワザによるダメージの計算）は当てはめず、受けるポケモンの
     特殊能力だけを、持つ特殊能力の順に当てはめる（2 つ以上が当てはまる場合は今の対応カードでは起こらない。起こったらエンジンの不具合として止める）。
 
     v0.75（DB1）: ``receiver`` に、今の番にはたらく「もろばバサミ」の効果（``DoubledDamage``。「このカードが受けるダメージは2倍になる」）があり、ダメージが 0 より大きいなら、
-    特殊能力のダメージに当てはめるかが決まらないので ``UnsupportedError``（量を変える前。呼ぶ側が状態を変える前に聞く）。"""
+    特殊能力のダメージに当てはめるかが決まらないので ``UnsupportedError``（量を変える前。呼ぶ側が状態を変える前に聞く）。
+
+    v0.516: 続行規約（``lasting_power_damage_changes``）があれば止めずに、持続する効果も、特殊能力のあとに当てはめる。当てはめる順番（鋼エネルギーもふくむ）で量が変わるなら MT1。"""
+    from .conventions import continuation_for
+
+    if continuation_for(state, DOUBLED_POWER_DAMAGE_CODE) is not None:
+        return _received_power_damage_with_lasting(state, receiver, source, amount)
     if amount > 0 and doubled_damage(state, receiver) is not None:
         raise UnsupportedError(DOUBLED_POWER_DAMAGE_CODE, f"ポケモン {receiver.pokemon_id} の特殊能力のダメージ {amount}: {DOUBLED_POWER_DAMAGE_REASON}")
     reduction = damage_reduction(state, receiver)
@@ -13634,6 +13699,36 @@ def received_power_damage(state: GameState, owner: int, receiver: PokemonInPlay,
         if other != reduced:
             raise UnsupportedError(METAL_POWER_ORDER_CODE, f"ポケモン {receiver.pokemon_id} の特殊能力のダメージ {printed}（{applied[0].label}・鋼エネルギー {list(cards)}）: "
                                    + METAL_POWER_ORDER_REASON)
+    applied.extend(DamageModifier(step=7, amount=-METAL_REDUCTION, label=state.card_def(uid).name_ja, source=uid) for uid in used)
+    if printed > 0:
+        _non_attack_damage_question(state, receiver, source, printed, amount)
+    return reduced, tuple(applied)
+
+
+def _received_power_damage_with_lasting(state: GameState, receiver: PokemonInPlay, source: PokemonInPlay, amount: int) -> tuple[int, tuple[DamageModifier, ...]]:
+    """v0.516: 続行規約のある集合の ``received_power_damage``。受けるポケモンの特殊能力・ワザで与えた持続する効果・鋼エネルギーを当てはめる。状態を変えない。"""
+    per = state.rules.damage_per_counter
+    powers = []
+    for _, holder, key, effect in continuous_powers(state):
+        modifier = effect.received_damage_modifier(state, holder, _power_label(state, holder, key), source) if holder is receiver else None
+        if modifier is not None:
+            powers.append(modifier)
+    if len(powers) > 1:
+        raise RuntimeError(f"特殊能力のダメージを受けるポケモン {receiver.pokemon_id} に、受けるダメージを変える特殊能力が 2 つ以上ある（順番が決まらない。エンジンの不具合）")
+    applied = [*powers, *(m for _, m in lasting_power_damage_changes(state, receiver, source, amount))]
+    finals = set()
+    for order in itertools.permutations((*applied, None)):  # None は鋼エネルギー（NIP1X-010）
+        value = amount
+        for modifier in order:
+            value = energy_received_damage(state, receiver, value)[0] if modifier is None else max(0, modifier.apply(value, per))
+        finals.add(value)
+    if len(finals) > 1:
+        raise UnsupportedError(METAL_POWER_ORDER_CODE, f"ポケモン {receiver.pokemon_id} の特殊能力のダメージ {amount}（{[m.label for m in applied]}・鋼エネルギー "
+                               f"{list(energy_damage_reducers(state, receiver))}）: 受けるダメージを変える効果を当てはめる順番で、量が変わる。{METAL_POWER_ORDER_REASON}")
+    printed = amount
+    for modifier in applied:
+        amount = max(0, modifier.apply(amount, per))
+    reduced, used = energy_received_damage(state, receiver, amount)
     applied.extend(DamageModifier(step=7, amount=-METAL_REDUCTION, label=state.card_def(uid).name_ja, source=uid) for uid in used)
     if printed > 0:
         _non_attack_damage_question(state, receiver, source, printed, amount)
@@ -21577,20 +21672,18 @@ def trainer_damage_reduced(state: GameState, pokemon: PokemonInPlay, amount: int
 
     説明が「ワザによ（る・って受ける）」ダメージに限る効果は当てはめない。ふやす効果がある・限るかを説明から確かめられない・当てはめる順番（鋼エネルギーの前後も）で最終の量が変わるなら
     None（呼ぶ側が今までどおり止める）。状態を変えない。"""
+    from .conventions import continuation_for_path
     from .state import DoubledDamage
 
     changes = []
     for _, change, effect in _trainer_damage_changes(state, pokemon, amount):
         if effect is not None:
-            if isinstance(effect, DoubledDamage):
+            if isinstance(effect, DoubledDamage) and continuation_for_path(state, TRAINER_DAMAGE_MODIFIER_CODE, "doubled") is None:
+                return None  # v0.516: ふやす効果も当てはめる規約があれば続ける
+            limited = attack_effect_limited_to_attacks(state, pokemon, effect)
+            if limited is None:
                 return None
-            added = next((e for e in reversed(state.log) if e["kind"] == "persistent_effect_added" and e.get("pokemon_id") == pokemon.pokemon_id
-                          and e.get("persistent_effect") == effect.kind and e["turn"] == effect.created_turn), None)
-            card_id, _, index = str((added or {}).get("effect", "")).partition("#")
-            definition = state.definitions.get(card_id)
-            if definition is None or not index.isdigit():
-                return None
-            if "ワザによ" in (definition.attacks[int(index)].text_ja or ""):
+            if limited:
                 continue
         changes.append(change)
     finals, value = set(), amount
@@ -44867,6 +44960,7 @@ class CoinDamageOpponentActiveThenEndTurn(PowerEffect):
         target = state.players[opponent].active
         _, user = state.find_pokemon(use.pokemon_id)
         amount, applied = received_power_damage(state, opponent, target, user, self.amount)
+        note_lasting_power_damage(state, use.player, use.key, user, opponent, target, self.amount, amount)  # v0.516
         target.damage += amount
         extra = {} if not applied else {"amount_before": self.amount, "received_modifiers": received_modifiers_log(applied)}
         state.add_event("power_damage", player=use.player, pokemon=user.card, pokemon_id=user.pokemon_id, power=str(use.key),

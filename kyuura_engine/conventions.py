@@ -5779,9 +5779,55 @@ SETS = MappingProxyType({
                                     description="v0.483 の開発用の部分的な集合: CS-KYUURA-PLAY-TR148@1 の 111 規約と、続行規約 1 件。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.516（docs/play-convention-tr150-v0.516.md）: ワザの効果で変わる「受けるダメージ」を、特殊能力のダメージにも当てはめる（DB1・IF1・GN1・TD1。2026-12-27 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.515.md の AB1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR150@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.430 の PC-TRAINER-DAMAGE-REDUCED@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR150_SET_ID = "CS-KYUURA-PLAY-TR150"
+TR150_ADOPTION = "利用者の決定（2026-12-27。決定用の一覧 docs/play-stop-decision-sheet-v0.515.md の AB1 の案 A: 説明がワザに限っていない「受けるダメージ」の効果は、特殊能力のダメージにもすべて当てはめる。今まで止めずに当てはめていなかった「ちいさくなる」「リフレクター」「かたくなる」なども当てはめる。「もろばバサミ」のあとの「バトル場は穴だらけ!」も 2 倍にする。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR150_REFERENCES = ('docs/play-convention-tr150-v0.516.md',
+ 'docs/play-stop-decision-sheet-v0.515.md',
+ 'docs/play-convention-tr121-v0.430.md',
+ 'docs/play-convention-tr140-v0.466.md',
+ 'docs/search-energy-pokemon-v0.75.md',
+ 'docs/hand-bench-attack-conditions-v0.121.md',
+ 'docs/wigglytuff-helping-hand-v0.125.md')
+
+RECEIVED_DAMAGE_EFFECTS_APPLY_TO_POWER_DAMAGE_ID = "PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE"
+
+_TR150_CONVENTIONS = (
+    Convention(RECEIVED_DAMAGE_EFFECTS_APPLY_TO_POWER_DAMAGE_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ワザで与えた、受けるダメージを変える持続する効果は、説明がワザに限っていなければ、特殊能力のダメージにも当てはめる。トレーナーカードのダメージは、PC-TRAINER-DAMAGE-REDUCED@1 と同じに減らし、2 倍にする効果も当てはめる",
+               content={'adoption': TR150_ADOPTION,
+                        'applies_when': '特殊能力のダメージを受けるポケモンか、与えるポケモンに、受けるダメージを変える、ワザで与えた持続する効果がはたらいていて、当てはめると量が変わるとき（DB1・IF1・GN1 の停止コードで止める場面と、止めずに当てはめていなかった場面）。トレーナーのダメージは PC-TRAINER-DAMAGE-REDUCED@1 と同じときと、2 '
+                                        '倍にする効果があるとき（TD1）',
+                        'earlier_sites': 'TD1 の減らす効果は、PC-TRAINER-DAMAGE-REDUCED@1 と同じ場面・同じ処理・同じ記録の項目',
+                        'paths': ['doubled', 'reduced', 'growled'],
+                        'scene_meanings': {'UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE': '2 倍になる効果（もろばバサミ）',
+                                           'UNRESOLVED_INFLATE_NON_ATTACK_DAMAGE': '減らす・半分にする・決まった数以下なら 0 にする効果（ふくらむ・ちいさくなる・リフレクター・かたくなるなど）',
+                                           'UNRESOLVED_GROWL_NON_ATTACK_DAMAGE': 'ダメージを与えるポケモンが受けている「なきごえ」',
+                                           'UNRESOLVED_TRAINER_DAMAGE_REDUCTION': 'トレーナーカードのダメージ'},
+                        'identification': '停止コードと、持続する効果の型。ワザに限るかは、効果を与えたワザの説明の文面で見分ける。カード ID では分けない',
+                        'on_apply': {'effect': '特殊能力のダメージの量に、受けるポケモンの特殊能力・ワザの効果・鋼エネルギー（NIP1X-010）を当てはめる', 'log': '規約を当てた記録を、ダメージの記録のすぐ前に、場面ごとに 1 回書く。ダメージの記録には、当てはめる前の量と、当てはめた効果を書く'},
+                        'record': ['player', 'source', 'card', 'target_owner', 'pokemon_id', 'amount'],
+                        'unchanged': ['「ダメージを受けない」状態・受けるダメージが 0 になる効果（からにこもるなど。特殊能力のダメージには関係しない）',
+                                      '説明がワザに限る効果（バリアアタック・はがねのつばさなど）',
+                                      '当てはめる順番（鋼エネルギーもふくむ）で量が変わる場面（MT1・TD1 で止める）',
+                                      'アンノーン[N]の［NORMAL df］（DF2 で止める）',
+                                      '厳密側・既存の集合の停止と処理']},
+               conflicts=(('PC-TRAINER-DAMAGE-REDUCED', 1),),
+               scenes=('UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE', 'UNRESOLVED_INFLATE_NON_ATTACK_DAMAGE', 'UNRESOLVED_GROWL_NON_ATTACK_DAMAGE', 'UNRESOLVED_TRAINER_DAMAGE_REDUCTION'), references=TR150_REFERENCES),
+)
+TR150_MEMBERS = tuple((c.id, c.version) for c in _TR150_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR150_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR150_SET_ID, 1): ConventionSet(TR150_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR149_SET_ID, 1)].members if m not in (('PC-TRAINER-DAMAGE-REDUCED', 1),)) + TR150_MEMBERS,
+                                    description="v0.516 の開発用の部分的な集合: CS-KYUURA-PLAY-TR149@1 の 112 規約のうち、PC-TRAINER-DAMAGE-REDUCED@1 を、その箇所と新しい経路を持つ PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE@1 に入れかえた 112 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS + TR145_MEMBERS + TR146_MEMBERS + TR147_MEMBERS + TR148_MEMBERS + TR149_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS + TR145_MEMBERS + TR146_MEMBERS + TR147_MEMBERS + TR148_MEMBERS + TR149_MEMBERS + TR150_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -5968,6 +6014,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-FOCUS-BANDS-IN-BOARD-ORDER", 1): "sha256:dd104cda5be410cfce41cb66ee50a1671c66b741391553cbf313b3f5a39ff894",  # v0.478: きあいのハチマキをつけた 2 匹以上が残りHPをなくしたとき、バトル場 → ベンチの順に 1 匹ずつコインを投げる（G40・G16）
     ("PC-COPIED-ATTACK-CHOOSES-COPYING", 1): "sha256:d95cdabfe274910afd4f990d7ee04ae83194118ad098569bb7cb2b84b009e85b",  # v0.479: 「サイコデュープ」などで「ゆびをふる」を選んだら、自分のワザとして使い、相手のワザを 1 つ選ぶ（HC9）
     ("PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS", 1): "sha256:edf072901d5bed040e764e32eebff4b4336b1e356ab6857ba22e86a27eca32b5",  # v0.483: 「まきちらせ!ベトベトガス」を使った時、バトル場で［でんせつのからだ］がはたらいているポケモンの特殊能力は止まらない（LB2）
+    ("PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE", 1): "sha256:1f88c4be7b9c9fa2d37393e1b8af4e43577dc7070ea4b2ff482a3747b4f35db5",  # v0.516: ワザの効果で変わる「受けるダメージ」を、特殊能力のダメージにも当てはめる（DB1・IF1・GN1・TD1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -6120,6 +6167,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR147", 1): "sha256:ff04832465c4193f6796dcc09c4c1b6dda319f0e5959f8fcd427a6e0b9be5e10",  # v0.478: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR148", 1): "sha256:9cb01ac3a19ccc03d7b5766c7323932e86787a687347d5e9609daa6fdf0fb335",  # v0.479: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR149", 1): "sha256:d038e80d55697af1733e1a2697232f6ed14bbd0e35b67a98714e30ab48cc194b",  # v0.483: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR150", 1): "sha256:dd041089beaf182ceb543b06e9657b0b374b64b7f2f8494f3c78f7c14206a5a3",  # v0.516: 開発用の部分的な集合
 })
 
 

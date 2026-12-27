@@ -1839,6 +1839,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_LEGEND_BODY_GOOP_GAS'],
      'note': 'LB2 の規約。使った時に、力がはたらいているかで決める'},
 })
+# v0.516（docs/play-convention-tr150-v0.516.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.515.md）の AB1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE": {'on': '2026-12-27',
+     'by': 'user',
+     'version': '0.516.0',
+     'set': ['CS-KYUURA-PLAY-TR150', 1],
+     'document': 'docs/play-convention-tr150-v0.516.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.515.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE', 1],
+     'scenes': ['UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE', 'UNRESOLVED_INFLATE_NON_ATTACK_DAMAGE', 'UNRESOLVED_GROWL_NON_ATTACK_DAMAGE', 'UNRESOLVED_TRAINER_DAMAGE_REDUCTION'],
+     'note': 'TD1 の規約に、特殊能力のダメージ（DB1・IF1・GN1）と、2 倍にする効果の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
