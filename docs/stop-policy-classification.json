@@ -10531,7 +10531,7 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 7,
+    "mention_lines": 9,
     "files": [
      "tests/log_audit.py",
      "tests/test_baby_rules_evolution_v0_114.py",
@@ -33512,7 +33512,7 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 7,
+    "mention_lines": 8,
     "files": [
      "tests/helpers.py",
      "tests/log_audit.py",

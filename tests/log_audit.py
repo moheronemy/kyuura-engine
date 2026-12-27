@@ -1448,7 +1448,8 @@ def _opponent_coin_occurs(state, source: str, sides: list) -> bool | None:
     if counted:  # 「おもて」の数ごとの効果（1 つでも当たれば起こる）
         return any(heads == int(exact) if exact else heads >= 1 if some else heads == (len(sides) if every == "おもて" else 0) for exact, some, every in counted)
     # 「うら」なら別の効果（とりかこむ・きけんなはり）。相手があとで投げるコインの「…コインを投げ、「うら」なら」（スミをかけるなど）は、このコインの「うら」ではない
-    return re.search(r"(?<!コインを投げ、)「うら」なら", text) is not None or heads >= 1
+    # v0.532: 「うら」なら自分を入れ替える（キレイハナの「フローラルスピン」）など、自分への効果は、相手への効果ではない
+    return re.search(r"(?<!コインを投げ、)「うら」なら(?!、?自分)", text) is not None or heads >= 1
 
 
 _DAMAGE_COIN = re.compile(r"「うら」なら、このワザは失敗する|ダメージを追加|「おもて」の数×\d+のダメージ")
@@ -1539,7 +1540,10 @@ def _opponent_coin_voided(state, log, i: int, e: dict) -> bool:
     voided = [x for x in rest if x["kind"] == "effect_prevented" and x.get("effect") == source]
     occurs = _opponent_coin_occurs(state, source, [x.get("result") for x in flips])
     redone = any(x["kind"] == "esp_redo" for x in rest)  # ナツメのESP で投げ直したら、最後の面で決まる
-    return (occurs is not None and (redone or bool(voided) == occurs) and all((x.get("pokemon_id"), x.get("player")) == (pid, owner) for x in voided)
+    # v0.532: そのワザのダメージで HP 以上になったポケモンには、効果の処理の対象がないので、受けなかった記録もない
+    hit = [x.get("pokemon") for x in rest if x["kind"] == "damage" and x.get("player") == owner]
+    fell = bool(hit) and any(x["kind"] == "knock_out" and x.get("player") == owner and x.get("pokemon") == hit[0] for x in rest)
+    return (occurs is not None and (redone or bool(voided) == occurs or fell and not voided) and all((x.get("pokemon_id"), x.get("player")) == (pid, owner) for x in voided)
             and not any(x["kind"] not in ("effect_prevented", "coin_flip", "esp_redo", "damage", "damage_prevented", "counter_claw", "convention_applied") and "power" not in x and source in (x.get("effect"), x.get("attack"))  # v0.511: 受けたポケモンの特殊能力の反応は、ワザの効果ではない
                         and pid in (x.get("pokemon_id"), x.get("target_pokemon_id"), x.get("from_pokemon_id"), x.get("to_pokemon_id"), x.get("old_active_pokemon_id")) for x in rest))
 
@@ -4394,6 +4398,8 @@ def log_problems(state) -> list[str]:
             seq.append(("barrier_skipped", e["pokemon_id"]))
         elif kind == "knock_out":
             seq.append(("ko", ids.get(e["pokemon"])))
+        elif kind == "bolt_check" and e["returned"]:
+            seq.append(("ko", e["pokemon_id"]))  # v0.532: ［はしりさる］で山札にもどった。効果の処理の対象がない
         return []
 
     def v108_complete(w: dict) -> list[str]:
@@ -5102,6 +5108,9 @@ def log_problems(state) -> list[str]:
         if matched is not None:
             color = next(t for t in EnergyType if t.ja == matched.group(1))
             cards = [uid for uid in w["energy_of"].get(w["pokemon_id"], ()) if state.printed_def(uid).is_basic_energy and state.printed_def(uid).provides is color]
+            if any(k == "convention_applied" and x.get("convention") in RB1_RULES and x.get("source") == key and x.get("pokemon_id") == w["pokemon_id"] for k, x, _ in events):
+                # v0.532: レインボーエネルギーも数える続行規約の記録
+                cards += [uid for uid in w["energy_of"].get(w["pokemon_id"], ()) if state.printed_def(uid).name_ja == "レインボーエネルギー"]
             milled = [x for k, x, _ in events if k == "discard_from_deck" and x["player"] == 1 - player]
             if len(w["coins"]) != len(cards):
                 found.append(f"{key} のコイン {len(w['coins'])} 枚が、使い手の「{color.ja}」の基本エネルギーカード {len(cards)} 枚と違う")
@@ -7668,6 +7677,13 @@ def log_problems(state) -> list[str]:
         # v0.464: 宣言の時点の記録（1 度だけ使えるワザを使った記録・ほかのカードのそのワザの規約の記録・ワザといっしょに使う特殊能力）も、手順 4 のコインの前にある（宣言のすぐあとに
         # あるかは、それぞれの規則が確かめる）
         declared_with = kind in ("once_attack_recorded", "attack_power") or kind == "convention_applied" and _copied_once(e)
+        # v0.532: 先に投げるベイビィポケモンルールのコイン・投げる順番の規約の記録も、宣言と手順 4 のコインのあいだにある
+        declared_with = (declared_with or kind == "convention_applied" and e.get("code") in ("UNRESOLVED_BABY_RULE_COIN_ORDER", "UNRESOLVED_VERMILION_GYM_ATTACK_ORDER")
+                         or kind == "coin_flip" and e["source"] == "baby_rule" and prior is not None and prior.get("code") == "UNRESOLVED_BABY_RULE_COIN_ORDER"
+                         or kind == "baby_rule_coin" and prior is not None and prior["kind"] == "coin_flip" and prior["source"] == "baby_rule")
+        if check_due is not None and kind == "baby_rule_coin" and declared_with and not e["heads"]:
+            check_due = None  # 「うら」ならワザは終わり、手順 4 のコインを投げない
+            check_rest = []
         if check_due is not None and not (kind == "coin_flip" and e["source"] == "attack_check") and not ninja_first and not anger_first and not declared_with:
             due_check, check_due = check_due, None
             if kind != "attack_check" or (e["pokemon_id"], e["created_turn"]) != due_check[:2] or prior is None \
@@ -7761,7 +7777,8 @@ def log_problems(state) -> list[str]:
                 pass
             else:
                 confusion_due = None
-                if not (kind == "special_condition" and e["pokemon_id"] == due_pid and e["condition"] == "confusion" and e.get("effect") == due_key):
+                if not (kind in ("special_condition", "special_condition_prevented") and e["pokemon_id"] == due_pid and e["condition"] == "confusion"  # v0.532: ［めんえき］などで受けない
+                        and e.get("effect") == due_key):
                     problems.append(f"{e['turn']} 番の「ぼうぎょかふん」の「おもて」のあとに、ダメージを与えたポケモン {due_pid} のこんらんがない（{kind}）")
         # v0.12: 「ふしちょう」。きぜつ（knock_out）のあと、サイド（take_prize）のあとに答え（post_knockout_power_declined・
         # post_knockout_power_declared）が 1 つ。対戦が終わるなら答えはない。宣言のすぐあとに、そのカードの return_to_hand
@@ -8170,7 +8187,9 @@ def log_problems(state) -> list[str]:
             hand[e["player"]] = []
         elif kind == "play_trainer":
             # v0.46: はたらいている［アレルギーかふん］（場のどこでも。ねむり・マヒ・こんらん・かがくへんかガスで消える）があれば、誰もトレーナーカードを使えない
-            locked = [pid for pid in sorted(in_play) if working_continuous(pid, PreventTrainerUse)]
+            # v0.532: 「ふしぎなガス」（相手の場の特殊能力だけを止める）のあいだも、はたらかない
+            locked = [pid for pid in sorted(in_play) if working_continuous(pid, PreventTrainerUse)
+                      and not any(x.get("effect_kind") == "opponent_power_suppression" and x["player"] != pokemon_owner.get(pid) for x in trainer_effects_log.values())]
             if locked:
                 problems.append(f"{e['turn']} 番に、はたらいているトレーナーカードを使えなくする特殊能力（ポケモン {locked}）があるのに、トレーナー {e['card']} を使った")
             # v0.47: 期限のあるトレーナーの使用の禁止（ずつう・こうしゅうは。与えた番の次の番から、消える番まで）を受けているプレイヤーは使えない
@@ -8994,7 +9013,8 @@ def log_problems(state) -> list[str]:
             # v0.98: ［BEAR］（MoveGroupCounterToSelf。移動先は使ったポケモン。移動元は自分の場の今の姿の名前のグループのポケモン。使う前のこのカードの残りHPは 10 でない）
             movers = (MoveDamageCounter, MoveDamageCounterToSelf, MoveOpponentDamageCounter, E.MoveGroupCounterToSelf)
             effect = None if entry is None else entry.effect
-            if not isinstance(effect, movers) or state.cards[top[e["pokemon_id"]]].card_id != card_id:
+            if not isinstance(effect, movers) or card_id not in {
+                    state.cards[c].card_id for c in (top[e["pokemon_id"]], disguised.get(e["pokemon_id"]), copied_card(e["pokemon_id"])) if c is not None}:  # v0.532: 「ばける」・変身の姿も
                 problems.append(f"{e['turn']} 番のダメージカウンターの移動の特殊能力 {e['power']} が、使ったポケモンのダメージカウンターを移す特殊能力ではない")
             if count != 1:
                 problems.append(f"{e['turn']} 番のダメージカウンターの移動が 1 回に {count} 個（1 個のはず）")
@@ -9533,7 +9553,7 @@ def log_problems(state) -> list[str]:
             source, target, uid = e["pokemon_id"], e["to_pokemon_id"], e["energy"]
             mover = _effect_of_event(state, e) if attack_window is not None else None
             control = isinstance(mover, E.FailOnTailsMoveOpponentFieldEnergy)  # v0.116: エナジーコントロール（はがしたポケモンにつけてもよい）
-            card_ok = state.printed_def(uid).category == "energy" if isinstance(mover, E.CoinMoveOpponentEnergyCardToBenchOrFail) else state.printed_def(uid).is_basic_energy
+            card_ok = (state.printed_def(uid).category == "energy" or uid in converted_units) if isinstance(mover, E.CoinMoveOpponentEnergyCardToBenchOrFail) else state.printed_def(uid).is_basic_energy
             if not _same_attack(attack_window, e) or e["attacker"] != attack_window["player"] or e["player"] == e["attacker"] \
                     or not isinstance(mover, (DamageThenMoveOpponentEnergyToBench, E.CoinMoveOpponentEnergyCardToBenchOrFail, E.FailOnTailsMoveOpponentFieldEnergy)) \
                     or uid not in energy.get(source, ()) or not card_ok or owner.get(uid) != e["player"] or pokemon_owner.get(target) != e["player"] \
