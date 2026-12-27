@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.526.0。2026-12-27）
+### 現在の状態（0.527.0。2026-12-27）
 
-- **エンジン 0.526.0:** 錯乱ジムで相手が借りた「マチス」でアンノーン[E] を出すと、［ENGAGE］を使うかの決定が、不整合として断られていました。使えるようにしました。詳しくは [chaos-gym-entry-power-v0.526.md](docs/chaos-gym-entry-power-v0.526.md)。
+- **エンジン 0.527.0:** 「サカキ」で場に出した番に進化したポケモンが、次の自分の番に進化できませんでした。進化できるようにしました。詳しくは [permitted-evolution-next-turn-v0.527.md](docs/permitted-evolution-next-turn-v0.527.md)。
+- **0.526.0:** 錯乱ジムで相手が借りた「マチス」でアンノーン[E] を出すと、［ENGAGE］を使うかの決定が、不整合として断られていました。使えるようにしました。詳しくは [chaos-gym-entry-power-v0.526.md](docs/chaos-gym-entry-power-v0.526.md)。
 - **0.525.0:** キョウのポッポの「でんれい」で控えから出したポケモンが、［まきびし］で HP を失うと、不整合として断られていました。続けられるようにしました。詳しくは [spikes-during-attack-decision-v0.525.md](docs/spikes-during-attack-decision-v0.525.md)。
 - **0.524.0:** コクーンの「どくをだす」が返す控えへのダメージに、タケシのサイドンの［ベンチガード］がかかわると、内部エラーでワザを使えませんでした。使うかを聞いて、続けられるようにしました。詳しくは [secrete-poison-bench-guard-v0.524.md](docs/secrete-poison-bench-guard-v0.524.md)。
 - **0.523.0:** 「でこぼこジム」がある場で、メタモンがベイビィポケモンの姿になると、番の操作の候補を取り出せませんでした。「にげる」だけを、止まる候補として示すようにしました。詳しくは [retreat-cost-stop-candidates-v0.523.md](docs/retreat-cost-stop-candidates-v0.523.md)。
@@ -720,7 +721,8 @@
 - v0.523: 「でこぼこジム」とベイビィポケモンの姿のメタモンで、操作の候補を取り出せないのを直す。 文書: [retreat-cost-stop-candidates-v0.523.md](docs/retreat-cost-stop-candidates-v0.523.md)
 - v0.524: コクーンの「どくをだす」が返す控えへのダメージで、［ベンチガード］を使えるようにする。 文書: [secrete-poison-bench-guard-v0.524.md](docs/secrete-poison-bench-guard-v0.524.md)
 - v0.525: 「でんれい」で控えから出したポケモンが［まきびし］で HP を失っても、続けられるようにする。 文書: [spikes-during-attack-decision-v0.525.md](docs/spikes-during-attack-decision-v0.525.md)
-- v0.526（今のエンジンの版。`kyuura_engine` の版は 0.526.0）: 錯乱ジムで相手が借りたトレーナーで出したポケモンの、場に出たときの特殊能力を使えるようにする。 文書: [chaos-gym-entry-power-v0.526.md](docs/chaos-gym-entry-power-v0.526.md)
+- v0.526: 錯乱ジムで相手が借りたトレーナーで出したポケモンの、場に出たときの特殊能力を使えるようにする。 文書: [chaos-gym-entry-power-v0.526.md](docs/chaos-gym-entry-power-v0.526.md)
+- v0.527（今のエンジンの版。`kyuura_engine` の版は 0.527.0）: 「サカキ」で場に出した番に進化したポケモンを、次の自分の番に進化できるようにする。 文書: [permitted-evolution-next-turn-v0.527.md](docs/permitted-evolution-next-turn-v0.527.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
