@@ -85,7 +85,7 @@ from ..zones import return_attached_cards_to_hand
 from . import catalog as C
 from . import codec
 from .events import Activated, ElementStarted, FrameKind, Incoming, KnockedOutRecorded, Suspended, Window, WindowOpened
-from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, DeferredOrderRequest, EnergyDrainRequest, Resolution, SplitRequest, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_ordered, fire_pending, fire_returned, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
+from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, DeferredOrderRequest, EnergyDrainRequest, Resolution, SecreteGuardRequest, SplitRequest, resume_secrete_bench, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_ordered, fire_pending, fire_returned, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
 from .kernel import DryRunComplete, effect_ko_entries, knock_out_by_effect, note_source_form, restore_effect_ko, time_travel_flipped
 from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DAMAGE_REDUCTION, ESP_REDO, KO_PREVENTION, NINJA_TRICK, REACTION_SWITCH
 from ..decisions import MAGMA_POOL_ENERGY, REACTION_ORDER, SPLIT_FROM_DECK
@@ -835,7 +835,7 @@ def run_elements(run: AttackRun, start: int) -> bool:
     ワザとして使う）、その並びの最初から処理する。"""
     res = run.res
     index = start
-    if res.returned is not None and fire_or_suspend(run, index):
+    if (res.returned is not None or res.secrete_bench is not None) and fire_or_suspend(run, index):
         return True  # v0.368: 決定のあとの、返すダメージの枠の残りの送る効果（ワザの枠の残りと、次の要素より先に処理する）
     while True:
         if run.redirect is not None:
@@ -916,6 +916,8 @@ def fire_or_suspend(run: AttackRun, index: int) -> bool:
     res, fs = run.res, run.fs
     res.window_decisions = True
     try:
+        if res.secrete_bench is not None:
+            resume_secrete_bench(res, fs)  # v0.524
         if res.returned is not None:
             fire_returned(res, res.returned)
         lookup = deferred_order_lookup(res, fs)
@@ -925,6 +927,12 @@ def fire_or_suspend(run: AttackRun, index: int) -> bool:
             fire_pending(res, fs)
     except DeferredOrderRequest as request:
         run.suspend(kind=DEFERRED_ORDER, player=request.owner, options=list(request.holders), min_choices=1, max_choices=1, carry=True, extra=(("boundary", index),))
+        return True
+    except SecreteGuardRequest as need:
+        # v0.524: 「どくをだす」の控えへのダメージの［ベンチガード］。続きの情報の "secrete" は ``SecreteGuardRequest.entry``
+        request = need.request
+        run.suspend(kind=BENCH_GUARD, player=request.owner, options=list(request.options), min_choices=0, max_choices=request.max_choices, carry=True,
+                    extra=(("boundary", index), ("secrete", need.entry)) + request.extra())
         return True
     except EnergyDrainRequest as request:
         run.suspend(kind=ENERGY_DRAIN_DISCARD, player=request.entry[0], options=list(request.options), min_choices=1, max_choices=1, carry=True,

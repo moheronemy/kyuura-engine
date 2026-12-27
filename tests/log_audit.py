@@ -6680,7 +6680,7 @@ def log_problems(state) -> list[str]:
                 if e.get("effect") != due["key"] or e["pokemon_id"] not in due["bench"] or e["pokemon_id"] in (*due["hit"], *due["prevented"]):
                     found.append(f"{turn} 番の「どくをだす」のダメージを受けなかった記録（ポケモン {e['pokemon_id']}）が、相手の控えの 1 回ではない")
                 due["prevented"].append(e["pokemon_id"])
-            elif kind not in ("secrete_poison_skipped", "special_condition_prevented", "effect_prevented", "knockout_survived", "evade_check", "attack_evaded",
+            elif kind not in ("bench_guard", "secrete_poison_skipped", "special_condition_prevented", "effect_prevented", "knockout_survived", "evade_check", "attack_evaded",
                               "convention_applied") and not (kind == "coin_flip" and e.get("source") == "power"):
                 if sorted((*due["hit"], *due["prevented"])) != due["bench"] and kind not in ("damage",):
                     found.append(f"{due['turn']} 番の「どくをだす」のダメージを受けた控え {sorted(due['hit'])} が、相手の控え全員 {due['bench']} ではない")

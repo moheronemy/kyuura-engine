@@ -6974,7 +6974,25 @@ def _reaction_decision_problems(state: GameState, d, player: int) -> list[str]:
         if d.options != tuple(source[1].energy) or not d.options or (d.min_choices, d.max_choices) != (1, 1):
             problems.append(f"［だつりょくえき］の決定 {d.id} の選べるもの {d.options}（{d.min_choices}〜{d.max_choices}）が、ポケモン {source_pid} のエネルギーカードの 1 個ではない")
         return problems
-    carried = d.context_value("bench_guard")
+    secrete = d.context_value("secrete")
+    if secrete is not None:
+        # v0.524: 「どくをだす」（コクーン）の控えへのダメージ。効果を持つポケモンは決めるプレイヤーの相手の場にいて、今の番のワザの宣言のあとに、その効果がはたらいたログがある
+        if not (isinstance(secrete, tuple) and len(secrete) == 6 and isinstance(secrete[3], tuple) and secrete[3] and isinstance(secrete[5], tuple)):
+            return [f"［ベンチガード］の決定 {d.id} の「どくをだす」の続きの情報 {secrete!r} が正しくない"]
+        holder_owner, holder_pid, received = secrete[:3]
+        located = state.find_pokemon(holder_pid)
+        recent = _events_since_turn_start(state)
+        since = recent[:next((i for i, e in enumerate(recent) if e["kind"] == "attack"), len(recent))]
+        if holder_owner != 1 - owner or owner != player or located is None or located[0] != holder_owner or not any(
+                e["kind"] == "secrete_poison" and (e.get("player"), e.get("pokemon_id"), e.get("received_damage")) == (holder_owner, holder_pid, received) for e in since):
+            problems.append(f"［ベンチガード］の決定 {d.id} の「どくをだす」のポケモン {holder_pid} が、相手の場にいない・はたらいたログがない")
+        if not set(secrete[3]) <= set(bench) or not isinstance(d.context_value("boundary"), int):
+            problems.append(f"［ベンチガード］の決定 {d.id} のダメージを受ける控え {secrete[3]} が、プレイヤー {owner} の控えではない・続ける要素の位置がない")
+            return problems
+        problems += _carried_effect_problems(state, secrete[5], owner, since) if secrete[5] else []
+        carried = (tuple((None, pid) for pid in secrete[3]), None, 0)
+    else:
+        carried = d.context_value("bench_guard")
     if not (isinstance(carried, tuple) and len(carried) == 3 and carried[0]):
         return [f"［ベンチガード］の決定 {d.id} の続きの情報 {carried!r} が正しくない"]
     receiver_pid = carried[0][0][1]
@@ -6982,7 +7000,7 @@ def _reaction_decision_problems(state: GameState, d, player: int) -> list[str]:
     if located is None or located[0] != owner or not any(p is located[1] for p in state.players[owner].bench):
         return [f"［ベンチガード］の決定 {d.id} のダメージを受けるポケモン {receiver_pid} が、プレイヤー {owner} の控えにいない"]
     holders = tuple(p.pokemon_id for p, _ in bench_guard_holders(state, owner, located[1]))
-    if d.options != holders or d.min_choices != 0 or not 1 <= d.max_choices <= len(holders) or not isinstance(d.context_value("element"), int):
+    if d.options != holders or d.min_choices != 0 or not 1 <= d.max_choices <= len(holders) or secrete is None and not isinstance(d.context_value("element"), int):
         problems.append(f"［ベンチガード］の決定 {d.id} の選べるもの {d.options}（0〜{d.max_choices}）が、使えるサイドン {holders} と合わない")
     return problems
 

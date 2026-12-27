@@ -148,6 +148,7 @@ class Resolution:
         # v0.368（docs/play-convention-tr77-v0.368.md）: 返すダメージの枠の窓で、送る効果を持ち主が選んだ順に処理している途中の枠（なければ None。決定をまたぐときは続きの情報の
         # 枠の値 ``returned`` で運ぶ）と、窓の途中で決定を出せるか（``programs.fire_or_suspend`` の中だけ真。v0.13 の約束の実装が処理の途中で開く窓では偽）
         self.returned: FrameState | None = None
+        self.secrete_bench: tuple | None = None  # v0.524: 「どくをだす」の控えへのダメージの［ベンチガード］の答えのあと、続きから処理する (続きの情報, 答え)
         self.window_decisions = False
         self.deferred_choice: int | None = None  # v0.285: 次に処理する送る効果を持つポケモン（決定 ``DEFERRED_ORDER`` の答え）
         # v0.124: このワザで［わるいはどう］のコインを投げた結果（(持ち主のポケモンの番号, 追加の量 0・10・20)。投げていなければ None）。ダメージの要素で投げ（``dark_pulse_modifier``）、決定を
@@ -2949,10 +2950,44 @@ def poison_and_bench_damage_to_opponent(res: Resolution, fs: FrameState, deferre
         state.add_event("secrete_poison_skipped", **base, reason=RETALIATION_TARGET_KNOCKED_OUT)  # どくにする対象がない（p.309）
     elif reaches(res, child, opponent, target, E.POISON):
         poison(state, opponent, target, effect=str(key))
-    for pokemon in tuple(state.players[opponent].bench):
-        deal_damage(res, child, OPPONENT_BENCH, effect.amount, pokemon_id=pokemon.pokemon_id, weakness_resistance=False,
-                    log_extra={"secrete_poison": True, "effect": str(key)})
+    _secrete_bench_damage(res, child, deferred, tuple(pokemon.pokemon_id for pokemon in state.players[opponent].bench), None)
+
+
+class SecreteGuardRequest(Exception):
+    """v0.524（docs/secrete-poison-bench-guard-v0.524.md）: 「どくをだす」の控えへのダメージで、［ベンチガード］を使うかを聞く（呼ぶ側の ``programs.fire_or_suspend`` が決定 ``BENCH_GUARD`` を出し、
+    答えのあとに ``resume_secrete_bench`` で続ける）。``entry`` は (効果を持つポケモンの持ち主, 番号, 受けたダメージ, これからダメージを受ける控えの番号の並び, 枠で処理した数, 枠の残りの送る効果)。"""
+
+    def __init__(self, request: BenchGuardRequest, entry: tuple):
+        super().__init__(entry)
+        self.request = request
+        self.entry = entry
+
+
+def _secrete_bench_damage(res: Resolution, child: FrameState, deferred: Deferred, bench: tuple[int, ...], guard: tuple[int, ...] | None) -> None:
+    """「どくをだす」の控えポケモン全員へのダメージ（``bench`` の順。``guard`` は最初のダメージの［ベンチガード］の答え）と、そのあとの枠の窓。v0.524: ［ベンチガード］を使えるなら、のせる前に
+    持ち主に聞く（ワザのダメージの要素と同じ。v0.523 までは内部エラーで、ワザを使えなかった）。"""
+    effect = deferred.instance.implementation
+    for i, pokemon_id in enumerate(bench):
+        try:
+            deal_damage(res, child, OPPONENT_BENCH, effect.amount, pokemon_id=pokemon_id, weakness_resistance=False, guard=guard if i == 0 else None,
+                        guard_suspend=res.window_decisions, log_extra={"secrete_poison": True, "effect": str(child.frame.attack_key)})
+        except BenchGuardRequest as request:
+            raise SecreteGuardRequest(request, (deferred.instance.owner, deferred.instance.pokemon_id, deferred.received, tuple(bench[i:]), child.fired,
+                                                tuple((d.instance.owner, d.instance.pokemon_id, d.instance.definition.name, d.received) for d in child.pending))) from None
     fire_returned(res, child)
+
+
+def resume_secrete_bench(res: Resolution, fs: FrameState) -> None:
+    """v0.524: ``res.secrete_bench`` の続き。効果・枠を作り直し（どく・それまでのダメージは処理し直さない）、答えた控えのダメージから続ける。"""
+    (owner, pokemon_id, received, bench, fired, pending), guard = res.secrete_bench
+    res.secrete_bench = None
+    deferred = restore_deferred(res, fs, ((owner, pokemon_id, "secrete_poison", received),))[0]
+    effect = deferred.instance.implementation
+    child = res.open_frame(FrameKind.RETALIATION, parent=fs.frame.id, player=owner, source_pid=pokemon_id, attack_key=AttackKey(effect_attack_card(res.state, effect), effect.attack_index))
+    child.origin = deferred.instance
+    child.fired = fired
+    child.pending.extend(restore_deferred(res, child, pending))
+    _secrete_bench_damage(res, child, deferred, tuple(bench), guard)
 
 
 ACTIONS: dict[str, Callable[[Resolution, FrameState, Deferred], None]] = {
