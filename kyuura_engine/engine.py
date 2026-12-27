@@ -1061,13 +1061,15 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         # v0.387（docs/play-convention-tr93-v0.387.md）: ［すごいへんしん］のメタモンが、［へんしん］を持つカードの姿になった（同じ）
         # v0.403（docs/play-convention-tr102-v0.403.md）: ［へんしん］のメタモンが、［すごいへんしん］を持つカードの姿になった（同じ）
         # v0.428（docs/play-convention-tr119-v0.428.md）: ［へんしん］のメタモンが、［いあつ］を持つカードの姿になった（同じ）
+        # v0.520（docs/super-transform-again-record-v0.520.md）: 同じポケモンをもう一度選んだ［すごいへんしん］も、1 回ごとに記録する
+        chosen_again = {(e["pokemon_id"], e["source_pokemon_id"]) for e in new.log[len(state.log):] if e["kind"] == "super_transform"}
         for found_in, lookup_in in ((copied_shapeshifts, copied_shapeshift_lookup), (copied_transforms, copied_transform_lookup), (copied_super_powers, copied_super_power_lookup), (copied_scares, copied_scare_lookup),
                                     (revived_basic_copies, revived_basic_lookup)):  # v0.404（docs/play-convention-tr103-v0.404.md）: 「たねポケモン」としてあつかう進化カードの姿
             copied = found_in(new)
             if copied and lookup_in(new) is not None:
                 before = found_in(state)
                 for owner, pokemon_id, source in copied:
-                    if (owner, pokemon_id, source) not in before:
+                    if (owner, pokemon_id, source) not in before or found_in is copied_transforms and (pokemon_id, source) in chosen_again:
                         record_application(new, lookup_in(new), player=owner, pokemon_id=pokemon_id, target=source)
         # 残りHPが「10」で力がはたらく［ずらかる］が残っていれば、決まった時点で確かめていない経路（エンジンの不具合）。ワザの途中の決定を待つ間は、決定のあとの時点で確かめる
         if not (new.decision is not None and new.decision.resume == "attack") and scram_unsettled(new):

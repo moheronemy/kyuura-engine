@@ -5975,3 +5975,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.517（2026-12-27。0.517.0）: 退化したポケモンと、その姿を写していた相手のメタモンが、同時にきぜつする場面を直す。エンジンの不具合の直し。文書: [devolve-copied-form-knockout-v0.517.md](devolve-copied-form-knockout-v0.517.md)
 - v0.518（2026-12-27。0.518.0）: ［すごいへんしん］をした番に、写した［エナジーしんか］を使えるようにする。エンジンの不具合の直し。文書: [copied-reaction-power-log-v0.518.md](copied-reaction-power-log-v0.518.md)
 - v0.519（2026-12-27。0.519.0）: 「おいうち」のダメージの確かめを、「にげる」ためのエネルギーをトラッシュしたあとの場で計算する。エンジンの不具合の直し。文書: [pursuit-after-retreat-energy-v0.519.md](pursuit-after-retreat-energy-v0.519.md)
+- v0.520（2026-12-27。0.520.0）: 同じメタモンを続けて選んだ［すごいへんしん］も、規約の記録を 1 回ごとに書く。記録の抜けの直しで、対戦の進み方は変わらない。文書: [super-transform-again-record-v0.520.md](super-transform-again-record-v0.520.md)
