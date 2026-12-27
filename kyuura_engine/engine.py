@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import dataclasses
+import itertools
 import random
 from collections import Counter
 from typing import Callable, Sequence
@@ -1075,6 +1076,11 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         # 残りHPが「10」で力がはたらく［ずらかる］が残っていれば、決まった時点で確かめていない経路（エンジンの不具合）。ワザの途中の決定を待つ間は、決定のあとの時点で確かめる
         if not (new.decision is not None and new.decision.resume == "attack") and scram_unsettled(new):
             raise RuntimeError(f"残りHPが「10」で［ずらかる］の力がはたらくポケモン {scram_unsettled(new)} が残っている（確かめる時点がない経路。エンジンの不具合）")
+    if state.face_down_cards:
+        # v0.530: コインのあとの決定が、うらのカードのために行き止まりになる結果があるなら、実際のコインの結果によらず断る（受け付けるかを、コインの結果で変えない）
+        dead_end = _face_down_coin_dead_end(state, new, command, ctx)
+        if dead_end is not None:
+            raise UnsupportedError(*dead_end)
     if (isinstance(command, PlayTrainer) and new.decision is not None and new.decision.context_value(TRAINER_REACTION) is not None
             and new.phase not in (Phase.HALTED, Phase.GAME_OVER)):
         # v0.132（docs/slowking-mind-games-v0.132.md 5 章）: 相手の［ちえくらべ］を使うかの決定を出したら、使わない答え（「うら」の続きと同じトレーナーの処理）を複製の上で最後まで
@@ -1087,6 +1093,13 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         # v0.49（docs 7 章）: トレーナーの効果の途中の決定（入れ替える・進化させるトレーナーなど）で、どの答えの続きも受け付けられない状態（決められない姿・MH1）
         # になるなら、このコマンド（使う・前の段階の答え）を受け付けない。答えのない決定を、使用中のトレーナーを残したまま止めない
         dead_end = _trainer_dead_end(state, new, context)
+        if dead_end is not None:
+            raise UnsupportedError(*dead_end)
+    if isinstance(command, UsePokemonPower) and new.decision is not None and new.decision.resume == "power" and new.face_down_cards:
+        # v0.530: 宣言した特殊能力（［エネエネ］など）の対象に、うらのカードしか選べず、どれを選んでも受け付けられないなら、使う前に断る
+        user = new.decision.context_value("use")
+        definition = new.definitions[user[2]]
+        dead_end = _face_down_dead_end(new, new.effects.power_effect(definition.id, definition.powers[user[3]]), command.player)
         if dead_end is not None:
             raise UnsupportedError(*dead_end)
     if (new.decision is not None and new.decision.resume == reactions.RESUME and (state.decision is None or state.decision.id != new.decision.id)
@@ -1238,6 +1251,77 @@ def _designate_answer(state: GameState, decision, choices: tuple[int, ...], effe
                                                                 can_lose=can_lose) is None:
             lost = True
     return lost
+
+
+def _face_down_dead_choices(state: GameState, effect, acting: int | None) -> tuple[int, ...]:
+    """v0.530（docs/face-down-dead-end-v0.530.md）: 待っている決定の選べるもののうち、うらのカード（マチスの秘策）を指定するので、かならず ``UNSUPPORTED_SECRET_PLAN_LOST_TARGET`` で受け付けられない
+    もの（``_designate_answer`` が扱えない効果 ``effect``）。状態を変えない。
+
+    - 決めるプレイヤーの相手のうらのカード: 本当のカードによらないように確かめるので（``_identity_independent``）、どのカードでも受け付けられない
+    - 決めるプレイヤー自身のうらのカード: 「たねポケモン」でないときだけ受け付けられない。本当のカードで決まるので、コマンドを出した ``acting`` がその持ち主のときだけ数える（ほかの
+      プレイヤーのコマンドを断ると、本当のカードが分かってしまう）"""
+    from .observation import OPTION_MEANINGS
+
+    decision = state.decision
+    if not state.face_down_cards or decision is None or getattr(effect, "ends_on_lost_target", False) or OPTION_MEANINGS.get(decision.kind) != "pokemon":
+        return ()
+    dead = []
+    for value in decision.options:
+        located = state.find_pokemon(value)
+        if located is None or not state.is_face_down(located[1]):
+            continue
+        owner = located[0]
+        if owner != decision.player or owner == acting and not _zones._secret_plan_keeps(state, located[1].card):
+            dead.append(value)
+    return tuple(dead)
+
+
+def _face_down_dead_end(state: GameState, effect, acting: int) -> tuple[str, str] | None:
+    """v0.530: 待っている決定のどの答えも受け付けられず、そのうち少なくとも 1 つがうらのカードを指定するもの（``_face_down_dead_choices``）なら (コード, 理由の文)。なければ None。"""
+    dead = _face_down_dead_choices(state, effect, acting)
+    decision = state.decision
+    if not dead or decision.min_choices < 1:
+        return None
+    stopped = set(dead) | set(decision.context_value("unresolved_choices", ()) or ())
+    if len(set(decision.options) - stopped) >= decision.min_choices:
+        return None
+    return _zones.SECRET_PLAN_LOST_TARGET_CODE, "うらにしてベンチに出したカード（マチスの秘策）のほかに、効果の対象として選べるポケモンがいない（エンジンの未対応）"
+
+
+class _ScriptedCoins(random.Random):
+    """v0.530: 先のコインの結果を決めた乱数（状態の複製の上で、ほかの結果を試すためだけ）。決めた分を使い終えたら、ふつうの乱数。"""
+
+    script: list[int] = []
+
+    def getrandbits(self, k: int) -> int:
+        return self.script.pop(0) if k == 1 and self.script else super().getrandbits(k)
+
+
+def _face_down_coin_dead_end(state: GameState, new: GameState, command, context: resolution.Context) -> tuple[str, str] | None:
+    """v0.530（docs/face-down-dead-end-v0.530.md）: 宣言した特殊能力が自分の説明のコインを投げたなら、その枚数の結果のすべてを ``state`` の複製の上で試し、うらのカード（マチスの秘策）の
+    ために、どの答えも受け付けられない決定になる結果があれば (コード, 理由の文)。なければ None。実際の結果（``new``）と乱数は変えない。"""
+    if not isinstance(command, UsePokemonPower):
+        return None
+    located = state.find_pokemon(command.pokemon)
+    used = located[1].card if located is not None else None
+    count = sum(1 for e in new.log[len(state.log):] if e["kind"] == "coin_flip" and e["source"] == "power" and e["card"] == used)
+    for script in itertools.product((1, 0), repeat=count) if count else ():
+        trial = state.clone()
+        freeze_forms(trial)
+        trial.rng = _ScriptedCoins(0)
+        trial.rng.script = list(script)
+        try:
+            _HANDLERS[type(command)](trial, command, context)
+        except (UnsupportedError, MaxHpOrderUndetermined, DeferredShortage):
+            continue  # うらのカードの行き止まりではない止まり方（今までの確かめが扱う）
+        if trial.decision is None or trial.decision.resume != "power":
+            continue
+        user = trial.decision.context_value("use")
+        definition = trial.definitions[user[2]]
+        dead_end = _face_down_dead_end(trial, trial.effects.power_effect(definition.id, definition.powers[user[3]]), command.player)
+        if dead_end is not None:
+            return dead_end
+    return None
 
 
 def _probes_receipts(state: GameState, command) -> bool:
