@@ -7821,10 +7821,10 @@
      "kyuura_engine/faceup.py:427",
      "kyuura_engine/movement.py:310",
      "kyuura_engine/movement.py:468",
-     "kyuura_engine/resolution/flow.py:844",
-     "kyuura_engine/resolution/flow.py:1245",
-     "kyuura_engine/resolution/flow.py:1271",
-     "kyuura_engine/resolution/flow.py:1249",
+     "kyuura_engine/resolution/flow.py:849",
+     "kyuura_engine/resolution/flow.py:1250",
+     "kyuura_engine/resolution/flow.py:1276",
+     "kyuura_engine/resolution/flow.py:1254",
      "kyuura_engine/resolution/kernel.py:460",
      "kyuura_engine/resolution/kernel.py:2318",
      "kyuura_engine/resolution/kernel.py:2617",
@@ -9481,10 +9481,10 @@
    "kyuura_engine/faceup.py:427",
    "kyuura_engine/movement.py:310",
    "kyuura_engine/movement.py:468",
-   "kyuura_engine/resolution/flow.py:844",
-   "kyuura_engine/resolution/flow.py:1245",
-   "kyuura_engine/resolution/flow.py:1271",
-   "kyuura_engine/resolution/flow.py:1249",
+   "kyuura_engine/resolution/flow.py:849",
+   "kyuura_engine/resolution/flow.py:1250",
+   "kyuura_engine/resolution/flow.py:1276",
+   "kyuura_engine/resolution/flow.py:1254",
    "kyuura_engine/resolution/kernel.py:460",
    "kyuura_engine/resolution/kernel.py:2318",
    "kyuura_engine/resolution/kernel.py:2617",
@@ -21098,9 +21098,10 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 1,
+    "assert_like_lines": 2,
     "mention_lines": 5,
     "files": [
+     "tests/test_combined_copy_question_v0_522.py",
      "tests/test_deck_search_decision_presence_v0_150.py",
      "tests/test_entry_powers_energy_lifecycle_v0_85.py",
      "tests/test_play_convention_tr9_v0_256.py",
@@ -21108,7 +21109,7 @@
      "tests/test_selected_target_damage_v0_89.py",
      "tests/test_unresolved_boundaries_v0_4e.py"
     ],
-    "files_total": 6,
+    "files_total": 7,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
@@ -21126,11 +21127,11 @@
    "reachability": {
     "status": "constructed_board",
     "evidence": [
+     "tests/test_combined_copy_question_v0_522.py",
      "tests/test_deck_search_decision_presence_v0_150.py",
      "tests/test_entry_powers_energy_lifecycle_v0_85.py",
      "tests/test_play_convention_tr9_v0_256.py",
-     "tests/test_research_links_v0_18e.py",
-     "tests/test_selected_target_damage_v0_89.py"
+     "tests/test_research_links_v0_18e.py"
     ],
     "basis": "テストに表明らしい行がある（静的）。盤面の作り方・行の実行は個別に確かめていない"
    }
@@ -34080,9 +34081,9 @@
     "kyuura_engine/resolution/contract.py:1",
     "kyuura_engine/resolution/contract.py:59",
     "kyuura_engine/resolution/contract.py:67",
-    "kyuura_engine/resolution/flow.py:130",
-    "kyuura_engine/resolution/flow.py:137",
-    "kyuura_engine/resolution/flow.py:145"
+    "kyuura_engine/resolution/flow.py:135",
+    "kyuura_engine/resolution/flow.py:142",
+    "kyuura_engine/resolution/flow.py:150"
    ],
    "implementation_sites_total": 7,
    "current_stop": [
@@ -34093,9 +34094,9 @@
       "kyuura_engine/resolution/contract.py:1",
       "kyuura_engine/resolution/contract.py:59",
       "kyuura_engine/resolution/contract.py:67",
-      "kyuura_engine/resolution/flow.py:130",
-      "kyuura_engine/resolution/flow.py:137",
-      "kyuura_engine/resolution/flow.py:145"
+      "kyuura_engine/resolution/flow.py:135",
+      "kyuura_engine/resolution/flow.py:142",
+      "kyuura_engine/resolution/flow.py:150"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -35307,14 +35308,14 @@
     "note": "研究の対応表の外（エンジンの未対応・技術上限・データ・汎用）"
    },
    "implementation_sites": [
-    "kyuura_engine/resolution/flow.py:192"
+    "kyuura_engine/resolution/flow.py:197"
    ],
    "implementation_sites_total": 1,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/resolution/flow.py:192"
+      "kyuura_engine/resolution/flow.py:197"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -35339,7 +35340,7 @@
    "reachability": {
     "status": "static_only",
     "evidence": [
-     "kyuura_engine/resolution/flow.py:192"
+     "kyuura_engine/resolution/flow.py:197"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -35773,7 +35774,7 @@
    },
    "implementation_sites": [
     "kyuura_engine/effects.py:3716",
-    "kyuura_engine/resolution/flow.py:185",
+    "kyuura_engine/resolution/flow.py:190",
     "kyuura_engine/resolution/preflight.py:1",
     "kyuura_engine/resolution/programs.py:18232",
     "kyuura_engine/resolution/programs.py:3369",
@@ -35785,7 +35786,7 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/effects.py:3716",
-      "kyuura_engine/resolution/flow.py:185",
+      "kyuura_engine/resolution/flow.py:190",
       "kyuura_engine/resolution/preflight.py:1",
       "kyuura_engine/resolution/programs.py:18232",
       "kyuura_engine/resolution/programs.py:3369",
