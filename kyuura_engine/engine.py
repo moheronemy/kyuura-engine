@@ -1092,7 +1092,7 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
             and (new.effects.trainer_entry(new.cards[new.trainer_in_use.card].card_id).effect.changes_field or legend_body_holders(new))):
         # v0.49（docs 7 章）: トレーナーの効果の途中の決定（入れ替える・進化させるトレーナーなど）で、どの答えの続きも受け付けられない状態（決められない姿・MH1）
         # になるなら、このコマンド（使う・前の段階の答え）を受け付けない。答えのない決定を、使用中のトレーナーを残したまま止めない
-        dead_end = _trainer_dead_end(state, new, context)
+        dead_end = _trainer_dead_end(state, new, context, _acting_player(state, command))
         if dead_end is not None:
             raise UnsupportedError(*dead_end)
     if isinstance(command, UsePokemonPower) and new.decision is not None and new.decision.resume == "power" and new.face_down_cards:
@@ -1299,12 +1299,20 @@ class _ScriptedCoins(random.Random):
 
 def _face_down_coin_dead_end(state: GameState, new: GameState, command, context: resolution.Context) -> tuple[str, str] | None:
     """v0.530（docs/face-down-dead-end-v0.530.md）: 宣言した特殊能力が自分の説明のコインを投げたなら、その枚数の結果のすべてを ``state`` の複製の上で試し、うらのカード（マチスの秘策）の
-    ために、どの答えも受け付けられない決定になる結果があれば (コード, 理由の文)。なければ None。実際の結果（``new``）と乱数は変えない。"""
-    if not isinstance(command, UsePokemonPower):
+    ために、どの答えも受け付けられない決定になる結果があれば (コード, 理由の文)。なければ None。実際の結果（``new``）と乱数は変えない。
+
+    v0.531: コインを投げるトレーナー（ロケット団員など）も同じ。相手の［ちえくらべ］に使わないと答えたあとのコインもふくむ（使う前の確かめ ``_trainer_reaction_decline_check`` が、この
+    答えを試して断る）。"""
+    if isinstance(command, UsePokemonPower):
+        located = state.find_pokemon(command.pokemon)
+        source, used = "power", located[1].card if located is not None else None
+    elif isinstance(command, PlayTrainer):
+        source, used = "trainer", command.card
+    elif isinstance(command, ResolveDecision) and state.trainer_in_use is not None and state.decision.context_value(TRAINER_REACTION) is not None:
+        source, used = "trainer", state.trainer_in_use.card
+    else:
         return None
-    located = state.find_pokemon(command.pokemon)
-    used = located[1].card if located is not None else None
-    count = sum(1 for e in new.log[len(state.log):] if e["kind"] == "coin_flip" and e["source"] == "power" and e["card"] == used)
+    count = sum(1 for e in new.log[len(state.log):] if e["kind"] == "coin_flip" and e["source"] == source and e["card"] == used)
     for script in itertools.product((1, 0), repeat=count) if count else ():
         trial = state.clone()
         freeze_forms(trial)
@@ -1314,11 +1322,19 @@ def _face_down_coin_dead_end(state: GameState, new: GameState, command, context:
             _HANDLERS[type(command)](trial, command, context)
         except (UnsupportedError, MaxHpOrderUndetermined, DeferredShortage):
             continue  # うらのカードの行き止まりではない止まり方（今までの確かめが扱う）
-        if trial.decision is None or trial.decision.resume != "power":
+        if trial.decision is None:
             continue
-        user = trial.decision.context_value("use")
-        definition = trial.definitions[user[2]]
-        dead_end = _face_down_dead_end(trial, trial.effects.power_effect(definition.id, definition.powers[user[3]]), command.player)
+        if source == "power":
+            if trial.decision.resume != "power":
+                continue
+            user = trial.decision.context_value("use")
+            definition = trial.definitions[user[2]]
+            dead_end = _face_down_dead_end(trial, trial.effects.power_effect(definition.id, definition.powers[user[3]]), command.player)
+        else:
+            if (trial.trainer_in_use is None or trial.decision.context_value(TRAINER_REACTION) is not None
+                    or not trial.effects.trainer_entry(trial.cards[trial.trainer_in_use.card].card_id).effect.changes_field):
+                continue
+            dead_end = _trainer_dead_end(state, trial, context, _acting_player(state, command))
         if dead_end is not None:
             return dead_end
     return None
@@ -1385,24 +1401,32 @@ def _trainer_reaction_decline_check(state: GameState, context: resolution.Contex
         raise RuntimeError(f"使えるとした手札のトレーナーで、［ちえくらべ］を使わない続きが受け付けられない（{error.code}。エンジンの不具合）") from error
 
 
-def _trainer_dead_end(before: GameState, after: GameState, context: resolution.Context | None) -> tuple[str, str] | None:
+def _trainer_dead_end(before: GameState, after: GameState, context: resolution.Context | None, acting: int | None = None) -> tuple[str, str] | None:
     """``after`` で待っているトレーナーの効果の途中の決定（使用中のトレーナーがある）に、トレーナーを終えるまで受け付けられない状態（``before`` になかった決められない姿・
     MH1）にならない答えの続きがなければ、止める (コード, 理由の文)（v0.49）。あれば None。答えを状態の複製の上で深さ優先で試し（状態を変えない）、続きが 1 つ見つかれば
     やめる。試す数が上限を超えたら、あるとみなす（止めない）。v0.48 までに起こる決定は、使うための条件の確認（``check_playable``）で続きがあることが決まっている
-    （最初の答えで見つかる）。"""
+    （最初の答えで見つかる）。
+
+    v0.531（docs/face-down-switch-dead-end-v0.531.md）: うらのカードを指定するので、かならず受け付けられない答え（``_face_down_dead_choices``。``acting`` はコマンドを出したプレイヤー）は、続きに
+    数えない。相手のうらのカードの確かめ（``_identity_independent``）はコマンドの終わりにあり、ここで試す答えでは見つからない。"""
     from .resolution.programs import iter_answers
 
     handler = _HANDLERS[ResolveDecision]
+    effect = after.effects.trainer_entry(after.cards[after.trainer_in_use.card].card_id).effect if after.trainer_in_use is not None else None
     budget = [_ALTERNATIVE_ANSWER_LIMIT]
     found: list[tuple[str, str]] = []
     options = _context(before, context.preflight if context else "derived", context.catalog if context else None)
 
     def reachable(state: GameState) -> bool:
         decision = state.decision
+        dead = set(_face_down_dead_choices(state, effect, acting))
         for choices in iter_answers(decision):  # v0.63: 1 つずつ作る（上限で止めたら、残りの答えを作らない）
             budget[0] -= 1
             if budget[0] < 0:
                 return True
+            if dead & set(choices):
+                found.append((_zones.SECRET_PLAN_LOST_TARGET_CODE, "うらにしてベンチに出したカード（マチスの秘策）のほかに、効果の対象として選べるポケモンがいない（エンジンの未対応）"))
+                continue
             trial = state.clone()
             try:
                 handler(trial, ResolveDecision(decision.player, decision.id, tuple(choices)), options)
