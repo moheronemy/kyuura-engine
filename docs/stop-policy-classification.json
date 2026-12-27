@@ -15971,7 +15971,7 @@
     "kyuura_engine/engine.py:1543",
     "kyuura_engine/engine.py:1556",
     "kyuura_engine/evolution.py:112",
-    "kyuura_engine/reactions.py:708"
+    "kyuura_engine/reactions.py:713"
    ],
    "implementation_sites_total": 21,
    "current_stop": [
@@ -15989,7 +15989,7 @@
       "kyuura_engine/engine.py:1543",
       "kyuura_engine/engine.py:1556",
       "kyuura_engine/evolution.py:112",
-      "kyuura_engine/reactions.py:708"
+      "kyuura_engine/reactions.py:713"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
