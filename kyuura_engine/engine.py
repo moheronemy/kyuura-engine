@@ -5319,6 +5319,9 @@ def _power_decision_problems(state: GameState, d) -> list[str]:
     # v0.96: その機会に使った特殊能力の処理の途中の決定（［ENGAGE］の、それぞれが手札をもどすかの決定）も、持ち主の番でないまま続く（``_opponent_entry_followup``）
     placed_by_opponent = placed_by_opponent or (d.kind != ENTRY_POWER and found is not None and found[0] == player
                                                 and _opponent_entry_followup(state, player, pokemon_id, found[1]))
+    # v0.526（docs/chaos-gym-entry-power-v0.526.md）: 錯乱ジムで借りたトレーナー（マチスなど）で、番でないプレイヤーが自分のポケモンを出した・進化させたときの、その機会とそのあとの決定
+    if player != state.current_player and not placed_by_opponent and found is not None and found[0] == player:
+        placed_by_opponent = _borrowed_entry(state, PowerUse(player, pokemon_id, PowerKey(card_id, power_index)), found[1], offered=d.kind == ENTRY_POWER)
     if player != state.current_player and not placed_by_opponent:
         problems.append(f"特殊能力の決定の続きのプレイヤー {player!r} が、番のプレイヤー {state.current_player} ではない")
     if found is None or found[0] != player:
@@ -5379,6 +5382,29 @@ def _opponent_entry_followup(state: GameState, player: int, pokemon_id: int, pok
         if kind == "trainer_bench_from_hand" and event.get("card") == pokemon.card and event.get("trainer_card") == trainer.card \
                 and not pokemon.evolution_stack:
             return True
+    return False
+
+
+def _borrowed_entry(state: GameState, use: PowerUse, pokemon, *, offered: bool) -> bool:
+    """v0.526: 番でないプレイヤー ``use.player`` が、錯乱ジムで借りて使っているトレーナーの効果で、自分のポケモン ``pokemon`` を手札から出した・進化させたか。``offered`` なら、場に出たときに
+    使える特殊能力の機会を待っている（まだ答えていない）。偽なら、そのあとの決定で、今の番の最後の宣言が、このポケモンのその機会への答え。ほかの決定に広げない。"""
+    trainer = state.trainer_in_use
+    if trainer is None or trainer.using_player != use.player or use.player == state.current_player:
+        return False
+    declared = offered
+    for event in _events_since_turn_start(state):  # 新しい順
+        kind = event["kind"]
+        if kind in ("attack", "play_trainer"):
+            return False
+        if kind == "pokemon_power" and not declared:
+            if event.get("pokemon_id") != use.pokemon_id or not event.get("entry"):
+                return False
+            declared = True
+            continue
+        if event.get("trainer_card") == trainer.card and (
+                kind in ("trainer_bench_from_hand", "trainer_hand_to_active") and event.get("card") == pokemon.card
+                or kind == "evolve" and event.get("pokemon_id") == use.pokemon_id and event.get("to_card") == pokemon.card):
+            return declared
     return False
 
 
