@@ -5981,3 +5981,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.523（2026-12-27。0.523.0）: 「でこぼこジム」とベイビィポケモンの姿のメタモンで、操作の候補を取り出せないのを直す。エンジンの不具合の直し。文書: [retreat-cost-stop-candidates-v0.523.md](retreat-cost-stop-candidates-v0.523.md)
 - v0.524（2026-12-27。0.524.0）: コクーンの「どくをだす」が返す控えへのダメージで、［ベンチガード］を使えるようにする。エンジンの不具合の直し。文書: [secrete-poison-bench-guard-v0.524.md](secrete-poison-bench-guard-v0.524.md)
 - v0.525（2026-12-27。0.525.0）: 「でんれい」で控えから出したポケモンが［まきびし］で HP を失っても、続けられるようにする。エンジンの不具合の直し。文書: [spikes-during-attack-decision-v0.525.md](spikes-during-attack-decision-v0.525.md)
+- v0.526（2026-12-27。0.526.0）: 錯乱ジムで相手が借りたトレーナーで出したポケモンの、場に出たときの特殊能力を使えるようにする。エンジンの不具合の直し。文書: [chaos-gym-entry-power-v0.526.md](chaos-gym-entry-power-v0.526.md)
