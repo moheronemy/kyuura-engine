@@ -223,7 +223,9 @@ class DependencyTest(unittest.TestCase):
                                  # 設定（``resolution.Context``）を渡すだけ（docs/play-convention-tr13-v0.260.md 2 章）
                                  "_trainer_step", "_legend_body_no_effect",
                                  # v0.407: スタジアムが入れかわって最大HP が下がったポケモンのきぜつ（``resolution.settle_after_stadium``。docs/play-convention-tr106-v0.407.md）
-                                 "_play_stadium"})
+                                 "_play_stadium",
+                                 # v0.530: コインのほかの結果でうらのカードの行き止まりになるかの確かめは、設定（``resolution.Context``）を渡すだけ（docs/face-down-dead-end-v0.530.md 1 章）
+                                 "_face_down_coin_dead_end"})
         trial_names = {
             node.attr
             for function in functions if function.name in ("_decision_has_unstopped_answer", "_trainer_dead_end")
