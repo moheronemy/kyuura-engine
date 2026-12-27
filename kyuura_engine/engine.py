@@ -66,6 +66,7 @@ from .decisions import (
     REACTION_SWITCH,
     ENERGY_DRAIN_DISCARD,
     SPLIT_FROM_DECK,
+    EVOLUTION_SONG_POKEMON,
     DEFERRED_ORDER,
     MAGMA_POOL_ENERGY,
     REACTION_ORDER,
@@ -6367,6 +6368,8 @@ def _decision_problems(state: GameState) -> list[str]:
         # v0.494: わるいリングマの「ちょうはつ」の、相手の手札からベンチに出すカード（OPPONENT_HAND_TO_BENCH の選ぶ数 0〜。HB1 で選ぶと止めるカードだけのとき）も、出さない（0 枚。
         # 「のぞむなら」）がいつも答えになる
         no_choice_answers = no_choice_answers or (d.kind == OPPONENT_HAND_TO_BENCH and d.resume == "attack" and d.min_choices == 0)
+        # v0.528: 「しんかのうた」の「のぞむなら、自分の場のポケモンを1匹選んでもよい」も、選ばない（0 匹）がいつも答えになる
+        no_choice_answers = no_choice_answers or (d.kind == EVOLUTION_SONG_POKEMON and d.resume == "attack" and d.min_choices == 0)
         needed = 0 if no_choice_answers and d.min_choices == 0 else max(d.min_choices, 1)
         if len(set(d.options) - set(unresolved)) < needed:
             problems.append(f"決定 {d.kind} に、扱いを決められる選択が足りない（答えられない）")
