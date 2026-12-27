@@ -15931,6 +15931,17 @@ def transform_ended_ids(state: GameState) -> set[int]:
     return found
 
 
+def transform_ended_knockouts(state: GameState) -> bool:
+    """v0.517（docs/devolve-copied-form-knockout-v0.517.md）: 最後のトレーナー・宣言した特殊能力の使用のあとに、処理の終わりに変身の姿が変わったポケモンをきぜつさせる続行規約（TK1。経路
+    ``trainer_end``・``power_end``）の記録があるか（サイドを取ったあとも読める）。状態を変えない。"""
+    for event in reversed(state.log):
+        if event["kind"] in ("play_trainer", "pokemon_power", "turn_start"):
+            return False
+        if event["kind"] == "convention_applied" and event.get("code") == TRANSFORM_REVERT_KO_CODE and event.get("element") in (TRANSFORM_TRAINER_END_PATH, TRANSFORM_POWER_END_PATH):
+            return True
+    return False
+
+
 def release_frozen_forms(state: GameState, *, attack_end: tuple[int, str] | None = None, effect_end: str | None = None, still_knocked: set[int] | None = None) -> None:
     """v0.124（docs/super-transform-dark-pulse-v0.124.md 3.6 節）: 処理の終わり（ワザの要素のあと・きぜつの判定の前、特殊能力・トレーナーの効果のあと・使用後の処理の前）に、固定した姿を
     解除する。解除して姿が変わったポケモンで、HP がのっているダメージ以下かどうかが変わるなら、きぜつの判定の時点が決まらないので止める（TK1。``UnsupportedError``）。変わらなければ何もしない
