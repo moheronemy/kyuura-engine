@@ -1002,9 +1002,9 @@ class AuditTest(unittest.TestCase):
 
         original = EN._retreat_reaction_check
 
-        def check(state, player, active, index, chases, pursuits):
+        def check(state, player, active, *rest):  # v0.519: 引数がふえた
             try:
-                return original(state, player, active, index, chases, pursuits)
+                return original(state, player, active, *rest)
             except UnsupportedError as error:
                 if error.code == E.RETREAT_REACTION_TIMING_CODE and not active.conditions.confused:
                     return None
