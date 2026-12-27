@@ -1824,7 +1824,7 @@ def check_retreat(state: GameState, cmd: Retreat) -> tuple:
     chases = retreat_chase_holders(state, cmd.player)
     pursuits = retreat_pursuits(state, active)
     if chases or pursuits:
-        _retreat_reaction_check(state, cmd.player, active, index, chases, pursuits)
+        _retreat_reaction_check(state, cmd.player, active, index, chases, pursuits, discard)
     # v0.122（docs/unown-fossil-retreat-reactions-v0.122.md 5 章）: にげるポケモン自身の［つるでひっぱる］。「にげる」とき（入れ替えの前）とベンチにもどったとき（入れ替えのあと）で、はたらくかが
     # 違えば VL1（エネルギーのトラッシュ・コインの前）
     _vine_pull_timing_check(state, cmd.player, active, index, discard)
@@ -1853,7 +1853,7 @@ def _retreat(state: GameState, cmd: Retreat, context: resolution.Context) -> Non
     例外がない）。入れ替える控え（手順 4 で選ぶ）はコマンドで先に指定するが、コインの結果で選べるものは変わらない。
     """
     p, active, index, cost, discard, chases, pursuits = check_retreat(state, cmd)
-    after_switch = (_retreat_reaction_check(state, cmd.player, active, index, chases, pursuits) if pursuits else None) or ()  # v0.353: 続行規約で、入れ替えのあとに受ける「おいうち」
+    after_switch = (_retreat_reaction_check(state, cmd.player, active, index, chases, pursuits, discard) if pursuits else None) or ()  # v0.353: 続行規約で、入れ替えのあとに受ける「おいうち」
     reverted = _retreat_knockouts(state, cmd.player, discard, index)  # v0.402・v0.418: 続行規約で、入れ替えのすぐあとに「きぜつ」させるポケモン
     returns = energy_discard_plan(state, active, discard, cause=DISCARD_BY_RETREAT)  # v0.82: リサイクルエネルギー（トラッシュに置いたあと、ログ retreat のあとにもどす）
     for uid in discard:
@@ -1986,7 +1986,7 @@ def _sinkhole_check(state: GameState, player: int, active: PokemonInPlay, index:
 RETREAT_AFTER_SWITCH_PATH = "pursuit_after_switch"  # v0.353: RR1 の続行規約の経路（「おいうち」のダメージが、入れ替えの前と後で違う）
 
 
-def _retreat_reaction_check(state: GameState, player: int, active: PokemonInPlay, index: int, chases, pursuits) -> tuple:
+def _retreat_reaction_check(state: GameState, player: int, active: PokemonInPlay, index: int, chases, pursuits, discard: tuple[int, ...]) -> tuple:
     """v0.117（docs/retreat-return-active-powers-v0.117.md 3 章）: 「にげる」の前に、相手の［CHASE］・にげるポケモンが受けている「おいうち」で決められない場面・扱えない処理を確かめる
     （状態・乱数・ログを変えない）。
 
@@ -1995,7 +1995,8 @@ def _retreat_reaction_check(state: GameState, player: int, active: PokemonInPlay
     - おいうちのダメージの処理のうち「にげる」の中で扱えないもの（受けるときのコイン・「ダメージを受けたとき」の効果・HP 以上になりうるときのきぜつの判定の効果・［ベンチガード］）は
       ``kernel.pursuit_problems``（エンジンの未対応）。HP 以上になりうるかは、同じ時点の［CHASE］のカウンターがすべて先にのる場合で数える
     - v0.353（docs/play-convention-tr62-v0.353.md。決定用の一覧の J13）: 入れ替えの前と後で違うとき、続行規約があれば止めずに、入れ替えのあと（ベンチ）で受ける。返すのは、規約を当てた記録に
-      書く (ワザ, ベンチで受けるダメージ) の並び（記録は呼ぶ側が、入れ替えのあと・反応の前に書く）。こんらん状態は今までどおり止める"""
+      書く (ワザ, ベンチで受けるダメージ) の並び（記録は呼ぶ側が、入れ替えのあと・反応の前に書く）。こんらん状態は今までどおり止める
+    - v0.519（docs/pursuit-after-retreat-energy-v0.519.md）: 入れ替えの前も後も、「にげる」ためのエネルギー ``discard`` をトラッシュしたあとの場で計算する（鋼エネルギーを払うと「-10」がなくなる）"""
     from .resolution.kernel import pursuit_amount, pursuit_problems
 
     if active.conditions.confused:
@@ -2006,14 +2007,17 @@ def _retreat_reaction_check(state: GameState, player: int, active: PokemonInPlay
     trial = state.clone()
     tp = trial.players[player]
     moved = tp.active
+    for uid in discard:
+        moved.energy.remove(uid)
+        tp.discard.append(uid)
+    amounts = [pursuit_amount(trial, player, moved, effect, bench=False)[0] for effect in pursuits]
     tp.active, tp.bench[index] = tp.bench[index], moved
     clear_special_conditions(trial, player, moved, RETREAT)
     remove_persistent_effects(trial, player, moved, RETREAT)
     remove_source_left_effects(trial, player, moved)
     chase_most = sum(effect.counters for _, _, _, effect in chases) * state.rules.damage_per_counter
     worst = moved.damage + chase_most
-    for effect in pursuits:
-        before, _ = pursuit_amount(state, player, active, effect, bench=False)
+    for effect, before in zip(pursuits, amounts):
         after, _ = pursuit_amount(trial, player, moved, effect, bench=True)
         if before != after and continuation_for_path(state, RETREAT_REACTION_TIMING_CODE, RETREAT_AFTER_SWITCH_PATH) is not None:
             after_switch.append((effect.attack, after))
