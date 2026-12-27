@@ -1,0 +1,55 @@
+{
+ "format": "kyuura-play-convention-tr150/1",
+ "date": "2026-12-27",
+ "document": "docs/play-convention-tr150-v0.516.md",
+ "branch": "claude/ab1-received-damage-effects-power-damage-v0516",
+ "base_commit": "a67fde8",
+ "engine_version": "0.516.0",
+ "decision": {
+  "date": "2026-12-27",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.515.md",
+  "item": "AB1",
+  "statements": [
+   "案 A: 説明がワザに限っていない「受けるダメージ」の効果は、特殊能力のダメージにもすべて当てはめる。今まで止めずに当てはめていなかった「ちいさくなる」「リフレクター」「かたくなる」なども当てはめる。「もろばバサミ」のあとの「バトル場は穴だらけ!」も 2 倍にする"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:1f88c4be7b9c9fa2d37393e1b8af4e43577dc7070ea4b2ff482a3747b4f35db5",
+  "scenes": [
+   "UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE",
+   "UNRESOLVED_INFLATE_NON_ATTACK_DAMAGE",
+   "UNRESOLVED_GROWL_NON_ATTACK_DAMAGE",
+   "UNRESOLVED_TRAINER_DAMAGE_REDUCTION"
+  ],
+  "paths": [
+   "doubled",
+   "reduced",
+   "growled"
+  ],
+  "rulings": "DB1・IF1・GN1・TD1",
+  "record_fields": [
+   "player",
+   "source",
+   "card",
+   "target_owner",
+   "pokemon_id",
+   "amount"
+  ],
+  "replaces": "PC-TRAINER-DAMAGE-REDUCED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR150",
+  "version": 1,
+  "digest": "sha256:dd041089beaf182ceb543b06e9657b0b374b64b7f2f8494f3c78f7c14206a5a3",
+  "members": 112,
+  "based_on": "CS-KYUURA-PLAY-TR149@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
