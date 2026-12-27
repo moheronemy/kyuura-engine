@@ -1201,9 +1201,11 @@ def _retreat_candidate(state: GameState, actor: int, quiet: bool) -> _Candidate 
             cost = retreat_cost(state, actor)
         except HiddenPropertyRead:
             raise  # うらでないバトル場のポケモンの読み取り（ここで隠さない）
-        except UnsupportedError:
+        except UnsupportedError as error:
             if processability in EXECUTABLE:
-                raise  # 宣言の確かめを通ったのに費用が決まらない（エンジンの不具合。ここで隠さない）
+                # v0.523（docs/retreat-cost-stop-candidates-v0.523.md）: 宣言の確かめは、にげるエネルギーを読まない。決まらない（ベイビィポケモンの姿のメタモンとでこぼこジムなど）なら、
+                # どの入力の「にげる」も同じ理由で止まるので、止まる候補にする。v0.522 までは候補の取得そのものが例外で失敗していた
+                processability, reasons = _verdict(STOP, error.code, quiet)
             # U7-5a で直した: 宣言の確かめが止める（バトル場のなにかの化石・ピッピ人形の PF2 など）とき、費用も同じ理由で決まらない。v0.166 までは候補の取得そのものが
             # 例外で失敗していた。選べるものを示さない、実行できない候補にする（U7-4 の印刷のワザのないうらのカードと同じ形）
             public = {"processability": processability, "reasons": reasons, "guarantees": dict(GUARANTEE_TURN_ACTION),
