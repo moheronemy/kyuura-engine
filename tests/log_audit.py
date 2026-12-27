@@ -1168,7 +1168,7 @@ def instant_trainer_problems(state, events: list[dict]) -> list[str]:
         skip("power_heal")
     elif isinstance(effect, SwitchBothActivesTrainer):
         for player in (opponent, user):
-            if body and body[0]["kind"] == "trainer_switch_skipped" and body[0]["player"] == player:
+            if body and body[0]["kind"] in ("trainer_switch_skipped", "trainer_effect_blocked") and body[0]["player"] == player:  # v0.521: ［でんせつのからだ］で受けない側も
                 body.pop(0)
             else:
                 take("switch", player)
@@ -1540,7 +1540,7 @@ def _opponent_coin_voided(state, log, i: int, e: dict) -> bool:
     occurs = _opponent_coin_occurs(state, source, [x.get("result") for x in flips])
     redone = any(x["kind"] == "esp_redo" for x in rest)  # ナツメのESP で投げ直したら、最後の面で決まる
     return (occurs is not None and (redone or bool(voided) == occurs) and all((x.get("pokemon_id"), x.get("player")) == (pid, owner) for x in voided)
-            and not any(x["kind"] not in ("effect_prevented", "coin_flip", "esp_redo", "damage", "convention_applied") and "power" not in x and source in (x.get("effect"), x.get("attack"))  # v0.511: 受けたポケモンの特殊能力の反応は、ワザの効果ではない
+            and not any(x["kind"] not in ("effect_prevented", "coin_flip", "esp_redo", "damage", "damage_prevented", "counter_claw", "convention_applied") and "power" not in x and source in (x.get("effect"), x.get("attack"))  # v0.511: 受けたポケモンの特殊能力の反応は、ワザの効果ではない
                         and pid in (x.get("pokemon_id"), x.get("target_pokemon_id"), x.get("from_pokemon_id"), x.get("to_pokemon_id"), x.get("old_active_pokemon_id")) for x in rest))
 
 
@@ -2126,7 +2126,8 @@ def _retaken_without_return(log: list[dict]) -> list[int]:
         card = e["card"]
         if card in taken:
             player, at = taken[card]
-            if not any(x["kind"] == "swap_prize_with_deck_top" and x.get("player") == player for x in log[at + 1:i]):
+            # v0.521: 手札などから山札にもどったカードを、山札の上からサイドに置き直した（deck_top_to_prizes。置いたカードは秘密なので書かない）ときも
+            if not any(x["kind"] in ("swap_prize_with_deck_top", "deck_top_to_prizes") and x.get("player") == player for x in log[at + 1:i]):
                 found.append(card)
         taken[card] = (e["player"], i)
     return found
@@ -2415,6 +2416,7 @@ def log_problems(state) -> list[str]:
     devolve_turns: dict[int, list[int]] = {}  # v0.50: 場のポケモンの番号 → 退化した番（ログの順）
     trainer_damaged: set[tuple[int, int]] = set()  # v0.61: バトル場は穴だらけ!でダメージを受けた (場のポケモンの番号, 番)（timing trainer のきぜつの確かめ）
     power_devolved: set[tuple[int, int]] = set()  # v0.122: 特殊能力（［かせきか］）で退化した (場のポケモンの番号, 番)。そのあとの特殊能力の処理のきぜつ（timing power）
+    borrowed_devolved: set[tuple[int, int]] = set()  # v0.521: そのうち、錯乱ジムで相手が借りて使ったもの（番でないプレイヤーのポケモン）
     trainer_devolved: set[tuple[int, int]] = set()  # v0.50: トレーナー（退化スプレー）で退化した (場のポケモンの番号, 番)（timing trainer のきぜつの確かめ）
     permitted: set[tuple[int, int]] = set()  # v0.44: トレーナー「サカキ」の許可（場のポケモンの番号, 番）
     once_used: set[tuple[int, int, int]] = set()  # v0.44: 場に出てから 1 度しか使えないワザの記録（場のポケモンの番号, カードの uid, ワザの位置）
@@ -2440,6 +2442,7 @@ def log_problems(state) -> list[str]:
     outer_trainers: dict[int, list] = {}  # v0.58: 内側のカードを使っている間の外側のトレーナー（サイキックコントロール。プレイヤーごとに積む）
     attached_this_turn = 0  # この番の、手札からつける通常の操作（attach_energy）でつけた枚数（v0.6。v0.59 からカツラの 2 枚を 2 と数える）
     blaine_turns: set[int] = set()  # v0.59: カツラの効果で 2 枚をいっしょにつけた番
+    energy_colors: dict[int, EnergyType] = {}  # v0.521: ［エナジーコンバーター］で色を変えたエネルギーカード → 変えた色（ログ color_effect_added・color_effect_removed）
     converted_units: dict[int, int] = {}  # v0.59: ［エネエネ］でエネルギーとしてついたカード → 出すエネルギーの個数（ログ energy_conversion）
     pending_conversion: dict[int, tuple[int, int]] = {}  # v0.59: ［エネエネ］できぜつし、まだエネルギーとしてついていないカード → (持ち主, きぜつしたポケモンの番号)
     power_attached_this_turn = 0  # この番の、特殊能力で手札からつけた数（power_attach_energy。v0.6）
@@ -3411,7 +3414,8 @@ def log_problems(state) -> list[str]:
             if recorded != applied or amount == base or e.get("amount_before") != base:
                 problems.append(f"{e['turn']} 番の {e['kind']}（ポケモン {e['pokemon_id']}）に当てはめた特殊能力の記録 {recorded} が、はたらいている特殊能力 {applied}・当てはめる前の量 {base} と合わない")
             return amount
-        reducers = [uid for uid in energy.get(e["pokemon_id"], ()) if state.card_def(uid).is_special_energy and state.effects.energy_effect(state.card_def(uid)).received_damage_reduction()]
+        reducers = [uid for uid in energy.get(e["pokemon_id"], ()) if uid not in converted_units  # v0.521: エネルギーになったマルマインに、特殊エネルギーカードの効果はない
+                    and state.card_def(uid).is_special_energy and state.effects.energy_effect(state.card_def(uid)).received_damage_reduction()]
         if amount != base and not reducers:
             problems.append(f"{e['turn']} 番の {e['kind']}（ポケモン {e['pokemon_id']}）に、量を変える特殊能力 {applied} がはたらいているのに、当てはめた記録も停止もない")
         return base
@@ -5728,7 +5732,7 @@ def log_problems(state) -> list[str]:
     def v119_working(pid: int, pattern) -> bool:
         """v0.119: ポケモン ``pid`` の文面が ``pattern`` の特殊能力が、ログから組み立てた今の場ではたらいているか（ねむり・マヒ・こんらん・かがくへんかガス。場所は文面ごとに呼ぶ側）。"""
         found = v119_power_text(pid, pattern)
-        if found is None or pid in exclusive:
+        if found is None or pid in exclusive or gas_on(pid):  # v0.521: まきちらせ!ベトベトガスなどで止まっている
             return False
         definition = state.in_play_def(top[pid])
         power = next((pw for i, pw in enumerate(definition.powers) if f"{definition.id}@power{i}" == found[0]), None)
@@ -5760,7 +5764,9 @@ def log_problems(state) -> list[str]:
             definition = state.card_def(uid)
             if definition.category != "energy":
                 continue
-            if definition.provides is not None:
+            if uid in energy_colors:
+                provided.append(energy_colors[uid])  # v0.521: ［エナジーコンバーター］で変えた色
+            elif definition.provides is not None:
                 provided.append(definition.provides)
             elif definition.name_ja == V120_DOUBLE_COLORLESS:  # 無色2個
                 provided += [EnergyType.COLORLESS, EnergyType.COLORLESS]
@@ -6214,6 +6220,8 @@ def log_problems(state) -> list[str]:
                 found.append(f"{e['turn']} 番のフラッシュ（カード {e['card']}）を、相手 → 使ったプレイヤーの順の 2 回の並べかえを終えずに使い終えた")
         elif kind not in _FACE_UP_STILL and (marks[0] or marks[1]):
             named = _card_values(dict(e), set()) | {uid for name in ("cards", "discarded", "energy") if isinstance(e.get(name), (list, tuple)) for uid in e[name] if isinstance(uid, int)}
+            if kind == "evolve" and e.get("source_zone") == "deck":
+                named.add(e["to_card"])  # v0.521: 山札から進化させたカード（ログの項目が card ではない）
             for player in (0, 1):
                 v126["covered"][player] = [uid for uid in v126["covered"][player] if uid not in named]
                 gone = [uid for uid in marks[player] if uid in named]
@@ -6328,7 +6336,7 @@ def log_problems(state) -> list[str]:
             st["lock_on"].get(e["pokemon_id"], {}).pop(e.get("active_turn"), None)
         if kind == "remove_damage_counters" and e.get("trainer_card") is not None and state.cards[e["trainer_card"]].card_id == "PR1-073":
             user = trainer_user(e["trainer_card"])
-            name = state.in_play_def(top[e["pokemon_id"]]).name_ja if e["pokemon_id"] in top else None
+            name = form_def(e["pokemon_id"]).name_ja if e["pokemon_id"] in top else None  # v0.521: 変身・「ばける」の姿のラプラスも
             if pokemon_owner.get(e["pokemon_id"]) != user or name != "ラプラス" or not 0 <= e["counters"] <= 3:
                 found.append(f"{e['turn']} 番のカスミのてあてで、使ったプレイヤーの場のラプラスでないポケモン {e['pokemon_id']} から {e['counters']} 個とりのぞいた")
         return found
@@ -7482,6 +7490,10 @@ def log_problems(state) -> list[str]:
             color_types[e["target"]] = {"color": EnergyType(e["color"]), "source_card": e["source_card"], "power_index": int(e["power"].rpartition("@power")[2])}
         elif kind == "color_effect_removed" and e["color_effect"] == "pokemon_type":
             color_types.pop(e["target"], None)
+        elif kind == "color_effect_added" and e["color_effect"] == "energy":
+            energy_colors[e["target"]] = EnergyType(e["color"])  # v0.521
+        elif kind == "color_effect_removed" and e["color_effect"] == "energy":
+            energy_colors.pop(e["target"], None)
         problems.extend(marker_event_problems(e))  # v0.90
         # v0.93（docs/active-leave-locks-v0.93.md 11 章）: 「バトル場をはなれられない」効果を受けたポケモンは、きぜつ（例外を書いた効果）のほかではバトル場をはなれない。起こらなかった
         # 部分のログ（leave_prevented）は、はたらいている効果を受けたバトル場のポケモンのもの。くいつくの発生源がはなれた印は、発生源がバトル場をはなれたあと
@@ -8300,6 +8312,8 @@ def log_problems(state) -> list[str]:
             devolve_turns.setdefault(pid, []).append(e["turn"])
             if via is not None:
                 trainer_devolved.add((pid, e["turn"]))
+                if borrowed_by is not None:
+                    borrowed_devolved.add((pid, e["turn"]))
             elif e.get("power") is not None:
                 power_devolved.add((pid, e["turn"]))
         elif kind == "devolve_declined":
@@ -9220,6 +9234,8 @@ def log_problems(state) -> list[str]:
                 kind_ok = _power_effect(state, e["power"]).target.matches(definition)  # v0.97: ［FIND］はトレーナーカード、［JOIN］はたねポケモン・進化カード
             elif "power" in e and isinstance(_power_effect(state, e["power"]), E.EachPlayerSearchToolOnEntry):
                 kind_ok = is_pokemon_tool_card(state, uid)  # v0.464: ［おくりもの］は「ポケモンのどうぐ」
+            elif isinstance(revealer, E.ReturnSelfToDeckThenSearchPokemon):
+                kind_ok = definition.category == "pokemon" and definition.name_ja not in revealer.excluded  # v0.521: でんれいの「ポケモン」はベイビィポケモンも
             else:  # v0.511: ポケモン交換おじさんなど、ネオより前の説明の「たねポケモン」はベイビィポケモンもふくむ
                 kind_ok = _basic_in_text_of(state, uid, state.cards[using_trainer[e["player"]]].card_id if trainer_effect is not None else None) or definition.is_evolution_pokemon
             if owner.get(uid) != e["player"] or uid in hand[e["player"]] or uid in discard[e["player"]] or not kind_ok:
@@ -9275,7 +9291,9 @@ def log_problems(state) -> list[str]:
                     or not (isinstance(trainer_effect, (SearchDeckTrainer, ReturnHandToDeckThenDraw)) and e["player"] == user
                             # v0.80: ウツギはかせ（手札のすべて）・クルミ（引いたあとの手札から 2 枚）
                             or isinstance(trainer_effect, ReturnHandDrawThenHandLock) and e["player"] == user and sorted(e["cards"]) == sorted(hand[user])
-                            or isinstance(trainer_effect, DrawThenReturnHandCardsToDeck) and e["player"] == user and len(e["cards"]) == trainer_effect.count
+                            or isinstance(trainer_effect, DrawThenReturnHandCardsToDeck) and e["player"] == user
+                            and len(e["cards"]) == (prior["processed"] if prior is not None and prior["kind"] == "convention_applied" and prior.get("convention") in TR10_RULES  # v0.521: 手札が足りない
+                                                    and prior.get("required") == trainer_effect.count and prior.get("source") == state.cards[e["trainer_card"]].card_id else trainer_effect.count)
                             or isinstance(trainer_effect, RockPaperScissorsRefreshHand) and duel_winner.get(e["trainer_card"]) == e["player"]
                             and sorted(e["cards"]) == sorted(hand[e["player"]])  # v0.66: カスミの勝負（じゃんけんに勝ったプレイヤーの手札のすべて）
                             or isinstance(trainer_effect, ReturnHandsToDeckTrainer) and not trainer_effect.reveal
@@ -10543,7 +10561,8 @@ def log_problems(state) -> list[str]:
                 user = e.get("user_pokemon_id")
                 if (coin.get("kind"), coin.get("source"), coin.get("effect"), coin.get("result"), coin.get("player")) != (
                         "coin_flip", "power", e["power"], "heads", e["player"]) or user not in in_play or pokemon_owner.get(user) != e["player"] \
-                        or pokemon_owner.get(pid) != e["player"] or state.cards[top[user]].card_id != card_id \
+                        or pokemon_owner.get(pid) != e["player"] \
+                        or card_id not in {state.cards[c].card_id for c in (top[user], disguised.get(user), copied_card(user)) if c is not None} \
                         or e["counters"] != min(entry.effect.counters, damage[pid] // state.rules.damage_per_counter):
                     problems.append(f"{e['turn']} 番の power_heal（ポケモン {pid}）が、「おもて」のあとの自分の場のポケモンのヒーリングの処理と合わない")
             else:
@@ -10659,6 +10678,9 @@ def log_problems(state) -> list[str]:
             elif isinstance(effect, E.CoinHealChosenBenchAndSelf):
                 # v0.118: ごくらくかふん。自分の控え 1 匹とワザを使ったポケモン（数・順は v118_problems）
                 allowed = pid in in_play and pokemon_owner.get(pid) == attack_window["player"] and "attacker" not in e
+            elif attack_window is not None and prior is not None and prior["kind"] == "reflect_received" and "heal" in prior.get("effects", ()) and prior.get("effect") == e["effect"]:
+                # v0.521: 「オウムがえし」で与える、受けた回復（TR132 の続行規約。数は s2a_problems の規則が確かめる）
+                allowed = pid == active_of.get(1 - attack_window["player"]) and e.get("attacker") == attack_window["player"]
             else:
                 allowed = attack_window is not None and pid == attack_window["pokemon_id"]
             per = state.rules.damage_per_counter
@@ -10848,7 +10870,9 @@ def log_problems(state) -> list[str]:
                 # v0.122: ［UNDO］（宣言のすぐあと。使ったプレイヤーのバトル場のポケモンと、重なったカード・ついているカードのすべて。ベンチの文字は v122_problems が確かめる）
                 valid = prior is not None and prior["kind"] == "pokemon_power" and prior["player"] == e["player"] and active_of.get(e["player"]) == pid
             elif "power" in e:
-                valid = prior is not None and prior["kind"] == "discard_attached_cards" and prior.get("power") == e["power"] and prior["pokemon_id"] == pid \
+                here = next(i for i in range(len(log) - 1, -1, -1) if log[i] is e)
+                before = next((x for x in reversed(log[:here]) if not (x["kind"] == "energy_returned_to_hand" and x.get("pokemon_id") == pid)), None)  # v0.521: リサイクルエネルギー
+                valid = before is not None and before["kind"] == "discard_attached_cards" and before.get("power") == e["power"] and before["pokemon_id"] == pid \
                     and isinstance(_power_effect(state, e["power"]), ReturnSelfToHand)
             elif "stadium_card" in e:
                 # v0.57: せまいジムが場に出た時、ベンチが上限より多いプレイヤーが控えポケモン 1 匹を手札へ（場に出したすぐあとから）
@@ -11173,7 +11197,7 @@ def log_problems(state) -> list[str]:
             if (e.get("timing") == "power") != (power_knock_out or "to_energy" in e or promotion_spikes or form_changed and form_note["element"] == "power_end" or left_active and e.get("timing") == "power" or ((pid, e["turn"]) in power_devolved and e.get("timing") == "power")):
                 problems.append(f"{e['turn']} 番のきぜつ（ポケモン {pid}・timing {e.get('timing')}）が、特殊能力の処理のすぐあとのきぜつと合わない")
             # v0.61: バトル場は穴だらけ!（使い終えたあと）でダメージを受けたポケモン（どちらのプレイヤーのポケモンでもよい）のきぜつも
-            devolved_ko = (pid, e["turn"]) in trainer_devolved and e["player"] == turn_player
+            devolved_ko = (pid, e["turn"]) in trainer_devolved and (e["player"] == turn_player or (pid, e["turn"]) in borrowed_devolved)
             if e.get("timing") == "trainer" and (not (devolved_ko or (pid, e["turn"]) in trainer_damaged or form_changed and form_note["element"] == "trainer_end"
                                                       or any(x["kind"] == "convention_applied" and x.get("convention") in (*TR106_RULES, *TR112_RULES, *TR125_RULES, *TR144_RULES) and x.get("pokemon_id") == pid and x["turn"] == e["turn"] for x in state.log)) or using_trainer.get(turn_player) is not None):
                 # v0.50: トレーナー（退化スプレー）を使い終えたあと（トラッシュしたあと）の、その番に退化した自分のポケモンのきぜつ
@@ -12819,6 +12843,8 @@ def s2a_problems(state) -> list[str]:
                     problems.append(f"{where} の {i} 番の face_up_deck_taken の前に、見えないまま手札へ移したおもてのカードを公開する規約の記録がない")
             elif kind not in _FACE_UP_STILL and (marks43[0] or marks43[1]):
                 named = _card_values(dict(e), set()) | {uid for name in ("cards", "discarded", "energy") if isinstance(e.get(name), (list, tuple)) for uid in e[name] if isinstance(uid, int)}
+                if kind == "evolve" and e.get("source_zone") == "deck":
+                    named.add(e["to_card"])  # v0.521: 山札から進化させたカード（ログの項目が card ではない）
                 for owner43 in (0, 1):
                     gone = [uid for uid in marks43[owner43] if uid in named]
                     under43 = bool(covered43[owner43])  # うらで置いたカードの下から、いっしょに動いた（または上に残したまま動いた）
@@ -13405,7 +13431,11 @@ def s2a_problems(state) -> list[str]:
             if e["kind"] != "convention_applied" or e.get("convention") not in TR63_RULES and e.get("convention") not in TR113_RULES:
                 continue
             player, pid, amount = e.get("player"), e.get("pokemon_id"), e.get("amount")
-            mine = lambda x: pid in (x.get("pokemon_id"), x.get("target_pokemon_id")) and "total_damage" in x
+            # v0.521: ワザのダメージのログには場の番号がなく、カードだけがある。そのポケモンのカードは、前の番号つきのログか、今の場から読む
+            here = state.find_pokemon(pid)
+            bodies = {x["pokemon"] for x in log if x.get("pokemon_id") == pid and type(x.get("pokemon")) is int} | ({here[1].card, *here[1].evolution_stack} if here is not None else set())
+            mine = lambda x: "total_damage" in x and (pid in (x.get("pokemon_id"), x.get("target_pokemon_id"))
+                                                      or x["kind"] == "damage" and "pokemon_id" not in x and x.get("pokemon") in bodies)
             before = next((x["total_damage"] for x in reversed(log[:i]) if mine(x)), amount)
             after = next((x for x in log[i + 1:] if x["kind"] == "scram" and x.get("pokemon_id") == pid or mine(x) and x["total_damage"] != amount), None)
             if not (player in (0, 1) and type(pid) is int and type(amount) is int and amount > 0 and amount % 10 == 0 and before == amount and (after is None or after["kind"] != "scram")
@@ -14939,6 +14969,8 @@ def face_up_deck_from_log(state) -> set[int]:
             marks = {uid: o for uid, o in marks.items() if o != e["player"]}
         elif kind not in _FACE_UP_STILL and marks:
             named = _card_values(dict(e), set()) | {uid for name in ("cards", "discarded", "energy") if isinstance(e.get(name), (list, tuple)) for uid in e[name] if isinstance(uid, int)}
+            if kind == "evolve" and e.get("source_zone") == "deck":
+                named.add(e["to_card"])  # v0.521: 山札から進化させたカード（ログの項目が card ではない）
             for uid in named & set(marks):
                 del marks[uid]
         prior = e
