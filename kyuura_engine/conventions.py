@@ -5863,9 +5863,46 @@ SETS = MappingProxyType({
 NOT_RAISED_SCENES: Mapping[str, str] = MappingProxyType({
     "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER": "v0.538: 番を終えたプレイヤーに聞く（公式ルール 2000.02.14版 p.323。docs/char-coin-order-v0.538.md）",
 })
+# v0.542（docs/play-convention-tr152-v0.542.md）: きのみやくろこげマーカーがあるポケモンチェックでも、両方のきぜつを、すべて終えてから同時に判定する（ポケモンチェックの両方のきぜつ。2026-12-28 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR152@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.351 の PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR152_SET_ID = "CS-KYUURA-PLAY-TR152"
+TR152_ADOPTION = "利用者の決定（2026-12-28。決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD1 の案 A: きのみ・マーカーがあっても、1 と 2 をすべて終えてから 1 回だけ判定し、同時のきぜつにする。サイドを取る順番と、バトル場に出す順番は J7 と同じ。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR152_REFERENCES = ('docs/play-convention-tr152-v0.542.md',
+ 'docs/play-stop-decision-sheet-v0.541.md',
+ 'docs/play-convention-tr60-v0.351.md',
+ 'docs/pokemon-check-double-knockout-v0.253.md',
+ 'docs/pokemon-check-order-v0.535.md',
+ 'docs/char-coin-order-v0.538.md',
+ 'docs/play-convention-tr151-v0.536.md')
+
+CHECK_DOUBLE_KNOCKOUT_AFTER_ALL_ID = "PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL"
+
+_TR152_CONVENTIONS = (
+    Convention(CHECK_DOUBLE_KNOCKOUT_AFTER_ALL_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "ポケモンチェックの 1 の「指示されたこと」（悪エネルギーの効果・くろこげマーカーのダメージ・きのみ）と 2 の「どく」で、両方のプレイヤーのポケモンがきぜつするとき、2 まで終えてから 1 回だけ判定し、同時の「きぜつ」として扱う。サイドを先に取るプレイヤーは番を終えたプレイヤーが選び、バトル場には次の番のプレイヤーから出す",
+               content={'adoption': TR152_ADOPTION,
+                        'applies_when': 'ポケモンチェックの両方のきぜつの停止コードで止める場面のうち、1 と 2 のあとに両方のプレイヤーの場に HP 以上のダメージのポケモンがいるとき',
+                        'paths': ['darkness_and_poison', 'berry_in_play', 'char_damage'],
+                        'path_meanings': {'darkness_and_poison': '1 の「指示されたこと」が悪エネルギーの効果だけ（v0.351 と同じ）', 'berry_in_play': '場にポケモンチェックのきのみがある（くろこげマーカーのダメージはない）', 'char_damage': 'くろこげマーカーのダメージがある'},
+                        'identification': '停止コード UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT の、上の経路の確かめ。カード ID では分けない',
+                        'on_apply': {'effect': '止めずに、1 の「指示されたこと」→「どく」のダメージ → きぜつの判定に進む。きぜつの処理は、「どく」だけで両方がきぜつする場合（v0.253）と同じ', 'log': '規約を当てた記録（きぜつするポケモンの場の番号）を、ダメージの前に書く'},
+                        'record': ['pokemon_ids'],
+                        'unchanged': ['1 の「指示されたこと」の順番を決めるプレイヤー（番を終えたプレイヤー）', 'きぜつの処理の窓で答えの決まらない問い（ふしちょう）に当たる場面', '1 が何もない、「どく」だけの両方のきぜつ（v0.253 のまま。記録なし）', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-CHECK-DOUBLE-KNOCKOUT-AT-END', 1),),
+               scenes=('UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT',), references=TR152_REFERENCES),
+)
+TR152_MEMBERS = tuple((c.id, c.version) for c in _TR152_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR152_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR152_SET_ID, 1): ConventionSet(TR152_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR151_SET_ID, 1)].members if m not in (('PC-CHECK-DOUBLE-KNOCKOUT-AT-END', 1),)) + TR152_MEMBERS,
+                                    description="v0.542 の開発用の部分的な集合: CS-KYUURA-PLAY-TR151@1 の 113 規約のうち、PC-CHECK-DOUBLE-KNOCKOUT-AT-END@1 を、その箇所と新しい経路を持つ PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL@1 に入れかえた 113 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS + TR145_MEMBERS + TR146_MEMBERS + TR147_MEMBERS + TR148_MEMBERS + TR149_MEMBERS + TR150_MEMBERS + TR151_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS + TR145_MEMBERS + TR146_MEMBERS + TR147_MEMBERS + TR148_MEMBERS + TR149_MEMBERS + TR150_MEMBERS + TR151_MEMBERS + TR152_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -6054,6 +6091,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS", 1): "sha256:edf072901d5bed040e764e32eebff4b4336b1e356ab6857ba22e86a27eca32b5",  # v0.483: 「まきちらせ!ベトベトガス」を使った時、バトル場で［でんせつのからだ］がはたらいているポケモンの特殊能力は止まらない（LB2）
     ("PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE", 1): "sha256:1f88c4be7b9c9fa2d37393e1b8af4e43577dc7070ea4b2ff482a3747b4f35db5",  # v0.516: ワザの効果で変わる「受けるダメージ」を、特殊能力のダメージにも当てはめる（DB1・IF1・GN1・TD1）
     ("PC-CHECK-BERRY-AFTER-REACHING-HP", 1): "sha256:14a837648b2a0f3cccb2217364f52df2864e93628288c2a2dc9852f897d5ad21",  # v0.536: ポケモンチェックの途中で HP に届いたポケモンを、「どく」まで終えてから 1 回だけ判定する（BY1）
+    ("PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL", 1): "sha256:2834f61ebbec83c331283c78dcd5b75cf49772254b8039c0fe92178734ac7cb2",  # v0.542: きのみやくろこげマーカーがあるポケモンチェックでも、両方のきぜつを、すべて終えてから同時に判定する（ポケモンチェックの両方のきぜつ）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -6208,6 +6246,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR149", 1): "sha256:d038e80d55697af1733e1a2697232f6ed14bbd0e35b67a98714e30ab48cc194b",  # v0.483: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR150", 1): "sha256:dd041089beaf182ceb543b06e9657b0b374b64b7f2f8494f3c78f7c14206a5a3",  # v0.516: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR151", 1): "sha256:aeccfa81c1a8d63cdbe81453231276531bbfe9eb5ded7615d43d477253d77261",  # v0.536: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR152", 1): "sha256:7d374148fbb87514193d15ec9edff8dfa57742e16c23c1d58bc952b4c6a1d527",  # v0.542: 開発用の部分的な集合
 })
 
 

@@ -202,7 +202,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
     base, first = state, check_first(state, order, answers)
     char_damages: tuple[tuple[int, int], ...] = ()
     if chars:
-        stop = _char_coin_stop(state, order, chars, answers)
+        stop = _char_coin_stop(state, order, chars, answers, knockout_check)
         if stop is not None:
             halt(state, stop)
             return None
@@ -218,7 +218,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
     if chars:
         char_damages = _flip_char_coins(state, chars)
     ko_point: list[int] = []
-    double: list[int] = []
+    double: list[tuple[str, tuple[int, ...]]] = []
     passed: list[int] = []
     plan = _pokemon_check_plan(base, order, char_damages, ko_point, knockout_check, double, answers, passed)
     if isinstance(plan, Halt):
@@ -230,9 +230,10 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
     if ko_point:
         # v0.143（PC-CHECK-KO-POINT）: 1 のあとに HP 以上のポケモンがいて、1 と 2 のあいだに判定する読み方と結果が変わる。規約により 2 のあとに 1 回だけ判定する（今の処理の順のまま）
         record_application(state, continuation_for(state, MID_CHECK_KNOCKOUT_CODE), pokemon_ids=tuple(ko_point))
-    if double:
-        # v0.351（docs/play-convention-tr60-v0.351.md）: 悪エネルギーの効果をふくむ、両方のプレイヤーのポケモンのきぜつ。続行規約により、2 のあとに同時のきぜつとして判定する
-        record_application(state, continuation_for_path(state, POKEMON_CHECK_DOUBLE_KNOCKOUT.code, DARKNESS_AND_POISON_PATH), pokemon_ids=tuple(double))
+    for path, pokemon_ids in double:
+        # v0.351（docs/play-convention-tr60-v0.351.md）・v0.542（docs/play-convention-tr152-v0.542.md）: 1 の「指示されたこと」をふくむ、両方のプレイヤーのポケモンのきぜつ。
+        # 続行規約により、2 のあとに同時のきぜつとして判定する
+        record_application(state, continuation_for_path(state, POKEMON_CHECK_DOUBLE_KNOCKOUT.code, path), pokemon_ids=pokemon_ids)
     penalties = darkness_penalties(state, order)
     berries = pokemon_check_berries(state, order)
     per = state.rules.damage_per_counter
@@ -451,7 +452,7 @@ def _check_stop(state: GameState, order: tuple[int, int], answers: tuple, knocko
     if found is None or not isinstance(found, _GuardAsk) and found[0] == CHECK_SIDES:  # コインを投げる場の順番では、止まるかは変わらない
         chars = char_check_targets(state, order)
         if chars:
-            return _char_coin_stop(state, order, chars, answers)
+            return _char_coin_stop(state, order, chars, answers, knockout_check)
         plan = _pokemon_check_plan(state, order, knockout_check=knockout_check, answers=answers)
         return plan if isinstance(plan, Halt) else None
     if isinstance(found, _GuardAsk):
@@ -525,10 +526,12 @@ def check_answers(state: GameState, decision, choices: tuple[int, ...], knockout
 
 
 DARKNESS_AND_POISON_PATH = "darkness_and_poison"  # v0.351: 両方のきぜつの続行規約の経路（1 に悪エネルギーの効果があり、くろこげマーカーのダメージ・きのみがない）
+BERRY_IN_PLAY_PATH = "berry_in_play"  # v0.542: 場にポケモンチェックのきのみがある（くろこげマーカーのダメージはない）
+CHAR_DAMAGE_PATH = "char_damage"  # v0.542: くろこげマーカーのダメージがある
 
 
 def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: tuple[tuple[int, int], ...] = (),
-                        ko_point: list[int] | None = None, knockout_check=None, double: list[int] | None = None,
+                        ko_point: list[int] | None = None, knockout_check=None, double: list[tuple[str, tuple[int, ...]]] | None = None,
                         answers: tuple = (), passed: list[int] | None = None) -> Halt | list[int]:
     """ポケモンチェックの 1・2 を、状態の複製の上で確かめる（v0.91 に ``pokemon_check_poison`` から分けた。中身は v0.82 までと同じ）。止める理由があれば ``Halt``、なければ 1 のあとに
     どく状態のポケモンの番号（2 でダメージを受ける）。``char_damages`` は、くろこげマーカーのコインの「うら」で 1 の中でダメージを受けるポケモンの (番号, 量)。状態を変えない。
@@ -589,27 +592,25 @@ def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: 
                             references=("GR-2000-P323-POKEMON-CHECK", "docs/reactive-powers-trainer-damage-v0.61.md", "docs/darkness-metal-energy-v0.78.md 5 章"))
     knocked_owners = {owner for owner in order for pokemon in after_two.players[owner].in_play() if knocked_by_hp(after_two, pokemon)}  # v0.48: 今有効な最大HP
     if len(knocked_owners) > 1:
-        # v0.351: 1 の「指示されたこと」が悪エネルギーの効果だけなら、続行規約（TR60 からの集合）があれば、「どく」だけの場合（v0.253）と同じ処理に進む。記録は呼ぶ側が書く（``double``）
-        darkness = (bool(canonical.penalties) and not canonical.chars and not pokemon_check_berries(state, order)
-                    and continuation_for_path(state, POKEMON_CHECK_DOUBLE_KNOCKOUT.code, DARKNESS_AND_POISON_PATH) is not None)
-        if darkness and double is not None:
-            double.extend(pokemon.pokemon_id for owner in order for pokemon in after_two.players[owner].in_play() if knocked_by_hp(after_two, pokemon))
-        if darkness or not canonical.penalties and not canonical.chars:
-            if pokemon_check_berries(state, order):
-                return POKEMON_CHECK_DOUBLE_KNOCKOUT  # v0.253: 1 の「指示されたこと」（きのみ）がある盤面は今までどおり止める
-            # v0.253（docs/pokemon-check-double-knockout-v0.253.md）: 1 の「指示されたこと」がなく、2 の「どく」のダメージだけで両方のプレイヤーのポケモンがきぜつする。
-            # 実装解釈として、両方にどくのダメージを与えてから、いっしょにきぜつの処理に送る（サイドを取る順番は番を終えたプレイヤーが選び、バトル場に出すのは次の番の
-            # プレイヤーから。勝ち負けは既存の判定）。きぜつの処理の窓の問い（ふしちょう）に当たるなら、ダメージの前に今までどおり止める（``knockout_check``）
-            if knockout_check is not None:
-                knocked = [(owner, pokemon) for owner in order for pokemon in after_two.players[owner].in_play() if knocked_by_hp(after_two, pokemon)]
-                problem = knockout_check(after_two, knocked)
-                if problem is not None:
-                    return Halt(code=POKEMON_CHECK_DOUBLE_KNOCKOUT.code, message=f"{POKEMON_CHECK_DOUBLE_KNOCKOUT.message}（v0.253: きぜつの処理の窓で {problem}）",
-                                references=POKEMON_CHECK_DOUBLE_KNOCKOUT.references + ("docs/pokemon-check-double-knockout-v0.253.md",))
-        else:
+        # v0.351: 1 の「指示されたこと」があれば、その経路の続行規約（悪エネルギーの効果だけ: TR60 からの集合。きのみのある場・くろこげマーカーのダメージ: v0.542 の TR152 から）が
+        # あるときだけ、「どく」だけの場合（v0.253）と同じ処理に進む。記録は呼ぶ側が書く（``double`` に (経路, ポケモンの番号) を入れる）
+        path = (CHAR_DAMAGE_PATH if canonical.chars else BERRY_IN_PLAY_PATH if pokemon_check_berries(state, order) else DARKNESS_AND_POISON_PATH if canonical.penalties else None)
+        if path is not None and continuation_for_path(state, POKEMON_CHECK_DOUBLE_KNOCKOUT.code, path) is None:
+            if not canonical.penalties and not canonical.chars:
+                return POKEMON_CHECK_DOUBLE_KNOCKOUT  # v0.253: 1 の「指示されたこと」（きのみ）がある盤面は、続行規約がなければ今までどおり止める
             what = "（v0.78: 悪エネルギーの効果を含む）" if not canonical.chars else "（v0.91: くろこげマーカーのダメージを含む）"
             return Halt(code=POKEMON_CHECK_DOUBLE_KNOCKOUT.code, message=what + POKEMON_CHECK_DOUBLE_KNOCKOUT.message,
                         references=POKEMON_CHECK_DOUBLE_KNOCKOUT.references + ("docs/darkness-metal-energy-v0.78.md 5 章",))
+        knocked = [(owner, pokemon) for owner in order for pokemon in after_two.players[owner].in_play() if knocked_by_hp(after_two, pokemon)]
+        if path is not None and double is not None:
+            double.append((path, tuple(pokemon.pokemon_id for _, pokemon in knocked)))
+        # v0.253（docs/pokemon-check-double-knockout-v0.253.md）: 1 の「指示されたこと」がなく、2 の「どく」のダメージだけで両方のプレイヤーのポケモンがきぜつする。
+        # 実装解釈として、両方にどくのダメージを与えてから、いっしょにきぜつの処理に送る（サイドを取る順番は番を終えたプレイヤーが選び、バトル場に出すのは次の番の
+        # プレイヤーから。勝ち負けは既存の判定）。きぜつの処理の窓の問い（ふしちょう）に当たるなら、ダメージの前に今までどおり止める（``knockout_check``）
+        problem = None if knockout_check is None else knockout_check(after_two, knocked)
+        if problem is not None:
+            return Halt(code=POKEMON_CHECK_DOUBLE_KNOCKOUT.code, message=f"{POKEMON_CHECK_DOUBLE_KNOCKOUT.message}（v0.253: きぜつの処理の窓で {problem}）",
+                        references=POKEMON_CHECK_DOUBLE_KNOCKOUT.references + ("docs/pokemon-check-double-knockout-v0.253.md",))
     leave_stop = _pokemon_check_leave_lock_stop(after_two, order)
     if leave_stop is not None:
         return leave_stop
@@ -721,7 +722,7 @@ MAX_CHAR_COINS = 6
 CHAR_COIN_LIMIT_CODE = "UNSUPPORTED_POKEMON_CHECK_CHAR_COINS"
 
 
-def _char_coin_stop(state: GameState, order: tuple[int, int], chars: list[tuple[int, PokemonInPlay, int]], answers: tuple = ()) -> Halt | None:
+def _char_coin_stop(state: GameState, order: tuple[int, int], chars: list[tuple[int, PokemonInPlay, int]], answers: tuple = (), knockout_check=None) -> Halt | None:
     """v0.91: くろこげマーカーのコインを投げる前に止める理由。
 
     - 両方のプレイヤーがコインを投げるなら、どちらの場から投げるかは、番を終えたプレイヤーに聞く（p.323。v0.538。``_side_question``。v0.537 までは KK1 で止めた）。1 人のプレイヤーのコインは、
@@ -734,7 +735,7 @@ def _char_coin_stop(state: GameState, order: tuple[int, int], chars: list[tuple[
                     references=("docs/marker-check-field-reset-v0.91.md 4 章",))
     for outcome in itertools.product((False, True), repeat=len(chars)):
         damages = tuple((pokemon.pokemon_id, amount) for (_, pokemon, amount), tails in zip(chars, outcome) if tails)
-        plan = _pokemon_check_plan(state, order, damages, answers=answers)
+        plan = _pokemon_check_plan(state, order, damages, knockout_check=knockout_check, answers=answers)  # v0.542: きぜつの処理の窓の問いも、コインの前に確かめる
         if isinstance(plan, Halt):
             sides = "・".join(f"ポケモン {pokemon.pokemon_id} が{'うら' if tails else 'おもて'}" for (_, pokemon, _), tails in zip(chars, outcome))
             return Halt(code=plan.code, message=f"くろこげマーカーのコインが（{sides}）なら: {plan.message}。コインの結果で対戦を止めるかが変わらないよう、コインを投げる前に止める",
