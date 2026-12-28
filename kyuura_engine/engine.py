@@ -6394,7 +6394,7 @@ def _decision_problems(state: GameState) -> list[str]:
             # （それ以外の両方のきぜつは、ダメージの前に止めている。UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
             problems.append("ポケモンチェックのあとに、先にサイドを取るプレイヤーの決定がある（このポケモンチェックで両方のプレイヤーのポケモンがきぜつしていない）")
         if d.kind == PROMOTE_ACTIVE and remaining:
-            if not both:
+            if not both and not (then == NEXT_TURN and _pokemon_check_emptied_both(state)):
                 problems.append(f"{'ポケモンチェック' if then in IN_CHECK_STEPS else '特殊能力の処理'}のあとにバトル場に出すプレイヤーが複数いる {(d.player, *remaining)}")
             elif (d.player, *remaining) != (1 - state.current_player, state.current_player):
                 problems.append(f"ポケモンチェックのあとにバトル場に出す順番 {(d.player, *remaining)} が、番でない（次の番の）プレイヤーからではない（v0.253）")
@@ -6644,6 +6644,18 @@ def _pokemon_check_knocked_both(state: GameState) -> bool:
     else:
         return False
     return owners == set(PLAYERS)
+
+
+def _pokemon_check_emptied_both(state: GameState) -> bool:
+    """v0.545（docs/play-convention-tr155-v0.545.md 1.3 節）: いちばん新しいポケモンチェックで、両方のプレイヤーのポケモンが、きぜつか［ずらかる］（ログ ``scram``）で場をはなれたか（片方が［ずらかる］で
+    もどり、もう片方がきぜつすると、両方のバトル場が空くことがある）。"""
+    owners = set()
+    for event in reversed(state.log):
+        if event["kind"] == "pokemon_check":
+            return owners == set(PLAYERS)
+        if event["kind"] == "scram" or event["kind"] == "knock_out" and event.get("timing") == "pokemon_check":
+            owners.add(event.get("player"))
+    return False
 
 
 def _prize_first_decision_problems(state: GameState, d, remaining) -> list[str]:

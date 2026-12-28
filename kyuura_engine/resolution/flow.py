@@ -45,7 +45,7 @@ from ..persistent import RETURN_IN_PLAY_TO_DECK, attack_coin_checks, destiny_bon
 from .kernel import effect_ko_entries, restore_effect_ko
 from .kernel import (DryRunComplete, Resolution, post_knockout_order_lookup, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
                      focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
-                     knockout_survivals_of, ko_prevention_offers, record_scram_back, scram_restored_question, settle_scram, survive_knockout, time_travel_due, track_ko)
+                     fire_scram, knockout_survivals_of, ko_prevention_offers, record_scram_back, scram_restored_question, settle_scram, survive_knockout, time_travel_due, track_ko)
 from .programs import (
     resume_moves,AttackRun, EspRedoOffer, apply_esp_redo, apply_flee, apply_ko_prevention, apply_ninja_trick, decision_index, declare, discard_timing_convention, ko_prevention_lookup, offer_ninja_trick, program_may_fail, resume_guarded, run_elements,
                        with_stadium_self_damage)
@@ -1657,7 +1657,7 @@ def resume_pokemon_check(state, decision, choices: tuple[int, ...], ctx: Context
 def _pokemon_check(res: Resolution, answers: tuple | None = None) -> None:
     """ポケモンチェック（p.323）。どくのきぜつのあとは、ワザのあとと同じきぜつの処理の窓（ふしちょうの写し）を通る。``answers`` は、途中の決定のそれまでの答え（v0.534）。"""
     state = res.state
-    knocked = PR.pokemon_check_poison(state, _knockout_check(res), answers)  # 始まり・1 の悪エネルギー（v0.78）・2 の「どく」・両方のきぜつで止める処理（v0.13 の経路と同じ手続き）
+    knocked = PR.pokemon_check_poison(state, _knockout_check(res), answers, lambda owner, pokemon, slot: fire_scram(res, owner, pokemon, slot))  # 始まり・1 の悪エネルギー（v0.78）・2 の「どく」・両方のきぜつで止める処理（v0.13 の経路と同じ手続き）
     if knocked is None:
         return
     try:

@@ -1,0 +1,44 @@
+{
+ "format": "kyuura-play-convention-tr155/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr155-v0.545.md",
+ "branch": "claude/ad4-scram-during-check-v0545",
+ "base_commit": "4841e71",
+ "engine_version": "0.545.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD4",
+  "statements": [
+   "案 A: 「10」になった時点ではたらく。残りの悪エネルギー・きのみ・「どく」は、オコリザルがいないので処理しない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-SCRAM-DURING-POKEMON-CHECK",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f49a95272316858ee22d2a923f6260064eb74d6774fc8d77566491b890e7fcbd",
+  "scenes": [
+   "UNRESOLVED_SCRAM_TIMING#pokemon-check"
+  ],
+  "paths": [],
+  "rulings": "SC1",
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR155",
+  "version": 1,
+  "digest": "sha256:7884d17ed281bbeb907eca6903bceb5d3d81081eead00bbef10a560ae26d2d69",
+  "members": 114,
+  "based_on": "CS-KYUURA-PLAY-TR154@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
