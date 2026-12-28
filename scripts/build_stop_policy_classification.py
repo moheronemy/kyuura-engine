@@ -2316,6 +2316,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-POISON-MIST-POWER-LOST@1: ［ポイズンミスト］を使ったポケモン（記録の発生源の場の番号）が場にいるまま、その特殊能力が消えたら、その発生源の記録の効果は終わる（そのあとのポケモンチェックで当てはめない）。",
      "reading": "停止コード UNRESOLVED_POISON_MIST_SOURCE（PO3）の事例 power-lost で止める箇所（effects.poison_check_amount）。厳密側の停止は active のまま"},
 ]
+# v0.547（docs/play-convention-tr157-v0.547.md）: ［へんしん］のメタモンは、やさしいカイリューの姿にもなり、写した［きせきのかぜ］も書いてあるとおりはたらく続行規約の採用（2026-12-28 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD8 の案 A）。この記録は実装と同じ単位で入力へ
+TR157_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-28",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD8 の案 A: 書いてあるとおりはたらく。カイリューの［きせきのかぜ］も同時にはたらいているので、2 つあっても効果は 1 つのときと同じになる。入れ方は続行規約・1 項目 1 版。規約 PC-COPIED-POWERS-WIND-WORKS@1・集合 CS-KYUURA-PLAY-TR157@1・TR157 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR157-SET", "source": TR157_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR157@1（CS-KYUURA-PLAY-TR156@1 の 115 規約のうち、PC-COPIED-POWERS-SCARE-WORKS@1 をこの規約に入れかえた 115 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR157@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR157-COPIED-POWERS-WIND-WORKS", "source": TR157_AGREEMENT_SOURCE,
+     "statement": "PC-COPIED-POWERS-WIND-WORKS@1: ［へんしん］のメタモンの相手の対戦ポケモンが［きせきのかぜ］を持つカードのとき、そのカードと同じカードとしてあつかい、写した［きせきのかぜ］も、書いてあるとおりはたらく。ほかの場面は、PC-COPIED-POWERS-SCARE-WORKS@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_TRANSFORM_COPIED_POWER（TF1）で止める箇所（effects.copied_form_problems）のうち、v0.428 の経路と、［きせきのかぜ］（経路 copied_miraculous_wind）。ほかの力・循環・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2650,6 +2662,8 @@ DECISION_STATUS["DEC-TIMING-READINGS"]["agreements"].append("AGR-PLAY-TR155-SCRA
 DECISION_STATUS["DEC-TIMING-READINGS"]["note"] += "。v0.545: UNRESOLVED_SCRAM_TIMING#pokemon-check（SC1）のうち、ポケモンチェックの 1・2 の途中で残りHPが「10」になる場面を、CS-KYUURA-PLAY-TR155@1 の規約 PC-SCRAM-DURING-POKEMON-CHECK@1（「10」になった時点ではたらく。残りの悪エネルギー・きのみ・「どく」は、オコリザルがいないので処理しない）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-LASTING-READINGS"]["agreements"].append("AGR-PLAY-TR156-POISON-MIST-POWER-LOST")  # v0.546
 DECISION_STATUS["DEC-LASTING-READINGS"]["note"] += "。v0.546: UNRESOLVED_POISON_MIST_SOURCE#power-lost（PO3）のうち、使ったポケモンが場にいるまま、特殊能力が消えた場面を、CS-KYUURA-PLAY-TR156@1 の規約 PC-POISON-MIST-POWER-LOST@1（効果も終わる。「どく」のダメージは 10）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR157-COPIED-POWERS-WIND-WORKS")  # v0.547
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.547: UNRESOLVED_TRANSFORM_COPIED_POWER（TF1）のうち、［へんしん］のメタモンが［きせきのかぜ］を持つカードの姿になる場面を、CS-KYUURA-PLAY-TR157@1 の規約 PC-COPIED-POWERS-WIND-WORKS@1（書いてあるとおりはたらく。カイリューの［きせきのかぜ］も同時にはたらいているので、2 つあっても効果は 1 つのときと同じになる。v0.428 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5478,6 +5492,17 @@ UPDATES = [
                          'UNRESOLVED_POISON_MIST_SOURCE#power-lost の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR156-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.547.0',
+     'work': '［へんしん］のメタモンは、やさしいカイリューの姿にもなり、写した［きせきのかぜ］も書いてあるとおりはたらく続行規約 1 件（TF1。決定用の一覧の AD8）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR157@1）',
+     'document': 'docs/play-convention-tr157-v0.547.md',
+     'base': {'commit': '0c719aa', 'branch_of_base': 'main（0.546.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR157-* の 2 項目（2026-12-28。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNRESOLVED_TRANSFORM_COPIED_POWER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR157-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

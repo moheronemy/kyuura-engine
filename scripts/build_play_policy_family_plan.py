@@ -1930,6 +1930,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_POISON_MIST_SOURCE#power-lost'],
      'note': 'v0.145 の規約が対象から外していた、発生源が場にいるまま力が消えた記録'},
 })
+# v0.547（docs/play-convention-tr157-v0.547.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD8 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-POWERS-WIND-WORKS": {'on': '2026-12-28',
+     'by': 'user',
+     'version': '0.547.0',
+     'set': ['CS-KYUURA-PLAY-TR157', 1],
+     'document': 'docs/play-convention-tr157-v0.547.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-POWERS-WIND-WORKS', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
+     'note': 'TF1 の規約に、［きせきのかぜ］を写す経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

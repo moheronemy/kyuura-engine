@@ -20852,6 +20852,30 @@ def copied_scares(state: GameState) -> list[tuple[int, int, int]]:
     return found
 
 
+COPIED_WIND_PATH = "copied_miraculous_wind"  # v0.547: TF1 の続行規約の経路（［へんしん］のメタモンの相手が、［きせきのかぜ］を持つカード）
+
+
+def copied_wind_lookup(state: GameState):
+    """v0.547（docs/play-convention-tr157-v0.547.md。TF1。決定用の一覧の AD8）: ［へんしん］のメタモンが［きせきのかぜ］を持つカードの姿になっても止めず、写した［きせきのかぜ］もはたらかせる
+    （``miraculous_wind_sources`` が、写した特殊能力も数える）続行規約（なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, TRANSFORM_POWER_CODE, COPIED_WIND_PATH)
+
+
+def copied_winds(state: GameState) -> list[tuple[int, int, int]]:
+    """v0.547: ［へんしん］で、［きせきのかぜ］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。状態を変えない。"""
+    found = []
+    for owner, player in enumerate(state.players):
+        pokemon = player.active
+        if pokemon is None or state.is_face_down(pokemon) or not transform_capable(state, pokemon):
+            continue
+        form = current_form(state, pokemon)
+        if form.kind == FORM_TRANSFORM and form.defender is not None and any(isinstance(slot.effect, MiraculousWind) for slot in card_power_slots(state, form.card)):
+            found.append((owner, pokemon.pokemon_id, form.defender))
+    return found
+
+
 def copied_super_powers(state: GameState) -> list[tuple[int, int, int]]:
     """v0.403: ［へんしん］で、［すごいへんしん］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。状態を変えない。"""
     found = []
@@ -20948,6 +20972,8 @@ def copied_form_problems(state: GameState, owner: int, pokemon: PokemonInPlay) -
             continue  # v0.403: 続行規約があれば、この姿になってよい（写した［すごいへんしん］は使えない。``powers_of``）
         if not superform and isinstance(slot.effect, ScareOpponentBabies) and copied_scare_lookup(state) is not None:
             continue  # v0.428: 続行規約があれば、この姿になってよい（写した［いあつ］もはたらく。``continuous.scaring_powers``）
+        if not superform and isinstance(slot.effect, MiraculousWind) and copied_wind_lookup(state) is not None:
+            continue  # v0.547: 続行規約があれば、この姿になってよい（写した［きせきのかぜ］もはたらく）
         if superform and isinstance(slot.effect, TransformIntoDefender) and copied_transform_lookup(state) is not None:
             continue  # v0.387: 続行規約があれば、この姿になってよい（写した［へんしん］は、はたらかない）
         if superform and isinstance(slot.effect, SuperTransformPower) and copied_super_transform_lookup(state) is not None:
