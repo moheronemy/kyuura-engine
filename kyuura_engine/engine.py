@@ -2885,7 +2885,7 @@ def check_use_pokemon_power(state: GameState, cmd: UsePokemonPower, *, use_condi
 
 
 def _after_power_step(state: GameState, use: PowerUse, context: resolution.Context, converted=None, *, steps: tuple = (), used: bool = True,
-                      defer: bool = False) -> tuple | None:
+                      defer: bool = False, trainer_ends: bool = False) -> tuple | None:
     """特殊能力の処理（宣言・決定への答え）のあと（v0.42）: 決定を出していれば待つ（再開先 ``"power"`` だけ）。出していなければ、処理のあとの場を整える
     （``resolution.after_power``。きぜつ・空いたバトル場。なければ番のプレイヤーの ``Phase.MAIN``）。
 
@@ -2914,7 +2914,11 @@ def _after_power_step(state: GameState, use: PowerUse, context: resolution.Conte
             raise RuntimeError(f"特殊能力 {use.key} が決定を出したまま、続きの段を返した（エンジンの不具合）")
         return
     effect = state.effects.power_entry(use.key.card_id, use.key.power_index).effect
-    if moves:
+    if trainer_ends and not moves:
+        # v0.550（docs/entry-power-declined-trainer-end-v0.550.md）: トレーナーの効果の途中で出したポケモンの、場に出たときの特殊能力を使わなかった。特殊能力の処理はないので、使用後の処理
+        # （固定した変身の姿の解除・きぜつ・空いたバトル場）は、もどる先のトレーナーを使い終えたとき（``_finish_trainer``・``resolution.after_trainer``）に 1 回だけする
+        pass
+    elif moves:
         # v0.87: 特殊能力の効果の入れ替え（かおりのわな・［かけつける］など）への反応（［まきびし］・［やけのこり］）を処理してから、使用後の処理（きぜつ・空いたバトル場）
         if converted is not None:
             raise RuntimeError(f"特殊能力 {use.key} が場を動かし、使用後の処理への指示も返した（エンジンの不具合）")
@@ -2961,7 +2965,9 @@ def _resume_power(state: GameState, decision, choices: tuple[int, ...], context:
         name = definition.powers[power_index].name_ja
         if not choices:
             state.add_event("entry_power_declined", player=player, pokemon=pokemon.card, pokemon_id=pokemon_id, power=name, power_index=power_index)
-            return _after_power_step(state, use, context, used=False, defer=True)
+            # v0.550: トレーナーの効果の途中の機会なら（もどる先か、答えた決定の続きにトレーナーの段がある）、場の整理はトレーナーを使い終えたときにする
+            trainer_ends = use.return_to is not None or any(step[0] == reactions.TRAINER for step in decision.context_value(reactions.FOLLOWUP, ()))
+            return _after_power_step(state, use, context, used=False, defer=True, trainer_ends=trainer_ends)
         state.add_event("pokemon_power", player=player, pokemon=pokemon.card, pokemon_id=pokemon_id, power=name, power_index=power_index,
                         entry=decision.context_value("entry"))
         outcome = effect.resolve(state, use)

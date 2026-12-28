@@ -64,9 +64,10 @@
 
 <a id="現在の状態"></a>
 
-### 現在の状態（0.549.0。2026-12-28）
+### 現在の状態（0.550.0。2026-12-29）
 
-- **エンジン 0.549.0:** 「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える（決定用の一覧の AD5）。プレイ用の続行規約 `PC-ATTACK-HAND-BENCH-REACTIONS@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR159@1` に入れました（2026-12-28 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr159-v0.549.md](docs/play-convention-tr159-v0.549.md)。
+- **エンジン 0.550.0:** 「マチス」で出したアンノーンV に合わせて相手のメタモンの姿が変わり、HP がなくなる場面で、特殊能力を「使わない」と答えられませんでした。答えられるようにし、きぜつは「マチス」を使い終えたときに判定します。詳しくは [entry-power-declined-trainer-end-v0.550.md](docs/entry-power-declined-trainer-end-v0.550.md)。
+- **0.549.0:** 「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える（決定用の一覧の AD5）。プレイ用の続行規約 `PC-ATTACK-HAND-BENCH-REACTIONS@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR159@1` に入れました（2026-12-28 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr159-v0.549.md](docs/play-convention-tr159-v0.549.md)。
 - **0.548.0:** うらのカードについた悪エネルギーは、ポケモンチェックでおもてにしてから処理する（決定用の一覧の AD2）。プレイ用の続行規約 `PC-FACE-DOWN-DARKNESS-REVEALED@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR158@1` に入れました（2026-12-28 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr158-v0.548.md](docs/play-convention-tr158-v0.548.md)。
 - **0.547.0:** ［へんしん］のメタモンは、やさしいカイリューの姿にもなり、写した［きせきのかぜ］も書いてあるとおりはたらく（決定用の一覧の AD8）。プレイ用の続行規約 `PC-COPIED-POWERS-WIND-WORKS@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR157@1` に入れました（2026-12-28 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr157-v0.547.md](docs/play-convention-tr157-v0.547.md)。
 - **0.546.0:** ［ポイズンミスト］を使ったポケモンの力が消えたら、その効果も終わる（決定用の一覧の AD6）。プレイ用の続行規約 `PC-POISON-MIST-POWER-LOST@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR156@1` に入れました（2026-12-28 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr156-v0.546.md](docs/play-convention-tr156-v0.546.md)。
@@ -768,7 +769,8 @@
 - v0.546: ［ポイズンミスト］を使ったポケモンの力が消えたら、その効果も終わる（PO3）続行規約 `PC-POISON-MIST-POWER-LOST@1` と、開発用の集合 `CS-KYUURA-PLAY-TR156@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr156-v0.546.md](docs/play-convention-tr156-v0.546.md)
 - v0.547: ［へんしん］のメタモンは、やさしいカイリューの姿にもなり、写した［きせきのかぜ］も書いてあるとおりはたらく（TF1）続行規約 `PC-COPIED-POWERS-WIND-WORKS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR157@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr157-v0.547.md](docs/play-convention-tr157-v0.547.md)
 - v0.548: うらのカードについた悪エネルギーは、ポケモンチェックでおもてにしてから処理する（FD1）続行規約 `PC-FACE-DOWN-DARKNESS-REVEALED@1` と、開発用の集合 `CS-KYUURA-PLAY-TR158@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr158-v0.548.md](docs/play-convention-tr158-v0.548.md)
-- v0.549（今のエンジンの版。`kyuura_engine` の版は 0.549.0）: 「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える（HB1）続行規約 `PC-ATTACK-HAND-BENCH-REACTIONS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR159@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr159-v0.549.md](docs/play-convention-tr159-v0.549.md)
+- v0.549: 「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える（HB1）続行規約 `PC-ATTACK-HAND-BENCH-REACTIONS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR159@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr159-v0.549.md](docs/play-convention-tr159-v0.549.md)
+- v0.550（今のエンジンの版。`kyuura_engine` の版は 0.550.0）: 「マチス」で出したポケモンの特殊能力を使わないと答えられない場面を直す。 文書: [entry-power-declined-trainer-end-v0.550.md](docs/entry-power-declined-trainer-end-v0.550.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
