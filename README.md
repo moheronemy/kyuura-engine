@@ -1,6 +1,6 @@
 # kyuura-engine
 
-旧裏ポケモンカードゲーム（1996〜2001年のメディアファクトリー版）の対戦エンジンです。**「ポケットモンスターカードゲーム公式ルール 2000.02.14版」**（『ポケモンカードオフィシャルブック2000』pp.306〜326）に基づき、今の版は 0.199.0 です。
+旧裏ポケモンカードゲーム（1996〜2001年のメディアファクトリー版）の対戦エンジンです。**「ポケットモンスターカードゲーム公式ルール 2000.02.14版」**（『ポケモンカードオフィシャルブック2000』pp.306〜326）に基づきます。今の版は、下の [現在の状態](#現在の状態) の最初の項を見てください。
 
 最重要の目標は、全カード対応ではなく、史料に基づいて正しく動くことです。原典で確かめられない処理は、現代のルールや推測で補わずに「未対応」「未解決」として扱います。
 
@@ -21,7 +21,7 @@
 | 公式の記録で決まらないためエンジンが採った仕様の一覧（実装上の読み方・採用した仕様・簡略化）| [一覧](docs/implementation-assumptions.md)（台帳は同名の JSON） |
 | カードデータの採用と照合の方針・データの来歴・照合の記録の再利用 | [カードデータの方針](docs/card-data-policy.md)・[データの来歴](docs/data-provenance.md)・[照合済みの記録の再利用](docs/verified-record-reuse.md) |
 | 停止コードと未対応処理の分類・停止の方針 | [停止の方針の分類](docs/stop-policy-classification.md)（台帳は同名の JSON）・[利用者が決める事項](docs/stop-policy-decisions.md) |
-| 厳密モード・プレイ用モードと規約集合 | [設計](docs/ruleset-mode-design.md)・[利用者が決める事項](docs/ruleset-mode-decisions.md)・今の開発用の集合 `CS-KYUURA-PLAY-TR8@1` は [v0.198](docs/play-convention-tr8-v0.198.md) |
+| 厳密モード・プレイ用モードと規約集合 | [設計](docs/ruleset-mode-design.md)・[利用者が決める事項](docs/ruleset-mode-decisions.md)・既定の集合は `CS-KYUURA-CURRENT@1`。開発用の集合 `CS-KYUURA-PLAY-TR…@1` は番号の大きいものほど新しく、一覧は `kyuura_engine/conventions.py` の `SETS`、中身は下の [現在の状態](#現在の状態) から各版の文書（`docs/play-convention-tr…`） |
 | 外から使う入口（GUI など） | [クライアント向けのアダプタ](docs/client-api-v0.164.md)・[可視ログの配信](docs/client-api-visible-log-v0.183.md)・[合法手 API](docs/legal-actions-u7-1.md)（[仕様案](docs/legal-actions-api-design.md)）・[診断の型](docs/diagnostics-adapter-v0.152.md) |
 | 再現用記録・状態スナップショット | [記録](docs/replay-record-v0.153.md)・[再実行](docs/replay-run-v0.154.md)・[スナップショット](docs/state-snapshot-v0.157.md)・[記録との接続](docs/state-snapshot-v0.158.md) |
 | 実装の識別と互換性 | [設計案](docs/implementation-identity-design.md) |
@@ -59,12 +59,15 @@
 ### 残件（未対応・未裁定）
 
 - **エンジンの未対応・未裁定:** [実装状況](docs/implementation-status.md) の「[未実装](docs/implementation-status.md#未実装)」「[原典未確認](docs/implementation-status.md#原典未確認)」「[裁定が未解決](docs/implementation-status.md#裁定が未解決)」が参照先です。停止コードごとの扱いは [停止の方針の分類](docs/stop-policy-classification.md) にあります。
-- **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
+- **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の版ごとの項と、下の [現在の状態](#現在の状態) にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.539.0。2026-12-28）
+<a id="現在の状態"></a>
 
-- **エンジン 0.539.0:** 2 匹以上が同時に「きぜつ」し、間に消えた効果などの記録が入ると、ログの監査が誤って指摘するのを直しました（テストの側だけ）。詳しくは [audit-gaps-v0.539.md](docs/audit-gaps-v0.539.md)。
+### 現在の状態（0.540.0。2026-12-28）
+
+- **エンジン 0.540.0:** README の入口に残っていた古い版（0.199.0）と、古い開発用の集合（TR8）の記述を直しました（文書とテストだけ）。詳しくは [readme-current-version-v0.540.md](docs/readme-current-version-v0.540.md)。
+- **0.539.0:** 2 匹以上が同時に「きぜつ」し、間に消えた効果などの記録が入ると、ログの監査が誤って指摘するのを直しました（テストの側だけ）。詳しくは [audit-gaps-v0.539.md](docs/audit-gaps-v0.539.md)。
 - **0.538.0:** ポケモンチェックの「指示されたこと」の順番は、番を終えたプレイヤーが決めます（公式ルール 2000.02.14版 p.323）。両方の場のくろこげマーカーのコインでは、決まっていないものとして、対戦を止めるか、続行規約で番を終えたプレイヤーの場から投げていました。どちらの場から投げるかを聞くようにしました。詳しくは [char-coin-order-v0.538.md](docs/char-coin-order-v0.538.md)。
 - **0.537.0:** バトル場に出すポケモンを選ぶ決定などで、どの答えも最大HPの低下などの理由で断られると、続けることも終えることもできませんでした。理由をつけて対戦を止めるようにしました。詳しくは [promote-dead-end-halt-v0.537.md](docs/promote-dead-end-halt-v0.537.md)。
 - **0.536.0:** ポケモンチェックの途中で HP に届いたポケモンを、「どく」まで終えてから 1 回だけ判定する（決定用の一覧の AC1）。プレイ用の続行規約 `PC-CHECK-BERRY-AFTER-REACHING-HP@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR151@1` に入れました（2026-12-28 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr151-v0.536.md](docs/play-convention-tr151-v0.536.md)。
@@ -746,7 +749,8 @@
 - v0.536: ポケモンチェックの途中で HP に届いたポケモンを、「どく」まで終えてから 1 回だけ判定する（BY1）続行規約 `PC-CHECK-BERRY-AFTER-REACHING-HP@1` と、開発用の集合 `CS-KYUURA-PLAY-TR151@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr151-v0.536.md](docs/play-convention-tr151-v0.536.md)
 - v0.537: どの答えも受け付けられない決定で、対戦を止める（最大HPの低下・［ずらかる］）。 文書: [promote-dead-end-halt-v0.537.md](docs/promote-dead-end-halt-v0.537.md)
 - v0.538: 両方のプレイヤーのくろこげマーカーのコインを、どちらの場から投げるかを聞く。 文書: [char-coin-order-v0.538.md](docs/char-coin-order-v0.538.md)
-- v0.539（今のエンジンの版。`kyuura_engine` の版は 0.539.0）: 続けて「きぜつ」した記録の間に、ほかの記録が入ると、監査が誤って指摘するのを直す。 文書: [audit-gaps-v0.539.md](docs/audit-gaps-v0.539.md)
+- v0.539: 続けて「きぜつ」した記録の間に、ほかの記録が入ると、監査が誤って指摘するのを直す。 文書: [audit-gaps-v0.539.md](docs/audit-gaps-v0.539.md)
+- v0.540（今のエンジンの版。`kyuura_engine` の版は 0.540.0）: README の入口の古い記述を直す。 文書: [readme-current-version-v0.540.md](docs/readme-current-version-v0.540.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
