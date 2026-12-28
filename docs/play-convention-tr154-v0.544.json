@@ -1,0 +1,57 @@
+{
+ "format": "kyuura-play-convention-tr154/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr154-v0.544.md",
+ "branch": "claude/ad3-recovered-transform-knockout-v0544",
+ "base_commit": "cf03e13",
+ "engine_version": "0.544.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD3",
+  "statements": [
+   "案 A: 回復して姿が変わったすぐあとに、きぜつさせる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-CHANGE-KNOCKOUT-RECOVERED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:538c987d498bdde0a014dad4514877d96f7602aac42bac8c992dec411d720a2c",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"
+  ],
+  "paths": [
+   "source_knocked_out",
+   "promoted",
+   "trainer_end",
+   "power_end",
+   "check_source_knocked_out",
+   "retreat",
+   "attack_end_knocked_out",
+   "facing_promoted",
+   "recovered"
+  ],
+  "rulings": "TK1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element"
+  ],
+  "replaces": "PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR154",
+  "version": 1,
+  "digest": "sha256:227ec9e1113136dd5b1f2af81e1005b1f2547f500a89f92d7e56e6cd0c1ee46d",
+  "members": 113,
+  "based_on": "CS-KYUURA-PLAY-TR153@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

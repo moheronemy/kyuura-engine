@@ -382,7 +382,7 @@ from .checks import require_not_asleep_or_paralyzed as _require_not_asleep_or_pa
 from .checks import require_phase as _require_phase
 from .checks import require_player as _require_player
 from .checks import require_turn as _require_turn
-from .procedures import CONTINUE_TURN, NEXT_TURN
+from .procedures import CONTINUE_TURN, IN_CHECK_STEPS, NEXT_TURN
 from .procedures import halt as _halt
 from .procedures import begin_turn as _begin_turn
 from .procedures import confusion_check as _confusion_check
@@ -6182,7 +6182,7 @@ def _progress_problems(state: GameState) -> list[str]:
     d = state.decision
     if state.phase in TERMINAL_PHASES:
         allowed = ([], ["turn_end", "pokemon_check"])
-    elif d is not None and (d.context_value("then") == NEXT_TURN or reactions.in_check(d)):
+    elif d is not None and (d.context_value("then") in IN_CHECK_STEPS or reactions.in_check(d)):
         # v0.534: ポケモンチェックの途中の決定（悪エネルギーのダメージの［ベンチガード］）も
         allowed = (["turn_end", "pokemon_check"],)
     else:
@@ -6386,16 +6386,16 @@ def _decision_problems(state: GameState) -> list[str]:
         # （両方のバトル場が空になる場合は、出す順番が決まらないので止めている）。v0.42: 特殊能力の処理のあとの決定（続き CONTINUE_TURN。のろいのきぜつ・
         # おくびょうで空いたバトル場）も同じ種類だけで、交代は 1 人だけ（1 回の使用できぜつする・場をはなれるのは 1 匹）
         kinds = {TAKE_PRIZE: TAKE_PRIZE, PROMOTE_ACTIVE: PROMOTE_ACTIVE, POST_KNOCKOUT_POWER: "post_knockout", PRIZE_FIRST: PRIZE_FIRST}
-        if then not in (NEXT_TURN, CONTINUE_TURN) or kinds.get(d.kind) != d.resume:
+        if then not in (*IN_CHECK_STEPS, CONTINUE_TURN) or kinds.get(d.kind) != d.resume:
             problems.append(f"決定 {d.kind} の続き {then!r} が正しくない")
         both = then == NEXT_TURN and _pokemon_check_knocked_both(state) or then == CONTINUE_TURN and (stadium_replaced_knockouts(state) or bool(left_active_ids(state, HP_POWER_TRAINER_PATH)) or transform_ended_knockouts(state))  # v0.407: スタジアムが入れかわったとき。v0.472: ［ガスのからだ］の最大HP がトレーナーで下がったとき。v0.517: 退化と変身の姿
-        if d.kind == PRIZE_FIRST and then == NEXT_TURN and not both:
+        if d.kind == PRIZE_FIRST and then in IN_CHECK_STEPS and not both:
             # v0.139・v0.140: ポケモンチェックはどちらの番でもない。v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつした場合だけ、番を終えたプレイヤーが選ぶ
             # （それ以外の両方のきぜつは、ダメージの前に止めている。UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
             problems.append("ポケモンチェックのあとに、先にサイドを取るプレイヤーの決定がある（このポケモンチェックで両方のプレイヤーのポケモンがきぜつしていない）")
         if d.kind == PROMOTE_ACTIVE and remaining:
             if not both:
-                problems.append(f"{'ポケモンチェック' if then == NEXT_TURN else '特殊能力の処理'}のあとにバトル場に出すプレイヤーが複数いる {(d.player, *remaining)}")
+                problems.append(f"{'ポケモンチェック' if then in IN_CHECK_STEPS else '特殊能力の処理'}のあとにバトル場に出すプレイヤーが複数いる {(d.player, *remaining)}")
             elif (d.player, *remaining) != (1 - state.current_player, state.current_player):
                 problems.append(f"ポケモンチェックのあとにバトル場に出す順番 {(d.player, *remaining)} が、番でない（次の番の）プレイヤーからではない（v0.253）")
         if then == CONTINUE_TURN:

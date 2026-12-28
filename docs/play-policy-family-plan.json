@@ -14563,6 +14563,10 @@
     [
      "PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED",
      1
+    ],
+    [
+     "PC-TRANSFORM-CHANGE-KNOCKOUT-RECOVERED",
+     1
     ]
    ]
   },

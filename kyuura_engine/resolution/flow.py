@@ -53,6 +53,7 @@ from .questions import QUESTIONS, OpenQuestion, to_error
 
 PREFLIGHT_MODES = P.PREFLIGHT_MODES
 NEXT_TURN = PR.NEXT_TURN
+BEGIN_TURN = PR.BEGIN_TURN  # v0.544: ポケモンチェックの 3・4 の回復のすぐあとのきぜつの決定の続き（終わったら次の番を始める）
 CONTINUE_TURN = PR.CONTINUE_TURN  # v0.42: 特殊能力の処理のあとの決定の続き（終わったら番のプレイヤーの番にもどる）
 RESUMES = codec.RESUMES  # この基盤が続ける決定の再開先（ほかは engine.py。トレーナーの ``trainer``）
 
@@ -1292,6 +1293,8 @@ def _next_promotion_or_end(res: Resolution, queue: tuple, then) -> None:
         return
     if then == NEXT_TURN:
         _sleep_and_paralysis(res)
+    elif then == BEGIN_TURN:
+        PR.begin_turn(state, 1 - state.current_player)
     elif then == CONTINUE_TURN:
         state.phase = Phase.MAIN  # v0.42: 特殊能力の処理のあと。番は終わらない（p.311・p.323）
     else:
@@ -1681,8 +1684,29 @@ def _pokemon_check(res: Resolution, answers: tuple | None = None) -> None:
 def _sleep_and_paralysis(res: Resolution) -> None:
     """ポケモンチェックの 3・4 と次の番（v0.13 の部品）。v0.458: ねむり・マヒからの回復で［ずらかる］の力がもどったら、SC2 の続行規約の記録を書く。"""
     before = res.state.clone() if scram_slots(res.state) else None
-    PR.pokemon_check_sleep_and_paralysis(res.state)
+    changed = PR.pokemon_check_sleep_and_paralysis(res.state, _recovered_check(res))
     record_scram_back(res, before)
+    if changed:
+        # v0.544（docs/play-convention-tr154-v0.544.md。TK1 の続行規約）: 回復して変身の姿になり、HP がのっているダメージ以下になったポケモン。ほかのきぜつと別に、同じきぜつの処理をして、次の番を始める
+        candidates = capture_post_knockout(res, list(changed))
+        _after_knockouts(res, _knock_out_all(res, list(changed), timing="transform"), BEGIN_TURN, candidates)
+
+
+def _recovered_check(res: Resolution):
+    def recovered_check(after, pokemon_ids) -> tuple[str, str] | None:
+        """v0.544: 回復して変身の姿になった ``pokemon_ids`` をきぜつさせる処理が、答えの決まらない問い（［ずらかる］の力がもどる・バトル場をはなれられない・ふしちょう）に当たるか。複製の上で確かめる。"""
+        trial = Resolution(after, catalog=res.catalog)
+        gone = [after.find_pokemon(pid) for pid in pokemon_ids]
+        try:
+            scram_restored_question(trial, gone)
+            leave_lock_knockout_question(trial, gone)
+            capture_post_knockout(trial, gone, record=False)
+        except OpenQuestion as question:
+            error = to_error(question.key, question.detail, question.error)
+            return error.code, error.message
+        return None
+
+    return recovered_check
 
 
 def _end_turn_command(ctx: Context, state, cmd: EndTurn) -> None:
@@ -1955,7 +1979,7 @@ def _resume_promote(res: Resolution, decision, cont: codec.AftermathContinuation
     apply_replacement_poison(res, decision.player, promoted)  # v0.119: 「ガスばくはつ」で「きぜつ」したポケモンのかわりに出てくる対戦ポケモンをどく（［まきびし］の前）
     # v0.87（docs/movement-damage-reactions-v0.87.md 4.1 節）: 控えから出たポケモンへの相手の［まきびし］（その相手の番の中だけ。ポケモンチェックのあとの交代はどちらの番でもない）。
     # 同じ時点のほかの反応はない（もどったポケモンがいない）。HP 以上になったら、きぜつの処理をもう一度して、同じ続きに進む（そのあとの交代も同じ続き）
-    if cont.then != NEXT_TURN and promotion_spikes_now(state, decision.player, promoted):
+    if cont.then not in PR.IN_CHECK_STEPS and promotion_spikes_now(state, decision.player, promoted):
         _settle_outside_attack(res)
         gone = knocked(res)
         if gone:

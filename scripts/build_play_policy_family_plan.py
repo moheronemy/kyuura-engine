@@ -1891,6 +1891,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
      'note': 'TK1 の規約に、相手が交代で出したポケモンの姿になって HP がダメージ以下になる場面を加えたもの'},
 })
+# v0.544（docs/play-convention-tr154-v0.544.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD3 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-CHANGE-KNOCKOUT-RECOVERED": {'on': '2026-12-28',
+     'by': 'user',
+     'version': '0.544.0',
+     'set': ['CS-KYUURA-PLAY-TR154', 1],
+     'document': 'docs/play-convention-tr154-v0.544.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-CHANGE-KNOCKOUT-RECOVERED', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
+     'note': 'TK1 の規約に、ポケモンチェックの回復で姿が変わって HP がダメージ以下になる場面を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

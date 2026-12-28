@@ -27,7 +27,7 @@ from .effects import (
     knocked_by_hp, discard_expiring_energy, miracle_turn_end_problem,
     EXPIRE_TO_HAND,
     TypeReadingsDiffer, attack_damage_modifiers, confusion_power_modifiers, cursed_weakness_multiplier, definition_views, max_hp, poison_received_power_problem,
-    same_for_type_readings, shift_duration_error, MAX_HP_DROP_CODE, state_stop_after, stadium_attack_damage_modifiers,
+    same_for_type_readings, shift_duration_error, MAX_HP_DROP_CODE, TRANSFORM_RECOVERED_PATH, TRANSFORM_REVERT_KO_CODE, max_hp_drops, revert_ko_drop_check, revert_ko_drops, state_stop_after, stadium_attack_damage_modifiers,
     pokemon_check_berries, special_energy_effect,
     poison_check_amount, remove_expired_poison_mists, sleep_check_coins,
     DISCARD_BY_KNOCK_OUT, energy_discard_plan, return_discarded_energy,
@@ -53,6 +53,9 @@ NEXT_TURN = "next_turn"
 # v0.42: 特殊能力の処理のあと（きぜつ・場をはなれて空いたバトル場）の決定の続き。サイド・勝ち負け・ふしちょう・交代が終わったら、番のプレイヤーの番に
 # もどる（``Phase.MAIN``。特殊能力を使っても番は終わらない。p.311・p.323）。ワザのあと（続きなし = 番の終わり）・ポケモンチェックの中（NEXT_TURN）と区別する
 CONTINUE_TURN = "continue_turn"
+# v0.544（docs/play-convention-tr154-v0.544.md）: ポケモンチェックの 3・4 の回復のすぐあとのきぜつの決定の続き。3・4 はもう終わっているので、交代が終わったら次の番を始める
+BEGIN_TURN = "begin_turn"
+IN_CHECK_STEPS = (NEXT_TURN, BEGIN_TURN)  # ポケモンチェックの中（次の番はまだ始まっていない）の決定の続き
 
 # v0.47（KA1。docs/fossil-hidden-info-v0.47.md 4 章）: ポケモンチェックの「どく」のダメージ（ワザによるダメージではない。p.321・p.322）に、受けるダメージを変える
 # 常にはたらく特殊能力（カブトの［カブトアーマー］「このカードが受けるダメージは半分(切りすて)になる。(ダメージ以外の効果はそのまま)」）を当てはめるか
@@ -1312,11 +1315,11 @@ def discard_expired_attachments(state: GameState) -> None:
 SLEEP_COIN_ORDER_CODE = "UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER"
 
 
-def pokemon_check_sleep_and_paralysis(state: GameState) -> None:
+def pokemon_check_sleep_and_paralysis(state: GameState, knockout_check=None) -> tuple:
     """ポケモンチェックの 3（ねむり）・4（マヒ）をして、次の番を始める（v0.3b。p.322・p.323）。
 
     2 の「どく」のあと（きぜつがあれば、サイド・判定・交代のあと）に 1 回だけ呼ぶ。3・4 ではダメージを与えないので、
-    きぜつは起こらず、プレイヤーの決定も出ない。
+    きぜつは起こらず、プレイヤーの決定も出ない（v0.544 の続行規約の場面を除く）。
 
     3. ねむり状態のポケモンの側のプレイヤーが、コインを 1 枚投げる（``flip_coins``。``source`` は ``"pokemon_check"``、
        ``effect`` は ``"sleep"``）。「おもて」ならねむり状態から回復し、「うら」ならねむり状態は続く（p.322・p.323）。
@@ -1329,6 +1332,10 @@ def pokemon_check_sleep_and_paralysis(state: GameState) -> None:
        結果をすぐ反映する（回復の結果のすべての組をコインの前に確かめる）。
     4. マヒ状態のポケモンは、マヒ状態になった番の「次の自分（そのポケモンの持ち主）の番」の終わりのポケモンチェックで
        自動的に回復する（p.322・p.323）。コインは投げない。回復する番は ``conditions.paralysis_recovery_turn``。
+
+    v0.544（docs/play-convention-tr154-v0.544.md。TK1。決定用の一覧の AD3）: 回復したポケモンの変身の姿が変わって HP がのっているダメージ以下になり、続行規約（経路 ``recovered``）が
+    あれば、次の番を始めずに、そのポケモン（(持ち主, ポケモン)）を返す（呼ぶ側が、3・4 のあとに「きぜつ」させてから次の番を始める）。ほかは空を返す。``knockout_check`` は、そのきぜつの処理で
+    答えの決まらない問いに当たるかを、コインの前に複製の上で確かめる（``resolution.flow`` が渡す。(コード, 理由の文) か None）。
     """
     order = (state.current_player, 1 - state.current_player)  # ログの順（番を終えたプレイヤーの場から）
     # 3. 「ねむり」からさめるかどうか（特殊状態になるのはバトル場のポケモンだけ。p.322）
@@ -1352,7 +1359,7 @@ def pokemon_check_sleep_and_paralysis(state: GameState) -> None:
                 references=("P43 p.322", "P43 p.323", "P43 p.325", "NEO-2000-OFFICIAL-RULES"),
             ),
         )
-        return
+        return ()
     # v0.48（MH1）: ねむり・マヒから回復すると、そのポケモンの特殊能力（かがくへんかガス）がはたらきはじめ、ほかのポケモンの最大HP（［ガスのからだ］）が下がって、のっている
     # ダメージ以下になる場合がある。ポケモンチェックの 3・4 のあとに、きぜつの判定はない（p.323）ので決められない。ねむりのコイン・マヒの回復の前に止める
     paralyzed_now = [
@@ -1371,14 +1378,16 @@ def pokemon_check_sleep_and_paralysis(state: GameState) -> None:
                   for outcome in itertools.product((False, True), repeat=len(asleep))]
         trials = [steps for steps in trials if steps]
     for steps in trials:
-        stop = _recovery_steps_stop(state, steps)
+        stop = _recovery_steps_stop(state, steps, knockout_check)
         if stop is not None:
             owner, pokemon, (code, message) = stop
             references = (("P43 p.322", "P43 p.323", "GR-2000-P323-POKEMON-CHECK", "GR-2000-P323-KNOCKOUT") if code == MAX_HP_DROP_CODE
                           else ("P43 p.322", "P43 p.323", "GR-2000-P323-POKEMON-CHECK", "docs/virtual-attacks-transformation-v0.49.md"))
             halt(state, Halt(code=code, message=f"ポケモンチェックで、プレイヤー {owner} のポケモン {pokemon.pokemon_id} が回復すると: {message}",
                              references=references))
-            return
+            return ()
+    before = state.clone() if trials else None
+    recovering = {p.pokemon_id for steps in trials for _, p, _ in steps}
     if side_order is not None:
         record_application(state, side_order, order=tuple(owner for owner, _ in asleep))
     for owner, pokemon in asleep:
@@ -1405,31 +1414,62 @@ def pokemon_check_sleep_and_paralysis(state: GameState) -> None:
             continue
         if paralysis_recovery_turn(state, owner, pokemon.conditions.exclusive.turn) == state.turn_number:
             recover_from_paralysis(state, owner, pokemon)
+    changed = recovered_knockouts(before, state, recovering) if before is not None else ()
+    if changed:
+        lookup = continuation_for_path(state, TRANSFORM_REVERT_KO_CODE, TRANSFORM_RECOVERED_PATH)
+        for owner, pokemon in changed:
+            record_application(state, lookup, player=state.current_player, pokemon_id=pokemon.pokemon_id, target_owner=owner, element=TRANSFORM_RECOVERED_PATH)
+        return changed
     begin_turn(state, 1 - state.current_player)
+    return ()
 
 
-def _recovery_steps_stop(state: GameState, steps) -> tuple[int, PokemonInPlay, tuple[str, str]] | None:
+def recovered_knockouts(before: GameState, after: GameState, recovering) -> tuple:
+    """v0.544: ``before`` から ``after`` までに「ねむり・マヒ」から回復して（``recovering`` の番号）、変身の姿が変わって HP がのっているダメージ以下になったポケモン（(持ち主, ポケモン)）。
+    回復したほかのポケモンの特殊能力のために姿が変わったポケモンは数えない。状態を変えない。"""
+    return tuple((owner, pokemon) for owner, pokemon in revert_ko_drops(before, after, max_hp_drops(before, after)) if pokemon.pokemon_id in recovering)
+
+
+def _recovery_steps_stop(state: GameState, steps, knockout_check=None) -> tuple[int, PokemonInPlay, tuple[str, str]] | None:
     """v0.143: 回復の並び ``steps``（(持ち主, ポケモン, 回復の関数) の並び）を複製の上で順に処理し、途中のどこかで受け付けられない状態になれば (持ち主, ポケモン, (コード, 理由の文))。
     1 つだけの並びは ``_recovery_stop`` と同じ（v0.142 までの 1 匹ずつの確かめ）。状態を変えない。"""
     if len(steps) == 1:
         owner, pokemon, recover = steps[0]
-        stop = _recovery_stop(state, owner, pokemon, recover)
+        stop = _recovery_stop(state, owner, pokemon, recover, knockout_check)
         return None if stop is None else (owner, pokemon, stop)
     trial = state.clone()
+    recovered = set()
     for owner, pokemon, recover in steps:
         recover(trial, owner, trial.players[owner].active)
-        stop = state_stop_after(state, trial)
+        recovered.add(pokemon.pokemon_id)
+        stop = _recovered_state_stop(state, trial, recovered, knockout_check)
         if stop is not None:
             return owner, pokemon, stop
     return None
 
 
-def _recovery_stop(state: GameState, owner: int, pokemon: PokemonInPlay, recover) -> tuple[str, str] | None:
+def _recovery_stop(state: GameState, owner: int, pokemon: PokemonInPlay, recover, knockout_check=None) -> tuple[str, str] | None:
     """``pokemon`` がねむり・マヒから回復したとしたら受け付けられない状態になるなら、その (コード, 理由の文)（v0.48 の MH1（最大HPがのっているダメージ以下に下がる）、
     v0.49 の決められない姿（TF1・TF2・DG1）。``effects.state_stop_after``。複製の上で回復させて比べる。状態を変えない）。"""
     trial = state.clone()
     recover(trial, owner, trial.players[owner].active)
-    return state_stop_after(state, trial)
+    return _recovered_state_stop(state, trial, {pokemon.pokemon_id}, knockout_check)
+
+
+def _recovered_state_stop(state: GameState, trial: GameState, recovered, knockout_check) -> tuple[str, str] | None:
+    """回復のあとの場 ``trial`` が受け付けられない状態なら (コード, 理由の文)（``effects.state_stop_after``）。v0.544: 最大HPの低下が変身の姿の変化なら、MH1 ではなく TK1 とする。回復した
+    ポケモン（``recovered``）の姿の変化で、続行規約があれば止めない。そのきぜつの処理で答えの決まらない問いに当たるなら、その理由で止める。状態を変えない。"""
+    changed = recovered_knockouts(state, trial, recovered)
+    if changed and continuation_for_path(state, TRANSFORM_REVERT_KO_CODE, TRANSFORM_RECOVERED_PATH) is not None:
+        allowed = frozenset(pokemon.pokemon_id for _, pokemon in changed)
+        return state_stop_after(state, trial, allowed) or (None if knockout_check is None else knockout_check(trial.clone(), sorted(allowed)))
+    stop = state_stop_after(state, trial)
+    if stop is not None and stop[0] == MAX_HP_DROP_CODE:
+        try:
+            revert_ko_drop_check(state, trial, max_hp_drops(state, trial))
+        except UnsupportedError as error:
+            return error.code, error.message
+    return stop
 
 
 def confusion_check(state: GameState, player: int, pokemon: PokemonInPlay, *, action: str, effect: str) -> bool:
