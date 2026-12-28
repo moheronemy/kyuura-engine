@@ -1865,6 +1865,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_POKEMON_CHECK_BERRY_ORDER'],
      'note': 'PC-CHECK-KO-POINT@1 が対象から外していた、1 の途中のきぜつの判定の時点'},
 })
+# v0.542（docs/play-convention-tr152-v0.542.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL": {'on': '2026-12-28',
+     'by': 'user',
+     'version': '0.542.0',
+     'set': ['CS-KYUURA-PLAY-TR152', 1],
+     'document': 'docs/play-convention-tr152-v0.542.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL', 1],
+     'scenes': ['UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT'],
+     'note': 'v0.351 の規約が対象から外していた、きのみのある場とくろこげマーカーのダメージの経路'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

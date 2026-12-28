@@ -1,0 +1,47 @@
+{
+ "format": "kyuura-play-convention-tr152/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr152-v0.542.md",
+ "branch": "claude/ad1-check-double-knockout-v0542",
+ "base_commit": "56187a2",
+ "engine_version": "0.542.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD1",
+  "statements": [
+   "案 A: きのみ・マーカーがあっても、1 と 2 をすべて終えてから 1 回だけ判定し、同時のきぜつにする。サイドを取る順番と、バトル場に出す順番は J7 と同じ"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:2834f61ebbec83c331283c78dcd5b75cf49772254b8039c0fe92178734ac7cb2",
+  "scenes": [
+   "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT"
+  ],
+  "paths": [
+   "darkness_and_poison",
+   "berry_in_play",
+   "char_damage"
+  ],
+  "rulings": "ポケモンチェックの両方のきぜつ",
+  "record_fields": [
+   "pokemon_ids"
+  ],
+  "replaces": "PC-CHECK-DOUBLE-KNOCKOUT-AT-END"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR152",
+  "version": 1,
+  "digest": "sha256:7d374148fbb87514193d15ec9edff8dfa57742e16c23c1d58bc952b4c6a1d527",
+  "members": 113,
+  "based_on": "CS-KYUURA-PLAY-TR151@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

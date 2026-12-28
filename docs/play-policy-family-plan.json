@@ -11226,6 +11226,12 @@
    "adopted_convention": [
     "PC-CHECK-DOUBLE-KNOCKOUT-AT-END",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL",
+     1
+    ]
    ]
   },
   {
