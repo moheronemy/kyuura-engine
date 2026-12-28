@@ -1033,13 +1033,8 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
     # 答えのない決定を残さない）
     fresh = order_stop or _fresh_form_problem(state, new)
     if fresh is not None:
-        if isinstance(command, ReportJankenResult) or (
-                isinstance(command, (TakePrize, PromoteActive, ResolveDecision)) and not _decision_has_unstopped_answer(state, context)):
-            halted = state.clone()
-            _halt(halted, Halt(code=fresh[0], message=f"どの答え（続け方）でも次の状態になるので、対戦を止める: {fresh[1]}",
-                               references=("docs/virtual-attacks-transformation-v0.49.md",)))
-            _require_integrity(halted)
-            return halted
+        if isinstance(command, ReportJankenResult) or _no_answer_left(state, command, context):
+            return _halted_before(state, fresh[0], fresh[1], "docs/virtual-attacks-transformation-v0.49.md")
         raise UnsupportedError(*fresh)
     # v0.48（MH1。docs/effective-pokemon-properties-v0.48.md 5 章）: このコマンドで、ダメージ以外の原因で最大HPが下がり、のっているダメージ以下になった場のポケモンが
     # 残っていれば、きぜつの判定の時点が決まらないので、このコマンドを受け付けない（渡した状態は変えない）。ワザの中で下がったポケモンは、ワザのあとのきぜつの判定で
@@ -1048,14 +1043,23 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
     if drops:
         # v0.124: 変身の姿が変わって（もどる・姿が変わる）下がったポケモン（ワザで変身のもとがきぜつして［すごいへんしん］のメタモンがもどるなど）は、もどってきぜつする時点の問い（TK1。
         # UQ-TRANSFORM-REVERT-KNOCKOUT-TIMING）。MH1 の理由（効果で最大HPが下がる）とは別のコードで止める（止める場面は同じ）
-        revert_ko_drop_check(state, new, drops)
-        raise max_hp_drop_error(drops, during_attack=new.decision is not None and new.decision.resume == "attack")
+        # v0.537（docs/promote-dead-end-halt-v0.537.md）: 決定への答えで、どの答えも受け付けられないなら、答えのない決定を残さずに、その前の状態で対戦を止める
+        try:
+            revert_ko_drop_check(state, new, drops)
+            raise max_hp_drop_error(drops, during_attack=new.decision is not None and new.decision.resume == "attack")
+        except UnsupportedError as error:
+            if _no_answer_left(state, command, context):
+                return _halted_before(state, error.code, error.message, "docs/promote-dead-end-halt-v0.537.md")
+            raise
     if new.phase not in (Phase.HALTED, Phase.GAME_OVER):
         # v0.61（SC2。docs/reactive-powers-trainer-damage-v0.61.md 4 章）: このコマンドで、残りHPが「10」のまま消えていた［ずらかる］の力がもどった（なんでもなおし・ポケモン
         # いれかえ・かがくへんかガスのポケモンが場をはなれたなど）なら、このコマンドを受け付けない。コインの結果で変わるもの（にげる・ポケモンチェック・ワザ）は、それぞれの処理が先に止める
         restored = scram_restored(state, new)
         if restored:
-            raise scram_restored_error(restored)
+            error = scram_restored_error(restored)
+            if _no_answer_left(state, command, context):  # v0.537: 上の最大HPの低下と同じ
+                return _halted_before(state, error.code, error.message, "docs/promote-dead-end-halt-v0.537.md")
+            raise error
         for owner, pokemon in scram_powers_back(state, new):
             # v0.354（docs/play-convention-tr63-v0.354.md）: 続行規約があれば、力がもどった［ずらかる］をはたらかせず、記録を書く（``effects.scram_passed`` が読む）
             record_application(new, scram_restored_lookup(new), player=owner, pokemon_id=pokemon.pokemon_id, amount=pokemon.damage)
@@ -1361,6 +1365,19 @@ def _fresh_form_problem(before: GameState, after: GameState) -> tuple[str, str] 
 # 答えがどれも止まるかを確かめる決定の答えの数の上限（v0.49）。超える決定は確かめずに、そのコマンドを受け付けないだけにする（今の対応カードでは、
 # 姿が変わる決定はバトル場に出す決定・入れ替えの決定で、選べるものは控えポケモンの数まで）
 _ALTERNATIVE_ANSWER_LIMIT = 256
+
+
+def _no_answer_left(state: GameState, command, context: resolution.Context | None) -> bool:
+    """v0.537: ``command`` が保留中の決定への答えで、どの答えも受け付けられないか（``_decision_has_unstopped_answer``）。"""
+    return isinstance(command, (TakePrize, PromoteActive, ResolveDecision)) and not _decision_has_unstopped_answer(state, context)
+
+
+def _halted_before(state: GameState, code: str, message: str, reference: str) -> GameState:
+    """v0.49: どの答えでも止まる決定（答えのない決定）を残さずに、そのコマンドの前の状態で対戦を止めた状態。渡した状態は変えない。"""
+    halted = state.clone()
+    _halt(halted, Halt(code=code, message=f"どの答え（続け方）でも次の状態になるので、対戦を止める: {message}", references=(reference,)))
+    _require_integrity(halted)
+    return halted
 
 
 def _decision_has_unstopped_answer(state: GameState, context: resolution.Context | None) -> bool:
