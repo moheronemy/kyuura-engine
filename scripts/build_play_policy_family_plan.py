@@ -1878,6 +1878,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT'],
      'note': 'v0.351 の規約が対象から外していた、きのみのある場とくろこげマーカーのダメージの経路'},
 })
+# v0.543（docs/play-convention-tr153-v0.543.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD7 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED": {'on': '2026-12-28',
+     'by': 'user',
+     'version': '0.543.0',
+     'set': ['CS-KYUURA-PLAY-TR153', 1],
+     'document': 'docs/play-convention-tr153-v0.543.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
+     'note': 'TK1 の規約に、相手が交代で出したポケモンの姿になって HP がダメージ以下になる場面を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

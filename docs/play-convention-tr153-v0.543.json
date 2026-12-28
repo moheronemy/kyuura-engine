@@ -1,0 +1,56 @@
+{
+ "format": "kyuura-play-convention-tr153/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr153-v0.543.md",
+ "branch": "claude/ad7-facing-promoted-knockout-v0543",
+ "base_commit": "5957f11",
+ "engine_version": "0.543.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD7",
+  "statements": [
+   "案 A: 相手がバトル場に出したすぐあとに、メタモンをきぜつさせる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:3944a975337f87568bd30f73f8b0b2494ca7788212f1aaa6275e10a3453f9324",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING"
+  ],
+  "paths": [
+   "source_knocked_out",
+   "promoted",
+   "trainer_end",
+   "power_end",
+   "check_source_knocked_out",
+   "retreat",
+   "attack_end_knocked_out",
+   "facing_promoted"
+  ],
+  "rulings": "TK1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "target_owner",
+   "element"
+  ],
+  "replaces": "PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR153",
+  "version": 1,
+  "digest": "sha256:59b929ecea98d867e1c23c5b7dfe2e14952848819f48c165d2c4398732617ad6",
+  "members": 113,
+  "based_on": "CS-KYUURA-PLAY-TR152@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

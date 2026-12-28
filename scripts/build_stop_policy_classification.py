@@ -2268,6 +2268,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL@1: ポケモンチェックの 1 の「指示されたこと」（悪エネルギーの効果・くろこげマーカーのダメージ・きのみ）と 2 の「どく」で、両方のプレイヤーのポケモンがきぜつするとき、2 まで終えてから 1 回だけ判定し、同時の「きぜつ」として扱う。サイドを先に取るプレイヤーは番を終えたプレイヤーが選び、バトル場には次の番のプレイヤーから出す。",
      "reading": "停止コード UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT で止める箇所（procedures._pokemon_check_plan）。経路 darkness_and_poison は v0.351 と同じ。厳密側の停止は active のまま"},
 ]
+# v0.543（docs/play-convention-tr153-v0.543.md）: 相手がバトル場に出したポケモンで姿が変わり、HP がなくなったメタモンを、すぐあとに「きぜつ」させる続行規約の採用（2026-12-28 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD7 の案 A）。この記録は実装と同じ単位で入力へ
+TR153_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-28",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD7 の案 A: 相手がバトル場に出したすぐあとに、メタモンをきぜつさせる。入れ方は続行規約・1 項目 1 版。規約 PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED@1・集合 CS-KYUURA-PLAY-TR153@1・TR153 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR153-SET", "source": TR153_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR153@1（CS-KYUURA-PLAY-TR152@1 の 113 規約のうち、PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END@1 をこの規約に入れかえた 113 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR153@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR153-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED", "source": TR153_AGREEMENT_SOURCE,
+     "statement": "PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED@1: きぜつなどのあとの交代で、相手がバトル場に出したポケモンの姿になり、HP がのっているダメージ以下になった変身のポケモンを、出したすぐあとに「きぜつ」させる。ほかの場面は、PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）で止める箇所のうち、v0.453 の経路と、flow._resume_promote で向かい合う変身のポケモンの姿が変わる向き（経路 facing_promoted）。ほかの箇所・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2594,6 +2606,8 @@ DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR151-CH
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.536: UNRESOLVED_POKEMON_CHECK_BERRY_ORDER（BY1）のうち、ポケモンチェックの 1 の途中で HP 以上になったポケモンが、そのあとのきのみで HP より小さくなる場面を、CS-KYUURA-PLAY-TR151@1 の規約 PC-CHECK-BERRY-AFTER-REACHING-HP@1（1 と 2（「どく」）を終えてから、まとめて 1 回だけ判定する。途中で HP に届いたポケモンも、きのみで回復すれば場に残る）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR152-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL")  # v0.542
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.542: UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT（ポケモンチェックの両方のきぜつ）のうち、きのみのある場と、くろこげマーカーのダメージをふくむポケモンチェックで、両方のプレイヤーのポケモンがきぜつする場面を、CS-KYUURA-PLAY-TR152@1 の規約 PC-CHECK-DOUBLE-KNOCKOUT-AFTER-ALL@1（きのみ・マーカーがあっても、1 と 2 をすべて終えてから 1 回だけ判定し、同時のきぜつにする。サイドを取る順番と、バトル場に出す順番は J7 と同じ。v0.351 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR153-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED")  # v0.543
+DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.543: UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）のうち、きぜつなどのあとの交代で相手が出したポケモンの姿になり、HP がダメージ以下になる場面を、CS-KYUURA-PLAY-TR153@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED@1（相手がバトル場に出したすぐあとに、メタモンをきぜつさせる。v0.453 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5378,6 +5392,17 @@ UPDATES = [
                          'UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR152-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.543.0',
+     'work': '相手がバトル場に出したポケモンで姿が変わり、HP がなくなったメタモンを、すぐあとに「きぜつ」させる続行規約 1 件（TK1。決定用の一覧の AD7）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR153@1）',
+     'document': 'docs/play-convention-tr153-v0.543.md',
+     'base': {'commit': '5957f11', 'branch_of_base': 'main（0.542.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR153-* の 2 項目（2026-12-28。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-KNOCKOUT-READINGS の合意・注記）',
+                         'UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR153-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

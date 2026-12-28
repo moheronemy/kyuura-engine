@@ -14559,6 +14559,10 @@
     [
      "PC-TRANSFORM-CHANGE-KNOCKOUT-ATTACK-END",
      1
+    ],
+    [
+     "PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED",
+     1
     ]
    ]
   },
