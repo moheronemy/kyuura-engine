@@ -1,0 +1,45 @@
+{
+ "format": "kyuura-play-convention-tr156/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr156-v0.546.md",
+ "branch": "claude/ad6-poison-mist-power-lost-v0546",
+ "base_commit": "b0b455d",
+ "engine_version": "0.546.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD6",
+  "statements": [
+   "案 A: 効果も終わる。「どく」のダメージは 10"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-POISON-MIST-POWER-LOST",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:97ac2c985632d8422f8c8f5f4b28284553123f1a1a518b579e7ef86ea248d85d",
+  "scenes": [
+   "UNRESOLVED_POISON_MIST_SOURCE#power-lost"
+  ],
+  "paths": [],
+  "rulings": "PO3",
+  "record_fields": [
+   "pokemon_id",
+   "amount",
+   "ended_mists"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR156",
+  "version": 1,
+  "digest": "sha256:5373448d9746081af9969ab48b7f083840441145fa12ac3df59858ce6a1c8a85",
+  "members": 115,
+  "based_on": "CS-KYUURA-PLAY-TR155@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

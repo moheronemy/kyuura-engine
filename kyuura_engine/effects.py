@@ -47873,7 +47873,7 @@ POISON_MIST_SOURCE_REASON = (
     "こんらん」状態で効果が消えることだけを書く）は、印刷の文面・kyuura の記録から決められない（効果が続くかで量が変わるときだけ止める。PO3。QK1 と同じ形の、別の特殊能力の問い）")
 # v0.145（docs/poison-mist-play-po-v0.145.md）: PO3 の事例（停止の方針の台帳の UNRESOLVED_POISON_MIST_SOURCE の下位）。続行規約 PC-POISON-MIST-SOURCE-LEFT@1 は ``source-left`` だけ
 POISON_MIST_SOURCE_LEFT_CASE = "source-left"  # 記録の発生源（場の番号）のポケモンが、ポケモンチェックの時点で場にいない
-POISON_MIST_POWER_LOST_CASE = "power-lost"  # 発生源は場にいるが、記録に中断がある（特殊能力が消えた・消えていた。続行側でも止める）
+POISON_MIST_POWER_LOST_CASE = "power-lost"  # 発生源は場にいるが、記録に中断がある（特殊能力が消えた・消えていた）。続行規約は v0.546 から
 
 
 @dataclass(frozen=True)
@@ -47975,7 +47975,8 @@ class PoisonCheckAmount:
     multiplier: int
     # v0.145: 量を決めた続行規約の場面（停止コード, 事例）。規約の順（発生源 → 当てはまる相手 → 順番）。空なら規約を使っていない（厳密側と同じ量・記録）
     conventions: tuple[tuple[str, str | None], ...] = ()
-    ended: tuple[int, ...] = ()  # v0.145: PC-POISON-MIST-SOURCE-LEFT で当てはめなかった記録の発生源の場の番号（規約を当てたときだけ）
+    # v0.145: 発生源の続行規約（事例 → 当てはめなかった記録の発生源の場の番号。規約を当てたときだけ）。v0.546: 事例 ``power-lost`` も
+    ended: tuple[tuple[str, tuple[int, ...]], ...] = ()
 
 
 def _poison_orders(state: GameState, pokemon: PokemonInPlay, special: int | None, multiplier: int, mist: int | None,
@@ -48023,10 +48024,10 @@ def _poison_outcome(state: GameState, pokemon: PokemonInPlay, special: int | Non
     """v0.145: 読み方の組ごとの量を求め、決まらなければ ("halt", 停止コード, 文)、決まれば ("amount", (受けるダメージ, 鋼エネルギーの前, 減らしたカード), 当てはめた記録の発生源)。
     状態を変えない。
 
-    ``fixed`` は続行規約で決めた問い（``"source"``: 発生源が場にいない記録は当てはめない・``"targets"``: 使う前からどく状態のポケモンにも当てはめる・``"order"``: 量を変える効果の順番）。
+    ``fixed`` は続行規約で決めた問い（``"source"``: 発生源が場にいない記録は当てはめない・``"power"``: 発生源の力が消えた記録は当てはめない（v0.546）・``"targets"``: 使う前からどく状態のポケモンにも当てはめる・``"order"``: 量を変える効果の順番）。
     空なら v0.119 からの厳密側の判断と同じ（読み方の組を調べる順・止める順・文・記録に書く値）。決まらない記録は、``"source"`` がなければ場にいない記録と力の消えた記録を一組で、
     あれば力の消えた記録だけで比べる。"""
-    unsure = [r for r in state.poison_mists if r in lost or ("source" not in fixed and r in left)]  # 記録の並び（v0.119 と同じ順）
+    unsure = [r for r in state.poison_mists if ("power" not in fixed and r in lost) or ("source" not in fixed and r in left)]  # 記録の並び（v0.119 と同じ順）
     earlier_options = (True,) if "targets" in fixed else (True, False)
     results = {}
     for earlier in earlier_options:
@@ -48055,6 +48056,7 @@ def _poison_outcome(state: GameState, pokemon: PokemonInPlay, special: int | Non
 # v0.145: 続行規約を試す順（発生源 → 当てはまる相手 → 順番）。(問い, 停止コード, 事例)
 _POISON_CONTINUATIONS = (
     ("source", POISON_MIST_SOURCE_CODE, POISON_MIST_SOURCE_LEFT_CASE),
+    ("power", POISON_MIST_SOURCE_CODE, POISON_MIST_POWER_LOST_CASE),  # v0.546（docs/play-convention-tr156-v0.546.md。決定用の一覧の AD6）
     ("targets", POISON_MIST_EARLIER_CODE, None),
     ("order", POISON_CHANGE_ORDER_CODE, None),
 )
@@ -48078,7 +48080,7 @@ def poison_check_amount(state: GameState, owner: int, pokemon: PokemonInPlay) ->
     PC-POISON-MIST-SOURCE-LEFT（記録の発生源が場にいない記録は当てはめない。場にいない記録があるときだけ）→ PC-POISON-MIST-TARGETS（ポケモンチェックの時点でどく状態のすべての
     ポケモンに当てはめる）→ PC-POISON-AMOUNT-ORDER（性質 → ［ポイズンミスト］→ 鋼エネルギー）の順に 1 つずつ加えて求め直し、量が決まったところでやめる。加えた規約のうち、それを
     除くと結果（停止コード・量）が変わる規約だけを ``conventions`` に入れる（呼ぶ側の実際の処理が規約を当てた記録を書く。先読み・確かめは書かない）。発生源が場にいて力が消えた記録（``power-lost``）で量が変わるなら、
-    続行側でも PO3 で止める。記録は発生源ごと（``PoisonMist`` 1 つずつ）に分けて判断し、場にいない発生源の記録だけを当てはめない（ほかの発生源の記録は消さない）。"""
+    その事例の続行規約（v0.546）があれば当てはめず、なければ PO3 で止める。記録は発生源ごと（``PoisonMist`` 1 つずつ）に分けて判断し、場にいない発生源の記録だけを当てはめない（ほかの発生源の記録は消さない）。"""
     poison = pokemon.conditions.poison
     if poison is None:
         raise RuntimeError(f"どく状態でないポケモン {pokemon.pokemon_id} のどくのダメージを求めた（エンジンの不具合）")
@@ -48103,7 +48105,7 @@ def poison_check_amount(state: GameState, owner: int, pokemon: PokemonInPlay) ->
         from .conventions import continuation_for
 
         for question, code, case in _POISON_CONTINUATIONS:
-            if (question == "source" and not left) or continuation_for(state, code, case) is None:
+            if (question == "source" and not left) or (question == "power" and not lost) or continuation_for(state, code, case) is None:
                 continue
             fixed = fixed | {question}
             outcome = solve(fixed)
@@ -48115,7 +48117,8 @@ def poison_check_amount(state: GameState, owner: int, pokemon: PokemonInPlay) ->
     if outcome[0] == "halt":
         raise UnsupportedError(outcome[1], outcome[2])
     _, (value, before, cards), used = outcome
-    ended = tuple(r.pokemon_id for r in left) if (POISON_MIST_SOURCE_CODE, POISON_MIST_SOURCE_LEFT_CASE) in applied else ()
+    ended = tuple((case, tuple(r.pokemon_id for r in group)) for case, group in ((POISON_MIST_SOURCE_LEFT_CASE, left), (POISON_MIST_POWER_LOST_CASE, lost))
+                  if (POISON_MIST_SOURCE_CODE, case) in applied)
     return PoisonCheckAmount(value, before, cards, used, poison.multiplier, tuple(applied), ended)
 
 
