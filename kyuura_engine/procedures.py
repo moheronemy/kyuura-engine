@@ -335,7 +335,7 @@ def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: 
                             references=("GR-2000-P323-POKEMON-CHECK", "docs/darkness-metal-energy-v0.78.md 6 章", "docs/shared-checks-pokemon-reuse-v0.79.md 2 章"))
             if continuation_for(state, MID_CHECK_KNOCKOUT_CODE) is None:
                 return pk1_halt
-            ko_point_ids = [p.pokemon_id for o in order for p in after_one.players[o].in_play() if p.damage >= max_hp(after_one, p)]
+            ko_point_ids = [p.pokemon_id for o in order for p in after_one.players[o].in_play() if knocked_by_hp(after_one, p)]
     # 1・2 の処理ごとの (のっているダメージ, 今有効な最大HP, ［ずらかる］がはたらくか) を、処理する時点の場で記録する（v0.81a: 回復で最大HP・特殊能力が変わる）
     after_two = after_one.clone()
     track = _StepTrack(canonical.track)
@@ -910,7 +910,7 @@ def mid_check_knockout_divergence(after: GameState, order: tuple[int, int]) -> s
     出しうるすべての組で出してから比べる（出したポケモンで［へんしん］の姿・最大HP・特殊能力が変わる）。控えがいなければ空のまま。また、場をはなれる読み方で 2 の前に
     対戦が終わりうる（ポケモンがいなくなる・サイドがなくなる）のに、場に残る読み方の 2 のあとに HP 以上になるポケモンがいれば、勝ち負けが変わりうるので止める。
     カード id で分けず、場の問い合わせだけで比べる。状態を変えない。"""
-    knocked = {p.pokemon_id for o in order for p in after.players[o].in_play() if p.damage >= max_hp(after, p)}
+    knocked = {p.pokemon_id for o in order for p in after.players[o].in_play() if knocked_by_hp(after, p)}  # v0.533: うらのカードの HP は読まない
     if not knocked:
         return None
     keep = frozenset(p.pokemon_id for o in order for p in after.players[o].in_play()) - knocked
