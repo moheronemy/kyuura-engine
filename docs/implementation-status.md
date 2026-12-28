@@ -6010,3 +6010,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.552（2026-12-29。0.552.0）: 両方がきぜつしたあと、出したうらのカードをトラッシュしたら、すぐに出し直す。エンジンの不具合の直し。文書: [face-down-replacement-discarded-v0.552.md](face-down-replacement-discarded-v0.552.md)
 - v0.553（2026-12-29。0.553.0）: 写した［こんじょう］の答えで、内部エラーになるのを直す。エンジンの不具合の直し。文書: [copied-guts-v0.553.md](copied-guts-v0.553.md)
 - v0.554（2026-12-29。0.554.0）: 監査が、うらのカードへの「ダメージシフト」を誤って指摘するのを直す。監査の誤りの直し。文書: [audit-shift-target-discarded-v0.554.md](audit-shift-target-discarded-v0.554.md)
+- v0.555（2026-12-29。0.555.0）: 場に出たときの特殊能力を使うか聞く前に、ミラクルエネルギーをトラッシュする。エンジンの不具合の直し。文書: [miracle-energy-before-entry-power-v0.555.md](miracle-energy-before-entry-power-v0.555.md)
