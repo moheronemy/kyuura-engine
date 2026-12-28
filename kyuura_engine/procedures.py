@@ -22,7 +22,7 @@ from . import judge
 from .coins import CoinSide, flip_coins
 from .conditions import CONFUSION_DAMAGE, paralysis_recovery_turn, recover_from_paralysis, recover_from_sleep
 from .effects import (
-    DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE, PENALTY_DAMAGE, bench_guard_outside_attack_check, darkness_penalties, darkness_received_power_problem,
+    DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE, PENALTY_DAMAGE, darkness_penalties, darkness_received_power_problem,
     non_attack_received_damage, poison_received_damage, record_non_attack_received, POISON_RECEIVED_POWER_CODE, scram_watch, SCRAM_TIMING_CODE,
     knocked_by_hp, discard_expiring_energy, miracle_turn_end_problem,
     EXPIRE_TO_HAND,
@@ -169,7 +169,7 @@ def remove_expired_trainer_effects(state: GameState) -> None:
     state.trainer_effects = tuple(kept)
 
 
-def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[int, PokemonInPlay]] | None:
+def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple | None = None) -> list[tuple[int, PokemonInPlay]] | None:
     """ポケモンチェック（p.323）の始まりと 1 の「指示されたこと」（v0.78 の悪エネルギー）と 2 の「どく」のダメージ（v0.13 の ``engine._pokemon_check`` の前半と同じ）。
 
     ログ ``pokemon_check`` →（v0.78）悪エネルギーの効果（ログ ``darkness_energy_damage``・``darkness_energy_counters``）→ どく状態のポケモンにダメージ（ログ ``poison_damage``）。
@@ -180,20 +180,28 @@ def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[in
     v0.78（docs/darkness-metal-energy-v0.78.md 5 章）: 1 と 2 のあいだのきぜつの判定の時点は決めない（どの時点でも結果が変わらない場合だけを処理する: 両方のプレイヤーの
     ポケモンがきぜつするなら 1・2 を合わせて止める）。［ずらかる］のポケモンの残りHPが、1・2 の途中で「10」になってそのあと変わるなら、はたらく時点で結果が変わるので、
     ダメージを与える前に止める（SC1）。悪エネルギーの効果は、ワザによるダメージではないので「ダメージを受けない」状態・持続する効果（どちらの番でもない。p.323）を
-    見ない（どくと同じ）。受けるダメージを変える常にはたらく特殊能力で量が変わるなら DE1、控えの［ベンチガード］は v0.65 のエンジンの未対応、「悪」「わるい」ポケモンかが
+    見ない（どくと同じ）。受けるダメージを変える常にはたらく特殊能力で量が変わるなら DE1、「悪」「わるい」ポケモンかが
     VS1 で決まらなければ VS1 で、どれもダメージを与える前に止める。鋼エネルギー（NIP1X-010）は悪エネルギーのダメージ（カードごと）・どくのダメージを「-10」する。
 
     v0.91（docs/marker-check-field-reset-v0.91.md 4 章）: 1 の「指示されたこと」に、くろこげマーカーのコイン（ログ ``char_check``）と「うら」の 20 ダメージ（ログ ``char_damage``。
     弱点・抵抗力・特殊能力・その他の効果に関係なく）を加えた。両方のプレイヤーが投げるなら KK1、どのコインの結果でも 1・2 の確かめ（``_pokemon_check_plan``）で止めないことを
     コインの前に確かめる（``_char_coin_stop``）。実際の処理の順番は 悪エネルギー → くろこげマーカー → きのみ → どく。くろこげマーカーがなければ v0.90 までと同じ。
+
+    v0.534（docs/darkness-bench-guard-v0.534.md）: 悪エネルギーのダメージに［ベンチガード］を使えるなら、コイン・ダメージの前に、持ち主に使うかを聞く決定を出して None を返す
+    （``_offer_check_question``）。答えのあとは ``answers``（それまでの答え。``check_answers``）で続ける（ログ ``pokemon_check`` は書き直さない）。
     """
-    state.add_event("pokemon_check")
+    if answers is None:
+        state.add_event("pokemon_check")
+        answers = ()
     order = (state.current_player, 1 - state.current_player)  # ログの順（番を終えたプレイヤーの場から）
     # v0.91（docs/marker-check-field-reset-v0.91.md 4 章）: くろこげマーカーのコイン（1 の「指示されたこと」）。どのコインの結果でも止めないことを、コインを投げる前に確かめる
     chars = char_check_targets(state, order)
+    guards = check_guards(answers)
+    if _offer_check_question(state, order, answers, knockout_check):
+        return None
     char_damages: tuple[tuple[int, int], ...] = ()
     if chars:
-        stop = _char_coin_stop(state, order, chars)
+        stop = _char_coin_stop(state, order, chars, guards)
         if stop is not None:
             halt(state, stop)
             return None
@@ -203,7 +211,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[in
         char_damages = _flip_char_coins(state, chars)
     ko_point: list[int] = []
     double: list[int] = []
-    plan = _pokemon_check_plan(state, order, char_damages, ko_point, knockout_check, double)
+    plan = _pokemon_check_plan(state, order, char_damages, ko_point, knockout_check, double, guards)
     if isinstance(plan, Halt):
         if chars:
             raise RuntimeError(f"くろこげマーカーのコインのあとに止める理由 {plan.code} が見つかった（コインの前にすべての結果を確かめた。エンジンの不具合）")
@@ -222,12 +230,19 @@ def pokemon_check_poison(state: GameState, knockout_check=None) -> list[tuple[in
     for owner, pokemon, uid, kind in penalties:
         if kind == PENALTY_DAMAGE:
             received = non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE)
-            amount = received.amount
+            taken = guards.get(uid, ())  # v0.534: ［ベンチガード］でかわりに受けるサイドン
+            amount = received.amount - DARKNESS_BONUS * len(taken)
             record_non_attack_received(state, owner, pokemon, received)
             pokemon.damage += amount
+            guarded = {"bench_guard": tuple((pid, DARKNESS_BONUS) for pid in taken)} if taken else {}
             state.add_event("darkness_energy_damage", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, energy=uid, amount=amount,
-                            total_damage=pokemon.damage, **received.log())
-            remove_on_damage(state, owner, pokemon, amount)
+                            total_damage=pokemon.damage, **received.log(), **guarded)
+            if amount or not taken:
+                remove_on_damage(state, owner, pokemon, amount)
+            if taken:
+                from .movement import guards_take
+
+                guards_take(state, owner, pokemon.pokemon_id, taken, state.cards[uid].card_id)
         else:
             pokemon.damage += per
             state.add_event("darkness_energy_counters", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, energy=uid, counters=1,
@@ -285,11 +300,98 @@ def _poison_change_log(pokemon: PokemonInPlay, found) -> dict:
     return extra
 
 
+# v0.534（docs/darkness-bench-guard-v0.534.md）: ポケモンチェックの途中の決定。コイン・ダメージの前に、1 つずつ聞く。続きの情報は ``reactions.CHECK`` の (種類, 問い, それまでの答え) だけで、
+# 答えがそろったら、状態を変える処理を止まらずに終える
+CHECK_GUARD = "guard"  # 問い ("guard", 悪エネルギーのカード, 持ち主, 受けるポケモン)。答え ("guard", 悪エネルギーのカード, かわりに受けるサイドンの並び)
+
+
+def check_guards(answers: tuple) -> dict[int, tuple[int, ...]]:
+    """それまでの答えのうち、［ベンチガード］でかわりに受けるサイドン（悪エネルギーのカード → サイドンの並び）。"""
+    return {uid: tuple(taken) for kind, uid, taken in answers if kind == CHECK_GUARD}
+
+
+def _guard_question(state: GameState, order: tuple[int, int], guards: dict[int, tuple[int, ...]]) -> _GuardAsk | None:
+    """実際の処理の順番で、次に聞く［ベンチガード］。なければ None（ダメージの前に止まる理由があるときも None。止めるのは ``_pokemon_check_plan``）。状態を変えない。"""
+    try:
+        _run_penalties(state.clone(), order, _StepOneReading(frozenset()), guards, ask=True)
+    except _GuardAsk as found:
+        return found
+    except UnsupportedError:
+        return None
+    return None
+
+
+def _check_stop(state: GameState, order: tuple[int, int], answers: tuple, knockout_check) -> Halt | None:
+    """``answers`` のあと、残りの問いにどう答えても止まるなら、その理由（最初に見つけたもの）。終わりまで進める答え方があれば None。状態を変えず、乱数を使わない（くろこげマーカーの
+    コインは、どの結果でも止まらないことを確かめる）。"""
+    found = _guard_question(state, order, check_guards(answers))
+    if found is None:
+        chars = char_check_targets(state, order)
+        if chars:
+            return _char_coin_stop(state, order, chars, check_guards(answers))
+        plan = _pokemon_check_plan(state, order, knockout_check=knockout_check, guards=check_guards(answers))
+        return plan if isinstance(plan, Halt) else None
+    first = None
+    for taken in [()] + [(pid,) for pid in found.form[0] if pid not in found.form[2]]:
+        stop = _check_stop(state, order, answers + ((CHECK_GUARD, found.uid, taken),), knockout_check)
+        if stop is None:
+            return None
+        first = first or stop
+    return first
+
+
+def check_question(state: GameState, answers: tuple, knockout_check=None) -> dict | None:
+    """``answers`` のあとに聞く決定の形（``decisions.push_decision`` の引数。``context`` は ``reactions`` が読む）。なければ None。選ぶと対戦が進められなくなる答えは、止める選択にする。"""
+    from .decisions import BENCH_GUARD
+
+    order = (state.current_player, 1 - state.current_player)
+    found = _guard_question(state, order, check_guards(answers))
+    if found is None:
+        return None
+    options, limit, unresolved, code, reason = found.form
+    for pid in options:
+        stop = None if pid in unresolved else _check_stop(state, order, answers + ((CHECK_GUARD, found.uid, (pid,)),), knockout_check)
+        if stop is not None:
+            unresolved, code, reason = (*unresolved, pid), code or stop.code, reason or stop.message
+    extra: tuple = () if not unresolved else (("unresolved_choices", unresolved), ("unresolved_code", code), ("unresolved_reason", reason))
+    return {"kind": BENCH_GUARD, "player": found.owner, "options": options, "min_choices": 0, "max_choices": limit,
+            "context": (("reaction", ("check", (CHECK_GUARD, found.uid, found.owner, found.pid), answers)),) + extra}
+
+
+def _offer_check_question(state: GameState, order: tuple[int, int], answers: tuple, knockout_check) -> bool:
+    """次に聞く決定があれば出して真。どう答えても止まるなら、聞かずに対戦を止めて真。"""
+    from .decisions import BENCH_GUARD, push_decision
+
+    if _guard_question(state, order, check_guards(answers)) is None:
+        return False
+    stop = _check_stop(state, order, answers, knockout_check)
+    if stop is not None:
+        halt(state, stop)
+        return True
+    form = check_question(state, answers, knockout_check)
+    push_decision(state, kind=BENCH_GUARD, player=form["player"], options=form["options"], resume="reaction", min_choices=form["min_choices"], max_choices=form["max_choices"],
+                  context=form["context"])
+    return True
+
+
+def check_answers(state: GameState, decision, choices: tuple[int, ...], knockout_check=None) -> tuple:
+    """ポケモンチェックの途中の決定 ``decision`` の答えを加えた、それまでの答え。選ぶと止まる答えなら ``UnsupportedError``（決定は残る）。"""
+    _, question, answers = decision.context_value("reaction")
+    if set(choices) & set(decision.context_value("unresolved_choices", ())):
+        raise UnsupportedError(decision.context_value("unresolved_code"), decision.context_value("unresolved_reason"))
+    answers += ((CHECK_GUARD, question[1], tuple(choices)),)
+    stop = _check_stop(state, (state.current_player, 1 - state.current_player), answers, knockout_check)
+    if stop is not None:
+        raise UnsupportedError(stop.code, stop.message)
+    return answers
+
+
 DARKNESS_AND_POISON_PATH = "darkness_and_poison"  # v0.351: 両方のきぜつの続行規約の経路（1 に悪エネルギーの効果があり、くろこげマーカーのダメージ・きのみがない）
 
 
 def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: tuple[tuple[int, int], ...] = (),
-                        ko_point: list[int] | None = None, knockout_check=None, double: list[int] | None = None) -> Halt | list[int]:
+                        ko_point: list[int] | None = None, knockout_check=None, double: list[int] | None = None,
+                        guards: dict[int, tuple[int, ...]] | None = None) -> Halt | list[int]:
     """ポケモンチェックの 1・2 を、状態の複製の上で確かめる（v0.91 に ``pokemon_check_poison`` から分けた。中身は v0.82 までと同じ）。止める理由があれば ``Halt``、なければ 1 のあとに
     どく状態のポケモンの番号（2 でダメージを受ける）。``char_damages`` は、くろこげマーカーのコインの「うら」で 1 の中でダメージを受けるポケモンの (番号, 量)。状態を変えない。
 
@@ -304,7 +406,7 @@ def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: 
     # v0.81a（docs/berry-maxhp-fixes-v0.81a.md 2 章）: 1 の「指示されたこと」（悪エネルギーの効果・きのみ）を、決まらない順番の読み方ごとに状態の複製の上で処理し、
     # どの効果もそれを処理する時点の場で判断する（回復の前の場で求めた対象・止める理由を、回復のあとに使い回さない）。結果・止める理由が読み方で変わるなら BY1
     try:
-        readings = _step_one_readings(state, order, char_damages)
+        readings = _step_one_readings(state, order, char_damages, guards or {})
     except UnsupportedError as error:  # v0.82: 順番を比べるきのみが上限より多い（エンジンの未対応）
         return Halt(code=error.code, message=error.message, references=("GR-2000-P323-POKEMON-CHECK", "docs/energy-discard-return-v0.82.md 2 章"))
     stop = _step_one_stop(readings)
@@ -482,7 +584,7 @@ MAX_CHAR_COINS = 6
 CHAR_COIN_LIMIT_CODE = "UNSUPPORTED_POKEMON_CHECK_CHAR_COINS"
 
 
-def _char_coin_stop(state: GameState, order: tuple[int, int], chars: list[tuple[int, PokemonInPlay, int]]) -> Halt | None:
+def _char_coin_stop(state: GameState, order: tuple[int, int], chars: list[tuple[int, PokemonInPlay, int]], guards: dict[int, tuple[int, ...]] | None = None) -> Halt | None:
     """v0.91: くろこげマーカーのコインを投げる前に止める理由。
 
     - 両方のプレイヤーがコインを投げるなら、どちらが先に投げるかは公式ルール 2000.02.14版（p.323。ポケモンチェックはどちらの番でもないので、p.325 の番のプレイヤーが順番を決める規定は
@@ -505,7 +607,7 @@ def _char_coin_stop(state: GameState, order: tuple[int, int], chars: list[tuple[
                     references=("docs/marker-check-field-reset-v0.91.md 4 章",))
     for outcome in itertools.product((False, True), repeat=len(chars)):
         damages = tuple((pokemon.pokemon_id, amount) for (_, pokemon, amount), tails in zip(chars, outcome) if tails)
-        plan = _pokemon_check_plan(state, order, damages)
+        plan = _pokemon_check_plan(state, order, damages, guards=guards)
         if isinstance(plan, Halt):
             sides = "・".join(f"ポケモン {pokemon.pokemon_id} が{'うら' if tails else 'おもて'}" for (_, pokemon, _), tails in zip(chars, outcome))
             return Halt(code=plan.code, message=f"くろこげマーカーのコインが（{sides}）なら: {plan.message}。コインの結果で対戦を止めるかが変わらないよう、コインを投げる前に止める",
@@ -671,8 +773,27 @@ def _berry_plans(state: GameState, order: tuple[int, int], pids: frozenset[int])
     return plans
 
 
-def _run_penalties(state: GameState, order: tuple[int, int], reading: _StepOneReading) -> None:
-    """悪エネルギーの効果を、処理する時点の場で求めて（対象・DE1・［ベンチガード］）、状態の複製の上でのせる。止める理由は ``UnsupportedError``。"""
+class _GuardAsk(Exception):
+    """v0.534: 悪エネルギーのダメージに［ベンチガード］を使えるが、まだ答えがない（``_guard_question`` だけが受ける）。"""
+
+    def __init__(self, uid: int, owner: int, pid: int, form: tuple):
+        super().__init__(uid)
+        self.uid, self.owner, self.pid, self.form = uid, owner, pid, form
+
+
+def _darkness_guard_form(state: GameState, owner: int, pokemon: PokemonInPlay, amount: int) -> tuple | None:
+    """v0.534: 悪エネルギーのダメージ ``amount`` に使える［ベンチガード］の決定の形（``movement.guard_choice``）。なければ None。受けるのが対戦ポケモン・もう HP 以上のポケモンなら聞かない。"""
+    from .movement import guard_choice
+
+    if knocked_by_hp(state, pokemon):
+        return None
+    return guard_choice(state, owner, pokemon, amount, lambda p: None if darkness_received_power_problem(state, p, DARKNESS_BONUS) is not None
+                        else non_attack_received_damage(state, p, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE).amount)
+
+
+def _run_penalties(state: GameState, order: tuple[int, int], reading: _StepOneReading, guards: dict[int, tuple[int, ...]], ask: bool = False) -> None:
+    """悪エネルギーの効果を、処理する時点の場で求めて（対象・DE1）、状態の複製の上でのせる。止める理由は ``UnsupportedError``。v0.534: ``guards`` は、悪エネルギーのカードごとの、
+    ［ベンチガード］でかわりに受けるサイドン（使えない読み方では使わない）。``ask`` なら、まだ答えのない［ベンチガード］で ``_GuardAsk``。"""
     per = state.rules.damage_per_counter
     penalties = darkness_penalties(state, order)
     for owner, pokemon, _, kind in penalties:
@@ -681,10 +802,16 @@ def _run_penalties(state: GameState, order: tuple[int, int], reading: _StepOneRe
         problem = darkness_received_power_problem(state, pokemon, DARKNESS_BONUS)
         if problem is not None:
             raise UnsupportedError(DARKNESS_RECEIVED_POWER_CODE, problem)
-        if state.players[owner].active is not pokemon:
-            bench_guard_outside_attack_check(state, owner, pokemon, non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE).amount)
     for owner, pokemon, uid, kind in penalties:
-        amount = non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE).amount if kind == PENALTY_DAMAGE else per
+        amount = per
+        if kind == PENALTY_DAMAGE:
+            amount = non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE).amount
+            form = _darkness_guard_form(state, owner, pokemon, amount)
+            if form is not None and uid not in guards and ask:
+                raise _GuardAsk(uid, owner, pokemon.pokemon_id, form)
+            for pid in guards.get(uid, ()) if form is not None else ():
+                amount -= DARKNESS_BONUS
+                next(p for p in state.players[owner].bench if p.pokemon_id == pid).damage += DARKNESS_BONUS
         pokemon.damage += amount
         reading.penalties.append((owner, pokemon.pokemon_id, uid, kind, amount))
         reading.track.record(state, order)
@@ -710,7 +837,7 @@ def _run_char(state: GameState, order: tuple[int, int], damages: tuple[tuple[int
 
 
 def _read_step_one(state: GameState, order: tuple[int, int], first: frozenset[int], first_plan: tuple[frozenset[int], ...],
-                   rest_plan: tuple[frozenset[int], ...]) -> _StepOneReading:
+                   rest_plan: tuple[frozenset[int], ...], guards: dict[int, tuple[int, ...]]) -> _StepOneReading:
     reading = _StepOneReading(first)
     reading.plans = (first_plan, rest_plan)
     trial = state.clone()
@@ -719,7 +846,7 @@ def _read_step_one(state: GameState, order: tuple[int, int], first: frozenset[in
     try:
         _run_berry_plan(trial, order, first_plan, reading)
         stage = "darkness"
-        _run_penalties(trial, order, reading)
+        _run_penalties(trial, order, reading, guards)
         stage = "berry"
         after_darkness = trial.clone()
         _run_berry_plan(trial, order, rest_plan, reading)
@@ -741,7 +868,8 @@ def _read_step_one(state: GameState, order: tuple[int, int], first: frozenset[in
 
 
 def _read_step_one_blocks(state: GameState, order: tuple[int, int], blocks: tuple[str, ...], groups: tuple[frozenset[int], ...],
-                          plans: tuple[tuple[frozenset[int], ...], ...], char_damages: tuple[tuple[int, int], ...]) -> _StepOneReading:
+                          plans: tuple[tuple[frozenset[int], ...], ...], char_damages: tuple[tuple[int, int], ...],
+                          guards: dict[int, tuple[int, ...]]) -> _StepOneReading:
     """v0.91: くろこげマーカーのダメージのある 1 の読み方。``groups[i]`` のきのみ（``plans[i]`` の順番）を ``blocks[i]`` の前に、最後の ``groups`` を最後に処理する。途中のまとまり
     （悪エネルギー・くろこげマーカー）のあとに HP 以上で、最後に HP より小さくなるポケモンを ``passed`` に入れる（1 の途中のきぜつの判定の時点で結果が変わる）。"""
     reading = _StepOneReading(groups[0], blocks, groups)
@@ -756,7 +884,7 @@ def _read_step_one_blocks(state: GameState, order: tuple[int, int], blocks: tupl
             _run_berry_plan(trial, order, plans[index], reading)
             stage = block
             if block == "darkness":
-                _run_penalties(trial, order, reading)
+                _run_penalties(trial, order, reading, guards)
             else:
                 _run_char(trial, order, char_damages, reading)
             snapshots.append(trial.clone())
@@ -782,7 +910,7 @@ def _read_step_one_blocks(state: GameState, order: tuple[int, int], blocks: tupl
 
 
 def _char_step_one_readings(state: GameState, order: tuple[int, int], everyone: frozenset[int], has_darkness: bool,
-                            char_damages: tuple[tuple[int, int], ...]) -> list[_StepOneReading]:
+                            char_damages: tuple[tuple[int, int], ...], guards: dict[int, tuple[int, ...]]) -> list[_StepOneReading]:
     """v0.91: くろこげマーカーのダメージのある 1 の読み方。悪エネルギーの効果もあれば、2 つのまとまりの順番（悪エネルギーが先・くろこげマーカーが先）のどちらでも、きのみを
     それぞれのまとまりの前・あいだ・あとのどこで処理するか（きのみの数を k として 3^k 通り）と、まとまりの中のきのみの順番（``_berry_plans``）をすべて比べる。悪エネルギーの
     効果がなければ、くろこげマーカーの前・あとの 2^k 通り。最初は実際の処理の順番（悪エネルギー → くろこげマーカー → きのみ）。悪エネルギーの効果とくろこげマーカーのダメージは、
@@ -796,11 +924,11 @@ def _char_step_one_readings(state: GameState, order: tuple[int, int], everyone: 
         for assignment in assignments:
             groups = tuple(frozenset(pid for pid, slot in zip(ids, assignment) if slot == index) for index in range(slots))
             for plans in itertools.product(*(_berry_plans(state, order, group) for group in groups)):
-                readings.append(_read_step_one_blocks(state, order, blocks, groups, plans, char_damages))
+                readings.append(_read_step_one_blocks(state, order, blocks, groups, plans, char_damages, guards))
     return readings
 
 
-def _step_one_readings(state: GameState, order: tuple[int, int], char_damages: tuple[tuple[int, int], ...] = ()) -> list[_StepOneReading]:
+def _step_one_readings(state: GameState, order: tuple[int, int], char_damages: tuple[tuple[int, int], ...], guards: dict[int, tuple[int, ...]]) -> list[_StepOneReading]:
     """ポケモンチェックの 1 の「指示されたこと」の、比べる読み方（v0.81a。docs/berry-maxhp-fixes-v0.81a.md 2 章）。最初は悪エネルギーが先（実際の処理の順番）。
 
     悪エネルギーの効果どうしは、のせるダメージ・カウンターがほかの悪エネルギーの効果の対象・量を変えないので、まとめて処理する。悪エネルギーの効果は、
@@ -815,7 +943,7 @@ def _step_one_readings(state: GameState, order: tuple[int, int], char_damages: t
     has_darkness = any(state.card_def(uid).is_special_energy and special_energy_effect(state, uid).pokemon_check_penalty
                        for o in order for p in state.players[o].in_play() for uid in p.energy)
     if char_damages:
-        return _char_step_one_readings(state, order, everyone, has_darkness, char_damages)  # v0.91
+        return _char_step_one_readings(state, order, everyone, has_darkness, char_damages, guards)  # v0.91
     subsets = [frozenset()]
     if everyone and has_darkness:
         ids = sorted(everyone)
@@ -824,7 +952,7 @@ def _step_one_readings(state: GameState, order: tuple[int, int], char_damages: t
     for first in subsets:
         for first_plan in _berry_plans(state, order, first):
             for rest_plan in _berry_plans(state, order, everyone - first):
-                readings.append(_read_step_one(state, order, first, first_plan, rest_plan))
+                readings.append(_read_step_one(state, order, first, first_plan, rest_plan, guards))
     return readings
 
 

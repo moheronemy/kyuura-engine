@@ -23782,7 +23782,8 @@ class TakeBenchDamageInstead(PowerEffect):
       決定（``decisions.BENCH_GUARD``）で聞く（``kernel.deal_damage``）。特殊状態の条件は書かれていない（控えは特殊状態にならない）。かがくへんかガス・まきちらせ!ベトベトガス・
       ショックアイで使えない（``catalog.offer_stopped``）。このカード自身が受けるダメージには使わない（かわりに受けるのはこのカード）
     - かわりに受けた 10 で、もう一度［ベンチガード］を使わない（どの順番でも、のるダメージの組み合わせは同じ。実装上の正規化）
-    - ワザでないダメージで聞く決定はエンジンの未対応（``BENCH_GUARD_OUTSIDE_ATTACK_CODE``）
+    - ワザでないダメージは、［おとしあな］（v0.366）・［ヒートプレート］と爆発ジム（v0.371）・［かんでん］（v0.474）・悪エネルギー（v0.534）で聞く。ほかはエンジンの未対応
+      （``BENCH_GUARD_OUTSIDE_ATTACK_CODE``）
     """
 
     amount: int = 10

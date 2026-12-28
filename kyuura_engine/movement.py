@@ -457,6 +457,9 @@ def _guard_form(state: GameState, owner: int, receiver: PokemonInPlay, amount: i
     return tuple(p.pokemon_id for p in guards), min(len(guards), amount // 10), (*knocked, *differs), code, reason
 
 
+guard_choice, guards_take = _guard_form, _guards_take  # v0.534: ポケモンチェックの悪エネルギーのダメージ（``procedures``）でも使う
+
+
 def _offer_sinkhole_guard(state: GameState, reaction: tuple, position: int, key: str) -> None:
     from .conventions import continuation_for_path, record_application
     from .decisions import BENCH_GUARD, push_decision

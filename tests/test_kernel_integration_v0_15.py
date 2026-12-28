@@ -280,7 +280,7 @@ class DependencyTest(unittest.TestCase):
             for node in ast.walk(function)
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "resolution"
         }
-        self.assertEqual(answer_names, {"Context", "RESUMES", "resume_decision"})
+        self.assertEqual(answer_names, {"Context", "RESUMES", "resume_decision", "resume_pokemon_check"})  # v0.534: ポケモンチェックの途中の決定
 
     def test_no_copy_of_the_kernel_remains(self):
         """解決の基盤の実装は ``kyuura_engine/resolution`` だけ（コードの複製がない）。v0.15b〜v0.16c は v0.14 の名前の互換の層
