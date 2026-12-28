@@ -11210,8 +11210,10 @@ def log_problems(state) -> list[str]:
             # v0.59: ［エネエネ］のきぜつは HP によらない。v0.122: ［かせきか］で退化して最大HPが下がったポケモンも、特殊能力の処理のあとのきぜつ
             # v0.352: 処理の終わりに変身の姿が変わったポケモンの、続行規約（TR61）によるきぜつ。すぐ前が、そのポケモンの規約の記録
             # v0.517: 退化したポケモンとの同時のきぜつなら、あいだにほかのきぜつ・同じ規約の記録があってよい
+            # v0.539: 前のきぜつのために続けて書いた記録（消えた効果・手札にもどるエネルギーなど）は、同時のきぜつのあいだにあってよい
             back = next(i for i in range(len(log) - 1, -1, -1) if log[i] is e) - 1
-            while back >= 0 and (log[back]["kind"] == "knock_out" and log[back].get("timing") == e.get("timing")
+            before = next((log[i] for i in range(back, -1, -1) if not _knockout_bookkeeping(log[i])), None)
+            while back >= 0 and (_knockout_bookkeeping(log[back]) or log[back]["kind"] == "knock_out" and log[back].get("timing") == e.get("timing")
                                  or log[back]["kind"] == "convention_applied" and log[back].get("element") in ("trainer_end", "power_end") and log[back].get("pokemon_id") != pid):
                 back -= 1
             form_note = log[back] if back >= 0 else {}
@@ -11243,11 +11245,11 @@ def log_problems(state) -> list[str]:
             # v0.49: 今の姿（「ばける」・［へんしん］）の HP。きぜつのログの順番で［へんしん］の相手が先に場をはなれることがあるので、いちばん上のカードの HP との小さいほう
             # v0.114: 同時のきぜつ（``simultaneous``）は、そのまとまりの最初のきぜつのログの時点の今の姿の HP（エンジンはきぜつの判定の前の場で求める。［へんしん］のメタモンが写した
             # HP 40 のピカチュウと同時にきぜつし、相手が先にログに出ると、メタモン自身の HP 50 で比べていた。v0.114 の L114 対 D49 で初めて起こった）
-            if e.get("simultaneous") and (prior is None or prior["kind"] != "knock_out" or not prior.get("simultaneous")):
+            if e.get("simultaneous") and (before is None or before["kind"] != "knock_out" or not before.get("simultaneous")):
                 ko_batch_hp.clear()
                 ko_batch_hp.update({p: form_def(p).hp for p in in_play if p in top})
             # v0.517: トレーナー・特殊能力のあとの、変身の姿が変わったポケモンの同時のきぜつも同じ（写したポケモンが先にログに出る）
-            if e.get("timing") in ("trainer", "power") and not e.get("simultaneous") and (prior is None or prior["kind"] != "knock_out"):
+            if e.get("timing") in ("trainer", "power") and not e.get("simultaneous") and (before is None or before["kind"] != "knock_out"):
                 ko_batch_hp.clear()
                 ko_batch_hp.update({p: form_def(p).hp for p in in_play if p in top})
             form_hp = ko_batch_hp.get(pid) if (e.get("simultaneous") or form_changed) and pid in ko_batch_hp else (form_def(pid).hp if pid in top else 10 ** 6)
@@ -12289,6 +12291,25 @@ TR151_RULES = {
 NINJA_TRICK_CARDS = frozenset({"PMCG6-083"})  # キョウ秘伝,変わり身の術（バトル場をはなれた時にトラッシュするトレーナー。印刷の文面から。エンジンの登録を読まない）
 S2A_PLAY_AS_CARDS = frozenset({"PMCG1-091", "PMCG3-046"})  # ピッピ人形・なにかの化石（ポケモンとして場に出せるトレーナー）
 S2A_SHORT_ELEMENTS = {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT": "discard_water_energy_cards", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT": "return_energy_cards_to_hand"}
+
+
+def _knockout_bookkeeping(e) -> bool:
+    """v0.539: きぜつの記録のすぐあとに、そのきぜつのためにエンジンが続けて書く記録か。きぜつ・発生源がはなれたことで消えた持続する効果、発生源がはなれた印、手札にもどるリサイクルエネルギー。
+    同時のきぜつでは、1 匹ごとにこれらをはさんで次のきぜつが続く。"""
+    kind = e["kind"]
+    return (kind == "persistent_effect_removed" and e.get("reason") in ("knock_out", "source_left_active", "target_left_active")
+            or kind == "persistent_effect_source_left" or kind == "energy_returned_to_hand" and e.get("cause") == "knock_out")
+
+
+def _knockouts_from(entries) -> list:
+    """v0.539: ``entries`` のはじめから続くきぜつの記録。あいだの ``_knockout_bookkeeping`` の記録は数えずに進む。"""
+    gone = []
+    for e in entries:
+        if e["kind"] == "knock_out":
+            gone.append(e)
+        elif not (gone and _knockout_bookkeeping(e)):
+            break
+    return gone
 
 
 def _attack_end_revert(e: dict) -> bool:
@@ -13654,13 +13675,13 @@ def s2a_problems(state) -> list[str]:
             end = i
             while end < len(log) and replaced(log[end]):
                 end += 1
-            batch, gone = log[i:end], log[end:end + end - i]
+            batch, gone = log[i:end], _knockouts_from(log[end:])
             placed, dropped = (log[i - 2], log[i - 1]) if i >= 2 else ({}, {})
             ok = (placed.get("kind") == "stadium_placed" and dropped.get("kind") == "stadium_discarded" and dropped.get("reason") == "replaced"
                   and all(x.get("player") == placed.get("player") and x.get("card") == dropped.get("card") == placed.get("replaces") for x in batch)
                   and isinstance(_trainer_effect_of(state, dropped["card"]), NamedMaxHpStadium)
                   and len({x.get("pokemon_id") for x in batch}) == len(batch) == len(gone) and all(x["kind"] == "knock_out" and x.get("timing") == "trainer" for x in gone)
-                  and sorted(x["player"] for x in gone) == sorted(x.get("target_owner") for x in batch) and not (len(log) > end + len(gone) and log[end + len(gone)]["kind"] == "knock_out"))
+                  and sorted(x["player"] for x in gone) == sorted(x.get("target_owner") for x in batch))
             if not ok:
                 problems.append(f"{where} の {i} 番の、スタジアムが入れかわって最大HP が下がったポケモンのきぜつの規約の記録（{len(batch)} つ）が、スタジアム・きぜつの記録と合わない")
             i = end
@@ -14129,12 +14150,7 @@ def s2a_problems(state) -> list[str]:
             if ok and element == "attack_end_knocked_out":
                 # v0.453（TR136）: 記録のプレイヤーのワザの終わり。記録のすぐあと（ほかの規約の記録を除く）に、そのワザのきぜつが続き、記録のポケモンの持ち主のポケモンをふくむ。1 匹に 1 回
                 start = next((x for x in reversed(log[:i]) if x["kind"] in ("attack", "turn_start")), {})
-                gone = []
-                for x in log[i + 1:]:
-                    if x["kind"] == "knock_out":
-                        gone.append(x)
-                    elif x["kind"] != "convention_applied" or gone:
-                        break
+                gone = _knockouts_from(log[next((j for j in range(i + 1, len(log)) if log[j]["kind"] != "convention_applied"), len(log)):])
                 batch = [x for x in log if x["kind"] == "convention_applied" and x.get("element") == element and x.get("turn") == e.get("turn")]
                 ok = (start.get("kind") == "attack" and start.get("player") == player and type(e["source"]) is str and "#" in e["source"]
                       and len({x.get("pokemon_id") for x in batch}) == len(batch) and all(x.get("timing") is None for x in gone)
@@ -14148,11 +14164,7 @@ def s2a_problems(state) -> list[str]:
                 while end < len(log) and same(log[end]):
                     end += 1
                 batch = log[first:end]
-                gone = []
-                for x in log[end:]:
-                    if x["kind"] != "knock_out" or not x.get("simultaneous"):
-                        break
-                    gone.append(x)
+                gone = list(itertools.takewhile(lambda x: x.get("simultaneous"), _knockouts_from(log[end:])))
                 ok = (any(x["kind"] == "attack" and x.get("turn") == e.get("turn") and x.get("player") == player for x in log[:first])
                       and len({x.get("pokemon_id") for x in batch}) == len(batch) < len(gone)
                       and all(sum(k["player"] == side for k in gone) >= sum(x.get("target_owner") == side for x in batch) for side in (0, 1)))
@@ -14175,11 +14187,7 @@ def s2a_problems(state) -> list[str]:
                 # （あいだにあってよいのは、出たポケモンへの［まきびし］と、ベンチにもどったときの記録だけ）
                 last = max((j for j in range(i) if log[j]["kind"] in ("retreat", "turn_start", "knock_out")), default=0)
                 first = next((j for j in range(i, len(log)) if log[j]["kind"] == "knock_out"), len(log))
-                gone = []
-                for x in log[first:]:
-                    if x["kind"] != "knock_out":
-                        break
-                    gone.append(x)
+                gone = _knockouts_from(log[first:])
                 batch = [x.get("pokemon_id") for x in log[last:first] if x["kind"] == "convention_applied" and x.get("element") == element]
                 mine = [x["pokemon"] for x in gone if x["player"] == owner]
                 ok = (log[last]["kind"] == "retreat" and log[last]["player"] == player and len(set(batch)) == len(batch) == len(gone) and len(mine) == 1
@@ -14188,12 +14196,8 @@ def s2a_problems(state) -> list[str]:
             elif ok and element == "check_source_knocked_out":
                 # v0.352: ポケモンチェックのきぜつの処理。記録のすぐあとに、記録の数より多いポケモンチェックのきぜつが続き、記録の持ち主のポケモンのきぜつをふくむ
                 batch = [x for x in log[i:] if x["kind"] == "convention_applied"]
-                gone = []
-                for x in log[i + 1:]:
-                    if x["kind"] == "knock_out" and x.get("timing") == "pokemon_check":
-                        gone.append(x)
-                    elif x["kind"] != "convention_applied" or gone:
-                        break
+                gone = _knockouts_from(log[next((j for j in range(i + 1, len(log)) if log[j]["kind"] != "convention_applied"), len(log)):])
+                gone = list(itertools.takewhile(lambda x: x.get("timing") == "pokemon_check", gone))
                 last = max((j for j in range(i) if log[j]["kind"] in ("pokemon_check", "turn_start")), default=None)
                 ok = last is not None and log[last]["kind"] == "pokemon_check" and len(gone) > 1 and bool(batch) and any(x["player"] == owner for x in gone)
             else:
