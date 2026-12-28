@@ -167,6 +167,8 @@ from .effects import (
     copied_shapeshifts,
     copied_scare_lookup,
     copied_scares,
+    copied_wind_lookup,
+    copied_winds,
     copied_super_power_lookup,
     copied_super_powers,
     revived_basic_copies,
@@ -1070,6 +1072,7 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         # v0.520（docs/super-transform-again-record-v0.520.md）: 同じポケモンをもう一度選んだ［すごいへんしん］も、1 回ごとに記録する
         chosen_again = {(e["pokemon_id"], e["source_pokemon_id"]) for e in new.log[len(state.log):] if e["kind"] == "super_transform"}
         for found_in, lookup_in in ((copied_shapeshifts, copied_shapeshift_lookup), (copied_transforms, copied_transform_lookup), (copied_super_powers, copied_super_power_lookup), (copied_scares, copied_scare_lookup),
+                                    (copied_winds, copied_wind_lookup),  # v0.547: ［きせきのかぜ］を持つカードの姿
                                     (revived_basic_copies, revived_basic_lookup)):  # v0.404（docs/play-convention-tr103-v0.404.md）: 「たねポケモン」としてあつかう進化カードの姿
             copied = found_in(new)
             if copied and lookup_in(new) is not None:

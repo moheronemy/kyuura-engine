@@ -1,0 +1,50 @@
+{
+ "format": "kyuura-play-convention-tr157/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr157-v0.547.md",
+ "branch": "claude/ad8-copied-miraculous-wind-v0547",
+ "base_commit": "0c719aa",
+ "engine_version": "0.547.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD8",
+  "statements": [
+   "案 A: 書いてあるとおりはたらく。カイリューの［きせきのかぜ］も同時にはたらいているので、2 つあっても効果は 1 つのときと同じになる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-POWERS-WIND-WORKS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:9f9193130ab1b3088ee31430ffb7cf3f0e975b841a05ce90c2c88a906eb6d4a2",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_shapeshift",
+   "copied_super_transform_power",
+   "copied_scare",
+   "copied_miraculous_wind"
+  ],
+  "rulings": "TF1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target"
+  ],
+  "replaces": "PC-COPIED-POWERS-SCARE-WORKS"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR157",
+  "version": 1,
+  "digest": "sha256:408dfa200f5815014a6e6989005a09a288a4d873afdef2419ec5d6fd677d0cff",
+  "members": 115,
+  "based_on": "CS-KYUURA-PLAY-TR156@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
