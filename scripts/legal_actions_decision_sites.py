@@ -266,6 +266,7 @@ AUDIT = {
     ('opponent_hand_to_bench', 'kyuura_engine/effects.py', 'LookOpponentHandThenBenchBasics', 'resolve'): ('started_search', 'unconfirmed'),
     ('opponent_hand_to_bench', 'kyuura_engine/resolution/programs.py', 'EachPlayerHandToBench', '_stage'): ('started_search', 'unconfirmed'),
     ('opponent_hand_to_bench', 'kyuura_engine/resolution/programs.py', 'OpponentHandToBenchThenSwitch', 'run'): ('started_search', 'single'),
+    ('opponent_hand_to_bench', 'kyuura_engine/resolution/programs.py', 'OpponentHandToBenchThenSwitch', '_offer_entry_power'): ('started_search', 'single'),  # v0.549: 止めておくワザの続き（プレイヤーには出さない）
     ('opponent_hand_to_deck', 'kyuura_engine/effects.py', 'CoinLookOpponentHandMayReturnTrainer', 'resolve'): ('started_search', 'single'),
     ('opponent_hand_to_deck', 'kyuura_engine/effects.py', 'LookOpponentHandReturnOneThenMayDraw', 'resolve'): ('started_search', 'single'),
     ('opponent_hand_to_deck', 'kyuura_engine/effects.py', 'OpponentHandTrainerToDeck', 'resolve'): ('started_search', 'single'),

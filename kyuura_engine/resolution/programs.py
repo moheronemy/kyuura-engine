@@ -17879,6 +17879,22 @@ def attack_hand_bench_minefield(state: GameState, owner: int):
     return continuation_for(state, E.ATTACK_HAND_BENCH_REACTION_CODE)
 
 
+ATTACK_HAND_ENTRY_POWER_PATH = "entry_power"  # v0.549: HB1 の続行規約の経路（ワザで手札から出したポケモンの、場に出た時の特殊能力）
+
+
+def attack_hand_entry_power(state: GameState, uid: int):
+    """v0.549（docs/play-convention-tr159-v0.549.md。HB1。決定用の一覧の AD5）: 「ぶきみなとおぼえ」で手札から出すカード ``uid`` の、場に出た時の特殊能力の機会を、出したすぐあと・入れ替える前に
+    持ち主に聞く続行規約の照会の結果。次の場面は、別の問いがかかわるので None（今までどおり止める）: ロケット団の爆発ジムがある（同じ時点のコインとの順番）・使うと番が終わる特殊能力・かならず
+    はたらく特殊能力・姿を固定しているポケモンがいる（ワザの途中に、特殊能力の処理の終わりがはさまる）。状態を変えない。"""
+    from ..conventions import continuation_for_path
+
+    found = E.entry_power(state, uid)
+    effect = None if found is None else found[1]
+    if effect is None or getattr(effect, "ends_turn", False) or effect.forced or state.frozen_forms or E.stadium_of(state, E.BenchEntryDamageStadium) is not None:
+        return None
+    return continuation_for_path(state, E.ATTACK_HAND_BENCH_REACTION_CODE, ATTACK_HAND_ENTRY_POWER_PATH)
+
+
 def attack_hand_bench_reaction(state: GameState, owner: int) -> str | None:
     """v0.121（HB1）: プレイヤー ``owner`` の手札のたね・ベイビィポケモンをワザの効果でベンチに出すとき、手札から出したことへの場の反応・特殊能力を止める効果の範囲がかかわるなら、その名前
     （公開の情報だけで決める。手札の中身によらない）。なければ None。状態を変えない。"""
@@ -17957,7 +17973,7 @@ class OpponentHandToBenchThenSwitch(Element):
             attacker = run.attacker()
             state.add_event("attack_bench_from_hand_none", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id, effect=str(run.key), owner=opponent)
             return False
-        stops = () if run.res.dry_run else hand_entry_power_cards(state, candidates)
+        stops = () if run.res.dry_run else tuple(uid for uid in hand_entry_power_cards(state, candidates) if attack_hand_entry_power(state, uid) is None)
         if len(stops) == len(candidates):
             raise HiddenChoiceDeadEnd(E.ATTACK_HAND_BENCH_REACTION_CODE, E.ATTACK_HAND_BENCH_REACTION_REASON)  # v0.501: ちょうど 1 枚なので、答えのない決定を出さない
         run.suspend(kind=OPPONENT_HAND_TO_BENCH, player=run.player, options=candidates,
@@ -17967,14 +17983,47 @@ class OpponentHandToBenchThenSwitch(Element):
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         state = run.state
         opponent = 1 - run.player
+        entered = decision.context_value("entered")
+        if entered is not None:
+            # v0.549: 場に出た時の特殊能力の機会と処理のあと（``reactions.ATTACK`` の続き。プレイヤーの決定ではない）
+            self._switch(run, opponent, entered)
+            return
         if decision.context_value("owner") != opponent or len(choices) != 1 or choices[0] not in E.hand_baby_or_basic(state, opponent):
             raise RuntimeError(f"ぶきみなとおぼえで選んだカード {choices} が、相手の手札のたね・ベイビィポケモンではない（エンジンの不具合）")
         if len(state.players[opponent].bench) >= bench_limit(state, opponent):
             raise RuntimeError("ぶきみなとおぼえの決定のあとに、相手のベンチの空きがなくなった（エンジンの不具合）")
+        lookup = None if run.res.dry_run else attack_hand_entry_power(state, choices[0])
         (placed,) = place_from_hand_in_attack(run, opponent, choices, run.player)
+        if lookup is not None and self._offer_entry_power(run, opponent, placed, lookup):
+            return
+        self._switch(run, opponent, placed.pokemon_id)
+
+    @staticmethod
+    def _offer_entry_power(run: AttackRun, opponent: int, placed: PokemonInPlay, lookup) -> bool:
+        """v0.549: 出したポケモンの持ち主に、場に出た時の特殊能力を使うかを聞く（決定 ``ENTRY_POWER``）。聞いたら真。ワザの続きは、決定の続き（``reactions.ATTACK``）に持たせる。"""
+        from .. import reactions
+        from ..conventions import record_application
+
+        state = run.state
+        phase = state.phase
+        run.suspend(kind=OPPONENT_HAND_TO_BENCH, player=run.player, options=(placed.pokemon_id,), extra=(("owner", opponent), ("entered", placed.pokemon_id)))
+        waiting = state.decision
+        state.decision, state.phase = None, phase
+        if not E.offer_entry_power(state, opponent, placed, from_hand=True):
+            run.suspended = None
+            return False  # かがくへんかガスで消えているなど、機会がない。ワザを止めずに続ける
+        reactions.attach_followup(state, ((reactions.ATTACK, (waiting.kind, waiting.player, waiting.options, waiting.min_choices, waiting.max_choices, waiting.resume, waiting.context)),))
+        record_application(state, lookup, player=run.player, source=str(run.key), target_owner=opponent, pokemon_id=placed.pokemon_id, element=ATTACK_HAND_ENTRY_POWER_PATH)
+        return True
+
+    @staticmethod
+    def _switch(run: AttackRun, opponent: int, entered: int) -> None:
+        """出したポケモン（番号 ``entered``）を、相手の対戦ポケモンと入れ替える。"""
+        state = run.state
         p = state.players[opponent]
         old = p.active
-        if not any(pokemon is placed for pokemon in p.bench):
+        placed = next((pokemon for pokemon in p.bench if pokemon.pokemon_id == entered), None)
+        if placed is None:
             ForceSwitch._skip(run, old, E.NO_BENCH)
             return
         if _leave_prevented(run, opponent, old, E.LEAVE_FORCED_SWITCH, None):

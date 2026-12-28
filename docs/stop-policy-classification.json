@@ -3309,6 +3309,25 @@
     "continuation_agreements（AGR-PLAY-TR158-* の 2 項目。項目ごとの出典 source）"
    ],
    "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
+  },
+  {
+   "version": "0.549.0",
+   "work": "「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える続行規約 1 件（HB1。決定用の一覧の AD5）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR159@1）",
+   "document": "docs/play-convention-tr159-v0.549.md",
+   "base": {
+    "commit": "099e68a",
+    "branch_of_base": "main（0.548.0）"
+   },
+   "approval": "利用者の採用は continuation_agreements の AGR-PLAY-TR159-* の 2 項目（2026-12-28。続行側の集合の規約の採用で、公式の裁定・kyuura の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた",
+   "changed_entries": [
+    "decision_status（DEC-TIMING-READINGS の合意・注記）",
+    "UNRESOLVED_ATTACK_HAND_BENCH_REACTION の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）",
+    "停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）"
+   ],
+   "new_entries": [
+    "continuation_agreements（AGR-PLAY-TR159-* の 2 項目。項目ごとの出典 source）"
+   ],
+   "unchanged": "研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない"
   }
  ],
  "counts_at_classification": {
@@ -7064,6 +7083,28 @@
     },
     "statement": "PC-FACE-DOWN-DARKNESS-REVEALED@1: マチスの秘策でうらにしてベンチに出したカードに、ポケモンチェックのたびの効果のある悪エネルギーがついているとき、ポケモンチェックの始めにそのカードをおもてにし（「たねポケモン」でなければ、ついているカードごとトラッシュする）、おもてのカードで「悪」「わるい」ポケモンかを判断する。",
     "reading": "停止コード UNRESOLVED_SECRET_PLAN_HIDDEN_PROPERTY（FD1）で止める場面のうち、ポケモンチェックの悪エネルギー（effects.darkness_exempt）。ほかの項目を読む場面・厳密側の停止は active のまま"
+   },
+   {
+    "id": "AGR-PLAY-TR159-SET",
+    "source": {
+     "by": "user",
+     "on": "2026-12-28",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD5 の案 A: 出したすぐあと、入れ替える前に、そのポケモンの持ち主が使うかを決める。入れ方は続行規約・1 項目 1 版。規約 PC-ATTACK-HAND-BENCH-REACTIONS@1・集合 CS-KYUURA-PLAY-TR159@1・TR159 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR159@1（CS-KYUURA-PLAY-TR158@1 の 116 規約のうち、PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1 をこの規約に入れかえた 116 規約）を登録する。完成したプレイ用とは表示しない。",
+    "reading": "conventions.SETS の CS-KYUURA-PLAY-TR159@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"
+   },
+   {
+    "id": "AGR-PLAY-TR159-ATTACK-HAND-BENCH-REACTIONS",
+    "source": {
+     "by": "user",
+     "on": "2026-12-28",
+     "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD5 の案 A: 出したすぐあと、入れ替える前に、そのポケモンの持ち主が使うかを決める。入れ方は続行規約・1 項目 1 版。規約 PC-ATTACK-HAND-BENCH-REACTIONS@1・集合 CS-KYUURA-PLAY-TR159@1・TR159 を明示選択した対戦だけで有効）",
+     "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"
+    },
+    "statement": "PC-ATTACK-HAND-BENCH-REACTIONS@1: ワザの効果で相手の手札からベンチに出したポケモンが「手札から場に出したとき」に使える特殊能力を持つなら、出したすぐあと、対戦ポケモンと入れ替える前に、そのポケモンの持ち主が使うかを決める。ほかの場面は、PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1 と同じ。",
+    "reading": "停止コード UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）で止める箇所のうち、v0.473 の場面と、programs.OpponentHandToBenchThenSwitch（経路 entry_power）。ほかの場面・厳密側の停止は active のまま"
    }
   ]
  },
@@ -8131,11 +8172,11 @@
     "current_sites": 634,
     "inventory_refs": 590,
     "new_since_inventory": [
-     "kyuura_engine/conventions.py:6845",
-     "kyuura_engine/conventions.py:6870",
-     "kyuura_engine/conventions.py:6909",
-     "kyuura_engine/conventions.py:6912",
-     "kyuura_engine/conventions.py:6889",
+     "kyuura_engine/conventions.py:6883",
+     "kyuura_engine/conventions.py:6908",
+     "kyuura_engine/conventions.py:6947",
+     "kyuura_engine/conventions.py:6950",
+     "kyuura_engine/conventions.py:6927",
      "kyuura_engine/effects.py:9294",
      "kyuura_engine/effects.py:13717",
      "kyuura_engine/effects.py:22775",
@@ -9316,9 +9357,10 @@
     "AGR-PLAY-TR75-SINKHOLE-BENCH-GUARD-AFTER-SWITCH",
     "AGR-PLAY-TR98-SCRAM-TOGETHER",
     "AGR-PLAY-TR139-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT",
-    "AGR-PLAY-TR155-SCRAM-DURING-POKEMON-CHECK"
+    "AGR-PLAY-TR155-SCRAM-DURING-POKEMON-CHECK",
+    "AGR-PLAY-TR159-ATTACK-HAND-BENCH-REACTIONS"
    ],
-   "note": "v0.281: UNRESOLVED_DARK_PULSE_TIMING（DP1）の、ダメージの要素を無効にしたあとの 1 か所を、続行側の集合 CS-KYUURA-PLAY-TR32@1 の規約 PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま。v0.290: UNRESOLVED_DISCARD_ENERGY_TIMING（HC1。「はがしてすてる」・「はがして手札にもどす」の時点）を、CS-KYUURA-PLAY-TR40@1 の規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT@1（はがすのはワザの効果。コインでワザが失敗したら、はがさない）として採用。相手のワザとして使うときの不足の読み・厳密側は未決のまま。v0.295: UNRESOLVED_TIME_TRAVEL_TIMING（TW1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR45@1 の規約 PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま。v0.353: UNRESOLVED_RETREAT_REACTION_TIMING（RR1）のうち、「おいうち」のダメージの場所を、CS-KYUURA-PLAY-TR62@1 の規約 PC-PURSUIT-AFTER-SWITCH@1（入れ替えのあと、ベンチで受ける）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.354: UNRESOLVED_SCRAM_POWER_RESTORED（SC2）を、CS-KYUURA-PLAY-TR63@1 の規約 PC-SCRAM-NOT-ON-POWER-RETURN@1（力がもどっても、はたらかない）として採用。厳密側は未決のまま。v0.359: UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT（DR8）を、CS-KYUURA-PLAY-TR68@1 の規約 PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1（説明どおりコインを投げ、トラッシュする）として採用。厳密側は未決のまま。v0.366: UNRESOLVED_SINKHOLE_TIMING（SH1）のうち、［ベンチガード］を使えるかを、CS-KYUURA-PLAY-TR75@1 の規約 PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH@1（入れ替えのあとなので、使える）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.394: UNRESOLVED_SCRAM_TIMING#command（SC1）のうち、1 つのワザで 2 匹以上の［ずらかる］が同時にはたらく場面を、CS-KYUURA-PLAY-TR98@1 の規約 PC-SCRAM-TOGETHER@1（ワザのダメージをすべて与えたあと、2 匹とも山札にもどし、まとめて 1 回切る。v0.326 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.462: UNRESOLVED_BALLOON_BERRY_FAILED_RETREAT（BB1）のうち、ふうせんのみをつけた、こんらん状態のポケモンの「にげる」を、CS-KYUURA-PLAY-TR139@1 の規約 PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT@1（失敗しても、トラッシュする。エネルギーは要らない。そのポケモンは、その番はもう「にげる」を宣言できない）として採用。ほかの場面・厳密側は未決のまま。v0.545: UNRESOLVED_SCRAM_TIMING#pokemon-check（SC1）のうち、ポケモンチェックの 1・2 の途中で残りHPが「10」になる場面を、CS-KYUURA-PLAY-TR155@1 の規約 PC-SCRAM-DURING-POKEMON-CHECK@1（「10」になった時点ではたらく。残りの悪エネルギー・きのみ・「どく」は、オコリザルがいないので処理しない）として採用。ほかの場面・厳密側は未決のまま",
+   "note": "v0.281: UNRESOLVED_DARK_PULSE_TIMING（DP1）の、ダメージの要素を無効にしたあとの 1 か所を、続行側の集合 CS-KYUURA-PLAY-TR32@1 の規約 PC-DARK-PULSE-VOIDED-COIN-FLIPPED@1（コインを説明どおり投げ、結果は使わない）として採用。DP1 のほかの場面（同じワザの 2 つめのダメージ・自分の場へのダメージ・2 段階までに 0 以下・受けないことになりうる・6 段階の順番・ワザの枠でないダメージ）・ほかの時点の読み方・厳密側は未決のまま。v0.290: UNRESOLVED_DISCARD_ENERGY_TIMING（HC1。「はがしてすてる」・「はがして手札にもどす」の時点）を、CS-KYUURA-PLAY-TR40@1 の規約 PC-ENERGY-REMOVAL-AS-ATTACK-EFFECT@1（はがすのはワザの効果。コインでワザが失敗したら、はがさない）として採用。相手のワザとして使うときの不足の読み・厳密側は未決のまま。v0.295: UNRESOLVED_TIME_TRAVEL_TIMING（TW1）のうち、ワザの要素の対象の経路を、CS-KYUURA-PLAY-TR45@1 の規約 PC-TIME-TRAVEL-COIN-AT-HP-ZERO@1（残りHPがなくなった時点で［ときわたり］のコインを投げる）として採用。TW1 のほかの経路・TW2・厳密側は未決のまま。v0.326: UNRESOLVED_SCRAM_TIMING（SC1）のうち、相手のワザの残りの要素がある経路を、CS-KYUURA-PLAY-TR48@1 の規約 PC-SCRAM-AT-REMAINING-HP@1（残りHPが「10」になった時点ではたらく）として採用。SC1 のほかの経路・厳密側は未決のまま。v0.353: UNRESOLVED_RETREAT_REACTION_TIMING（RR1）のうち、「おいうち」のダメージの場所を、CS-KYUURA-PLAY-TR62@1 の規約 PC-PURSUIT-AFTER-SWITCH@1（入れ替えのあと、ベンチで受ける）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.354: UNRESOLVED_SCRAM_POWER_RESTORED（SC2）を、CS-KYUURA-PLAY-TR63@1 の規約 PC-SCRAM-NOT-ON-POWER-RETURN@1（力がもどっても、はたらかない）として採用。厳密側は未決のまま。v0.359: UNRESOLVED_ENERGY_DRAIN_ATTACKER_KNOCKED_OUT（DR8）を、CS-KYUURA-PLAY-TR68@1 の規約 PC-ENERGY-DRAIN-KNOCKED-OUT-SOURCE@1（説明どおりコインを投げ、トラッシュする）として採用。厳密側は未決のまま。v0.366: UNRESOLVED_SINKHOLE_TIMING（SH1）のうち、［ベンチガード］を使えるかを、CS-KYUURA-PLAY-TR75@1 の規約 PC-SINKHOLE-BENCH-GUARD-AFTER-SWITCH@1（入れ替えのあとなので、使える）として採用。こんらん状態の「にげる」・厳密側は未決のまま。v0.394: UNRESOLVED_SCRAM_TIMING#command（SC1）のうち、1 つのワザで 2 匹以上の［ずらかる］が同時にはたらく場面を、CS-KYUURA-PLAY-TR98@1 の規約 PC-SCRAM-TOGETHER@1（ワザのダメージをすべて与えたあと、2 匹とも山札にもどし、まとめて 1 回切る。v0.326 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま。v0.462: UNRESOLVED_BALLOON_BERRY_FAILED_RETREAT（BB1）のうち、ふうせんのみをつけた、こんらん状態のポケモンの「にげる」を、CS-KYUURA-PLAY-TR139@1 の規約 PC-BALLOON-BERRY-DISCARDED-ON-FAILED-RETREAT@1（失敗しても、トラッシュする。エネルギーは要らない。そのポケモンは、その番はもう「にげる」を宣言できない）として採用。ほかの場面・厳密側は未決のまま。v0.545: UNRESOLVED_SCRAM_TIMING#pokemon-check（SC1）のうち、ポケモンチェックの 1・2 の途中で残りHPが「10」になる場面を、CS-KYUURA-PLAY-TR155@1 の規約 PC-SCRAM-DURING-POKEMON-CHECK@1（「10」になった時点ではたらく。残りの悪エネルギー・きのみ・「どく」は、オコリザルがいないので処理しない）として採用。ほかの場面・厳密側は未決のまま。v0.549: UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）のうち、「ぶきみなとおぼえ」で手札から出したポケモンの、場に出た時の特殊能力の機会を、CS-KYUURA-PLAY-TR159@1 の規約 PC-ATTACK-HAND-BENCH-REACTIONS@1（出したすぐあと、入れ替える前に、そのポケモンの持ち主が使うかを決める。v0.473 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま",
    "document": "docs/stop-policy-decisions.md"
   },
   "DEC-NULLIFIED-COINS": {
@@ -9798,11 +9840,11 @@
   "internal_guard_sites_current": 638,
   "internal_guard_sites_matched_to_inventory": 592,
   "internal_guard_sites_new_since_inventory": [
-   "kyuura_engine/conventions.py:6845",
-   "kyuura_engine/conventions.py:6870",
-   "kyuura_engine/conventions.py:6909",
-   "kyuura_engine/conventions.py:6912",
-   "kyuura_engine/conventions.py:6889",
+   "kyuura_engine/conventions.py:6883",
+   "kyuura_engine/conventions.py:6908",
+   "kyuura_engine/conventions.py:6947",
+   "kyuura_engine/conventions.py:6950",
+   "kyuura_engine/conventions.py:6927",
    "kyuura_engine/effects.py:9294",
    "kyuura_engine/effects.py:13717",
    "kyuura_engine/effects.py:22775",
@@ -10681,15 +10723,17 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:5618",
+    "kyuura_engine/conventions.py:6136",
     "kyuura_engine/effects.py:48858",
     "kyuura_engine/resolution/questions.py:447"
    ],
-   "implementation_sites_total": 3,
+   "implementation_sites_total": 4,
    "current_stop": [
     {
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:5618",
+      "kyuura_engine/conventions.py:6136",
       "kyuura_engine/effects.py:48858",
       "kyuura_engine/resolution/questions.py:447"
      ],
@@ -10698,7 +10742,7 @@
    ],
    "tests": {
     "assert_like_lines": 1,
-    "mention_lines": 6,
+    "mention_lines": 7,
     "files": [
      "tests/log_audit.py",
      "tests/test_eerie_howl_dead_end_v0_501.py",
@@ -13642,7 +13686,7 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:1588",
     "kyuura_engine/effects.py:50058",
-    "kyuura_engine/engine.py:6501",
+    "kyuura_engine/engine.py:6520",
     "kyuura_engine/resolution/questions.py:490"
    ],
    "implementation_sites_total": 4,
@@ -13652,7 +13696,7 @@
      "sites": [
       "kyuura_engine/conventions.py:1588",
       "kyuura_engine/effects.py:50058",
-      "kyuura_engine/engine.py:6501",
+      "kyuura_engine/engine.py:6520",
       "kyuura_engine/resolution/questions.py:490"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -13690,7 +13734,7 @@
     "evidence": [
      "kyuura_engine/conventions.py:1588",
      "kyuura_engine/effects.py:50058",
-     "kyuura_engine/engine.py:6501"
+     "kyuura_engine/engine.py:6520"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -14988,7 +15032,7 @@
     {
      "mechanism": "deferred_interruption",
      "sites": [
-      "kyuura_engine/resolution/programs.py:18219"
+      "kyuura_engine/resolution/programs.py:18268"
      ],
      "basis": "static: Halt(code=…)・check_quantity(code=…) の定数"
     },
@@ -16314,7 +16358,7 @@
     "kyuura_engine/engine.py:1675",
     "kyuura_engine/engine.py:1688",
     "kyuura_engine/evolution.py:112",
-    "kyuura_engine/reactions.py:714"
+    "kyuura_engine/reactions.py:722"
    ],
    "implementation_sites_total": 21,
    "current_stop": [
@@ -16332,7 +16376,7 @@
       "kyuura_engine/engine.py:1675",
       "kyuura_engine/engine.py:1688",
       "kyuura_engine/evolution.py:112",
-      "kyuura_engine/reactions.py:714"
+      "kyuura_engine/reactions.py:722"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -27250,7 +27294,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/reactions.py:77",
+    "kyuura_engine/reactions.py:80",
     "kyuura_engine/resolution/questions.py:433"
    ],
    "implementation_sites_total": 2,
@@ -27258,7 +27302,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/reactions.py:77",
+      "kyuura_engine/reactions.py:80",
       "kyuura_engine/resolution/questions.py:433"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -27396,7 +27440,7 @@
     "unverified_scope": "公式資料に記述がないことの再確認、kyuura の固定コミットより後の記録"
    },
    "implementation_sites": [
-    "kyuura_engine/reactions.py:82",
+    "kyuura_engine/reactions.py:85",
     "kyuura_engine/resolution/questions.py:436"
    ],
    "implementation_sites_total": 2,
@@ -27404,7 +27448,7 @@
     {
      "mechanism": "command_rejection",
      "sites": [
-      "kyuura_engine/reactions.py:82",
+      "kyuura_engine/reactions.py:85",
       "kyuura_engine/resolution/questions.py:436"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -34816,8 +34860,8 @@
    },
    "implementation_sites": [
     "kyuura_engine/conventions.py:63",
-    "kyuura_engine/conventions.py:6786",
-    "kyuura_engine/conventions.py:6858"
+    "kyuura_engine/conventions.py:6824",
+    "kyuura_engine/conventions.py:6896"
    ],
    "implementation_sites_total": 3,
    "current_stop": [
@@ -34825,8 +34869,8 @@
      "mechanism": "command_rejection",
      "sites": [
       "kyuura_engine/conventions.py:63",
-      "kyuura_engine/conventions.py:6786",
-      "kyuura_engine/conventions.py:6858"
+      "kyuura_engine/conventions.py:6824",
+      "kyuura_engine/conventions.py:6896"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
     }
@@ -36160,7 +36204,7 @@
     "kyuura_engine/effects.py:3716",
     "kyuura_engine/resolution/flow.py:191",
     "kyuura_engine/resolution/preflight.py:1",
-    "kyuura_engine/resolution/programs.py:18240",
+    "kyuura_engine/resolution/programs.py:18289",
     "kyuura_engine/resolution/programs.py:3377",
     "kyuura_engine/resolution/v013_checks.py:1"
    ],
@@ -36172,7 +36216,7 @@
       "kyuura_engine/effects.py:3716",
       "kyuura_engine/resolution/flow.py:191",
       "kyuura_engine/resolution/preflight.py:1",
-      "kyuura_engine/resolution/programs.py:18240",
+      "kyuura_engine/resolution/programs.py:18289",
       "kyuura_engine/resolution/programs.py:3377",
       "kyuura_engine/resolution/v013_checks.py:1"
      ],

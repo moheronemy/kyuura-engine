@@ -2340,6 +2340,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-FACE-DOWN-DARKNESS-REVEALED@1: マチスの秘策でうらにしてベンチに出したカードに、ポケモンチェックのたびの効果のある悪エネルギーがついているとき、ポケモンチェックの始めにそのカードをおもてにし（「たねポケモン」でなければ、ついているカードごとトラッシュする）、おもてのカードで「悪」「わるい」ポケモンかを判断する。",
      "reading": "停止コード UNRESOLVED_SECRET_PLAN_HIDDEN_PROPERTY（FD1）で止める場面のうち、ポケモンチェックの悪エネルギー（effects.darkness_exempt）。ほかの項目を読む場面・厳密側の停止は active のまま"},
 ]
+# v0.549（docs/play-convention-tr159-v0.549.md）: 「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える続行規約の採用（2026-12-28 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD5 の案 A）。この記録は実装と同じ単位で入力へ
+TR159_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-28",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD5 の案 A: 出したすぐあと、入れ替える前に、そのポケモンの持ち主が使うかを決める。入れ方は続行規約・1 項目 1 版。規約 PC-ATTACK-HAND-BENCH-REACTIONS@1・集合 CS-KYUURA-PLAY-TR159@1・TR159 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR159-SET", "source": TR159_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR159@1（CS-KYUURA-PLAY-TR158@1 の 116 規約のうち、PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1 をこの規約に入れかえた 116 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR159@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR159-ATTACK-HAND-BENCH-REACTIONS", "source": TR159_AGREEMENT_SOURCE,
+     "statement": "PC-ATTACK-HAND-BENCH-REACTIONS@1: ワザの効果で相手の手札からベンチに出したポケモンが「手札から場に出したとき」に使える特殊能力を持つなら、出したすぐあと、対戦ポケモンと入れ替える前に、そのポケモンの持ち主が使うかを決める。ほかの場面は、PC-MINEFIELD-ON-ATTACK-HAND-BENCH@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）で止める箇所のうち、v0.473 の場面と、programs.OpponentHandToBenchThenSwitch（経路 entry_power）。ほかの場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2678,6 +2690,8 @@ DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR157-COPIED-PO
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.547: UNRESOLVED_TRANSFORM_COPIED_POWER（TF1）のうち、［へんしん］のメタモンが［きせきのかぜ］を持つカードの姿になる場面を、CS-KYUURA-PLAY-TR157@1 の規約 PC-COPIED-POWERS-WIND-WORKS@1（書いてあるとおりはたらく。カイリューの［きせきのかぜ］も同時にはたらいているので、2 つあっても効果は 1 つのときと同じになる。v0.428 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-TEXT-READINGS"]["agreements"].append("AGR-PLAY-TR158-FACE-DOWN-DARKNESS-REVEALED")  # v0.548
 DECISION_STATUS["DEC-TEXT-READINGS"]["note"] += "。v0.548: UNRESOLVED_SECRET_PLAN_HIDDEN_PROPERTY（FD1）のうち、うらのカードに悪エネルギーがついたまま、ポケモンチェックになる場面を、CS-KYUURA-PLAY-TR158@1 の規約 PC-FACE-DOWN-DARKNESS-REVEALED@1（おもてにしてから、そのカードで判断する）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-TIMING-READINGS"]["agreements"].append("AGR-PLAY-TR159-ATTACK-HAND-BENCH-REACTIONS")  # v0.549
+DECISION_STATUS["DEC-TIMING-READINGS"]["note"] += "。v0.549: UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）のうち、「ぶきみなとおぼえ」で手札から出したポケモンの、場に出た時の特殊能力の機会を、CS-KYUURA-PLAY-TR159@1 の規約 PC-ATTACK-HAND-BENCH-REACTIONS@1（出したすぐあと、入れ替える前に、そのポケモンの持ち主が使うかを決める。v0.473 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5528,6 +5542,17 @@ UPDATES = [
                          'UNRESOLVED_SECRET_PLAN_HIDDEN_PROPERTY の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR158-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.549.0',
+     'work': '「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える続行規約 1 件（HB1。決定用の一覧の AD5）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR159@1）',
+     'document': 'docs/play-convention-tr159-v0.549.md',
+     'base': {'commit': '099e68a', 'branch_of_base': 'main（0.548.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR159-* の 2 項目（2026-12-28。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-TIMING-READINGS の合意・注記）',
+                         'UNRESOLVED_ATTACK_HAND_BENCH_REACTION の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR159-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

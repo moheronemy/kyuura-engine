@@ -1,0 +1,51 @@
+{
+ "format": "kyuura-play-convention-tr159/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr159-v0.549.md",
+ "branch": "claude/ad5-entry-power-in-attack-v0549",
+ "base_commit": "099e68a",
+ "engine_version": "0.549.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD5",
+  "statements": [
+   "案 A: 出したすぐあと、入れ替える前に、そのポケモンの持ち主が使うかを決める"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-ATTACK-HAND-BENCH-REACTIONS",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:d893522fe074c7802a0d5261228db23a10b8af12987bfe4c312767211d12697d",
+  "scenes": [
+   "UNRESOLVED_ATTACK_HAND_BENCH_REACTION"
+  ],
+  "paths": [
+   "minefield",
+   "entry_power"
+  ],
+  "rulings": "HB1",
+  "record_fields": [
+   "player",
+   "source",
+   "target_owner",
+   "pokemon_id",
+   "card",
+   "element"
+  ],
+  "replaces": "PC-MINEFIELD-ON-ATTACK-HAND-BENCH"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR159",
+  "version": 1,
+  "digest": "sha256:2f3ec9b8cef60712e0af2e78fe75d61f269c45445796296bc934b8c97d90d58e",
+  "members": 116,
+  "based_on": "CS-KYUURA-PLAY-TR158@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

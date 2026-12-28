@@ -5936,6 +5936,12 @@
    "adopted_convention": [
     "PC-MINEFIELD-ON-ATTACK-HAND-BENCH",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-ATTACK-HAND-BENCH-REACTIONS",
+     1
+    ]
    ]
   },
   {

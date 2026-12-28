@@ -54,6 +54,9 @@ RESTORE = "restore"  # ``("restore", (種類, プレイヤー, 選べるもの, 
 SETTLE_POWER = "settle_power"  # 特殊能力の処理のあとの場の整理（``resolution.after_power``。反応のダメージで HP 以上になったポケモンのきぜつ）
 SETTLE_EFFECTS = "settle_effects"  # 手札からベンチに出したあとの場の整理（［ヒートプレート］・爆発ジムのダメージのきぜつ。``resolution.after_effects``）
 SETTLE_RETREAT = "settle_retreat"  # ``("settle_retreat", にげたプレイヤー, ベンチにもどったポケモンの番号)``: 「にげる」の反応のあと（［ずらかる］・きぜつ・交代・同じ番）
+# v0.549（docs/play-convention-tr159-v0.549.md）: ``("attack", (種類, プレイヤー, 選べるもの, 最小, 最大, 再開先, context))``: ワザで手札から出したポケモンの、場に出た時の特殊能力の機会と処理のあと、
+# 止めておいたワザの続き（決定の形。プレイヤーには聞かない）から続ける
+ATTACK = "attack"
 SINKHOLE = M.SINKHOLE  # 「にげる」の反応のうち、相手の［おとしあな］（v0.61 の処理。ほかの反応と同じ時点のときだけ、反応の 1 つとして扱う）
 
 
@@ -170,6 +173,11 @@ def _run_step(state: GameState, step: tuple, ctx, hooks) -> tuple:
         return ()
     if kind == SETTLE_EFFECTS:
         hooks.settle_effects(state, ctx)
+        return ()
+    if kind == ATTACK:
+        _, (decision_kind, player, options, low, high, resume, context) = step
+        push_decision(state, kind=decision_kind, player=player, options=options, resume=resume, context=context, min_choices=low, max_choices=high)
+        hooks.resume_attack(state, ctx, tuple(options))
         return ()
     if kind == SETTLE_RETREAT:
         _, player, retreated = step
