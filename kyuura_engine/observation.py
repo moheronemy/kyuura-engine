@@ -507,6 +507,10 @@ def _decision(state: GameState, viewer: int | None) -> dict[str, Any] | None:
         elif meaning == "peek_target":
             target = d.context_value("targets")[value]
             option["target"] = {"zone": target[0], "owner": target[1], **({} if target[0] == "deck" else {"position": target[2]})}
+        if d.kind == REACTION_ORDER and (d.context_value("reaction") or ("",))[0] == "check":
+            # v0.535: ポケモンチェックで先に処理するもの（悪エネルギー・くろこげマーカーのダメージか、このきのみか）。どちらも場の公開の情報
+            _, (_, berry, _, holder), _ = d.context_value("reaction")
+            option["first"] = {"kind": "tool", "pokemon_id": holder, "card_id": state.cards[berry].card_id} if value else {"kind": "damage"}
         if d.kind in (SELECT_ATTACK, SELECT_OPPONENT_ATTACK):
             # v0.49: 相手のワザを選ぶ決定の選べるものが指すワザ（印刷したカードの id・位置・名前。表のカード）
             key = _chosen_attack(state, d, value)

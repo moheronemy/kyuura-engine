@@ -15068,11 +15068,12 @@
    "plan_class": "C",
    "class_reason": "探索・組合せの上限（未探索の枝を安全とみなさない）",
    "mechanisms": [
-    "command_rejection"
+    "command_rejection",
+    "pokemon_check_halt"
    ],
    "reachability": "static_only",
    "whole_game": true,
-   "whole_game_basis": "listed_channel",
+   "whole_game_basis": "static_halt",
    "secret_dependency": null,
    "ruling_ids": [],
    "kyuura_issue": null,
@@ -16436,8 +16437,8 @@
    "PC-USE-WITHOUT-TARGET": 38
   },
   "whole_game_scenes": 29,
-  "whole_game_static_halt_scenes": 17,
-  "whole_game_dynamic_channel_scenes": 12,
+  "whole_game_static_halt_scenes": 18,
+  "whole_game_dynamic_channel_scenes": 11,
   "whole_game_a_scenes_with_candidate": 15,
   "new_findings": 1,
   "internal_guard_sites_not_listed_as_scenes": 638,

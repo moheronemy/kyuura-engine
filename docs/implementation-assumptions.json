@@ -18983,7 +18983,7 @@
    "id": "IA-POKEMON-CHECK-DARKNESS-BEFORE-BERRY",
    "name": "結果が変わらないときは悪エネルギー → きのみの順で処理する",
    "category": "normalization",
-   "statement": "ポケモンチェックの 1 で悪エネルギーの効果ときのみの順番が決まらないとき、先に処理するきのみの組（2^k 通り）を状態の複製の上で比べ、結果（のっているダメージ・特殊状態・残るきのみ）と止める理由がどの読み方でも同じなら、悪エネルギーの効果 → きのみの順で実際に処理する。違えば BY1 で止める。",
+   "statement": "ポケモンチェックの 1 で悪エネルギーの効果ときのみの順番が決まらないとき、先に処理するきのみの組（2^k 通り）を状態の複製の上で比べ、結果（のっているダメージ・特殊状態・残るきのみ）と止める理由がどの読み方でも同じなら、悪エネルギーの効果 → きのみの順で実際に処理する。違えば、v0.535 から、番を終えたプレイヤーに順番を聞く（p.323。v0.534 までは BY1 で止めるか、v0.254 の実装解釈で悪エネルギーを先にした）。",
    "applies_when": "場に悪エネルギーの効果ときのみがあるポケモンチェック",
    "targets": [
     "きのみ・おうごんのみ・きせきのみ",
@@ -19014,7 +19014,7 @@
     {
      "path": "kyuura_engine/procedures.py",
      "symbol": "_step_one_stop",
-     "note": "結果（signature）・止める理由が読み方で変われば BY1（UNRESOLVED_POKEMON_CHECK_BERRY_ORDER）"
+     "note": "決まった順番の読み方で、途中で HP 以上になってからきのみで HP より小さくなれば BY1（UNRESOLVED_POKEMON_CHECK_BERRY_ORDER）。v0.535 から、順番で結果が変わるかは _order_question・_order_limit_stop が比べる"
     },
     {
      "path": "kyuura_engine/procedures.py",
@@ -19025,8 +19025,8 @@
    "test_refs": [
     {
      "path": "tests/test_berry_maxhp_fixes_v0_81a.py",
-     "name": "DarknessTargetAfterCureTest.test_cure_changes_the_darkness_target_is_by1",
-     "checks": "回復で悪エネルギーの対象が変われば BY1"
+     "name": "DarknessTargetAfterCureTest.test_cure_changes_the_darkness_target_is_asked",
+     "checks": "回復で悪エネルギーの対象が変われば、順番を聞く（v0.535）"
     },
     {
      "path": "tests/test_berry_maxhp_fixes_v0_81a.py",
@@ -19083,7 +19083,8 @@
     "V3"
    ],
    "change_log": [
-    "V3: status documented_impl_unverified → adopted_current"
+    "V3: status documented_impl_unverified → adopted_current",
+    "v0.535: 順番を決めるのは番を終えたプレイヤー（p.323）と訂正し、結果が変わるときの扱いを書きかえた（docs/pokemon-check-order-v0.535.md）"
    ]
   },
   {
@@ -19124,7 +19125,7 @@
    "test_refs": [
     {
      "path": "tests/test_berry_order_v0_82.py",
-     "name": "BerryVersusBerryOrderTest.test_interacting_berries_stop_with_by1",
+     "name": "BerryVersusBerryOrderTest.test_interacting_berries_stop_as_unsupported",
      "checks": "かかわるきのみどうしの順で結果が変われば BY1"
     },
     {

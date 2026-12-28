@@ -310,7 +310,9 @@ class BerryTest(unittest.TestCase):
         # v0.254（docs/pokemon-check-berry-order-v0.254.md）: 悪エネルギーのダメージで、きのみの条件を満たすかだけが変わる盤面は止めない（悪エネルギーが先。10 + 10 = 20 で
         # きのみがはたらき 0 になる）。v0.253 までは BY1 で止めていた
         stops = check_board(mon(H.HITMONCHAN, (FT, dk), damage=10, trainers=[tool(BERRY)]))
-        after = apply_kernel(stops, EndTurn(0))
+        asked = apply_kernel(stops, EndTurn(0))  # v0.535: 番を終えたプレイヤーに順番を聞く
+        self.assertEqual((asked.decision.kind, asked.decision.player), ("reaction_order", 0))
+        after = apply_kernel(asked, ResolveDecision(0, asked.decision.id, (0,)))
         self.assertIs(after.phase, Phase.MAIN)
         holder = next(p for p in after.players[0].in_play() if p.pokemon_id == pid(stops, 0))
         self.assertEqual((holder.damage, E.attached_tools(after, holder)), (0, ()))

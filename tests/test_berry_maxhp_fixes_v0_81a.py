@@ -34,7 +34,6 @@ W, FT = H.WATER, H.FIGHTING
 DK = H.DARKNESS_ENERGY_NEO1
 MIRACLE_BERRY = "neo1-081"
 ROCKETS_HIDEOUT = "neo3-057"
-BY1 = "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER"
 KA1 = "UNRESOLVED_POISON_DAMAGE_RECEIVED_POWER"
 MH1 = "UNRESOLVED_MAX_HP_DROP"
 MH2 = "UNRESOLVED_MAX_HP_SET_AND_INCREASE"
@@ -64,6 +63,12 @@ def end(state):
     return apply_kernel(state, EndTurn(0))
 
 
+def asked(test, after, unresolved, code=None):
+    """番を終えたプレイヤーに、ダメージ（0）ときのみ（1）のどちらを先にするかを聞いている（v0.535）。"""
+    test.assertEqual((after.phase, after.decision.kind, after.decision.player, after.decision.options), (Phase.DECISION, "reaction_order", 0, (0, 1)))
+    test.assertEqual((after.decision.context_value("unresolved_choices"), after.decision.context_value("unresolved_code")), (unresolved, code))
+
+
 def halted_before_change(test, state, after, code):
     """ダメージ・回復の前に止まった（ログは ``pokemon_check`` と ``halted`` のほかに、番の終わりのものだけ）。"""
     test.assertEqual((after.phase, after.halt.code), (Phase.HALTED, code))
@@ -78,14 +83,14 @@ def halted_before_change(test, state, after, code):
 
 class DarknessTargetAfterCureTest(unittest.TestCase):
     """A: こんらん状態のメタモン（［へんしん］がはたらかない。無色）に悪エネルギーときせきのみ。相手の対戦ポケモンは悪タイプのデルビル（neo4-081）。悪エネルギーが先なら
-    無色のメタモンが 10 を受け、きせきのみが先なら回復して［へんしん］がはたらき、悪タイプになって受けない。結果が変わるので BY1（v0.81 は回復の前の対象で 10 をのせていた）。"""
+    無色のメタモンが 10 を受け、きせきのみが先なら回復して［へんしん］がはたらき、悪タイプになって受けない。結果が変わるので、v0.535 から番を終えたプレイヤーに順番を聞く（v0.534 までは BY1。v0.81 は回復の前の対象で 10 をのせていた）。"""
 
-    def test_cure_changes_the_darkness_target_is_by1(self):
+    def test_cure_changes_the_darkness_target_is_asked(self):
         state = check_board(mon(H.DITTO, (DK,), confusion=True, trainers=[berry()]), mon(H.HOUNDOUR_NEO4, (DK,)))
         before = snapshot(state)
         after = end(state)
         self.assertEqual(snapshot(state), before)
-        halted_before_change(self, state, after, BY1)
+        asked(self, after, None)
 
     def test_without_berry_the_confused_ditto_takes_ten(self):
         state = check_board(mon(H.DITTO, (DK,), confusion=True), mon(H.HOUNDOUR_NEO4, (DK,)))
@@ -133,12 +138,15 @@ class GasReturnsAfterCureTest(unittest.TestCase):
         after = end(state)
         halted_before_change(self, state, after, KA1)
 
-    def test_cure_on_another_pokemon_changes_the_darkness_result_is_by1(self):
+    def test_cure_on_another_pokemon_changes_the_darkness_result_is_asked(self):
         """ちがうポケモンの効果どうしでも結果が変わる（v0.81 の文書の「たがいの結果を変えない」は誤り）: カブトに悪エネルギー。悪エネルギーが先なら、ガスが消えている
-        のでカブトアーマーが 10 に当てはまりうる（DE1）。ベトベトンのきせきのみが先なら、ガスがもどってカブトアーマーが消え、10 を受ける。結果が変わるので BY1。"""
+        のでカブトアーマーが 10 に当てはまりうる（DE1）。ベトベトンのきせきのみが先なら、ガスがもどってカブトアーマーが消え、10 を受ける。v0.535 から順番を聞き、悪エネルギーが先の答えだけを DE1 で断る（v0.534 までは BY1）。"""
         state = check_board(gas_muk(confusion=True, trainers=[berry()]), kabuto(energy=[DK]))
         after = end(state)
-        halted_before_change(self, state, after, BY1)
+        asked(self, after, (0,), "UNRESOLVED_DARKNESS_DAMAGE_RECEIVED_POWER")
+        done = apply_kernel(after, ResolveDecision(0, after.decision.id, (1,)))
+        self.assertEqual((done.phase, done.players[1].active.damage), (Phase.MAIN, 10))
+        audited(self, done)
 
     def test_without_berry_it_is_de1(self):
         state = check_board(gas_muk(confusion=True), kabuto(energy=[DK]))

@@ -3694,6 +3694,21 @@
   },
   {
    "kind": "reaction_order",
+   "file": "kyuura_engine/procedures.py",
+   "class": null,
+   "func": "_offer_check_question",
+   "player": "form['player']",
+   "options": [
+    "form['options']"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
+   "kind": "reaction_order",
    "file": "kyuura_engine/reactions.py",
    "class": null,
    "func": "_process_same",

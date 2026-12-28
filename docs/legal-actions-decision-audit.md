@@ -102,7 +102,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `quiz_attack` | 1 | public 1 | confirmed | single |
 | `quiz_card` | 3 | own_cards 3 | confirmed | single |
 | `quiz_height_answer` | 1 | public 1 | confirmed | single |
-| `reaction_order` | 2 | public 2 | confirmed | single |
+| `reaction_order` | 3 | public 3 | confirmed | single |
 | `reaction_power` | 2 | public 2 | confirmed | single |
 | `reaction_switch` | 1 | public 1 | confirmed | single |
 | `recover_energy` | 3 | public 3 | confirmed | significant |
@@ -320,6 +320,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `quiz_card` | `effects.py` BlainesQuiz.resolve | `use.player` | `quiz_candidates(state, use.player)` | `1` | own_cards | single |
 | `quiz_card` | `effects.py` SetAsideGuessKindQuiz.resolve | `use.player` | `self.candidates(state, use)` | `1` | own_cards | single |
 | `quiz_height_answer` | `effects.py` BlainesHeightQuiz.resume | `1 - use.player` | `()` | `1` | public | single |
+| `reaction_order` | `procedures.py` ._offer_check_question | `form['player']` | `form['options']` | `1` | public | single |
 | `reaction_order` | `reactions.py` ._process_same | `state.current_player` | `range(len(order))` | `1` | public | single |
 | `reaction_order` | `resolution/programs.py` ._settle_move_step | `state.current_player` | `list(range(len(live)))` | `1` | public | single |
 | `reaction_power` | `engine.py` ._offer_trainer_reaction | `owner` | `(holder.pokemon_id,)` | `1` | public | single |
