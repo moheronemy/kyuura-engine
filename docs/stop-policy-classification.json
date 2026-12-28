@@ -13686,7 +13686,7 @@
    "implementation_sites": [
     "kyuura_engine/conventions.py:1588",
     "kyuura_engine/effects.py:50058",
-    "kyuura_engine/engine.py:6520",
+    "kyuura_engine/engine.py:6526",
     "kyuura_engine/resolution/questions.py:490"
    ],
    "implementation_sites_total": 4,
@@ -13696,7 +13696,7 @@
      "sites": [
       "kyuura_engine/conventions.py:1588",
       "kyuura_engine/effects.py:50058",
-      "kyuura_engine/engine.py:6520",
+      "kyuura_engine/engine.py:6526",
       "kyuura_engine/resolution/questions.py:490"
      ],
      "basis": "static: UnsupportedError の文字列・定数の位置（決定で HALTED に変わる共通処理を含む）"
@@ -13734,7 +13734,7 @@
     "evidence": [
      "kyuura_engine/conventions.py:1588",
      "kyuura_engine/effects.py:50058",
-     "kyuura_engine/engine.py:6520"
+     "kyuura_engine/engine.py:6526"
     ],
     "basis": "エンジンに定義・参照がある。発生は未確認"
    }
@@ -33402,11 +33402,12 @@
     }
    ],
    "tests": {
-    "assert_like_lines": 7,
+    "assert_like_lines": 8,
     "mention_lines": 14,
     "files": [
      "tests/log_audit.py",
      "tests/test_devolve_copied_form_knockout_v0_517.py",
+     "tests/test_entry_power_declined_trainer_end_v0_550.py",
      "tests/test_field_return_v0_52.py",
      "tests/test_mew_devolution_v0_50.py",
      "tests/test_play_convention_tr26_v0_273.py",
@@ -33419,7 +33420,7 @@
      "tests/test_wigglytuff_helping_hand_v0_125.py",
      "tests/v017_games.py"
     ],
-    "files_total": 13,
+    "files_total": 14,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },
