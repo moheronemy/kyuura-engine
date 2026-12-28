@@ -36303,9 +36303,14 @@ def settle_miracle_energy(state: GameState) -> None:
 def miracle_settles_in_decision(state: GameState) -> bool:
     """v0.514（docs/miracle-energy-between-switches-v0.514.md）: 待っている決定が、控えポケモンを選ぶだけの入れ替えのトレーナー（``switches_only``。ポケモンぎゃくしめい・ワープポイント）のものか。
     選べるもの・答えのあとの処理がエネルギーカードを使わないので、決定を待つあいだでも、操作の終わりにミラクルエネルギーをトラッシュできる。
-    v0.529（docs/miracle-energy-after-knockout-v0.529.md）: 効果の処理が終わったあとの、サイドを取る決定（先に取るプレイヤーをふくむ）・バトル場に出す決定も、同じ理由で当たる。"""
-    from .decisions import PRIZE_FIRST, PROMOTE_ACTIVE, TAKE_PRIZE
+    v0.529（docs/miracle-energy-after-knockout-v0.529.md）: 効果の処理が終わったあとの、サイドを取る決定（先に取るプレイヤーをふくむ）・バトル場に出す決定も、同じ理由で当たる。
+    v0.555（docs/miracle-energy-before-entry-power-v0.555.md）: 場に出たときの特殊能力を使うかの決定も当たる（答えは使う・使わないだけ）。ワザの途中の機会（v0.549。続きにワザの段がある）は、
+    そのあとのワザの処理がエネルギーカードを使うかもしれないので当たらない。"""
+    from .decisions import ENTRY_POWER, PRIZE_FIRST, PROMOTE_ACTIVE, TAKE_PRIZE
+    from .reactions import ATTACK, FOLLOWUP
 
+    if state.decision is not None and state.decision.kind == ENTRY_POWER:
+        return all(step[0] != ATTACK for step in state.decision.context_value(FOLLOWUP, ()))
     if state.decision is not None and state.decision.kind in (PRIZE_FIRST, TAKE_PRIZE, PROMOTE_ACTIVE):
         return True
     use = state.trainer_in_use

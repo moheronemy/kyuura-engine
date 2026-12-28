@@ -1471,6 +1471,8 @@ def _trainer_dead_end(before: GameState, after: GameState, context: resolution.C
                 # v0.117（docs/retreat-return-active-powers-v0.117.md 5 章）: ［でんせつのからだ］の LB2・決定を待つあいだのトラッシュは、コマンドの終わり（``_apply_once``）で止めるので、
                 # 答えの続きの確かめでも同じに数える（まきちらせ!ベトベトガスのあいだに、ポケモンいれかえで控えの［でんせつのからだ］のポケモンしか出せないなど）
                 stop = legend_body_goop_gas_problem(trial) or (legend_body_pending_problem(trial) if trial.decision is not None else None)
+            if stop is None:
+                stop = miracle_pending_problem(trial)  # v0.555（docs/miracle-energy-before-entry-power-v0.555.md）: コマンドの終わりに止まる答え（エンジンの未対応）も、続きに数えない
             if stop is not None:
                 found.append(stop)
                 continue
