@@ -5994,3 +5994,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.536（2026-12-28。0.536.0）: ポケモンチェックの 1 の途中で HP 以上になったポケモンを、続行規約があれば止めずに、2 のあとに 1 回だけ判定する（`procedures._step_one_stop`・`pokemon_check_poison`）。停止コード `UNRESOLVED_POKEMON_CHECK_BERRY_ORDER`（BY1）のプレイ用の続行規約 `PC-CHECK-BERRY-AFTER-REACHING-HP@1` を、新しい開発用の部分的な集合 `CS-KYUURA-PLAY-TR151@1`（CS-KYUURA-PLAY-TR150@1 の 112 規約 + 1）に入れた。2026-12-28 の利用者の決定（決定用の一覧の AC1 の案 A）で、公式の裁定ではない。既定の集合・今までの集合は今までどおり止まる。文書: [play-convention-tr151-v0.536.md](play-convention-tr151-v0.536.md)
 - v0.537（2026-12-28。0.537.0）: どの答えも受け付けられない決定で、対戦を止める（最大HPの低下・［ずらかる］）。エンジンの不具合の直し。文書: [promote-dead-end-halt-v0.537.md](promote-dead-end-halt-v0.537.md)
 - v0.538（2026-12-28。0.538.0）: 両方のプレイヤーのくろこげマーカーのコインを、どちらの場から投げるかを聞く。エンジンの記録の訂正と直し。文書: [char-coin-order-v0.538.md](char-coin-order-v0.538.md)
+- v0.539（2026-12-28。0.539.0）: 続けて「きぜつ」した記録の間に、ほかの記録が入ると、監査が誤って指摘するのを直す。テストの側だけの直し。文書: [audit-gaps-v0.539.md](audit-gaps-v0.539.md)
