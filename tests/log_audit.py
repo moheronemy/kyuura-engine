@@ -13543,7 +13543,8 @@ def s2a_problems(state) -> list[str]:
             ok = (player in (0, 1) and target == 1 - player and type(source) is str and "#" in source and type(pid) is int and start is not None
                   and (e["element"] == "swap_with_opponent" and not healed and str(log[start].get("attack_index")) == source.rsplit("#", 1)[1]
                        and not any(x["kind"] == "swap_damage_counters" for x in window) if swap else healed)
-                  and any(x["kind"] in ("effect_prevented", "attack_evaded") and x.get("pokemon_id") == pid for x in window)
+                  # v0.554: うらの対戦ポケモンが、効果を受けるときにおもてになり、「たねポケモン」でなくトラッシュした（のせる相手がいない）記録も、受けなかった記録
+                  and any(x["kind"] in ("effect_prevented", "attack_evaded", "secret_plan_discarded") and x.get("pokemon_id") == pid for x in window)
                   and not any(x["kind"] == "place_damage_counters" and x.get("pokemon_id") == pid and x.get("effect") == source for x in window))
             if not ok:
                 problems.append(f"{where} の {i} 番の、自分の側だけダメージカウンターをとりのぞく規約の記録（プレイヤー {player!r}・ワザ {source!r}・ポケモン {pid!r}）が、ワザの宣言・とりのぞいた記録と合わない")
