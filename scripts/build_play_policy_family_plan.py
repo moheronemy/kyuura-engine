@@ -1943,6 +1943,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
      'note': 'TF1 の規約に、［きせきのかぜ］を写す経路を加えたもの'},
 })
+# v0.548（docs/play-convention-tr158-v0.548.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-FACE-DOWN-DARKNESS-REVEALED": {'on': '2026-12-28',
+     'by': 'user',
+     'version': '0.548.0',
+     'set': ['CS-KYUURA-PLAY-TR158', 1],
+     'document': 'docs/play-convention-tr158-v0.548.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-FACE-DOWN-DARKNESS-REVEALED', 1],
+     'scenes': ['UNRESOLVED_SECRET_PLAN_HIDDEN_PROPERTY'],
+     'note': 'FD1 のうち、ポケモンチェックの悪エネルギーの場面だけ'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

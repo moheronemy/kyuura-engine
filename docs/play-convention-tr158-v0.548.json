@@ -1,0 +1,46 @@
+{
+ "format": "kyuura-play-convention-tr158/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr158-v0.548.md",
+ "branch": "claude/ad2-face-down-darkness-v0548",
+ "base_commit": "43b25c1",
+ "engine_version": "0.548.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD2",
+  "statements": [
+   "案 A: おもてにしてから、そのカードで判断する"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FACE-DOWN-DARKNESS-REVEALED",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:a08d14e6f8bf0e2c94815e43012c16037709b4ac0b03630c49fd884f9e4000b4",
+  "scenes": [
+   "UNRESOLVED_SECRET_PLAN_HIDDEN_PROPERTY"
+  ],
+  "paths": [
+   "darkness_energy_check"
+  ],
+  "rulings": "FD1",
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR158",
+  "version": 1,
+  "digest": "sha256:91426c49fcdcb4a37704f444ec8f29cb943dd08045691a42be767a60c8bed7ae",
+  "members": 116,
+  "based_on": "CS-KYUURA-PLAY-TR157@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
