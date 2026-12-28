@@ -15900,6 +15900,7 @@ def revert_ko_drop_check(before: GameState, after: GameState, drops) -> None:
 # v0.352（docs/play-convention-tr61-v0.352.md。TK1。決定用の一覧の J1）: 続行規約の経路。トレーナーの処理の終わり・宣言する特殊能力の処理の終わり・ポケモンチェックで変身のもとがきぜつする
 TRANSFORM_TRAINER_END_PATH, TRANSFORM_POWER_END_PATH, TRANSFORM_CHECK_PATH = "trainer_end", "power_end", "check_source_knocked_out"
 TRANSFORM_ATTACK_KNOCKED_PATH = "attack_end_knocked_out"  # v0.453（docs/play-convention-tr136-v0.453.md。決定用の一覧の R4）: ワザで HP 以上になり、ワザの終わりに姿がもどる（変わる）と HP 以上でなくなる
+TRANSFORM_RECOVERED_PATH = "recovered"  # v0.544（docs/play-convention-tr154-v0.544.md。決定用の一覧の AD3）: ポケモンチェックで「ねむり・マヒ」から回復して、変身の姿になる
 TRANSFORM_RETREAT_PATH = "retreat"  # v0.402（docs/play-convention-tr101-v0.402.md。決定用の一覧の M1）: 「にげる」の入れ替えで変身の姿が変わる
 
 
@@ -21035,14 +21036,15 @@ def attack_state_stop_after(before: GameState, after: GameState) -> tuple[str, s
     return None
 
 
-def state_stop_after(before: GameState, after: GameState) -> tuple[str, str] | None:
+def state_stop_after(before: GameState, after: GameState, allowed_drops: frozenset[int] = frozenset()) -> tuple[str, str] | None:
     """``before`` から ``after`` までの変化で、受け付けられない状態になったら、その (コード, 理由の文)（v0.49）。新しくできた決められない姿（``form_problems``）と、
-    ダメージ以外の原因で最大HPがのっているダメージ以下に下がったポケモン（v0.48 の MH1。``max_hp_drops``）。どちらもなければ None。状態を変えない。"""
+    ダメージ以外の原因で最大HPがのっているダメージ以下に下がったポケモン（v0.48 の MH1。``max_hp_drops``）。どちらもなければ None。状態を変えない。v0.544: ``allowed_drops`` は、続行規約ですぐあとに「きぜつ」
+    させるポケモンの番号（最大HPの低下で止めない）。"""
     known = set(form_problems(before))
     for problem in form_problems(after):
         if problem not in known:
             return problem
-    drops = max_hp_drops(before, after)
+    drops = [drop for drop in max_hp_drops(before, after) if drop[1].pokemon_id not in allowed_drops]
     if drops:
         error = max_hp_drop_error(drops)
         return error.code, error.message
