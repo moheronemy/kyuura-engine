@@ -1050,6 +1050,7 @@ def _knock_out_after_attack(res: Resolution) -> None:
 
 
 TRANSFORM_SOURCE_KNOCKED_PATH, TRANSFORM_PROMOTED_PATH = "source_knocked_out", "promoted"  # v0.323: TK1 の続行規約の経路
+TRANSFORM_FACING_PROMOTED_PATH = "facing_promoted"  # v0.543: きぜつなどのあとの交代で、相手が出したポケモンの姿になる
 
 
 def transform_reverted_with(res: Resolution, gone, path: str = TRANSFORM_SOURCE_KNOCKED_PATH) -> list:
@@ -1068,16 +1069,21 @@ def transform_reverted_with(res: Resolution, gone, path: str = TRANSFORM_SOURCE_
     return added
 
 
-def transform_promoted_knockout(res: Resolution, before: GameState, owner: int, promoted) -> bool:
+def transform_promoted_knockout(res: Resolution, before: GameState, owner: int, promoted) -> tuple | None:
     """v0.323（TK1。決定用の一覧の H1 (b)）: きぜつのあとの交代で ``promoted`` をバトル場に出すと、変身の姿になって HP がのっているダメージ以下になるか。``before`` は出す前の状態。経路
-    ``promoted`` の続行規約があれば、規約を当てた記録を書いて真（呼ぶ側が、別のきぜつとして処理する）。規約がなければ偽（今までどおり止まる）。"""
+    ``promoted`` の続行規約があれば、規約を当てた記録を書いて (持ち主, ポケモン) を返す（呼ぶ側が、別のきぜつとして処理する）。規約がなければ None（今までどおり止まる）。
+
+    v0.543（docs/play-convention-tr153-v0.543.md。決定用の一覧の AD7）: 出した ``promoted`` と向かい合う、相手の変身のポケモンの姿が変わって HP がのっているダメージ以下になるときも、
+    経路 ``facing_promoted`` の続行規約があれば同じ。"""
     from ..conventions import continuation_for_path, record_application
     state = res.state
-    lookup = continuation_for_path(state, E.TRANSFORM_REVERT_KO_CODE, TRANSFORM_PROMOTED_PATH)
-    if lookup is None or not any(pokemon is promoted for _, pokemon in E.revert_ko_drops(before, state, E.max_hp_drops(before, state))):
-        return False
-    record_application(state, lookup, player=owner, pokemon_id=promoted.pokemon_id, target_owner=owner, element=TRANSFORM_PROMOTED_PATH)
-    return True
+    for side, pokemon in E.revert_ko_drops(before, state, E.max_hp_drops(before, state)):
+        path = TRANSFORM_PROMOTED_PATH if pokemon is promoted else TRANSFORM_FACING_PROMOTED_PATH if side != owner and state.players[side].active is pokemon else None
+        lookup = None if path is None else continuation_for_path(state, E.TRANSFORM_REVERT_KO_CODE, path)
+        if lookup is not None:
+            record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id, target_owner=side, element=path)
+            return side, pokemon
+    return None
 
 
 def leave_lock_knockout_question(res: Resolution, gone) -> None:
@@ -1965,9 +1971,11 @@ def _resume_promote(res: Resolution, decision, cont: codec.AftermathContinuation
         if state.players[decision.player].active is None:
             _next_prize_or_judge(res, cont.remaining, cont.then, ())
             return
-    if state.players[decision.player].active is promoted and not cont.remaining and transform_promoted_knockout(res, before, decision.player, promoted):
-        # v0.323（TK1 の続行規約）: 出したとたんに変身の姿になり、HP がのっているダメージ以下になった。ほかのきぜつと別に、同じきぜつの処理（サイド・勝ち負け・交代）をして、同じ続きに進む
-        gone = [(decision.player, promoted)]
+    changed = transform_promoted_knockout(res, before, decision.player, promoted) if state.players[decision.player].active is promoted and not cont.remaining else None
+    if changed is not None:
+        # v0.323（TK1 の続行規約）: 出したとたんに変身の姿になり、HP がのっているダメージ以下になった。ほかのきぜつと別に、同じきぜつの処理（サイド・勝ち負け・交代）をして、同じ続きに進む。
+        # v0.543: 出したポケモンと向かい合う、相手のポケモンの姿が変わったときも同じ
+        gone = [changed]
         try:
             scram_restored_question(res, gone)
             leave_lock_knockout_question(res, gone)
