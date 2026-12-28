@@ -64,9 +64,10 @@
 
 <a id="現在の状態"></a>
 
-### 現在の状態（0.540.0。2026-12-28）
+### 現在の状態（0.541.0。2026-12-28）
 
-- **エンジン 0.540.0:** README の入口に残っていた古い版（0.199.0）と、古い開発用の集合（TR8）の記述を直しました（文書とテストだけ）。詳しくは [readme-current-version-v0.540.md](docs/readme-current-version-v0.540.md)。
+- **エンジン 0.541.0:** 全カードの無作為の調べで対戦が止まった 169 の場面を調べ、続け方を決めるための一覧（AD1〜AD8）にまとめました。文書だけで、まだ決まっていません。詳しくは [play-stop-decision-sheet-v0.541.md](docs/play-stop-decision-sheet-v0.541.md)。
+- **0.540.0:** README の入口に残っていた古い版（0.199.0）と、古い開発用の集合（TR8）の記述を直しました（文書とテストだけ）。詳しくは [readme-current-version-v0.540.md](docs/readme-current-version-v0.540.md)。
 - **0.539.0:** 2 匹以上が同時に「きぜつ」し、間に消えた効果などの記録が入ると、ログの監査が誤って指摘するのを直しました（テストの側だけ）。詳しくは [audit-gaps-v0.539.md](docs/audit-gaps-v0.539.md)。
 - **0.538.0:** ポケモンチェックの「指示されたこと」の順番は、番を終えたプレイヤーが決めます（公式ルール 2000.02.14版 p.323）。両方の場のくろこげマーカーのコインでは、決まっていないものとして、対戦を止めるか、続行規約で番を終えたプレイヤーの場から投げていました。どちらの場から投げるかを聞くようにしました。詳しくは [char-coin-order-v0.538.md](docs/char-coin-order-v0.538.md)。
 - **0.537.0:** バトル場に出すポケモンを選ぶ決定などで、どの答えも最大HPの低下などの理由で断られると、続けることも終えることもできませんでした。理由をつけて対戦を止めるようにしました。詳しくは [promote-dead-end-halt-v0.537.md](docs/promote-dead-end-halt-v0.537.md)。
@@ -750,7 +751,8 @@
 - v0.537: どの答えも受け付けられない決定で、対戦を止める（最大HPの低下・［ずらかる］）。 文書: [promote-dead-end-halt-v0.537.md](docs/promote-dead-end-halt-v0.537.md)
 - v0.538: 両方のプレイヤーのくろこげマーカーのコインを、どちらの場から投げるかを聞く。 文書: [char-coin-order-v0.538.md](docs/char-coin-order-v0.538.md)
 - v0.539: 続けて「きぜつ」した記録の間に、ほかの記録が入ると、監査が誤って指摘するのを直す。 文書: [audit-gaps-v0.539.md](docs/audit-gaps-v0.539.md)
-- v0.540（今のエンジンの版。`kyuura_engine` の版は 0.540.0）: README の入口の古い記述を直す。 文書: [readme-current-version-v0.540.md](docs/readme-current-version-v0.540.md)
+- v0.540: README の入口の古い記述を直す。 文書: [readme-current-version-v0.540.md](docs/readme-current-version-v0.540.md)
+- v0.541（今のエンジンの版。`kyuura_engine` の版は 0.541.0）: 全カードの無作為の調べで対戦が止まる場面の、決定用の一覧（AD1〜AD8）。 文書: [play-stop-decision-sheet-v0.541.md](docs/play-stop-decision-sheet-v0.541.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
