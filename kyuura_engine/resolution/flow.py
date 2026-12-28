@@ -1977,6 +1977,11 @@ def _resume_promote(res: Resolution, decision, cont: codec.AftermathContinuation
     before = state.clone()
     promoted = promote_from_bench(state, decision.player, choices[0])  # v0.38: ワザの効果で場をはなれたあとの交代と共通（動き・ログは v0.37 と同じ）
     apply_replacement_poison(res, decision.player, promoted)  # v0.119: 「ガスばくはつ」で「きぜつ」したポケモンのかわりに出てくる対戦ポケモンをどく（［まきびし］の前）
+    if cont.remaining and state.players[decision.player].active is None:
+        # v0.552（docs/face-down-replacement-discarded-v0.552.md）: 出したうらのカードが、どくの効果を受けるときにおもてになり、「たねポケモン」でなくトラッシュした。もう 1 人の交代が残って
+        # いるので、勝ち負けの判定（場にポケモンがいない）のあと、空いているバトル場の交代を、番でないプレイヤーから出し直す
+        _next_prize_or_judge(res, (), cont.then, ())
+        return
     # v0.87（docs/movement-damage-reactions-v0.87.md 4.1 節）: 控えから出たポケモンへの相手の［まきびし］（その相手の番の中だけ。ポケモンチェックのあとの交代はどちらの番でもない）。
     # 同じ時点のほかの反応はない（もどったポケモンがいない）。HP 以上になったら、きぜつの処理をもう一度して、同じ続きに進む（そのあとの交代も同じ続き）
     if cont.then not in PR.IN_CHECK_STEPS and promotion_spikes_now(state, decision.player, promoted):
