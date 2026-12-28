@@ -87,7 +87,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `move_energy` | 5 | public 5 | confirmed | significant |
 | `move_opponent_energy` | 2 | public 2 | confirmed | single |
 | `ninja_trick` | 1 | public 1 | confirmed | single |
-| `opponent_hand_to_bench` | 3 | started_search 3 | confirmed（契約の例外） | unconfirmed |
+| `opponent_hand_to_bench` | 4 | started_search 4 | confirmed（契約の例外） | unconfirmed |
 | `opponent_hand_to_deck` | 4 | started_search 4 | confirmed（契約の例外） | single |
 | `optional_coin` | 1 | public 1 | confirmed | single |
 | `optional_discard_all` | 1 | public 1 | confirmed | single |
@@ -292,6 +292,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `ninja_trick` | `resolution/programs.py` .offer_ninja_trick | `owner` | `options` | `1` | public | single |
 | `opponent_hand_to_bench` | `effects.py` LookOpponentHandThenBenchBasics.resolve | `use.player` | `options` | `min(space, len(options))` | started_search | unconfirmed |
 | `opponent_hand_to_bench` | `resolution/programs.py` EachPlayerHandToBench._stage | `chooser` | `candidates` | `min(space, len(candidates))` | started_search | unconfirmed |
+| `opponent_hand_to_bench` | `resolution/programs.py` OpponentHandToBenchThenSwitch._offer_entry_power | `run.player` | `(placed.pokemon_id,)` | `1` | started_search | single |
 | `opponent_hand_to_bench` | `resolution/programs.py` OpponentHandToBenchThenSwitch.run | `run.player` | `candidates` | `1` | started_search | single |
 | `opponent_hand_to_deck` | `effects.py` CoinLookOpponentHandMayReturnTrainer.resolve | `use.player` | `trainers` | `1` | started_search | single |
 | `opponent_hand_to_deck` | `effects.py` LookOpponentHandReturnOneThenMayDraw.resolve | `use.player` | `state.players[opponent].hand` | `1` | started_search | single |

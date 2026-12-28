@@ -3286,6 +3286,21 @@
    "kind": "opponent_hand_to_bench",
    "file": "kyuura_engine/resolution/programs.py",
    "class": "OpponentHandToBenchThenSwitch",
+   "func": "_offer_entry_power",
+   "player": "run.player",
+   "options": [
+    "(placed.pokemon_id,)"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "started_search",
+   "order": "single"
+  },
+  {
+   "kind": "opponent_hand_to_bench",
+   "file": "kyuura_engine/resolution/programs.py",
+   "class": "OpponentHandToBenchThenSwitch",
    "func": "run",
    "player": "run.player",
    "options": [

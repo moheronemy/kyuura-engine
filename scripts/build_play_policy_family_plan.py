@@ -1956,6 +1956,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SECRET_PLAN_HIDDEN_PROPERTY'],
      'note': 'FD1 のうち、ポケモンチェックの悪エネルギーの場面だけ'},
 })
+# v0.549（docs/play-convention-tr159-v0.549.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD5 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-ATTACK-HAND-BENCH-REACTIONS": {'on': '2026-12-28',
+     'by': 'user',
+     'version': '0.549.0',
+     'set': ['CS-KYUURA-PLAY-TR159', 1],
+     'document': 'docs/play-convention-tr159-v0.549.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-ATTACK-HAND-BENCH-REACTIONS', 1],
+     'scenes': ['UNRESOLVED_ATTACK_HAND_BENCH_REACTION'],
+     'note': 'HB1 の規約に、入れ替えのあるワザで出したポケモンの、場に出た時の特殊能力を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

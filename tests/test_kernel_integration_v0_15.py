@@ -274,7 +274,8 @@ class DependencyTest(unittest.TestCase):
         hook_names = {node.attr for node in ast.walk(hooks) if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "resolution"}
         # v0.87: 場の移動の反応の段（docs/movement-damage-reactions-v0.87.md 4 章）のあとの場を整える処理（特殊能力の効果の入れ替えのあと ``after_power``・手札からベンチに出したあと
         # ``after_effects``・「にげる」のあと ``settle_after_retreat``）。どれもきぜつ・サイド・勝ち負け・バトル場に出すを、ワザのあとと同じ解決の基盤の処理で行う
-        self.assertEqual(hook_names, {"Context", "after_energy", "end_turn_after_power", "after_power", "after_effects", "settle_after_retreat"})
+        self.assertEqual(hook_names, {"Context", "after_energy", "end_turn_after_power", "after_power", "after_effects", "settle_after_retreat",
+                                      "resume_decision"})  # v0.549: 特殊能力の機会のあと、止めておいたワザを続ける（``reactions.ATTACK``）
         answer_names = {
             node.attr
             for function in functions if function.name in ("_answer_decision", "_answer_decision_once", "_reaction_dead_end", "_evolve_pokemon")

@@ -3214,6 +3214,10 @@ class _ReactionHooks:
         resolution.after_effects(state, context)  # v0.87: 手札からベンチに出したあと（［ヒートプレート］・爆発ジム）
 
     @staticmethod
+    def resume_attack(state: GameState, context: resolution.Context, choices: tuple[int, ...]) -> None:
+        resolution.resume_decision(state, choices, context)  # v0.549: ワザで手札から出したポケモンの、場に出た時の特殊能力のあと
+
+    @staticmethod
     def settle_retreat(state: GameState, context: resolution.Context, player: int, retreated: int) -> None:
         resolution.settle_after_retreat(state, context, player, retreated)  # v0.87: 「にげる」の反応（［おとしあな］を含む）のあと
 
@@ -5459,6 +5463,8 @@ def _power_decision_problems(state: GameState, d) -> list[str]:
     # v0.526（docs/chaos-gym-entry-power-v0.526.md）: 錯乱ジムで借りたトレーナー（マチスなど）で、番でないプレイヤーが自分のポケモンを出した・進化させたときの、その機会とそのあとの決定
     if player != state.current_player and not placed_by_opponent and found is not None and found[0] == player:
         placed_by_opponent = _borrowed_entry(state, PowerUse(player, pokemon_id, PowerKey(card_id, power_index)), found[1], offered=d.kind == ENTRY_POWER)
+    # v0.549: 番のプレイヤーのワザ（ぶきみなとおぼえ）で手札から場に出させられたポケモンの、その機会とそのあとの決定（続きに、止めておいたワザがある）
+    placed_by_opponent = placed_by_opponent or (found is not None and found[0] == player and _placed_by_attack(state, d, pokemon_id))
     if player != state.current_player and not placed_by_opponent:
         problems.append(f"特殊能力の決定の続きのプレイヤー {player!r} が、番のプレイヤー {state.current_player} ではない")
     if found is None or found[0] != player:
@@ -5496,6 +5502,19 @@ def _power_decision_problems(state: GameState, d) -> list[str]:
         problems.extend(effect.decision_problems(state, PowerUse(player, pokemon_id, PowerKey(card_id, power_index), return_to=return_to,
                                                                  card=power_card), d))
     return problems
+
+
+def _placed_by_attack(state: GameState, d, pokemon_id: int) -> bool:
+    """v0.549（docs/play-convention-tr159-v0.549.md）: 決定 ``d`` の続きに、ポケモン ``pokemon_id`` を手札から出したワザの続き（``reactions.ATTACK``）があり、今の番のそのワザのあとに、
+    そのポケモンを出したログ（``attack_bench_from_hand``）があるか。"""
+    if not any(step[0] == reactions.ATTACK and dict(step[1][6]).get("entered") == pokemon_id for step in d.context_value(reactions.FOLLOWUP, ())):
+        return False
+    for event in _events_since_turn_start(state):
+        if event["kind"] == "attack":
+            return False
+        if event["kind"] == "attack_bench_from_hand" and event.get("pokemon_id") == pokemon_id:
+            return event.get("attacker") == state.current_player
+    return False
 
 
 def _opponent_entry_followup(state: GameState, player: int, pokemon_id: int, pokemon) -> bool:
@@ -5558,7 +5577,7 @@ def _entry_fact_event(state: GameState, use: PowerUse, pokemon) -> dict | None:
             return None
         if kind == "evolve" and event.get("pokemon_id") == use.pokemon_id and event.get("to_card") == pokemon.card:
             return event
-        if kind in ("play_to_bench", "trainer_bench_from_hand", "trainer_hand_to_active") and event.get("card") == pokemon.card and not pokemon.evolution_stack:
+        if kind in ("play_to_bench", "trainer_bench_from_hand", "trainer_hand_to_active", "attack_bench_from_hand") and event.get("card") == pokemon.card and not pokemon.evolution_stack:
             return event
     return None
 
