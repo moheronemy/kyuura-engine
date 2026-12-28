@@ -197,6 +197,7 @@ class DependencyTest(unittest.TestCase):
         }
         self.assertEqual(users, {"_apply", "_context", "apply_command_with", "apply_command_traced", "_answer_decision", "_engine",
                                  "_use_pokemon_power", "_after_power_step", "_resume_power", "_discard_from_play",
+                                 "_no_answer_left",  # v0.537: どの答えも受け付けられないかを確かめる ``_decision_has_unstopped_answer`` へ設定を渡すだけ
                                  "_decision_has_unstopped_answer", "_trainer_dead_end", "_play_trainer", "_resume_trainer", "_finish_trainer",
                                  "_resolve_trainer", "_chaos_tails", "_use_stadium", "_resume_stadium",
                                  "_attach_energy", "_start_trainer_use", "_after_trainer_step", "_start_nested_trainer", "_retreat",
