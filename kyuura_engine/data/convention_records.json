@@ -1882,9 +1882,6 @@
    "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER": [
     "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER"
    ],
-   "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER": [
-    "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"
-   ],
    "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT": [
     "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT"
    ],
@@ -3861,13 +3858,6 @@
     ],
     "entry_kind": "research_stop_code",
     "id": "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER"
-   },
-   {
-    "codes": [
-     "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"
-    ],
-    "entry_kind": "research_stop_code",
-    "id": "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"
    },
    {
     "codes": [

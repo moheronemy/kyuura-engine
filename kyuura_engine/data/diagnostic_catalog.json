@@ -5024,23 +5024,6 @@
    "text": "この場面の扱いは、基準のルールと記録からは決まらないため、エンジンはこの操作を受け付けません。",
    "text_source": "category"
   },
-  "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER": {
-   "category": "unresolved_ruling",
-   "raised_as": [
-    "unsupported"
-   ],
-   "origins": [
-    "stop_ledger"
-   ],
-   "basis": "台帳 research_stop_code・分類 C",
-   "scenes": [
-    "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"
-   ],
-   "case": "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER",
-   "case_status": "identified",
-   "text": "この場面の扱いは、基準のルールと記録からは決まらないため、エンジンはこの操作を受け付けません。",
-   "text_source": "category"
-  },
   "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT": {
    "category": "unresolved_ruling",
    "raised_as": [

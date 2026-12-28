@@ -256,10 +256,11 @@ class CharCheckTest(unittest.TestCase):
         self.assertEqual([e.get("timing") for e in new_events(state, done, "knock_out")], ["pokemon_check"])
         audited(self, done)
 
-    def test_both_players_flip_stops_before_coins(self):
+    def test_both_players_flip_asks_before_coins(self):
+        """v0.538: 番を終えたプレイヤーに、どちらの場から投げるかを聞く（v0.537 までは KK1 で止めた）。"""
         state = board(mon(H.CHANSEY, markers=[MARKER_CHAR]), opponent=mon(H.CHANSEY, markers=[MARKER_CHAR]))
         done = end_turn(state)
-        self.assertEqual((done.phase, done.halt.code), (Phase.HALTED, KK1))
+        self.assertEqual((done.phase, done.decision.kind, done.decision.player), (Phase.DECISION, "reaction_order", 0))
         self.assertEqual(new_events(state, done, "coin_flip"), [])
 
     def test_berry_order_is_asked_before_coins(self):

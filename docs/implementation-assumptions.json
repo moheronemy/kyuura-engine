@@ -21006,8 +21006,8 @@
     },
     {
      "path": "tests/test_marker_check_field_reset_v0_91.py",
-     "name": "CharCheckTest.test_both_players_flip_stops_before_coins",
-     "checks": "両方のプレイヤーが投げるなら KK1 で止める"
+     "name": "CharCheckTest.test_both_players_flip_asks_before_coins",
+     "checks": "両方のプレイヤーが投げるなら、番を終えたプレイヤーに、どちらの場から投げるかを聞く（v0.538）"
     }
    ],
    "research_refs": [

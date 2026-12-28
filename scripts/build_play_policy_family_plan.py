@@ -1971,11 +1971,10 @@ CANDIDATES = [
         "question": "ポケモンチェック（どちらの番でもない）の同じ手順で、両方のプレイヤーがコインを投げる・処理をするとき、どちらから行うか",
         "statement": "ポケモンチェックの同じ手順で両方のプレイヤーが同じ種類の処理（ねむりのコイン・くろこげマーカーのコイン）をするときは、その番を終えたプレイヤー（ポケモンチェックの直前の"
                      "番のプレイヤー）の場から先に、それぞれの場はバトル場 → ベンチの順に行う（今のログの順と同じ）",
-        "applies_when": "procedures.pokemon_check_sleep_and_paralysis で両方の対戦ポケモンがねむり（SLEEP_COIN_ORDER）、procedures._char_coin_stop で両方のプレイヤーがくろこげマーカーのコインを投げる（KK1）",
+        "applies_when": "procedures.pokemon_check_sleep_and_paralysis で両方の対戦ポケモンがねむり（SLEEP_COIN_ORDER）（くろこげマーカーのコインの KK1 は、v0.538 から番を終えたプレイヤーに聞くので当たらない）",
         "targets": [_t("UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER", "question_resolved_other_stops_possible",
                        "順番の分岐のあとに、回復したときの止め方（_recovery_stop の MH1・TF1・TF2・DG1）とねむりのコインの数（sleep_check_coins）の処理がある"),
-                    _t("UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER", "question_resolved_other_stops_possible",
-                       "順番を決めても、コインの前の確かめ（どの結果でも BY1・PK1・SC1・両方のきぜつで止めないか）と上限 MAX_CHAR_COINS（UNSUPPORTED_POKEMON_CHECK_CHAR_COINS）が残る"),
+                    # v0.538（docs/char-coin-order-v0.538.md）: KK1（UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER）は、番を終えたプレイヤーに聞く（p.323）ので止めなくなり、対象から除いた
                     _t("UNRESOLVED_POKEMON_CHECK_BERRY_ORDER", "unverified", "BY1 は 1 の「指示されたこと」の効果の種類（悪エネルギー・きのみ）の順番を含み、両方の側の順番だけの問いではない")],
         "excludes": ["ポケモンチェックの外の同時の処理（PC-ORDER-ATTACK-PRECHECK・PC-ORDER-OVERLAP）", "両方のきぜつ（PC-CHECK-DOUBLE-KNOCKOUT）",
                      "サイドを取る順番（利用者の指定 USER-PRIZE-ORDER-ALWAYS-CHOSEN は「同じきぜつの処理」の場面だけ。ポケモンチェックへ自動で広げない）"],
@@ -2653,9 +2652,6 @@ WHOLE_GAME_CHANNELS = [
     {"id": "WG-CHECK-SLEEP-ORDER", "kind": "unresolved_ruling", "mechanism": "pokemon_check_halt", "site": "kyuura_engine/procedures.py:946〜961",
      "condition": "ポケモンチェックの 3 で、両方の対戦ポケモンがねむり", "scenes": ["UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER"], "candidates": ["PC-CHECK-SIDE-ORDER"],
      "continuation": "規約で順番が決まる。そのあと回復したときの止め方（WG-CHECK-RECOVERY）に当たりうる"},
-    {"id": "WG-CHECK-CHAR-ORDER", "kind": "unresolved_ruling", "mechanism": "pokemon_check_halt", "site": "kyuura_engine/procedures.py:374〜381",
-     "condition": "ポケモンチェックの 1 で、両方のプレイヤーがくろこげマーカーのコインを投げる", "scenes": ["UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"], "candidates": ["PC-CHECK-SIDE-ORDER"],
-     "continuation": "規約で順番が決まる。コインの前の確かめ・上限（WG-CHECK-CHAR-LIMIT）が残る"},
     {"id": "WG-CHECK-CHAR-LIMIT", "kind": "technical_limit", "mechanism": "pokemon_check_halt", "site": "kyuura_engine/procedures.py:382〜385",
      "condition": "くろこげマーカーのコインが MAX_CHAR_COINS 枚を超える", "scenes": ["UNSUPPORTED_POKEMON_CHECK_CHAR_COINS"], "candidates": [],
      "continuation": "規約では続けられない（計算の改善が要る。C）"},
@@ -3039,7 +3035,7 @@ def adoption_problems(plan: dict) -> list[str]:
             continue
         if convention.layer != C.LAYER_CONTINUATION or convention.approval != C.APPROVAL_USER_AGREED or spec.usage != C.USAGE_DEVELOPMENT:
             problems.append(f"{c['id']}: 採用の規約の層・承認・集合の区分が、開発用の集合の採用した続行規約ではない")
-        if sorted(convention.scenes) != adoption["scenes"]:
+        if sorted(set(convention.scenes) - set(C.NOT_RAISED_SCENES)) != adoption["scenes"]:
             problems.append(f"{c['id']}: 採用の範囲 {adoption['scenes']} が、登録した規約の場面 {sorted(convention.scenes)} と違う")
         targets = {t["scene"] for t in c["targets"]}
         for t in adoption["excluded_targets"]:

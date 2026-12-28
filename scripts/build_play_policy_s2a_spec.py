@@ -306,7 +306,7 @@ CONVENTIONS = [
         "common_implementation": "2 か所の止める分岐の手前で続行規約を引く。順番は今の order（番を終えたプレイヤー → 相手）のまま。ねむりは回復の組の確かめを加える",
         "card_specific": "なし（くろこげマーカー・［ふかいねむり］の登録は今のまま）",
         "tests_existing": ["tests/test_rocket_snorlax_v0_17b.py::test_both_actives_asleep_halts_the_pokemon_check", "tests/test_confusion.py::test_sleep_coin_order_stop_is_unchanged",
-                           "tests/test_marker_check_field_reset_v0_91.py::test_both_players_flip_stops_before_coins", "tests/test_marker_check_field_reset_v0_91.py::test_double_knock_out_possible_stops_before_coins",
+                           "tests/test_marker_check_field_reset_v0_91.py::test_both_players_flip_asks_before_coins", "tests/test_marker_check_field_reset_v0_91.py::test_double_knock_out_possible_stops_before_coins",
                            "tests/test_pokemon_check_v0_3b.py::test_order_poison_then_sleep_then_paralysis"],
         "tests_new": [
             "続行側: 両方ねむりで、番を終えたプレイヤーが先に投げること（両方の番の終わりで）、コインの割り当て・回復・ログ（convention_applied → sleep_check の順）",
@@ -921,6 +921,9 @@ def _defined(path: str, name: str) -> bool:
 
 
 def check(written: dict, document: str) -> list[str]:
+    sys.path.insert(0, str(ROOT))
+    from kyuura_engine.conventions import NOT_RAISED_SCENES
+
     problems: list[str] = []
     fresh = build()
     if fresh != written:
@@ -988,7 +991,7 @@ def check(written: dict, document: str) -> list[str]:
         for t in c["targets"]:
             scene = t["scene"]
             owners.setdefault(scene, []).append(cid)
-            if scene not in index_scenes and scene not in proposed_ids:
+            if scene not in index_scenes and scene not in proposed_ids and scene not in NOT_RAISED_SCENES:  # v0.538: 仕様は採用の時点の記録のまま
                 problems.append(f"{cid}: 対象の場面 {scene} が同梱の場面の一覧にも事例の案にもない")
             if scene.split("#")[0] not in c["codes"]:
                 problems.append(f"{cid}: 対象の場面 {scene} の停止コードが、この規約の停止コードにない")
@@ -1066,7 +1069,7 @@ def check(written: dict, document: str) -> list[str]:
         path, _, name = r["site"].partition("::")
         if not _defined(path, name):
             problems.append(f"S1 の照会の箇所 {r['site']} が見つからない")
-        if r["wired"] and not r["case_passed"] and len(codes_index.get(r["code"], [])) != 1:
+        if r["wired"] and not r["case_passed"] and r["code"] not in NOT_RAISED_SCENES and len(codes_index.get(r["code"], [])) != 1:
             problems.append(f"{r['code']}: 事例を渡さない照会なのに、場面が 1 つでない（事例を特定できない）")
     # 計測の合計
     m = spec["measurement"]

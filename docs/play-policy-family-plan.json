@@ -296,17 +296,12 @@
    ],
    "question": "ポケモンチェック（どちらの番でもない）の同じ手順で、両方のプレイヤーがコインを投げる・処理をするとき、どちらから行うか",
    "statement": "ポケモンチェックの同じ手順で両方のプレイヤーが同じ種類の処理（ねむりのコイン・くろこげマーカーのコイン）をするときは、その番を終えたプレイヤー（ポケモンチェックの直前の番のプレイヤー）の場から先に、それぞれの場はバトル場 → ベンチの順に行う（今のログの順と同じ）",
-   "applies_when": "procedures.pokemon_check_sleep_and_paralysis で両方の対戦ポケモンがねむり（SLEEP_COIN_ORDER）、procedures._char_coin_stop で両方のプレイヤーがくろこげマーカーのコインを投げる（KK1）",
+   "applies_when": "procedures.pokemon_check_sleep_and_paralysis で両方の対戦ポケモンがねむり（SLEEP_COIN_ORDER）（くろこげマーカーのコインの KK1 は、v0.538 から番を終えたプレイヤーに聞くので当たらない）",
    "targets": [
     {
      "scene": "UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER",
      "coverage": "question_resolved_other_stops_possible",
      "note": "順番の分岐のあとに、回復したときの止め方（_recovery_stop の MH1・TF1・TF2・DG1）とねむりのコインの数（sleep_check_coins）の処理がある"
-    },
-    {
-     "scene": "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER",
-     "coverage": "question_resolved_other_stops_possible",
-     "note": "順番を決めても、コインの前の確かめ（どの結果でも BY1・PK1・SC1・両方のきぜつで止めないか）と上限 MAX_CHAR_COINS（UNSUPPORTED_POKEMON_CHECK_CHAR_COINS）が残る"
     },
     {
      "scene": "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER",
@@ -372,7 +367,6 @@
    "status": "adopted",
    "codes": [
     "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER",
-    "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER",
     "UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER"
    ],
    "adoption": {
@@ -398,34 +392,30 @@
     ],
     "added_scenes": [],
     "scenes": [
-     "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER",
      "UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER"
     ]
    },
-   "scene_count": 3,
-   "code_count": 3,
+   "scene_count": 2,
+   "code_count": 2,
    "coverage_counts": {
-    "question_resolved_other_stops_possible": 2,
+    "question_resolved_other_stops_possible": 1,
     "unverified": 1
    },
    "ruling_ids": [
     "BY1",
-    "KK1",
     "Z29"
    ],
    "kyuura_issues": [
     "UQ-POKEMON-CHECK-SLEEP-COIN-ORDER"
    ],
    "ruling_documents": [
-    "docs/marker-check-field-reset-v0.91.md",
     "docs/pokemon-check-v0.3b.md",
     "docs/pokemon-tools-stadiums-v0.81.md",
     "docs/rocket-snorlax-v0.17b.md"
    ],
    "reachability_counts": {
     "constructed_board": 1,
-    "legal_sequence": 1,
-    "static_only": 1
+    "legal_sequence": 1
    }
   },
   {
@@ -3472,20 +3462,6 @@
    "continuation": "規約で順番が決まる。そのあと回復したときの止め方（WG-CHECK-RECOVERY）に当たりうる"
   },
   {
-   "id": "WG-CHECK-CHAR-ORDER",
-   "kind": "unresolved_ruling",
-   "mechanism": "pokemon_check_halt",
-   "site": "kyuura_engine/procedures.py:374〜381",
-   "condition": "ポケモンチェックの 1 で、両方のプレイヤーがくろこげマーカーのコインを投げる",
-   "scenes": [
-    "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"
-   ],
-   "candidates": [
-    "PC-CHECK-SIDE-ORDER"
-   ],
-   "continuation": "規約で順番が決まる。コインの前の確かめ・上限（WG-CHECK-CHAR-LIMIT）が残る"
-  },
-  {
    "id": "WG-CHECK-CHAR-LIMIT",
    "kind": "technical_limit",
    "mechanism": "pokemon_check_halt",
@@ -3777,8 +3753,8 @@
    "candidate": "PC-CHECK-SIDE-ORDER",
    "stage": "S2a",
    "whole_game": true,
-   "scenes": 3,
-   "codes": 3,
+   "scenes": 2,
+   "codes": 2,
    "observed": {
     "halted_games": 37,
     "rejections": 0,
@@ -3789,7 +3765,7 @@
    ],
    "burden": "小（2 か所の分岐）",
    "risk": "中（乱数の割り当て・先攻後攻の偏りを測る）",
-   "scenes_with_residual_stops_or_unverified": 3
+   "scenes_with_residual_stops_or_unverified": 2
   },
   {
    "candidate": "PC-CHECK-DOUBLE-KNOCKOUT",
@@ -11223,38 +11199,6 @@
    ]
   },
   {
-   "id": "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER",
-   "parent": null,
-   "code": "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER",
-   "entry_kind": "research_stop_code",
-   "family": "PF-SIMULTANEOUS-ORDER",
-   "ledger_classification": "C",
-   "plan_class": "A",
-   "class_reason": "研究上の未決の裁定（固定研究基準の対応表の停止コード）",
-   "mechanisms": [
-    "command_rejection",
-    "pokemon_check_halt"
-   ],
-   "reachability": "static_only",
-   "whole_game": true,
-   "whole_game_basis": "static_halt",
-   "secret_dependency": null,
-   "ruling_ids": [
-    "KK1"
-   ],
-   "kyuura_issue": null,
-   "ruling_documents": [
-    "docs/marker-check-field-reset-v0.91.md"
-   ],
-   "candidate": "PC-CHECK-SIDE-ORDER",
-   "coverage": "question_resolved_other_stops_possible",
-   "coverage_note": "順番を決めても、コインの前の確かめ（どの結果でも BY1・PK1・SC1・両方のきぜつで止めないか）と上限 MAX_CHAR_COINS（UNSUPPORTED_POKEMON_CHECK_CHAR_COINS）が残る",
-   "adopted_convention": [
-    "PC-CHECK-SIDE-ORDER",
-    1
-   ]
-  },
-  {
    "id": "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT",
    "parent": null,
    "code": "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT",
@@ -16381,40 +16325,40 @@
  ],
  "internal_guard_sites": 638,
  "counts": {
-  "scenes": 389,
-  "stop_code_scenes": 366,
-  "stop_codes": 354,
+  "scenes": 388,
+  "stop_code_scenes": 365,
+  "stop_codes": 353,
   "by_plan_class": {
-   "A": 325,
+   "A": 324,
    "B": 33,
    "C": 14,
    "D": 6,
    "E": 11
   },
-  "a_scenes": 325,
-  "a_scenes_with_candidate": 170,
+  "a_scenes": 324,
+  "a_scenes_with_candidate": 169,
   "a_scenes_individual": 155,
   "candidates": 27,
-  "candidate_scenes_with_duplicates": 170,
-  "candidate_scenes_unique": 170,
-  "candidate_codes_with_duplicates": 164,
-  "candidate_codes_unique": 161,
+  "candidate_scenes_with_duplicates": 169,
+  "candidate_scenes_unique": 169,
+  "candidate_codes_with_duplicates": 163,
+  "candidate_codes_unique": 160,
   "coverage": {
    "full": 3,
    "needs_implementation": 23,
    "needs_secret_review": 15,
    "partial": 1,
-   "question_resolved_other_stops_possible": 4,
+   "question_resolved_other_stops_possible": 3,
    "unverified": 124
   },
   "fully_continuable_scenes": 3,
-  "partially_continuable_scenes": 5,
+  "partially_continuable_scenes": 4,
   "scenes_needing_other_work": 38,
   "unverified_scenes": 124,
   "scenes_per_candidate": {
    "PC-CHECK-DOUBLE-KNOCKOUT": 1,
    "PC-CHECK-KO-POINT": 1,
-   "PC-CHECK-SIDE-ORDER": 3,
+   "PC-CHECK-SIDE-ORDER": 2,
    "PC-CHOOSE-TARGET-WITHOUT-EFFECT": 5,
    "PC-COIN-COUNT-SHORT": 2,
    "PC-COPIED-ATTACK-AS-OWN": 7,
@@ -16440,10 +16384,10 @@
    "PC-USE-WITHOUT-EFFECT": 7,
    "PC-USE-WITHOUT-TARGET": 38
   },
-  "whole_game_scenes": 29,
-  "whole_game_static_halt_scenes": 18,
+  "whole_game_scenes": 28,
+  "whole_game_static_halt_scenes": 17,
   "whole_game_dynamic_channel_scenes": 11,
-  "whole_game_a_scenes_with_candidate": 15,
+  "whole_game_a_scenes_with_candidate": 14,
   "new_findings": 1,
   "internal_guard_sites_not_listed_as_scenes": 638,
   "note": "場面は台帳の項目（事例のあるコードは事例）。重複を含む数は規約案ごとの対象の合計、重複を除いた数は場面・コードの集合の大きさ。内部ガードは場面に数えない（D。個数だけ）"

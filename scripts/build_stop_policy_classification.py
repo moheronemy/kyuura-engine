@@ -112,7 +112,7 @@ CONTINUATION_AGREEMENTS = [
     {"id": "AGR-PLAY-S2A-PLAY-AS-POKEMON", "statement": "PC-SETUP-PLAY-AS-POKEMON@1: ポケモンとして場に出せるトレーナー（登録の型で識別）を初手のたねポケモンに数えず、ほかにたね・ベイビィがなければ切り直す。初期配置で選べば規約による不正な操作として拒否する。",
      "reading": "UNRESOLVED_PLAY_AS_POKEMON_SETUP#initial-setup・#sudden-death-segment・#setup-placement（engine._deal_opening_hands・_place_starting_pokemon。拒否は NOT_BASIC_POKEMON）"},
     {"id": "AGR-PLAY-S2A-SIDE-ORDER", "statement": "PC-CHECK-SIDE-ORDER@1: ポケモンチェックの両方のねむり・両方の場のくろこげマーカーのコインは、番を終えたプレイヤーから、それぞれバトル場 → ベンチの順。ねむりは 1 枚ずつ反映。",
-     "reading": "UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER・UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER（procedures）。BY1・コインの上限・両方のきぜつ・一般の同時効果・サイドの順番は対象外"},
+     "reading": "UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER・UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER（procedures）。BY1・コインの上限・両方のきぜつ・一般の同時効果・サイドの順番は対象外。v0.538: くろこげマーカーのコインは、番を終えたプレイヤーに聞くので当たらない（公式ルール p.323）"},
     {"id": "AGR-PLAY-S2A-COIN-COUNT-SHORT", "statement": "PC-COIN-COUNT-SHORT@1: ドライアップ（DU1）・怪電波マシーン（TW1）で、おもての数 H が対象の枚数 N より多ければ min(H, N) 枚を処理する。H は丸めずにログに残す。",
      "reading": "UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT・UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT（interruption.check_quantity）。TW2・途中停止の再開・ほかのカードへの一般化は対象外"},
     {"id": "AGR-PLAY-S2A-KO-POINT", "statement": "PC-CHECK-KO-POINT@1: ポケモンチェックの 1 と 2 を終えてから、きぜつを 1 回だけ判定する（HP 以上になっても判定まで場に残る）。",
@@ -5819,6 +5819,8 @@ def family_of(code: str) -> str | None:
 RESOLVED_BY_PLAY_INTERPRETATION = {
     "UNRESOLVED_CONDUCTIVITY_MULTIPLE_SOURCES": ("v0.251 から投げない。はたらきうるわるいデンリュウが 2 匹以上でも［かんでん］は 1 匹分だけで、発生源は場の並びで最初のはたらきうる個体"
                                                  "（プレイ用の実装解釈。docs/conductivity-single-source-v0.251.md）。研究の問い（CV1）は未解決のまま"),
+    "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER": ("v0.538 から投げない。両方のくろこげマーカーのコインを、どちらの場から投げるかは、番を終えたプレイヤーが決める（公式ルール 2000.02.14版 "
+                                                 "p.323。docs/char-coin-order-v0.538.md）。KK1 の記述の訂正で、プレイ用の実装解釈ではない"),
     "UNRESOLVED_RAINBOW_ATTACH_AS_TYPE": ("v0.255 から投げない。場の外（手札・山札・トラッシュ）のレインボーエネルギーは、説明の「「X」エネルギーカード」に当たらない色のない特殊"
                                           "エネルギーカードとして扱い、選べるものに入れない（プレイ用の実装解釈。docs/off-field-rainbow-v0.255.md）。研究の問い（RB2）は未解決のまま"),
     "UNRESOLVED_FERVOR_RAINBOW_ENERGY": ("v0.255 から投げない。山札の上からトラッシュしたレインボーエネルギーは、説明の「「X」エネルギーカード」に数えない・手札に加えない"
