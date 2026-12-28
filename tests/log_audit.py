@@ -11642,7 +11642,7 @@ S2A_RULES = {
                                 {"rounds_both", "rounds_single", "player"}),
     "PC-SETUP-PLAY-AS-POKEMON": (1, {"UNRESOLVED_PLAY_AS_POKEMON_SETUP#initial-setup", "UNRESOLVED_PLAY_AS_POKEMON_SETUP#sudden-death-segment",
                                      "UNRESOLVED_PLAY_AS_POKEMON_SETUP#setup-placement"}, {"players"}),
-    "PC-CHECK-SIDE-ORDER": (1, {"UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER", "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"}, {"order"}),
+    "PC-CHECK-SIDE-ORDER": (1, {"UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER"}, {"order"}),  # v0.538: くろこげマーカーのコインは、番を終えたプレイヤーに聞く（規約の記録はない）
     "PC-COIN-COUNT-SHORT": (1, {"UNRESOLVED_DRY_UP_WATER_ENERGY_SHORT", "UNRESOLVED_THOUGHT_WAVE_MACHINE_ENERGY_SHORT"},
                             {"element", "heads", "available", "processed", "source", "player", "target_owner", "target"}),
     "PC-CHECK-KO-POINT": (1, {"UNRESOLVED_POKEMON_CHECK_MID_KNOCKOUT"}, {"pokemon_ids"}),
@@ -12451,7 +12451,11 @@ def s2a_problems(state) -> list[str]:
                 problems.append(f"{where} の {e['turn']} 番のポケモンチェックの規約の記録が、ポケモンチェックの中にない")
         for player, window in windows:
             order = (player, 1 - player) if player is not None else None
-            for kind, effect, code in (("char_check", "char", "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"), ("sleep_check", "sleep", "UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER")):
+            # v0.538: 両方のくろこげマーカーのコインは、番を終えたプレイヤーが選んだ場から、片方の場ずつ続けて投げる（どちらの場からでもよい）
+            owners = [x["player"] for x in window if x["kind"] == "char_check"]
+            if owners != sorted(owners, key=lambda o: owners.index(o)):
+                problems.append(f"{where} の両方のプレイヤーの char_check が、片方の場ずつ続いていない {owners}")
+            for kind, effect, code in (("sleep_check", "sleep", "UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER"),):
                 checks = [x for x in window if x["kind"] == kind]
                 owners = [x["player"] for x in checks]
                 marks = [(k, x) for k, x in enumerate(window) if x["kind"] == "convention_applied" and x.get("scene") == code]

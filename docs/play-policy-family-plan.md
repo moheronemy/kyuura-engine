@@ -85,29 +85,29 @@ A の場面でも、続けるのに実装・秘密への非依存の確かめ・
 <!-- generated:plan-counts begin（scripts/build_play_policy_family_plan.py --write が書く。手で直さない） -->
 | 対象 | 件数 |
 |---|---:|
-| 場面（台帳の現在有効な項目。事例のあるコードは事例） | 389 |
-| うち停止コードの場面 | 366 |
-| 停止コード（重複を除く） | 354 |
-| 区分 A（研究上の未決場面） | 325 |
+| 場面（台帳の現在有効な項目。事例のあるコードは事例） | 388 |
+| うち停止コードの場面 | 365 |
+| 停止コード（重複を除く） | 353 |
+| 区分 A（研究上の未決場面） | 324 |
 | 区分 B（機能不足） | 33 |
 | 区分 C（技術的な制限） | 14 |
 | 区分 D（共通の不具合） | 6 |
 | 区分 E（そのほか） | 11 |
-| A のうち規約案の対象 | 170 |
+| A のうち規約案の対象 | 169 |
 | A のうち個別（共通化しない） | 155 |
 | 規約案 | 27 |
-| 規約案の対象の場面（重複を含む） | 170 |
-| 規約案の対象の場面（重複を除く） | 170 |
-| 関連する停止コード（重複を含む） | 164 |
-| 関連する停止コード（重複を除く） | 161 |
+| 規約案の対象の場面（重複を含む） | 169 |
+| 規約案の対象の場面（重複を除く） | 169 |
+| 関連する停止コード（重複を含む） | 163 |
+| 関連する停止コード（重複を除く） | 160 |
 | 規約だけで続けられる場面（full） | 3 |
-| 一部だけ扱える場面 | 5 |
+| 一部だけ扱える場面 | 4 |
 | 追加の実装・秘密の確かめ・不具合の修正が要る場面 | 38 |
 | 続けられるか未確認の場面（unverified） | 124 |
-| 対戦全体を止める場面（静的な止め方と、経路の一覧の場面） | 29 |
-| うち静的な Halt・途中停止の定数で止める | 18 |
+| 対戦全体を止める場面（静的な止め方と、経路の一覧の場面） | 28 |
+| うち静的な Halt・途中停止の定数で止める | 17 |
 | うち動的な経路（4 章の一覧）でだけ止める（ほかの場面では拒否） | 11 |
-| 対戦全体を止める場面のうち規約案の対象 | 15 |
+| 対戦全体を止める場面のうち規約案の対象 | 14 |
 | この調査で見つけた不具合 | 1 |
 | 内部ガード（場面に数えない。D） | 638 |
 <!-- generated:plan-counts end -->
@@ -155,7 +155,6 @@ A 以外の場面の内訳（理由ごと）:
 | `WG-SETUP-MULLIGAN` | unresolved_ruling | setup_halt | kyuura_engine/engine.py:513〜526（_deal_opening_hands） | 2 | PC-SETUP-MULLIGAN-COUNT | 規約だけで続けられる（補償の数を決めれば、既存の DrawMulliganCards で引く） |
 | `WG-SETUP-PLAY-AS-POKEMON` | unresolved_ruling | setup_halt | kyuura_engine/engine.py:491〜500 | 2 | PC-SETUP-PLAY-AS-POKEMON | 「切り直す」なら規約だけ。「出せる」なら準備で置く処理の実装が要る。どちらでも、その後の切り直しで WG-SETUP-MULLIGAN に当たりうる |
 | `WG-CHECK-SLEEP-ORDER` | unresolved_ruling | pokemon_check_halt | kyuura_engine/procedures.py:946〜961 | 1 | PC-CHECK-SIDE-ORDER | 規約で順番が決まる。そのあと回復したときの止め方（WG-CHECK-RECOVERY）に当たりうる |
-| `WG-CHECK-CHAR-ORDER` | unresolved_ruling | pokemon_check_halt | kyuura_engine/procedures.py:374〜381 | 1 | PC-CHECK-SIDE-ORDER | 規約で順番が決まる。コインの前の確かめ・上限（WG-CHECK-CHAR-LIMIT）が残る |
 | `WG-CHECK-CHAR-LIMIT` | technical_limit | pokemon_check_halt | kyuura_engine/procedures.py:382〜385 | 1 | — | 規約では続けられない（計算の改善が要る。C） |
 | `WG-CHECK-PLAN` | unresolved_ruling | pokemon_check_halt | kyuura_engine/procedures.py:267〜330（_pokemon_check_plan） | 12 | PC-CHECK-SIDE-ORDER・PC-NON-ATTACK-DAMAGE-MODIFIERS・PC-CHECK-KO-POINT・PC-CHECK-DOUBLE-KNOCKOUT・PC-LASTING-SOURCE-CHANGE | コードごと。SC1・AL1・AL3・PO1・PO2 はカード固有（個別）。きのみの上限は C |
 | `WG-CHECK-SCRAM` | unresolved_ruling | pokemon_check_halt | kyuura_engine/resolution/flow.py:1290〜1300 | 1 | — | カード固有の時点の読み方（個別） |
@@ -230,7 +229,7 @@ A 以外の場面の内訳（理由ごと）:
 |---|---|---|:---:|---:|---:|---|---|---|
 | `PC-SETUP-MULLIGAN-COUNT` | 回数の違う切り直しの補償の数え方 | setup | ○ | 2 | 1 | full 2 | 回ごとに数える（片方だけの回 1 回につき補償 1 回） | DEC-MULLIGAN-COMPENSATION |
 | `PC-SETUP-PLAY-AS-POKEMON` | 準備の手札のなにかの化石・ピッピ人形 | setup | ○ | 3 | 1 | full 1・question_resolved_other_stops_possible 2 | 数えない（切り直す） | DEC-PLAY-AS-POKEMON |
-| `PC-CHECK-SIDE-ORDER` | ポケモンチェックで両方のプレイヤーが同じ処理をする順番 | pokemon_check | ○ | 3 | 3 | question_resolved_other_stops_possible 2・unverified 1 | 番を終えたプレイヤーから | DEC-SLEEP-COIN-ORDER・DEC-ORDER-RULE |
+| `PC-CHECK-SIDE-ORDER` | ポケモンチェックで両方のプレイヤーが同じ処理をする順番 | pokemon_check | ○ | 2 | 2 | question_resolved_other_stops_possible 1・unverified 1 | 番を終えたプレイヤーから | DEC-SLEEP-COIN-ORDER・DEC-ORDER-RULE |
 | `PC-CHECK-DOUBLE-KNOCKOUT` | ポケモンチェックの両方のきぜつ | pokemon_check | ○ | 1 | 1 | partial 1 | (1) 同時のきぜつとして扱う。(2)(3) は PC-CHECK-SIDE-ORDER にしたがう | DEC-KNOCKOUT-READINGS・DEC-ORDER-RULE |
 | `PC-CHECK-KO-POINT` | ポケモンチェックの途中のきぜつの判定の時点 | pokemon_check | ○ | 1 | 1 | unverified 1 | 2 のあとに 1 回だけ判定 | DEC-KNOCKOUT-READINGS |
 | `PC-COIN-COUNT-SHORT` | コインで決まった枚数が足りないとき（途中停止の 2 つ） | count | ○ | 2 | 2 | unverified 2 | あるだけ処理する | DEC-STATED-COUNT-SHORT・DEC-DEFERRED-RESUME |
@@ -305,8 +304,8 @@ A 以外の場面の内訳（理由ごと）:
 
 - **問い**: ポケモンチェック（どちらの番でもない）の同じ手順で、両方のプレイヤーがコインを投げる・処理をするとき、どちらから行うか
 - **規約の文（案）**: ポケモンチェックの同じ手順で両方のプレイヤーが同じ種類の処理（ねむりのコイン・くろこげマーカーのコイン）をするときは、その番を終えたプレイヤー（ポケモンチェックの直前の番のプレイヤー）の場から先に、それぞれの場はバトル場 → ベンチの順に行う（今のログの順と同じ）
-- **適用条件**: procedures.pokemon_check_sleep_and_paralysis で両方の対戦ポケモンがねむり（SLEEP_COIN_ORDER）、procedures._char_coin_stop で両方のプレイヤーがくろこげマーカーのコインを投げる（KK1）
-- **対象の場面（続けられ方）**: `UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER`（question_resolved_other_stops_possible）、`UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER`（question_resolved_other_stops_possible）、`UNRESOLVED_POKEMON_CHECK_BERRY_ORDER`（unverified）
+- **適用条件**: procedures.pokemon_check_sleep_and_paralysis で両方の対戦ポケモンがねむり（SLEEP_COIN_ORDER）（くろこげマーカーのコインの KK1 は、v0.538 から番を終えたプレイヤーに聞くので当たらない）
+- **対象の場面（続けられ方）**: `UNRESOLVED_POKEMON_CHECK_SLEEP_COIN_ORDER`（question_resolved_other_stops_possible）、`UNRESOLVED_POKEMON_CHECK_BERRY_ORDER`（unverified）
 - **除外・対象外の隣の場面**: ポケモンチェックの外の同時の処理（PC-ORDER-ATTACK-PRECHECK・PC-ORDER-OVERLAP）／両方のきぜつ（PC-CHECK-DOUBLE-KNOCKOUT）／サイドを取る順番（利用者の指定 USER-PRIZE-ORDER-ALWAYS-CHOSEN は「同じきぜつの処理」の場面だけ。ポケモンチェックへ自動で広げない）
 - **例外**: 片方のプレイヤーだけのコイン（今のまま）
 - **依存・関係・競合**: 依存 なし／関係 PC-CHECK-DOUBLE-KNOCKOUT／競合 PC-ORDER-OVERLAP（ポケモンチェックの中に当てない。対象の一覧を分ける）
@@ -317,7 +316,7 @@ A 以外の場面の内訳（理由ごと）:
 - **回帰テスト**: 両方ねむりの盤面で、コインの割り当て・回復・ログ（両方の番の終わりで）／両方のくろこげマーカーで、コインの前の確かめが今どおりはたらくこと／片方だけのときが今と同じ／厳密では今と同じ HALTED／道具の対戦で先攻・後攻の偏り（勝率の差）を測る
 - **推奨（案）**: 番を終えたプレイヤーから（席（プレイヤー 0・1）によらず、ログの順・p.325 の「番のプレイヤー」に近い。決定を増やさない）
 - **代替案**: 番を終えたプレイヤーが順番を選ぶ（決定を出す）（p.325 の決める人を当てはめる読み方。決定が増え、方策・ログが変わる）／次の番のプレイヤーから（席によらないが、根拠が弱い）
-- **根拠**: procedures.py:925〜960（SLEEP_COIN_ORDER）／procedures.py:366〜388（KK1）／docs/pokemon-check-v0.3b.md／docs/marker-check-field-reset-v0.91.md 4 章。研究の記録: 裁定 BY1・KK1・Z29、kyuura の論点 UQ-POKEMON-CHECK-SLEEP-COIN-ORDER
+- **根拠**: procedures.py:925〜960（SLEEP_COIN_ORDER）／procedures.py:366〜388（KK1）／docs/pokemon-check-v0.3b.md／docs/marker-check-field-reset-v0.91.md 4 章。研究の記録: 裁定 BY1・Z29、kyuura の論点 UQ-POKEMON-CHECK-SLEEP-COIN-ORDER
 - **未確認**: BY1 の順番の問いの中身（効果の種類の順番を含む）／勝率の偏りの計測はしていない
 - **判断事項**: DEC-SLEEP-COIN-ORDER・DEC-ORDER-RULE（状態 adopted）
 
@@ -940,8 +939,8 @@ PSP-COCOON-DV2-ORACLE（DV2）・PSP-DECK-CONTENT-PRECHECKS の残り（GV1・EV
 | 段階 | 規約案 | 全体停止 | 場面 | コード | HALTED の局 | 拒否（回・局） | 前提になる規約 | 負担 | 危険 | 別の停止・未確認の残る場面 |
 |---|---|:---:|---:|---:|---:|---|---|---|---|---:|
 | S2a | `PC-SETUP-PLAY-AS-POKEMON` | ○ | 3 | 1 | 28＊ | 0・0＊ | — | 小（推奨案）・大（代替案） | 小 | 2 |
-| S2a | `PC-CHECK-SIDE-ORDER` | ○ | 3 | 3 | 37 | 0・0 | PC-CHECK-DOUBLE-KNOCKOUT | 小（2 か所の分岐） | 中（乱数の割り当て・先攻後攻の偏りを測る） | 3 |
 | S2a | `PC-SETUP-MULLIGAN-COUNT` | ○ | 2 | 1 | 17＊ | 0・0＊ | — | 小（1 か所の分岐） | 小（公開・乱数の新しい消費なし） | 0 |
+| S2a | `PC-CHECK-SIDE-ORDER` | ○ | 2 | 2 | 37 | 0・0 | PC-CHECK-DOUBLE-KNOCKOUT | 小（2 か所の分岐） | 中（乱数の割り当て・先攻後攻の偏りを測る） | 2 |
 | S2a | `PC-COIN-COUNT-SHORT` | ○ | 2 | 2 | 13 | 0・0 | — | 小（共通のチェック地点） | 小 | 2 |
 | S2a | `PC-CHECK-KO-POINT` | ○ | 1 | 1 | 0 | 0・0 | — | 小 | 中（勝ち負け） | 1 |
 | S2b | `PC-NON-ATTACK-DAMAGE-MODIFIERS` | ○ | 10 | 10 | 0 | 219・85 | — | 中（量の問い合わせの部品） | 小（量だけ） | 10 |

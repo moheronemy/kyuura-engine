@@ -184,7 +184,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
     VS1 で決まらなければ VS1 で、どれもダメージを与える前に止める。鋼エネルギー（NIP1X-010）は悪エネルギーのダメージ（カードごと）・どくのダメージを「-10」する。
 
     v0.91（docs/marker-check-field-reset-v0.91.md 4 章）: 1 の「指示されたこと」に、くろこげマーカーのコイン（ログ ``char_check``）と「うら」の 20 ダメージ（ログ ``char_damage``。
-    弱点・抵抗力・特殊能力・その他の効果に関係なく）を加えた。両方のプレイヤーが投げるなら KK1、どのコインの結果でも 1・2 の確かめ（``_pokemon_check_plan``）で止めないことを
+    弱点・抵抗力・特殊能力・その他の効果に関係なく）を加えた。どのコインの結果でも 1・2 の確かめ（``_pokemon_check_plan``）で止めないことを
     コインの前に確かめる（``_char_coin_stop``）。実際の処理の順番は 悪エネルギー → くろこげマーカー → きのみ → どく。くろこげマーカーがなければ v0.90 までと同じ。
 
     v0.534（docs/darkness-bench-guard-v0.534.md）: 悪エネルギーのダメージに［ベンチガード］を使えるなら、コイン・ダメージの前に、持ち主に使うかを聞く決定を出して None を返す
@@ -195,7 +195,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
         answers = ()
     order = (state.current_player, 1 - state.current_player)  # ログの順（番を終えたプレイヤーの場から）
     # v0.91（docs/marker-check-field-reset-v0.91.md 4 章）: くろこげマーカーのコイン（1 の「指示されたこと」）。どのコインの結果でも止めないことを、コインを投げる前に確かめる
-    chars = char_check_targets(state, order)
+    chars = char_check_targets(state, check_sides(order, answers))
     guards = check_guards(answers)
     if _offer_check_question(state, order, answers, knockout_check):
         return None
@@ -206,9 +206,6 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
         if stop is not None:
             halt(state, stop)
             return None
-        if len({owner for owner, _, _ in chars}) > 1:
-            # v0.143（PC-CHECK-SIDE-ORDER）: 両方のプレイヤーが投げる。規約の順（番を終えたプレイヤーの場 → 相手の場。それぞれバトル場 → ベンチ。``char_check_targets`` の並び）
-            record_application(state, continuation_for(state, CHAR_COIN_ORDER_CODE), order=order)
     else:
         plan = _pokemon_check_plan(state, order, knockout_check=knockout_check, answers=answers)
         if isinstance(plan, Halt):
@@ -217,7 +214,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
     if first:  # v0.535: 番を終えたプレイヤーが先にすると決めたきのみ（コイン・ダメージの前。はたらく条件を満たさなければ、このポケモンチェックでははたらかない）
         base = state.clone()
         _run_berries(state, order, first)
-        chars = char_check_targets(state, order)
+        chars = char_check_targets(state, check_sides(order, answers))
     if chars:
         char_damages = _flip_char_coins(state, chars)
     ko_point: list[int] = []
@@ -316,7 +313,23 @@ def _poison_change_log(pokemon: PokemonInPlay, found) -> dict:
 # ``reactions.CHECK`` の (種類, 問い, それまでの答え) だけで、答えがそろったら、状態を変える処理を止まらずに終える
 CHECK_ORDER = "order"  # 問い ("order", きのみのカード, 持ち主, つけているポケモン)。答え ("order", きのみのカード, (0: ダメージが先 / 1: きのみが先,))。決めるのは番を終えたプレイヤー（p.323）
 CHECK_GUARD = "guard"  # 問い ("guard", 悪エネルギーのカード, 持ち主, 受けるポケモン)。答え ("guard", 悪エネルギーのカード, かわりに受けるサイドンの並び)
+# v0.538（docs/char-coin-order-v0.538.md）: 両方のプレイヤーがくろこげマーカーのコインを投げるとき、どちらの場から投げるか。問い ("sides", 0, 番を終えたプレイヤー, その相手)。
+# 答え ("sides", 0, (0: 番を終えたプレイヤーの場から / 1: 相手の場から,))。決めるのは番を終えたプレイヤー（p.323）。どちらでも止まるかは変わらないので、最後に聞く
+CHECK_SIDES = "sides"
 DAMAGE_FIRST, BERRY_FIRST = 0, 1
+OWN_SIDE_FIRST, OTHER_SIDE_FIRST = 0, 1
+
+
+def check_sides(order: tuple[int, int], answers: tuple) -> tuple[int, int]:
+    """くろこげマーカーのコインを投げる場の順番（v0.538）。"""
+    return order[::-1] if any(kind == CHECK_SIDES and tuple(taken) == (OTHER_SIDE_FIRST,) for kind, _, taken in answers) else order
+
+
+def _side_question(state: GameState, order: tuple[int, int], answers: tuple) -> tuple | None:
+    """v0.538: 両方のプレイヤーがくろこげマーカーのコインを投げるなら、どちらの場から投げるかの問い（まだ聞いていないとき）。"""
+    if any(kind == CHECK_SIDES for kind, _, _ in answers) or len({owner for owner, _, _ in char_check_targets(state, order)}) < 2:
+        return None
+    return (CHECK_SIDES, 0, *order)
 
 
 def check_guards(answers: tuple) -> dict[int, tuple[int, ...]]:
@@ -426,15 +439,16 @@ def _order_limit_stop(state: GameState, order: tuple[int, int]) -> Halt | None:
 
 
 def _next_check_question(state: GameState, order: tuple[int, int], answers: tuple) -> tuple | _GuardAsk | None:
-    """次に聞く問い: 順番（``CHECK_ORDER``）をすべて聞いてから、［ベンチガード］（``CHECK_GUARD``）。"""
-    return _order_question(state, order, answers) or _guard_question(state, order, check_first(state, order, answers), check_guards(answers))
+    """次に聞く問い: 順番（``CHECK_ORDER``）をすべて聞いてから、［ベンチガード］（``CHECK_GUARD``）。最後に、くろこげマーカーのコインを投げる場の順番（``CHECK_SIDES``）。"""
+    return (_order_question(state, order, answers) or _guard_question(state, order, check_first(state, order, answers), check_guards(answers))
+            or _side_question(state, order, answers))
 
 
 def _check_stop(state: GameState, order: tuple[int, int], answers: tuple, knockout_check) -> Halt | None:
     """``answers`` のあと、残りの問いにどう答えても止まるなら、その理由（最初に見つけたもの）。終わりまで進める答え方があれば None。状態を変えず、乱数を使わない（くろこげマーカーの
     コインは、どの結果でも止まらないことを確かめる）。"""
     found = _next_check_question(state, order, answers)
-    if found is None:
+    if found is None or not isinstance(found, _GuardAsk) and found[0] == CHECK_SIDES:  # コインを投げる場の順番では、止まるかは変わらない
         chars = char_check_targets(state, order)
         if chars:
             return _char_coin_stop(state, order, chars, answers)
@@ -699,7 +713,8 @@ def _pokemon_check_leave_lock_stop(after: GameState, order: tuple[int, int]) -> 
     return None
 
 
-# v0.91（KK1。docs/marker-check-field-reset-v0.91.md 4 章）: 両方のプレイヤーが、自分の場のくろこげマーカーのポケモンについてコインを投げる（どちらが先に投げるか）
+# v0.91（KK1）: 両方のプレイヤーが、自分の場のくろこげマーカーのポケモンについてコインを投げる順番。v0.538 からは止めずに、番を終えたプレイヤーに聞く（p.323。
+# docs/char-coin-order-v0.538.md）。定数は、研究の記録と続行規約 PC-CHECK-SIDE-ORDER@1 の参照のために残す
 CHAR_COIN_ORDER_CODE = "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER"
 # v0.91: コインを投げる前に試す結果の組の上限（くろこげマーカーのポケモンの数。組は 2 の数乗）。多ければ試さずに止める（エンジンの未対応）
 MAX_CHAR_COINS = 6
@@ -709,20 +724,10 @@ CHAR_COIN_LIMIT_CODE = "UNSUPPORTED_POKEMON_CHECK_CHAR_COINS"
 def _char_coin_stop(state: GameState, order: tuple[int, int], chars: list[tuple[int, PokemonInPlay, int]], answers: tuple = ()) -> Halt | None:
     """v0.91: くろこげマーカーのコインを投げる前に止める理由。
 
-    - 両方のプレイヤーがコインを投げるなら、どちらが先に投げるかは公式ルール 2000.02.14版（p.323。ポケモンチェックはどちらの番でもないので、p.325 の番のプレイヤーが順番を決める規定は
-      当てはめられない）と記録から決められず、順番で乱数の割り当てが変わる（KK1。v0.3b の両方のねむりのコインと同じ形）。1 人のプレイヤーのコインは、そのプレイヤーが場の並び
-      （バトル場 → ベンチ）の順に投げる（あいだにほかのコインが入らないので、結果の分布も割り当ても変わらない。v0.60 のサンダーストームと同じ）
+    - 両方のプレイヤーがコインを投げるなら、どちらの場から投げるかは、番を終えたプレイヤーに聞く（p.323。v0.538。``_side_question``。v0.537 までは KK1 で止めた）。1 人のプレイヤーのコインは、
+      そのプレイヤーが場の並び（バトル場 → ベンチ）の順に投げる（あいだにほかのコインが入らないので、結果の分布も割り当ても変わらない。v0.60 のサンダーストームと同じ）
     - どの結果の組でも、1・2 の確かめ（``_pokemon_check_plan``。BY1・PK1・SC1・両方のきぜつ・FA1 など）で止めないこと。止める組があれば、コインの結果で止めるかが変わらないように、
       コインを投げる前に止める（ほかのコイン・状態は変えない）"""
-    owners = sorted({owner for owner, _, _ in chars})
-    if len(owners) > 1 and continuation_for(state, CHAR_COIN_ORDER_CODE) is None:
-        # v0.143: 両方のコインの続行規約（PC-CHECK-SIDE-ORDER）があれば止めない（規約の順に投げる）。上限・結果の組の確かめは今のまま
-        return Halt(code=CHAR_COIN_ORDER_CODE,
-                    message=("ポケモンチェックの 1 で、両方のプレイヤーが自分の場のくろこげマーカーののったポケモン（"
-                             f"{[(owner, pokemon.pokemon_id) for owner, pokemon, _ in chars]}）それぞれに対してコインを投げる。どちらが先に投げるかは、公式ルール 2000.02.14版（p.323。"
-                             "ポケモンチェックはどちらの番でもない。p.325 の番のプレイヤーが決める規定は当てはめられない）と記録から決められず、投げる順番で乱数の割り当てが変わるので、"
-                             "コインを投げる前に対戦を止める（KK1）"),
-                    references=("GR-2000-P323-POKEMON-CHECK", "GR-2000-P325-SAME-TIMING", "docs/pokemon-check-v0.3b.md", "docs/marker-check-field-reset-v0.91.md 4 章"))
     if len(chars) > MAX_CHAR_COINS:
         return Halt(code=CHAR_COIN_LIMIT_CODE,
                     message=f"ポケモンチェックのくろこげマーカーのコインが {len(chars)} 枚あり、コインの前に試す結果の組の上限（{MAX_CHAR_COINS} 枚）を超える（エンジンの未対応）",

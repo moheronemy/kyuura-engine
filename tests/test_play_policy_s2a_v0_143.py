@@ -127,7 +127,8 @@ class RegistrationTest(unittest.TestCase):
         scenes = [s for key in C.S2A_MEMBERS for s in C.CONVENTIONS[key].scenes]
         self.assertEqual(len(scenes), len(set(scenes)))
         known = {s["id"] for s in C.scene_index()["scenes"]}
-        self.assertLessEqual(set(scenes), known)
+        self.assertEqual(set(scenes) - known, {KK1})  # v0.538: 番を終えたプレイヤーに聞くので、止めなくなった場面
+        self.assertEqual(set(C.NOT_RAISED_SCENES), {KK1})
         self.assertNotIn("UNRESOLVED_POKEMON_CHECK_BERRY_ORDER", scenes)  # BY1 は対象外
         self.assertNotIn("UNSUPPORTED_POKEMON_CHECK_CHAR_COINS", scenes)  # 技術的上限は外さない
 
@@ -135,7 +136,7 @@ class RegistrationTest(unittest.TestCase):
         strict, play = build_test_state([{"active": H.RATTATA}, {"active": H.RATTATA}]), None
         play = as_play(strict)
         cases = [(MULLIGAN, "initial-setup"), (MULLIGAN, "sudden-death-segment"), (PLAY_AS, "initial-setup"), (PLAY_AS, "sudden-death-segment"),
-                 (PLAY_AS, "setup-placement"), (SLEEP, None), (KK1, None), (PK1, None), (E.DRY_UP_SHORT_CODE, None), (E.THOUGHT_WAVE_SHORT_CODE, None)]
+                 (PLAY_AS, "setup-placement"), (SLEEP, None), (PK1, None), (E.DRY_UP_SHORT_CODE, None), (E.THOUGHT_WAVE_SHORT_CODE, None)]
         for code, case in cases:
             with self.subTest(code=code, case=case):
                 self.assertIsNone(C.continuation_for(strict, code, case))
@@ -145,7 +146,7 @@ class RegistrationTest(unittest.TestCase):
                 with self.assertRaises(RuntimeError):  # 続ける分岐を通らずに止めようとしたらエンジンの不具合
                     C.stop_without_continuation(play, code, case)
         self.assertIsNone(C.continuation_for(play, MULLIGAN))  # 事例を渡さなければ、コードだけで規約を決めない
-        for code in ("UNRESOLVED_POKEMON_CHECK_BERRY_ORDER", "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT", "UNSUPPORTED_POKEMON_CHECK_CHAR_COINS",
+        for code in ("UNRESOLVED_POKEMON_CHECK_BERRY_ORDER", "UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT", "UNSUPPORTED_POKEMON_CHECK_CHAR_COINS", KK1,
                      "UNRESOLVED_THOUGHT_WAVE_MACHINE_WITHOUT_TARGET", "UNRESOLVED_SCRAM_TIMING"):
             self.assertIsNone(C.continuation_for(play, code, "pokemon-check" if code == "UNRESOLVED_SCRAM_TIMING" else None), code)
 
@@ -540,18 +541,20 @@ class SideOrderTest(unittest.TestCase):
         self.assertEqual((play.phase, play.halt.code), (Phase.HALTED, V48.MH1))
         self.assertEqual([e for e in play.log[len(state.log):] if e["kind"] in ("coin_flip", "convention_applied")], [])
 
-    def test_both_char_markers_turn_player_first(self):
+    def test_both_char_markers_are_asked(self):
+        """v0.538: 番を終えたプレイヤーに、どちらの場から投げるかを聞く。厳密側・続行側とも同じで、規約の記録はない（v0.537 までは、厳密側は KK1 で止め、続行側は番を終えたプレイヤーから投げた）。"""
+        from kyuura_engine import ResolveDecision, apply_command
+
         mon = V91.mon
         for current in (0, 1):
             base = V91.board(mon(H.CHANSEY, markers=[V91.MARKER_CHAR]), opponent=mon(H.CHANSEY, markers=[V91.MARKER_CHAR]), current=current, turn=V91.TURN + current)
             for coins in ((TL, HD), (HD, TL)):
                 with self.subTest(current=current, coins=coins):
-                    strict = V91.end_turn(base, *coins, player=current)
-                    self.assertEqual(strict.halt.code, KK1)
-                    play = V91.end_turn(as_play(base), *coins, player=current)
+                    strict, play = (V91.end_turn(state, *coins, player=current) for state in (base, as_play(base)))
                     start = len(base.log)
-                    record = applied(play, start)
-                    self.assertEqual([(r["scene"], tuple(r["order"])) for r in record], [(KK1, (current, 1 - current))])
+                    strict, play = (apply_command(s, ResolveDecision(current, s.decision.id, (0,))) for s in (strict, play))
+                    self.assertEqual(applied(play, start), [])
+                    self.assertEqual([dict(e) for e in play.log[start:]], [dict(e) for e in strict.log[start:]])
                     checks = [(e["player"], e["result"]) for e in play.log[start:] if e["kind"] == "char_check"]
                     self.assertEqual(checks, [(current, coins[0].value), (1 - current, coins[1].value)])
                     damaged = [e["player"] for e in play.log[start:] if e["kind"] == "char_damage"]
@@ -634,19 +637,25 @@ class KnockOutPointTest(unittest.TestCase):
         self.assertIn("PC-CHECK-KO-POINT", V91.end_turn(as_play(base)).halt.message)
 
     def test_side_order_and_ko_point_together(self):
-        """両方の場のくろこげマーカー（両側のコイン）と、1 のあいだに HP 以上（きぜつ判定）。続行側では両方の規約が当たる。両側のコインの規約だけの開発用の集合（試験の登録表）
-        では、コインの前の確かめで PK1 の組が止める理由になり、コインの前に止まる。"""
+        """両方の場のくろこげマーカー（両側のコイン）と、1 のあいだに HP 以上（きぜつ判定）。v0.538 から、両側のコインの順番は番を終えたプレイヤーに聞くので、当たるのはきぜつ判定の規約だけ。
+        その規約がなければ、コインの前の確かめで PK1 の組が止める理由になり、聞かずに、コインの前に止まる。"""
+        from kyuura_engine import ResolveDecision, apply_command
+
+        def own_side(state):
+            self.assertEqual((state.decision.kind, state.decision.options), ("reaction_order", (0, 1)))
+            return apply_command(state, ResolveDecision(state.decision.player, state.decision.id, (0,)))
+
         from tests.test_conventions_v0_142 import make_registry
 
         V79 = self.v79()
         base = V79.board(active=V79.gas_muk(damage=60, markers=[V91.MARKER_CHAR]), opponent_active=V79.kabuto(poison=10),
                          opponent_bench=(V79.mon(H.CHANSEY, markers=[V91.MARKER_CHAR]),))
-        self.assertEqual(V79.end(base).halt.code, KK1)
-        play = V79.end(with_coin_results(as_play(base), TL, HD))
-        self.assertEqual([r["convention"] for r in applied(play, len(base.log))], [C.SIDE_ORDER_ID, C.KO_POINT_ID])
+        self.assertEqual(V79.end(base).halt.code, PK1)
+        play = own_side(V79.end(with_coin_results(as_play(base), TL, HD)))
+        self.assertEqual([r["convention"] for r in applied(play, len(base.log))], [C.KO_POINT_ID])
         audited(self, play)
-        heads = V79.end(with_coin_results(as_play(base), HD, HD))
-        self.assertEqual([r["convention"] for r in applied(heads, len(base.log))], [C.SIDE_ORDER_ID])  # 「おもて」なら HP 以上にならない
+        heads = own_side(V79.end(with_coin_results(as_play(base), HD, HD)))
+        self.assertEqual(applied(heads, len(base.log)), [])  # 「おもて」なら HP 以上にならない
         partial = C.ConventionSet("CS-TEST-SIDE", 1, C.USAGE_DEVELOPMENT, C.SETS[C.DEFAULT_SET].members + ((C.SIDE_ORDER_ID, 1),))
         registry = make_registry(sets=(partial,), implemented=C.IMPLEMENTED_CONTINUATIONS)
         with mock.patch.object(C, "DEFAULT_REGISTRY", registry), mock.patch.object(C, "_IDENTITY_CACHE", {}):

@@ -62,9 +62,10 @@
 - **エンジン・検証用 AI・GUI をまとめた一覧:** [現在の完了・未完了一覧（0.187.0 の時点）](docs/project-status-ledger-v0187.md)。0.188.0 からあとの変化は、[実装状況](docs/implementation-status.md) の末尾の「現在の完了・未完了一覧」の節と、下の「現在の状態」にあります。
 - **機能凍結の前の棚卸し（v0.133 の時点）:** [棚卸し](docs/pre-freeze-gap-inventory.md)・[修正計画](docs/pre-freeze-remediation-plan.md)。
 
-### 現在の状態（0.537.0。2026-12-28）
+### 現在の状態（0.538.0。2026-12-28）
 
-- **エンジン 0.537.0:** バトル場に出すポケモンを選ぶ決定などで、どの答えも最大HPの低下などの理由で断られると、続けることも終えることもできませんでした。理由をつけて対戦を止めるようにしました。詳しくは [promote-dead-end-halt-v0.537.md](docs/promote-dead-end-halt-v0.537.md)。
+- **エンジン 0.538.0:** ポケモンチェックの「指示されたこと」の順番は、番を終えたプレイヤーが決めます（公式ルール 2000.02.14版 p.323）。両方の場のくろこげマーカーのコインでは、決まっていないものとして、対戦を止めるか、続行規約で番を終えたプレイヤーの場から投げていました。どちらの場から投げるかを聞くようにしました。詳しくは [char-coin-order-v0.538.md](docs/char-coin-order-v0.538.md)。
+- **0.537.0:** バトル場に出すポケモンを選ぶ決定などで、どの答えも最大HPの低下などの理由で断られると、続けることも終えることもできませんでした。理由をつけて対戦を止めるようにしました。詳しくは [promote-dead-end-halt-v0.537.md](docs/promote-dead-end-halt-v0.537.md)。
 - **0.536.0:** ポケモンチェックの途中で HP に届いたポケモンを、「どく」まで終えてから 1 回だけ判定する（決定用の一覧の AC1）。プレイ用の続行規約 `PC-CHECK-BERRY-AFTER-REACHING-HP@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR151@1` に入れました（2026-12-28 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr151-v0.536.md](docs/play-convention-tr151-v0.536.md)。
 - **0.535.0:** ポケモンチェックの「指示されたこと」の順番は、番を終えたプレイヤーが決めます（公式ルール 2000.02.14版 p.323）。今までのエンジンは決まっていないものとして、悪エネルギーを先にするか、対戦を止めていました。結果が変わるときに聞くようにしました。詳しくは [pokemon-check-order-v0.535.md](docs/pokemon-check-order-v0.535.md)。
 - **0.534.0:** 控えのポケモンが悪エネルギーのダメージを受けるとき、タケシのサイドンの［ベンチガード］を使うかを聞けず、対戦を止めていました。コイン・ダメージの前に聞いて、続けられるようにしました。詳しくは [darkness-bench-guard-v0.534.md](docs/darkness-bench-guard-v0.534.md)。
@@ -742,7 +743,8 @@
 - v0.534: ポケモンチェックの悪エネルギーのダメージに、［ベンチガード］を使うかを聞く。 文書: [darkness-bench-guard-v0.534.md](docs/darkness-bench-guard-v0.534.md)
 - v0.535: ポケモンチェックの、ダメージときのみの順番を、番を終えたプレイヤーに聞く。 文書: [pokemon-check-order-v0.535.md](docs/pokemon-check-order-v0.535.md)
 - v0.536: ポケモンチェックの途中で HP に届いたポケモンを、「どく」まで終えてから 1 回だけ判定する（BY1）続行規約 `PC-CHECK-BERRY-AFTER-REACHING-HP@1` と、開発用の集合 `CS-KYUURA-PLAY-TR151@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr151-v0.536.md](docs/play-convention-tr151-v0.536.md)
-- v0.537（今のエンジンの版。`kyuura_engine` の版は 0.537.0）: どの答えも受け付けられない決定で、対戦を止める（最大HPの低下・［ずらかる］）。 文書: [promote-dead-end-halt-v0.537.md](docs/promote-dead-end-halt-v0.537.md)
+- v0.537: どの答えも受け付けられない決定で、対戦を止める（最大HPの低下・［ずらかる］）。 文書: [promote-dead-end-halt-v0.537.md](docs/promote-dead-end-halt-v0.537.md)
+- v0.538（今のエンジンの版。`kyuura_engine` の版は 0.538.0）: 両方のプレイヤーのくろこげマーカーのコインを、どちらの場から投げるかを聞く。 文書: [char-coin-order-v0.538.md](docs/char-coin-order-v0.538.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
