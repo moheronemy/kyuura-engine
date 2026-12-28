@@ -23,7 +23,7 @@ from .coins import CoinSide, flip_coins
 from .conditions import CONFUSION_DAMAGE, paralysis_recovery_turn, recover_from_paralysis, recover_from_sleep
 from .effects import (
     DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE, PENALTY_DAMAGE, darkness_penalties, darkness_received_power_problem,
-    non_attack_received_damage, poison_received_damage, record_non_attack_received, POISON_RECEIVED_POWER_CODE, scram_watch, SCRAM_TIMING_CODE,
+    non_attack_received_damage, poison_received_damage, record_non_attack_received, POISON_RECEIVED_POWER_CODE, scram_due, scram_slots, scram_watch, scram_working, SCRAM_TIMING_CODE,
     knocked_by_hp, discard_expiring_energy, miracle_turn_end_problem,
     EXPIRE_TO_HAND,
     TypeReadingsDiffer, attack_damage_modifiers, confusion_power_modifiers, cursed_weakness_multiplier, definition_views, max_hp, poison_received_power_problem,
@@ -37,7 +37,7 @@ from .effects import (
 from .conventions import continuation_for, continuation_for_path, path_limited, record_application, stop_without_continuation  # v0.142: 止める前の続行規約の照会（v0.143: 分岐の手前の照会と規約を当てた記録）
 from .errors import UnsupportedError
 from .persistent import (KNOCK_OUT, USED, dealt_attack_damage_reductions, knockout_survivals, received_attack_damage_bonuses, remove_expired_persistent_effects, remove_on_damage, remove_persistent_effects,
-                         knockout_lock_continuation, remove_source_left_effects, remove_turn_start_expired_persistent_effects, require_can_leave, unstated_knockout_lock)
+                         knockout_lock_continuation, leave_lock, remove_source_left_effects, remove_turn_start_expired_persistent_effects, require_can_leave, unstated_knockout_lock)
 from .state import ATTACK_FIELD_POWER_SUPPRESSION, GUARD_SCOPE_ATTACK, OPPONENT_POWER_SUPPRESSION, POWER_SUPPRESSION, Halt, Phase
 from .history import note_turn_start
 from .history import prune as prune_history
@@ -172,7 +172,7 @@ def remove_expired_trainer_effects(state: GameState) -> None:
     state.trainer_effects = tuple(kept)
 
 
-def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple | None = None) -> list[tuple[int, PokemonInPlay]] | None:
+def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple | None = None, fire_scram=None) -> list[tuple[int, PokemonInPlay]] | None:
     """ポケモンチェック（p.323）の始まりと 1 の「指示されたこと」（v0.78 の悪エネルギー）と 2 の「どく」のダメージ（v0.13 の ``engine._pokemon_check`` の前半と同じ）。
 
     ログ ``pokemon_check`` →（v0.78）悪エネルギーの効果（ログ ``darkness_energy_damage``・``darkness_energy_counters``）→ どく状態のポケモンにダメージ（ログ ``poison_damage``）。
@@ -196,6 +196,15 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
     if answers is None:
         state.add_event("pokemon_check")
         answers = ()
+    steps = _ScramSteps(state)
+
+    def settle() -> None:
+        # v0.545（docs/play-convention-tr155-v0.545.md）: 1 つの処理ごとに、残りHPが「10」になった［ずらかる］を、続行規約によりその時点ではたらかせる（もどすのは ``resolution.flow`` が渡す
+        # ``fire_scram``。先読みの ``_leave_for_scram`` と同じ時点・同じ条件）
+        for owner, pokemon, slot in steps.due(state):
+            record_application(state, steps.lookup, player=owner, pokemon_id=pokemon.pokemon_id)
+            fire_scram(owner, pokemon, slot)
+
     order = (state.current_player, 1 - state.current_player)  # ログの順（番を終えたプレイヤーの場から）
     # v0.91（docs/marker-check-field-reset-v0.91.md 4 章）: くろこげマーカーのコイン（1 の「指示されたこと」）。どのコインの結果でも止めないことを、コインを投げる前に確かめる
     chars = char_check_targets(state, check_sides(order, answers))
@@ -216,7 +225,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
             return None
     if first:  # v0.535: 番を終えたプレイヤーが先にすると決めたきのみ（コイン・ダメージの前。はたらく条件を満たさなければ、このポケモンチェックでははたらかない）
         base = state.clone()
-        _run_berries(state, order, first)
+        _run_berries(state, order, first, settle)
         chars = char_check_targets(state, check_sides(order, answers))
     if chars:
         char_damages = _flip_char_coins(state, chars)
@@ -241,6 +250,8 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
     berries = pokemon_check_berries(state, order)
     per = state.rules.damage_per_counter
     for owner, pokemon, uid, kind in penalties:
+        if state.find_pokemon(pokemon.pokemon_id) is None:
+            continue  # v0.545: ［ずらかる］で場をはなれた
         if kind == PENALTY_DAMAGE:
             received = non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE)
             taken = guards.get(uid, ())  # v0.534: ［ベンチガード］でかわりに受けるサイドン
@@ -260,16 +271,24 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
             pokemon.damage += per
             state.add_event("darkness_energy_counters", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, energy=uid, counters=1,
                             total_damage=pokemon.damage)
+        settle()
     for pid, amount in char_damages:
         # v0.91: くろこげマーカーの「うら」の「「弱点・抵抗力・特殊能力・その他の効果」に関係なく、20ダメージ」（ワザによるダメージではない。鋼エネルギー・受けるダメージを変える
         # 特殊能力も当てはめない。ログ ``char_damage``）。「かげぶんしん」はダメージを受けたら消える（どくと同じ）
-        owner, pokemon = state.find_pokemon(pid)
+        found = state.find_pokemon(pid)
+        if found is None:
+            continue  # v0.545: ［ずらかる］で場をはなれた
+        owner, pokemon = found
         pokemon.damage += amount
         state.add_event("char_damage", player=owner, pokemon=pokemon.card, pokemon_id=pid, amount=amount, total_damage=pokemon.damage)
         remove_on_damage(state, owner, pokemon, amount)
+        settle()
     for owner, pokemon, attached, effect in berries:
+        if state.find_pokemon(pokemon.pokemon_id) is None:
+            continue  # v0.545
         if pokemon.pokemon_id not in first and effect.triggers(state, pokemon):  # 悪エネルギーのあとの今の場で。v0.535: 順番で結果が変わるなら、番を終えたプレイヤーが決めた順番（``first`` は処理した）
             effect.consume(state, owner, pokemon, attached)
+            settle()
     poisoned = [state.find_pokemon(pid) for pid in poisoned_ids]  # 1 のあと（きのみで回復したあと）にどく状態のポケモン
     for owner, pokemon in poisoned:
         # v0.119: どくの量は共通の問い合わせ（どく状態の性質・［ポイズンミスト］・鋼エネルギー（v0.78。NIP1X-010））。決まらない場合は、ダメージを与える前の確かめ（``_pokemon_check_plan``）で
@@ -294,6 +313,7 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
             **_poison_change_log(pokemon, found),
         )
         remove_on_damage(state, owner, pokemon, amount)  # v0.60: 「かげぶんしん」はダメージを受けたら消える（どくのダメージも「ダメージ」）
+        settle()
     return [
         (owner, pokemon)
         for owner in order
@@ -350,9 +370,11 @@ def check_first(state: GameState, order: tuple[int, int], answers: tuple) -> fro
 def _guard_question(state: GameState, order: tuple[int, int], first: frozenset[int], guards: dict[int, tuple[int, ...]]) -> _GuardAsk | None:
     """実際の処理の順番で、次に聞く［ベンチガード］。なければ None（ダメージの前に止まる理由があるときも None。止めるのは ``_pokemon_check_plan``）。状態を変えない。"""
     trial = state.clone()
+    reading = _StepOneReading(first)
+    reading.steps = _ScramSteps(trial)
     try:
-        _run_berries(trial, order, first)
-        _run_penalties(trial, order, _StepOneReading(first), guards, ask=True)
+        _run_berries(trial, order, first, lambda: _leave_for_scram(trial, reading.steps))
+        _run_penalties(trial, order, reading, guards, ask=True)
     except _GuardAsk as found:
         return found
     except UnsupportedError:
@@ -584,9 +606,17 @@ def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: 
     after_two = after_one.clone()
     track = _StepTrack(canonical.track)
     for pid in poisoned_ids:
-        owner, pokemon = after_two.find_pokemon(pid)
+        found = after_two.find_pokemon(pid)
+        if found is None:
+            continue  # v0.545
+        owner, pokemon = found
         pokemon.damage += poison_received_damage(after_one, after_one.find_pokemon(pid)[1], amounts[pid]).amount  # v0.78: 鋼エネルギー（NIP1X-010）。v0.119: 共通の問い合わせの量（1 のあとの場で求めた。2 の中で量を変える効果は変わらない）
         track.record(after_two, order)
+        try:
+            _leave_for_scram(after_two, canonical.steps)
+        except UnsupportedError as error:
+            return Halt(code=error.code, message=f"ポケモンチェックの「どく」で［ずらかる］がはたらくと: {error.message}",
+                        references=("GR-2000-P323-POKEMON-CHECK", "docs/play-convention-tr155-v0.545.md"))
     for owner in order:
         for pokemon in after_two.players[owner].in_play():
             if track.passes_ten(pokemon.pokemon_id):
@@ -698,8 +728,6 @@ def _pokemon_check_leave_lock_stop(after: GameState, order: tuple[int, int]) -> 
         scram_slots,
         scram_working,
     )
-    from .persistent import leave_lock
-
     references = ("GR-2000-P323-POKEMON-CHECK", "GR-2000-P323-KNOCKOUT", "docs/active-leave-locks-v0.93.md")
     for owner in order:
         active = after.players[owner].active
@@ -786,6 +814,51 @@ class _StepTrack:
         return any(hp - damage == 10 and watch and (damage, hp) != values[-1][:2] for damage, hp, watch in values[1:-1])
 
 
+SCRAM_CHECK_CASE = "pokemon-check"  # v0.545: SC1 の続行規約の事例（ポケモンチェックの 1・2 の途中）
+
+
+class _ScramSteps:
+    """v0.545（docs/play-convention-tr155-v0.545.md。SC1。決定用の一覧の AD4）: ポケモンチェックの 1・2 の処理を 1 つ終えるごとに、その処理で残りHPが「10」になり、力がはたらいている［ずらかる］の
+    ポケモンを見つける。続行規約がなければ、いつも空（今までどおり、「10」を通りすぎるなら SC1 で止め、最後に「10」なら 2 のあとにはたらかせる）。"""
+
+    def __init__(self, state: GameState):
+        self.lookup = continuation_for(state, SCRAM_TIMING_CODE, SCRAM_CHECK_CASE)
+        self.seen = self._values(state)
+        self.left: set[int] = set()
+
+    def _values(self, state: GameState) -> dict[int, tuple[int, int]]:
+        return {} if self.lookup is None else {pokemon.pokemon_id: (pokemon.damage, max_hp(state, pokemon)) for _, pokemon, _ in scram_slots(state)}
+
+    def due(self, state: GameState) -> list:
+        """直前の処理で残りHPが「10」になった［ずらかる］の (持ち主, ポケモン, 特殊能力)。前から「10」だったポケモン（力がもどった場面。SC2）と、バトル場をはなれられないポケモン（AL3）は、
+        ここでは扱わない（``resolution.kernel.settle_scram``）。"""
+        if self.lookup is None:
+            return []
+        before, self.seen = self.seen, self._values(state)
+        found = [(owner, pokemon, slot) for owner, pokemon, slot in scram_slots(state)
+                 if before.get(pokemon.pokemon_id, self.seen[pokemon.pokemon_id]) != self.seen[pokemon.pokemon_id]
+                 and scram_due(state, pokemon, slot) and scram_working(state, pokemon, slot) and leave_lock(state, owner, pokemon) is None]
+        if len(found) > 1:
+            raise UnsupportedError(SCRAM_TIMING_CODE, f"ポケモンチェックの 1 つの処理で、ポケモン {[pokemon.pokemon_id for _, pokemon, _ in found]} の残りHPが同時に「10」になる（SC1）")
+        self.left |= {pokemon.pokemon_id for _, pokemon, _ in found}
+        return found
+
+
+def _leave_for_scram(state: GameState, steps: _ScramSteps) -> None:
+    """``_ScramSteps.due`` のポケモンを、状態の複製の場から除く（山札は見ない）。場をはなれて、受け付けられない状態になるなら ``UnsupportedError``。"""
+    for owner, pokemon, _ in steps.due(state):
+        before = state.clone()
+        player = state.players[owner]
+        if player.active is pokemon:
+            player.active = None
+        else:
+            player.bench = [other for other in player.bench if other is not pokemon]
+        revert_ko_drop_check(before, state, max_hp_drops(before, state))
+        stop = state_stop_after(before, state)
+        if stop is not None:
+            raise UnsupportedError(*stop)
+
+
 class _StepOneReading:
     """ポケモンチェックの 1 の「指示されたこと」の、ある順番の読み方の結果（v0.81a）。``first`` のきのみ（場のポケモンの番号）を先に、悪エネルギーの効果を次に、残りの
     きのみを最後に、状態の複製の上で処理した。``stop`` は止める理由（その読み方の処理の途中で、DE1・VS1・［ベンチガード］の未対応・受け付けられない状態になった）。
@@ -803,6 +876,7 @@ class _StepOneReading:
         self.chars: list[tuple[int, int, int]] = []  # v0.91: (持ち主, 番号, 量)
         self.passed: tuple[int, ...] = ()
         self.track = _StepTrack()
+        self.steps: _ScramSteps | None = None  # v0.545
         self.plans: tuple = ((), ())
 
     def signature(self, passed: bool = True) -> tuple:
@@ -813,18 +887,24 @@ class _StepOneReading:
         return ("done", field, self.passed if passed and continuation_for(self.state, BERRY_ORDER_CODE) is None else ())  # v0.536: 続行規約があれば、途中で HP に届いても続ける
 
 
-def _run_berries(state: GameState, order: tuple[int, int], pids: frozenset[int]) -> None:
-    """``pids`` の場のポケモンのきのみを、処理する時点の場で、はたらく条件を満たすなら処理する（状態の複製の上で。ログも複製に残る）。"""
+def _run_berries(state: GameState, order: tuple[int, int], pids: frozenset[int], settle=lambda: None) -> None:
+    """``pids`` の場のポケモンのきのみを、処理する時点の場で、はたらく条件を満たすなら処理する（状態の複製の上で。ログも複製に残る）。v0.545: ``settle`` は、1 つ処理するごとの［ずらかる］の確かめ。"""
     for owner, pokemon, attached, effect in pokemon_check_berries(state, order):
-        if pokemon.pokemon_id in pids and effect.triggers(state, pokemon):
+        if pokemon.pokemon_id in pids and state.find_pokemon(pokemon.pokemon_id) is not None and effect.triggers(state, pokemon):
             effect.consume(state, owner, pokemon, attached)
+            settle()
 
 
 def _run_berry_plan(state: GameState, order: tuple[int, int], plan: tuple[frozenset[int], ...], reading: _StepOneReading) -> None:
     """きのみを ``plan`` のまとまりの順に処理し、まとまりごとに受け付けられない状態を確かめる（v0.82。止める理由は ``UnsupportedError``）。"""
     for group in plan:
         before = state.clone()
-        _run_berries(state, order, group)
+
+        def settle() -> None:
+            reading.track.record(state, order)
+            _leave_for_scram(state, reading.steps)
+
+        _run_berries(state, order, group, settle)
         reading.track.record(state, order)
         found = state_stop_after(before, state)
         if found is not None:
@@ -935,6 +1015,8 @@ def _run_penalties(state: GameState, order: tuple[int, int], reading: _StepOneRe
         if problem is not None:
             raise UnsupportedError(DARKNESS_RECEIVED_POWER_CODE, problem)
     for owner, pokemon, uid, kind in penalties:
+        if state.find_pokemon(pokemon.pokemon_id) is None:
+            continue  # v0.545: ［ずらかる］で場をはなれた
         amount = per
         if kind == PENALTY_DAMAGE:
             amount = non_attack_received_damage(state, pokemon, DARKNESS_BONUS, DARKNESS_RECEIVED_POWER_CODE).amount
@@ -947,6 +1029,7 @@ def _run_penalties(state: GameState, order: tuple[int, int], reading: _StepOneRe
         pokemon.damage += amount
         reading.penalties.append((owner, pokemon.pokemon_id, uid, kind, amount))
         reading.track.record(state, order)
+        _leave_for_scram(state, reading.steps)
 
 
 def _run_char(state: GameState, order: tuple[int, int], damages: tuple[tuple[int, int], ...], reading: _StepOneReading) -> None:
@@ -955,6 +1038,8 @@ def _run_char(state: GameState, order: tuple[int, int], damages: tuple[tuple[int
     止める理由は ``UnsupportedError``）。"""
     for pid, amount in damages:
         found = state.find_pokemon(pid)
+        if found is None and pid in reading.steps.left:
+            continue  # v0.545
         if found is None:
             raise RuntimeError(f"くろこげマーカーのポケモン {pid} が、1 の途中で場にいない（1 ではポケモンは場をはなれない。エンジンの不具合）")
         owner, pokemon = found
@@ -966,6 +1051,7 @@ def _run_char(state: GameState, order: tuple[int, int], damages: tuple[tuple[int
         pokemon.damage += amount
         reading.chars.append((owner, pid, amount))
         reading.track.record(state, order)
+        _leave_for_scram(state, reading.steps)
 
 
 def _read_step_one(state: GameState, order: tuple[int, int], first: frozenset[int], first_plan: tuple[frozenset[int], ...],
@@ -973,6 +1059,7 @@ def _read_step_one(state: GameState, order: tuple[int, int], first: frozenset[in
     reading = _StepOneReading(first)
     reading.plans = (first_plan, rest_plan)
     trial = state.clone()
+    reading.steps = _ScramSteps(trial)
     reading.track.record(trial, order)
     stage = "berry"
     try:
@@ -1007,6 +1094,7 @@ def _read_step_one_blocks(state: GameState, order: tuple[int, int], blocks: tupl
     reading = _StepOneReading(groups[0], blocks, groups)
     reading.plans = plans
     trial = state.clone()
+    reading.steps = _ScramSteps(trial)
     reading.track.record(trial, order)
     stage = "berry"
     snapshots = []

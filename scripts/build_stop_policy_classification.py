@@ -2292,6 +2292,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-TRANSFORM-CHANGE-KNOCKOUT-RECOVERED@1: ポケモンチェックで「ねむり・マヒ」から回復して相手の対戦ポケモンの姿になり、HP がのっているダメージ以下になった変身のポケモンを、回復のすぐあとに「きぜつ」させてから、次の番を始める。ほかの場面は、PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED@1 と同じ。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）で止める箇所のうち、v0.543 の経路と、procedures._recovered_state_stop で回復したポケモンの変身の姿が変わる向き（経路 recovered）。ほかの箇所・厳密側の停止は active のまま"},
 ]
+# v0.545（docs/play-convention-tr155-v0.545.md）: ポケモンチェックの途中で残りHPが「10」になったら、その時点で［ずらかる］をはたらかせる続行規約の採用（2026-12-28 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD4 の案 A）。この記録は実装と同じ単位で入力へ
+TR155_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-28",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD4 の案 A: 「10」になった時点ではたらく。残りの悪エネルギー・きのみ・「どく」は、オコリザルがいないので処理しない。入れ方は続行規約・1 項目 1 版。規約 PC-SCRAM-DURING-POKEMON-CHECK@1・集合 CS-KYUURA-PLAY-TR155@1・TR155 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR155-SET", "source": TR155_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR155@1（CS-KYUURA-PLAY-TR154@1 の 113 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR155@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR155-SCRAM-DURING-POKEMON-CHECK", "source": TR155_AGREEMENT_SOURCE,
+     "statement": "PC-SCRAM-DURING-POKEMON-CHECK@1: ポケモンチェックの 1 の「指示されたこと」（悪エネルギーの効果・くろこげマーカーのダメージ・きのみ）と 2 の「どく」を 1 つ処理するごとに、残りHPが「10」になった［ずらかる］をその時点ではたらかせる。もどったポケモンには、残りの処理をしない。",
+     "reading": "停止コード UNRESOLVED_SCRAM_TIMING（SC1）の事例 pokemon-check で止める箇所（procedures._pokemon_check_plan）。1 つの処理で 2 匹以上が同時に「10」になる場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2622,6 +2634,8 @@ DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR153-TR
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.543: UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）のうち、きぜつなどのあとの交代で相手が出したポケモンの姿になり、HP がダメージ以下になる場面を、CS-KYUURA-PLAY-TR153@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-FACING-PROMOTED@1（相手がバトル場に出したすぐあとに、メタモンをきぜつさせる。v0.453 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR154-TRANSFORM-CHANGE-KNOCKOUT-RECOVERED")  # v0.544
 DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.544: UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING（TK1）のうち、ポケモンチェックで「ねむり・マヒ」から回復した変身のポケモンの姿が変わり、HP がダメージ以下になる場面を、CS-KYUURA-PLAY-TR154@1 の規約 PC-TRANSFORM-CHANGE-KNOCKOUT-RECOVERED@1（回復して姿が変わったすぐあとに、きぜつさせる。v0.543 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-TIMING-READINGS"]["agreements"].append("AGR-PLAY-TR155-SCRAM-DURING-POKEMON-CHECK")  # v0.545
+DECISION_STATUS["DEC-TIMING-READINGS"]["note"] += "。v0.545: UNRESOLVED_SCRAM_TIMING#pokemon-check（SC1）のうち、ポケモンチェックの 1・2 の途中で残りHPが「10」になる場面を、CS-KYUURA-PLAY-TR155@1 の規約 PC-SCRAM-DURING-POKEMON-CHECK@1（「10」になった時点ではたらく。残りの悪エネルギー・きのみ・「どく」は、オコリザルがいないので処理しない）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5428,6 +5442,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR154-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.545.0',
+     'work': 'ポケモンチェックの途中で残りHPが「10」になったら、その時点で［ずらかる］をはたらかせる続行規約 1 件（SC1。決定用の一覧の AD4）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR155@1）',
+     'document': 'docs/play-convention-tr155-v0.545.md',
+     'base': {'commit': '4841e71', 'branch_of_base': 'main（0.544.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR155-* の 2 項目（2026-12-28。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-TIMING-READINGS の合意・注記）',
+                         'UNRESOLVED_SCRAM_TIMING#pokemon-check の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR155-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

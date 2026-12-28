@@ -1904,6 +1904,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_REVERT_KNOCKOUT_TIMING'],
      'note': 'TK1 の規約に、ポケモンチェックの回復で姿が変わって HP がダメージ以下になる場面を加えたもの'},
 })
+# v0.545（docs/play-convention-tr155-v0.545.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD4 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-SCRAM-DURING-POKEMON-CHECK": {'on': '2026-12-28',
+     'by': 'user',
+     'version': '0.545.0',
+     'set': ['CS-KYUURA-PLAY-TR155', 1],
+     'document': 'docs/play-convention-tr155-v0.545.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-SCRAM-DURING-POKEMON-CHECK', 1],
+     'scenes': ['UNRESOLVED_SCRAM_TIMING#pokemon-check'],
+     'note': 'v0.326 の規約が対象から外していた、ポケモンチェックの途中の［ずらかる］'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
