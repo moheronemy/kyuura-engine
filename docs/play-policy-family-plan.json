@@ -11134,7 +11134,11 @@
     "docs/damage-reactions-poison-sleep-v0.119.md"
    ],
    "candidate": null,
-   "individual_reason": "v0.145: ［ポイズンミスト］の発生源が場にいるまま力が消えた記録（かがくへんかガス・退化・へんしんなど）。QK1 と同じ形の、力が消えたあとの効果の問い（docs/poison-mist-play-policy-spec.md の分けた問い）。続行側でも止める"
+   "individual_reason": "v0.145: ［ポイズンミスト］の発生源が場にいるまま力が消えた記録（かがくへんかガス・退化・へんしんなど）。QK1 と同じ形の、力が消えたあとの効果の問い（docs/poison-mist-play-policy-spec.md の分けた問い）。続行側でも止める",
+   "adopted_convention": [
+    "PC-POISON-MIST-POWER-LOST",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_POKEDEX_UP_TO_ZERO",
