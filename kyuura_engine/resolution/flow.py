@@ -1865,7 +1865,7 @@ def _resume_ko_check(res: Resolution, decision, cont: codec.KoCheckContinuation,
 def ko_prevention_answer(res: Resolution, owner: int, pokemon, key: PowerKey, choices) -> None:
     """［こんじょう］の答え: 使わないなら ``ko_prevention_declined``、使うなら宣言 → コイン → 結果。v0.383: ワザの途中の答え（``programs.apply_ko_prevention``）も同じ処理を使う。"""
     state = res.state
-    implementation, effect_definition = _offer_effect(res, state.cards[pokemon.card].card_id, key.power_index)
+    implementation, effect_definition = _offer_effect(res, key.card_id, key.power_index)  # v0.553: 印刷したカード（写した・のせたカードの特殊能力なら、いちばん上のカードと違う）
     base = {"player": owner, "pokemon": pokemon.card, "pokemon_id": pokemon.pokemon_id, "power": str(key)}
     if not choices:
         state.add_event("ko_prevention_declined", **base, total_damage=pokemon.damage)
