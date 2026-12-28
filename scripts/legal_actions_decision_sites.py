@@ -294,6 +294,7 @@ AUDIT = {
     ('quiz_card', 'kyuura_engine/effects.py', 'BlainesQuiz', 'resolve'): ('own_cards', 'single'),
     ('quiz_card', 'kyuura_engine/effects.py', 'SetAsideGuessKindQuiz', 'resolve'): ('own_cards', 'single'),
     ('quiz_height_answer', 'kyuura_engine/effects.py', 'BlainesHeightQuiz', 'resume'): ('public', 'single'),
+    ('reaction_order', 'kyuura_engine/procedures.py', None, '_offer_check_question'): ('public', 'single'),  # v0.535: ポケモンチェックの、ダメージときのみの順番（場の公開の情報）
     ('reaction_order', 'kyuura_engine/reactions.py', None, '_process_same'): ('public', 'single'),
     ('reaction_order', 'kyuura_engine/resolution/programs.py', None, '_settle_move_step'): ('public', 'single'),
     ('reaction_power', 'kyuura_engine/engine.py', None, '_offer_trainer_reaction'): ('public', 'single'),

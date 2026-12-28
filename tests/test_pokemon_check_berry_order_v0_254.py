@@ -1,7 +1,7 @@
 """v0.254: ポケモンチェックの 1 の「指示されたこと」で、悪エネルギーのダメージにより、きのみがはたらく条件を満たすかだけが変わる場面（docs/pokemon-check-berry-order-v0.254.md）。
 
-プレイ用エンジンの実装解釈として、普段の処理と同じく悪エネルギーの効果を先に処理し、その時点の場で、きのみがはたらく条件を判断する（カードの公式裁定ではない）。
-v0.253 までは BY1（``UNRESOLVED_POKEMON_CHECK_BERRY_ORDER``）で止めていた。次の場面は BY1 のまま（対照）:
+v0.535（docs/pokemon-check-order-v0.535.md）から、番を終えたプレイヤーに順番を聞く（p.323）。このファイルは、「ダメージが先」と答えたときの結果が v0.254 と同じことと、次の場面を確かめる
+（v0.254〜v0.534 は、聞かずに悪エネルギーを先に処理し、次の場面は BY1 で止めていた）:
 
 - 悪エネルギーで HP 以上になってから、きのみで HP より小さくなる（1 の途中のきぜつの判定の時点の問い）
 - きのみの回復が悪エネルギーの効果（対象・量・止める理由）を変える
@@ -16,7 +16,7 @@ import json
 import pathlib
 import unittest
 
-from kyuura_engine import EndTurn, Phase
+from kyuura_engine import EndTurn, Phase, ResolveDecision, UnsupportedError
 from kyuura_engine import effects as E
 from kyuura_engine.state import MARKER_CHAR
 from tests import helpers as H
@@ -49,8 +49,12 @@ def check_board(mine, theirs=None, *, their_bench=(H.RATTATA,)):
     ], turn_number=TURN)
 
 
-def end(state):
-    return apply_kernel(state, EndTurn(0))
+def end(state, first=0):
+    """番を終え、順番を聞かれたら ``first``（0: ダメージが先・1: きのみが先）と答える。"""
+    after = apply_kernel(state, EndTurn(0))
+    if after.decision is not None and after.decision.kind == "reaction_order":
+        after = apply_kernel(after, ResolveDecision(0, after.decision.id, (first,)))
+    return after
 
 
 def kinds(state, after):
@@ -122,32 +126,48 @@ class NotReachTest(unittest.TestCase):
         audited(self, after)
 
 
-class KeptStopTest(unittest.TestCase):
-    """BY1 のまま止める場面（ダメージ・回復の前に止まり、場は変わらない）。"""
+class AskedTest(unittest.TestCase):
+    """v0.534 まで BY1 で止めていた場面。v0.535 から、ダメージ・回復・コインの前に順番を聞く。"""
 
-    def assert_by1_before_change(self, state):
-        after = end(state)
-        self.assertEqual((after.phase, after.halt.code), (Phase.HALTED, BY1))
+    def asked(self, state, unresolved=None):
+        after = apply_kernel(state, EndTurn(0))
+        self.assertEqual((after.phase, after.decision.kind, after.decision.player, after.decision.options), (Phase.DECISION, "reaction_order", 0, (0, 1)))
+        self.assertEqual(after.decision.context_value("unresolved_choices"), unresolved)
         self.assertEqual(field(after), field(state))
         self.assertEqual(kinds(state, after), [])
         self.assertEqual([e for e in after.log[len(state.log):] if e["kind"] == "coin_flip"], [])
-        return after
 
     def test_hp_reached_mid_check_then_healed(self):
         """悪エネルギーで HP 以上（60 + 10 = 70）になってから、きのみで 50 にもどる（1 の途中のきぜつの判定の時点で結果が変わる）。"""
         state = check_board(mon(H.HITMONCHAN, (FT, DK), damage=60, trainers=[berry()]))
         self.assertEqual(E.max_hp(state, state.players[0].active), 70)
-        self.assert_by1_before_change(state)
+        self.asked(state, unresolved=(0,))  # きのみが先なら、60 - 20 + 10 = 50 で、途中で HP に届かない
+        with self.assertRaises(UnsupportedError) as caught:
+            end(state, 0)
+        self.assertEqual(caught.exception.code, BY1)
+        done = end(state, 1)
+        self.assertEqual((done.phase, done.players[0].active.damage, kinds(state, done)), (Phase.MAIN, 50, ["tool_heal", "discard_attached_trainer", "darkness_energy_damage"]))
+        audited(self, done)
 
     def test_cure_changes_the_darkness_target(self):
         """こんらん状態のメタモンのきせきのみ: 回復すると［へんしん］で悪タイプになり、悪エネルギーの 10 を受けない（きのみが悪エネルギーの効果を変える）。"""
         state = check_board(mon(H.DITTO, (DK,), confusion=True, trainers=[berry(MIRACLE_BERRY)]), mon(H.HOUNDOUR_NEO4, (DK,)))
-        self.assert_by1_before_change(state)
+        self.asked(state)
+        for first, damage in ((0, 10), (1, 0)):
+            done = end(state, first)
+            self.assertEqual((done.phase, done.players[0].active.damage, done.players[0].active.conditions.names()), (Phase.MAIN, damage, ()))
+            audited(self, done)
 
     def test_char_marker_with_darkness_and_berry(self):
-        """くろこげマーカーのダメージがある読み方は当てはめない（コインの前に止める）。"""
+        """くろこげマーカーのコインの前に聞く。"""
         state = check_board(mon(H.HITMONCHAN, (FT,)), mon(H.CHANSEY, (DK,), trainers=[berry()], markers=[MARKER_CHAR]))
-        self.assert_by1_before_change(state)
+        self.asked(state)
+        for first in (0, 1):
+            done = end(state, first)
+            tails = next(e for e in done.log[len(state.log):] if e["kind"] == "char_check")["damaged"]
+            total = 10 + 20 * tails
+            self.assertEqual((done.phase, done.players[1].active.damage), (Phase.MAIN, total - 20 if first == 0 and total >= 20 else total))
+            audited(self, done)
 
 
 class DocumentTest(unittest.TestCase):

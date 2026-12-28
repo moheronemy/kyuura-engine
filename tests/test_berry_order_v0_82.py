@@ -2,7 +2,8 @@
 
 v0.81a は、悪エネルギーの効果がないとききのみをまとめて処理し、受け付けられない状態の確かめ（``state_stop_after``）をまとめた前後だけで行っていた。きのみの回復で
 かがくへんかガスがもどる（ほかのポケモンの特殊能力が消え、最大HPが下がる）と、ほかのきのみより先か後かで MH1 になるかが変わる。順番は公式ルール 2000.02.14版と記録から
-決まらない（GR-2000-P323-POKEMON-CHECK。ポケモンチェックはどちらの番でもない。p.323）ので、結果が変わるなら BY1 で止める。
+決まらない（GR-2000-P323-POKEMON-CHECK。ポケモンチェックはどちらの番でもない。p.323）として、結果が変わるなら BY1 で止めていた。v0.535 で、順番は番を終えたプレイヤーが決める
+（p.323）と訂正した。きのみどうしの順番を聞く決定はまだないので、エンジンの未対応として止める。
 
 カードはどれも前の版で登録したもの（kyuura データの採用・過去の原典照合）。ガイドブックは読んでいない。
 """
@@ -14,7 +15,6 @@ import unittest
 from kyuura_engine import Phase, procedures
 from tests import helpers as H
 from tests.test_berry_maxhp_fixes_v0_81a import (
-    BY1,
     MH1,
     MIRACLE_BERRY,
     check_board,
@@ -41,12 +41,12 @@ class BerryVersusBerryOrderTest(unittest.TestCase):
     """こんらん状態のベトベトン（ガスが消えている）にきせきのみ、ベンチのナツメのゴース（HP 50・ダメージ 40）におうごんのみ。きせきのみが先ならガスがもどってゴースの
     HP が 40 になり、ダメージ 40 で MH1。おうごんのみが先ならダメージ 0 になってから HP 40 で、止めない。結果が変わるので BY1（v0.81a はまとめた前後だけを比べて進めていた）。"""
 
-    def test_interacting_berries_stop_with_by1(self):
+    def test_interacting_berries_stop_as_unsupported(self):
         state = check_board(muk(), mon(H.RATTATA), my_bench=(gastly(40),))
         before = snapshot(state)
         after = end(state)
         self.assertEqual(snapshot(state), before)
-        halted_before_change(self, state, after, BY1)
+        halted_before_change(self, state, after, procedures.BERRY_ORDER_LIMIT_CODE)  # v0.535: 順番を決める人は p.323 で決まっているので、エンジンの未対応（v0.534 までは BY1）
         self.assertIn(MH1, after.halt.message)
 
     def test_without_the_miracle_berry_the_gold_berry_heals_forty(self):

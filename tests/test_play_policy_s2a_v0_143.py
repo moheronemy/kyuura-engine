@@ -564,7 +564,8 @@ class SideOrderTest(unittest.TestCase):
         play = V91.end_turn(as_play(both_ko))
         self.assertEqual((play.halt.code, kinds(play, len(both_ko.log)).count("coin_flip")), (V91.DOUBLE_KO, 0))  # 両方のきぜつの組はコインの前に止める
         berry = V91.board(mon(H.CHANSEY, markers=[V91.MARKER_CHAR]), opponent=mon(H.CHANSEY, trainers=[(V91.BERRY, None)], markers=[V91.MARKER_CHAR]))
-        self.assertEqual(V91.end_turn(as_play(berry)).halt.code, V91.BY1)  # BY1 は対象外
+        asked = V91.end_turn(as_play(berry))  # v0.535: きのみとの順番は、コインの前に番を終えたプレイヤーに聞く（v0.534 までは BY1 で止めた）
+        self.assertEqual((asked.decision.kind, kinds(asked, len(berry.log)).count("coin_flip")), ("reaction_order", 0))
         many = V91.board(mon(H.CHANSEY, markers=[V91.MARKER_CHAR]), bench=[mon(H.RATTATA, markers=[V91.MARKER_CHAR]) for _ in range(3)],
                          opponent=mon(H.CHANSEY, markers=[V91.MARKER_CHAR]), opponent_bench=[mon(H.RATTATA, markers=[V91.MARKER_CHAR]) for _ in range(3)])
         self.assertEqual(V91.end_turn(as_play(many)).halt.code, "UNSUPPORTED_POKEMON_CHECK_CHAR_COINS")  # 技術的上限は外さない

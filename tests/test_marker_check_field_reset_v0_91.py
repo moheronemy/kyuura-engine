@@ -262,11 +262,11 @@ class CharCheckTest(unittest.TestCase):
         self.assertEqual((done.phase, done.halt.code), (Phase.HALTED, KK1))
         self.assertEqual(new_events(state, done, "coin_flip"), [])
 
-    def test_berry_order_stops_before_coins(self):
-        """くろこげの 20 ときのみ（2 個以上なら 2 個とりのぞく）の順番で結果が変わる（BY1）。コインの前に止める。きのみの条件に届かなければ止めない。"""
+    def test_berry_order_is_asked_before_coins(self):
+        """くろこげの 20 ときのみ（2 個以上なら 2 個とりのぞく）の順番で結果が変わる。v0.535 から、コインの前に、番を終えたプレイヤーに聞く（v0.534 までは BY1 で止めた）。きのみの条件に届かなければ聞かない。"""
         state = board(mon(H.CHANSEY), opponent=mon(H.CHANSEY, trainers=[(BERRY, None)], markers=[MARKER_CHAR]))
         done = end_turn(state)
-        self.assertEqual((done.phase, done.halt.code), (Phase.HALTED, BY1))
+        self.assertEqual((done.phase, done.decision.kind, done.decision.player), (Phase.DECISION, "reaction_order", 0))
         self.assertEqual(new_events(state, done, "coin_flip"), [])
         far = board(mon(H.CHANSEY), opponent=mon(H.CHANSEY, damage=30, trainers=[(BERRY, None)], markers=[MARKER_CHAR]))
         ok = end_turn(far, TL)  # すでに 3 個: どちらの順番でもきのみがはたらき、20 を受ける（30 + 20 - 20 = 30 と 30 - 20 + 20 = 30）
