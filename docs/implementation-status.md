@@ -6008,3 +6008,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.550（2026-12-29。0.550.0）: 「マチス」で出したポケモンの特殊能力を使わないと答えられない場面を直す。エンジンの不具合の直し。文書: [entry-power-declined-trainer-end-v0.550.md](entry-power-declined-trainer-end-v0.550.md)
 - v0.551（2026-12-29。0.551.0）: うらのカードにエネルギーをつけ、［かんでん］のダメージを受けるとき、おもてにする。エンジンの不具合の直し。文書: [conductivity-face-down-v0.551.md](conductivity-face-down-v0.551.md)
 - v0.552（2026-12-29。0.552.0）: 両方がきぜつしたあと、出したうらのカードをトラッシュしたら、すぐに出し直す。エンジンの不具合の直し。文書: [face-down-replacement-discarded-v0.552.md](face-down-replacement-discarded-v0.552.md)
+- v0.553（2026-12-29。0.553.0）: 写した［こんじょう］の答えで、内部エラーになるのを直す。エンジンの不具合の直し。文書: [copied-guts-v0.553.md](copied-guts-v0.553.md)

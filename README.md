@@ -64,9 +64,10 @@
 
 <a id="現在の状態"></a>
 
-### 現在の状態（0.552.0。2026-12-29）
+### 現在の状態（0.553.0。2026-12-29）
 
-- **エンジン 0.552.0:** 「ガスばくはつ」で両方がきぜつしたあと、「たねポケモン」でないうらのカードをバトル場に出せませんでした。おもてにしてトラッシュし、同じプレイヤーがすぐに出し直すようにしました。詳しくは [face-down-replacement-discarded-v0.552.md](docs/face-down-replacement-discarded-v0.552.md)。
+- **エンジン 0.553.0:** サカキのカイリキーの姿のメタモンが、［こんじょう］を使うかに答えると、内部エラーになっていました。写したカードの特殊能力として処理します。詳しくは [copied-guts-v0.553.md](docs/copied-guts-v0.553.md)。
+- **0.552.0:** 「ガスばくはつ」で両方がきぜつしたあと、「たねポケモン」でないうらのカードをバトル場に出せませんでした。おもてにしてトラッシュし、同じプレイヤーがすぐに出し直すようにしました。詳しくは [face-down-replacement-discarded-v0.552.md](docs/face-down-replacement-discarded-v0.552.md)。
 - **0.551.0:** 相手に［かんでん］があると、「マチスの秘策」でうらにしたカードにエネルギーをつけられませんでした。ダメージの前におもてにして、続けられるようにしました。詳しくは [conductivity-face-down-v0.551.md](docs/conductivity-face-down-v0.551.md)。
 - **0.550.0:** 「マチス」で出したアンノーンV に合わせて相手のメタモンの姿が変わり、HP がなくなる場面で、特殊能力を「使わない」と答えられませんでした。答えられるようにし、きぜつは「マチス」を使い終えたときに判定します。詳しくは [entry-power-declined-trainer-end-v0.550.md](docs/entry-power-declined-trainer-end-v0.550.md)。
 - **0.549.0:** 「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える（決定用の一覧の AD5）。プレイ用の続行規約 `PC-ATTACK-HAND-BENCH-REACTIONS@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR159@1` に入れました（2026-12-28 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr159-v0.549.md](docs/play-convention-tr159-v0.549.md)。
@@ -774,7 +775,8 @@
 - v0.549: 「ぶきみなとおぼえ」で手札から出させられたアンノーンの、場に出した時の特殊能力を、持ち主が使える（HB1）続行規約 `PC-ATTACK-HAND-BENCH-REACTIONS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR159@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr159-v0.549.md](docs/play-convention-tr159-v0.549.md)
 - v0.550: 「マチス」で出したポケモンの特殊能力を使わないと答えられない場面を直す。 文書: [entry-power-declined-trainer-end-v0.550.md](docs/entry-power-declined-trainer-end-v0.550.md)
 - v0.551: うらのカードにエネルギーをつけ、［かんでん］のダメージを受けるとき、おもてにする。 文書: [conductivity-face-down-v0.551.md](docs/conductivity-face-down-v0.551.md)
-- v0.552（今のエンジンの版。`kyuura_engine` の版は 0.552.0）: 両方がきぜつしたあと、出したうらのカードをトラッシュしたら、すぐに出し直す。 文書: [face-down-replacement-discarded-v0.552.md](docs/face-down-replacement-discarded-v0.552.md)
+- v0.552: 両方がきぜつしたあと、出したうらのカードをトラッシュしたら、すぐに出し直す。 文書: [face-down-replacement-discarded-v0.552.md](docs/face-down-replacement-discarded-v0.552.md)
+- v0.553（今のエンジンの版。`kyuura_engine` の版は 0.553.0）: 写した［こんじょう］の答えで、内部エラーになるのを直す。 文書: [copied-guts-v0.553.md](docs/copied-guts-v0.553.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
