@@ -1,0 +1,43 @@
+{
+ "format": "kyuura-play-convention-tr151/1",
+ "date": "2026-12-28",
+ "document": "docs/play-convention-tr151-v0.536.md",
+ "branch": "claude/ac1-berry-after-reaching-hp-v0536",
+ "base_commit": "9e83867",
+ "engine_version": "0.536.0",
+ "decision": {
+  "date": "2026-12-28",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.536.md",
+  "item": "AC1",
+  "statements": [
+   "案 A: 1 と 2（「どく」）を終えてから、まとめて 1 回だけ判定する。途中で HP に届いたポケモンも、きのみで回復すれば場に残る"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-CHECK-BERRY-AFTER-REACHING-HP",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:14a837648b2a0f3cccb2217364f52df2864e93628288c2a2dc9852f897d5ad21",
+  "scenes": [
+   "UNRESOLVED_POKEMON_CHECK_BERRY_ORDER"
+  ],
+  "paths": [],
+  "rulings": "BY1",
+  "record_fields": [
+   "pokemon_ids"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR151",
+  "version": 1,
+  "digest": "sha256:aeccfa81c1a8d63cdbe81453231276531bbfe9eb5ded7615d43d477253d77261",
+  "members": 113,
+  "based_on": "CS-KYUURA-PLAY-TR150@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

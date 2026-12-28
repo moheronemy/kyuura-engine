@@ -11216,7 +11216,11 @@
    ],
    "candidate": "PC-CHECK-SIDE-ORDER",
    "coverage": "unverified",
-   "coverage_note": "BY1 は 1 の「指示されたこと」の効果の種類（悪エネルギー・きのみ）の順番を含み、両方の側の順番だけの問いではない"
+   "coverage_note": "BY1 は 1 の「指示されたこと」の効果の種類（悪エネルギー・きのみ）の順番を含み、両方の側の順番だけの問いではない",
+   "adopted_convention": [
+    "PC-CHECK-BERRY-AFTER-REACHING-HP",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_POKEMON_CHECK_CHAR_COIN_ORDER",
