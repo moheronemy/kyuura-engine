@@ -1347,7 +1347,8 @@ def _probes_receipts(state: GameState, command) -> bool:
     if isinstance(command, (UseAttack, EndTurn)):
         return False
     if isinstance(command, (ResolveDecision, TakePrize, PromoteActive)):
-        return state.decision is not None and state.decision.resume not in resolution.RESUMES
+        # v0.534: ポケモンチェックの途中の決定への答えも比べない（ポケモンチェックはどちらの番でもない。答えると次の番に進む）
+        return state.decision is not None and state.decision.resume not in resolution.RESUMES and not reactions.in_check(state.decision)
     return True
 
 
@@ -3139,6 +3140,9 @@ def _answer_decision_once(state: GameState, cmd, context: resolution.Context) ->
         # v0.86: 反応の順番・使う機会・進化カード・入れ替えの決定（``reactions.answer``。続きの最初に処理する段を返す）
         state.decision = None
         state.phase = Phase.MAIN
+        if reactions.in_check(decision):
+            resolution.resume_pokemon_check(state, decision, choices, context)  # v0.534: ポケモンチェックの途中の決定
+            return None
         _designate_answer(state, decision, choices, None)
         return reactions.answer(state, decision, choices)
     if decision.resume in resolution.RESUMES:
@@ -6130,7 +6134,7 @@ def _progress_problems(state: GameState) -> list[str]:
     - 前の番の始まりから今の番の始まりまでに、``turn_end`` → ``pokemon_check`` がちょうど 1 回ずつ（p.309。
       ポケモンチェックを二度しない・飛ばさない）。
     - 今の番の始まりのあと: 番の途中（ワザのあとのサイド・交代の決定を含む）ならどちらもない。ポケモンチェックの
-      途中の決定（``context`` の ``then`` が ``NEXT_TURN``）なら 1 回ずつ（次の番はまだ始まっていない）。
+      途中の決定（``context`` の ``then`` が ``NEXT_TURN``。v0.534: ``reactions.CHECK`` も）なら 1 回ずつ（次の番はまだ始まっていない）。
       終わった対戦は、どちらでもよい（番の途中・ポケモンチェックの中のどちらでも勝敗は決まる）。
     """
     log = state.log
@@ -6161,7 +6165,8 @@ def _progress_problems(state: GameState) -> list[str]:
     d = state.decision
     if state.phase in TERMINAL_PHASES:
         allowed = ([], ["turn_end", "pokemon_check"])
-    elif d is not None and d.context_value("then") == NEXT_TURN:
+    elif d is not None and (d.context_value("then") == NEXT_TURN or reactions.in_check(d)):
+        # v0.534: ポケモンチェックの途中の決定（悪エネルギーのダメージの［ベンチガード］）も
         allowed = (["turn_end", "pokemon_check"],)
     else:
         allowed = ([],)

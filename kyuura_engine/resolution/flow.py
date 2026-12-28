@@ -1622,10 +1622,7 @@ def _end_turn(res: Resolution) -> None:
     _pokemon_check(res)
 
 
-def _pokemon_check(res: Resolution) -> None:
-    """ポケモンチェック（p.323）。どくのきぜつのあとは、ワザのあとと同じきぜつの処理の窓（ふしちょうの写し）を通る。"""
-    state = res.state
-
+def _knockout_check(res: Resolution):
     def knockout_check(after, knocked_after) -> str | None:
         # v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつするとき、きぜつの処理の窓（ふしちょう）の問い（P19・P32）に当たるかを、ダメージの前に複製の上で確かめる
         # （記録を残さない。当たれば ``procedures`` がダメージの前に止める）
@@ -1636,7 +1633,22 @@ def _pokemon_check(res: Resolution) -> None:
             return f"{error.code}: {error.message}"
         return None
 
-    knocked = PR.pokemon_check_poison(state, knockout_check)  # 始まり・1 の悪エネルギー（v0.78）・2 の「どく」・両方のきぜつで止める処理（v0.13 の経路と同じ手続き）
+    return knockout_check
+
+
+def resume_pokemon_check(state, decision, choices: tuple[int, ...], ctx: Context) -> None:
+    """v0.534（docs/darkness-bench-guard-v0.534.md）: ポケモンチェックの途中の決定（悪エネルギーのダメージの［ベンチガード］）に答え、続ける。"""
+    res = Resolution(state, catalog=ctx.catalog, trace=ctx.trace)
+    try:
+        _pokemon_check(res, PR.check_answers(state, decision, choices, _knockout_check(res)))
+    except OpenQuestion as question:
+        raise to_error(question.key, question.detail, question.error) from None
+
+
+def _pokemon_check(res: Resolution, answers: tuple | None = None) -> None:
+    """ポケモンチェック（p.323）。どくのきぜつのあとは、ワザのあとと同じきぜつの処理の窓（ふしちょうの写し）を通る。``answers`` は、途中の決定のそれまでの答え（v0.534）。"""
+    state = res.state
+    knocked = PR.pokemon_check_poison(state, _knockout_check(res), answers)  # 始まり・1 の悪エネルギー（v0.78）・2 の「どく」・両方のきぜつで止める処理（v0.13 の経路と同じ手続き）
     if knocked is None:
         return
     try:

@@ -8726,7 +8726,10 @@ def log_problems(state) -> list[str]:
                 problems.append(f"{e['turn']} 番の {kind}（ポケモン {pid}）のカード {e['energy']} が、そのポケモンについている悪エネルギーではない")
             if kind == "darkness_energy_damage":
                 reducers = tuple(e.get("energy_reduction", ()))
-                if any(uid not in energy.get(pid, ()) for uid in reducers) or e["amount"] != max(0, card_damage_expected(e, 10) - per * len(reducers)) \
+                guarded = sum(n for _, n in e.get("bench_guard", ()))  # v0.534: ［ベンチガード］
+                last_damage = e
+                guard_total_problem(e, pid, max(0, card_damage_expected(e, 10) - per * len(reducers)))
+                if any(uid not in energy.get(pid, ()) for uid in reducers) or e["amount"] + guarded != max(0, card_damage_expected(e, 10) - per * len(reducers)) \
                         or e.get("amount_before", 10) != 10:
                     problems.append(f"{e['turn']} 番の悪エネルギーのダメージ {e['amount']}（ポケモン {pid}）が、ついている鋼エネルギー {reducers} と合わない")
                 damage[pid] += e["amount"]

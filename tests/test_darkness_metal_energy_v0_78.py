@@ -498,12 +498,12 @@ class PokemonCheckTest(unittest.TestCase):
         self.assertNotEqual(after.phase, Phase.HALTED)
         self.assertEqual(len(new_events(counter, after, "darkness_energy_counters")), 1)
 
-    def test_bench_guard_is_unsupported(self):
+    def test_bench_guard_is_asked(self):
+        """v0.534 から、使うかを聞く（v0.533 までは UNSUPPORTED_BENCH_GUARD_OUTSIDE_ATTACK で対戦を止めた。tests/test_darkness_bench_guard_v0_534.py）。"""
         rhydon = mon(BROCKS_RHYDON, evolved_from=BROCKS_RHYHORN, evolved_turn=TURN - 2, played_turn=TURN - 4)
         state = board(active=mon(HITMONCHAN), bench=(rhydon, mon(RATTATA, (DK,))), opponent_active=mon(HITMONCHAN))
         after = self.end(state)
-        self.assertIs(after.phase, Phase.HALTED)
-        self.assertEqual(after.halt.code, "UNSUPPORTED_BENCH_GUARD_OUTSIDE_ATTACK")
+        self.assertEqual((after.phase, after.decision.kind, after.decision.options), (Phase.DECISION, "bench_guard", (after.players[0].bench[0].pokemon_id,)))
 
     def test_scram(self):
         """タケシのオコリザルの［ずらかる］: 悪エネルギーで残りHPがちょうど 10 になれば山札にもどる。2 枚で「10」を通ったら（そのあときぜつする）SC1。"""

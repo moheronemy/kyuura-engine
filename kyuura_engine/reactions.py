@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 RESUME = "reaction"  # 決定の再開先
 FOLLOWUP = "followup"  # 決定の ``context`` の続きの項目
 REACTION = "reaction"  # 決定の ``context`` の反応の項目
+CHECK = "check"  # v0.534: ポケモンチェックの途中の決定（(``CHECK``, 問い, それまでの答え)。続けるのは ``resolution.resume_pokemon_check``）
 
 SAME = "same"
 TRAINER = "trainer"
@@ -737,11 +738,40 @@ def _answer_search(state: GameState, reaction: tuple, choices: tuple[int, ...]) 
     return (APPEND,) + evolution_steps(state, owner, holder, entry_from_hand=False)
 
 
+# ポケモンチェックの処理（問いの答えがそろってから進める）のログ。待っている決定より前には書かない
+_CHECK_STEPS = frozenset(("coin_flip", "darkness_energy_damage", "darkness_energy_counters", "char_damage", "poison_damage", "knock_out"))
+
+
+def in_check(decision) -> bool:
+    """v0.534: ポケモンチェックの途中の決定（``CHECK``）か。"""
+    return decision is not None and decision.resume == RESUME and (decision.context_value(REACTION) or ("",))[0] == CHECK
+
+
+def _check_answer_problems(state: GameState, decision, item: tuple) -> list[str]:
+    """v0.534: ポケモンチェックの途中の決定が、今の場とそれまでの答えから作り直した決定と同じか。きぜつの窓の問い（ふしちょう）で止める選択は、ここでは作り直さないので、多いのは認める。"""
+    from .procedures import check_question
+
+    # コマンドの終わりの記録（おもての山札の公開など）は、``pokemon_check`` のあとに付く。ポケモンチェックの処理のログがあってはならない
+    begun = next((i for i in range(len(state.log) - 1, -1, -1) if state.log[i]["kind"] == "pokemon_check"), None)
+    if begun is None or any(e["kind"] in _CHECK_STEPS for e in state.log[begun + 1:]):
+        return [f"ポケモンチェックの決定 {decision.kind} が、ポケモンチェックの始まりのあと・処理の前ではない"]
+    if len(item) != 3 or not isinstance(item[2], tuple):
+        return [f"ポケモンチェックの決定 {decision.kind} の続きの情報 {item!r} が正しくない"]
+    form = check_question(state, item[2])
+    if form is None or (decision.kind, decision.player, decision.options, decision.min_choices, decision.max_choices) != tuple(
+            form[k] for k in ("kind", "player", "options", "min_choices", "max_choices")) or form["context"][0] != (REACTION, item) \
+            or not set(dict(form["context"]).get("unresolved_choices", ())) <= set(decision.context_value("unresolved_choices", ())):
+        return [f"ポケモンチェックの決定 {decision.kind} {decision.options} が、今の場から作り直した決定と合わない"]
+    return []
+
+
 def answer_problems(state: GameState, decision) -> list[str]:
     """再開先 ``"reaction"`` の決定の形の不変条件（決めるプレイヤー・選べるもの・選ぶ数）。"""
     item = decision.context_value(REACTION)
     if not isinstance(item, tuple) or not item:
         return [f"反応の決定 {decision.kind} の続きの情報 {item!r} が正しくない"]
+    if item[0] == CHECK:
+        return _check_answer_problems(state, decision, item)
     if decision.kind == REACTION_ORDER:
         if decision.player != state.current_player:
             return [f"反応の順番の決定をするのが、番のプレイヤー {state.current_player} ではなくプレイヤー {decision.player}"]
