@@ -13118,7 +13118,11 @@
     "docs/secret-plan-preflight-v0.67.md"
    ],
    "candidate": null,
-   "individual_reason": "マチスの秘策のうらのカード・ヒートプレートの読み方（カード固有。秘密への非依存の確かめ直しが要る）"
+   "individual_reason": "マチスの秘策のうらのカード・ヒートプレートの読み方（カード固有。秘密への非依存の確かめ直しが要る）",
+   "adopted_convention": [
+    "PC-FACE-DOWN-DARKNESS-REVEALED",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_SECRET_PLAN_MINEFIELD",

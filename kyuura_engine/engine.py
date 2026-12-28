@@ -3495,11 +3495,14 @@ def check_invariants(state: GameState) -> list[str]:
     # 空のことがある（かわりの対戦ポケモンを出す決定・控えがいないときの山札をさがす決定。``_returned_attacker``）
     left_play = phase is Phase.DECISION and state.decision is not None and _returned_attacker(state, state.decision) is not None
     lost_active = _lost_opponent_active(state) if phase is Phase.DECISION and state.decision is not None else None
+    revealed = _check_discarded_actives(state)
     for player, p in enumerate(state.players):
         if left_play and player == state.current_player:
             continue
         if player == lost_active:
             continue  # v0.325: ワザの途中で場をはなれた相手の対戦ポケモン（かわりは、ワザのあとに出す）
+        if player in revealed:
+            continue  # v0.548: ポケモンチェックの始めにおもてにしてトラッシュした対戦ポケモン（かわりは、ポケモンチェックの 1・2 のあとに出す）
         if p.placed_starting_pokemon and p.active is None and phase not in (Phase.TAKE_PRIZE, Phase.PROMOTE_ACTIVE) and not after_knockout:
             problems.append(f"プレイヤー {player} のバトル場にポケモンがいないまま {phase.value} になっている")
     if phase is Phase.MAIN:
@@ -6656,9 +6659,24 @@ def _pokemon_check_emptied_both(state: GameState) -> bool:
     for event in reversed(state.log):
         if event["kind"] == "pokemon_check":
             return owners == set(PLAYERS)
-        if event["kind"] == "scram" or event["kind"] == "knock_out" and event.get("timing") == "pokemon_check":
+        if event["kind"] == "scram" or event["kind"] == "secret_plan_discarded" and event["zone"] == "active" or event["kind"] == "knock_out" and event.get("timing") == "pokemon_check":
             owners.add(event.get("player"))
     return False
+
+
+def _check_discarded_actives(state: GameState) -> frozenset[int]:
+    """v0.548（docs/play-convention-tr158-v0.548.md 1.3 節）: ポケモンチェックの途中の決定を待っているとき、そのポケモンチェックの始めに、うらの対戦ポケモンをおもてにしてトラッシュした
+    （ログ ``secret_plan_discarded`` の ``zone`` が ``"active"``）プレイヤー。ほかは空。"""
+    decision = state.decision
+    if state.phase is not Phase.DECISION or decision is None or (decision.context_value("reaction") or ("",))[0] != "check":
+        return frozenset()
+    owners = set()
+    for event in reversed(state.log):
+        if event["kind"] == "pokemon_check":
+            return frozenset(owners)
+        if event["kind"] == "secret_plan_discarded" and event["zone"] == "active":
+            owners.add(event["player"])
+    return frozenset()
 
 
 def _prize_first_decision_problems(state: GameState, d, remaining) -> list[str]:

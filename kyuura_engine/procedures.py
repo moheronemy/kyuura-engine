@@ -35,7 +35,7 @@ from .effects import (
     confusion_damage_calculation, weakness_resistance_log,
 )
 from .conventions import continuation_for, continuation_for_path, path_limited, record_application, stop_without_continuation  # v0.142: 止める前の続行規約の照会（v0.143: 分岐の手前の照会と規約を当てた記録）
-from .errors import UnsupportedError
+from .errors import SECRET_PLAN_HIDDEN_CODE, UnsupportedError
 from .persistent import (KNOCK_OUT, USED, dealt_attack_damage_reductions, knockout_survivals, received_attack_damage_bonuses, remove_expired_persistent_effects, remove_on_damage, remove_persistent_effects,
                          knockout_lock_continuation, leave_lock, remove_source_left_effects, remove_turn_start_expired_persistent_effects, require_can_leave, unstated_knockout_lock)
 from .state import ATTACK_FIELD_POWER_SUPPRESSION, GUARD_SCOPE_ATTACK, OPPONENT_POWER_SUPPRESSION, POWER_SUPPRESSION, Halt, Phase
@@ -196,6 +196,8 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
     if answers is None:
         state.add_event("pokemon_check")
         answers = ()
+        if not _reveal_darkness_holders(state):
+            return None
     steps = _ScramSteps(state)
 
     def settle() -> None:
@@ -320,6 +322,34 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
         for pokemon in state.players[owner].in_play()
         if knocked_by_hp(state, pokemon)
     ]
+
+
+FACE_DOWN_DARKNESS_PATH = "darkness_energy_check"  # v0.548: FD1 の続行規約の経路（うらのカードに、ポケモンチェックのたびの効果のある悪エネルギーがついている）
+
+
+def _reveal_darkness_holders(state: GameState) -> bool:
+    """v0.548（docs/play-convention-tr158-v0.548.md。FD1。決定用の一覧の AD2）: ポケモンチェックの 1 の始めに、悪エネルギーの効果を受けるうらのカード（マチスの秘策）を、続行規約があればおもてにする
+    （「たねポケモン」でなければ、ついているカードごとトラッシュする。``zones.reveal_face_down``）。そのあとの「悪」「わるい」ポケモンかの確かめ・ダメージは、おもてのカードで行う。規約がなければ
+    何もしない（名前を読むところで FD1 で止める）。おもてにしたことで受け付けられない状態になれば、対戦を止めて偽。"""
+    if not state.face_down_cards:
+        return True
+    lookup = continuation_for_path(state, SECRET_PLAN_HIDDEN_CODE, FACE_DOWN_DARKNESS_PATH)
+    if lookup is None:
+        return True
+    from .zones import reveal_face_down
+
+    holders = [(owner, pokemon) for owner in (state.current_player, 1 - state.current_player) for pokemon in state.players[owner].in_play()
+               if state.is_face_down(pokemon) and any(state.card_def(uid).is_special_energy and special_energy_effect(state, uid).pokemon_check_penalty for uid in pokemon.energy)]
+    for owner, pokemon in holders:
+        before = state.clone()
+        record_application(state, lookup, player=owner, pokemon_id=pokemon.pokemon_id)
+        reveal_face_down(state, owner, pokemon, cause="effect")
+        stop = state_stop_after(before, state)
+        if stop is not None:
+            halt(state, Halt(code=stop[0], message=f"ポケモンチェックの悪エネルギーで、うらのカード {pokemon.pokemon_id} をおもてにすると: {stop[1]}",
+                             references=("GR-2000-P323-POKEMON-CHECK", "docs/play-convention-tr158-v0.548.md")))
+            return False
+    return True
 
 
 def _poison_change_log(pokemon: PokemonInPlay, found) -> dict:
