@@ -303,6 +303,8 @@ def conductivity_damage(state: GameState, hit: tuple, *, guard: tuple[int, ...] 
 
     v0.474（docs/conductivity-bench-guard-v0.474.md）: 受けるのが控えのポケモンで、ほかの控えに使える［ベンチガード］があれば、のせる前に持ち主に使うかを聞く（決定 ``BENCH_GUARD``。再開先
     ``"reaction"``）。答えのあとは ``guard``（かわりに受けるサイドンの番号）で続ける。"""
+    from .zones import designate_face_down
+
     _, owner, pid, _, source = hit
     target = _locate(state, owner, pid)
     found = _conductivity_source(state, source)
@@ -310,6 +312,8 @@ def conductivity_damage(state: GameState, hit: tuple, *, guard: tuple[int, ...] 
         raise RuntimeError(f"［かんでん］の発生源 {source!r} が場にいない（エンジンの不具合）")
     holder, slot = found
     if guard is None:
+        if designate_face_down(state, owner, target, by_player=source[0], cause="damage", can_lose=True) is None:
+            return  # v0.551（docs/conductivity-face-down-v0.551.md）: うらのカードは、ダメージを受ける時におもてにする。「たねポケモン」でなくトラッシュしたら、受けるポケモンはいない
         if _offer_entry_guard(state, hit):
             return
         guard = ()
