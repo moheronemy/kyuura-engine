@@ -2244,6 +2244,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE@1: ワザで与えた、受けるダメージを変える持続する効果は、説明がワザに限っていなければ、特殊能力のダメージにも当てはめる。トレーナーカードのダメージは、PC-TRAINER-DAMAGE-REDUCED@1 と同じに減らし、2 倍にする効果も当てはめる。",
      "reading": "停止コード UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE・UNRESOLVED_INFLATE_NON_ATTACK_DAMAGE・UNRESOLVED_GROWL_NON_ATTACK_DAMAGE で止める箇所（effects.received_power_damage）と、UNRESOLVED_TRAINER_DAMAGE_REDUCTION で止める箇所（effects.trainer_damage）。厳密側の停止は active のまま"},
 ]
+# v0.536（docs/play-convention-tr151-v0.536.md）: ポケモンチェックの途中で HP に届いたポケモンを、「どく」まで終えてから 1 回だけ判定する続行規約の採用（2026-12-28 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.536.md の AC1 の案 A）。この記録は実装と同じ単位で入力へ
+TR151_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-28",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.536.md の AC1 の案 A: 1 と 2（「どく」）を終えてから、まとめて 1 回だけ判定する。途中で HP に届いたポケモンも、きのみで回復すれば場に残る。入れ方は続行規約・1 項目 1 版。規約 PC-CHECK-BERRY-AFTER-REACHING-HP@1・集合 CS-KYUURA-PLAY-TR151@1・TR151 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR151-SET", "source": TR151_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR151@1（CS-KYUURA-PLAY-TR150@1 の 112 規約 + 1）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR151@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR151-CHECK-BERRY-AFTER-REACHING-HP", "source": TR151_AGREEMENT_SOURCE,
+     "statement": "PC-CHECK-BERRY-AFTER-REACHING-HP@1: ポケモンチェックでは、1 の「指示されたこと」（悪エネルギーの効果・くろこげマーカーのダメージ・きのみ）と 2 の「どく」を終えてから、1 回だけきぜつを判定する。1 の途中で HP 以上になったポケモンも場に残り、きのみがはたらく。",
+     "reading": "停止コード UNRESOLVED_POKEMON_CHECK_BERRY_ORDER で止める箇所（procedures._step_one_stop）。順番を決めるプレイヤーは p.323 で決まっているので、この規約の範囲ではない。厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2566,6 +2578,8 @@ DECISION_STATUS["DEC-SUPPRESSION-READINGS"]["agreements"].append("AGR-PLAY-TR149
 DECISION_STATUS["DEC-SUPPRESSION-READINGS"]["note"] += "。v0.483: UNRESOLVED_LEGEND_BODY_GOOP_GAS（LB2）のうち、まきちらせ!ベトベトガスと［でんせつのからだ］を、CS-KYUURA-PLAY-TR149@1 の規約 PC-LEGEND-BODY-KEPT-UNDER-GOOP-GAS@1（使った時に、バトル場で［でんせつのからだ］がはたらいているポケモンは、効果を受けない。その力は止まらない。ほかのすべてのポケモンの特殊能力は止まる）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-DAMAGE-READINGS"]["agreements"].append("AGR-PLAY-TR150-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE")  # v0.516
 DECISION_STATUS["DEC-DAMAGE-READINGS"]["note"] += "。v0.516: UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE（DB1・IF1・GN1・TD1）のうち、ワザで与えた効果を、特殊能力のダメージと「もろばバサミ」のあとのトレーナーのダメージに当てはめる場面を、CS-KYUURA-PLAY-TR150@1 の規約 PC-RECEIVED-DAMAGE-EFFECTS-APPLY-TO-POWER-DAMAGE@1（説明がワザに限っていない「受けるダメージ」の効果は、特殊能力のダメージにもすべて当てはめる。今まで止めずに当てはめていなかった「ちいさくなる」「リフレクター」「かたくなる」なども当てはめる。「もろばバサミ」のあとの「バトル場は穴だらけ!」も 2 倍にする。v0.430 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["agreements"].append("AGR-PLAY-TR151-CHECK-BERRY-AFTER-REACHING-HP")  # v0.536
+DECISION_STATUS["DEC-KNOCKOUT-READINGS"]["note"] += "。v0.536: UNRESOLVED_POKEMON_CHECK_BERRY_ORDER（BY1）のうち、ポケモンチェックの 1 の途中で HP 以上になったポケモンが、そのあとのきのみで HP より小さくなる場面を、CS-KYUURA-PLAY-TR151@1 の規約 PC-CHECK-BERRY-AFTER-REACHING-HP@1（1 と 2（「どく」）を終えてから、まとめて 1 回だけ判定する。途中で HP に届いたポケモンも、きのみで回復すれば場に残る）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5328,6 +5342,17 @@ UPDATES = [
                          'UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR150-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.536.0',
+     'work': 'ポケモンチェックの途中で HP に届いたポケモンを、「どく」まで終えてから 1 回だけ判定する続行規約 1 件（BY1。決定用の一覧の AC1）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR151@1）',
+     'document': 'docs/play-convention-tr151-v0.536.md',
+     'base': {'commit': '9e83867', 'branch_of_base': 'main（0.535.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR151-* の 2 項目（2026-12-28。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-KNOCKOUT-READINGS の合意・注記）',
+                         'UNRESOLVED_POKEMON_CHECK_BERRY_ORDER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR151-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

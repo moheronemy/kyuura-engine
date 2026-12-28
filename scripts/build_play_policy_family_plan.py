@@ -1852,6 +1852,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_DOUBLED_DAMAGE_POWER_DAMAGE', 'UNRESOLVED_INFLATE_NON_ATTACK_DAMAGE', 'UNRESOLVED_GROWL_NON_ATTACK_DAMAGE', 'UNRESOLVED_TRAINER_DAMAGE_REDUCTION'],
      'note': 'TD1 の規約に、特殊能力のダメージ（DB1・IF1・GN1）と、2 倍にする効果の経路を加えたもの'},
 })
+# v0.536（docs/play-convention-tr151-v0.536.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.536.md）の AC1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-CHECK-BERRY-AFTER-REACHING-HP": {'on': '2026-12-28',
+     'by': 'user',
+     'version': '0.536.0',
+     'set': ['CS-KYUURA-PLAY-TR151', 1],
+     'document': 'docs/play-convention-tr151-v0.536.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.536.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-CHECK-BERRY-AFTER-REACHING-HP', 1],
+     'scenes': ['UNRESOLVED_POKEMON_CHECK_BERRY_ORDER'],
+     'note': 'PC-CHECK-KO-POINT@1 が対象から外していた、1 の途中のきぜつの判定の時点'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

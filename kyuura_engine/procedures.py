@@ -222,10 +222,14 @@ def pokemon_check_poison(state: GameState, knockout_check=None, answers: tuple |
         char_damages = _flip_char_coins(state, chars)
     ko_point: list[int] = []
     double: list[int] = []
-    plan = _pokemon_check_plan(base, order, char_damages, ko_point, knockout_check, double, answers)
+    passed: list[int] = []
+    plan = _pokemon_check_plan(base, order, char_damages, ko_point, knockout_check, double, answers, passed)
     if isinstance(plan, Halt):
         raise RuntimeError(f"ポケモンチェックの確かめのあとに止める理由 {plan.code} が見つかった（コイン・ダメージの前にすべての結果を確かめた。エンジンの不具合）")
     poisoned_ids = plan
+    if passed:
+        # v0.536（docs/play-convention-tr151-v0.536.md）: 1 の途中で HP 以上になり、そのあとのきのみで HP より小さくなるポケモン。続行規約により、途中ではきぜつさせない
+        record_application(state, continuation_for(state, BERRY_ORDER_CODE), pokemon_ids=tuple(passed))
     if ko_point:
         # v0.143（PC-CHECK-KO-POINT）: 1 のあとに HP 以上のポケモンがいて、1 と 2 のあいだに判定する読み方と結果が変わる。規約により 2 のあとに 1 回だけ判定する（今の処理の順のまま）
         record_application(state, continuation_for(state, MID_CHECK_KNOCKOUT_CODE), pokemon_ids=tuple(ko_point))
@@ -511,7 +515,7 @@ DARKNESS_AND_POISON_PATH = "darkness_and_poison"  # v0.351: 両方のきぜつ�
 
 def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: tuple[tuple[int, int], ...] = (),
                         ko_point: list[int] | None = None, knockout_check=None, double: list[int] | None = None,
-                        answers: tuple = ()) -> Halt | list[int]:
+                        answers: tuple = (), passed: list[int] | None = None) -> Halt | list[int]:
     """ポケモンチェックの 1・2 を、状態の複製の上で確かめる（v0.91 に ``pokemon_check_poison`` から分けた。中身は v0.82 までと同じ）。止める理由があれば ``Halt``、なければ 1 のあとに
     どく状態のポケモンの番号（2 でダメージを受ける）。``char_damages`` は、くろこげマーカーのコインの「うら」で 1 の中でダメージを受けるポケモンの (番号, 量)。状態を変えない。
 
@@ -529,6 +533,8 @@ def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: 
     stop = _step_one_stop(canonical)
     if stop is not None:
         return stop
+    if passed is not None:
+        passed.extend(canonical.passed)  # v0.536: 続行規約の記録は呼ぶ側が書く
     pk1_halt, ko_point_ids = None, None
     after_one = canonical.state
     poisoned_ids = [p.pokemon_id for o in order for p in after_one.players[o].in_play() if p.conditions.poison is not None]
@@ -795,7 +801,7 @@ class _StepOneReading:
         if self.stop is not None:
             return ("stop", self.stop.code)
         field = tuple((p.pokemon_id, p.damage, p.conditions, tuple(t.card for t in p.trainers)) for player in self.state.players for p in player.in_play())
-        return ("done", field, self.passed if passed else ())
+        return ("done", field, self.passed if passed and continuation_for(self.state, BERRY_ORDER_CODE) is None else ())  # v0.536: 続行規約があれば、途中で HP に届いても続ける
 
 
 def _run_berries(state: GameState, order: tuple[int, int], pids: frozenset[int]) -> None:
@@ -1079,8 +1085,9 @@ def _step_one_readings(state: GameState, order: tuple[int, int], char_damages: t
 
 def _step_one_stop(reading: _StepOneReading) -> Halt | None:
     """決まった順番の読み方 ``reading`` の結果から止める理由: 処理の途中で止まる理由（DE1・MH1 など）、または、途中で HP 以上になったポケモンが、そのあとのきのみで HP より小さくなる
-    （BY1。途中できぜつするかが決まらない）。なければ None。v0.534 までは、順番の読み方で結果が変わるときも BY1 で止めた（v0.535 から、順番は番を終えたプレイヤーに聞く）。"""
-    if reading.stop is not None or not reading.passed:
+    （BY1。途中できぜつするかが決まらない）。なければ None。v0.534 までは、順番の読み方で結果が変わるときも BY1 で止めた（v0.535 から、順番は番を終えたプレイヤーに聞く）。v0.536（docs/play-convention-tr151-v0.536.md）: 続行規約があれば、
+    BY1 では止めない（2 のあとに 1 回だけ判定する。今の処理の順のまま）。"""
+    if reading.stop is not None or not reading.passed or continuation_for(reading.state, BERRY_ORDER_CODE) is not None:
         return reading.stop
     return Halt(code=BERRY_ORDER_CODE,
                 message=(f"ポケモンチェックの 1 の「指示されたこと」の途中で、ポケモン {list(reading.passed)} が HP 以上のダメージになり、そのあとのきのみで HP より小さくなる。きのみの前にきぜつするかは、"
