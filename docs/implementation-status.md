@@ -6016,3 +6016,4 @@ kyuura 9242b9b の公式図鑑の種族の身長（全国図鑑 No.001〜251・�
 - v0.558（2026-12-29。0.558.0）: ミラクルエネルギーをつけたメタモンが相手をきぜつさせると、内部エラーになるのを直す。エンジンの不具合の直し。文書: [miracle-energy-knockout-record-v0.558.md](miracle-energy-knockout-record-v0.558.md)
 - v0.559（2026-12-29。0.559.0）: 片方だけがきぜつしたときも、トラッシュしたうらのカードの代わりを、すぐに出し直す。エンジンの不具合の直し。文書: [face-down-replacement-single-v0.559.md](face-down-replacement-single-v0.559.md)
 - v0.560（2026-12-29。0.560.0）: うらのカードが控えにいるとき、「エナジーボム」が内部エラーになるのを直す。エンジンの不具合の直し。文書: [energy-bomb-face-down-v0.560.md](energy-bomb-face-down-v0.560.md)
+- v0.561（2026-12-30。0.561.0）: 履歴の記録が要るかの答えを覚えて、うらのカードの確かめを速くする。処理の速さだけの変更で、対戦の結果は変わらない。文書: [history-needed-memo-v0.561.md](history-needed-memo-v0.561.md)
