@@ -6663,7 +6663,8 @@ def _knockout_bookkeeping(event) -> bool:
     置かれたリサイクルエネルギーを持ち主の手札にもどしたこと、v0.88 のきぜつで場をはなれた［せんすい］の発生源の記録をコマンドの終わり（``effects.settle_color_effects``）に
     消したこと（``target_gone``）。v0.87 までの「ふしちょう」の確かめは、リサイクルエネルギーのもどしを読み飛ばしていなかった（docs/type-energy-colors-v0.88.md 8 章）。
     v0.92: きぜつで発生源がバトル場をはなれて消えた、相手のポケモンの持続する効果（くろいまなざし。理由 ``source_left_active``）も。v0.93: きぜつで発生源がはなれた印を
-    付けた記録（くいつく。``persistent_effect_source_left``）も。"""
+    付けた記録（くいつく。``persistent_effect_source_left``）も。
+    v0.558（docs/miracle-energy-knockout-record-v0.558.md）: きぜつでつけているポケモンの姿がもどり、コマンドの終わりにミラクルエネルギーをトラッシュした記録も。"""
     kind = event["kind"]
     # v0.121: きぜつでロックオンを受けた相手がバトル場をはなれて消えた、ワザを使ったポケモンの効果（理由 ``target_left_active``）も
     return (kind == "persistent_effect_removed" and event.get("reason") in (KNOCK_OUT, SOURCE_LEFT_ACTIVE, TARGET_LEFT_ACTIVE)) \
@@ -6671,6 +6672,7 @@ def _knockout_bookkeeping(event) -> bool:
         or (kind == "energy_returned_to_hand" and event.get("cause") == "knock_out") \
         or (kind == "color_effect_removed" and event.get("reason") == "target_gone") \
         or (kind == "convention_applied" and event.get("code") == LEAVE_LOCK_KNOCKOUT_CODE) \
+        or (kind == "miracle_energy_discarded" and event.get("reason") == "not_shining_or_light") \
         or kind == "face_up_deck_top" \
         or kind == "poison_mist_interrupted"  # v0.508: ワザでおもての山札をトラッシュした（「まきこむ」など）あとの、山札の上のカードの記録（コマンドの終わり。``faceup.settle``）も。 v0.377: 同時のきぜつのあいだの、AL1 の続行規約の記録。v0.119: きぜつで場をはなれた［ポイズンミスト］の発生源の中断を、コマンドの終わり（effects.poison_mist_upkeep）に書いた
 
