@@ -4917,17 +4917,21 @@ class MoveOwnEnergyToBench(Element):
         energies = tuple(attacker.energy)
         if not energies:
             return False
+        return self._next(run, energies)
+
+    @staticmethod
+    def _next(run: AttackRun, energies: tuple[int, ...]) -> bool:
+        """残りのエネルギーカード ``energies`` の 1 枚目をつける控えを聞く。控えがいなければ、残りをすべてトラッシュする（「自分に控えがいない時、エネルギーカードはトラッシュする」）。
+        v0.560: ただ 1 匹の控えだったうらのカードが、つけるときにおもてになり、「たねポケモン」でなくトラッシュして、途中で控えがいなくなったときも同じ。"""
+        state = run.state
         if not state.players[run.player].bench:
+            attacker = run.attacker()
             for uid in energies:
                 E.discard_energy_from_play(  # v0.82: リサイクルエネルギー
                     state, attacker, (uid,), cause=E.DISCARD_BY_ATTACK, by_player=run.player,
                     log=lambda uid=uid: state.add_event("discard_energy", player=run.player, pokemon=attacker.card, pokemon_id=attacker.pokemon_id,
                                                         effect=str(run.key), energy=uid, reason="no_bench"))
             return False
-        return self._next(run, energies)
-
-    @staticmethod
-    def _next(run: AttackRun, energies: tuple[int, ...]) -> bool:
         if not energies:
             return False
         run.suspend(kind=ATTACH_TO_BENCH, player=run.player, options=[p.pokemon_id for p in run.state.players[run.player].bench],
@@ -4950,6 +4954,8 @@ class MoveOwnEnergyToBench(Element):
                 break
             if (event["kind"] in ("attack_attach_energy", "discard_energy") and event.get("effect") == str(run.key) and self._plain(state, event["energy"])
                     and state.cards[event["energy"]].card_id == card):
+                if event["to_pokemon_id"] not in decision.options:
+                    break  # v0.560: 前に選んだうらのカードが「たねポケモン」でなくトラッシュして、もう控えにいない。並びの場所で比べられないので、残りの控えをすべて試す
                 return [(pid,) for pid in decision.options[decision.options.index(event["to_pokemon_id"]):]]
         return all_answers(decision)
 
