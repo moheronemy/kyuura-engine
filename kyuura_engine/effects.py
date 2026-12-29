@@ -20874,6 +20874,29 @@ def copied_rebirth_lookup(state: GameState):
     return continuation_for_path(state, TRANSFORM_POWER_CODE, COPIED_REBIRTH_PATH)
 
 
+COPIED_SUPER_REBIRTH_PATH = "copied_super_rebirth"  # v0.557: SV3 の続行規約の経路（［すごいへんしん］で写した、「きぜつ」したときに使える特殊能力）
+
+
+def copied_super_rebirth_lookup(state: GameState):
+    """v0.557（docs/play-convention-tr161-v0.557.md。SV3。決定用の一覧の AD10）: ``copied_rebirth_lookup`` の［すごいへんしん］のとき（なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, SUPER_TRANSFORM_COPIED_CODE, COPIED_SUPER_REBIRTH_PATH)
+
+
+def copied_rebirth_of(state: GameState, card: int):
+    """v0.557: きぜつして場をはなれたカード ``card`` が変身の特殊能力を持つとき、写した「ふしちょう」を使える続行規約の (経路, 規約)。変身の特殊能力がない・規約がないなら None。
+    経路は、［へんしん］（TF1）か［すごいへんしん］（SV3）かで決まる。状態を変えない。"""
+    own = state.card_def(card)
+    for power in own.powers:
+        effect = state.effects.power_effect(own.id, power)
+        path, lookup = ((COPIED_REBIRTH_PATH, copied_rebirth_lookup(state)) if isinstance(effect, TransformIntoDefender)
+                        else (COPIED_SUPER_REBIRTH_PATH, copied_super_rebirth_lookup(state)) if isinstance(effect, SuperTransformPower) else (None, None))
+        if lookup is not None:
+            return path, lookup
+    return None
+
+
 def copied_winds(state: GameState) -> list[tuple[int, int, int]]:
     """v0.547: ［へんしん］で、［きせきのかぜ］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。状態を変えない。"""
     found = []

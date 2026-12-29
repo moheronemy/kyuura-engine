@@ -2364,6 +2364,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-COPIED-POWERS-REBIRTH-USABLE@1: ［へんしん］のメタモンが、「きぜつ」したときに使える特殊能力（「ふしちょう」）を持つカードの姿で「きぜつ」したとき、その特殊能力を使える。使えるかは、「きぜつ」するときの姿と状態で決める。使うと、このメタモンのカードをトラッシュから手札に加える。ほかの場面は、PC-COPIED-POWERS-WIND-WORKS@1 と同じ。",
      "reading": "停止コード UNRESOLVED_TRANSFORM_COPIED_POWER（TF1）で止める箇所のうち、v0.547 の経路と、「ふしちょう」（経路 copied_rebirth。resolution.kernel.capture_post_knockout）。［すごいへんしん］・ほかの力・循環・厳密側の停止は active のまま"},
 ]
+# v0.557（docs/play-convention-tr161-v0.557.md）: ［すごいへんしん］のメタモンも、「きぜつ」したとき、写した「ふしちょう」を使える続行規約の採用（2026-12-29 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD10 の案 A）。この記録は実装と同じ単位で入力へ
+TR161_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-29",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.541.md の AD10 の案 A: 使える。メタモンをトラッシュから手札にもどし、相手はサイドを取る。入れ方は続行規約・1 項目 1 版。規約 PC-SUPER-COPIED-REBIRTH-USABLE@1・集合 CS-KYUURA-PLAY-TR161@1・TR161 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR161-SET", "source": TR161_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR161@1（CS-KYUURA-PLAY-TR160@1 の 116 規約のうち、PC-COPIED-CHANGING-POWERS-NOT-USABLE@1 をこの規約に入れかえた 116 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR161@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR161-SUPER-COPIED-REBIRTH-USABLE", "source": TR161_AGREEMENT_SOURCE,
+     "statement": "PC-SUPER-COPIED-REBIRTH-USABLE@1: ［すごいへんしん］のメタモンが、「きぜつ」したときに使える特殊能力（「ふしちょう」）を持つカードの姿で「きぜつ」したとき、その特殊能力を使える。使えるかは、「きぜつ」するときの姿と状態で決める。使うと、このメタモンのカードをトラッシュから手札に加える。ほかの場面は、PC-COPIED-CHANGING-POWERS-NOT-USABLE@1 と同じ。",
+     "reading": "停止コード UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER（SV3）で止める箇所のうち、v0.415 の経路と、「ふしちょう」（経路 copied_super_rebirth。resolution.kernel.capture_post_knockout）。ほかの力・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2706,6 +2718,8 @@ DECISION_STATUS["DEC-TIMING-READINGS"]["agreements"].append("AGR-PLAY-TR159-ATTA
 DECISION_STATUS["DEC-TIMING-READINGS"]["note"] += "。v0.549: UNRESOLVED_ATTACK_HAND_BENCH_REACTION（HB1）のうち、「ぶきみなとおぼえ」で手札から出したポケモンの、場に出た時の特殊能力の機会を、CS-KYUURA-PLAY-TR159@1 の規約 PC-ATTACK-HAND-BENCH-REACTIONS@1（出したすぐあと、入れ替える前に、そのポケモンの持ち主が使うかを決める。v0.473 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR160-COPIED-POWERS-REBIRTH-USABLE")  # v0.556
 DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.556: UNRESOLVED_TRANSFORM_COPIED_POWER（TF1）のうち、［へんしん］のメタモンが、写した「ふしちょう」を使えるまま「きぜつ」する場面を、CS-KYUURA-PLAY-TR160@1 の規約 PC-COPIED-POWERS-REBIRTH-USABLE@1（使える。メタモンをトラッシュから手札にもどし、相手はサイドを取る。v0.547 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-COPY-SCOPE"]["agreements"].append("AGR-PLAY-TR161-SUPER-COPIED-REBIRTH-USABLE")  # v0.557
+DECISION_STATUS["DEC-COPY-SCOPE"]["note"] += "。v0.557: UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER（SV3）のうち、［すごいへんしん］のメタモンが、写した「ふしちょう」を使えるまま「きぜつ」する場面を、CS-KYUURA-PLAY-TR161@1 の規約 PC-SUPER-COPIED-REBIRTH-USABLE@1（使える。メタモンをトラッシュから手札にもどし、相手はサイドを取る。v0.415 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5578,6 +5592,17 @@ UPDATES = [
                          'UNRESOLVED_TRANSFORM_COPIED_POWER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR160-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.557.0',
+     'work': '［すごいへんしん］のメタモンも、「きぜつ」したとき、写した「ふしちょう」を使える続行規約 1 件（SV3。決定用の一覧の AD10）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR161@1）',
+     'document': 'docs/play-convention-tr161-v0.557.md',
+     'base': {'commit': 'a874803', 'branch_of_base': 'main（0.556.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR161-* の 2 項目（2026-12-29。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-COPY-SCOPE の合意・注記）',
+                         'UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR161-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値
