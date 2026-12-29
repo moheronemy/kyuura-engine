@@ -20863,6 +20863,17 @@ def copied_wind_lookup(state: GameState):
     return continuation_for_path(state, TRANSFORM_POWER_CODE, COPIED_WIND_PATH)
 
 
+COPIED_REBIRTH_PATH = "copied_rebirth"  # v0.556: TF1 の続行規約の経路（［へんしん］で写した、「きぜつ」したときに使える特殊能力）
+
+
+def copied_rebirth_lookup(state: GameState):
+    """v0.556（docs/play-convention-tr160-v0.556.md。TF1。決定用の一覧の AD9）: ［へんしん］のメタモンが「きぜつ」したとき、写した「ふしちょう」（``ReturnToHandOnKnockOut``）を使える
+    続行規約（なければ None）。使えるかは「きぜつ」するときの姿・状態で決まる。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, TRANSFORM_POWER_CODE, COPIED_REBIRTH_PATH)
+
+
 def copied_winds(state: GameState) -> list[tuple[int, int, int]]:
     """v0.547: ［へんしん］で、［きせきのかぜ］を持つカードの姿になっているポケモンの (持ち主, 番号, 変身のもとの番号)。状態を変えない。"""
     found = []

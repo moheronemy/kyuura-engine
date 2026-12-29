@@ -1969,6 +1969,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_ATTACK_HAND_BENCH_REACTION'],
      'note': 'HB1 の規約に、入れ替えのあるワザで出したポケモンの、場に出た時の特殊能力を加えたもの'},
 })
+# v0.556（docs/play-convention-tr160-v0.556.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD9 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-COPIED-POWERS-REBIRTH-USABLE": {'on': '2026-12-29',
+     'by': 'user',
+     'version': '0.556.0',
+     'set': ['CS-KYUURA-PLAY-TR160', 1],
+     'document': 'docs/play-convention-tr160-v0.556.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-COPIED-POWERS-REBIRTH-USABLE', 1],
+     'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
+     'note': 'TF1 の規約に、写した「ふしちょう」の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

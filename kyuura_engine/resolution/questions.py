@@ -77,6 +77,13 @@ QUESTIONS: dict[str, Question] = {
         Question("post_knockout_gas_source_knocked", "UNRESOLVED_PHOENIX_GAS_SOURCE_KNOCKOUT", ("P19",), 70,
                  "かがくへんかガスの発生源が、消している特殊能力（ふしちょう）のポケモンといっしょにきぜつする場合に、その特殊能力を使えるかは、"
                  "原典（p.48・p.82・p.323・p.324）から決められない"),
+        # v0.556（docs/play-convention-tr160-v0.556.md）: 変身で写した「ふしちょう」。使うのはトラッシュに置かれたあとで、そのとき変身は終わっている
+        Question("post_knockout_copied_transform", "UNRESOLVED_TRANSFORM_COPIED_POWER", ("TF1",), 70,
+                 "［へんしん］で写した、きぜつしたときに使える特殊能力（ふしちょう）を、「きぜつ」してトラッシュに置かれたあとに使えるかは、kyuura の記録から決められない"
+                 "（UQ-TRANSFORM-SCOPE）"),
+        Question("post_knockout_copied_super_transform", "UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER", ("SV3",), 70,
+                 "［すごいへんしん］で写した、きぜつしたときに使える特殊能力（ふしちょう）を、「きぜつ」してトラッシュに置かれたあとに使えるかは、kyuura の記録から決められない"
+                 "（UQ-SUPER-TRANSFORM-COPIED-POWERS）"),
         Question("multiple_evasion", "UNRESOLVED_TRANSPARENCY_COIN_ORDER", ("T27",), 70,
                  "1 つのワザで 2 匹以上の「とうめい」を持つポケモンがダメージ・効果を受ける場合の、コインの順番は、原典（p.159・p.325）から"
                  "決められない（順番で乱数の割り当てが変わる）"),

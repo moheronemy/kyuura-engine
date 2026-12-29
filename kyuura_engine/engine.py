@@ -130,6 +130,7 @@ from .effects import (
     PowerKey,
     PowerUse,
     ReturnToHandOnKnockOut,
+    TransformIntoDefender,
     ReflectReceivedDamageAndEffects,
     TrainerUse,
     UseDiscardTrainer,
@@ -164,6 +165,7 @@ from .effects import (
     copied_declared_power_problem,
     copied_shapeshift_lookup,
     copied_super_shapeshift_lookup,
+    copied_rebirth_lookup,
     copied_shapeshifts,
     copied_scare_lookup,
     copied_scares,
@@ -5345,6 +5347,16 @@ def _post_knockout_order_problem(state: GameState, candidates) -> str | None:
     return None
 
 
+def _rebirth_definition(state: GameState, card: int, card_id: str):
+    """「ふしちょう」の候補・決定のパワーを持つカードの定義。v0.556（docs/play-convention-tr160-v0.556.md）: ［へんしん］を持つカードは、続行規約（TF1）の集合でだけ、写したカード
+    ``card_id`` のパワーを使える（どのカードの姿だったかは、場をはなれたあとの状態からは確かめられない。ログの監査が組み立て直して確かめる）。"""
+    own = state.card_def(card)
+    if own.id == card_id or card_id not in state.definitions or copied_rebirth_lookup(state) is None:
+        return own
+    transforms = any(isinstance(state.effects.power_effect(own.id, power), TransformIntoDefender) for power in own.powers)
+    return state.definitions[card_id] if transforms else own
+
+
 def _post_knockout_card_problems(state: GameState, owner, card, card_id, power_index) -> list[str]:
     """「ふしちょう」の候補・決定のカードが、持ち主のトラッシュにあり、そのパワーの位置に「ふしちょう」が登録されたカードか（v0.12）。"""
     if owner not in PLAYERS or card not in state.cards or state.cards[card].owner != owner:
@@ -5352,7 +5364,7 @@ def _post_knockout_card_problems(state: GameState, owner, card, card_id, power_i
     problems = []
     if card not in state.players[owner].discard:
         problems.append(f"「ふしちょう」のカード {card} が、持ち主 {owner} のトラッシュにない")
-    definition = state.card_def(card)
+    definition = _rebirth_definition(state, card, card_id)
     if definition.id != card_id or not isinstance(power_index, int) or not 0 <= power_index < len(definition.powers):
         return problems + [f"「ふしちょう」のパワー {card_id}@power{power_index!r} が、カード {card}（{definition.id}）のパワーではない"]
     effect = state.effects.power_effect(definition.id, definition.powers[power_index])
@@ -5387,7 +5399,7 @@ def _post_knockout_decision_problems(state: GameState, d) -> list[str]:
     problems.extend(_post_knockout_card_problems(state, d.player, card, card_id, power_index))
     if problems:
         return problems
-    definition = state.card_def(card)
+    definition = _rebirth_definition(state, card, card_id)
     if power_suppressed(state, definition.powers[power_index], owner=d.player, card=card):
         problems.append(f"「ふしちょう」の決定のカード {card} の特殊能力が、かがくへんかガスに消されている（P18）")
     knocked = _post_knockout_knocked(state)
@@ -5433,7 +5445,7 @@ def _post_knockout_order_decision_problems(state: GameState, d, order) -> list[s
         problems.extend(card_problems)
         if card_problems:
             continue
-        if power_suppressed(state, state.card_def(card).powers[power_index], owner=owner, card=card):
+        if power_suppressed(state, _rebirth_definition(state, card, card_id).powers[power_index], owner=owner, card=card):
             problems.append(f"「ふしちょう」の決定のカード {card} の特殊能力が、かがくへんかガスに消されている（P18）")
         if card not in knocked:
             problems.append(f"「ふしちょう」の決定のカード {card} が、直前にきぜつしたポケモン {tuple(knocked)} のカードではない（ログ）")

@@ -674,6 +674,11 @@ def _pokemon_check_plan(state: GameState, order: tuple[int, int], char_damages: 
         if problem is not None:
             return Halt(code=POKEMON_CHECK_DOUBLE_KNOCKOUT.code, message=f"{POKEMON_CHECK_DOUBLE_KNOCKOUT.message}（v0.253: きぜつの処理の窓で {problem}）",
                         references=POKEMON_CHECK_DOUBLE_KNOCKOUT.references + ("docs/pokemon-check-double-knockout-v0.253.md",))
+    elif knocked_owners and knockout_check is not None:
+        # v0.556（docs/play-convention-tr160-v0.556.md）: 変身で写した「ふしちょう」を使えるかが決まらないなら、ダメージの前に止める（どの操作でも番は終わるので、操作を断らずに対戦を止める）
+        copied = knockout_check(after_two, [(owner, pokemon) for owner in knocked_owners for pokemon in after_two.players[owner].in_play() if knocked_by_hp(after_two, pokemon)], copied=True)
+        if copied is not None:
+            return Halt(code=copied.code, message=f"ポケモンチェックで: {copied.message}", references=("GR-2000-P323-POKEMON-CHECK", "docs/play-convention-tr160-v0.556.md"))
     leave_stop = _pokemon_check_leave_lock_stop(after_two, order)
     if leave_stop is not None:
         return leave_stop

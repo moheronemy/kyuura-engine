@@ -43,7 +43,7 @@ from .contract import is_contract, program_for
 from .events import FrameKind, Suspended, Trace, Window, WindowOpened
 from ..persistent import RETURN_IN_PLAY_TO_DECK, attack_coin_checks, destiny_bond, leave_lock, remove_on_damage, remove_persistent_effects
 from .kernel import effect_ko_entries, restore_effect_ko
-from .kernel import (DryRunComplete, Resolution, post_knockout_order_lookup, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
+from .kernel import (COPIED_REBIRTH_QUESTIONS, DryRunComplete, Resolution, post_knockout_order_lookup, apply_energy_drain, apply_split, capture_post_knockout, check_simultaneous, exp_all_offers, exp_all_options, exp_all_unresolved,
                      focus_band_offers, hp_of, is_exp_all_group, knock_out_beam_problem, knock_out_power_offers, knocked, knockout_survival_candidates, knockout_survival_overlap,
                      fire_scram, knockout_survivals_of, ko_prevention_offers, record_scram_back, scram_restored_question, settle_scram, survive_knockout, time_travel_due, track_ko)
 from .programs import (
@@ -1242,8 +1242,17 @@ def _offer_post_knockout(res: Resolution, post_knockout: tuple, then) -> None:
         E.log_discard_protected(state, owner, power=str(PowerKey(card_id, power_index)), card=card)
         _promotions_after_judge(res, then)
         return
+    _record_copied_rebirth(state, post_knockout)
     codec.post_knockout_decision(state, owner, card, codec.AftermathContinuation(codec.POST_KNOCKOUT, (), then, (), (card_id, power_index)))
     res.trace.record(Suspended(codec.POST_KNOCKOUT, state.decision.kind, owner))
+
+
+def _record_copied_rebirth(state, post_knockout: tuple) -> None:
+    """v0.556（docs/play-convention-tr160-v0.556.md）: 変身で写した「ふしちょう」を使うかを聞く直前に、続行規約（TF1）を当てた記録（持ち主・カード）を書く。"""
+    from ..conventions import record_application
+    for owner, card, card_id, _ in post_knockout:
+        if state.cards[card].card_id != card_id:
+            record_application(state, E.copied_rebirth_lookup(state), player=owner, card=card, element=E.COPIED_REBIRTH_PATH)
 
 
 def _offer_post_knockout_order(res: Resolution, post_knockout: tuple, then, *, record: bool) -> None:
@@ -1267,6 +1276,7 @@ def _offer_post_knockout_order(res: Resolution, post_knockout: tuple, then, *, r
         _promotions_after_judge(res, then)
         return
     if record:
+        _record_copied_rebirth(state, post_knockout)
         record_application(state, lookup, player=owner, cards=tuple(card for _, card, _, _ in post_knockout))
     codec.post_knockout_order_decision(state, owner, tuple(post_knockout), then)
     res.trace.record(Suspended(codec.POST_KNOCKOUT, state.decision.kind, owner))
@@ -1632,13 +1642,16 @@ def _end_turn(res: Resolution) -> None:
 
 
 def _knockout_check(res: Resolution):
-    def knockout_check(after, knocked_after) -> str | None:
+    def knockout_check(after, knocked_after, *, copied: bool = False) -> str | UnsupportedError | None:
+        # v0.556: ``copied`` なら、変身で写した「ふしちょう」の問い（TF1・SV3）だけを、停止のエラーで返す（一方のプレイヤーのポケモンだけがきぜつするときも、ダメージの前に止める）
         # v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつするとき、きぜつの処理の窓（ふしちょう）の問い（P19・P32）に当たるかを、ダメージの前に複製の上で確かめる
         # （記録を残さない。当たれば ``procedures`` がダメージの前に止める）
         try:
             capture_post_knockout(Resolution(after, catalog=res.catalog), knocked_after, record=False)
         except OpenQuestion as question:
             error = to_error(question.key, question.detail, question.error)
+            if copied:
+                return error if question.key in COPIED_REBIRTH_QUESTIONS else None
             return f"{error.code}: {error.message}"
         return None
 
