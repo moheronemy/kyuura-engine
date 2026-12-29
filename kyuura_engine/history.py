@@ -58,12 +58,35 @@ VOID_REASONS = (VOID_ATTACK_BARRIER, VOID_DAMAGE_ONLY, VOID_EVADED, VOID_DODGED,
 KEPT_TURNS = 2
 
 
+# v0.561: 覚えた答え（``_remembered``）と、覚える数の上限
+_ANSWERS: dict[tuple, tuple] = {}
+_ANSWERS_LIMIT = 64
+
+
+def _remembered(scan, state: GameState) -> bool:
+    """v0.561（docs/history-needed-memo-v0.561.md）: ``scan`` の答え。答えは対戦のカードの定義と効果の登録表だけで決まり、どちらも作ったあとに変わらない（変えるときは新しい
+    ものに入れかえる）ので、同じ 2 つの組なら、覚えた答えを返す。組は ``id`` で見分け、覚えている間は参照を持つ（同じ ``id`` が別のものに使われない）。上限を超えたら、
+    古いものから忘れる（忘れても、調べ直すだけで答えは同じ）。"""
+    key = (scan, id(state.definitions), id(state.effects))
+    found = _ANSWERS.get(key)
+    if found is None:
+        while len(_ANSWERS) >= _ANSWERS_LIMIT:
+            _ANSWERS.pop(next(iter(_ANSWERS)), None)
+        found = _ANSWERS[key] = (scan(state), state.definitions, state.effects)
+    return found[0]
+
+
 def history_needed(state: GameState) -> bool:
     """この対戦に、履歴を読むワザ・特殊能力（効果の登録の ``reads_history``）を持つカードがあるか。対戦のカードの定義（両方のデッキ）と効果の登録表から求める（状態に持たない）。
     ないときは履歴を記録しない（v0.61 までと同じ状態・書き出し）。相手のカードのワザを自分のワザとして使う（「ゆびをふる」）ときも、そのワザは対戦のカードにある。
 
     v0.99: 特殊能力だけが履歴を読む対戦（アンノーンP の［PERFORM］）でも記録する。特殊能力がはたらいているか（かがくへんかガス・場所・特殊状態）では決めない（記録するのは対戦に
     カードがあるかだけで決め、受けた時に特殊能力が消えていても、使う時にはたらいていれば読む）。"""
+    return _remembered(_scan_history, state)
+
+
+def _scan_history(state: GameState) -> bool:
+    """``history_needed`` の答えを、対戦のカードの定義をすべて見て求める。"""
     for definition in state.definitions.values():
         for attack in definition.attacks:
             effect = state.effects.attack_effect(definition.id, attack, definition.attacks)
@@ -79,6 +102,11 @@ def history_needed(state: GameState) -> bool:
 def turn_history_needed(state: GameState) -> bool:
     """v0.100: この対戦に、プレイヤーの番ごとの記録を読むワザ（効果の登録の ``reads_turn_history``。「スケッチ」）を持つカードがあるか。``history_needed`` と同じく、対戦の
     カードの定義と効果の登録表から求める（状態に持たない）。ないときはプレイヤーの記録を作らない（v0.99 までと同じ状態・書き出し）。"""
+    return _remembered(_scan_turn_history, state)
+
+
+def _scan_turn_history(state: GameState) -> bool:
+    """``turn_history_needed`` の答えを、対戦のカードの定義をすべて見て求める。"""
     for definition in state.definitions.values():
         for attack in definition.attacks:
             effect = state.effects.attack_effect(definition.id, attack, definition.attacks)

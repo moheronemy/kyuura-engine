@@ -841,8 +841,9 @@ class _IdentityOracle:
             state.cards = MappingProxyType(cards)
 
 
-def _identity_trial_state(state: GameState, scope: frozenset[int]) -> GameState:
-    """v0.68: 確かめの状態の複製（返す状態にはしない）。相手のうらのカードを割り当てる前の印にし、ありうるカードの定義を加える。"""
+def _identity_trial_state(state: GameState, scope: frozenset[int], definitions) -> GameState:
+    """v0.68: 確かめの状態の複製（返す状態にはしない）。相手のうらのカードを割り当てる前の印にし、ありうるカードの定義を加えた ``definitions``（v0.561:
+    ``_identity_definitions``。1 つのコマンドの確かめで共有する）を持つ。"""
     from types import MappingProxyType
 
     trial = state.clone()
@@ -850,8 +851,15 @@ def _identity_trial_state(state: GameState, scope: frozenset[int]) -> GameState:
     for uid in scope:
         cards[uid] = dataclasses.replace(cards[uid], card_id=_UNASSIGNED)
     trial.cards = MappingProxyType(cards)
-    trial.definitions = MappingProxyType({**_public_pool(state).definitions, **state.definitions, **_OPAQUE})
+    trial.definitions = definitions
     return trial
+
+
+def _identity_definitions(state: GameState):
+    """v0.561: 確かめの状態のカードの定義（対戦のカードと、うらのカードにありうるカード）。"""
+    from types import MappingProxyType
+
+    return MappingProxyType({**_public_pool(state).definitions, **state.definitions, **_OPAQUE})
 
 
 def _identity_independent(state: GameState, command, context: resolution.Context | None, acting: int, result, error):
@@ -877,6 +885,7 @@ def _identity_independent(state: GameState, command, context: resolution.Context
     candidates = _identity_candidates(pool)
     basics = sorted(card_id for card_id in candidates if pool.get(card_id).is_baby_or_basic_pokemon)
     nonbasics = sorted(card_id for card_id in candidates if not pool.get(card_id).is_baby_or_basic_pokemon)
+    definitions = _identity_definitions(state)
     trials = 0
     single_budget = _single_identity_budget(basics, nonbasics)
     several = False  # v0.117: 2 枚目の割り当てが要る実行があった
@@ -895,7 +904,7 @@ def _identity_independent(state: GameState, command, context: resolution.Context
                 raise RuntimeError(f"うらのカードを 1 枚だけ指定するコマンドの確かめが、分岐の作りから決まる {single_budget} 回を超えた（エンジンの不具合）")
             oracle = _IdentityOracle(scope, script)
             _zones.IDENTITY_ORACLE = oracle
-            trial = _identity_trial_state(state, scope)
+            trial = _identity_trial_state(state, scope, definitions)
             try:
                 _apply_once(trial, command, context and _context(trial, context.preflight, context.catalog), verify=False)
             except _NeedBranch:
