@@ -90,11 +90,11 @@ class FaceDownReplacementTest(unittest.TestCase):
         self.assertEqual((state.players[1].active.pokemon_id, state.players[1].active.conditions.poison is not None), (pid, True))
         self.assertEqual((state.decision.kind, state.decision.player), ("promote_active", 0))
 
-    def test_single_knock_out_is_unchanged(self):
-        """片方だけのきぜつでは、今までどおり、ポケモンチェックのあとに出し直す。"""
+    def test_single_knock_out(self):
+        """片方だけのきぜつ。v0.559 から、番の終わり・ポケモンチェックの前に出し直す（v0.558 までは、あと）。"""
         state, pid = self.exploded(0, H.WATER, both=False)
         state = answer(self, state, pid)
-        self.assertEqual((state.decision.kind, state.decision.player, kinds(state)[-2:]), ("promote_active", 1, ["turn_end", "pokemon_check"]))
+        self.assertEqual((state.decision.kind, state.decision.player, kinds(state)[-2:]), ("promote_active", 1, ["secret_plan_revealed", "secret_plan_discarded"]))
         state = answer(self, state, state.decision.options[0])
         self.assertEqual((state.phase, state.current_player, state.players[1].active.conditions.poison), (Phase.MAIN, 1, None))
 
