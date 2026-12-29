@@ -1248,11 +1248,12 @@ def _offer_post_knockout(res: Resolution, post_knockout: tuple, then) -> None:
 
 
 def _record_copied_rebirth(state, post_knockout: tuple) -> None:
-    """v0.556（docs/play-convention-tr160-v0.556.md）: 変身で写した「ふしちょう」を使うかを聞く直前に、続行規約（TF1）を当てた記録（持ち主・カード）を書く。"""
+    """v0.556（docs/play-convention-tr160-v0.556.md）: 変身で写した「ふしちょう」を使うかを聞く直前に、続行規約（TF1・SV3）を当てた記録（持ち主・カード）を書く。"""
     from ..conventions import record_application
     for owner, card, card_id, _ in post_knockout:
         if state.cards[card].card_id != card_id:
-            record_application(state, E.copied_rebirth_lookup(state), player=owner, card=card, element=E.COPIED_REBIRTH_PATH)
+            path, lookup = E.copied_rebirth_of(state, card)  # v0.557: ［すごいへんしん］は SV3 の規約
+            record_application(state, lookup, player=owner, card=card, element=path)
 
 
 def _offer_post_knockout_order(res: Resolution, post_knockout: tuple, then, *, record: bool) -> None:

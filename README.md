@@ -64,9 +64,10 @@
 
 <a id="現在の状態"></a>
 
-### 現在の状態（0.556.0。2026-12-29）
+### 現在の状態（0.557.0。2026-12-29）
 
-- **エンジン 0.556.0:** ［へんしん］のメタモンは、「きぜつ」したとき、写した「ふしちょう」を使える（決定用の一覧の AD9）。プレイ用の続行規約 `PC-COPIED-POWERS-REBIRTH-USABLE@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR160@1` に入れました（2026-12-29 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効です。ほかの集合では、内部のエラーだったこの場面を、理由のある停止に直しました。詳しくは [play-convention-tr160-v0.556.md](docs/play-convention-tr160-v0.556.md)。
+- **エンジン 0.557.0:** ［すごいへんしん］のメタモンも、「きぜつ」したとき、写した「ふしちょう」を使える（決定用の一覧の AD10）。プレイ用の続行規約 `PC-SUPER-COPIED-REBIRTH-USABLE@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR161@1` に入れました（2026-12-29 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr161-v0.557.md](docs/play-convention-tr161-v0.557.md)。
+- **0.556.0:** ［へんしん］のメタモンは、「きぜつ」したとき、写した「ふしちょう」を使える（決定用の一覧の AD9）。プレイ用の続行規約 `PC-COPIED-POWERS-REBIRTH-USABLE@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR160@1` に入れました（2026-12-29 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効です。ほかの集合では、内部のエラーだったこの場面を、理由のある停止に直しました。詳しくは [play-convention-tr160-v0.556.md](docs/play-convention-tr160-v0.556.md)。
 - **0.555.0:** 「マチス」でやさしいカイリューをもどして［きせきのかぜ］が止むと、出すポケモンを選べず、対戦が進まなくなることがありました。特殊能力を使うかを聞く前にトラッシュして、続けられるようにしました。詳しくは [miracle-energy-before-entry-power-v0.555.md](docs/miracle-energy-before-entry-power-v0.555.md)。
 - **0.554.0:** うらの対戦ポケモンが「ダメージシフト」でおもてになってトラッシュすると、ログの監査が誤って指摘していました。監査だけを直し、エンジンの動作は変えていません。詳しくは [audit-shift-target-discarded-v0.554.md](docs/audit-shift-target-discarded-v0.554.md)。
 - **0.553.0:** サカキのカイリキーの姿のメタモンが、［こんじょう］を使うかに答えると、内部エラーになっていました。写したカードの特殊能力として処理します。詳しくは [copied-guts-v0.553.md](docs/copied-guts-v0.553.md)。
@@ -782,7 +783,8 @@
 - v0.553: 写した［こんじょう］の答えで、内部エラーになるのを直す。 文書: [copied-guts-v0.553.md](docs/copied-guts-v0.553.md)
 - v0.554: 監査が、うらのカードへの「ダメージシフト」を誤って指摘するのを直す。 文書: [audit-shift-target-discarded-v0.554.md](docs/audit-shift-target-discarded-v0.554.md)
 - v0.555: 場に出たときの特殊能力を使うか聞く前に、ミラクルエネルギーをトラッシュする。 文書: [miracle-energy-before-entry-power-v0.555.md](docs/miracle-energy-before-entry-power-v0.555.md)
-- v0.556（今のエンジンの版。`kyuura_engine` の版は 0.556.0）: ［へんしん］のメタモンは、「きぜつ」したとき、写した「ふしちょう」を使える（TF1）続行規約 `PC-COPIED-POWERS-REBIRTH-USABLE@1` と、開発用の集合 `CS-KYUURA-PLAY-TR160@1`（選んだ対戦だけ。ほかの集合は、内部のエラーを理由のある停止に直した）。 文書: [play-convention-tr160-v0.556.md](docs/play-convention-tr160-v0.556.md)
+- v0.556: ［へんしん］のメタモンは、「きぜつ」したとき、写した「ふしちょう」を使える（TF1）続行規約 `PC-COPIED-POWERS-REBIRTH-USABLE@1` と、開発用の集合 `CS-KYUURA-PLAY-TR160@1`（選んだ対戦だけ。ほかの集合は、内部のエラーを理由のある停止に直した）。 文書: [play-convention-tr160-v0.556.md](docs/play-convention-tr160-v0.556.md)
+- v0.557（今のエンジンの版。`kyuura_engine` の版は 0.557.0）: ［すごいへんしん］のメタモンも、「きぜつ」したとき、写した「ふしちょう」を使える（SV3）続行規約 `PC-SUPER-COPIED-REBIRTH-USABLE@1` と、開発用の集合 `CS-KYUURA-PLAY-TR161@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr161-v0.557.md](docs/play-convention-tr161-v0.557.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

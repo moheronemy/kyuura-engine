@@ -1982,6 +1982,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_TRANSFORM_COPIED_POWER'],
      'note': 'TF1 の規約に、写した「ふしちょう」の経路を加えたもの'},
 })
+# v0.557（docs/play-convention-tr161-v0.557.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.541.md）の AD10 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-SUPER-COPIED-REBIRTH-USABLE": {'on': '2026-12-29',
+     'by': 'user',
+     'version': '0.557.0',
+     'set': ['CS-KYUURA-PLAY-TR161', 1],
+     'document': 'docs/play-convention-tr161-v0.557.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.541.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-SUPER-COPIED-REBIRTH-USABLE', 1],
+     'scenes': ['UNRESOLVED_SUPER_TRANSFORM_COPIED_POWER'],
+     'note': 'SV3 の規約に、写した「ふしちょう」の経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

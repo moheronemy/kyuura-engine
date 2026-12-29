@@ -130,7 +130,6 @@ from .effects import (
     PowerKey,
     PowerUse,
     ReturnToHandOnKnockOut,
-    TransformIntoDefender,
     ReflectReceivedDamageAndEffects,
     TrainerUse,
     UseDiscardTrainer,
@@ -165,7 +164,7 @@ from .effects import (
     copied_declared_power_problem,
     copied_shapeshift_lookup,
     copied_super_shapeshift_lookup,
-    copied_rebirth_lookup,
+    copied_rebirth_of,
     copied_shapeshifts,
     copied_scare_lookup,
     copied_scares,
@@ -5348,13 +5347,12 @@ def _post_knockout_order_problem(state: GameState, candidates) -> str | None:
 
 
 def _rebirth_definition(state: GameState, card: int, card_id: str):
-    """「ふしちょう」の候補・決定のパワーを持つカードの定義。v0.556（docs/play-convention-tr160-v0.556.md）: ［へんしん］を持つカードは、続行規約（TF1）の集合でだけ、写したカード
+    """「ふしちょう」の候補・決定のパワーを持つカードの定義。v0.556（docs/play-convention-tr160-v0.556.md）: 変身の特殊能力を持つカードは、続行規約（TF1。v0.557: ［すごいへんしん］は SV3）の集合でだけ、写したカード
     ``card_id`` のパワーを使える（どのカードの姿だったかは、場をはなれたあとの状態からは確かめられない。ログの監査が組み立て直して確かめる）。"""
     own = state.card_def(card)
-    if own.id == card_id or card_id not in state.definitions or copied_rebirth_lookup(state) is None:
+    if own.id == card_id or card_id not in state.definitions or copied_rebirth_of(state, card) is None:
         return own
-    transforms = any(isinstance(state.effects.power_effect(own.id, power), TransformIntoDefender) for power in own.powers)
-    return state.definitions[card_id] if transforms else own
+    return state.definitions[card_id]
 
 
 def _post_knockout_card_problems(state: GameState, owner, card, card_id, power_index) -> list[str]:
