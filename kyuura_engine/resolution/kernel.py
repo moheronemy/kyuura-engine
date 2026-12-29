@@ -3358,6 +3358,9 @@ def capture_post_knockout(res: Resolution, knocked: list[tuple[int, PokemonInPla
                 if record:
                     E.log_discard_to_hand_suppressed(state, owner, tower, power=str(instance.power_key), card=pokemon.card)
                 break
+            copied = copied_rebirth_question(state, pokemon, instance.power_key)
+            if copied is not None:
+                raise res.question(copied, f"ポケモン {pokemon.pokemon_id}・{instance.power_key}")
             candidates.append((owner, pokemon.card, instance.power_key.card_id, instance.power_key.power_index))
             if record:
                 res.trace.record(CandidateFound(Window.KO_PROCESS, instance.name, pokemon.pokemon_id, None))
@@ -3365,6 +3368,19 @@ def capture_post_knockout(res: Resolution, knocked: list[tuple[int, PokemonInPla
     if len(candidates) > 1 and post_knockout_order_lookup(state, candidates) is None:
         raise res.question("multiple_post_knockout", f"{candidates}")
     return tuple(candidates)
+
+
+COPIED_REBIRTH_QUESTIONS = ("post_knockout_copied_transform", "post_knockout_copied_super_transform")
+
+
+def copied_rebirth_question(state: GameState, pokemon: PokemonInPlay, key) -> str | None:
+    """v0.556（docs/play-convention-tr160-v0.556.md）: きぜつする ``pokemon`` の、きぜつしたときに使える特殊能力 ``key`` が、変身で写したもので、使えるかが決まらないなら、その問いの名前。
+    自分のカードの特殊能力か、［へんしん］で写したときの続行規約（TF1）があれば None。［すごいへんしん］（SV3）には続行規約がない。状態を変えない。"""
+    if pokemon.disguise is not None or key.card_id == state.cards[pokemon.card].card_id:
+        return None
+    if E.current_form(state, pokemon).kind == E.FORM_SUPER_TRANSFORM:
+        return "post_knockout_copied_super_transform"
+    return "post_knockout_copied_transform" if E.copied_rebirth_lookup(state) is None else None
 
 
 def post_knockout_order_lookup(state: GameState, candidates):

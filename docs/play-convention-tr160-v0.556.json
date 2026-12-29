@@ -1,0 +1,53 @@
+{
+ "format": "kyuura-play-convention-tr160/1",
+ "date": "2026-12-29",
+ "document": "docs/play-convention-tr160-v0.556.md",
+ "branch": "claude/transform-copied-phoenix-v0556",
+ "base_commit": "6bfe604",
+ "engine_version": "0.556.0",
+ "decision": {
+  "date": "2026-12-29",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.541.md",
+  "item": "AD9",
+  "statements": [
+   "案 A: 使える。メタモンをトラッシュから手札にもどし、相手はサイドを取る"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-COPIED-POWERS-REBIRTH-USABLE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:800575c94719f69a2b68faaab57b2dd7a8afdd74f3692323cf0b0069d40a4f8b",
+  "scenes": [
+   "UNRESOLVED_TRANSFORM_COPIED_POWER"
+  ],
+  "paths": [
+   "copied_shapeshift",
+   "copied_super_transform_power",
+   "copied_scare",
+   "copied_miraculous_wind",
+   "copied_rebirth"
+  ],
+  "rulings": "TF1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "target",
+   "card",
+   "element"
+  ],
+  "replaces": "PC-COPIED-POWERS-WIND-WORKS"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR160",
+  "version": 1,
+  "digest": "sha256:060ebd46a12f65f6a6e5b152ebc56e5da6ec809cebc3e76dd003da157401059a",
+  "members": 116,
+  "based_on": "CS-KYUURA-PLAY-TR159@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
