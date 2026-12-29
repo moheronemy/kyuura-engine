@@ -14252,6 +14252,14 @@ def s2a_problems(state) -> list[str]:
                   and (gone is None or any(state.printed_def(uid).is_special_energy for uid in gone["energy"])))
             if not ok:
                 problems.append(f"{where} の {i} 番の、うらのカードの悪エネルギーの規約の記録（プレイヤー {player!r}・ポケモン {pid!r}）が、ポケモンチェック・おもてにした記録と合わない")
+        # v0.559: おもてにしたバトル場のうらのカードをトラッシュして、バトル場が空いたら、番の終わり・ポケモンチェック・次の番の始めより前に、同じプレイヤーが代わりを出す（p.311・p.313 の「すぐに」）
+        for i, e in enumerate(log):
+            if e["kind"] != "secret_plan_discarded" or e.get("zone") != "active":
+                continue
+            following = next((x for x in log[i + 1:] if x["kind"] in ("turn_end", "pokemon_check", "turn_start", "game_end", "halted")
+                              or x["kind"] == "promote_active" and x.get("player") == e["player"]), None)
+            if following is not None and following["kind"] in ("turn_end", "pokemon_check", "turn_start"):
+                problems.append(f"{where} の {i} 番でトラッシュしたうらのカード（プレイヤー {e['player']}・ポケモン {e['pokemon_id']}）の代わりを、{following['kind']} の前に出していない")
         # v0.545（TR155）: ポケモンチェックの 1・2 の途中で残りHPが「10」になった［ずらかる］をその時点ではたらかせた規約の記録。ポケモンチェックの中で、すぐ前（消えた効果などを除く）が、そのポケモンの
         # ダメージ・回復の記録、すぐあとが、同じポケモンの scram。そのあと、同じポケモンチェックの中に、そのポケモンの記録はない（消えた持続する効果を除く）
         for i, e in enumerate(log):
