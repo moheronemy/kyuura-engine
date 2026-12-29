@@ -7831,7 +7831,7 @@ def log_problems(state) -> list[str]:
                 problems.append(f"{e['turn']} 番の discard_protected（カード {e['card']}）が、直前のきぜつの使える「ふしちょう」の機会ではない")
             else:
                 rebirth_pending.remove(match)
-        elif rebirth_pending and kind not in ("knock_out", "persistent_effect_removed", "take_prize") and not (
+        elif rebirth_pending and kind not in ("knock_out", "persistent_effect_removed", "take_prize", "miracle_energy_discarded") and not (
                 kind == "return_to_hand" or (kind == "convention_applied" and (e.get("convention") in TR35_RULES or (e.get("convention"), e.get("element")) in COPIED_REBIRTHS))):  # v0.284: 2 つめからの答えの前（TR35）
             if kind != "game_end":
                 for r in rebirth_pending:
@@ -13185,7 +13185,7 @@ def s2a_problems(state) -> list[str]:
                 j = i - 1
                 knocked = set()
                 while j >= 0 and log[j]["kind"] in ("knock_out", "take_prize", "persistent_effect_removed", "persistent_effect_source_left", "energy_returned_to_hand",
-                                                    "color_effect_removed", "poison_mist_interrupted") or j >= 0 and log[j].get("element") in ("copied_rebirth", "copied_super_rebirth"):  # v0.556: 写した「ふしちょう」の記録
+                                                    "color_effect_removed", "poison_mist_interrupted", "miracle_energy_discarded") or j >= 0 and log[j].get("element") in ("copied_rebirth", "copied_super_rebirth"):  # v0.556: 写した「ふしちょう」の記録
                     if log[j]["kind"] == "knock_out" and log[j].get("player") == player:
                         knocked.add(log[j].get("pokemon"))
                     j -= 1
