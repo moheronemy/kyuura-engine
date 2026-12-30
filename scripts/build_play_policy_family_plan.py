@@ -2112,6 +2112,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_SUPER_TRANSFORM_SUPPRESSED_FORM'],
      'note': 'SV4 のうち、「まきちらせ!ベトベトガス」の場面だけの規約'},
 })
+# v0.573（docs/play-convention-tr171-v0.573.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.562.md）の AE9 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-ALL-CLEAR-POKEMON-EFFECTS-ONLY": {'on': '2026-12-30',
+     'by': 'user',
+     'version': '0.573.0',
+     'set': ['CS-KYUURA-PLAY-TR171', 1],
+     'document': 'docs/play-convention-tr171-v0.573.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.562.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-ALL-CLEAR-POKEMON-EFFECTS-ONLY', 1],
+     'scenes': ['UNRESOLVED_ALL_CLEAR_OTHER_EFFECTS'],
+     'note': 'ZC1 の規約。色の記録は消し、続く効果は残す'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

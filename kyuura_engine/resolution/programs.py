@@ -14145,8 +14145,15 @@ ALL_CLEAR_UNDECIDED_FIELD_EFFECTS = (BENCH_ATTACK_DAMAGE_PREVENTION, POWER_SUPPR
                                      ATTACK_FIELD_POWER_SUPPRESSION)  # v0.92: やみのはどう（次の相手の番の終わりまで）
 
 
+def _all_clear_lookup(state: GameState):
+    """v0.573: ZC1 の続行規約（なければ None）。状態を変えない。"""
+    from ..conventions import continuation_for
+
+    return continuation_for(state, QUESTIONS["all_clear_other_effects"].code)
+
+
 def all_clear_question(run: AttackRun) -> None:
-    """v0.91: オールクリアで、記録から決まらず結果が変わる場面なら問いで止める（状態を変えない）。
+    """v0.91: オールクリアで、記録から決まらず結果が変わる場面なら問いで止める（v0.573: ZC1 は、続行規約があれば、その記録だけを書いて続ける）。
 
     - ZC1: 「その他の効果」に含むかが決まらない効果がある（［へんしょく］で色を変えた記録、この番のあとも続く見えない壁・まきちらせ!ベトベトガス・ふしぎなガスの効果）
     - ZC3: 場になにかの化石のカードがある（「場に出ている限りポケモンとしてあつかわれる」が、「トレーナーカード」でもあるかは書かれていない。ピッピ人形は「場に出ているとき以外は、
@@ -14154,10 +14161,16 @@ def all_clear_question(run: AttackRun) -> None:
     state = run.state
     shifted = [pokemon.pokemon_id for _, pokemon in _field_pokemon(run) if pokemon.type_shift is not None]
     lasting = [record.kind for record in state.trainer_effects if record.kind in ALL_CLEAR_UNDECIDED_FIELD_EFFECTS and record.expires_turn > state.turn_number]
-    if shifted or lasting:
+    lookup = _all_clear_lookup(state) if shifted or lasting else None
+    if lookup is not None:
+        # v0.573（docs/play-convention-tr171-v0.573.md。決定用の一覧の AE9）: ポケモンの色を変えた記録は消し（``CureAllPokemon``）、プレイヤー・場の全体に続く効果は残す
+        from ..conventions import record_application
+
+        record_application(state, lookup, player=run.player, source=str(run.key), pokemon_ids=tuple(shifted))
+    elif shifted or lasting:
         raise run.res.question("all_clear_other_effects", f"［へんしょく］で色を変えたポケモン {shifted}・続く効果 {lasting}")
     fossils = [pokemon.pokemon_id for _, pokemon in _field_pokemon(run) if any(state.in_play_def(uid).play_role == "fossil" for uid in pokemon.cards())]
-    if fossils:
+    if fossils:  # ZC3 は、上の記録のあとでも止める（先読みが宣言の前に見つけるので、記録は残らない）
         raise run.res.question("all_clear_fossil", f"なにかの化石のカードのあるポケモン {fossils}")
 
 
@@ -14244,8 +14257,12 @@ class CureAllPokemon(Element):
         state = run.state
         before = state.peek()
         for owner, pokemon in _field_pokemon(run):
-            if not (pokemon.conditions.names() or pokemon.persistent_effects) or not reaches(run.res, run.fs, owner, pokemon, E.CURE_ELEMENT):
+            if not (pokemon.conditions.names() or pokemon.persistent_effects or pokemon.type_shift is not None) or not reaches(run.res, run.fs, owner, pokemon, E.CURE_ELEMENT):
                 continue
+            if pokemon.type_shift is not None:
+                # v0.573: ［へんしょく］で変えた色もポケモンの「その他の効果」（続行規約のある集合だけがここに来る。``all_clear_question``）
+                state.add_event("type_shift_removed", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, color=pokemon.type_shift.color.value, reason=PERSISTENT_CURED, effect=str(run.key))
+                pokemon.type_shift = None
             if pokemon.conditions.names():
                 clear_special_conditions(state, owner, pokemon, CURED, effect=str(run.key))
             if pokemon.persistent_effects:

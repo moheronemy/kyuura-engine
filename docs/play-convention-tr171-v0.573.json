@@ -1,0 +1,45 @@
+{
+ "format": "kyuura-play-convention-tr171/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr171-v0.573.md",
+ "branch": "claude/ae9-all-clear-other-effects-v0573",
+ "base_commit": "000b645",
+ "engine_version": "0.573.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE9",
+  "statements": [
+   "案 A: ポケモンにかかっている効果（［へんしょく］で変わった色をふくむ）は消える。プレイヤーや場の全体に続いている効果は残る"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-ALL-CLEAR-POKEMON-EFFECTS-ONLY",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:4845bd0f9889f7888bcbb8a7f58e06bf49b4a8328ad52d0b0d6c147a1b81f326",
+  "scenes": [
+   "UNRESOLVED_ALL_CLEAR_OTHER_EFFECTS"
+  ],
+  "paths": [],
+  "rulings": "ZC1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR171",
+  "version": 1,
+  "digest": "sha256:b1cd484a7ec0c8363e2f1c3eb3e3a600903f414e9c81789979918bed6bced74e",
+  "members": 119,
+  "based_on": "CS-KYUURA-PLAY-TR170@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
