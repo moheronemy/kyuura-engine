@@ -1,0 +1,45 @@
+{
+ "format": "kyuura-play-convention-tr165/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr165-v0.567.md",
+ "branch": "claude/ae8-challenge-face-down-v0567",
+ "base_commit": "3cb2fac",
+ "engine_version": "0.567.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE8",
+  "statements": [
+   "案 A: 選んだカードは、うらにして置く。お互いが出し終わったら、おもてにする"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FACE-UP-DECK-CARD-BENCHED-FACE-DOWN",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:d4dfd8ea621af6a49fc447f7bc311f080efc34d80da53163c22e66561c369228",
+  "scenes": [
+   "UNRESOLVED_FACE_UP_DECK_MOVE"
+  ],
+  "paths": [
+   "face_down_bench"
+  ],
+  "rulings": "FU6",
+  "record_fields": [
+   "player"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR165",
+  "version": 1,
+  "digest": "sha256:ee2c11f9a72421918da1555dc19ac4b862fa54a0d75c4736d491fd0a21df0e0b",
+  "members": 117,
+  "based_on": "CS-KYUURA-PLAY-TR164@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
