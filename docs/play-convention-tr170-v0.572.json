@@ -1,0 +1,46 @@
+{
+ "format": "kyuura-play-convention-tr170/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr170-v0.572.md",
+ "branch": "claude/ae10-goop-gas-super-transform-v0572",
+ "base_commit": "423bea9",
+ "engine_version": "0.572.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE10",
+  "statements": [
+   "案 A: メタモンにもどる。効果が終わっても、自動では変身しない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-GOOP-GAS-REVERTS-SUPER-TRANSFORM",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:f88a7639dd4d21901bf43a912d71944fc52bd29bcb973a07fcf532ab44395719",
+  "scenes": [
+   "UNRESOLVED_SUPER_TRANSFORM_SUPPRESSED_FORM"
+  ],
+  "paths": [
+   "goop_gas"
+  ],
+  "rulings": "SV4",
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR170",
+  "version": 1,
+  "digest": "sha256:f455ccf6236a4b4306633bda21c01423adf67a464b368f8aa73a019ccd87f988",
+  "members": 118,
+  "based_on": "CS-KYUURA-PLAY-TR169@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
