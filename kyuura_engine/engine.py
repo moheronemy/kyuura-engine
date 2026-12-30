@@ -68,6 +68,7 @@ from .decisions import (
     ENERGY_DRAIN_DISCARD,
     SPLIT_FROM_DECK,
     EVOLUTION_SONG_POKEMON,
+    DEFERRED_EFFECT,
     DEFERRED_ORDER,
     MAGMA_POOL_ENERGY,
     REACTION_ORDER,
@@ -6866,7 +6867,7 @@ def _attack_decision_problems(state: GameState, d) -> list[str]:
     if card_id != expected:
         return [f"ワザの決定の続きのカード id {card_id} が、ワザを使ったポケモン {pokemon_id} の使ったワザのカード {expected} と違う"]
     problems = _carried_deferred_problems(state, d, player) + _carried_flee_problems(state, d)
-    if d.kind == DEFERRED_ORDER:
+    if d.kind in (DEFERRED_ORDER, DEFERRED_EFFECT):
         return problems + _deferred_order_decision_problems(state, d)  # v0.285: どのワザでも出しうる（C34・C35 の続行規約）
     if d.kind in (NINJA_TRICK, REACTION_SWITCH, BENCH_GUARD, ENERGY_DRAIN_DISCARD, SPLIT_FROM_DECK) or (
             d.kind in (REACTION_ORDER, MAGMA_POOL_ENERGY) and (d.context_value("move_order") is not None or d.context_value("move_magma") is not None)):
@@ -7394,8 +7395,23 @@ def _deferred_order_decision_problems(state: GameState, d) -> list[str]:
         problems.append(f"次に処理する送る効果の決定 {d.id} に、続ける要素の位置・選んだ順に処理している印がない")
     if len(pending) < 2 or any(not (isinstance(e, tuple) and len(e) == 4) or e[0] != d.player for e in pending):
         return problems + [f"次に処理する送る効果の決定 {d.id} の運んだ効果 {pending!r} が、決めるプレイヤー {d.player} の 2 つ以上の効果ではない"]
-    holders = tuple(e[1] for e in pending)
-    if len(set(holders)) != len(holders) or d.options != holders or (d.min_choices, d.max_choices) != (1, 1):
+    from .resolution.kernel import SAME_POKEMON_EFFECTS_PATH, carried_instances, deferred_label
+
+    pairs = [(e[1], e[2]) for e in pending]
+    holders = tuple(dict.fromkeys(e[1] for e in pending))
+    if len(holders) < len(pairs) and (len(set(pairs)) < len(pairs) or continuation_for_path(state, QUESTIONS["multiple_deferred_effects"].code, SAME_POKEMON_EFFECTS_PATH) is None):
+        problems.append(f"次に処理する送る効果の決定 {d.id} の運んだ効果 {pending!r} に、同じポケモンの効果が 2 つ以上ある")  # v0.570: 違う効果なら、その経路の続行規約があるとき
+    if d.kind == DEFERRED_EFFECT:
+        # v0.570: 1 匹のポケモンの、違う効果の位置。名前は、今の場の効果の名前
+        holder = d.context_value("holder")
+        kinds = list(dict.fromkeys(name for pid, name in pairs if pid == holder))
+        located = state.find_pokemon(holder) if type(holder) is int else None
+        found = [] if located is None else [carried_instances(state, located[0], located[1], name) for name in kinds]
+        names = tuple(deferred_label(state, instances[0]) for instances in found if instances)
+        if len(kinds) < 2 or d.options != tuple(range(len(kinds))) or (d.min_choices, d.max_choices) != (1, 1) or tuple(d.context_value("names") or ()) != names:
+            problems.append(f"次に処理する送る効果の決定 {d.id} の選べるもの {d.options}・名前 {d.context_value('names')!r} が、ポケモン {holder!r} の効果 {kinds} のちょうど 1 つではない")
+        return problems
+    if d.options != holders or (d.min_choices, d.max_choices) != (1, 1):
         problems.append(f"次に処理する送る効果の決定 {d.id} の選べるもの {d.options}（{d.min_choices}〜{d.max_choices}）が、効果を持つポケモン {holders} のちょうど 1 つではない")
     return problems
 

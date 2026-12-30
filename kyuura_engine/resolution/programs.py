@@ -39,7 +39,7 @@ from ..decisions import (
     SELECT_COLOR, SELECT_OPPONENT_ATTACK, SELECT_POKEMON, SELECT_SPECIAL_CONDITION, BENCH_FROM_DISCARD, EVOLUTION_HEAL,
 )
 from ..decisions import ARRANGE_DECK_TOP, SELECT_DECK_OWNER, SELECT_HAND_CARD, SELECT_LOOK_COUNT
-from ..decisions import DEFERRED_ORDER, ENERGY_DRAIN_DISCARD
+from ..decisions import DEFERRED_EFFECT, DEFERRED_ORDER, ENERGY_DRAIN_DISCARD
 from ..decisions import MOVE_ENERGY, OPTIONAL_DRAIN
 from ..decisions import OPTIONAL_DISCARD_ALL
 from ..decisions import OPTIONAL_HEAL
@@ -85,7 +85,7 @@ from ..zones import return_attached_cards_to_hand
 from . import catalog as C
 from . import codec
 from .events import Activated, ElementStarted, FrameKind, Incoming, KnockedOutRecorded, Suspended, Window, WindowOpened
-from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, DeferredOrderRequest, EnergyDrainRequest, Resolution, SecreteGuardRequest, SplitRequest, resume_secrete_bench, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_ordered, fire_pending, fire_returned, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
+from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, DeferredEffectRequest, DeferredOrderRequest, EnergyDrainRequest, Resolution, SecreteGuardRequest, SplitRequest, resume_secrete_bench, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_ordered, fire_pending, fire_returned, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
 from .kernel import DryRunComplete, effect_ko_entries, knock_out_by_effect, note_source_form, restore_effect_ko, time_travel_flipped
 from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DAMAGE_REDUCTION, ESP_REDO, KO_PREVENTION, NINJA_TRICK, REACTION_SWITCH
 from ..decisions import MAGMA_POOL_ENERGY, REACTION_ORDER, SPLIT_FROM_DECK
@@ -927,6 +927,10 @@ def fire_or_suspend(run: AttackRun, index: int) -> bool:
             fire_pending(res, fs)
     except DeferredOrderRequest as request:
         run.suspend(kind=DEFERRED_ORDER, player=request.owner, options=list(request.holders), min_choices=1, max_choices=1, carry=True, extra=(("boundary", index),))
+        return True
+    except DeferredEffectRequest as request:
+        run.suspend(kind=DEFERRED_EFFECT, player=request.owner, options=list(range(len(request.names))), min_choices=1, max_choices=1, carry=True,
+                    extra=(("boundary", index), ("holder", request.holder), ("names", request.names)))  # v0.570
         return True
     except SecreteGuardRequest as need:
         # v0.524: 「どくをだす」の控えへのダメージの［ベンチガード］。続きの情報の "secrete" は ``SecreteGuardRequest.entry``
