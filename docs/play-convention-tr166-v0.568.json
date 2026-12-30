@@ -1,0 +1,55 @@
+{
+ "format": "kyuura-play-convention-tr166/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr166-v0.568.md",
+ "branch": "claude/ae4-rainbow-own-field-v0568",
+ "base_commit": "a38cb7b",
+ "engine_version": "0.568.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE4",
+  "statements": [
+   "案 A: 自分の場についているレインボーエネルギーは、「○」エネルギーカードとして数え、選べる。［いなびかり］は、手札のカードの種類を見るので、はたらかない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-RAINBOW-AS-TYPED-OWN-FIELD",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:d6653a4bf2b8b67e5d2ac043ff5b4f9349ea48a3b1a5ec8c9a12a634ea5661ef",
+  "scenes": [
+   "UNRESOLVED_RAINBOW_ENERGY_TYPE"
+  ],
+  "paths": [
+   "own_attached_cards",
+   "own_attached_units",
+   "opponent_attached_cards",
+   "own_bench_cards",
+   "power_field_cards",
+   "max_hp_cards",
+   "attach_from_hand"
+  ],
+  "rulings": "RB1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "energy_type",
+   "element"
+  ],
+  "replaces": "PC-RAINBOW-AS-TYPED-OPPONENT-CARD"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR166",
+  "version": 1,
+  "digest": "sha256:18ba7c2045b22f33978e30cbea850fbc977c89563a5cdcab3f24b23dbc633c9f",
+  "members": 117,
+  "based_on": "CS-KYUURA-PLAY-TR165@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

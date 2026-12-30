@@ -257,6 +257,10 @@ def collect_attach(state: GameState, actor: int, target_owner: int, target: Poke
             found.append((ENERGY_EVOLUTION, target_owner, target.pokemon_id, slot.card, slot.key.power_index, card, working))
         elif isinstance(slot.effect, E.SwitchOpponentOnTypeEnergyAttach):
             matches, problem = _is_type_card(state, card, slot.effect.energy_type)
+            if problem is not None and problem[0] == E.RAINBOW_TYPE_CODE and E.rainbow_typed_lookup(state, E.RAINBOW_ATTACH_FROM_HAND_PATH) is not None:
+                # v0.568: 続行規約があれば、手札のレインボーエネルギーは「雷」エネルギーカードではないので、はたらかない（v0.255 の、場の外のレインボーエネルギーと同じ）
+                E.record_rainbow_typed(state, target_owner, str(slot.key), target, slot.effect.energy_type, E.RAINBOW_ATTACH_FROM_HAND_PATH)
+                problem = None
             if problem is not None:
                 raise UnsupportedError(*problem)
             if matches:

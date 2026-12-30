@@ -2022,7 +2022,7 @@ def rainbow_as_typed_recorded(state: GameState, pokemon: PokemonInPlay, energy_t
     for event in reversed(state.log):
         if event["kind"] in ("attack", "turn_end"):
             return False
-        if (event["kind"] == "convention_applied" and event.get("code") == RAINBOW_TYPE_CODE and event.get("pokemon_id") == pokemon.pokemon_id
+        if (event["kind"] == "convention_applied" and event.get("code") == RAINBOW_TYPE_CODE and "element" not in event and event.get("pokemon_id") == pokemon.pokemon_id
                 and event.get("energy_type") == energy_type.value):
             return True
     return False
@@ -9379,6 +9379,8 @@ def _energy_card_of_type(state: GameState, holder: PokemonInPlay, uid: int, ener
     definition = state.card_def(uid)
     if uid in ambiguous_rainbow_cards(state, holder, energy_type):
         # v0.58（RB1）: レインボーエネルギーが「「X」エネルギーカード」に当たるかは決まらない（エナジートランスの「草」は ``EnergyTransfer`` が別に扱う）
+        if rainbow_typed_lookup(state, RAINBOW_POWER_CARDS_PATH) is not None:
+            return True  # v0.568: 続行規約があれば当たる（つけかえるときに記録を書く。``_move_energy_to_user``）
         raise rainbow_type_error(holder, energy_type, (uid,))
     if uid in converted_energy_cards(state, holder, energy_type):
         raise converted_energy_error(holder, energy_type, (uid,))  # v0.59: BZ2
@@ -9421,7 +9423,7 @@ def _require_user_attach_scope(state: GameState, use: PowerUse) -> None:
     attach_trigger_move_check(state, user, "特殊能力でつけかえる先")  # v0.116: AT1
 
 
-def _move_energy_to_user(state: GameState, use: PowerUse, cards: Iterable[int]) -> None:
+def _move_energy_to_user(state: GameState, use: PowerUse, cards: Iterable[int], energy_type: EnergyType) -> None:
     """自分の場のポケモンについているエネルギーカード ``cards`` を、同じ uid のまま、特殊能力を使ったポケモン（このカード）の ``energy`` の最後に、``cards`` の順に
     つけかえる（v0.43。複製・トラッシュ・持ち主の変更をしない。手札からつける通常の操作の回数 ``energy_attachments_this_turn`` は変えない。ログは 1 枚ずつ v0.5 の
     ``move_energy``）。"""
@@ -9430,6 +9432,8 @@ def _move_energy_to_user(state: GameState, use: PowerUse, cards: Iterable[int]) 
         holder = next((p for p in state.players[use.player].in_play() if uid in p.energy), None)
         if holder is None or holder is user:
             raise RuntimeError(f"エネルギーカード {uid} が、このカード以外の自分の場のポケモンについていない（確認の漏れ。エンジンの不具合）")
+        if uid in ambiguous_rainbow_cards(state, holder, energy_type):
+            record_rainbow_typed(state, use.player, str(use.key), holder, energy_type, RAINBOW_POWER_CARDS_PATH)  # v0.568
         holder.energy.remove(uid)
         user.energy.append(uid)
         state.add_event("move_energy", player=use.player, pokemon=user.card, pokemon_id=user.pokemon_id, power=str(use.key), energy=uid,
@@ -9485,7 +9489,7 @@ class TakeEnergyToSelf(PowerEffect):
         _require_user_attach_scope(state, use)
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
-        _move_energy_to_user(state, use, (use.energy,))
+        _move_energy_to_user(state, use, (use.energy,), self.energy_type)
 
 
 SOAK_UP_TEXTS = (
@@ -9543,7 +9547,7 @@ class TakeEnergiesToSelf(PowerEffect):
             if not power_zero_accepted(state, use, decision):
                 raise _power_zero_cards("つけかえるエネルギーカードを 0 枚選んだ")
             return  # v0.259: 続行規約。0 枚を受け付けて、何もつけかえずに使い終える（この番の 1 回は使った）
-        _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices))
+        _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices), self.energy_type)
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         options, ambiguous = self._options(state, use)
@@ -9601,7 +9605,7 @@ class ChargeBenchEnergyToSelf(PowerEffect):
                             unresolved_reason=ENERGY_BURN_MOVE_REASON.format(type=self.energy_type.ja))
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
-        _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices))
+        _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices), self.energy_type)
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         options, ambiguous = self._options(state, use)
@@ -11048,6 +11052,40 @@ def rainbow_typed_unit_count(state: GameState, pokemon: PokemonInPlay, energy_ty
     2 度数えない）。``typed_unit_count``（ちょうどその色だけの単位）と足して、場でその色を供給するエネルギーの数にする（［ハイドロポンプ］の追加のダメージだけ）。"""
     return sum(1 for uid in ambiguous_rainbow_cards(state, pokemon, energy_type)
                for unit in energy_units(state, pokemon, uid) if energy_type in unit and unit != frozenset({energy_type}))
+
+
+# v0.568（docs/play-convention-tr166-v0.568.md。決定用の一覧の AE4）: RB1 の続行規約の、ワザのほかの経路（ワザは ``resolution.programs.rainbow_as_typed``）
+RAINBOW_POWER_CARDS_PATH = "power_field_cards"  # 特殊能力が、自分の場のポケモンについている「○」エネルギーカードを選んでつけかえる
+RAINBOW_MAX_HP_PATH = "max_hp_cards"  # ついている「○」エネルギーカードの数で、最大HPが決まる
+RAINBOW_ATTACH_FROM_HAND_PATH = "attach_from_hand"  # 手札から「○」エネルギーカードをつけたときにはたらく特殊能力（はたらかない）
+
+
+def rainbow_typed_lookup(state: GameState, path: str):
+    """v0.568: RB1 の続行規約の、経路 ``path`` の照会。なければ None。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, RAINBOW_TYPE_CODE, path)
+
+
+def record_rainbow_typed(state: GameState, player: int, source: str, pokemon: PokemonInPlay, energy_type: EnergyType, path: str) -> None:
+    """v0.568: RB1 の続行規約を、ワザのほかの経路に当てた記録（特殊能力の持ち主・特殊能力・レインボーエネルギーがついているポケモン・色・経路）。"""
+    from .conventions import record_application
+
+    record_application(state, rainbow_typed_lookup(state, path), player=player, source=source, pokemon_id=pokemon.pokemon_id, energy_type=energy_type.value, element=path)
+
+
+def note_rainbow_max_hp(state: GameState) -> None:
+    """v0.568: コマンドの終わりに、レインボーエネルギーの分だけ最大HPが大きくなっているポケモン（［ガスのからだ］）について、続行規約の記録を書く（同じカードがいちばん上のポケモン 1 匹に 1 回）。"""
+    if not any(not state.card_def(uid).is_basic_energy for side in state.players for pokemon in side.in_play() for uid in pokemon.energy) or rainbow_typed_lookup(state, RAINBOW_MAX_HP_PATH) is None:
+        return
+    noted = {(e["pokemon_id"], e["source"]) for e in state.log if e["kind"] == "convention_applied" and e.get("element") == RAINBOW_MAX_HP_PATH}
+    for owner, side in enumerate(state.players):
+        for pokemon in side.in_play():
+            if state.is_face_down(pokemon) or not pokemon.energy:
+                continue
+            for key, effect in _own_working_continuous(state, pokemon, MaxHpPerAttachedEnergyCards):
+                if ambiguous_rainbow_cards(state, pokemon, effect.energy_type) and (pokemon.pokemon_id, str(key)) not in noted:
+                    record_rainbow_typed(state, owner, str(key), pokemon, effect.energy_type, RAINBOW_MAX_HP_PATH)
 
 
 def rainbow_type_error(pokemon: PokemonInPlay, energy_type: EnergyType, cards: Iterable[int]) -> UnsupportedError:
@@ -14534,6 +14572,8 @@ class MaxHpPerAttachedEnergyCards(ContinuousPower):
 
     def hp_bonus(self, state: GameState, pokemon: PokemonInPlay) -> int:
         cards = [uid for uid in pokemon.energy if state.card_def(uid).is_basic_energy and state.card_def(uid).provides is self.energy_type]
+        if any(not state.card_def(uid).is_basic_energy for uid in pokemon.energy) and rainbow_typed_lookup(state, RAINBOW_MAX_HP_PATH) is not None:
+            cards += ambiguous_rainbow_cards(state, pokemon, self.energy_type)  # v0.568: 続行規約があれば、レインボーエネルギーも 1 枚として数える
         return len(cards) * self.per
 
 
@@ -20775,7 +20815,7 @@ def form_problems(state: GameState) -> list[tuple[str, str]]:
                 # v0.58（RB1）: はたらいている［ガスのからだ］（「超」エネルギーカードの数で最大HPが変わる）のポケモンに、レインボーエネルギーがついている（その色の
                 # エネルギーカードとして数えるかで最大HPが変わる）
                 rainbow = ambiguous_rainbow_cards(state, pokemon, effect.energy_type)
-                if rainbow:
+                if rainbow and rainbow_typed_lookup(state, RAINBOW_MAX_HP_PATH) is None:  # v0.568: 続行規約があれば数える（``hp_bonus``）
                     problems.append((RAINBOW_TYPE_CODE, f"プレイヤー {owner} のポケモン {pokemon.pokemon_id} の最大HP（［ガスのからだ］）・レインボーエネルギー {rainbow}: "
                                      + RAINBOW_TYPE_REASON.format(type=effect.energy_type.ja)))
                 converted = converted_energy_cards(state, pokemon, effect.energy_type)
@@ -37051,7 +37091,7 @@ class GatherTypeEnergyCardsToSelf(PowerEffect):
         for uid in choices:
             if uid in ambiguous:
                 raise ambiguous[uid]
-        _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices))
+        _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices), self.energy_type)
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         options, _ = self._options(state, use)
