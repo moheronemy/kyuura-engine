@@ -1057,6 +1057,10 @@
    "status": "confirmed",
    "basis": "選べるものの式が本人の手札・トラッシュ・場のスタジアムだけ（どれも本人に見えるカード）"
   },
+  "deferred_effect": {
+   "status": "confirmed",
+   "basis": "選べるものの式が公開の値だけから決まる（場のポケモンの番号・公開の枚数の範囲・決まった語彙・(1,) などの決まった値）"
+  },
   "deferred_order": {
    "status": "confirmed",
    "basis": "選べるものの式が公開の値だけから決まる（場のポケモンの番号・公開の枚数の範囲・決まった語彙・(1,) などの決まった値）"
@@ -2250,6 +2254,21 @@
     "1"
    ],
    "category": "own_cards",
+   "order": "single"
+  },
+  {
+   "kind": "deferred_effect",
+   "file": "kyuura_engine/resolution/programs.py",
+   "class": null,
+   "func": "fire_or_suspend",
+   "player": "request.owner",
+   "options": [
+    "list(range(len(request.names)))"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
    "order": "single"
   },
   {

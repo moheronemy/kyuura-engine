@@ -2448,6 +2448,18 @@ CONTINUATION_AGREEMENTS += [
      "statement": "PC-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT@1: クチバシティジムのコインは、ベイビィポケモンのルールのコイン・ワザを失敗させる効果のコイン（p.309 の手順 4）・こんらんのコイン（手順 5）のあと、ワザの説明の処理の前に投げる。前のコインでワザが失敗したら、投げない。ワザの説明でワザが失敗したら、「+10」も自分への 10 ダメージもない。",
      "reading": "停止コード UNRESOLVED_VERMILION_GYM_ATTACK_ORDER（VM1）で止める場面のうち、v0.443 の場面と、ワザの説明が失敗を決めるワザ（経路 attack_text_failure）。［はんこう］のある場面・厳密側の停止は active のまま"},
 ]
+# v0.570（docs/play-convention-tr168-v0.570.md）: 1 匹のポケモンに「ダメージを受けたとき」の効果が 2 つあるときも、持ち主が順番を選ぶ続行規約の採用（2026-12-30 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.562.md の AE5 の案 A）。この記録は実装と同じ単位で入力へ
+TR168_AGREEMENT_SOURCE = {"by": "user", "on": "2026-12-30",
+                         "where": "本会話の利用者の決定（決定用の一覧 docs/play-stop-decision-sheet-v0.562.md の AE5 の案 A: 持ち主が順番を選ぶ。入れ方は続行規約・1 項目 1 版。規約 PC-DAMAGE-TRIGGERS-OWNER-ORDER-ONE-POKEMON@1・集合 CS-KYUURA-PLAY-TR168@1・TR168 を明示選択した対戦だけで有効）",
+                         "not_recorded_as": "公式の裁定・最新の説明・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用。厳密側の集合・ほかの未決の場面の判断ではない）"}
+CONTINUATION_AGREEMENTS += [
+    {"id": "AGR-PLAY-TR168-SET", "source": TR168_AGREEMENT_SOURCE,
+     "statement": "続行側として、開発用の部分的な集合 CS-KYUURA-PLAY-TR168@1（CS-KYUURA-PLAY-TR167@1 の 117 規約のうち、PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED@1 をこの規約に入れかえた 117 規約）を登録する。完成したプレイ用とは表示しない。",
+     "reading": "conventions.SETS の CS-KYUURA-PLAY-TR168@1（usage development・completeness halts_at_undecided）。これまでの集合は同じ ID・版・中身のまま。既定の集合は変えない"},
+    {"id": "AGR-PLAY-TR168-DAMAGE-TRIGGERS-OWNER-ORDER-ONE-POKEMON", "source": TR168_AGREEMENT_SOURCE,
+     "statement": "PC-DAMAGE-TRIGGERS-OWNER-ORDER-ONE-POKEMON@1: 1 つのワザのダメージ、または返すダメージの要素のあとに、2 つ以上の「ダメージを受けたとき」の効果がはたらくとき、持ち主のプレイヤーが、処理する順番を選ぶ。1 匹のポケモンに違う効果が 2 つ以上あるときも同じ。先に処理した効果で、ポケモンが場をはなれたら、そのポケモンの残りの効果ははたらかない。",
+     "reading": "停止コード UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）で止める箇所のうち、v0.368 の場面と、1 匹に違う効果が 2 つ以上ある場面（経路 same_pokemon_effects。kernel.deferred_order_lookup）。同じ効果が 2 回はたらく場面・厳密側の停止は active のまま"},
+]
 AGREED_CONVENTION_STATUS ="user_agreed"  # 規約（conventions）だけが使える。合意 AGR-MODE-BASELINE-USER で基礎集合に入れた利用者指定。続行規約の採用ではない
 MODE_DEFINITIONS_HISTORY = {
     "STRICT-A": "厳密モードの定義としては採用しない（過去の検討案。AGR-MODE-STRICT・AGR-MODE-BASELINE-USER と合わない）。研究・照合の用途の集合として別に作るかは決めていない",
@@ -2804,6 +2816,8 @@ DECISION_STATUS["DEC-ENERGY-READINGS"]["agreements"].append("AGR-PLAY-TR166-RAIN
 DECISION_STATUS["DEC-ENERGY-READINGS"]["note"] += "。v0.568: UNRESOLVED_RAINBOW_ENERGY_TYPE（RB1）のうち、自分の控えについているカードを選ぶワザ・自分の場のカードをつけかえる特殊能力・［ガスのからだ］・［いなびかり］の場面を、CS-KYUURA-PLAY-TR166@1 の規約 PC-RAINBOW-AS-TYPED-OWN-FIELD@1（自分の場についているレインボーエネルギーは、「○」エネルギーカードとして数え、選べる。［いなびかり］は、手札のカードの種類を見るので、はたらかない。v0.429 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 DECISION_STATUS["DEC-ORDER-RULE"]["agreements"].append("AGR-PLAY-TR167-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT")  # v0.569
 DECISION_STATUS["DEC-ORDER-RULE"]["note"] += "。v0.569: UNRESOLVED_VERMILION_GYM_ATTACK_ORDER（VM1）のうち、ワザの説明が失敗を決めるワザ（マチスのオニスズメの「かまいたち」）で、クチバシティジムのコインを投げる場面を、CS-KYUURA-PLAY-TR167@1 の規約 PC-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT@1（ジムのコインを先に、「かまいたち」のコインをあとに投げる。ワザが失敗したら、「+10」も自分への 10 ダメージもない。v0.443 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
+DECISION_STATUS["DEC-ORDER-RULE"]["agreements"].append("AGR-PLAY-TR168-DAMAGE-TRIGGERS-OWNER-ORDER-ONE-POKEMON")  # v0.570
+DECISION_STATUS["DEC-ORDER-RULE"]["note"] += "。v0.570: UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS（C34・C35）のうち、1 匹のポケモンに、違う「ダメージを受けたとき」の効果が 2 つ以上ある場面を、CS-KYUURA-PLAY-TR168@1 の規約 PC-DAMAGE-TRIGGERS-OWNER-ORDER-ONE-POKEMON@1（持ち主が順番を選ぶ。v0.368 の規約と入れかえ）として採用。ほかの場面・厳密側は未決のまま"
 
 SAFETY_CONDITIONS = {
     "SC-CARD": "カードの消失・重複・不正な領域移動がない",
@@ -5753,6 +5767,17 @@ UPDATES = [
                          'UNRESOLVED_VERMILION_GYM_ATTACK_ORDER の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
                          '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
      'new_entries': ['continuation_agreements（AGR-PLAY-TR167-* の 2 項目。項目ごとの出典 source）'],
+     'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
+    {'version': '0.570.0',
+     'work': '1 匹のポケモンに「ダメージを受けたとき」の効果が 2 つあるときも、持ち主が順番を選ぶ続行規約 1 件（C34・C35。決定用の一覧の AE5）の採用・実装（開発用の部分的な集合 CS-KYUURA-PLAY-TR168@1）',
+     'document': 'docs/play-convention-tr168-v0.570.md',
+     'base': {'commit': '5d3ba2f', 'branch_of_base': 'main（0.569.0）'},
+     'approval': '利用者の採用は continuation_agreements の AGR-PLAY-TR168-* の 2 項目（2026-12-30。続行側の集合の規約の採用で、公式の裁定・kyuura '
+                 'の研究上の解決ではない）。厳密側・既存の集合は変えていない。採用の記録は実装と同じ単位で入力へ入れた',
+     'changed_entries': ['decision_status（DEC-ORDER-RULE の合意・注記）',
+                         'UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS の implementation_sites・current_stop（規約の場面の宣言 conventions.py の箇所が加わった）',
+                         '停止箇所の行番号・テストの参照（エンジンの編集・新しいテストで動いただけ）'],
+     'new_entries': ['continuation_agreements（AGR-PLAY-TR168-* の 2 項目。項目ごとの出典 source）'],
      'unchanged': '研究の停止コードは active のまま（厳密側・これまでの集合では今のまま止まる）。族・安全境界・方針の案は変えていない'},
 ]
 # 分類の時点（基点 3e25ac5）の集計（counts）の写し。今の counts は現行コードから作り直した値

@@ -23,7 +23,7 @@ from .. import judge
 from .. import procedures as PR
 from ..checks import PLAYERS, attack_request, require_turn
 from ..commands import EndTurn, PromoteActive, ResolveDecision, TakePrize, UseAttack
-from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DEFERRED_ORDER, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, KO_PREVENTION, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
+from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DEFERRED_EFFECT, DEFERRED_ORDER, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, KO_PREVENTION, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
 from ..coins import CoinSide, flip_coins
 from .. import effects as E
 from ..effects import (AttackKey, AttackUse, PowerKey, usable_ninja_tricks, attach_converted_energy, attack_rebellion_powers, counts_as_knockout, dormant_scram, scram_slots, max_hp,
@@ -1819,6 +1819,9 @@ def _resume_attack(res: Resolution, decision, cont: codec.AttackContinuation, ch
         elif decision.kind == DEFERRED_ORDER:
             # v0.285: 次に処理する送る効果を持つポケモン（C34・C35 の続行規約）。その位置で窓を開き直し、選んだ効果から処理する（``programs.fire_ordered``）
             res.deferred_choice = choices[0]
+        elif decision.kind == DEFERRED_EFFECT:
+            # v0.570: そのポケモンの、次に処理する効果。どのポケモンかは、もう決まっている
+            res.deferred_choice, res.deferred_effect = carried["holder"], choices[0]
         else:
             raise RuntimeError(f"要素のあいだの決定 {decision.kind} は扱わない（エンジンの不具合）")
         if run_elements(run, boundary):

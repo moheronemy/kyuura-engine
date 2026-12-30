@@ -151,6 +151,7 @@ class Resolution:
         self.secrete_bench: tuple | None = None  # v0.524: 「どくをだす」の控えへのダメージの［ベンチガード］の答えのあと、続きから処理する (続きの情報, 答え)
         self.window_decisions = False
         self.deferred_choice: int | None = None  # v0.285: 次に処理する送る効果を持つポケモン（決定 ``DEFERRED_ORDER`` の答え）
+        self.deferred_effect: int | None = None  # v0.570: 次に処理する、そのポケモンの効果（決定 ``DEFERRED_EFFECT`` の答え。残りの違う効果の並びの位置）
         # v0.124: このワザで［わるいはどう］のコインを投げた結果（(持ち主のポケモンの番号, 追加の量 0・10・20)。投げていなければ None）。ダメージの要素で投げ（``dark_pulse_modifier``）、決定を
         # またぐときは続きの情報の ``dark_pulse`` で運ぶ（投げ直さない。同じワザの 2 つめのダメージは DP1 で止める）
         self.dark_pulse: tuple[int, int] | None = None
@@ -2321,10 +2322,25 @@ def deferred_order_lookup(res: Resolution, fs: FrameState):
     pending = fs.pending
     if len(pending) < 2 or fs.fired or lookup is None:
         return None
-    holders = [d.instance.pokemon_id for d in pending]
-    if len({d.instance.owner for d in pending}) != 1 or len(set(holders)) != len(holders):
+    if len({d.instance.owner for d in pending}) != 1 or not _held_together(res, fs, pending):
         return None
     return lookup
+
+
+SAME_POKEMON_EFFECTS_PATH = "same_pokemon_effects"  # v0.570: C34・C35 の続行規約の経路（1 匹のポケモンに、違う効果が 2 つ以上ある）
+
+
+def _held_together(res: Resolution, fs: FrameState, pending) -> bool:
+    """v0.570（docs/play-convention-tr168-v0.570.md。決定用の一覧の AE5）: 送る効果 ``pending`` を、効果を持つポケモンの重なりから見て、持ち主が選んだ順に処理できるか。どれも違うポケモンの効果なら
+    真（v0.285）。1 匹に違う効果が 2 つ以上あるなら、その経路を持つ続行規約があるとき。同じポケモンの同じ効果が 2 つ以上あるなら偽。状態を変えない。"""
+    from ..conventions import continuation_for_path
+    from .questions import QUESTIONS
+
+    pairs = [(d.instance.pokemon_id, d.instance.name) for d in pending]
+    if len({pid for pid, _ in pairs}) == len(pairs):
+        return True
+    code = QUESTIONS["multiple_deferred_effects"].code
+    return len(set(pairs)) == len(pairs) and continuation_for_path(res.state, code, SAME_POKEMON_EFFECTS_PATH) is not None
 
 
 RETURNED_DAMAGE_PATH = "returned_damage"  # v0.368: 返すダメージの枠の窓（C34・C35 の続行規約の経路）
@@ -2350,6 +2366,36 @@ class DeferredOrderRequest(Exception):
         self.holders = holders
 
 
+class DeferredEffectRequest(Exception):
+    """v0.570: 次に処理する、1 匹のポケモン ``holder`` の送る効果を、持ち主に選ばせる（決定 ``DEFERRED_EFFECT``。``names`` は違う効果の、見せる名前）。"""
+
+    def __init__(self, owner: int, holder: int, names: tuple[str, ...]):
+        super().__init__(owner, holder, names)
+        self.owner = owner
+        self.holder = holder
+        self.names = names
+
+
+def deferred_label(state: GameState, instance: C.EffectInstance) -> str:
+    """v0.570: 送る効果の、プレイヤーに見せる名前（特殊能力・つけているトレーナー・続く効果を与えたワザ）。どれも公開。"""
+    if instance.power_key is not None:
+        key = instance.power_key
+        return state.definitions[key.card_id].powers[key.power_index].name_ja
+    source = instance.implementation
+    if isinstance(source, tuple):
+        return state.card_def(source[0].card).name_ja
+    return state.definitions[effect_attack_card(state, source)].attacks[source.attack_index].name_ja
+
+
+def _still_held(state: GameState, deferred: Deferred) -> bool:
+    """v0.570: 先に処理した効果のあとも、残りの送る効果 ``deferred`` があるか（持つポケモンが場にいて、どうぐの効果なら、そのカードがまだついている）。"""
+    instance = deferred.instance
+    found = state.find_pokemon(instance.pokemon_id)
+    if found is None or found[0] != instance.owner:
+        return False
+    return not isinstance(instance.implementation, tuple) or instance.implementation[0] in found[1].trainers
+
+
 def fire_ordered(res: Resolution, fs: FrameState, lookup) -> None:
     """v0.285（docs/play-convention-tr36-v0.285.md）: C34・C35 の続行規約 ``lookup``。ダメージの要素のあとの窓の送る効果（同じ持ち主の 2 つ以上）を、持ち主が選んだ順に 1 つずつ
     処理する。窓を開いたときに 1 回だけ規約の記録（持ち主・枠のワザ・効果を持つポケモンの番号）を書く。残りが 2 つ以上なら、次に処理する効果を持つポケモンを持ち主に聞く
@@ -2364,21 +2410,36 @@ def fire_ordered(res: Resolution, fs: FrameState, lookup) -> None:
         fs.ordering = True
     while fs.pending:
         deferred = fs.pending[0]
-        if len(fs.pending) > 1:
-            holders = tuple(d.instance.pokemon_id for d in fs.pending)
-            choice, res.deferred_choice = res.deferred_choice, None
+        choice, res.deferred_choice = res.deferred_choice, None
+        picked, res.deferred_effect = res.deferred_effect, None
+        holders = tuple(dict.fromkeys(d.instance.pokemon_id for d in fs.pending))
+        if len(holders) > 1:
             if choice is None:
                 if not res.dry_run:
                     raise DeferredOrderRequest(owner, holders)
                 choice = res.oracle.choose(list(holders))
             if choice not in holders:
                 raise RuntimeError(f"次に処理する送る効果の答え {choice!r} が、残りの効果を持つポケモン {holders} にない（エンジンの不具合）")
-            deferred = fs.pending[holders.index(choice)]
+            deferred = next(d for d in fs.pending if d.instance.pokemon_id == choice)
+        mine = [d for d in fs.pending if d.instance.pokemon_id == deferred.instance.pokemon_id]
+        kinds = list(dict.fromkeys(d.instance.name for d in mine))
+        if len(kinds) > 1:
+            # v0.570: そのポケモンに違う効果が 2 つ以上残っている。どれを先に処理するかも、持ち主が選ぶ
+            if picked is None:
+                if not res.dry_run:
+                    raise DeferredEffectRequest(owner, deferred.instance.pokemon_id, tuple(deferred_label(res.state, next(d for d in mine if d.instance.name == kind).instance) for kind in kinds))
+                picked = res.oracle.choose(list(range(len(kinds))))
+            if picked not in range(len(kinds)):
+                raise RuntimeError(f"次に処理する送る効果の答え {picked!r} が、残りの効果 {kinds} の位置ではない（エンジンの不具合）")
+            deferred = next(d for d in mine if d.instance.name == kinds[picked])
         fs.pending.remove(deferred)
         fs.fired += 1
         fs.ordering = bool(fs.pending)
         res.trace.record(Activated(Window.AFTER_DAMAGE_ELEMENTS, deferred.instance.name, deferred.instance.pokemon_id, fs.frame.id))
         ACTIONS[deferred.instance.definition.action](res, fs, deferred)
+        # v0.570: 処理した効果で、ポケモンが場をはなれた・どうぐがトラッシュされたなら、残りのその効果はない
+        fs.pending[:] = [d for d in fs.pending if _still_held(res.state, d)]
+        fs.ordering = bool(fs.pending)
 
 
 def fire_returned(res: Resolution, child: FrameState) -> None:

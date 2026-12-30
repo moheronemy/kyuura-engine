@@ -362,6 +362,9 @@ SPLIT_FROM_DECK = "split_from_deck"
 # 受けたとき」の効果（送る効果）が 2 つ以上あるとき、次に処理する効果を持つポケモン（決めるのは持ち主。選べるものはまだ処理していない効果を持つポケモンの番号。ちょうど 1 つ）。
 # ワザの途中の決定（再開先 "attack"。``context`` の "boundary" と、枠の値 "frame" の "pending"・"ordering"）。段階は Phase.DECISION
 DEFERRED_ORDER = "deferred_order"
+# v0.570（docs/play-convention-tr168-v0.570.md）: 同じ窓で、1 匹のポケモンに違う効果が 2 つ以上あるとき、次に処理する効果（決めるのは持ち主。選べるものは ``context`` の "names" の位置。ちょうど 1 つ）。
+# 続きの情報は ``DEFERRED_ORDER`` と同じ形に、効果を持つポケモン "holder" と、効果の名前 "names" を加える
+DEFERRED_EFFECT = "deferred_effect"
 # 決められた事実（手札からエネルギーカードをつけた・ほかのポケモンが進化した）のときに使える特殊能力（［エナジーしんか］・［れんさしんか］）の使う機会。決めるのは持ち主。
 # 選べるものはそのポケモンの番号 1 つ。0 個（使わない）か 1 個（使う）
 REACTION_POWER = "reaction_power"

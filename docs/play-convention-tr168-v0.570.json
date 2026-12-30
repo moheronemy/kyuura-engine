@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr168/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr168-v0.570.md",
+ "branch": "claude/ae5-damage-triggers-one-pokemon-v0570",
+ "base_commit": "5d3ba2f",
+ "engine_version": "0.570.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE5",
+  "statements": [
+   "案 A: 持ち主が順番を選ぶ"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-DAMAGE-TRIGGERS-OWNER-ORDER-ONE-POKEMON",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:535e437086d8f5a052e4ed882c90e657473f3bec281d076debebda8f0c1b72ac",
+  "scenes": [
+   "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS"
+  ],
+  "paths": [
+   "returned_damage",
+   "same_pokemon_effects"
+  ],
+  "rulings": "C34・C35",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ],
+  "replaces": "PC-DAMAGE-TRIGGERS-OWNER-ORDER-RETURNED"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR168",
+  "version": 1,
+  "digest": "sha256:9d6da5bf730b5f45745cbf026c82dedcd1c72f4887a041844340c1427dc07203",
+  "members": 117,
+  "based_on": "CS-KYUURA-PLAY-TR167@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
