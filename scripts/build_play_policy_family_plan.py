@@ -2008,6 +2008,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_ENERGY_RETRIEVAL_ZERO_CHOICE', 'UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE', 'UNRESOLVED_DISCARD_ANY_NUMBER_ZERO', 'UNRESOLVED_ATTACH_FROM_DISCARD_ZERO', 'UNRESOLVED_DISCARD_UP_TO_ZERO', 'UNRESOLVED_HEAL_UP_TO_ZERO', 'UNRESOLVED_NIGHTLY_GARBAGE_RUN_ZERO_CHOICE', 'UNRESOLVED_POKEDEX_UP_TO_ZERO', 'UNRESOLVED_ROCKETS_TRAP_ZERO_CHOICE', 'UNRESOLVED_SUPER_ENERGY_RETRIEVAL_ZERO_CHOICE', 'UNRESOLVED_TRAINER_UP_TO_ZERO_CHOICE'],
      'note': 'ER9・SR2 の規約に、ほかのカードを通した使用の経路を加え、族 PF-UP-TO-ZERO の規約とまとめたもの'},
 })
+# v0.565（docs/play-convention-tr163-v0.565.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.562.md）の AE1 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-LEGEND-BODY-TRAINER-TARGET-ALL": {'on': '2026-12-30',
+     'by': 'user',
+     'version': '0.565.0',
+     'set': ['CS-KYUURA-PLAY-TR163', 1],
+     'document': 'docs/play-convention-tr163-v0.565.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.562.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-LEGEND-BODY-TRAINER-TARGET-ALL', 1],
+     'scenes': ['UNRESOLVED_LEGEND_BODY_TRAINER_TARGET'],
+     'note': 'LB1 の規約に、残りのトレーナーの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

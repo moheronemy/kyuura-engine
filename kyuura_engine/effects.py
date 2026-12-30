@@ -6431,6 +6431,15 @@ class AttackEntry:
 END_TURN = "end_turn"
 
 
+# v0.565（docs/play-convention-tr163-v0.565.md）: ［でんせつのからだ］のポケモンに関わる残りのトレーナー（LB1）の、続行規約の経路
+LEGEND_BODY_ATTACHED_PATH = "attached"  # つけて使う
+LEGEND_BODY_CONDITION_PATH = "special_condition"  # 自分の対戦ポケモンを特殊状態にする
+LEGEND_BODY_REPLACE_PATH = "active_to_bench"  # バトル場のポケモンをベンチにもどし、手札のポケモンを出す
+LEGEND_BODY_PAID_PATH = "energy_paid"  # 選んだポケモンのエネルギーカードをはがしてすてる
+LEGEND_BODY_COIN_PATH = "coin_first"  # コインを投げてから、ポケモンを選ぶ
+LEGEND_BODY_SEVERAL_PATH = "several_chosen"  # 2 匹以上のポケモン（のカード）を選べる
+
+
 @dataclass(frozen=True)
 class TrainerUse:
     """トレーナーカードを 1 回使ったときの情報。効果の処理（``check_playable``・``resolve``・``resume``）に渡す。"""
@@ -6474,6 +6483,10 @@ class TrainerEffect:
     # 1 組）への 1 つの効果だけで、同じ段にコイン・使うための条件の支払い・ほかのポケモンへの効果がない。対象が［でんせつのからだ］で「トレーナーカード」の効果を受けないとき、
     # 続行規約 PC-LEGEND-BODY-TRAINER-TARGET@1 があれば、その段を行わずに使い終える（``engine._legend_body_no_effect``）。False のトレーナーは今までどおり LB1 で止める
     legend_body_no_effect = False
+    # v0.565（docs/play-convention-tr163-v0.565.md）: 上の型のほかで、続行規約 PC-LEGEND-BODY-TRAINER-TARGET-ALL@1 の経路（``LEGEND_BODY_…_PATH``）に当たるトレーナー。None なら今までどおり
+    legend_body_path: ClassVar[str | None] = None
+    # True なら、効果を受けないポケモンを選んだ答えも ``resume`` が処理する（ほかのポケモンの分を続ける。``legend_body_choice_blocked``）
+    legend_body_in_resume: ClassVar[bool] = False
     # v0.132（docs/slowking-mind-games-v0.132.md 6 章）: True なら、説明が「このカードを使ったら、あなたの番は終わりになる」（効果のコイン・答えによらず、使ったことで番が終わる）。
     # 相手の［ちえくらべ］の「おもて」で使えなかったときに番が終わるかは決まらないので、使うことを選ぶと止める（MG3）。カード id では分けない
     ends_turn_when_used = False
@@ -19415,6 +19428,7 @@ class DiscardEnergyThenHealTrainer(TrainerEffect):
       （エンジンの ``max_hp_drops``。はがすのは実際の処理の順番の一歩で、実装の都合の途中の状態ではない）
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_PAID_PATH  # v0.565
     text: str
     max_counters: int = 4
     implementation_id = "discard_energy_then_heal_trainer"
@@ -19600,6 +19614,8 @@ class ReturnBasicEnergyToHandTrainer(TrainerEffect):
     - エネルギーカードをもどして最大HPが下がる（［ガスのからだ］）答えは、のっているダメージ以下になれば MH1 で受け付けない（エンジンの ``max_hp_drops``。ほかの答えはある）
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_SEVERAL_PATH  # v0.565
+    legend_body_in_resume: ClassVar[bool] = True
     text: str
     implementation_id = "return_basic_energy_to_hand_trainer"
 
@@ -19627,7 +19643,7 @@ class ReturnBasicEnergyToHandTrainer(TrainerEffect):
     def resume(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         for pokemon in state.players[use.player].in_play():
             mine = tuple(uid for uid in choices if uid in pokemon.energy)
-            if mine:
+            if mine and not legend_body_choice_blocked(state, use, pokemon):
                 return_attached_energy_to_hand(state, use.player, pokemon, mine, trainer=use.card)
 
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
@@ -20174,6 +20190,7 @@ class BenchActiveThenHandBasicToActive(TrainerEffect):
     - 決められない姿（［へんしん］の相手の対戦ポケモンが変わる）・最大HPの低下（MH1）になる答えは、エンジンが受け付けない（``engine._apply``・``_trainer_dead_end``）
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_REPLACE_PATH  # v0.565
     text: str
     implementation_id = "bench_active_then_hand_basic_to_active"
 
@@ -23948,6 +23965,7 @@ class ReduceAttackDamageAsWished(TrainerEffect):
     - 相手の控えへのダメージ・自分へのダメージには当てはめない（「相手の対戦ポケモンにダメージを与える時」）
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_ATTACHED_PATH  # v0.565
     text: str
     stays_in_play = True
     discard_turn_offset = 1
@@ -30808,6 +30826,7 @@ class CoinReturnOwnPokemonWithAttachedToHand(TrainerEffect):
       いなければ、代わりのポケモンを出せないので負け（p.311 の規定のまま。きぜつでなくても同じ。v0.36 のくもがくれガス・v0.42 のおくびょうと同じ）
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_COIN_PATH  # v0.565
     text: str
     implementation_id = "coin_return_own_pokemon_with_attached_to_hand"
     empties_active = True
@@ -33604,6 +33623,7 @@ class ConditionOwnActiveTrainer(TrainerEffect):
     - 「このカードをポケモンとして場に出すことはできない。」は、なにかの化石のようには場に出せないことを書いた文（使う処理は変えない）
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_CONDITION_PATH  # v0.565
     text: str
     condition: str | None = None
     implementation_id = "condition_own_active_trainer"
@@ -33862,6 +33882,7 @@ class AttachedEffectGuard(TrainerEffect):
       状態と重なり、どちらの要素も無効なら、既存の問い（HC3）で止める）
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_ATTACHED_PATH  # v0.565
     text: str
     implementation_id = "attached_effect_guard"
     stays_in_play = True
@@ -34003,6 +34024,7 @@ class PokemonToolEffect(TrainerEffect):
     - つけられるポケモンがいなければ TR1（使う前に止める。``TOOL_WITHOUT_TARGET_REASON``）
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_ATTACHED_PATH  # v0.565
     header: str
     separator: str
     implementation_id = "pokemon_tool"
@@ -34258,6 +34280,7 @@ class PinpointLens(TrainerEffect):
       解決の基盤の ``kernel.deal_damage``・宣言の前の計算が同じ関数を使う）。控えポケモン・自分へのダメージ・弱点・ほかの段階は変えない。ワザでないダメージには関係しない
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_ATTACHED_PATH  # v0.565
     text: str
     implementation_id = "pinpoint_lens"
     stays_in_play = True
@@ -36018,6 +36041,8 @@ class BreederCoupleSearch(TrainerEffect):
       （UQ-NEO-TEXT-BABY-CATEGORIES。NB1）ので、選べるが選ぶと止める（場は公開の情報）。決まっている候補がなく、止める候補だけなら、UPZ2 に当たるかが決まらないので使う前に止める
     """
 
+    legend_body_path: ClassVar[str | None] = LEGEND_BODY_SEVERAL_PATH  # v0.565
+    legend_body_in_resume: ClassVar[bool] = True
     implementation_id = "breeder_couple_search"
 
     def check(self, definition: CardDefinition) -> list[str]:
@@ -36082,7 +36107,7 @@ class BreederCoupleSearch(TrainerEffect):
             flips = flip_coins(state, use.player, len(chosen), source="trainer", effect=use.card_id, card=use.card)
             results = tuple((pid, flips.results[i] is CoinSide.HEADS) for i, pid in enumerate(chosen))
             state.add_event("breeder_couple_coins", player=use.player, trainer_card=use.card, results=tuple((pid, int(h)) for pid, h in results))
-            self._next(state, use, tuple(pid for pid, heads in results if heads), ())
+            self._next(state, use, tuple(pid for pid, heads in results if heads and not legend_body_choice_blocked(state, use, state.find_pokemon(pid)[1])), ())
             return
         pid = decision.context_value("pokemon")
         taken = tuple(decision.context_value("taken", ()))
@@ -46734,11 +46759,25 @@ def legend_body_no_effect_lookup(state: GameState, use: TrainerUse):
     if not trainer_card_effect(state, use.card):
         return None
     entry = state.effects.trainer_entry(use.card_id)
-    if entry is None or not entry.effect.legend_body_no_effect:
+    if entry is None or not entry.effect.legend_body_no_effect and entry.effect.legend_body_path is None:
         return None
-    from .conventions import continuation_for
+    from .conventions import continuation_for, continuation_for_path
 
+    if not entry.effect.legend_body_no_effect:  # v0.565: 残りのトレーナーは、その経路を持つ規約のときだけ
+        return continuation_for_path(state, LEGEND_BODY_TARGET_CODE, entry.effect.legend_body_path)
     return continuation_for(state, LEGEND_BODY_TARGET_CODE)
+
+
+def legend_body_choice_blocked(state: GameState, use: TrainerUse, pokemon: PokemonInPlay) -> bool:
+    """v0.565: 2 匹以上を選べるトレーナーで、選んだ ``pokemon`` が［でんせつのからだ］で効果を受けず、続行規約があるなら、規約の記録を書いて真（呼ぶ側はそのポケモンの分だけを行わない）。
+    規約がなければ、選ぶ決定が先に止めている（``push_trainer_decision``）。"""
+    if not trainer_effect_blocked(state, pokemon, use.card):
+        return False
+    lookup = legend_body_no_effect_lookup(state, use)
+    if lookup is None:
+        raise RuntimeError(f"効果を受けないポケモン {pokemon.pokemon_id} を選んだ答えに、続行規約がない（決定の確かめの漏れ。エンジンの不具合）")
+    legend_body_no_effect_record(state, use, lookup, (pokemon.pokemon_id,))
+    return True
 
 
 def legend_body_no_effect_targets(state: GameState, kind: str, choices: Iterable[int]) -> tuple[int, ...]:

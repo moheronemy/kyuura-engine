@@ -109,7 +109,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(convention.content["record"], ["player", "pokemon_id", "card"])
         self.assertIn("2026-12-16", convention.content["adoption"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
-        self.assertEqual([key for key, c in C.CONVENTIONS.items() if LB1 in c.scenes], [(CONV_ID, 1)])
+        self.assertEqual([key for key, c in C.CONVENTIONS.items() if LB1 in c.scenes], [(CONV_ID, 1), ("PC-LEGEND-BODY-TRAINER-TARGET-ALL", 1)])  # v0.565: 残りのトレーナーも持つ規約（TR163。同じ集合には入れない）
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in EXISTING_SET_DIGESTS.items():

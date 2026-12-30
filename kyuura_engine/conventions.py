@@ -6256,9 +6256,58 @@ SETS = MappingProxyType({
                                     description="v0.564 の開発用の部分的な集合: CS-KYUURA-PLAY-TR161@1 の 116 規約のうち、PC-ENERGY-RETRIEVAL-ZERO@1 と PC-UP-TO-ZERO-CHOICE@1 を、その箇所と新しい経路を持つ PC-UP-TO-ZERO-CHOICE-ANY-USE@1 に入れかえた 115 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
 })
 
+# v0.565（docs/play-convention-tr163-v0.565.md）: ［でんせつのからだ］のポケモンに、お上品攻撃やマチスなど、残りのトレーナーも使える（LB1。2026-12-30 の利用者の決定。決定用の一覧 docs/play-stop-decision-sheet-v0.562.md の AE1）。
+# プレイ用の取り決めで、公式の裁定ではない（停止コードは厳密側・既存の集合で active のまま）。新しい開発用の部分的な集合 CS-KYUURA-PLAY-TR163@1 だけに入れる。1 つの場面に 2 つの規約は置けないので、v0.260 の PC-LEGEND-BODY-TRAINER-TARGET@1 を、その箇所と新しい経路を持つこの規約に入れかえる
+TR163_SET_ID = "CS-KYUURA-PLAY-TR163"
+TR163_ADOPTION = "利用者の決定（2026-12-30。決定用の一覧 docs/play-stop-decision-sheet-v0.562.md の AE1 の案 A: 選べて使える。トレーナーは使ったことになり、そのポケモンへの効果だけが起こらない。明示的に選んだ新しいプレイ用の集合だけで有効）。プレイ用の取り決めで、公式の裁定・エラッタ・kyuura の研究上の解決ではない"
+TR163_REFERENCES = ('docs/play-convention-tr163-v0.565.md',
+ 'docs/play-stop-decision-sheet-v0.562.md',
+ 'docs/play-convention-tr13-v0.260.md',
+ 'docs/retreat-return-active-powers-v0.117.md',
+ 'docs/exp-all-legend-body-v0.250.md',
+ 'docs/legend-body-only-targets-v0.493.md')
+
+LEGEND_BODY_TRAINER_TARGET_ALL_ID = "PC-LEGEND-BODY-TRAINER-TARGET-ALL"
+
+_TR163_CONVENTIONS = (
+    Convention(LEGEND_BODY_TRAINER_TARGET_ALL_ID, 1, LAYER_CONTINUATION, APPROVAL_USER_AGREED,
+               "［でんせつのからだ］で「トレーナーカード」の効果を受けないバトル場のポケモンに関わるトレーナーは、選べて使える。トレーナーは使ったことになり、そのポケモンへの効果だけが起こらない。コインは投げ、ほかのポケモンの分はふつうに処理する",
+               content={'adoption': TR163_ADOPTION,
+                        'applies_when': 'LB1 の停止コードで止める箇所のうち、PC-LEGEND-BODY-TRAINER-TARGET@1 と同じトレーナーと、効果の登録に下の経路の印があるトレーナー',
+                        'earlier_sites': 'PC-LEGEND-BODY-TRAINER-TARGET@1 と同じトレーナー・同じ処理・同じ記録の項目',
+                        'paths': ['attached', 'special_condition', 'active_to_bench', 'energy_paid', 'coin_first', 'several_chosen'],
+                        'path_meanings': {'attached': 'ポケモンにつけて使う（お上品攻撃・ポケモンのどうぐ・エフェクトガード・ピントレンズなど）',
+                                          'special_condition': '自分の対戦ポケモンを特殊状態にする（イマクニ？・おどれ！neo★イマクニ？）',
+                                          'active_to_bench': '自分のバトル場のポケモンをベンチにもどし、手札のポケモンを出す（マチス）',
+                                          'energy_paid': '選んだポケモンのエネルギーカードをはがしてすて、回復する（いいきずぐすり）',
+                                          'coin_first': 'コインを投げてから、ポケモンを選ぶ（スーパーポケモン回収）',
+                                          'several_chosen': '2 匹以上のポケモンか、そのカードを選べる（エネルギーサーキュレート・ポケモン育て屋夫婦）'},
+                        'identification': '停止コード UNRESOLVED_LEGEND_BODY_TRAINER_TARGET と、効果の登録の型の印（legend_body_no_effect・legend_body_path）。カード ID では分けない',
+                        'on_apply': {'effect': {'attached': 'つけずにトラッシュする',
+                                                'special_condition': '特殊状態にならない',
+                                                'active_to_bench': 'ベンチにもどさない。手札のポケモンも出さない',
+                                                'energy_paid': 'エネルギーカードをはがさず、回復もしない',
+                                                'coin_first': 'コインは投げる。手札にもどさない',
+                                                'several_chosen': 'エネルギーカードを手札にもどさない・コインは投げるが、そのポケモンから進化するカードは選び出さない。ほかのポケモンの分は処理する'},
+                                     'log': '効果を与えなかったときに規約を当てた記録（使ったプレイヤー・効果を受けないポケモンの場の番号・トレーナーのカード）と、効果を受けなかった記録',
+                                     'card': 'トレーナーは使ったことになり、持ち主のトラッシュに置く'},
+                        'record': ['player', 'pokemon_id', 'card'],
+                        'unchanged': ['効果を受けないポケモンを対象にしないときの処理', '印のないトレーナーの LB1 の停止', '一部だけが止まるトレーナー（全員の回復・お互いの入れ替えなど）', 'まきちらせ!ベトベトガスとの組み合わせ（LB2）', '使うための条件の確かめ（ベンチに空きがない・エネルギーカードがないなど）', '厳密側・既存の集合の停止']},
+               conflicts=(('PC-LEGEND-BODY-TRAINER-TARGET', 1),),
+               scenes=('UNRESOLVED_LEGEND_BODY_TRAINER_TARGET',), references=TR163_REFERENCES),
+)
+TR163_MEMBERS = tuple((c.id, c.version) for c in _TR163_CONVENTIONS)
+
+CONVENTIONS = MappingProxyType({**CONVENTIONS, **{(c.id, c.version): c for c in _TR163_CONVENTIONS}})
+SETS = MappingProxyType({
+    **SETS,
+    (TR163_SET_ID, 1): ConventionSet(TR163_SET_ID, 1, USAGE_DEVELOPMENT, tuple(m for m in SETS[(TR162_SET_ID, 1)].members if m not in (('PC-LEGEND-BODY-TRAINER-TARGET', 1),)) + TR163_MEMBERS,
+                                    description="v0.565 の開発用の部分的な集合: CS-KYUURA-PLAY-TR162@1 の 115 規約のうち、PC-LEGEND-BODY-TRAINER-TARGET@1 を、その箇所と新しい経路を持つ PC-LEGEND-BODY-TRAINER-TARGET-ALL@1 に入れかえた 115 規約。続行規約の場面だけを続け、ほかの未決の場面では今の停止コードで止める（完成したプレイ用の集合ではない）"),
+})
+
 # この版のエンジンが処理を持つ続行規約（``Registry.implemented_continuations``）
 IMPLEMENTED_CONTINUATIONS = frozenset(S2A_MEMBERS + PO_MEMBERS + TR3_MEMBERS + TR4_MEMBERS + TR6_MEMBERS + TR7_MEMBERS + TR8_MEMBERS + TR9_MEMBERS + TR10_MEMBERS + TR11_MEMBERS
-                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS + TR145_MEMBERS + TR146_MEMBERS + TR147_MEMBERS + TR148_MEMBERS + TR149_MEMBERS + TR150_MEMBERS + TR151_MEMBERS + TR152_MEMBERS + TR153_MEMBERS + TR154_MEMBERS + TR155_MEMBERS + TR156_MEMBERS + TR157_MEMBERS + TR158_MEMBERS + TR159_MEMBERS + TR160_MEMBERS + TR161_MEMBERS + TR162_MEMBERS)
+                                      + TR12_MEMBERS + TR13_MEMBERS + TR14_MEMBERS + TR15_MEMBERS + TR16_MEMBERS + TR17_MEMBERS + TR18_MEMBERS + TR19_MEMBERS + TR20_MEMBERS + TR21_MEMBERS + TR22_MEMBERS + TR23_MEMBERS + TR24_MEMBERS + TR25_MEMBERS + TR26_MEMBERS + TR27_MEMBERS + TR28_MEMBERS + TR29_MEMBERS + TR30_MEMBERS + TR31_MEMBERS + TR32_MEMBERS + TR33_MEMBERS + TR34_MEMBERS + TR35_MEMBERS + TR36_MEMBERS + TR37_MEMBERS + TR38_MEMBERS + TR39_MEMBERS + TR40_MEMBERS + TR41_MEMBERS + TR42_MEMBERS + TR43_MEMBERS + TR44_MEMBERS + TR45_MEMBERS + TR46_MEMBERS + TR47_MEMBERS + TR48_MEMBERS + TR49_MEMBERS + TR50_MEMBERS + TR51_MEMBERS + TR52_MEMBERS + TR53_MEMBERS + TR54_MEMBERS + TR55_MEMBERS + TR56_MEMBERS + TR57_MEMBERS + TR58_MEMBERS + TR59_MEMBERS + TR60_MEMBERS + TR61_MEMBERS + TR62_MEMBERS + TR63_MEMBERS + TR64_MEMBERS + TR65_MEMBERS + TR66_MEMBERS + TR67_MEMBERS + TR68_MEMBERS + TR69_MEMBERS + TR70_MEMBERS + TR71_MEMBERS + TR72_MEMBERS + TR73_MEMBERS + TR74_MEMBERS + TR75_MEMBERS + TR76_MEMBERS + TR77_MEMBERS + TR78_MEMBERS + TR79_MEMBERS + TR80_MEMBERS + TR81_MEMBERS + TR82_MEMBERS + TR83_MEMBERS + TR84_MEMBERS + TR85_MEMBERS + TR86_MEMBERS + TR87_MEMBERS + TR88_MEMBERS + TR89_MEMBERS + TR90_MEMBERS + TR91_MEMBERS + TR92_MEMBERS + TR93_MEMBERS + TR94_MEMBERS + TR95_MEMBERS + TR96_MEMBERS + TR97_MEMBERS + TR98_MEMBERS + TR99_MEMBERS + TR100_MEMBERS + TR101_MEMBERS + TR102_MEMBERS + TR103_MEMBERS + TR104_MEMBERS + TR105_MEMBERS + TR106_MEMBERS + TR107_MEMBERS + TR108_MEMBERS + TR109_MEMBERS + TR110_MEMBERS + TR111_MEMBERS + TR112_MEMBERS + TR113_MEMBERS + TR114_MEMBERS + TR115_MEMBERS + TR116_MEMBERS + TR117_MEMBERS + TR118_MEMBERS + TR119_MEMBERS + TR120_MEMBERS + TR121_MEMBERS + TR122_MEMBERS + TR123_MEMBERS + TR124_MEMBERS + TR125_MEMBERS + TR126_MEMBERS + TR127_MEMBERS + TR128_MEMBERS + TR129_MEMBERS + TR130_MEMBERS + TR131_MEMBERS + TR132_MEMBERS + TR133_MEMBERS + TR134_MEMBERS + TR135_MEMBERS + TR136_MEMBERS + TR137_MEMBERS + TR138_MEMBERS + TR139_MEMBERS + TR140_MEMBERS + TR141_MEMBERS + TR142_MEMBERS + TR143_MEMBERS + TR144_MEMBERS + TR145_MEMBERS + TR146_MEMBERS + TR147_MEMBERS + TR148_MEMBERS + TR149_MEMBERS + TR150_MEMBERS + TR151_MEMBERS + TR152_MEMBERS + TR153_MEMBERS + TR154_MEMBERS + TR155_MEMBERS + TR156_MEMBERS + TR157_MEMBERS + TR158_MEMBERS + TR159_MEMBERS + TR160_MEMBERS + TR161_MEMBERS + TR162_MEMBERS + TR163_MEMBERS)
 # 形式 34 までの書き出し（規約集合の項目がない）に書いてよい集合: 記録のない状態の意味（その版のエンジンの今の挙動）と同じ意味の集合だけ
 IMPLICIT_IN_OLD_FORMATS = frozenset({(CURRENT_SET_ID, 1), (LEGACY_SET_ID, 1)})
 
@@ -6458,6 +6507,7 @@ PINNED_CONVENTION_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("PC-COPIED-POWERS-REBIRTH-USABLE", 1): "sha256:800575c94719f69a2b68faaab57b2dd7a8afdd74f3692323cf0b0069d40a4f8b",  # v0.556: ［へんしん］のメタモンは、「きぜつ」したとき、写した「ふしちょう」を使える（TF1）
     ("PC-SUPER-COPIED-REBIRTH-USABLE", 1): "sha256:1ad0683cc1777d3601fdaf50cd7127a49017313a42d98293f2aa8625d0d4a238",  # v0.557: ［すごいへんしん］のメタモンも、「きぜつ」したとき、写した「ふしちょう」を使える（SV3）
     ("PC-UP-TO-ZERO-CHOICE-ANY-USE", 1): "sha256:04aba5d0f56a5a3463f608671930e7894598ed0e44eb618b3508b93f185ebbb0",  # v0.564: 錯乱ジムなどを通して使ったエネルギー回収・超エネルギー回収でも、0 枚を選べる（ER9・SR2）
+    ("PC-LEGEND-BODY-TRAINER-TARGET-ALL", 1): "sha256:456d7474a4469543ef1781ffa4fb7f73735f900e3f402e79d6955253905260e9",  # v0.565: ［でんせつのからだ］のポケモンに、お上品攻撃やマチスなど、残りのトレーナーも使える（LB1）
 })
 PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-CURRENT", 1): "sha256:9a9b95c689d86fa01a5b710984560efda3c08f4dbf1d7c6218094ac8666f3cee",
@@ -6623,6 +6673,7 @@ PINNED_SET_DIGESTS: Mapping[tuple[str, int], str] = MappingProxyType({
     ("CS-KYUURA-PLAY-TR160", 1): "sha256:060ebd46a12f65f6a6e5b152ebc56e5da6ec809cebc3e76dd003da157401059a",  # v0.556: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR161", 1): "sha256:0a85b4eb226b3ce9b0d46611a5cd92f756dd0ef9a1bef02b7656d51043b5e1ab",  # v0.557: 開発用の部分的な集合
     ("CS-KYUURA-PLAY-TR162", 1): "sha256:045cf3008b722d86174bcfe2faec942b68d99bb20016cc8612b2cb8f18888a69",  # v0.564: 開発用の部分的な集合
+    ("CS-KYUURA-PLAY-TR163", 1): "sha256:964b451ce3d7d8eded330cfe6e9636e11d20777b6a95d5cad37c535c18057df9",  # v0.565: 開発用の部分的な集合
 })
 
 
