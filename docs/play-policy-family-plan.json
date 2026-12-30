@@ -14866,6 +14866,12 @@
    "adopted_convention": [
     "PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT",
+     1
+    ]
    ]
   },
   {

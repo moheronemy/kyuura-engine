@@ -557,17 +557,24 @@ def _baby_rule_failed(res: Resolution, player: int, attacker, key: AttackKey, ba
     return True
 
 
+ATTACK_TEXT_FAILURE_PATH = "attack_text_failure"  # v0.569: VM1 の続行規約の経路（ワザの説明が失敗を決めるワザ）
+
+
 def _stadium_coin_order(res: Resolution, player: int, attacker, key: AttackKey, program: tuple, stadium: int | None, baby) -> bool:
     """v0.443（docs/play-convention-tr131-v0.443.md。VM1。決定用の一覧の Q6）: クチバシティジムのコインと、ワザを失敗させうるほかのコイン（ベイビィポケモンのルール・手順 4・手順 5）が重なるとき、
-    続行規約があれば、最初のコインの前に規約の記録を書いて True（ジムのコインは最後。失敗したら投げない）。［はんこう］・ワザの説明による失敗があるとき、規約がないときは False（今までどおり止まる）。"""
+    続行規約があれば、最初のコインの前に規約の記録を書いて True（ジムのコインは最後。失敗したら投げない）。［はんこう］があるとき、規約がないときは False（今までどおり止まる）。
+    v0.569（docs/play-convention-tr167-v0.569.md。決定用の一覧の AE7）: ワザの説明が失敗を決めるワザ（「かまいたち」）も、その経路を持つ規約があれば True。説明のコインは、ジムのコインのあと。失敗したら、
+    残りの要素を処理しないので、「+10」も自分への 10 ダメージもない。"""
     state = res.state
-    if stadium is None or baby is None and not attack_coin_checks(state, attacker) and not attacker.conditions.confused:
+    by_text = program_may_fail(program)
+    if stadium is None or baby is None and not attack_coin_checks(state, attacker) and not attacker.conditions.confused and not by_text:
         return False
-    if attack_rebellion_powers(state, attacker) or program_may_fail(program):
+    if attack_rebellion_powers(state, attacker):
         return False
-    from ..conventions import continuation_for, record_application
+    from ..conventions import continuation_for, continuation_for_path, record_application
 
-    lookup = continuation_for(state, QUESTIONS["vermilion_attack_order"].code)
+    code = QUESTIONS["vermilion_attack_order"].code
+    lookup = continuation_for_path(state, code, ATTACK_TEXT_FAILURE_PATH) if by_text else continuation_for(state, code)
     if lookup is None:
         return False
     record_application(state, lookup, player=player, source=str(key), pokemon_id=attacker.pokemon_id, card=stadium)
