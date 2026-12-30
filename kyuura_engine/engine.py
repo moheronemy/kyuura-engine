@@ -7086,7 +7086,7 @@ def _damage_option_decision_problems(state: GameState, d, player: int, attacker:
                                    else target in places and places[target][0] == located[0] and places[target][1] is located[1]):
             return [f"使うかを選ぶ効果の決定の受けるポケモン {pid!r} が、場の {target} ではない"]
         owner, receiver = located
-        weakness_resistance, resistance, orders, reduction = bool(wr), True, {}, None
+        weakness_resistance, resistance, orders, reduction = bool(wr), True, {}, context.get("reduction")
     else:
         target, base = context.get("target"), context.get("base")
         if target not in (OPPONENT_ACTIVE, SELF) or type(base) is not int:
@@ -7130,10 +7130,34 @@ def _ignored_scope(context) -> str | None:
     return None if context.get("defender_effects", True) else EXCLUDE_DEFENDER_HELD
 
 
+def _returned_reduction_problems(state: GameState, d, returned, player: int, attacker: PokemonInPlay) -> list[str]:
+    """v0.575: 返すダメージのお上品攻撃の決定の続きの情報（``kernel.ReturnedReductionRequest.entry``）。返す側はワザを使ったプレイヤーの相手で、返すポケモンはその場にいて、その名前の
+    送る効果をちょうど 1 つ持つ。今の番のワザの宣言のあとに、その量を返すと決まったログ（``retaliation``・``reflect_shield_damage``）がある。受けるのはワザを使ったポケモン。"""
+    from .resolution.kernel import carried_instances
+
+    if not (isinstance(returned, tuple) and len(returned) == 7) or not isinstance(d.context_value("boundary"), int):
+        return [f"減らす量の決定の返すダメージの続きの情報 {returned!r} が正しくない・続ける要素の位置がない"]
+    owner, pid, name, _received, card_id, attack_index, amount = returned
+    located = state.find_pokemon(pid)
+    if owner != 1 - player or located is None or located[0] != owner or len(carried_instances(state, owner, located[1], name)) != 1:
+        return [f"減らす量の決定の返すポケモン {pid!r} が、相手の場にいない・返す効果 {name!r} を 1 つ持っていない"]
+    recent = _events_since_turn_start(state)
+    since = recent[:next((i for i, e in enumerate(recent) if e["kind"] == "attack"), len(recent))]
+    if not any(e["kind"] in ("retaliation", "reflect_shield_damage") and (e.get("player"), e.get("pokemon_id"), e.get("amount"), e.get("attacker_pokemon_id"))
+               == (owner, pid, amount, attacker.pokemon_id) and e.get("effect") == str(AttackKey(card_id, attack_index)) for e in since):
+        return [f"減らす量の決定の返すダメージ {amount}（ポケモン {pid}）を返すと決まったログがない"]
+    if d.context_value("base") != amount or d.context_value("receiver") != attacker.pokemon_id:
+        return ["減らす量の決定の基本となるダメージ・受けるポケモンが、返すダメージの続きの情報と違う"]
+    return []
+
+
 def _damage_reduction_decision_problems(state: GameState, d, player: int, attacker: PokemonInPlay) -> list[str]:
     """v0.66（docs/optional-trainers-v0.66.md 2 章）: お上品攻撃の減らす量の決定（``DAMAGE_REDUCTION``）。決めるのはワザを使ったプレイヤー、選ぶのは 1 つ。受けるポケモンは
     相手の対戦ポケモンで、続きの情報の基本となるダメージ・前に選んだ順番から今の場で計算し直すと、減らす量の決定が要り（``damage.DamageReductionRequired``）、選べるものが
-    その選べる量と同じ。ワザを使ったポケモンに、お上品攻撃（``reduces_attack_damage``）がついている。"""
+    その選べる量と同じ。ワザを使ったポケモンに、お上品攻撃（``reduces_attack_damage``）がついている。
+
+    v0.575（docs/polite-attack-decisions-v0.575.md）: 順に与えるダメージの並び（``bench_guard``）なら、並びの最初が続きの情報の受けるポケモンへのダメージ。返すダメージ
+    （``returned_reduction``）なら、決めるのは返す側で、受けるのがワザを使ったポケモン。"""
     from .damage import DamageReductionRequired
     from .effects import (
         OPPONENT_ACTIVE,
@@ -7146,6 +7170,16 @@ def _damage_reduction_decision_problems(state: GameState, d, player: int, attack
 
     context = dict(d.context)
     base, target = context.get("base"), context.get("target")
+    listed, returned = context.get("bench_guard"), context.get("returned_reduction")
+    if listed is not None and not (isinstance(listed, tuple) and len(listed) == 3 and listed[0]
+                                   and tuple(listed[0][0][:4]) == (target, context.get("receiver"), base, context.get("weakness_resistance"))):
+        return [f"減らす量の決定の運ぶ並び {listed!r} の最初が、続きの情報のダメージではない"]
+    if returned is not None:
+        problems = _returned_reduction_problems(state, d, returned, player, attacker)
+        if problems:
+            return problems
+        # 返すダメージの向き（返す側のポケモン → ワザを使ったポケモン）で、同じに確かめる
+        player, attacker = returned[0], state.find_pokemon(returned[1])[1]
     if d.player != player or (d.min_choices, d.max_choices) != (1, 1):
         return [f"減らす量の決定を決めるのがプレイヤー {d.player}・選ぶ数 {(d.min_choices, d.max_choices)}（ワザを使ったプレイヤー {player}・1 つのはず）"]
     if target != OPPONENT_ACTIVE or type(base) is not int:
@@ -7159,11 +7193,14 @@ def _damage_reduction_decision_problems(state: GameState, d, player: int, attack
     copied = context.get("copied")
     use = d.context_value("use")
     key = AttackKey(*copied) if copied is not None else AttackKey(use[2], use[3])
+    if returned is not None:
+        key = AttackKey(*returned[4:6])
     orders = {k: tuple(v) for k, v in context.get("orders", ())}
     collected = attack_damage_modifiers(state, attacker, receiver, attack=key, attack_status=frozenset(context.get("attack_status", ())),
                                         exclude=_ignored_scope(context))
-    collected = _with_attack_power(state, context, attacker, key, target, collected)  # v0.88
-    coin = context.get("stadium_coin")
+    if returned is None:  # ワザといっしょに使った特殊能力・スタジアムのコインは、宣言したワザのダメージだけ（``kernel.attack_modifiers_of``）
+        collected = _with_attack_power(state, context, attacker, key, target, collected)  # v0.88
+    coin = context.get("stadium_coin") if returned is None else None
     if coin is not None and coin[1]:
         collected = (*collected, stadium_coin_modifier(state, coin[0]))
     try:

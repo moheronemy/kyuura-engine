@@ -148,6 +148,7 @@ class Resolution:
         # v0.368（docs/play-convention-tr77-v0.368.md）: 返すダメージの枠の窓で、送る効果を持ち主が選んだ順に処理している途中の枠（なければ None。決定をまたぐときは続きの情報の
         # 枠の値 ``returned`` で運ぶ）と、窓の途中で決定を出せるか（``programs.fire_or_suspend`` の中だけ真。v0.13 の約束の実装が処理の途中で開く窓では偽）
         self.returned: FrameState | None = None
+        self.returned_reduction: tuple | None = None  # v0.575: 返すダメージのお上品攻撃の答えのあと、続きから処理する (続きの情報, 減らす量)
         self.secrete_bench: tuple | None = None  # v0.524: 「どくをだす」の控えへのダメージの［ベンチガード］の答えのあと、続きから処理する (続きの情報, 答え)
         self.window_decisions = False
         self.deferred_choice: int | None = None  # v0.285: 次に処理する送る効果を持つポケモン（決定 ``DEFERRED_ORDER`` の答え）
@@ -1300,13 +1301,31 @@ def dark_pulse_voided(res: Resolution, fs: FrameState, attacker: PokemonInPlay, 
     _dark_pulse_coins(res, fs, attacker, receiver, holders, copies_lookup)
 
 
+def reduction_outcomes(choices, compute) -> list[int]:
+    """先読みで試す、お上品攻撃の減らす量（v0.66。v0.575 で分けた）: ``compute(量)`` の結果（最終ダメージ・2 段階で終えるか・そのあとの決定の要否）が同じものは、いちばん小さい量だけ。"""
+    seen: dict = {}
+    for amount in choices:
+        try:
+            calc = compute(amount)
+            key = ("final", calc.final, calc.stopped_after_step_2, calc.nonpositive_alternative)
+        except DamageOrderRequired as order:
+            key = ("order", amount, order.step)  # 順番の決定が要る量は、まとめずに試す
+        except DamageOptionRequired:
+            key = ("option", amount)  # v0.119: 受けるポケモンの使うかを選ぶ効果の決定が要る量も、まとめずに試す
+        seen.setdefault(key, amount)
+    return list(seen.values())
+
+
 def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_extra: dict | None = None, pokemon_id: int | None = None,
                 weakness_resistance: bool = True, orders: dict[int, tuple[int, ...]] | None = None,
                 order_decision: bool = False, resistance: bool = True, defender_effects: bool = True,
                 guard: tuple[int, ...] | None = None, guard_suspend: bool = False, reduction: int | None = None,
                 ignore_scope: str = IGNORE_HELD, private_amount: bool = False, optional: bool | None = None,
-                optional_decision: bool = False) -> DamageResult:
+                optional_decision: bool = False, reduction_decision: bool = False) -> DamageResult:
     """ワザの分類のダメージの要素 1 つ（v0.13 の ``deal_attack_damage`` と同じ結果・ログ・乱数）。
+
+    v0.575: ``reduction_decision`` なら、お上品攻撃の減らす量を、順番の決定を出せない呼ぶ側（順に与えるダメージの並び・返すダメージ）でも聞ける（状態を変える前に
+    ``damage.DamageReductionRequired`` を投げる。先読みは、ここで量を選んで続ける）。
 
     v0.31: ``target`` が ``OPPONENT_BENCH`` なら ``pokemon_id`` の相手の控えポケモン（プラスパワーは変えない。``attack_damage_modifiers`` の
     ``bench``）。v0.33: ``SELF_BENCH`` なら自分の控えポケモン（計算は相手の控えと同じ）。``weakness_resistance`` が False なら弱点・抵抗力を計算しない（「「弱点・抵抗力」に関係なく」。ログに ``ignore_weakness_resistance``）。
@@ -1451,14 +1470,19 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
             raise res.question("damage_step_order", f"ポケモン {attacker.pokemon_id}・{need.step} 段階の効果 {[m.label for m in need.modifiers]}") from None
         except DamageReductionRequired as need:
             # v0.66（docs/optional-trainers-v0.66.md 2 章）: お上品攻撃の「のぞむなら、そのダメージを好きなだけ小さくしてよい」（5 段階）。0 より小さくすることで結果が
-            # 変わるなら CA1。減らせるダメージがなければ（5 段階で 0 以下）決定を出さずに減らさない。決定を出せる呼ぶ側（ワザのダメージの要素）に返し、出せない呼ぶ側
-            # （返す効果のダメージ）ではエンジンの未対応として止める
+            # 変わるなら CA1。減らせるダメージがなければ（5 段階で 0 以下）決定を出さずに減らさない。決定を出せる呼ぶ側（ワザのダメージの要素。v0.575:
+            # 順に与えるダメージの並び・返す効果のダメージも）に返し、出せない呼ぶ側ではエンジンの未対応として止める
             if need.below_zero:
                 raise res.question("charity_below_zero", f"ポケモン {attacker.pokemon_id}・5 段階のダメージ {need.value}") from None
             if len(need.choices) == 1:
                 reduction = 0
                 continue
-            if order_decision and frame.kind is FrameKind.ATTACK:
+            if reduction_decision and res.dry_run:
+                # v0.575: 先読みは、計算の結果が違う量をすべて試す（決定を出す呼ぶ側にもどさずに、ここで選んで続ける）
+                reduction = res.oracle.choose(reduction_outcomes(need.choices, lambda amount: compute_damage(
+                    state, attacker, receiver, base, modifiers, weakness_resistance=weakness_resistance, orders=orders, resistance=resistance, reduction=amount)))
+                continue
+            if reduction_decision or order_decision and frame.kind is FrameKind.ATTACK:
                 raise
             raise res.question("damage_reduction_decision", f"ポケモン {attacker.pokemon_id}・{frame.kind.value} の枠のダメージ {need.value}") from None
         except DamageOptionRequired as need:
@@ -1466,6 +1490,7 @@ def deal_damage(res: Resolution, fs: FrameState, target: str, base: int, *, log_
             if need.reason == OPTION_AMBIGUOUS:
                 raise res.question("damage_option_timing", f"ポケモン {receiver.pokemon_id}・使わない計算の最終ダメージ {sorted(need.finals)}") from None
             if optional_decision and frame.kind is FrameKind.ATTACK:
+                need.reduction = reduction
                 raise
             raise res.question("damage_option_element", f"ポケモン {receiver.pokemon_id}・{frame.kind.value} の枠のダメージ（{need.value}）") from None
     if calc.nonpositive_differs:
@@ -1825,10 +1850,7 @@ def reflect_damage_to_damage_source(res: Resolution, fs: FrameState, deferred: D
     if state.players[1 - instance.owner].active is not attacker:
         raise RuntimeError(f"「リフレクトシールド」のダメージの相手が、ワザを使ったポケモン {attacker.pokemon_id} ではない（エンジンの不具合）")
     state.add_event("reflect_shield_damage", **base, amount=shield.amount)
-    child = res.open_frame(FrameKind.RETALIATION, parent=fs.frame.id, player=instance.owner, source_pid=instance.pokemon_id, attack_key=key)
-    child.origin = instance
-    deal_damage(res, child, OPPONENT_ACTIVE, shield.amount, log_extra={"retaliation": True, "effect": str(key), "pokemon_id": attacker.pokemon_id})
-    fire_returned(res, child)
+    _deal_returned_damage(res, fs, deferred, attacker, key, shield.amount)
 
 
 def _damage_outcome(compute, orders, reduction, optional=None):
@@ -2569,10 +2591,41 @@ def attack_damage_to_damage_source(res: Resolution, fs: FrameState, deferred: De
         state.add_event("retaliation", **base, amount=amount)
     else:
         state.add_event("retaliation", **base, amount=amount, basis=effect.basis, received_damage=deferred.received, **scaled)
+    _deal_returned_damage(res, fs, deferred, attacker, key, amount)
+
+
+class ReturnedReductionRequest(Exception):
+    """v0.575（docs/polite-attack-decisions-v0.575.md）: 返すダメージの、お上品攻撃の減らす量を、返す側に聞く（呼ぶ側の ``programs.fire_or_suspend`` が決定 ``DAMAGE_REDUCTION`` を出し、答えの
+    あとに ``resume_returned_reduction`` で続ける）。``entry`` は (返す側, 返すポケモンの番号, 効果の定義の名前, 受けたダメージ, 返すワザのカード, ワザの位置, 基本となるダメージ)。"""
+
+    def __init__(self, need: DamageReductionRequired, entry: tuple, receiver: int):
+        super().__init__(entry)
+        self.need = need
+        self.entry = entry
+        self.receiver = receiver
+
+
+def _deal_returned_damage(res: Resolution, fs: FrameState, deferred: Deferred, attacker: PokemonInPlay, key: AttackKey, amount: int, reduction: int | None = None) -> None:
+    """返す効果の枠（ワザの分類）を起こし、``attacker`` に ``amount`` を基本となるダメージとして与え、その枠の窓を処理する。v0.575: 返すポケモンにお上品攻撃がついていれば、減らす量を聞く
+    （``reduction`` は決めた量）。聞けるのは、ワザの枠の窓から返すとき（``res.window_decisions``）だけ。"""
+    instance = deferred.instance
     child = res.open_frame(FrameKind.RETALIATION, parent=fs.frame.id, player=instance.owner, source_pid=instance.pokemon_id, attack_key=key)
     child.origin = instance
-    deal_damage(res, child, OPPONENT_ACTIVE, amount, log_extra={"retaliation": True, "effect": str(key), "pokemon_id": attacker.pokemon_id})
+    try:
+        deal_damage(res, child, OPPONENT_ACTIVE, amount, log_extra={"retaliation": True, "effect": str(key), "pokemon_id": attacker.pokemon_id}, reduction=reduction,
+                    reduction_decision=res.window_decisions and fs.frame.kind is FrameKind.ATTACK)
+    except DamageReductionRequired as need:
+        raise ReturnedReductionRequest(need, (instance.owner, instance.pokemon_id, instance.definition.name, deferred.received, key.card_id, key.attack_index, amount),
+                                       attacker.pokemon_id) from None
     fire_returned(res, child)
+
+
+def resume_returned_reduction(res: Resolution, fs: FrameState) -> None:
+    """v0.575: ``res.returned_reduction`` の続き。返す効果を作り直し（コイン・返すと決まったログは処理し直さない）、決めた量でダメージを与える。"""
+    (owner, pokemon_id, name, received, card_id, attack_index, amount), reduction = res.returned_reduction
+    res.returned_reduction = None
+    deferred = restore_deferred(res, fs, ((owner, pokemon_id, name, received),))[0]
+    _deal_returned_damage(res, fs, deferred, _damage_source(res, fs, "返すダメージ"), AttackKey(card_id, attack_index), amount, reduction)
 
 
 def power_confusion_to_damage_source(res: Resolution, fs: FrameState, deferred: Deferred) -> None:

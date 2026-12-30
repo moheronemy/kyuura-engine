@@ -85,7 +85,7 @@ from ..zones import return_attached_cards_to_hand
 from . import catalog as C
 from . import codec
 from .events import Activated, ElementStarted, FrameKind, Incoming, KnockedOutRecorded, Suspended, Window, WindowOpened
-from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, DeferredEffectRequest, DeferredOrderRequest, EnergyDrainRequest, Resolution, SecreteGuardRequest, SplitRequest, resume_secrete_bench, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_ordered, fire_pending, fire_returned, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
+from .kernel import IGNORE_HELD, IGNORE_RECEIVER_HELD, IGNORE_UNSTATED, BenchGuardRequest, DeferredEffectRequest, DeferredOrderRequest, EnergyDrainRequest, Resolution, ReturnedReductionRequest, SecreteGuardRequest, SplitRequest, resume_returned_reduction, resume_secrete_bench, check_simultaneous, deferred_order_lookup, knocked_out, deal_damage, fire_ordered, fire_pending, fire_returned, reaches, settle_scram, track_ko, type_question, weakness_resistance_matters
 from .kernel import DryRunComplete, effect_ko_entries, knock_out_by_effect, note_source_form, restore_effect_ko, time_travel_flipped
 from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DAMAGE_REDUCTION, ESP_REDO, KO_PREVENTION, NINJA_TRICK, REACTION_SWITCH
 from ..decisions import MAGMA_POOL_ENERGY, REACTION_ORDER, SPLIT_FROM_DECK
@@ -705,24 +705,7 @@ class AttackRun:
             # v0.87: 要素のあいだの決定（［ぶんれつ］・［だつりょくえき］など。``boundary`` は次に処理する要素の位置）のあとの要素が、前のダメージの要素の結果を
             # 名前で読む（「ダメージを与えた後、…」の ``after_damage`` など）なら、その結果を運ぶ。読まなければ書かない（v0.86 までの決定の形は変えない）
             used_later = {value for later in self.program[boundary:] for value in _result_names(later)}
-            # v0.109: 受けるときのコインで防ぐ期限つきの効果で受けなかった結果だけ、その効果の種類（``DamageResult.guard``）を加える（ほかは v0.108 までと同じ形。``carried_values``）
-            damage = tuple(sorted((name, result.carried_values()) for name, result in self.fs.results.items()
-                                  if isinstance(result, E.DamageResult) and name in used_later))
-            if damage:
-                extra += (("damage_results", damage),)
-            # v0.499: 与えたダメージの合計（「ダークドレイン」の ``DealtTotal``）も運ぶ。v0.498 までは運ばず、［ぶんれつ］などの決定のあとに内部エラー（``KeyError``）になっていた
-            totals = tuple(sorted((name, result.dealt) for name, result in self.fs.results.items() if isinstance(result, DealtTotal) and name in used_later))
-            if totals:
-                extra += (("dealt_totals", totals),)
-            # v0.447（docs/decision-carried-results-v0.447.md）: 入れ替えて出た控えポケモンの番号（``ForceSwitch``。「ベトベトハンド」「からめとる」の ``Status.after_switch``）と、
-            # 並びの最初の確かめの結果（``SelfStatusCheck``。「ポイズンパワー」の ``Status.if_result``）も運ぶ。v0.446 までは運ばず、［やけのこり］の決定のあとにどく・マヒを
-            # 黙って省き、［ぶんれつ］などの決定のあとは内部エラー（``KeyError``）になっていた
-            switched = tuple(sorted((name, result) for name, result in self.fs.results.items() if type(result) is int and name in used_later))
-            if switched:
-                extra += (("switched_results", switched),)
-            checked = tuple(sorted((name, int(result)) for name, result in self.fs.results.items() if type(result) is bool and name in used_later))
-            if checked:
-                extra += (("checked_results", checked),)
+            extra += _carried_results(self, used_later)
         if kind in (DAMAGE_STEP_ORDER, DAMAGE_REDUCTION, DAMAGE_OPTION) and "element" in dict(extra):
             # v0.513（docs/decision-after-discard-v0.513.md）: ダメージの要素の決定のあとの要素が、前のトラッシュの結果を名前で読むなら、その結果を運ぶ（読まなければ書かない。
             # v0.512 までの決定の形は変えない）。v0.512 までは、この並びではエンジンの未対応として止めていた
@@ -731,6 +714,8 @@ class AttackRun:
                                      if isinstance(result, Discarded) and name in used_later))
             if discarded:
                 extra += (("discarded_results", discarded),)
+            # v0.575（docs/polite-attack-decisions-v0.575.md）: 前の要素のほかの結果も、境目の決定と同じ形で運ぶ。v0.574 までは、この並びではエンジンの未対応として止めていた
+            extra += _carried_results(self, used_later)
         esp = dict(extra).get("esp")
         if esp is not None:
             # v0.113: ナツメのESPのやり直しのあとにもう一度処理する要素（とそのあと）が、前の要素の結果を名前で読むなら、その結果を運ぶ（読まなければ書かない。v0.112 までの決定の形は
@@ -800,6 +785,21 @@ class AttackRun:
         self.res.trace.record(Suspended("attack", kind, player))
 
 
+def _carried_results(run: AttackRun, used_later: set[str]) -> tuple:
+    """決定のあとの要素が名前で読む（``used_later``）、前の要素の結果の、続きの情報（``AttackRun.restore`` がもどす。なければ空で、決定の形は変わらない）。"""
+    results = [(name, result) for name, result in run.fs.results.items() if name in used_later]
+    # v0.109: 受けるときのコインで防ぐ期限つきの効果で受けなかった結果だけ、その効果の種類（``DamageResult.guard``）を加える（ほかは v0.108 までと同じ形。``carried_values``）
+    damage = tuple(sorted((name, result.carried_values()) for name, result in results if isinstance(result, E.DamageResult)))
+    # v0.499: 与えたダメージの合計（「ダークドレイン」の ``DealtTotal``）も運ぶ。v0.498 までは運ばず、［ぶんれつ］などの決定のあとに内部エラー（``KeyError``）になっていた
+    totals = tuple(sorted((name, result.dealt) for name, result in results if isinstance(result, DealtTotal)))
+    # v0.447（docs/decision-carried-results-v0.447.md）: 入れ替えて出た控えポケモンの番号（``ForceSwitch``。「ベトベトハンド」「からめとる」の ``Status.after_switch``）と、
+    # 並びの最初の確かめの結果（``SelfStatusCheck``。「ポイズンパワー」の ``Status.if_result``）も運ぶ。v0.446 までは運ばず、［やけのこり］の決定のあとにどく・マヒを
+    # 黙って省き、［ぶんれつ］などの決定のあとは内部エラー（``KeyError``）になっていた
+    switched = tuple(sorted((name, result) for name, result in results if type(result) is int))
+    checked = tuple(sorted((name, int(result)) for name, result in results if type(result) is bool))
+    return tuple((key, values) for key, values in (("damage_results", damage), ("dealt_totals", totals), ("switched_results", switched), ("checked_results", checked)) if values)
+
+
 KO_PREVENTION_ELEMENT_PATH = "attack_element_target"  # v0.383: G37 の続行規約の経路（HP 以上になったポケモンが、同じワザの要素の対象になる。FB1・KS1 の規約と同じ時点）
 
 
@@ -835,7 +835,7 @@ def run_elements(run: AttackRun, start: int) -> bool:
     ワザとして使う）、その並びの最初から処理する。"""
     res = run.res
     index = start
-    if (res.returned is not None or res.secrete_bench is not None) and fire_or_suspend(run, index):
+    if (res.returned is not None or res.secrete_bench is not None or res.returned_reduction is not None) and fire_or_suspend(run, index):
         return True  # v0.368: 決定のあとの、返すダメージの枠の残りの送る効果（ワザの枠の残りと、次の要素より先に処理する）
     while True:
         if run.redirect is not None:
@@ -918,6 +918,8 @@ def fire_or_suspend(run: AttackRun, index: int) -> bool:
     try:
         if res.secrete_bench is not None:
             resume_secrete_bench(res, fs)  # v0.524
+        if res.returned_reduction is not None:
+            resume_returned_reduction(res, fs)  # v0.575
         if res.returned is not None:
             fire_returned(res, res.returned)
         lookup = deferred_order_lookup(res, fs)
@@ -937,6 +939,12 @@ def fire_or_suspend(run: AttackRun, index: int) -> bool:
         request = need.request
         run.suspend(kind=BENCH_GUARD, player=request.owner, options=list(request.options), min_choices=0, max_choices=request.max_choices, carry=True,
                     extra=(("boundary", index), ("secrete", need.entry)) + request.extra())
+        return True
+    except ReturnedReductionRequest as request:
+        # v0.575: 返すダメージの、お上品攻撃の減らす量。続きの情報の "returned_reduction" は ``ReturnedReductionRequest.entry``
+        run.suspend(kind=DAMAGE_REDUCTION, player=request.entry[0], options=tuple(request.need.choices), carry=True,
+                    extra=(("boundary", index), ("returned_reduction", request.entry), ("base", request.entry[-1]), ("target", OPP), ("receiver", request.receiver),
+                           ("value", request.need.value), ("reducers", tuple(m.source for m in request.need.modifiers))))
         return True
     except EnergyDrainRequest as request:
         run.suspend(kind=ENERGY_DRAIN_DISCARD, player=request.entry[0], options=list(request.options), min_choices=1, max_choices=1, carry=True,
@@ -1259,21 +1267,27 @@ def ninja_trick_leave_question(run: AttackRun, pokemon: PokemonInPlay) -> None:
 
 
 def guarded_damages(run: AttackRun, element: Element, entries, after: Any = None, record: bool = False, *, guard: tuple[int, ...] | None = None,
-                    optional: bool | None = None) -> bool:
+                    optional: bool | None = None, reduction: int | None = None) -> bool:
     """控えポケモンへのダメージを順に与える（``entries`` は (受けるもの, ポケモンの番号, 基本となるダメージ, 弱点・抵抗力を計算するか) の並び）。［ベンチガード］の決定が要るときは、
     残りの並び（今のダメージを含む）・要素の続き（``after``）を続きの情報で運び、決定を出して True を返す（``resume_guarded`` で続ける）。``record`` なら、要素の結果に
     最後のダメージの結果を置く。
 
     v0.119: 受ける控えポケモンの 8 段階の使うかを選ぶ効果（［シェルアーマー］。``damage.DamageOptionRequired``）も、同じ形で決定（``DAMAGE_OPTION``。決めるのは受けるポケモンの持ち主）を
     出す（p.321 の計算の中なので［ベンチガード］の決定より先）。``guard``・``optional`` は運んだ並びの最初のダメージの答え（決めた答えは、そのダメージのあとの［ベンチガード］の決定の
-    続きにも運ぶ）。先読みでは、使う・使わないの両方を試す。"""
+    続きにも運ぶ）。先読みでは、使う・使わないの両方を試す。
+
+    v0.575: 並びの中の相手の対戦ポケモンへのダメージで、お上品攻撃の減らす量も聞く（決定 ``DAMAGE_REDUCTION``。``reduction`` は最初のダメージの決めた量。使うかを選ぶ効果の決定が
+    そのあとに要れば、量も運ぶ）。"""
     entries = tuple(tuple(entry) for entry in entries)
     for i, entry in enumerate(entries):
         kind, pid, base, wr = entry[:4]
-        first_guard, first_optional = (guard, optional) if i == 0 else (None, None)
+        first_guard, first_optional, first_reduction = (guard, optional, reduction) if i == 0 else (None, None, None)
         try:
             result = deal_damage(run.res, run.fs, kind, base, pokemon_id=pid, weakness_resistance=bool(wr), guard=first_guard, guard_suspend=True,
-                                 optional=first_optional, optional_decision=True, **_ignored_effects(entry))
+                                 optional=first_optional, optional_decision=True, reduction=first_reduction, reduction_decision=True, **_ignored_effects(entry))
+        except DamageReductionRequired as need:
+            suspend_listed_reduction(run, need, entries[i:], after, int(record))
+            return True
         except BenchGuardRequest as request:
             chosen = (("optional", int(first_optional)),) if first_optional is not None else ()
             run.suspend(kind=BENCH_GUARD, player=request.owner, options=list(request.options), min_choices=0, max_choices=request.max_choices, carry=True,
@@ -1281,14 +1295,24 @@ def guarded_damages(run: AttackRun, element: Element, entries, after: Any = None
             return True
         except DamageOptionRequired as need:
             if run.res.dry_run:
-                return guarded_damages(run, element, entries[i:], after, record, optional=run.res.oracle.choose([False, True]))
+                return guarded_damages(run, element, entries[i:], after, record, optional=run.res.oracle.choose([False, True]), reduction=need.reduction)
             owner, receiver = run.state.find_pokemon(pid)
+            reduced = (("reduction", first_reduction),) if first_reduction is not None else ()
             run.suspend(kind=DAMAGE_OPTION, player=owner, options=(receiver.pokemon_id,), min_choices=0, max_choices=1, carry=True,
-                        extra=(("element", run.index), ("bench_guard", (entries[i:], after, int(record))), *_option_extra(need)))
+                        extra=(("element", run.index), ("bench_guard", (entries[i:], after, int(record))), *reduced, *_option_extra(need)))
             return True
         if record:
             run.fs.results[element.name] = result
     return False
+
+
+def suspend_listed_reduction(run: AttackRun, need: DamageReductionRequired, entries: tuple, after: Any, record: int) -> None:
+    """v0.575: 順に与えるダメージの並び ``entries`` の最初（相手の対戦ポケモン）の、お上品攻撃の減らす量の決定を、ワザを使ったプレイヤーに出す。続きの情報は、並びの決定の
+    ``bench_guard`` と、``suspend_damage_reduction`` と同じ項目。"""
+    kind, pid, base, wr = entries[0][:4]
+    run.suspend(kind=DAMAGE_REDUCTION, player=run.player, options=tuple(need.choices), carry=True,
+                extra=(("element", run.index), ("bench_guard", (entries, after, record)), ("base", base), ("target", kind), ("receiver", pid),
+                       ("weakness_resistance", bool(wr)), ("value", need.value), ("reducers", tuple(m.source for m in need.modifiers))))
 
 
 def resume_guarded(run: AttackRun, element: Element, decision: PendingDecision, choices: tuple[int, ...]) -> None:
@@ -1299,12 +1323,15 @@ def resume_guarded(run: AttackRun, element: Element, decision: PendingDecision, 
         element.resume(run, decision, choices)
         return
     entries, after, record = run.carried["bench_guard"]
-    if decision.kind == DAMAGE_OPTION:
-        guard, optional = None, bool(choices)
+    reduction = None
+    if decision.kind == DAMAGE_REDUCTION:
+        guard, optional, reduction = None, None, choices[0]
+    elif decision.kind == DAMAGE_OPTION:
+        guard, optional, reduction = None, bool(choices), run.carried.get("reduction")
     else:
         carried = run.carried.get("optional")
         guard, optional = tuple(choices), (None if carried is None else bool(carried))
-    if guarded_damages(run, element, entries, after, bool(record), guard=guard, optional=optional):
+    if guarded_damages(run, element, entries, after, bool(record), guard=guard, optional=optional, reduction=reduction):
         return
     element.after_guarded(run, after)
 
@@ -1680,7 +1707,7 @@ class Element:
 
     def decides(self, kind: str) -> bool:
         """決定の種類 ``kind`` を出す要素か（再開する要素を決定の種類から探す。v0.16b から要素が答える）。v0.65: 控えポケモンへのダメージの要素は［ベンチガード］の決定も出す。"""
-        return (self.decision_kind is not None and self.decision_kind == kind) or (kind in (BENCH_GUARD, DAMAGE_OPTION) and self.guards_bench)
+        return (self.decision_kind is not None and self.decision_kind == kind) or (kind in (BENCH_GUARD, DAMAGE_OPTION, DAMAGE_REDUCTION) and self.guards_bench)
 
     # v0.499: ［ベンチガード］の決定のあとを、この要素の ``resume`` が続けるか（要素の結果を自分で合計する「ダークドレイン」。既定は ``resume_guarded`` の共通の処理）
     resumes_guard: ClassVar[bool] = False
@@ -2525,13 +2552,12 @@ def suspend_step_order(run: AttackRun, element: Element, need: DamageOrderRequir
     順番（``permutations``。``damage.step_orders``。決定の選べるもの i が permutations[i]）を書く。ダメージはまだ与えていない（受けるときの効果・
     「とうめい」は、順番を決めたあとの計算で評価する）。
 
-    決定をまたいで運べるのは、ワザ全体のコインと枠の値（``AttackRun.suspend`` の ``carry``）だけなので、この要素より前の要素がダメージを与えて
-    いる（``applied``・``evaded``）か、前の要素の結果をこの要素より後の要素が使う並びでは、決定を出せない（エンジンの未対応として v0.34 と同じ
-    問い ``damage_step_order`` で止める。今の対応カードでは起こらない）。"""
+    決定をまたいで、ワザ全体のコイン・枠の値（``AttackRun.suspend`` の ``carry``）と、後の要素が使う前の要素の結果（v0.575。``_carried_results``）を運ぶ。運び方のない
+    種類の結果を後の要素が使う並びでは、決定を出せない（エンジンの未対応として v0.34 と同じ問い ``damage_step_order`` で止める。今の対応カードでは起こらない）。"""
     index = next((i for i, candidate in enumerate(run.program) if candidate is element), None)
     if index is None:
         raise RuntimeError("順番の決定を出すダメージの要素が、処理している要素の並びにない（エンジンの不具合）")
-    if run.fs.applied or run.fs.evaded or _uncarried_results_used_later(run, element, index):
+    if _uncarried_results_used_later(run, element, index):
         raise run.res.question("damage_step_order", f"ポケモン {run.fs.frame.source_pid}・{need.step} 段階の効果 {[m.label for m in need.modifiers]}"
                                                      "（前の要素の結果を決定のあとに運べない）")
     target = element_target(run, element)
@@ -2553,12 +2579,12 @@ def suspend_step_order(run: AttackRun, element: Element, need: DamageOrderRequir
 
 
 def _carry_check(run: AttackRun, element: Element, what: str) -> int:
-    """決定を出すダメージの要素の位置（v0.66。``suspend_step_order`` と同じ確かめ: 前の要素がダメージを与えた並び・前の要素の結果を後の要素が使う並びでは、決定を
-    またいで運べないので、エンジンの未対応として止める）。"""
+    """決定を出すダメージの要素の位置（v0.66。``suspend_step_order`` と同じ確かめ: 運び方のない種類の、前の要素の結果を後の要素が使う並びでは、決定を
+    またいで運べないので、エンジンの未対応として止める。v0.575: 前の要素がダメージを与えた並びでも決定を出す）。"""
     index = next((i for i, candidate in enumerate(run.program) if candidate is element), None)
     if index is None:
         raise RuntimeError(f"{what}の決定を出すダメージの要素が、処理している要素の並びにない（エンジンの不具合）")
-    if run.fs.applied or run.fs.evaded or _uncarried_results_used_later(run, element, index):
+    if _uncarried_results_used_later(run, element, index):
         raise run.res.question("damage_reduction_decision", f"ポケモン {run.fs.frame.source_pid}・{what}（前の要素の結果を決定のあとに運べない）")
     return index
 
@@ -2567,10 +2593,12 @@ def _uncarried_results_used_later(run: AttackRun, element: Element, index: int) 
     """決定を出す要素（位置 ``index``）より前の要素の結果のうち、あとの要素が名前で読み、続きの情報で運ばないものがあるか（v0.35 の確かめ）。v0.89: 先に選んだ個体
     （``ChosenTarget``。v0.83 から ``chosen_targets`` で運ぶ）・色（``ChosenColor``。v0.88 から ``chosen_colors`` で運ぶ）は運ぶので数えない（v0.88 までは数えていて、
     選んだ相手の対戦ポケモンへのダメージ・ひかるライチュウの「サンダースコール」の相手の対戦ポケモンへのダメージが順番・お上品攻撃の決定を出せず、エンジンの未対応で止まっていた）。
-    v0.513: 自分のエネルギーカードのトラッシュの結果（``Discarded``）も ``discarded_results`` で運ぶ（「かえんぐるま」の控えへのダメージ・「しゃくねつのほのお」の自分へのダメージが読む）。"""
+    v0.513: 自分のエネルギーカードのトラッシュの結果（``Discarded``）も ``discarded_results`` で運ぶ（「かえんぐるま」の控えへのダメージ・「しゃくねつのほのお」の自分へのダメージが読む）。
+    v0.575: ダメージの結果・与えたダメージの合計・入れ替えの結果・確かめの結果も運ぶ（``_carried_results``）。"""
     used_later = {value for later in run.program[index + 1:] for value in _result_names(later)}
     return any(name in used_later for name, value in run.fs.results.items()
-               if name != getattr(element, "name", None) and not isinstance(value, (ChosenTarget, ChosenColor, ChosenOption, Discarded)))  # v0.118: ChosenOption も運ぶ
+               if name != getattr(element, "name", None) and type(value) not in (int, bool)
+               and not isinstance(value, (ChosenTarget, ChosenColor, ChosenOption, Discarded, E.DamageResult, DealtTotal)))  # v0.118: ChosenOption も運ぶ
 
 
 def element_target(run: AttackRun, element: Element) -> str:
@@ -2582,7 +2610,7 @@ def element_target(run: AttackRun, element: Element) -> str:
 def reduction_answers(run: AttackRun, element: Element, base: int, orders: dict[int, tuple[int, ...]], need) -> list[int]:
     """先読みで試す減らす量（v0.66）: 選べる量のうち、計算の結果（最終ダメージ・2 段階で終えるか・6〜8 段階の順番の決定の要否）が同じものは、いちばん小さい量だけ。
     減らす量のあとの処理（「とうめい」・ダメージを受けたときの効果・きぜつ・返すダメージ）は、計算の結果だけを使う（``kernel.deal_damage``）。"""
-    from .kernel import attack_modifiers_of, compute_damage
+    from .kernel import attack_modifiers_of, compute_damage, reduction_outcomes
 
     state = run.state
     target = element_target(run, element)
@@ -2590,18 +2618,8 @@ def reduction_answers(run: AttackRun, element: Element, base: int, orders: dict[
     attacker = run.attacker()
     modifiers = with_coin_modifiers(run, target, attack_modifiers_of(run.res, run.fs.frame, attacker, receiver, target,
                                                                   defender_effects=getattr(element, "defender_effects", True)))
-    seen: dict = {}
-    for amount in need.choices:
-        try:
-            calc = compute_damage(state, attacker, receiver, base, modifiers, weakness_resistance=_counts_weakness(element), orders=orders or None,
-                                  resistance=element.resistance, reduction=amount)
-            key = ("final", calc.final, calc.stopped_after_step_2, calc.nonpositive_alternative)
-        except DamageOrderRequired as order:
-            key = ("order", amount, order.step)  # 順番の決定が要る量は、まとめずに試す
-        except DamageOptionRequired:
-            key = ("option", amount)  # v0.119: 受けるポケモンの使うかを選ぶ効果の決定が要る量も、まとめずに試す
-        seen.setdefault(key, amount)
-    return list(seen.values())
+    return reduction_outcomes(need.choices, lambda amount: compute_damage(state, attacker, receiver, base, modifiers, weakness_resistance=_counts_weakness(element),
+                                                                          orders=orders or None, resistance=element.resistance, reduction=amount))
 
 
 def _counts_weakness(element: Element) -> bool:
@@ -2649,12 +2667,12 @@ def resume_damage_reduction(run: AttackRun, element: Element, decision: PendingD
 def suspend_damage_option(run: AttackRun, element: Element, need: DamageOptionRequired, base: int, orders: dict[int, tuple[int, ...]], reduction: int | None) -> None:
     """v0.119（docs/damage-reactions-poison-sleep-v0.119.md 3 章）: 受けるポケモンの 8 段階の使うかを選ぶ効果（［シェルアーマー］）の決定（``DAMAGE_OPTION``）を、受けるポケモンの持ち主に
     出して止まる。選べるものは受けるポケモンの番号 1 つ（1 個: 使う・0 個: 使わない）。続きの情報は順番の決定と同じ形（要素の位置・基本となるダメージ（コインを投げ直さない）・前に選んだ
-    段階の順番・決めた減らす量・受けるポケモン）と、効果・8 段階の前のダメージ・使わないときの最終ダメージ。ダメージはまだ与えていない。前の要素がダメージを与えた並び・前の要素の
+    段階の順番・決めた減らす量・受けるポケモン）と、効果・8 段階の前のダメージ・使わないときの最終ダメージ。ダメージはまだ与えていない。運び方のない種類の、前の要素の
     結果をあとの要素が使う並びでは、決定をまたいで運べないので、エンジンの未対応として止める。"""
     index = next((i for i, candidate in enumerate(run.program) if candidate is element), None)
     if index is None:
         raise RuntimeError("使うかを選ぶ効果の決定を出すダメージの要素が、処理している要素の並びにない（エンジンの不具合）")
-    if run.fs.applied or run.fs.evaded or _uncarried_results_used_later(run, element, index):
+    if _uncarried_results_used_later(run, element, index):
         raise run.res.question("damage_option_element", f"ポケモン {run.fs.frame.source_pid}（前の要素の結果を決定のあとに運べない）")
     target = element_target(run, element)
     owner, receiver = receiver_of_target(run, target)
@@ -12931,12 +12949,15 @@ class CoinPerOpponentPokemon(Element):
                         for pokemon, face in zip(targets, flips.results) if face is HEADS)
         return self._deal(run, entries, 0)
 
-    def _deal(self, run: AttackRun, entries: tuple, total: int, guard: tuple[int, ...] | None = None) -> bool:
+    def _deal(self, run: AttackRun, entries: tuple, total: int, guard: tuple[int, ...] | None = None, reduction: int | None = None) -> bool:
         for i, (kind, pid, base, wr) in enumerate(entries):
             before = len(run.state.log)
             try:
                 result = deal_damage(run.res, run.fs, kind, base, pokemon_id=pid, weakness_resistance=bool(wr), guard=guard if i == 0 else None,
-                                     guard_suspend=True)
+                                     guard_suspend=True, reduction=reduction if i == 0 else None, reduction_decision=True)
+            except DamageReductionRequired as need:
+                suspend_listed_reduction(run, need, entries[i:], total, 0)  # v0.575
+                return True
             except BenchGuardRequest as request:
                 run.suspend(kind=BENCH_GUARD, player=request.owner, options=list(request.options), min_choices=0, max_choices=request.max_choices, carry=True,
                             extra=(("element", run.index), ("bench_guard", (entries[i:], total, 0))) + request.extra())
@@ -12948,7 +12969,8 @@ class CoinPerOpponentPokemon(Element):
 
     def resume(self, run: AttackRun, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         entries, total, _ = run.carried["bench_guard"]
-        self._deal(run, tuple(tuple(e) for e in entries), total, tuple(choices))
+        guard, reduction = (None, choices[0]) if decision.kind == DAMAGE_REDUCTION else (tuple(choices), None)
+        self._deal(run, tuple(tuple(e) for e in entries), total, guard, reduction)
 
     resumes_guard: ClassVar[bool] = True  # v0.499: ［ベンチガード］の答えのあとも、与えたダメージを合計に加えて、結果を残す
 

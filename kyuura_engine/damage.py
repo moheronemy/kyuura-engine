@@ -236,6 +236,7 @@ class DamageOptionRequired(RuntimeError):
         self.modifiers = modifiers
         self.value = value
         self.finals = finals
+        self.reduction: int | None = None  # v0.575: ここまでに決めた、お上品攻撃の減らす量（``kernel.deal_damage`` が書く）
         self.chooser = "defender"
         super().__init__(f"{step} 段階の使うかを選ぶ効果（{[m.label for m in modifiers]}）を使うかが渡されていない（{reason}。{value} ダメージ）")
 
