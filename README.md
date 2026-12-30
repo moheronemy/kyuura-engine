@@ -64,9 +64,10 @@
 
 <a id="現在の状態"></a>
 
-### 現在の状態（0.561.0。2026-12-30）
+### 現在の状態（0.562.0。2026-12-30）
 
-- **エンジン 0.561.0:** 相手の控えにうらのカード（マチスの秘策）がいるときの、ワザの確かめを速くしました。測った 3 つのワザでは約 7〜8 倍速くなりました。対戦の結果は変わりません。詳しくは [history-needed-memo-v0.561.md](docs/history-needed-memo-v0.561.md)。
+- **エンジン 0.562.0:** 無作為の対戦 20,000 局のうち、操作だけが断られた 223 局を調べ、続け方を決めるための一覧（AE1〜AE10）にまとめました。文書だけで、まだ決まっていません。詳しくは [play-stop-decision-sheet-v0.562.md](docs/play-stop-decision-sheet-v0.562.md)。
+- **0.561.0:** 相手の控えにうらのカード（マチスの秘策）がいるときの、ワザの確かめを速くしました。測った 3 つのワザでは約 7〜8 倍速くなりました。対戦の結果は変わりません。詳しくは [history-needed-memo-v0.561.md](docs/history-needed-memo-v0.561.md)。
 - **0.560.0:** わるいマルマインの「エナジーボム」は、控えに「たねポケモン」でないうらのカード（マチスの秘策）がいると、内部エラーで使えないことがありました。使えるようにしました。途中で控えがいなくなったら、残りのエネルギーカードはトラッシュします。詳しくは [energy-bomb-face-down-v0.560.md](docs/energy-bomb-face-down-v0.560.md)。
 - **0.559.0:** 「ガスばくはつ」で相手の対戦ポケモンだけがきぜつし、代わりに出したうらのカードをトラッシュしたとき、番の終わりとポケモンチェックの前に出し直すようにしました（公式ルール p.311・p.313）。今までは、対戦が進まなくなったり、勝ち負けが変わったりすることがありました。詳しくは [face-down-replacement-single-v0.559.md](docs/face-down-replacement-single-v0.559.md)。
 - **0.558.0:** ひかるポケモンの姿になり、ミラクルエネルギーをつけたメタモンが、変身のもとのポケモンをワザできぜつさせると、内部エラーになってワザを使えませんでした。0.529.0 からの不具合です。使えるようにしました。詳しくは [miracle-energy-knockout-record-v0.558.md](docs/miracle-energy-knockout-record-v0.558.md)。
@@ -792,7 +793,8 @@
 - v0.558: ミラクルエネルギーをつけたメタモンが相手をきぜつさせると、内部エラーになるのを直す。 文書: [miracle-energy-knockout-record-v0.558.md](docs/miracle-energy-knockout-record-v0.558.md)
 - v0.559: 片方だけがきぜつしたときも、トラッシュしたうらのカードの代わりを、すぐに出し直す。 文書: [face-down-replacement-single-v0.559.md](docs/face-down-replacement-single-v0.559.md)
 - v0.560: うらのカードが控えにいるとき、「エナジーボム」が内部エラーになるのを直す。 文書: [energy-bomb-face-down-v0.560.md](docs/energy-bomb-face-down-v0.560.md)
-- v0.561（今のエンジンの版。`kyuura_engine` の版は 0.561.0）: 履歴の記録が要るかの答えを覚えて、うらのカードの確かめを速くする。 文書: [history-needed-memo-v0.561.md](docs/history-needed-memo-v0.561.md)
+- v0.561: 履歴の記録が要るかの答えを覚えて、うらのカードの確かめを速くする。 文書: [history-needed-memo-v0.561.md](docs/history-needed-memo-v0.561.md)
+- v0.562（今のエンジンの版。`kyuura_engine` の版は 0.562.0）: 無作為の対戦で操作だけが断られる場面の、決定用の一覧（AE1〜AE10）。 文書: [play-stop-decision-sheet-v0.562.md](docs/play-stop-decision-sheet-v0.562.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
