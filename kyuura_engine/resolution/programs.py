@@ -1494,6 +1494,7 @@ def transform_any_color(run: AttackRun, pokemon: PokemonInPlay, energy_type: Ene
 
 
 OWN_ATTACHED_UNITS_PATH = "own_attached_units"  # v0.357: 同じ規約の、「○」エネルギー（カードと書かない）の数を数える経路
+OWN_BENCH_CARDS_PATH = "own_bench_cards"  # v0.568（docs/play-convention-tr166-v0.568.md）: 同じ問いの続行規約の、自分の控えについている「○」エネルギーカードを数える・選ぶ経路
 OWN_ATTACHED_CARDS_PATH = "own_attached_cards"  # v0.333: RB1 の続行規約の経路（ワザを使ったポケモンについている「○」エネルギーカードを数える・選ぶ）
 
 
@@ -1511,7 +1512,10 @@ def rainbow_as_typed(run: AttackRun, pokemon: PokemonInPlay, energy_type: Energy
         if run.state.find_pokemon(pokemon.pokemon_id)[0] == run.player:
             return False
     elif pokemon.pokemon_id != run.fs.frame.source_pid:
-        return False
+        # v0.568: 「自分の控えポケモンについている「○」エネルギーカード」を選ぶ要素は、自分の控えも渡す
+        if path != OWN_ATTACHED_CARDS_PATH or run.state.find_pokemon(pokemon.pokemon_id)[0] != run.player:
+            return False
+        path = OWN_BENCH_CARDS_PATH
     lookup = continuation_for_path(run.state, QUESTIONS["rainbow_energy_type"].code, path)
     if lookup is None:
         return False

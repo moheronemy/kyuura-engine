@@ -264,6 +264,7 @@ from .effects import (
     legend_body_footprints,
     legend_body_goop_gas_problem,
     note_legend_body_stopped,
+    note_rainbow_max_hp,
     scare_cycle_problem,
     scared_by,
     legend_body_holders,
@@ -1031,6 +1032,7 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         circular = legend_body_goop_gas_problem(new)
         if circular is not None:
             raise UnsupportedError(*circular)
+        note_rainbow_max_hp(new)  # v0.568: RB1 の続行規約の記録（レインボーエネルギーで最大HPが大きくなっている）
         note_legend_body_stopped(new)  # v0.483: LB2 の続行規約の記録（使った時に効果を受けたポケモンが、バトル場にいる）
         circular = scare_cycle_problem(new)  # v0.119（IA1）: ［いあつ］と相手のベイビィポケモンの「モクモク」の循環（LB2 と同じ位置）
         if circular is not None:
