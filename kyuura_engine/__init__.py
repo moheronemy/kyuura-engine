@@ -76,7 +76,7 @@ from .state import (
     TrainerInUse,
 )
 
-__version__ = "0.575.0"
+__version__ = "0.576.0"
 
 __all__ = [
     "Asleep",
