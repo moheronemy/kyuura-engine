@@ -64,9 +64,10 @@
 
 <a id="現在の状態"></a>
 
-### 現在の状態（0.563.0。2026-12-30）
+### 現在の状態（0.564.0。2026-12-30）
 
-- **エンジン 0.563.0:** 「フラッシュ」で相手の山札がおもてになっていると、「にせオーキドの発明」でサイドを置きなおせないことがありました。置きなおせるようにしました。詳しくは [fake-oaks-invention-face-up-v0.563.md](docs/fake-oaks-invention-face-up-v0.563.md)。
+- **エンジン 0.564.0:** 錯乱ジムなどを通して使ったエネルギー回収・超エネルギー回収でも、0 枚を選べる（決定用の一覧の AE3）。プレイ用の続行規約 `PC-UP-TO-ZERO-CHOICE-ANY-USE@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR162@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr162-v0.564.md](docs/play-convention-tr162-v0.564.md)。
+- **0.563.0:** 「フラッシュ」で相手の山札がおもてになっていると、「にせオーキドの発明」でサイドを置きなおせないことがありました。置きなおせるようにしました。詳しくは [fake-oaks-invention-face-up-v0.563.md](docs/fake-oaks-invention-face-up-v0.563.md)。
 - **0.562.0:** 無作為の対戦 20,000 局のうち、操作だけが断られた 223 局を調べ、続け方を決めるための一覧（AE1〜AE10）にまとめました。文書だけで、まだ決まっていません。詳しくは [play-stop-decision-sheet-v0.562.md](docs/play-stop-decision-sheet-v0.562.md)。
 - **0.561.0:** 相手の控えにうらのカード（マチスの秘策）がいるときの、ワザの確かめを速くしました。測った 3 つのワザでは約 7〜8 倍速くなりました。対戦の結果は変わりません。詳しくは [history-needed-memo-v0.561.md](docs/history-needed-memo-v0.561.md)。
 - **0.560.0:** わるいマルマインの「エナジーボム」は、控えに「たねポケモン」でないうらのカード（マチスの秘策）がいると、内部エラーで使えないことがありました。使えるようにしました。途中で控えがいなくなったら、残りのエネルギーカードはトラッシュします。詳しくは [energy-bomb-face-down-v0.560.md](docs/energy-bomb-face-down-v0.560.md)。
@@ -796,7 +797,8 @@
 - v0.560: うらのカードが控えにいるとき、「エナジーボム」が内部エラーになるのを直す。 文書: [energy-bomb-face-down-v0.560.md](docs/energy-bomb-face-down-v0.560.md)
 - v0.561: 履歴の記録が要るかの答えを覚えて、うらのカードの確かめを速くする。 文書: [history-needed-memo-v0.561.md](docs/history-needed-memo-v0.561.md)
 - v0.562: 無作為の対戦で操作だけが断られる場面の、決定用の一覧（AE1〜AE10）。 文書: [play-stop-decision-sheet-v0.562.md](docs/play-stop-decision-sheet-v0.562.md)
-- v0.563（今のエンジンの版。`kyuura_engine` の版は 0.563.0）: おもての山札があっても、「にせオーキドの発明」でサイドを置きなおせるようにする。 文書: [fake-oaks-invention-face-up-v0.563.md](docs/fake-oaks-invention-face-up-v0.563.md)
+- v0.563: おもての山札があっても、「にせオーキドの発明」でサイドを置きなおせるようにする。 文書: [fake-oaks-invention-face-up-v0.563.md](docs/fake-oaks-invention-face-up-v0.563.md)
+- v0.564（今のエンジンの版。`kyuura_engine` の版は 0.564.0）: 錯乱ジムなどを通して使ったエネルギー回収・超エネルギー回収でも、0 枚を選べる（ER9・SR2）続行規約 `PC-UP-TO-ZERO-CHOICE-ANY-USE@1` と、開発用の集合 `CS-KYUURA-PLAY-TR162@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr162-v0.564.md](docs/play-convention-tr162-v0.564.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

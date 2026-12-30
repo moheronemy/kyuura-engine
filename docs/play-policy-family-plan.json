@@ -5810,6 +5810,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -6170,6 +6176,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -7304,6 +7316,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -7450,6 +7468,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -7713,6 +7737,12 @@
    "adopted_convention": [
     "PC-ENERGY-RETRIEVAL-ZERO",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -8833,6 +8863,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -10597,6 +10633,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -11174,6 +11216,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -12765,6 +12813,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -13805,6 +13859,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {
@@ -14308,6 +14368,12 @@
    "adopted_convention": [
     "PC-UP-TO-ZERO-CHOICE",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+     1
+    ]
    ]
   },
   {

@@ -1,0 +1,59 @@
+{
+ "format": "kyuura-play-convention-tr162/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr162-v0.564.md",
+ "branch": "claude/ae3-retrieval-zero-any-use-v0564",
+ "base_commit": "ff37069",
+ "engine_version": "0.564.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE3",
+  "statements": [
+   "案 A: どの使い方でも、0 枚を選べる。使うためにトラッシュしたカードはもどさない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-UP-TO-ZERO-CHOICE-ANY-USE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:04aba5d0f56a5a3463f608671930e7894598ed0e44eb618b3508b93f185ebbb0",
+  "scenes": [
+   "UNRESOLVED_ENERGY_RETRIEVAL_ZERO_CHOICE",
+   "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE",
+   "UNRESOLVED_DISCARD_ANY_NUMBER_ZERO",
+   "UNRESOLVED_ATTACH_FROM_DISCARD_ZERO",
+   "UNRESOLVED_DISCARD_UP_TO_ZERO",
+   "UNRESOLVED_HEAL_UP_TO_ZERO",
+   "UNRESOLVED_NIGHTLY_GARBAGE_RUN_ZERO_CHOICE",
+   "UNRESOLVED_POKEDEX_UP_TO_ZERO",
+   "UNRESOLVED_ROCKETS_TRAP_ZERO_CHOICE",
+   "UNRESOLVED_SUPER_ENERGY_RETRIEVAL_ZERO_CHOICE",
+   "UNRESOLVED_TRAINER_UP_TO_ZERO_CHOICE"
+  ],
+  "paths": [
+   "retrieval_any_use"
+  ],
+  "rulings": "ER9・SR2",
+  "record_fields": [
+   "player",
+   "available"
+  ],
+  "replaces": [
+   "PC-ENERGY-RETRIEVAL-ZERO",
+   "PC-UP-TO-ZERO-CHOICE"
+  ]
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR162",
+  "version": 1,
+  "digest": "sha256:045cf3008b722d86174bcfe2faec942b68d99bb20016cc8612b2cb8f18888a69",
+  "members": 115,
+  "based_on": "CS-KYUURA-PLAY-TR161@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
