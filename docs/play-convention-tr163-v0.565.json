@@ -1,0 +1,52 @@
+{
+ "format": "kyuura-play-convention-tr163/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr163-v0.565.md",
+ "branch": "claude/ae1-legend-body-remaining-v0565",
+ "base_commit": "54db8cc",
+ "engine_version": "0.565.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE1",
+  "statements": [
+   "案 A: 選べて使える。トレーナーは使ったことになり、そのポケモンへの効果だけが起こらない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-LEGEND-BODY-TRAINER-TARGET-ALL",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:456d7474a4469543ef1781ffa4fb7f73735f900e3f402e79d6955253905260e9",
+  "scenes": [
+   "UNRESOLVED_LEGEND_BODY_TRAINER_TARGET"
+  ],
+  "paths": [
+   "attached",
+   "special_condition",
+   "active_to_bench",
+   "energy_paid",
+   "coin_first",
+   "several_chosen"
+  ],
+  "rulings": "LB1",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "card"
+  ],
+  "replaces": "PC-LEGEND-BODY-TRAINER-TARGET"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR163",
+  "version": 1,
+  "digest": "sha256:964b451ce3d7d8eded330cfe6e9636e11d20777b6a95d5cad37c535c18057df9",
+  "members": 115,
+  "based_on": "CS-KYUURA-PLAY-TR162@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

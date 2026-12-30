@@ -2722,7 +2722,7 @@ def _resume_trainer(state: GameState, decision, choices: tuple[int, ...], contex
         _resolve_trainer(state, entry.effect, use, context)
         return
     chosen = tuple(c for c in choices if c in decision.context_value("legend_body_no_effect", ()))
-    if chosen:
+    if chosen and not entry.effect.legend_body_in_resume:  # v0.565: 2 匹以上を選べるトレーナーは、``resume`` がそのポケモンの分だけを除く
         # v0.260: 続行規約で選べるようにした、［でんせつのからだ］で効果を受けないポケモン・そのカードを選んだ。効果を与えずに使い終える（``resume`` を呼ばない）
         lookup = legend_body_no_effect_lookup(state, use)
         if lookup is None:
