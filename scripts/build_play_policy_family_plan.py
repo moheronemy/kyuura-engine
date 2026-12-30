@@ -2125,6 +2125,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_ALL_CLEAR_OTHER_EFFECTS'],
      'note': 'ZC1 の規約。色の記録は消し、続く効果は残す'},
 })
+# v0.577（docs/play-convention-tr172-v0.577.md）: 決定用の一覧（docs/face-down-lost-target-v0.574.md）の 4 章の［エネエネ］ の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-BUZZAP-LOST-TARGET-KNOCKED-OUT": {'on': '2026-12-30',
+     'by': 'user',
+     'version': '0.577.0',
+     'set': ['CS-KYUURA-PLAY-TR172', 1],
+     'document': 'docs/play-convention-tr172-v0.577.md',
+     'spec': 'docs/face-down-lost-target-v0.574.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-BUZZAP-LOST-TARGET-KNOCKED-OUT', 1],
+     'scenes': ['UNSUPPORTED_SECRET_PLAN_LOST_TARGET'],
+     'note': '［エネエネ］のつける先の場面だけの規約'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

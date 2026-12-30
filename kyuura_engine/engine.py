@@ -249,6 +249,7 @@ from .effects import (
     scram_restored_lookup,
     scram_slots,
     dormant_scram,
+    lost_target_lookup,
     scram_unsettled,
     scram_working,
     RETREAT_REACTION_TIMING_CODE,
@@ -1296,13 +1297,18 @@ def _reveal_face_down(state: GameState, cmd: RevealFaceDown, context: resolution
     resolution.after_power(state, context, knock_outs=False)
 
 
+def _lost_target_ready(state: GameState, effect, decision) -> bool:
+    """選んだうらのカード（マチスの秘策）がトラッシュしたあとの、残りの処理が決まっているか（v0.574。v0.577: 文面で決まらない効果は、続行規約があるとき）。"""
+    return effect is not None and (effect.lost_target_ready(decision) or lost_target_lookup(state, effect, decision) is not None)
+
+
 def _designate_answer(state: GameState, decision, choices: tuple[int, ...], effect) -> tuple[int, ...] | None:
     """v0.67: トレーナー・特殊能力・スタジアムの効果の決定の答えが、うらのカード（マチスの秘策）を効果の対象として指定したら、おもてにする（p.277 の解説の「効果の対象として
     指定されないかぎり、裏のままでOK」の裏）。選んだ場のポケモン（選べるものが場のポケモンの決定）と、選んだカードがついている場のポケモン（エネルギーカード・トレーナー
     カード）が指定した対象。
 
     - 本当のカードが「たねポケモン」なら、おもてにしてそのまま続ける（None）
-    - 「たねポケモン」でなく、そのあとの処理が決まっている効果（``effect.lost_target_ready``）なら、トラッシュして、残った対象の答えを返す（呼ぶ側は ``effect.resume_lost`` で続ける。
+    - 「たねポケモン」でなく、そのあとの処理が決まっている効果（``_lost_target_ready``）なら、トラッシュして、残った対象の答えを返す（呼ぶ側は ``effect.resume_lost`` で続ける。
       v0.574）。ほかは ``UNSUPPORTED_SECRET_PLAN_LOST_TARGET``（そのあとの処理を扱えない。おもてにする前に止める）"""
     from .observation import OPTION_MEANINGS
 
@@ -1324,7 +1330,7 @@ def _designate_answer(state: GameState, decision, choices: tuple[int, ...], effe
             if all(q is not located[1] for _, q in designated):
                 designated.append(located)
     lost = set()
-    can_lose = effect is not None and effect.lost_target_ready(decision)
+    can_lose = _lost_target_ready(state, effect, decision)
     for owner, pokemon in designated:
         if state.is_face_down(pokemon) and designate_face_down(state, owner, pokemon, by_player=decision.player, cause="effect",
                                                                 can_lose=can_lose) is None:
@@ -1342,7 +1348,7 @@ def _face_down_dead_choices(state: GameState, effect, acting: int | None) -> tup
     from .observation import OPTION_MEANINGS
 
     decision = state.decision
-    if not state.face_down_cards or decision is None or effect is not None and effect.lost_target_ready(decision) or OPTION_MEANINGS.get(decision.kind) != "pokemon":
+    if not state.face_down_cards or decision is None or _lost_target_ready(state, effect, decision) or OPTION_MEANINGS.get(decision.kind) != "pokemon":
         return ()
     dead = []
     for value in decision.options:
@@ -3104,8 +3110,7 @@ def _resume_power(state: GameState, decision, choices: tuple[int, ...], context:
     if kept is not None:
         # v0.574: 指定したうらのカードをおもてにしたら「たねポケモン」でなくトラッシュした。残った対象で続ける（いなければ終わる）
         state.add_event("secret_plan_target_lost", player=decision.player, power=str(use.key))
-        effect.resume_lost(state, use, decision, kept)
-        return _after_power_step(state, use, context, defer=True)
+        return _after_power_step(state, use, context, effect.resume_lost(state, use, decision, kept), defer=True)
     converted = effect.resume(state, use, decision, choices)  # v0.59: ［エネエネ］は使用後の処理への指示（``SelfKnockOutToEnergy``）を返す。ほかは None
     if isinstance(converted, reactions.Followup):
         # v0.86: ［うか］で山札から進化したあとの反応（［れんさしんか］）の段

@@ -6543,6 +6543,10 @@ class TrainerEffect:
         """v0.574（docs/face-down-lost-target-v0.574.md）: 決定 ``decision`` の答えで指定したうらのカードがトラッシュしたあとの、残りの処理（``resume_lost``）が決まっているか。"""
         return self.ends_on_lost_target or self.stays_in_play
 
+    def lost_target_path(self, decision: PendingDecision) -> str | None:
+        """v0.577: 残りの処理が文面で決まらず、続行規約（``lost_target_lookup``）があるときだけ続けるなら、その経路の名前。"""
+        return None
+
     def resume_lost(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]):
         """v0.574: 指定したうらのカードがトラッシュしたあとの、残りの処理。``choices`` は答えのうち、残った対象（いなくなったポケモンと、それについていたカードを除いたもの）。何もしなければ、効果は終わる。
         つけて使うトレーナーは、つける先がいないので、つけずにトラッシュする。"""
@@ -7913,8 +7917,13 @@ class PowerEffect:
         """v0.574: 決定 ``decision`` の答えで指定したうらのカードがトラッシュしたあとの、残りの処理（``resume_lost``）が決まっているか。"""
         return self.ends_on_lost_target
 
-    def resume_lost(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
-        """v0.574: 指定したうらのカードがトラッシュしたあとの、残りの処理。``choices`` は答えのうち、残った対象。何もしなければ、効果は終わる。"""
+    def lost_target_path(self, decision: PendingDecision) -> str | None:
+        """v0.577: 残りの処理が文面で決まらず、続行規約（``lost_target_lookup``）があるときだけ続けるなら、その経路の名前。"""
+        return None
+
+    def resume_lost(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]):
+        """v0.574: 指定したうらのカードがトラッシュしたあとの、残りの処理。``choices`` は答えのうち、残った対象。何もしなければ、効果は終わる。v0.577: 使用後の処理への指示
+        （``SelfKnockOutToEnergy``）を返せる。"""
         return None
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
@@ -15231,6 +15240,16 @@ def buzzap_color_options() -> tuple[list[int], dict[int, tuple[str, str]]]:
     return options, stops
 
 
+def lost_target_lookup(state: GameState, effect, decision: PendingDecision):
+    """v0.577（docs/play-convention-tr172-v0.577.md）: 決定 ``decision`` の答えで指定したうらのカード（マチスの秘策）がトラッシュしたあとの、文面で決まらない残りの処理を決める続行規約（経路は
+    ``effect.lost_target_path``）。なければ None。状態を変えない。"""
+    from .conventions import continuation_for_path
+    from .zones import SECRET_PLAN_LOST_TARGET_CODE
+
+    path = getattr(effect, "lost_target_path", lambda _: None)(decision)
+    return None if path is None else continuation_for_path(state, SECRET_PLAN_LOST_TARGET_CODE, path)
+
+
 @dataclass(frozen=True)
 class ConvertSelfToEnergy(PowerEffect):
     """マルマインはみずから「きぜつ」して好きな色のエネルギー2個分になり、場のポケモンにつけることができる。「ねむり・マヒ・こんらん」状態のときには使えない（v0.59。
@@ -15308,6 +15327,16 @@ class ConvertSelfToEnergy(PowerEffect):
             return None
         return SelfKnockOutToEnergy(use.player, use.pokemon_id, decision.context_value("target"), COLORS[choices[0]])
 
+    def lost_target_path(self, decision: PendingDecision) -> str | None:
+        return "buzzap_target"
+
+    def resume_lost(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]):
+        """v0.577: つける先に選んだうらのカードがトラッシュした（続行規約）。マルマインは「きぜつ」するが、エネルギーはどこにもつかない。色は選ばない。"""
+        from .conventions import record_application
+
+        record_application(state, lost_target_lookup(state, self, decision), player=use.player, pokemon_id=use.pokemon_id)
+        return SelfKnockOutToEnergy(use.player, use.pokemon_id, None, None)
+
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         stage = decision.context_value("stage")
         if stage == "target":
@@ -15325,12 +15354,12 @@ class ConvertSelfToEnergy(PowerEffect):
 @dataclass(frozen=True)
 class SelfKnockOutToEnergy:
     """v0.59: ［エネエネ］の使用後の処理への指示（``ConvertSelfToEnergy.resume`` が返す）。``resolution.after_power`` が、きぜつ → エネルギーとしてつける → サイド → 勝ち負け →
-    バトル場に出す、の順に処理する。"""
+    バトル場に出す、の順に処理する。v0.577: ``target`` が None なら、つける先がトラッシュしたので、きぜつだけを処理する（どのカードもトラッシュ。エネルギーにならない）。"""
 
     owner: int
     pokemon_id: int
-    target: int
-    energy_type: EnergyType
+    target: int | None
+    energy_type: EnergyType | None
 
 
 def attach_converted_energy(state: GameState, owner: int, card: int, knocked_pokemon_id: int, target_id: int, energy_type: EnergyType) -> None:

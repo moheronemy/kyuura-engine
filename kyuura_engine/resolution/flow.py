@@ -1384,8 +1384,10 @@ def _knock_out_to_energy(res: Resolution, converted) -> None:
         raise to_error(question.key, question.detail, question.error) from None
     card = pokemon.card
     counted = counts_as_knockout(state, pokemon)
-    PR.knock_out(state, owner, pokemon, counted=counted, timing="power", to_energy=True)
-    attach_converted_energy(state, owner, card, converted.pokemon_id, converted.target, converted.energy_type)
+    attaches = converted.target is not None  # v0.577: つける先のうらのカードがトラッシュしたら、マルマインのカードもトラッシュする
+    PR.knock_out(state, owner, pokemon, counted=counted, timing="power", to_energy=attaches)
+    if attaches:
+        attach_converted_energy(state, owner, card, converted.pokemon_id, converted.target, converted.energy_type)
     _after_knockouts(res, [1 - owner] if counted else [], CONTINUE_TURN, candidates)
 
 

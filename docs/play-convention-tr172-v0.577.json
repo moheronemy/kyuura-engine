@@ -1,0 +1,46 @@
+{
+ "format": "kyuura-play-convention-tr172/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr172-v0.577.md",
+ "branch": "claude/buzzap-lost-target-v0577",
+ "base_commit": "58243bb",
+ "engine_version": "0.577.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/face-down-lost-target-v0.574.md",
+  "item": "4 章の［エネエネ］",
+  "statements": [
+   "うらのカードをトラッシュし、マルマインもきぜつして、エネルギーはどこにもつかない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-BUZZAP-LOST-TARGET-KNOCKED-OUT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:c9aae6bad4f129d774e25fab073c99234968b5c47cb1d84e058aa0702e75e20d",
+  "scenes": [
+   "UNSUPPORTED_SECRET_PLAN_LOST_TARGET"
+  ],
+  "paths": [
+   "buzzap_target"
+  ],
+  "rulings": "v0.574 の 4 章",
+  "record_fields": [
+   "player",
+   "pokemon_id"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR172",
+  "version": 1,
+  "digest": "sha256:4fd99cea8f64a636c85f032d1d0b7d6800ad0ece233b1f27ea9916ea521b3b43",
+  "members": 120,
+  "based_on": "CS-KYUURA-PLAY-TR171@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
