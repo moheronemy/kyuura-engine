@@ -8269,7 +8269,7 @@
      "kyuura_engine/effects.py:48105",
      "kyuura_engine/engine.py:2483",
      "kyuura_engine/engine.py:2729",
-     "kyuura_engine/faceup.py:427",
+     "kyuura_engine/faceup.py:436",
      "kyuura_engine/movement.py:312",
      "kyuura_engine/movement.py:475",
      "kyuura_engine/procedures.py:239",
@@ -9941,7 +9941,7 @@
    "kyuura_engine/engine.py:949",
    "kyuura_engine/engine.py:2483",
    "kyuura_engine/engine.py:2729",
-   "kyuura_engine/faceup.py:427",
+   "kyuura_engine/faceup.py:436",
    "kyuura_engine/movement.py:312",
    "kyuura_engine/movement.py:475",
    "kyuura_engine/procedures.py:239",
@@ -17135,14 +17135,15 @@
    ],
    "tests": {
     "assert_like_lines": 0,
-    "mention_lines": 4,
+    "mention_lines": 5,
     "files": [
+     "tests/test_fake_oaks_invention_face_up_v0_563.py",
      "tests/test_flash_faceup_deck_v0_126.py",
      "tests/test_research_links_v0_18e.py",
      "tests/test_unresolved_boundaries_v0_4e.py",
      "tests/v017_games.py"
     ],
-    "files_total": 4,
+    "files_total": 5,
     "meaning": "静的な行の分類（表明らしい行・それ以外）。行の実行・発生・隣の受理枝は計測していない（v0.136 の全体のテスト 7,282 件・失敗 0 は同じ指紋のコード）",
     "adjacent_accept_branch": "unknown"
    },

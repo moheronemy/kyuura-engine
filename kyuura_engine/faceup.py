@@ -287,6 +287,12 @@ def _turned_down_first(events, owner: int, moved_at: int | None) -> bool:
     return moved_at is not None and any(e["kind"] == "shuffle" and e.get("player") == owner for e in events[:moved_at])
 
 
+def _dealt_to_prizes_at(events, owner: int) -> int | None:
+    """v0.563（docs/fake-oaks-invention-face-up-v0.563.md）: ``owner`` の山札の上からサイドに置いた（にせオーキドの発明）イベントの位置。置いたカードは秘密なので、ログ
+    ``deck_top_to_prizes`` にカードの番号がなく、``_first_moves`` では見つからない。"""
+    return next((i for i, e in enumerate(events) if e["kind"] == "deck_top_to_prizes" and e.get("player") == owner), None)
+
+
 def _hidden_take_case(d0, remaining, moved_at, events, uid) -> str | None:
     """手札に移った（見せていない）おもてのカード ``uid`` が FU3 の事例か。いちばん上だったカード（同じコマンドで上のカードが先に 1 枚ずつ別のログで動いた
     （てつだうふりのあとの番の最初のドローなど）なら、そのときのいちばん上）は None（見えているカード）。上のカードがすべて同じコマンドで山札をはなれたなら上からまとめて移した
@@ -350,9 +356,12 @@ def command_problem(before: GameState, after: GameState) -> tuple[str, str] | No
         for uid in marked:
             if uid in remaining:
                 continue
-            if _turned_down_first(events, owner, moved_at.get(uid)):
-                continue
             place = place_of(after, uid)
+            left_at = moved_at.get(uid)
+            if left_at is None and place == "prizes":
+                left_at = _dealt_to_prizes_at(events, owner)
+            if _turned_down_first(events, owner, left_at):
+                continue
             position = d0.index(uid)
             if place in PUBLIC_PLACES or (place == HAND and uid in shown):
                 continue
