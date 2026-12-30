@@ -15851,6 +15851,12 @@
    "adopted_convention": [
     "PC-BUZZAP-LOST-TARGET-KNOCKED-OUT",
     1
+   ],
+   "also_adopted_conventions": [
+    [
+     "PC-BUZZAP-AND-REMOVAL-COST-LOST-TARGET",
+     1
+    ]
    ]
   },
   {

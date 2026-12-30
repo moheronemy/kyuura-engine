@@ -2138,6 +2138,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNSUPPORTED_SECRET_PLAN_LOST_TARGET'],
      'note': '［エネエネ］のつける先の場面だけの規約'},
 })
+# v0.578（docs/play-convention-tr173-v0.578.md）: 決定用の一覧（docs/face-down-lost-target-v0.574.md）の 4 章の「超エネルギーリムーブ」 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-BUZZAP-AND-REMOVAL-COST-LOST-TARGET": {'on': '2026-12-30',
+     'by': 'user',
+     'version': '0.578.0',
+     'set': ['CS-KYUURA-PLAY-TR173', 1],
+     'document': 'docs/play-convention-tr173-v0.578.md',
+     'spec': 'docs/face-down-lost-target-v0.574.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-BUZZAP-AND-REMOVAL-COST-LOST-TARGET', 1],
+     'scenes': ['UNSUPPORTED_SECRET_PLAN_LOST_TARGET'],
+     'note': '「超エネルギーリムーブ」の条件の場面と、v0.577 の［エネエネ］の場面の規約'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

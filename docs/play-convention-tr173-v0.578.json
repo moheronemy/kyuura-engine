@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr173/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr173-v0.578.md",
+ "branch": "claude/super-removal-lost-cost-v0578",
+ "base_commit": "59e69e7",
+ "engine_version": "0.578.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/face-down-lost-target-v0.574.md",
+  "item": "4 章の「超エネルギーリムーブ」",
+  "statements": [
+   "うらのカードごとトラッシュするので「はがしてすてる」を満たさず、相手のエネルギーははがせない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-BUZZAP-AND-REMOVAL-COST-LOST-TARGET",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:c57c22f0e158b147603e33e5c4f385db9e07d59bbb5ef7060090b9eef58e97f1",
+  "scenes": [
+   "UNSUPPORTED_SECRET_PLAN_LOST_TARGET"
+  ],
+  "paths": [
+   "buzzap_target",
+   "energy_removal_cost"
+  ],
+  "rulings": "v0.574 の 4 章",
+  "record_fields": [
+   "player",
+   "pokemon_id",
+   "card"
+  ],
+  "replaces": "PC-BUZZAP-LOST-TARGET-KNOCKED-OUT"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR173",
+  "version": 1,
+  "digest": "sha256:f3a7b6a1424d248008d27fe68c47e105871864bf468d908b450a6d6b05bc5408",
+  "members": 120,
+  "based_on": "CS-KYUURA-PLAY-TR172@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
