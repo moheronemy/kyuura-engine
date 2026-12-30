@@ -248,6 +248,7 @@ from .effects import (
     scram_restored_error,
     scram_restored_lookup,
     scram_slots,
+    dormant_scram,
     scram_unsettled,
     scram_working,
     RETREAT_REACTION_TIMING_CODE,
@@ -1109,7 +1110,8 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
                     if (owner, pokemon_id, source) not in before or found_in is copied_transforms and (pokemon_id, source) in chosen_again:
                         record_application(new, lookup_in(new), player=owner, pokemon_id=pokemon_id, target=source)
         # 残りHPが「10」で力がはたらく［ずらかる］が残っていれば、決まった時点で確かめていない経路（エンジンの不具合）。ワザの途中の決定を待つ間は、決定のあとの時点で確かめる
-        if not (new.decision is not None and new.decision.resume == "attack") and scram_unsettled(new):
+        # v0.576: トレーナーの途中の決定（ポケモンぎゃくしめいの 2 つめの入れ替え）を待つ間も、使い終えたあとに確かめる（きぜつと同じ時点。``_finish_trainer``）
+        if not (new.decision is not None and (new.decision.resume == "attack" or new.trainer_in_use is not None)) and scram_unsettled(new):
             raise RuntimeError(f"残りHPが「10」で［ずらかる］の力がはたらくポケモン {scram_unsettled(new)} が残っている（確かめる時点がない経路。エンジンの不具合）")
     if state.face_down_cards:
         # v0.530: コインのあとの決定が、うらのカードのために行き止まりになる結果があるなら、実際のコインの結果によらず断る（受け付けるかを、コインの結果で変えない）
@@ -2774,7 +2776,9 @@ def _finish_trainer(state: GameState, effect, context: resolution.Context, *, en
         resolution.end_turn_after_trainer(state, context, used.using_player, used.card)
         return
     if (effect.may_knock_out or effect.empties_active or effect.takes_prizes or any(p.active is None for p in state.players)
-            or any(not state.is_face_down(x) and knocked_by_hp(state, x) for side in state.players for x in side.in_play())):
+            or any(not state.is_face_down(x) and knocked_by_hp(state, x) for side in state.players for x in side.in_play())
+            or not dormant_scram(context.original).issuperset(scram_unsettled(state))):
+        # v0.576（docs/spikes-scram-after-trainer-v0.576.md）: 反応のダメージで残りHPが「10」になった［ずらかる］のポケモンも（力がもどっただけのものは、コマンドの終わりに確かめる。SC2）
         # v0.87: トレーナーの効果の入れ替え・手札から場に出させたことへの反応のダメージ（［まきびし］・［ヒートプレート］・爆発ジム）で HP 以上になったポケモンも
         # v0.67: うらのカード（マチスの秘策）を効果の対象にしておもてにし、「たねポケモン」でなくトラッシュして、バトル場が空いたとき（ねむれ!ねむれ!・バトル場は穴だらけ!
         # など）も、使い終わってから勝ち負けの判定・バトル場に出す決定をする
