@@ -2215,7 +2215,37 @@
    "kind": "damage_reduction",
    "file": "kyuura_engine/resolution/programs.py",
    "class": null,
+   "func": "fire_or_suspend",
+   "player": "request.entry[0]",
+   "options": [
+    "tuple(request.need.choices)"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
+   "kind": "damage_reduction",
+   "file": "kyuura_engine/resolution/programs.py",
+   "class": null,
    "func": "suspend_damage_reduction",
+   "player": "run.player",
+   "options": [
+    "tuple(need.choices)"
+   ],
+   "max": [
+    "1"
+   ],
+   "category": "public",
+   "order": "single"
+  },
+  {
+   "kind": "damage_reduction",
+   "file": "kyuura_engine/resolution/programs.py",
+   "class": null,
+   "func": "suspend_listed_reduction",
    "player": "run.player",
    "options": [
     "tuple(need.choices)"

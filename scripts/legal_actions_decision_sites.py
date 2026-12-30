@@ -195,6 +195,8 @@ AUDIT = {
     ('damage_option', 'kyuura_engine/resolution/programs.py', None, 'guarded_damages'): ('public', 'single'),
     ('damage_option', 'kyuura_engine/resolution/programs.py', None, 'suspend_damage_option'): ('public', 'single'),
     ('damage_reduction', 'kyuura_engine/resolution/programs.py', None, 'suspend_damage_reduction'): ('public', 'single'),
+    ('damage_reduction', 'kyuura_engine/resolution/programs.py', None, 'suspend_listed_reduction'): ('public', 'single'),  # v0.575: 順に与えるダメージの並び
+    ('damage_reduction', 'kyuura_engine/resolution/programs.py', None, 'fire_or_suspend'): ('public', 'single'),  # v0.575: 返すダメージ
     ('damage_step_order', 'kyuura_engine/resolution/programs.py', None, 'suspend_step_order'): ('public', 'single'),
     ('deck_top_from_hand', 'kyuura_engine/effects.py', 'DrawThenPutHandCardOnDeckTop', 'resolve'): ('own_cards', 'single'),
     ('discard_energy', 'kyuura_engine/effects.py', 'DiscardAttachedEnergyTrainer', 'resolve'): ('public', 'not_significant'),

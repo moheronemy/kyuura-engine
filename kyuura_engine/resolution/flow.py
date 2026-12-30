@@ -23,7 +23,7 @@ from .. import judge
 from .. import procedures as PR
 from ..checks import PLAYERS, attack_request, require_turn
 from ..commands import EndTurn, PromoteActive, ResolveDecision, TakePrize, UseAttack
-from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DEFERRED_EFFECT, DEFERRED_ORDER, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, KO_PREVENTION, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
+from ..decisions import BENCH_GUARD, DAMAGE_OPTION, DAMAGE_REDUCTION, DEFERRED_EFFECT, DEFERRED_ORDER, ENERGY_DRAIN_DISCARD, ESP_REDO, EXP_ALL_ENERGY, EXP_ALL_ORDER, KNOCK_OUT_POWER, KO_PREVENTION, NINJA_TRICK, PRIZE_FIRST, PROMOTE_ACTIVE, REACTION_SWITCH, SPLIT_FROM_DECK, TAKE_PRIZE
 from ..coins import CoinSide, flip_coins
 from .. import effects as E
 from ..effects import (AttackKey, AttackUse, PowerKey, usable_ninja_tricks, attach_converted_energy, attack_rebellion_powers, counts_as_knockout, dormant_scram, scram_slots, max_hp,
@@ -1818,6 +1818,9 @@ def _resume_attack(res: Resolution, decision, cont: codec.AttackContinuation, ch
         elif decision.kind == BENCH_GUARD:
             # v0.524: 「どくをだす」の控えへのダメージの［ベンチガード］。その位置で窓を開き直し、答えた控えのダメージから続ける（``programs.fire_or_suspend``）
             res.secrete_bench = (tuple(carried["secrete"]), tuple(choices))
+        elif decision.kind == DAMAGE_REDUCTION:
+            # v0.575: 返すダメージのお上品攻撃の減らす量。その位置で窓を開き直し、返すダメージから続ける（``programs.fire_or_suspend``）
+            res.returned_reduction = (tuple(carried["returned_reduction"]), choices[0])
         elif decision.kind == DEFERRED_ORDER:
             # v0.285: 次に処理する送る効果を持つポケモン（C34・C35 の続行規約）。その位置で窓を開き直し、選んだ効果から処理する（``programs.fire_ordered``）
             res.deferred_choice = choices[0]
@@ -1837,7 +1840,7 @@ def _resume_attack(res: Resolution, decision, cont: codec.AttackContinuation, ch
         raise RuntimeError(f"決定 {decision.kind} の続きの要素の位置 {index!r} が、その決定を出す要素ではない（エンジンの不具合）")
     run.index = index
     try:
-        if decision.kind == BENCH_GUARD or (decision.kind == DAMAGE_OPTION and "bench_guard" in carried):
+        if decision.kind == BENCH_GUARD or (decision.kind in (DAMAGE_OPTION, DAMAGE_REDUCTION) and "bench_guard" in carried):
             # v0.65: ダメージの要素の中の［ベンチガード］の決定。v0.119: 控えポケモンへのダメージの［シェルアーマー］を使うかの決定（同じ続きの情報）
             resume_guarded(run, program[index], decision, choices)
         else:

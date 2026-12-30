@@ -59,7 +59,7 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `bench_guard` | 6 | public 6 | confirmed | significant |
 | `challenge_bench` | 1 | started_search 1 | confirmed（契約の例外） | unconfirmed |
 | `damage_option` | 2 | public 2 | confirmed | single |
-| `damage_reduction` | 1 | public 1 | confirmed | single |
+| `damage_reduction` | 3 | public 3 | confirmed | single |
 | `damage_step_order` | 1 | public 1 | confirmed | single |
 | `deck_top_from_hand` | 1 | own_cards 1 | confirmed | single |
 | `deferred_effect` | 1 | public 1 | confirmed | single |
@@ -221,7 +221,9 @@ v0.161 で情報境界が未確認だった決定 39 種類（`legal_actions.DIS
 | `challenge_bench` | `effects.py` ChallengeBenchFromDecks._offer | `chooser` | `candidates` | `min(room, len(candidates))` | started_search | unconfirmed |
 | `damage_option` | `resolution/programs.py` .guarded_damages | `owner` | `(receiver.pokemon_id,)` | `1` | public | single |
 | `damage_option` | `resolution/programs.py` .suspend_damage_option | `owner` | `(receiver.pokemon_id,)` | `1` | public | single |
+| `damage_reduction` | `resolution/programs.py` .fire_or_suspend | `request.entry[0]` | `tuple(request.need.choices)` | `1` | public | single |
 | `damage_reduction` | `resolution/programs.py` .suspend_damage_reduction | `run.player` | `tuple(need.choices)` | `1` | public | single |
+| `damage_reduction` | `resolution/programs.py` .suspend_listed_reduction | `run.player` | `tuple(need.choices)` | `1` | public | single |
 | `damage_step_order` | `resolution/programs.py` .suspend_step_order | `chooser` | `tuple(range(len(permutations)))` | `1` | public | single |
 | `deck_top_from_hand` | `effects.py` DrawThenPutHandCardOnDeckTop.resolve | `use.player` | `tuple(side.hand)` | `1` | own_cards | single |
 | `deferred_effect` | `resolution/programs.py` .fire_or_suspend | `request.owner` | `list(range(len(request.names)))` | `1` | public | single |
