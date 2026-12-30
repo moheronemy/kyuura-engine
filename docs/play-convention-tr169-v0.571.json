@@ -1,0 +1,49 @@
+{
+ "format": "kyuura-play-convention-tr169/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr169-v0.571.md",
+ "branch": "claude/ae6-damage-triggers-each-damage-v0571",
+ "base_commit": "926047c",
+ "engine_version": "0.571.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE6",
+  "statements": [
+   "案 A: 受けるたびに 1 回ずつはたらく。「カウンター」「こうらがえし」は、そのとき受けたダメージで決める。「はんげきのツメ」は、トラッシュしたら終わる"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-DAMAGE-TRIGGERS-EACH-DAMAGE",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:99df26e66e3c764bb8400b4a036dfa6aff73f81674a209d499fa9b843995927c",
+  "scenes": [
+   "UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS"
+  ],
+  "paths": [
+   "returned_damage",
+   "same_pokemon_effects",
+   "each_damage"
+  ],
+  "rulings": "C35・S7",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_ids"
+  ],
+  "replaces": "PC-DAMAGE-TRIGGERS-OWNER-ORDER-ONE-POKEMON"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR169",
+  "version": 1,
+  "digest": "sha256:5991d4e156226777fffa10af0a3939d96b6699b282a7505a6db3b3bc68e1027f",
+  "members": 117,
+  "based_on": "CS-KYUURA-PLAY-TR168@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
