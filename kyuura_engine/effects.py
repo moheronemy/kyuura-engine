@@ -19420,8 +19420,19 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
 
     def lost_target_ready(self, decision: PendingDecision) -> bool:
         """v0.574: 相手のポケモンがいなくなったら、はがすカードもないので終わる。自分のうらのカードがいなくなったとき（段階 1）に、使うための条件「はがしてすてることによって」を満たしたことに
-        なるかは、文面で決まらないので止める。"""
+        なるかは、文面で決まらない（続行規約があるときだけ続ける。``lost_target_path``）。"""
         return decision.context_value("stage") != 1
+
+    def lost_target_path(self, decision: PendingDecision) -> str | None:
+        return "energy_removal_cost" if decision.context_value("stage") == 1 else None
+
+    def resume_lost(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        """v0.578（docs/play-convention-tr173-v0.578.md）: 段階 1 なら、うらのカードごとトラッシュしたので条件を満たさず、相手の段階へ進まない（続行規約の記録を書く）。ほかの段階は、はがすカードが
+        ないので終わる（v0.574）。"""
+        if decision.context_value("stage") == 1:
+            from .conventions import record_application
+
+            record_application(state, lost_target_lookup(state, self, decision), player=use.player, card=use.card)
 
     def _removable(self, state: GameState, use: TrainerUse) -> list[PokemonInPlay]:
         """v0.59: 相手の場のポケモンのうち、エネルギーカードをはがせるもの（タケシの保護がついていて、相手（使ったプレイヤー）の使うトレーナーカードによってははがされない
