@@ -9419,6 +9419,8 @@ class ArrangeDeckTop(Element):
 
     def _face_up_owners(self, state: GameState, owners: tuple[int, ...]) -> tuple[int, ...]:
         """v0.126（FU5）: 見てもどす範囲（いちばん上から）におもてのカード（フラッシュ）がある山札の持ち主。おもてのカードはいつも上から続くので、1 枚以上見れば当たる。"""
+        if FU.look_return_continuation(state) is not None:
+            return ()  # v0.566: 続行規約があれば、おもて・うらを変えずにもどす（止めない）
         return tuple(owner for owner in owners if FU.has_face_up(state, owner))
 
     def _short_owners(self, state: GameState, owners: tuple[int, ...]) -> tuple[int, ...]:
@@ -9464,6 +9466,8 @@ class ArrangeDeckTop(Element):
             if owner in decision.context_value("unresolved_choices", ()):
                 raise RuntimeError(f"みらいよちで選ぶと止める山札の持ち主 {owner} を選んだ（答えのときに止めるはず。エンジンの不具合）")
             if self.exact:
+                if deck:
+                    FU.note_look(state, run.player, owner)  # v0.566
                 lookup = E.arrange_deck_top_short_lookup(state) if len(deck) < self.max_cards else None
                 if lookup is not None:
                     # v0.335（LT1 の続行規約）: 記録を書いて、あるだけ見て並べかえる。0 枚なら何もしない
@@ -9496,6 +9500,7 @@ class ArrangeDeckTop(Element):
                     available=len(decision.options) - 1,
                 )
                 return
+            FU.note_look(state, run.player, owner)  # v0.566
             self._look(run, owner, count)
             return
         count = len(decision.options)
@@ -14709,7 +14714,7 @@ class OpponentDeckTopDiscardIfTrainer(Element):
         # v0.126（FU5）: 相手の山札のいちばん上がおもて（フラッシュ。全員に見えている）で、トレーナーカードでなければ、見てもとの山札の上にもどすときの向きが決まらないので、宣言のあとすぐ
         # 止める（トレーナーカードならトラッシュするだけなので止めない。どちらかは公開の情報で決まる）
         top = FU.visible_top(res.state, 1 - player)
-        if top is not None and not E.CardFilter("trainer").matches(res.state.card_def(top)):
+        if top is not None and not E.CardFilter("trainer").matches(res.state.card_def(top)) and FU.look_return_continuation(res.state) is None:  # v0.566
             raise FU.stop(FU.FACE_UP_DECK_LOOK_RETURN_CODE, f"相手（プレイヤー {1 - player}）の山札のいちばん上のおもてのカードを見てもどすワザ")
 
     def run(self, run: AttackRun) -> bool:
@@ -14720,6 +14725,7 @@ class OpponentDeckTopDiscardIfTrainer(Element):
             return False
         card = look_at_card(state, run.player, opponent, "deck", 0, effect=str(run.key))
         if not E.CardFilter("trainer").matches(state.card_def(card)):
+            FU.note_look(state, run.player, opponent)  # v0.566（トレーナーカードなら、もどさずにトラッシュするので当たらない）
             state.add_event("deck_top_returned", player=run.player, owner=opponent, effect=str(run.key))
             return False
         cards = discard_from_deck(state, opponent, 1)

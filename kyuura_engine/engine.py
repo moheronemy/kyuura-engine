@@ -3076,6 +3076,9 @@ def _check_face_up_deck_card(state: GameState, cmd: CheckFaceUpDeckCard) -> None
     if cmd.player not in (0, 1) or cmd.owner not in (0, 1):
         raise IllegalActionError("BAD_PLAYER", f"プレイヤー {cmd.player}・山札の持ち主 {cmd.owner} は 0・1")
     deck = state.players[cmd.owner].deck
+    if 0 < cmd.position < len(deck) and faceup.arranged(state, cmd.owner):
+        # v0.566: 並べ替えた山札では、どの位置がおもてかも公開の情報ではない。どの位置でも同じ理由で止める（理由から位置が分からないように）
+        raise faceup.stop(faceup.FACE_UP_DECK_CHECK_CODE, f"プレイヤー {cmd.player} が、並べ替えたプレイヤー {cmd.owner} の山札の上から {cmd.position + 1} 枚目を確かめる")
     if not 0 <= cmd.position < len(deck) or deck[cmd.position] not in state.face_up_deck:
         raise IllegalActionError("NOT_FACE_UP", f"プレイヤー {cmd.owner} の山札の上から {cmd.position + 1} 枚目は、おもてのカードではない（特に指示されないかぎり山札の内容を見ない。p.312）")
     if cmd.position == 0:

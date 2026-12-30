@@ -3377,9 +3377,9 @@
     "docs/flash-faceup-deck-v0.126.md"
    ],
    "reachability_counts": {
-    "constructed_board": 1,
+    "constructed_board": 2,
     "legal_sequence": 3,
-    "static_only": 3
+    "static_only": 2
    }
   }
  ],
@@ -8159,7 +8159,7 @@
    "mechanisms": [
     "command_rejection"
    ],
-   "reachability": "static_only",
+   "reachability": "constructed_board",
    "whole_game": false,
    "whole_game_basis": null,
    "secret_dependency": null,
@@ -8289,7 +8289,11 @@
     "docs/flash-faceup-deck-v0.126.md"
    ],
    "candidate": "PC-FACE-UP-DECK",
-   "coverage": "needs_secret_review"
+   "coverage": "needs_secret_review",
+   "adopted_convention": [
+    "PC-FACE-UP-DECK-LOOK-KEEPS-FACING",
+    1
+   ]
   },
   {
    "id": "UNRESOLVED_FACE_UP_DECK_MOVE",

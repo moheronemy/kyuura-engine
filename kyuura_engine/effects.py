@@ -18945,7 +18945,7 @@ class ArrangeOwnDeckTopTrainer(TrainerEffect):
             state.add_event("look_at_deck_top_none", player=use.player, owner=use.player, trainer_card=use.card)
             return
         if self.zero_allowed:
-            if _faceup.has_face_up(state, use.player):
+            if _faceup.has_face_up(state, use.player) and _faceup.look_return_continuation(state) is None:
                 # v0.126（FU5）: 1 枚以上見る答えは、見る範囲におもてのカードをふくむので選ぶと止める（見ない 0 枚は受け付ける）
                 error = _faceup.stop(_faceup.FACE_UP_DECK_LOOK_RETURN_CODE, "ポケモン図鑑で山札の上のおもてのカードを見て並べかえる")
                 push_trainer_decision(state, use, kind=SELECT_LOOK_COUNT, player=use.player, options=self._count_options(state, use),
@@ -18968,6 +18968,7 @@ class ArrangeOwnDeckTopTrainer(TrainerEffect):
                     raise RuntimeError("ポケモン図鑑の再録の版の 0 枚の答えが、止められずに来た（エンジンの不具合。PD2）")
                 state.add_event("look_at_deck_top_declined", player=use.player, owner=use.player, trainer_card=use.card)
                 return
+            _faceup.note_look(state, use.player, use.player)  # v0.566
             cards = tuple(deck[:count])
             state.add_event("look_at_deck_top", player=use.player, owner=use.player, count=count, cards=cards, trainer_card=use.card)
             if count == 1:
@@ -33863,6 +33864,7 @@ class LookDeckTopStadium(StadiumEffect):
             return
         # v0.126（FU5）: 見る範囲におもてのカード（フラッシュ）があれば、順番を変えずにもどすときの向きが決まらないので、この答えを受け付けない（見ない 0 枚は受け付ける）
         _faceup.require_look_without_face_up(state, player, count, f"ラジオとうで山札の上から {count} 枚を見てもどす")
+        _faceup.note_look(state, player, player)  # v0.566
         cards = tuple(state.players[player].deck[:count])
         state.add_event("look_at_deck_top", player=player, owner=player, count=count, cards=cards, stadium_card=stadium.card)
 
@@ -41160,7 +41162,7 @@ class ArrangeDeckTopExactlyEffect(AttackEffect):
             if short and arrange_deck_top_short_lookup(state) is not None:
                 short = ()  # v0.335: 続行規約があれば、足りない山札も選べる
             # v0.505: おもてのカードのある山札の持ち主（FU5。v0.126）も、選ぶと止める
-            blocked = tuple(owner for owner in (use.player, 1 - use.player) if owner in short or _faceup.has_face_up(state, owner))
+            blocked = tuple(owner for owner in (use.player, 1 - use.player) if owner in short or _faceup.has_face_up(state, owner) and _faceup.look_return_continuation(state) is None)
             if tuple(decision.context_value("unresolved_choices", ())) != blocked:
                 problems.append(f"{label} の決定の選ぶと止める山札の持ち主 {decision.context_value('unresolved_choices', ())} が、山札が {self.count} 枚より少ないか、おもてのカードのある"
                                 f"持ち主 {blocked} と違う")
@@ -41350,6 +41352,7 @@ class CoinPeekOpponentDeckTopMayShuffle(PowerEffect):
         if _power_coin(state, use) is not CoinSide.HEADS:
             return
         opponent = 1 - use.player
+        _faceup.note_look(state, use.player, opponent)  # v0.566
         look_at_card(state, use.player, opponent, "deck", 0, power=str(use.key))
         push_power_decision(state, use, kind=OPTIONAL_SHUFFLE, player=use.player, options=(opponent,), min_choices=0, max_choices=1)
 
@@ -41590,6 +41593,7 @@ class LookOpponentDeckTopKeepOrder(PowerEffect):
 
     def resolve(self, state: GameState, use: PowerUse) -> None:
         opponent = 1 - use.player
+        _faceup.note_look(state, use.player, opponent)  # v0.566
         cards = tuple(state.players[opponent].deck[: self.count])
         state.add_event("look_at_deck_top", player=use.player, owner=opponent, count=self.count, cards=cards, power=str(use.key))
 

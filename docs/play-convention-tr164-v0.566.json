@@ -1,0 +1,44 @@
+{
+ "format": "kyuura-play-convention-tr164/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr164-v0.566.md",
+ "branch": "claude/ae2-face-up-deck-look-return-v0566",
+ "base_commit": "b5cc18e",
+ "engine_version": "0.566.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE2",
+  "statements": [
+   "案 A: おもてのカードはおもてのまま、うらのカードはうらのままもどす。並べ替えても、それぞれの向きは変えない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-FACE-UP-DECK-LOOK-KEEPS-FACING",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:dfe57a7c876f42954381983548bd4490a9ecf55cd2d35b4040684ca74e5e7bae",
+  "scenes": [
+   "UNRESOLVED_FACE_UP_DECK_LOOK_RETURN"
+  ],
+  "paths": [],
+  "rulings": "FU5",
+  "record_fields": [
+   "player",
+   "target_owner"
+  ],
+  "replaces": null
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR164",
+  "version": 1,
+  "digest": "sha256:928c5c421ddabb6a9a3049a209e380f014621224fb625dab87757a1e6c16ee8f",
+  "members": 116,
+  "based_on": "CS-KYUURA-PLAY-TR163@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}
