@@ -15847,7 +15847,11 @@
    "ruling_ids": [],
    "kyuura_issue": null,
    "ruling_documents": [],
-   "candidate": null
+   "candidate": null,
+   "adopted_convention": [
+    "PC-BUZZAP-LOST-TARGET-KNOCKED-OUT",
+    1
+   ]
   },
   {
    "id": "UNSUPPORTED_SUDDEN_DEATH_INITIAL_DECK",

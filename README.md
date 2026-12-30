@@ -64,9 +64,10 @@
 
 <a id="現在の状態"></a>
 
-### 現在の状態（0.576.0。2026-12-30）
+### 現在の状態（0.577.0。2026-12-30）
 
-- **エンジン 0.576.0:** トレーナーでバトル場に出したタケシのオコリザルが、［まきびし］で残りHP「10」になると内部エラーになる誤りを直しました。［ずらかる］がはたらきます。詳しくは [spikes-scram-after-trainer-v0.576.md](docs/spikes-scram-after-trainer-v0.576.md)。
+- **エンジン 0.577.0:** ［エネエネ］のつける先のうらのカードがトラッシュしても、マルマインはきぜつする（v0.574 の文書の 4 章の［エネエネ］）。プレイ用の続行規約 `PC-BUZZAP-LOST-TARGET-KNOCKED-OUT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR172@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr172-v0.577.md](docs/play-convention-tr172-v0.577.md)。
+- **0.576.0:** トレーナーでバトル場に出したタケシのオコリザルが、［まきびし］で残りHP「10」になると内部エラーになる誤りを直しました。［ずらかる］がはたらきます。詳しくは [spikes-scram-after-trainer-v0.576.md](docs/spikes-scram-after-trainer-v0.576.md)。
 - **0.575.0:** お上品攻撃で減らす量を、場のポケモンに順に与えるダメージ（「だいらんとう」など）や、返すダメージ（「クロスカウンター」など）でも選べるようにしました。詳しくは [polite-attack-decisions-v0.575.md](docs/polite-attack-decisions-v0.575.md)。
 - **0.574.0:** 「マチスの秘策」で出した、「たねポケモン」でないうらのカードを、トレーナー・特殊能力などの対象に選べるようにしました。おもてにしてトラッシュし、残りの処理をします。詳しくは [face-down-lost-target-v0.574.md](docs/face-down-lost-target-v0.574.md)。
 - **0.573.0:** 「オールクリア」は、ポケモンにかかっている効果だけを消す（決定用の一覧の AE9）。プレイ用の続行規約 `PC-ALL-CLEAR-POKEMON-EFFECTS-ONLY@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR171@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr171-v0.573.md](docs/play-convention-tr171-v0.573.md)。
@@ -822,7 +823,8 @@
 - v0.573: 「オールクリア」は、ポケモンにかかっている効果だけを消す（ZC1）続行規約 `PC-ALL-CLEAR-POKEMON-EFFECTS-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR171@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr171-v0.573.md](docs/play-convention-tr171-v0.573.md)
 - v0.574: うらのカード（マチスの秘策）を効果の対象に選べるようにする。 文書: [face-down-lost-target-v0.574.md](docs/face-down-lost-target-v0.574.md)
 - v0.575: お上品攻撃で減らす量を、順に与えるダメージ・返すダメージでも選べるようにする。 文書: [polite-attack-decisions-v0.575.md](docs/polite-attack-decisions-v0.575.md)
-- v0.576（今のエンジンの版。`kyuura_engine` の版は 0.576.0）: トレーナーで出したポケモンが［まきびし］を受けたときの、［ずらかる］の内部エラーを直す。 文書: [spikes-scram-after-trainer-v0.576.md](docs/spikes-scram-after-trainer-v0.576.md)
+- v0.576: トレーナーで出したポケモンが［まきびし］を受けたときの、［ずらかる］の内部エラーを直す。 文書: [spikes-scram-after-trainer-v0.576.md](docs/spikes-scram-after-trainer-v0.576.md)
+- v0.577（今のエンジンの版。`kyuura_engine` の版は 0.577.0）: ［エネエネ］のつける先のうらのカードがトラッシュしても、マルマインはきぜつする（v0.574 の 4 章）続行規約 `PC-BUZZAP-LOST-TARGET-KNOCKED-OUT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR172@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr172-v0.577.md](docs/play-convention-tr172-v0.577.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)
