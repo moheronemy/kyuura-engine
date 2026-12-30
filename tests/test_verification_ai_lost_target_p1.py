@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import json
 import unittest
+from unittest import mock
 
 from kyuura_engine import diagnostics as D
 from kyuura_engine import zones as Z
@@ -510,7 +511,14 @@ def submitted(result):
 
 
 class RunnerConnectionTest(unittest.TestCase):
-    """構築盤面 → 本物の runner → バッチの入口と単局の入口。new_game からの対戦の実績には数えない。"""
+    """構築盤面 → 本物の runner → バッチの入口と単局の入口。new_game からの対戦の実績には数えない。
+
+    v0.574（docs/face-down-lost-target-v0.574.md）: この経路は止まらなくなった。前の版の記録に使う判定の規則は変えないので、v0.573 までの止まる動作を差しこんで確かめる。"""
+
+    def setUp(self):
+        patcher = mock.patch("kyuura_engine.effects.TakeEnergyToSelf.ends_on_lost_target", False)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_non_basic_is_known_stop_in_both_entries(self):
         batch_counts, single_counts = {}, {}
@@ -558,6 +566,15 @@ class RunnerConnectionTest(unittest.TestCase):
                 self.assertEqual(J.lost_target_failure(e, trace=result["trace"], actor_logs=result["actor_logs"], header=None), "L12")
                 if negative is not None:
                     self.assertEqual(e["judge"], {"verdict": J.UNDETERMINED, "reasons": UNDET[1]})
+
+
+class CurrentEngineTest(unittest.TestCase):
+    def test_the_same_submission_is_accepted_now(self):
+        """v0.574: 差しこまなければ、同じ送信を受け付ける（判定は expected）。"""
+        result = run_p1(PSYCHIC)
+        (e,) = submitted(result)
+        self.assertEqual(e["submit"]["outcome"], D.ACCEPTED)
+        self.assertEqual(B.judge_trace(result)["rows"][0]["verdict"], J.EXPECTED)
 
 
 class BoundaryTest(unittest.TestCase):

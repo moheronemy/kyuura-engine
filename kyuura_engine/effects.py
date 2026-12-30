@@ -196,7 +196,7 @@ from .zones import (
     discard_attached_energy_by_stadium, return_attached_energy_by_stadium,
     reveal_face_down_bench, reveal_prizes, return_set_aside, set_aside_face_down_bench, set_aside_hand, set_aside_quiz_card,
     reveal_prize, look_at_prizes, prizes_to_deck, deck_top_to_prizes,
-    place_face_down, designate_face_down,
+    discard_unattached_trainer, place_face_down, designate_face_down,
     attach_from_deck, attach_from_discard, discard_from_deck,
 )
 
@@ -6539,6 +6539,16 @@ class TrainerEffect:
     # 効果が終わるもの（入れ替えのトレーナー。``engine._designate_answer``）。ほかは、そのあとの処理を扱えないので ``UNSUPPORTED_SECRET_PLAN_LOST_TARGET``
     ends_on_lost_target = False
 
+    def lost_target_ready(self, decision: PendingDecision) -> bool:
+        """v0.574（docs/face-down-lost-target-v0.574.md）: 決定 ``decision`` の答えで指定したうらのカードがトラッシュしたあとの、残りの処理（``resume_lost``）が決まっているか。"""
+        return self.ends_on_lost_target or self.stays_in_play
+
+    def resume_lost(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]):
+        """v0.574: 指定したうらのカードがトラッシュしたあとの、残りの処理。``choices`` は答えのうち、残った対象（いなくなったポケモンと、それについていたカードを除いたもの）。何もしなければ、効果は終わる。
+        つけて使うトレーナーは、つける先がいないので、つけずにトラッシュする。"""
+        if self.stays_in_play:
+            discard_unattached_trainer(state)
+
     def borrow_problem(self, state: GameState, use: TrainerUse) -> tuple[str, str] | None:
         """v0.57: 錯乱ジムで相手プレイヤー（``use.player``）がかわりに使うことを選ぶと止める理由 (コード, 理由の文)。なければ None。"""
         if self.refers_to_user_turn:
@@ -7896,6 +7906,17 @@ class PowerEffect:
         もう一度決定を出してもよい。決定を出す特殊能力は上書きする。"""
         raise NotImplementedError(f"特殊能力の実装 {type(self).__name__} は決定を出さない")
 
+    # v0.574（docs/face-down-lost-target-v0.574.md）: 指定したうらのカード（マチスの秘策）が「たねポケモン」でなくトラッシュしたら、そのあとの処理が決まっている（対象がいないので終わる）
+    ends_on_lost_target: ClassVar[bool] = False
+
+    def lost_target_ready(self, decision: PendingDecision) -> bool:
+        """v0.574: 決定 ``decision`` の答えで指定したうらのカードがトラッシュしたあとの、残りの処理（``resume_lost``）が決まっているか。"""
+        return self.ends_on_lost_target
+
+    def resume_lost(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        """v0.574: 指定したうらのカードがトラッシュしたあとの、残りの処理。``choices`` は答えのうち、残った対象。何もしなければ、効果は終わる。"""
+        return None
+
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         """自分が出す決定の形（v0.42。トレーナーの ``TrainerEffect.decision_problems`` と同じ考え方）。既定は「決定するのは特殊能力を使ったプレイヤー」
         だけを確かめる。決定を出す特殊能力は、種類・選ぶ数・選べるものを上書きして確かめる。"""
@@ -7988,6 +8009,7 @@ class EnergyTransfer(PowerEffect):
     """
 
     energy_type: EnergyType
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "energy_transfer"
 
     def check(self, power: Power) -> list[str]:
@@ -8082,6 +8104,7 @@ class AttachEnergyFromHand(PowerEffect):
 
     energy_type: EnergyType
     pokemon_type: EnergyType
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "attach_energy_from_hand"
 
     def check(self, power: Power) -> list[str]:
@@ -8176,6 +8199,7 @@ class MoveDamageCounter(PowerEffect):
       あとのダメージ））。
     """
 
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "move_damage_counter"
 
     def check(self, power: Power) -> list[str]:
@@ -8199,7 +8223,8 @@ class MoveDamageCounter(PowerEffect):
         per_counter = state.rules.damage_per_counter
         if source.damage < per_counter:
             raise IllegalActionError("NO_DAMAGE_COUNTERS", f"移動元のポケモン {use.source} にダメージカウンターがのっていない")
-        if would_be_knocked_out(state, target, target.damage + per_counter):
+        # v0.574: ポケモンでないカード（おもてにするマチスの秘策のカード。このあとトラッシュする）に HP はない
+        if state.card_def(target.card).hp is not None and would_be_knocked_out(state, target, target.damage + per_counter):
             raise IllegalActionError(
                 "WOULD_KNOCK_OUT",
                 f"移動先のポケモン {use.target} にダメージカウンターをのせると「きぜつ」する（この力によってポケモンが「きぜつ」しないかぎり）",
@@ -8913,6 +8938,7 @@ class MoveDamageCounterToSelf(PowerEffect):
     - このカードが「きぜつ」するなら使えない（``WOULD_KNOCK_OUT``。状態を変える前。「きぜつ」しない範囲）
     """
 
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "move_damage_counter_to_self"
 
     def check(self, power: Power) -> list[str]:
@@ -8962,6 +8988,7 @@ class MoveOpponentDamageCounter(PowerEffect):
       ダメージで「きぜつ」するとき）は使えない
     """
 
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "move_opponent_damage_counter"
     may_knock_out: ClassVar[bool] = True
     once_per_turn: ClassVar[bool] = True
@@ -9089,6 +9116,7 @@ class SwitchOpponentOnHeads(PowerEffect):
       ``unresolved_choices``）。選べる控えがそのポケモンだけなら、宣言の前に止める
     """
 
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "switch_opponent_on_heads"
     once_per_turn: ClassVar[bool] = True
 
@@ -9460,6 +9488,7 @@ class TakeEnergyToSelf(PowerEffect):
     """
 
     energy_type: EnergyType
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "take_energy_to_self"
     once_per_turn: ClassVar[bool] = True
 
@@ -9512,6 +9541,7 @@ class TakeEnergiesToSelf(PowerEffect):
 
     energy_type: EnergyType
     max_cards: int
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "take_energies_to_self"
     once_per_turn: ClassVar[bool] = True
 
@@ -9549,6 +9579,10 @@ class TakeEnergiesToSelf(PowerEffect):
             return  # v0.259: 続行規約。0 枚を受け付けて、何もつけかえずに使い終える（この番の 1 回は使った）
         _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices), self.energy_type)
 
+    def resume_lost(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if choices:
+            self.resume(state, use, decision, choices)  # v0.574: 残ったエネルギーカードだけをつけかえる
+
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         options, ambiguous = self._options(state, use)
         return _power_decision_form(decision, use, kind=MOVE_ENERGY, choices=(0, min(self.max_cards, len(options))), options=options, unresolved=ambiguous)
@@ -9574,6 +9608,7 @@ class ChargeBenchEnergyToSelf(PowerEffect):
     """
 
     energy_type: EnergyType
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "charge_bench_energy_to_self"
 
     def check(self, power: Power) -> list[str]:
@@ -9606,6 +9641,10 @@ class ChargeBenchEnergyToSelf(PowerEffect):
 
     def resume(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
         _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices), self.energy_type)
+
+    def resume_lost(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if choices:
+            self.resume(state, use, decision, choices)  # v0.574: 残ったエネルギーカードだけをつけかえる
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         options, ambiguous = self._options(state, use)
@@ -9824,6 +9863,7 @@ class DamageOpponentPokemonOnEntry(EntryPower):
     """
 
     amount: int
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "damage_opponent_pokemon_on_entry"
     may_knock_out: ClassVar[bool] = True
 
@@ -11144,9 +11184,10 @@ def energy_attached_from_hand(state: GameState, player: int, card: int, target: 
         return False
     if type(effect).on_attached_from_hand is not SpecialEnergyEffect.on_attached_from_hand and state.is_face_down(target):
         # v0.67: つけたときの効果（回復・10 ダメージ・特殊状態の回復）は、つけたポケモンが受ける効果なので、うらのカードはおもてにする（つけることは効果ではないので、
-        # 効果のない基本エネルギーカードではおもてにしない）。「たねポケモン」でなければ、エネルギーカードといっしょにトラッシュしたあとの処理を扱えない（エンジンの未対応）
+        # 効果のない基本エネルギーカードではおもてにしない）。「たねポケモン」でなければ、つけたエネルギーカードといっしょにトラッシュする
         owner = next(i for i, side in enumerate(state.players) if any(q is target for q in side.in_play()))
-        designate_face_down(state, owner, target, by_player=player, cause="energy", can_lose=False)
+        if designate_face_down(state, owner, target, by_player=player, cause="energy", can_lose=True) is None:
+            return True  # v0.574: つけたエネルギーカードごとトラッシュした。空いたバトル場の処理は呼ぶ側がする
     # v0.86: つけたときにはたらく特殊能力（ほのおでかいふく・［エナジーしんか］・［いなびかり］・［かんでん］）と同じ時点に起こる場合の順番は、``reactions`` が番のプレイヤーに
     # 決めさせる（GR-2000-P325-SAME-TIMING。v0.85 までの「同じタイミングに起こらない」前提の RuntimeError は外した）
     effect.on_attached_from_hand(state, player, card, target)
@@ -17785,6 +17826,7 @@ class ReturnBenchedPokemonToDeck(TrainerEffect):
     - 自分に控えポケモンがいなければ使えるか決まらない（FJ1。使う前）
     """
 
+    ends_on_lost_target = True  # v0.574: もどすポケモンがいない。山札は切る（``resume_lost``）
     implementation_id = "return_benched_pokemon_to_deck"
 
     def _candidates(self, state: GameState, player: int) -> tuple[int, ...]:
@@ -17807,6 +17849,9 @@ class ReturnBenchedPokemonToDeck(TrainerEffect):
         remove_persistent_effects(state, use.player, pokemon, RETURN_IN_PLAY_TO_DECK)
         shuffle_deck(state, use.player)
 
+    def resume_lost(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        shuffle_deck(state, use.player)  # v0.574: 「その後、その山札をよくきる」
+
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
         return _select_own_pokemon_problems(decision, use, self._candidates(state, use.player), "「フジろうじん」")
 
@@ -17825,6 +17870,7 @@ class ReturnOwnPokemonBasicToHand(TrainerEffect):
     - 選ぶと止める: トレーナーカードがついているポケモン（SU1）、控えがいないときのバトル場のポケモン（SU2）。どのポケモンもそうなら使う前に止める
     """
 
+    ends_on_lost_target = True  # v0.574: 対象がいないので終わる
     implementation_id = "return_own_pokemon_basic_to_hand"
     empties_active = True
 
@@ -18214,6 +18260,17 @@ def _trainer_take_none(state: GameState, use: TrainerUse, zone: str, *, no_targe
     """v0.53: 選ばずに終わった（「てよい」「ことができる」の 0 枚・選べるカードがない）ことのログ ``trainer_take_none``。山札をさがしたときの理由（選べるカードが
     なかった・選ばなかった）は、山札の中身の情報なので使ったプレイヤーだけが見る（``reason``。observation の PRIVATE_FIELDS）。"""
     state.add_event("trainer_take_none", player=use.player, trainer_card=use.card, zone=zone, reason="no_target" if no_target else "declined")
+
+
+def discarded_actives_since_use(state: GameState) -> frozenset[int]:
+    """v0.574（docs/face-down-lost-target-v0.574.md）: いちばん新しいトレーナー・特殊能力の使用からあとに、うらの対戦ポケモン（マチスの秘策）をおもてにしてトラッシュしたプレイヤー。"""
+    owners = set()
+    for event in reversed(state.log):
+        if event["kind"] in ("play_trainer", "pokemon_power", "turn_start", "attack"):
+            break
+        if event["kind"] == "secret_plan_discarded" and event["zone"] == "active":
+            owners.add(event["player"])
+    return frozenset(owners)
 
 
 def _last_trainer_events(state: GameState, use: TrainerUse) -> list[dict]:
@@ -19332,6 +19389,11 @@ class DiscardAttachedEnergyTrainer(TrainerEffect):
         problems += [f"文面と登録の「{name}」が合わない" for name, (found, registered) in expected.items() if found != registered]
         return problems
 
+    def lost_target_ready(self, decision: PendingDecision) -> bool:
+        """v0.574: 相手のポケモンがいなくなったら、はがすカードもないので終わる。自分のうらのカードがいなくなったとき（段階 1）に、使うための条件「はがしてすてることによって」を満たしたことに
+        なるかは、文面で決まらないので止める。"""
+        return decision.context_value("stage") != 1
+
     def _removable(self, state: GameState, use: TrainerUse) -> list[PokemonInPlay]:
         """v0.59: 相手の場のポケモンのうち、エネルギーカードをはがせるもの（タケシの保護がついていて、相手（使ったプレイヤー）の使うトレーナーカードによってははがされない
         ポケモンを除く。``energy_removal_protected``）。"""
@@ -19681,6 +19743,7 @@ class ReturnBasicEnergyToHandTrainer(TrainerEffect):
     legend_body_path: ClassVar[str | None] = LEGEND_BODY_SEVERAL_PATH  # v0.565
     legend_body_in_resume: ClassVar[bool] = True
     text: str
+    ends_on_lost_target = True  # v0.574: 残ったエネルギーカードだけをもどす（``resume_lost``）
     implementation_id = "return_basic_energy_to_hand_trainer"
 
     def check(self, definition: CardDefinition) -> list[str]:
@@ -19709,6 +19772,9 @@ class ReturnBasicEnergyToHandTrainer(TrainerEffect):
             mine = tuple(uid for uid in choices if uid in pokemon.energy)
             if mine and not legend_body_choice_blocked(state, use, pokemon):
                 return_attached_energy_to_hand(state, use.player, pokemon, mine, trainer=use.card)
+
+    def resume_lost(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        self.resume(state, use, decision, choices)  # v0.574: いなくなったポケモンについていたカードは、いっしょにトラッシュした
 
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
         what = f"トレーナー {use.card_id}"
@@ -19917,6 +19983,7 @@ class SwitchBothActivesTrainer(TrainerEffect):
 
     text: str
     implementation_id = "switch_both_actives_trainer"
+    ends_on_lost_target = True  # v0.574: その側は入れ替えない
     switches_only: ClassVar[bool] = True  # v0.514
 
     def check(self, definition: CardDefinition) -> list[str]:
@@ -19971,6 +20038,11 @@ class SwitchBothActivesTrainer(TrainerEffect):
         if stage == 0:
             self._offer(state, use, 1)
 
+    def resume_lost(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        """v0.574: 選んだ控えがトラッシュした側は、入れ替えない。相手プレイヤーの側なら、使ったプレイヤーの側へ進む。"""
+        if decision.context_value("stage") == 0:
+            self._offer(state, use, 1)
+
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
         what = f"トレーナー {use.card_id}"
         stage = decision.context_value("stage")
@@ -19986,7 +20058,7 @@ class SwitchBothActivesTrainer(TrainerEffect):
             problems.append(f"{what}の選ぶと止める選択 {decision.context_value('unresolved_choices', ())} が {blocked} ではない")
         events = _last_trainer_events(state, use)
         # v0.309（docs/warp-point-legend-body-v0.309.md）: 相手の対戦ポケモンが［でんせつのからだ］で入れ替わらない（``legend_body_skip`` のログ ``trainer_effect_blocked``）のも、相手の側を終えた印
-        if stage == 1 and not any(e["kind"] in ("switch", "trainer_switch_skipped", "leave_prevented", "trainer_effect_blocked") and e["player"] == 1 - use.player for e in events):
+        if stage == 1 and not any(e["kind"] in ("switch", "trainer_switch_skipped", "leave_prevented", "trainer_effect_blocked", "secret_plan_target_lost") and e["player"] == 1 - use.player for e in events):
             problems.append(f"{what}の使ったプレイヤーの決定が、相手プレイヤーの入れ替えのまえに出ている")
         return problems
 
@@ -20368,6 +20440,7 @@ class CoinsReturnOpponentBenchElseEndTurn(TrainerEffect):
     refers_to_user_turn = True  # v0.57: 説明が使ったプレイヤーの番を書く（錯乱ジムで相手がかわりに使うと CH1）
 
     text: str
+    ends_on_lost_target = True  # v0.574: 対象がいないので終わる
     implementation_id = "coins_return_opponent_bench_else_end_turn"
     may_end_turn = True
 
@@ -33133,6 +33206,7 @@ class OpponentChoosesMySwitchThenISwitchTheirs(TrainerEffect):
 
     text: str
     implementation_id = "opponent_chooses_my_switch_then_i_switch_theirs"
+    ends_on_lost_target = True  # v0.574: その側は入れ替えない
     switches_only: ClassVar[bool] = True  # v0.514
 
     def check(self, definition: CardDefinition) -> list[str]:
@@ -33185,6 +33259,11 @@ class OpponentChoosesMySwitchThenISwitchTheirs(TrainerEffect):
         if stage == 0:
             self._offer(state, use, 1)
 
+    def resume_lost(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        """v0.574: 選んだ控えがトラッシュした側は、入れ替えない。使ったプレイヤーの側なら、相手の側へ進む。"""
+        if decision.context_value("stage") == 0:
+            self._offer(state, use, 1)
+
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
         what = f"トレーナー {use.card_id}"
         stage = decision.context_value("stage")
@@ -33200,6 +33279,7 @@ class OpponentChoosesMySwitchThenISwitchTheirs(TrainerEffect):
             problems.append(f"{what}の選ぶと止める選択 {decision.context_value('unresolved_choices', ())} が {blocked} ではない")
         # v0.485: ［でんせつのからだ］で使ったプレイヤーの側が入れ替わらなかったログ（trainer_effect_blocked。ワープポイントと同じ）も、段階 0 を終えた印
         if stage == 1 and not any(e["kind"] in ("switch", "trainer_switch_skipped", "leave_prevented", "trainer_effect_blocked") and e["player"] == use.player
+                                  or e["kind"] == "secret_plan_target_lost" and e["player"] == 1 - use.player  # v0.574（``player`` は決めたプレイヤー）
                                   for e in _last_trainer_events(state, use)):
             problems.append(f"{what}の段階 1 の決定が、使ったプレイヤーの側の入れ替えのまえに出ている")
         return problems
@@ -35780,6 +35860,7 @@ class SwitchOpponentChosenByOpponent(PowerEffect):
       最大HPが下がる入れ替え（MH1）・決められない姿になる入れ替え（TF1・TF2）も、選べるが選ぶと止める（どの控えでもそうなら宣言の前に止める）
     """
 
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "switch_opponent_chosen_by_opponent"
     once_per_turn: ClassVar[bool] = True
 
@@ -36108,6 +36189,7 @@ class BreederCoupleSearch(TrainerEffect):
 
     legend_body_path: ClassVar[str | None] = LEGEND_BODY_SEVERAL_PATH  # v0.565
     legend_body_in_resume: ClassVar[bool] = True
+    ends_on_lost_target = True  # v0.574: 残ったポケモンだけで続ける（``resume_lost``）
     implementation_id = "breeder_couple_search"
 
     def check(self, definition: CardDefinition) -> list[str]:
@@ -36186,6 +36268,13 @@ class BreederCoupleSearch(TrainerEffect):
         else:
             _trainer_take_none(state, use, "deck", no_target=True)
         self._next(state, use, tuple(decision.context_value("remaining", ())), taken)
+
+    def resume_lost(self, state: GameState, use: TrainerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        """v0.574: 残ったポケモンの分だけコインを投げる。どれもいなければ、山札を切るだけ（「その後、その山札をよく切る」）。"""
+        if choices:
+            self.resume(state, use, decision, choices)
+        else:
+            self._next(state, use, (), ())
 
     def decision_problems(self, state: GameState, use: TrainerUse, decision: PendingDecision) -> list[str]:
         if decision.player != use.player:
@@ -37055,6 +37144,7 @@ class GatherTypeEnergyCardsToSelf(PowerEffect):
 
     energy_type: EnergyType
     max_cards: int
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "gather_type_energy_cards_to_self"
     once_per_turn: ClassVar[bool] = True
 
@@ -37115,6 +37205,10 @@ class GatherTypeEnergyCardsToSelf(PowerEffect):
             if uid in ambiguous:
                 raise ambiguous[uid]
         _move_energy_to_user(state, use, tuple(uid for uid in decision.options if uid in choices), self.energy_type)
+
+    def resume_lost(self, state: GameState, use: PowerUse, decision: PendingDecision, choices: tuple[int, ...]) -> None:
+        if choices:
+            self.resume(state, use, decision, choices)  # v0.574: 残ったエネルギーカードだけをつけかえる
 
     def decision_problems(self, state: GameState, use: PowerUse, decision: PendingDecision) -> list[str]:
         options, _ = self._options(state, use)
@@ -38466,6 +38560,7 @@ class CoinReturnOpponentPokemonToHandOnEntry(EntryPower):
       SC2）になるポケモンは選べるが選ぶと止める（``state_stop_after``）
     """
 
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "coin_return_opponent_pokemon_to_hand_on_entry"
     from_hand_only: ClassVar[bool] = False
 
@@ -38967,6 +39062,7 @@ class ConvertBasicEnergyColor(PowerEffect):
       ついたあとは CE1、エナジーバーン・こうごうせいといっしょで色が違えば CE2。説明の「「X」エネルギーカード」に当たるかは CE3
     """
 
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "convert_basic_energy_color"
     once_per_turn: ClassVar[bool] = True
     color_effect_kind: ClassVar[str] = COLOR_ENERGY
@@ -39063,6 +39159,7 @@ class MoveEnergyAmongNamed(PowerEffect):
     """
 
     names: tuple[str, ...]
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "move_energy_among_named"
 
     def check(self, power: Power) -> list[str]:
@@ -42186,6 +42283,7 @@ class MoveGroupCounterToSelf(PowerEffect):
 
     group: str = "アンノーン"
     remaining_hp: int = 10
+    ends_on_lost_target: ClassVar[bool] = True  # v0.574: 対象がいないので終わる
     implementation_id = "move_group_counter_to_self"
     once_per_turn: ClassVar[bool] = True
 

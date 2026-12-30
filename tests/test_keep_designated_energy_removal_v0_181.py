@@ -208,12 +208,13 @@ class SuperEnergyRemovalDesignatedKeepTest(Safe, unittest.TestCase):
 
 
 class LostTargetRelationTest(Safe, unittest.TestCase):
-    def test_own_face_down_lost_target_and_switch_are_unchanged(self):
-        """本人のうら（本人が持ち主。置きかえの確かめに入らない）: ディフェンダーでたねでないうらは LOST_TARGET、入れ替え（対象を失ったら終える）はトラッシュして受理。"""
+    def test_own_face_down_lost_target_ends_the_trainer(self):
+        """本人のうら（本人が持ち主。置きかえの確かめに入らない）: たねでないうらは、ディフェンダーでも入れ替えでも、トラッシュして受理（ディフェンダーは v0.574 から）。"""
         state = place(board(hand=(KADABRA, DEFENDER)), KADABRA)
         fd = face_down(state)[0]
         state = play(state, DEFENDER)
-        self.rejected(state, ResolveDecision(0, state.decision.id, (fd.pokemon_id,)), SECRET_PLAN_LOST_TARGET_CODE)
+        after = apply_command(state, ResolveDecision(0, state.decision.id, (fd.pokemon_id,)))
+        self.assertIn("secret_plan_target_lost", [e["kind"] for e in after.log[len(state.log):]])
         state = place(board(hand=(FIRE, SWITCH)), FIRE)
         fd = face_down(state)[0]
         state = play(state, SWITCH)

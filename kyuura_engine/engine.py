@@ -106,6 +106,7 @@ from .effects import (
     stadium_reuse_used_cards,
     ATTACK_HAND_TRAINER_LOCK,
     BALLOON_BERRY_FAILED_RETREAT_CODE,
+    discarded_actives_since_use,
     AttachEnergyFromHand,
     DISCARD_BY_RETREAT,
     energy_discard_plan,
@@ -670,8 +671,7 @@ def _apply(state: GameState, command, context: resolution.Context | None) -> Gam
     except HiddenPropertyRead as exc:
         # v0.67（FD1）: 決定への答えが、どの答えでもうらのカードの決まらない項目を読むなら（［へんしん］のメタモンの前にうらのカードしか出せないなど）、答えのない決定を
         # 残さずに、その前の状態で対戦を止める。ほかの答えがあれば、この答えを受け付けないだけ
-        if (_zones.IDENTITY_CONSULTED is None and isinstance(command, (TakePrize, PromoteActive, ResolveDecision)) and state.decision is not None
-                and not _decision_has_unstopped_answer(state, context)):
+        if _zones.IDENTITY_CONSULTED is None and state.decision is not None and _no_answer_left(state, command, context):
             halted = state.clone()
             _halt(halted, Halt(code=exc.code, message=f"どの答え（続け方）でも次の処理になるので、対戦を止める: {exc.message}",
                                references=("docs/secret-plan-preflight-v0.67.md",)))
@@ -682,10 +682,25 @@ def _apply(state: GameState, command, context: resolution.Context | None) -> Gam
 
 def _apply_checked(state: GameState, command, context: resolution.Context | None) -> GameState:
     """``_apply`` の本体（v0.67。うらのカードを置きかえて受け付けるかを確かめる）。"""
-    acting = _acting_player(state, command)
-    if _zones.IDENTITY_CONSULTED is not None or acting is None or not any(
-            state.cards[uid].owner != acting for uid in state.face_down_cards):
+    if _zones.IDENTITY_CONSULTED is not None or _zones.IDENTITY_ORACLE is not None:
         return _apply_once(state, command, context)
+    result, identified = _apply_identified(state, command, context)
+    decision = result.decision
+    if (result.face_down_cards and decision is not None and decision.min_choices == 1
+            and (decision.resume in ("power", reactions.RESUME) or decision.resume == "trainer" and identified and decision.player != _acting_player(state, command))):
+        # v0.574（docs/face-down-lost-target-v0.574.md 3 章）: 相手のうらのカードだけを選べて、どれを選んでも受け付けられない決定を残さない。トレーナーの決定で、
+        # 決めるのがコマンドを出したプレイヤーならそのコマンドの確かめで、相手のうらのカードを指定しなかったコマンドなら ``_trainer_dead_end`` で、もう確かめてある
+        stopped = _face_down_every_answer_stopped(result)
+        if stopped is not None:
+            raise UnsupportedError(*stopped)
+    return result
+
+
+def _apply_identified(state: GameState, command, context: resolution.Context | None) -> tuple[GameState, bool]:
+    """``_apply_checked`` の、うらのカードを置きかえて受け付けるかを確かめる処理。(結果, 相手のうらのカードを指定したか) を返す。"""
+    acting = _acting_player(state, command)
+    if acting is None or not any(state.cards[uid].owner != acting for uid in state.face_down_cards):
+        return _apply_once(state, command, context), False
     saved = _zones.IDENTITY_CONSULTED
     _zones.IDENTITY_CONSULTED = []
     result = error = None
@@ -699,8 +714,8 @@ def _apply_checked(state: GameState, command, context: resolution.Context | None
     if not consulted:
         if error is not None:
             raise error
-        return result
-    return _identity_independent(state, command, context, acting, result, error)
+        return result, False
+    return _identity_independent(state, command, context, acting, result, error), True
 
 
 # v0.68（docs/final-pmcg-cards-v0.68.md 5 章）: 受け付けるかを確かめる処理の回数の上限。ありうるカードは公開の情報（対応しているカードの一覧）から作るので、指定された相手の
@@ -996,7 +1011,7 @@ def _apply_once(state: GameState, command, context: resolution.Context | None, *
         # いちばん上の公開の変化をログに書く
         face_up_stop = faceup.command_problem(state, new)
         if face_up_stop is not None:
-            if isinstance(command, (TakePrize, PromoteActive, ResolveDecision)) and not _decision_has_unstopped_answer(state, context):
+            if _no_answer_left(state, command, context):
                 halted = state.clone()
                 _halt(halted, Halt(code=face_up_stop[0], message=f"どの答え（続け方）でも次の処理になるので、対戦を止める: {face_up_stop[1]}",
                                    references=("docs/flash-faceup-deck-v0.126.md",)))
@@ -1181,7 +1196,7 @@ def _reveal_for_action(state: GameState, command, context: resolution.Context) -
     交代のあと番にもどって True（コマンドを受け付けた）。
 
     特殊能力の選ばせるもの（``source``・``target`` の場のポケモン・``energy`` のついているポケモン）がうらのカードなら、効果の対象として指定したのでおもてにする（「たねポケモン」
-    でなければ、そのあとの処理を扱えないので ``UNSUPPORTED_SECRET_PLAN_LOST_TARGET``）。"""
+    でなければトラッシュし、力は対象がいないまま使ったことになって True。v0.574。``_lose_power_target``）。"""
     kind = _FACE_DOWN_ACTIONS.get(type(command))
     if kind is None or not state.face_down_cards:
         return False
@@ -1206,15 +1221,54 @@ def _reveal_for_action(state: GameState, command, context: resolution.Context) -
             # コイン・効果の前に、既存の固定へ足す（ほかの項目は変えない。CR-TRANSFORM-FROZEN-DURING-ACTION）。宣言する特殊能力・進化・にげるの公開（SF3-P など）は対象外
             freeze_revealed_form(state, subject)
     if isinstance(command, UsePokemonPower):
+        designated = []
         for pid in (command.source, command.target):
             located = state.find_pokemon(pid) if type(pid) is int else None
-            if located is not None and state.is_face_down(located[1]):
-                designate_face_down(state, located[0], located[1], by_player=command.player, cause="power", can_lose=False)
+            if located is not None:
+                designated.append(located)
         if command.energy is not None:
             holder = next(((owner, q) for owner, side in enumerate(state.players) for q in side.in_play() if command.energy in q.energy), None)
             if holder is not None:
-                designate_face_down(state, holder[0], holder[1], by_player=command.player, cause="power", can_lose=False)
+                designated.append(holder)
+        declared = None
+        lost = False
+        for owner, pokemon in designated:
+            if not state.is_face_down(pokemon):
+                continue  # うらではない・前におもてにした（同じポケモンの指定）
+            if declared is None:
+                declared = _power_ending_on_lost_target(state, command)
+            if designate_face_down(state, owner, pokemon, by_player=command.player, cause="power", can_lose=declared) is None:
+                lost = True
+        if lost:
+            _lose_power_target(state, command, context)
+            return True
     return False
+
+
+def _power_ending_on_lost_target(state: GameState, command: UsePokemonPower) -> bool:
+    """v0.574（docs/face-down-lost-target-v0.574.md）: 特殊能力 ``command`` が、指定したうらのカードがトラッシュしたら終わるもの（``PowerEffect.ends_on_lost_target``）か。そうなら、使えるかの
+    確かめ（``check_use_pokemon_power``）を、指定した自分のうらのカードをおもてにした複製の上で先にする（使えなければ、おもてにせずにコマンドごと拒否する）。相手のうらのカードは、使えるかを
+    本当のカードによらないものにするため、うらのまま確かめる。状態を変えない。"""
+    trial = state.clone()
+    user, slot, effect, use = check_use_pokemon_power(trial, command, use_condition=False)
+    if not effect.ends_on_lost_target:
+        return False
+    named = {pid for pid in (command.source, command.target) if type(pid) is int}
+    trial.face_down_cards = tuple(uid for uid in trial.face_down_cards if not any(
+        q.card == uid and (q.pokemon_id in named or command.energy in q.energy) for q in trial.players[command.player].in_play()))
+    check_use_pokemon_power(trial, command)
+    return True
+
+
+def _lose_power_target(state: GameState, command: UsePokemonPower, context: resolution.Context) -> None:
+    """v0.574: 指定したうらのカードをおもてにしたら「たねポケモン」でなくトラッシュした。特殊能力は宣言した（回数の記録もする）が、対象がいないので、何もせずに終わる。"""
+    user, slot, effect, use = check_use_pokemon_power(state, command, use_condition=False)
+    extra = {} if use.card is None else {"card": use.card, "card_id": slot.key.card_id}
+    state.add_event("pokemon_power", player=command.player, pokemon=user.card, pokemon_id=user.pokemon_id, power=slot.power.name_ja, power_index=command.power, **extra)
+    if effect.once_per_turn:
+        state.power_uses_this_turn = state.power_uses_this_turn + (power_use_record(state, use),)
+    state.add_event("secret_plan_target_lost", player=command.player, power=str(use.key))
+    _after_power_step(state, use, context)
 
 
 def check_reveal_face_down(state: GameState, cmd: RevealFaceDown) -> PokemonInPlay:
@@ -1240,20 +1294,21 @@ def _reveal_face_down(state: GameState, cmd: RevealFaceDown, context: resolution
     resolution.after_power(state, context, knock_outs=False)
 
 
-def _designate_answer(state: GameState, decision, choices: tuple[int, ...], effect) -> bool:
+def _designate_answer(state: GameState, decision, choices: tuple[int, ...], effect) -> tuple[int, ...] | None:
     """v0.67: トレーナー・特殊能力・スタジアムの効果の決定の答えが、うらのカード（マチスの秘策）を効果の対象として指定したら、おもてにする（p.277 の解説の「効果の対象として
     指定されないかぎり、裏のままでOK」の裏）。選んだ場のポケモン（選べるものが場のポケモンの決定）と、選んだカードがついている場のポケモン（エネルギーカード・トレーナー
     カード）が指定した対象。
 
-    - 本当のカードが「たねポケモン」なら、おもてにしてそのまま続ける（False）
-    - 「たねポケモン」でなく、効果が 1 匹だけを指定して、対象がいなくなったら効果が終わるもの（``effect.ends_on_lost_target``。入れ替えのトレーナー）なら、トラッシュして
-      True（呼ぶ側は効果を終える）。ほかは ``UNSUPPORTED_SECRET_PLAN_LOST_TARGET``（そのあとの処理を扱えない。おもてにする前に止める）"""
+    - 本当のカードが「たねポケモン」なら、おもてにしてそのまま続ける（None）
+    - 「たねポケモン」でなく、そのあとの処理が決まっている効果（``effect.lost_target_ready``）なら、トラッシュして、残った対象の答えを返す（呼ぶ側は ``effect.resume_lost`` で続ける。
+      v0.574）。ほかは ``UNSUPPORTED_SECRET_PLAN_LOST_TARGET``（そのあとの処理を扱えない。おもてにする前に止める）"""
     from .observation import OPTION_MEANINGS
 
     if not state.face_down_cards:
-        return False
+        return None
     meaning = OPTION_MEANINGS.get(decision.kind)
     designated = []
+    holders: dict[int, int] = {}
     for value in choices:
         if meaning == "pokemon":
             located = state.find_pokemon(value)
@@ -1262,15 +1317,17 @@ def _designate_answer(state: GameState, decision, choices: tuple[int, ...], effe
                             if value in q.energy or any(t.card == value for t in q.trainers)), None)
         else:
             located = None
-        if located is not None and all(q is not located[1] for _, q in designated):
-            designated.append(located)
-    lost = False
-    can_lose = bool(getattr(effect, "ends_on_lost_target", False)) and len(designated) == 1
+        if located is not None:
+            holders[value] = located[1].pokemon_id
+            if all(q is not located[1] for _, q in designated):
+                designated.append(located)
+    lost = set()
+    can_lose = effect is not None and effect.lost_target_ready(decision)
     for owner, pokemon in designated:
         if state.is_face_down(pokemon) and designate_face_down(state, owner, pokemon, by_player=decision.player, cause="effect",
                                                                 can_lose=can_lose) is None:
-            lost = True
-    return lost
+            lost.add(pokemon.pokemon_id)
+    return tuple(value for value in choices if holders.get(value) not in lost) if lost else None
 
 
 def _face_down_dead_choices(state: GameState, effect, acting: int | None) -> tuple[int, ...]:
@@ -1283,7 +1340,7 @@ def _face_down_dead_choices(state: GameState, effect, acting: int | None) -> tup
     from .observation import OPTION_MEANINGS
 
     decision = state.decision
-    if not state.face_down_cards or decision is None or getattr(effect, "ends_on_lost_target", False) or OPTION_MEANINGS.get(decision.kind) != "pokemon":
+    if not state.face_down_cards or decision is None or effect is not None and effect.lost_target_ready(decision) or OPTION_MEANINGS.get(decision.kind) != "pokemon":
         return ()
     dead = []
     for value in decision.options:
@@ -1306,6 +1363,49 @@ def _face_down_dead_end(state: GameState, effect, acting: int) -> tuple[str, str
     if len(set(decision.options) - stopped) >= decision.min_choices:
         return None
     return _zones.SECRET_PLAN_LOST_TARGET_CODE, "うらにしてベンチに出したカード（マチスの秘策）のほかに、効果の対象として選べるポケモンがいない（エンジンの未対応）"
+
+
+def _hidden_choices(state: GameState) -> frozenset[int]:
+    """v0.574: 待っている決定の選べるもののうち、決めるプレイヤーの相手のうらのカードを指定するもの。"""
+    from .observation import OPTION_MEANINGS
+
+    decision = state.decision
+    if not state.face_down_cards or OPTION_MEANINGS.get(decision.kind) != "pokemon":
+        return frozenset()
+    located = ((value, state.find_pokemon(value)) for value in decision.options)
+    return frozenset(value for value, found in located if found is not None and found[0] != decision.player and state.is_face_down(found[1]))
+
+
+def _face_down_every_answer_stopped(state: GameState) -> tuple[str, str] | None:
+    """v0.574（docs/face-down-lost-target-v0.574.md 3 章）: 1 つを選ぶ決定で、止まらない答えが相手のうらのカードだけのとき、それぞれを指定した答えを、本当のカードによらない確かめ（``_identity_independent``）まで
+    ふくめて複製の上で試し、どれも受け付けられなければ (コード, 理由の文)。なければ None。"""
+    decision = state.decision
+    hidden = _hidden_choices(state)
+    free = [value for value in decision.options if value not in (decision.context_value("unresolved_choices", ()) or ())]
+    if not hidden or any(value not in hidden for value in free):
+        return None
+    problem = None
+    for value in free:
+        problem = _answer_problem(state, (value,), _context(state, "derived", None))
+        if problem is None:
+            return None
+    return problem
+
+
+def _answer_problem(state: GameState, choices: tuple[int, ...], context: resolution.Context) -> tuple[str, str] | None:
+    """v0.574: 待っている決定への答え ``choices`` を、コマンドの終わりの確かめもふくめて複製の上で試し、止まるなら (コード, 理由の文)。状態を変えない。"""
+    if _zones.IDENTITY_ORACLE is not None or _zones.IDENTITY_CONSULTED:
+        return None  # 外側のコマンドが相手のうらのカードを指定していれば、その確かめのあとに 1 回だけ確かめる（``_apply_checked``）
+    decision = state.decision
+    saved = _zones.IDENTITY_CONSULTED
+    _zones.IDENTITY_CONSULTED = None  # 外側のコマンドの記録と分ける
+    try:
+        _apply_checked(state, ResolveDecision(decision.player, decision.id, tuple(choices)), context)
+    except UnsupportedError as error:
+        return error.code, error.message
+    finally:
+        _zones.IDENTITY_CONSULTED = saved
+    return None
 
 
 class _ScriptedCoins(random.Random):
@@ -1384,8 +1484,12 @@ _ALTERNATIVE_ANSWER_LIMIT = 256
 
 
 def _no_answer_left(state: GameState, command, context: resolution.Context | None) -> bool:
-    """v0.537: ``command`` が保留中の決定への答えで、どの答えも受け付けられないか（``_decision_has_unstopped_answer``）。"""
-    return isinstance(command, (TakePrize, PromoteActive, ResolveDecision)) and not _decision_has_unstopped_answer(state, context)
+    """v0.537: ``command`` が保留中の決定への答えで、どの答えも受け付けられないか（``_decision_has_unstopped_answer``）。
+
+    v0.574: トレーナーの処理の途中の決定では False（使用中のトレーナーを残して対戦を止めない。そこへ進む前のコマンドを断る。``_trainer_dead_end``・
+    ``_face_down_every_answer_stopped``）。"""
+    return (isinstance(command, (TakePrize, PromoteActive, ResolveDecision)) and state.trainer_in_use is None
+            and not _decision_has_unstopped_answer(state, context))
 
 
 def _halted_before(state: GameState, code: str, message: str, reference: str) -> GameState:
@@ -1454,12 +1558,18 @@ def _trainer_dead_end(before: GameState, after: GameState, context: resolution.C
     def reachable(state: GameState) -> bool:
         decision = state.decision
         dead = set(_face_down_dead_choices(state, effect, acting))
-        for choices in iter_answers(decision):  # v0.63: 1 つずつ作る（上限で止めたら、残りの答えを作らない）
+        hidden = _hidden_choices(state) if decision.player != acting else frozenset()
+        # v0.574: コマンドを出したプレイヤーでないほうが決めるとき、その相手のうらのカードを指定する答えは、本当のカードによらない確かめで止まることがある。ほかの答えを先に試し、なければその確かめまでふくめて試す
+        for choices in itertools.chain((c for c in iter_answers(decision) if not hidden & set(c)), (c for c in iter_answers(decision) if hidden & set(c)) if hidden else ()):  # v0.63: 1 つずつ作る（上限で止めたら、残りの答えを作らない）
             budget[0] -= 1
             if budget[0] < 0:
                 return True
             if dead & set(choices):
                 found.append((_zones.SECRET_PLAN_LOST_TARGET_CODE, "うらにしてベンチに出したカード（マチスの秘策）のほかに、効果の対象として選べるポケモンがいない（エンジンの未対応）"))
+                continue
+            stopped = _answer_problem(state, tuple(choices), options) if hidden & set(choices) else None
+            if stopped is not None:
+                found.append(stopped)
                 continue
             trial = state.clone()
             try:
@@ -2230,7 +2340,7 @@ def _retreat_max_hp_drop_check(state: GameState, player: int, discard: tuple[int
             if step[0] == movement.SPIKES:
                 movement.power_damage(trial, step)
     if (own or retreat_trap_powers(state, player) or retreat_chase_holders(state, player) or retreat_pursuits(state, state.players[player].active)
-            or knocked_by_hp(trial, tp.active)):
+            or tp.active is not None and knocked_by_hp(trial, tp.active)):
         target = state.players[opponent].active
         raise UnsupportedError(MAX_HP_DROP_CODE, f"ポケモン {target.pokemon_id} が［つるでひっぱる］で控えにもどる「にげる」に、ほかの反応のダメージ・きぜつが重なる: {MAX_HP_DROP_REASON}")
 
@@ -2259,7 +2369,7 @@ def _retreat_knockouts(state: GameState, player: int, discard: tuple[int, ...], 
                     movement.power_damage(trial, step)
         after = max_hp_drops(state, trial)
         if (len(after) == 1 and after[0][1] is active and not scram_restored(state, trial) and not retreat_trap_powers(state, player) and not retreat_chase_holders(state, player)
-                and not retreat_pursuits(state, state.players[player].active) and not knocked_by_hp(trial, tp.active)):
+                and not retreat_pursuits(state, state.players[player].active) and not (tp.active is not None and knocked_by_hp(trial, tp.active))):
             return [(player, active.pokemon_id, MAX_HP_DROP_CODE, HP_POWER_RETREAT_PATH)]
         raise max_hp_drop_error(drops)
     if not drops:
@@ -2282,7 +2392,7 @@ def _retreat_knockouts(state: GameState, player: int, discard: tuple[int, ...], 
                     if step[0] == movement.SPIKES:
                         movement.power_damage(trial, step)
             if (restored or continuation_for_path(state, code, path) is None or retreat_trap_powers(state, player)
-                    or retreat_chase_holders(state, player) or retreat_pursuits(state, state.players[player].active) or knocked_by_hp(trial, tp.active)):
+                    or retreat_chase_holders(state, player) or retreat_pursuits(state, state.players[player].active) or tp.active is not None and knocked_by_hp(trial, tp.active)):
                 revert_ko_drop_check(state, trial, drops)
                 raise max_hp_drop_error(drops)  # TK1・MH1。［おとしあな］・［CHASE］・おいうち・出たポケモンが［まきびし］できぜつする場面は、きぜつの順番が決まらない
             return [(owner, pokemon.pokemon_id, code, path) for owner, pokemon in same]
@@ -2962,7 +3072,7 @@ def _after_power_step(state: GameState, use: PowerUse, context: resolution.Conte
     return None
 
 
-def _resume_power(state: GameState, decision, choices: tuple[int, ...], context: resolution.Context) -> tuple | None:
+def _resume_power(state: GameState, decision, choices: tuple[int, ...], context: resolution.Context, *, kept: tuple[int, ...] | None = None) -> tuple | None:
     """特殊能力の処理の途中で出した決定の続き（v0.42）。続きの情報（``"use"``）から実装を引き、``resume`` を呼ぶ（宣言・回数の記録・コインは繰り返さない）。
     v0.86: 処理のあとの段を返す（呼ぶ側が、答えた決定の続きとまとめて処理する）。"""
     player, pokemon_id, card_id, power_index = decision.context_value("use")
@@ -2987,6 +3097,11 @@ def _resume_power(state: GameState, decision, choices: tuple[int, ...], context:
                         entry=decision.context_value("entry"))
         outcome = effect.resolve(state, use)
         return _after_power_step(state, use, context, steps=outcome.steps if isinstance(outcome, reactions.Followup) else (), defer=True)
+    if kept is not None:
+        # v0.574: 指定したうらのカードをおもてにしたら「たねポケモン」でなくトラッシュした。残った対象で続ける（いなければ終わる）
+        state.add_event("secret_plan_target_lost", player=decision.player, power=str(use.key))
+        effect.resume_lost(state, use, decision, kept)
+        return _after_power_step(state, use, context, defer=True)
     converted = effect.resume(state, use, decision, choices)  # v0.59: ［エネエネ］は使用後の処理への指示（``SelfKnockOutToEnergy``）を返す。ほかは None
     if isinstance(converted, reactions.Followup):
         # v0.86: ［うか］で山札から進化したあとの反応（［れんさしんか］）の段
@@ -3187,15 +3302,19 @@ def _answer_decision_once(state: GameState, cmd, context: resolution.Context) ->
         if reactions.in_check(decision):
             resolution.resume_pokemon_check(state, decision, choices, context)  # v0.534: ポケモンチェックの途中の決定
             return None
-        _designate_answer(state, decision, choices, None)
+        kept = _designate_answer(state, decision, choices, reactions.LostChoice)
+        if kept is not None:
+            return reactions.answer_lost(state, decision)  # v0.574: 選んだうらのカードがトラッシュした
         return reactions.answer(state, decision, choices)
     if decision.resume in resolution.RESUMES:
         resolution.resume_decision(state, choices, context)
         return
     if decision.resume == "power":
         state.decision = None
-        _designate_answer(state, decision, choices, None)  # v0.67: うらのカードを指定したら、おもてにする（「たねポケモン」でなければ扱えない）
-        return _resume_power(state, decision, choices, context)  # v0.42（v0.86: 処理のあとの段を返す）
+        _, _, card_id, power_index = decision.context_value("use")
+        effect = state.effects.power_effect(card_id, state.definitions[card_id].powers[power_index])
+        kept = _designate_answer(state, decision, choices, effect)  # v0.67: うらのカードを指定したら、おもてにする
+        return _resume_power(state, decision, choices, context, kept=kept)  # v0.42（v0.86: 処理のあとの段を返す）
     if decision.resume == "stadium":
         state.decision = None
         _designate_answer(state, decision, choices, None)
@@ -3206,10 +3325,12 @@ def _answer_decision_once(state: GameState, cmd, context: resolution.Context) ->
     state.decision = None
     if decision.context_value("chaos") is None and decision.context_value("stadium_cost") is None and decision.context_value(TRAINER_REACTION) is None:
         entry = state.effects.trainer_entry(decision.context_value("use")[2])
-        if _designate_answer(state, decision, choices, entry.effect):
-            # v0.67: 指定したうらのカードをおもてにしたら「たねポケモン」でなくトラッシュした。対象がいないので効果は終わる（入れ替えのトレーナー）
-            state.add_event("secret_plan_target_lost", player=decision.player, trainer_card=decision.context_value("use")[1])
-            _finish_trainer(state, entry.effect, context)
+        kept = _designate_answer(state, decision, choices, entry.effect)
+        if kept is not None:
+            # v0.67: 指定したうらのカードをおもてにしたら「たねポケモン」でなくトラッシュした。v0.574: 残った対象で続ける（いなければ終わる）
+            use = TrainerUse(*decision.context_value("use"))
+            state.add_event("secret_plan_target_lost", player=decision.player, trainer_card=use.card)
+            _trainer_step(state, entry.effect, use, context, lambda: entry.effect.resume_lost(state, use, decision, kept))
             return
     _resume_trainer(state, decision, choices, context)
 
@@ -3523,14 +3644,14 @@ def check_invariants(state: GameState) -> list[str]:
     # 空のことがある（かわりの対戦ポケモンを出す決定・控えがいないときの山札をさがす決定。``_returned_attacker``）
     left_play = phase is Phase.DECISION and state.decision is not None and _returned_attacker(state, state.decision) is not None
     lost_active = _lost_opponent_active(state) if phase is Phase.DECISION and state.decision is not None else None
-    revealed = _check_discarded_actives(state)
+    revealed = _check_discarded_actives(state) | _trainer_discarded_actives(state)
     for player, p in enumerate(state.players):
         if left_play and player == state.current_player:
             continue
         if player == lost_active:
             continue  # v0.325: ワザの途中で場をはなれた相手の対戦ポケモン（かわりは、ワザのあとに出す）
         if player in revealed:
-            continue  # v0.548: ポケモンチェックの始めにおもてにしてトラッシュした対戦ポケモン（かわりは、ポケモンチェックの 1・2 のあとに出す）
+            continue  # v0.548: ポケモンチェックの始めにおもてにしてトラッシュした対戦ポケモン（かわりは、ポケモンチェックの 1・2 のあとに出す）。v0.574: トレーナーの効果の途中も
         if p.placed_starting_pokemon and p.active is None and phase not in (Phase.TAKE_PRIZE, Phase.PROMOTE_ACTIVE) and not after_knockout:
             problems.append(f"プレイヤー {player} のバトル場にポケモンがいないまま {phase.value} になっている")
     if phase is Phase.MAIN:
@@ -6446,7 +6567,9 @@ def _decision_problems(state: GameState) -> list[str]:
         kinds = {TAKE_PRIZE: TAKE_PRIZE, PROMOTE_ACTIVE: PROMOTE_ACTIVE, POST_KNOCKOUT_POWER: "post_knockout", PRIZE_FIRST: PRIZE_FIRST}
         if then not in (*IN_CHECK_STEPS, CONTINUE_TURN) or kinds.get(d.kind) != d.resume:
             problems.append(f"決定 {d.kind} の続き {then!r} が正しくない")
-        both = then == NEXT_TURN and _pokemon_check_knocked_both(state) or then == CONTINUE_TURN and (stadium_replaced_knockouts(state) or bool(left_active_ids(state, HP_POWER_TRAINER_PATH)) or transform_ended_knockouts(state))  # v0.407: スタジアムが入れかわったとき。v0.472: ［ガスのからだ］の最大HP がトレーナーで下がったとき。v0.517: 退化と変身の姿
+        both = then == NEXT_TURN and _pokemon_check_knocked_both(state) or then == CONTINUE_TURN and (
+            stadium_replaced_knockouts(state) or bool(left_active_ids(state, HP_POWER_TRAINER_PATH)) or transform_ended_knockouts(state)
+            or len(discarded_actives_since_use(state)) == 2)  # v0.407: スタジアムが入れかわったとき。v0.472。v0.574: 両方のうらの対戦ポケモンがトラッシュしたとき
         if d.kind == PRIZE_FIRST and then in IN_CHECK_STEPS and not both:
             # v0.139・v0.140: ポケモンチェックはどちらの番でもない。v0.253: 両方のプレイヤーのポケモンが 2 の「どく」だけできぜつした場合だけ、番を終えたプレイヤーが選ぶ
             # （それ以外の両方のきぜつは、ダメージの前に止めている。UNRESOLVED_POKEMON_CHECK_DOUBLE_KNOCKOUT）
@@ -6731,6 +6854,15 @@ def _check_discarded_actives(state: GameState) -> frozenset[int]:
         if event["kind"] == "secret_plan_discarded" and event["zone"] == "active":
             owners.add(event["player"])
     return frozenset()
+
+
+def _trainer_discarded_actives(state: GameState) -> frozenset[int]:
+    """v0.574（docs/face-down-lost-target-v0.574.md）: トレーナーの効果の途中の決定を待っているとき、そのトレーナーの効果で、うらの対戦ポケモンをおもてにしてトラッシュしたプレイヤー（2 匹を
+    選ぶトレーナーなど）。かわりは、トレーナーを使い終えたあとに出す。ほかは空。"""
+    decision = state.decision
+    if state.phase is not Phase.DECISION or decision is None or decision.resume != "trainer":
+        return frozenset()
+    return discarded_actives_since_use(state)
 
 
 def _prize_first_decision_problems(state: GameState, d, remaining) -> list[str]:
