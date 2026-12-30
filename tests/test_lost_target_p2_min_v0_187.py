@@ -8,6 +8,8 @@
 ``UNSUPPORTED_SECRET_PLAN_LOST_TARGET`` を出す。source に相手のうらを指定すると、たねの代表の試しが handler の ``NO_DAMAGE_COUNTERS``（うらのあいだはダメージ 0）で
 先に拒否するので、このコードにならない（P2-min を target の指定に限る理由）。
 
+v0.574（docs/face-down-lost-target-v0.574.md）: ［のろい］は、target のうらのカードがトラッシュしたら、何も動かさずに終わる。このコードは出なくなった。上は v0.573 までの動作。
+
 盤面は ``tests/test_secret_plan_v0_67.py`` の ``board``・``place``・``full``・``face_down``・``opponent_turn`` で作る（new_game からの対戦ではない）。送信は公開の入口
 （``adapter.submit``・``legal_actions.ActionHost``）を通す。テストの中で読む内部の値（``state.cards`` の本当のカード・``zones.IDENTITY_CONSULTED``）は盤面の準備と
 前提の確かめにだけ使い、判定の根拠（本人の観測・選んだ入力・診断）とは別にする。
@@ -25,11 +27,10 @@ from kyuura_engine import engine as _engine
 from kyuura_engine import legal_actions as L
 from kyuura_engine.effects import DEFAULT_EFFECTS, POWER_CHOICE_OPPONENT_POKEMON, POWER_INPUT_STAGES, TEXT_PRE_NEO, MoveOpponentDamageCounter, card_is_basic_in_text
 from kyuura_engine.engine import apply_command
-from kyuura_engine.errors import IllegalActionError, UnsupportedError
+from kyuura_engine.errors import IllegalActionError
 from kyuura_engine.observation import observe
-from kyuura_engine.zones import SECRET_PLAN_LOST_TARGET_CODE
 from tests.helpers import DIGLETT, FIGHTING, FIRE, GASTLY, GENGAR, GUST, HAUNTER, HITMONCHAN, KADABRA, PSYCHIC
-from tests.test_secret_plan_v0_67 import board, face_down, full, opponent_turn, place
+from tests.test_secret_plan_v0_67 import board, face_down, opponent_turn, place
 
 PICHU = "neo1-042"  # ベイビィポケモン（ネオより前の説明の「たねポケモン」に当たる）
 REALS = (DIGLETT, PICHU, KADABRA, FIRE, PSYCHIC, GUST)  # たね・ベイビィ・1 進化・エネルギー 2 種・トレーナー
@@ -68,30 +69,16 @@ class RegistrationTest(unittest.TestCase):
 
 
 class IdentityIndependenceTest(unittest.TestCase):
-    def test_s2_target_face_down_is_refused_with_the_same_code_for_every_identity(self):
-        """S2（E-P2-1）: target に相手のうらを指定すると、本当のカードがたね・ベイビィ・1 進化・エネルギー・トレーナーのどれでも、同じコード・同じ文で拒否。状態・乱数・
-        ログ・決定は変わらない（E-P2-3）。"""
-        results = []
+    def test_s2_target_face_down_is_accepted_for_every_identity(self):
+        """S2: target に相手のうらを指定すると、本当のカードが何でも受け付ける（v0.573 までは、どれでも LOST_TARGET で拒否）。たねでなければトラッシュし、カウンターは動かない。"""
         for real in REALS:
             with self.subTest(real=real):
                 state, user, source, fd = curse_board(real)
-                before = (full(state), len(state.log), state.decision, state.next_decision_id)
-                with self.assertRaises(UnsupportedError) as ctx:
-                    apply_command(state, curse(state, user, source, fd))
-                self.assertEqual((full(state), len(state.log), state.decision, state.next_decision_id), before)
-                results.append((ctx.exception.code, ctx.exception.message))
-        self.assertEqual(len(set(results)), 1)
-        self.assertEqual(results[0][0], SECRET_PLAN_LOST_TARGET_CODE)
-        self.assertIn("ありうるカードのどれかのとき", results[0][1])  # 本当のカードによらない確かめ（_identity_independent）を通った文。判定では使わない
-
-    def test_basic_real_is_refused_only_through_the_identity_check(self):
-        """受理が相手の real によらない: たねの本当のカードでも、ありうるカードの確かめがなければ受け付ける（たねなら入口の指定はおもてにして続ける）。"""
-        state, user, source, fd = curse_board(DIGLETT)
-        with mock.patch.object(_engine, "_identity_independent", _no_identity_check):
-            after = apply_command(state, curse(state, user, source, fd))
-        self.assertFalse(after.is_face_down(after.players[0].find_by_pokemon_id(fd)))  # おもてにして、ダメージカウンターをのせた
-        with self.assertRaises(UnsupportedError):
-            apply_command(state, curse(state, user, source, fd))  # 本物の経路（確かめあり）は拒否
+                after = apply_command(state, curse(state, user, source, fd))
+                basic = real in (DIGLETT, PICHU)
+                self.assertEqual(after.players[0].find_by_pokemon_id(fd) is not None, basic)
+                self.assertEqual(after.players[0].find_by_pokemon_id(source).damage, 0 if basic else 10)
+                self.assertEqual(len(after.power_uses_this_turn), 1)
 
     def test_source_face_down_is_rejected_before_the_lost_target_trial(self):
         """source に相手のうらを指定すると、たねの代表の試しが handler の NO_DAMAGE_COUNTERS で先に拒否する（本当のカードによらない）。このコードにならない。"""
@@ -104,8 +91,8 @@ class IdentityIndependenceTest(unittest.TestCase):
             codes.add(ctx.exception.code)
         self.assertEqual(codes, {"NO_DAMAGE_COUNTERS"})
 
-    def test_s1_entry_designation_with_can_lose_false(self):
-        """S1（E-P2-2）: 入口の指定は handler より前で、can_lose=False（本当のカードがたねでない場合、確かめなしの 1 回の処理でもこのコード）。"""
+    def test_s1_entry_designation_with_can_lose(self):
+        """S1（E-P2-2）: 入口の指定は handler より前。v0.574 から can_lose=True（対象がいなくなったら終わる）。"""
         from kyuura_engine import zones as Z
 
         state, user, source, fd = curse_board(KADABRA)
@@ -117,10 +104,9 @@ class IdentityIndependenceTest(unittest.TestCase):
             return original(st, owner, pokemon, by_player=by_player, cause=cause, can_lose=can_lose)
         with mock.patch.object(_engine, "designate_face_down", spy), \
                 mock.patch.object(_engine, "_identity_independent", _no_identity_check):
-            with self.assertRaises(UnsupportedError) as ctx:
-                apply_command(state, curse(state, user, source, fd))
-        self.assertEqual(ctx.exception.code, SECRET_PLAN_LOST_TARGET_CODE)
-        self.assertEqual(calls, [(0, "power", False)])
+            after = apply_command(state, curse(state, user, source, fd))
+        self.assertIsNone(after.players[0].find_by_pokemon_id(fd))
+        self.assertEqual(calls, [(0, "power", True)])
 
     def test_s3_public_pool_has_a_non_basic_candidate(self):
         """S3（E-P2-4）: 公開のカードの一覧に、たねでもベイビィでもないカードがある（_NONBASIC の試しがいつもある）。"""
@@ -133,21 +119,11 @@ class IdentityIndependenceTest(unittest.TestCase):
 
 
 class PublicEntryTest(unittest.TestCase):
-    def test_public_result_and_views_are_the_same_for_every_identity(self):
-        """公開の入口（adapter.submit）: 本人への診断（コード・分類・文・status・next）・相手と観戦者への知らせ・検証者の報告のコードが、本当のカードによらず同じ。"""
-        seen = []
+    def test_public_result_is_accepted_for_every_identity(self):
+        """公開の入口（adapter.submit）: 本当のカードによらず受け付ける（v0.574）。"""
         for real in REALS:
             state, user, source, fd = curse_board(real)
-            result = A.submit(state, curse(state, user, source, fd), submitter=1)
-            self.assertEqual(result.outcome, D.REJECTED)
-            actor_view = result.view_for(1).to_dict()
-            others = tuple(None if v is None else v.to_dict() for v in (result.view_for(0), result.view_for(None)))  # 相手・観戦者（拒否は知らせない）
-            seen.append((result.diagnosis.diagnostic_id, result.diagnosis.category, result.verifier.engine_code, actor_view["status"], actor_view["next"],
-                         actor_view["message"], actor_view["continuable"], str(others)))
-        self.assertEqual(len(set(map(str, seen))), 1)
-        code, category, engine_code, status, next_, _message, continuable, _others = seen[0]
-        self.assertEqual((code, category, engine_code, status, continuable), (SECRET_PLAN_LOST_TARGET_CODE, D.UNSUPPORTED, SECRET_PLAN_LOST_TARGET_CODE, D.IN_PROGRESS, True))
-        self.assertEqual(next_, [{"kind": "turn_action", "player": 1}])
+            self.assertEqual(A.submit(state, curse(state, user, source, fd), submitter=1).outcome, D.ACCEPTED)
 
     def test_observation_and_input_reference_link_without_the_real_card(self):
         """本人の観測と入力の参照が、場のポケモンの番号で結べる。相手のうらの観測の行・選べるものに本当のカードはない。使い手はおもて（限定の経路）。"""

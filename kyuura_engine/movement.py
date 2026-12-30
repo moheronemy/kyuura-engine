@@ -190,11 +190,12 @@ def still_working(state: GameState, reaction: tuple) -> int | None:
 # ---------------------------------------------------------------- 反応を処理する（ワザの外・ワザの中で共通）
 
 
-def designate(state: GameState, owner: int, pokemon: PokemonInPlay, by_player: int, cause: str) -> PokemonInPlay:
-    """反応の対象のうらのカード（マチスの秘策）をおもてにする（ダメージや効果を受ける時。「たねポケモン」でなくトラッシュする場合は扱わない ``UNSUPPORTED_SECRET_PLAN_LOST_TARGET``）。"""
+def designate(state: GameState, owner: int, pokemon: PokemonInPlay, by_player: int, cause: str) -> PokemonInPlay | None:
+    """反応の対象のうらのカード（マチスの秘策）をおもてにする（ダメージや効果を受ける時。「たねポケモン」でなければトラッシュして None。
+    v0.574。空いたバトル場の処理は、反応の段のあとの使用後の処理がする）。"""
     from .zones import designate_face_down
 
-    return designate_face_down(state, owner, pokemon, by_player=by_player, cause=cause, can_lose=False)
+    return designate_face_down(state, owner, pokemon, by_player=by_player, cause=cause, can_lose=True)
 
 
 def _scram_crossing(state: GameState, owner: int, target: PokemonInPlay, amounts: list[int]) -> None:
@@ -222,6 +223,8 @@ def power_damage(state: GameState, reaction: tuple, *, track=None, start: int = 
     kind, owner, pid, sources = reaction[0], reaction[1], reaction[2], reaction[3]
     target = _locate(state, owner, pid)
     target = designate(state, owner, target, sources[0][0], "damage")
+    if target is None:
+        return  # v0.574: うらのカードがトラッシュした。ダメージを受けるポケモンがいない
     holders = []
     for src_owner, src_pid in sources:
         holder = _locate(state, src_owner, src_pid)
@@ -583,6 +586,10 @@ def magma_move(state: GameState, reaction: tuple, card: int) -> None:
     if card not in holder.energy:
         raise RuntimeError(f"［やけのこり］でつけ替えるカード {card} が、ポケモン {pid} についていない（エンジンの不具合）")
     target = designate(state, owner, target, owner, "energy_move")
+    if target is None:
+        # v0.574: うらのカードがトラッシュした。つけ替える先がいないので、カードはこのカードについたまま
+        state.add_event("secret_plan_target_lost", player=owner, power=str(E.PowerKey(card_id, power_index)))
+        return
     holder.energy.remove(card)
     target.energy.append(card)
     state.add_event("magma_pool", player=owner, pokemon=holder.card, pokemon_id=holder.pokemon_id, power=str(E.PowerKey(card_id, power_index)), card=card,

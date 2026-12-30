@@ -653,6 +653,22 @@ def search_candidates(state: GameState, reaction: tuple) -> list[int]:
     return found
 
 
+class LostChoice:
+    """v0.574（docs/face-down-lost-target-v0.574.md）: 反応の決定で、選んだうらのカード（マチスの秘策）が「たねポケモン」でなくトラッシュしたあとの処理が決まっているか。入れ替える控えを選ぶ決定
+    （［いなびかり］・［つるでひっぱる］）は、入れ替えが起こらない。"""
+
+    @staticmethod
+    def lost_target_ready(decision) -> bool:
+        return decision.kind != REACTION_ORDER and decision.context_value(REACTION)[0] in ("burst", "vine")
+
+
+def answer_lost(state: GameState, decision) -> tuple:
+    """v0.574: 選んだ控えがトラッシュしたので、入れ替えは起こらない。"""
+    _, reaction = decision.context_value(REACTION)
+    state.add_event("secret_plan_target_lost", player=decision.player, power=str(E.PowerKey(state.cards[reaction[3]].card_id, reaction[4])))
+    return ()
+
+
 def answer(state: GameState, decision, choices: tuple[int, ...]) -> tuple:
     """再開先 ``"reaction"`` の決定への答え。続きの最初に処理する段を返す（順番の決定の残りの反応）。"""
     item = decision.context_value(REACTION)

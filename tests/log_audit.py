@@ -1699,8 +1699,8 @@ def _follows_declaration(state, key: str, player: int, pid: int, e: dict) -> boo
     （``discard_from_hand`` の ``power``。そのあいだに決定がある）、おくびょうはダメージカウンターをすべてとりのぞく処理（``remove_all_damage_counters`` の ``power``）。"""
     effect = _power_effect(state, key)
     kind = e["kind"]
-    if _power_zero_record(e, player, pid):
-        return True  # v0.304: 選ぶカードが 0 枚で続けた規約の記録が、処理の最初のログ
+    if _power_zero_record(e, player, pid) or kind == "secret_plan_target_lost" and e.get("power") == key:
+        return True  # v0.304: 選ぶカードが 0 枚で続けた規約の記録が、処理の最初のログ。v0.574: 選んだうらのカードがトラッシュして、対象がいない
     if isinstance(effect, (E.CoinFossilAttackBonusThisTurn, E.CoinRecoverTrainerWithBenchLetters, E.CoinRecoverNamedFromDiscard)):
         # v0.122: ［げんしのゆめ］・［WANT］・［かせきのみちびき］は持ち主のコイン（「おもて」の結果は _power_coin_follows・v122_problems が確かめる）
         return kind == "coin_flip" and e["source"] == "power" and e.get("effect") == key and e["player"] == player and e.get("pokemon_id") == pid
@@ -1851,6 +1851,8 @@ def _power_coin_follows(state, coin: dict, e: dict) -> bool:
     kind = e["kind"]
     if _power_zero_record(e, coin["player"], coin.get("pokemon_id")):
         return True  # v0.304: コインの結果で選ぶカードが 0 枚になり、0 枚で続けた規約の記録
+    if kind == "secret_plan_revealed" and e.get("cause") == "effect" and coin["result"] == "heads":
+        return True  # v0.574: 「おもて」のあとに選んだうらのカードを、対象にした時点でおもてにする
     if isinstance(effect, E.BlockOpponentHandTrainerOnHeads):
         # v0.132: ［ちえくらべ］。持ち主のコインのすぐあとに判定（trainer_reaction_check。中身と「おもて」のあとは v132_problems）
         return kind == "trainer_reaction_check" and e["power"] == coin["effect"] and e["player"] == coin["player"] and e["result"] == coin["result"] \
@@ -7758,7 +7760,10 @@ def log_problems(state) -> list[str]:
         entered_under_gas = entered_under_gas or kind == "convention_applied" and e.get("convention") in TR150_RULES  # v0.516: 特殊能力のダメージのすぐ前の規約の記録
         entered_under_gas = entered_under_gas or kind == "convention_applied" and e.get("convention") in TR164_RULES  # v0.566: 特殊能力で山札を見る・並べる前の規約の記録
         entered_under_gas = entered_under_gas or kind == "convention_applied" and e.get("convention") in TR166_RULES  # v0.568: 特殊能力でレインボーエネルギーを移す前の規約の記録
-        if kind not in DECLARED_FOLLOWERS and not entered_under_gas:
+        # v0.574: 宣言のあとに選んだうらのカードをおもてにした・トラッシュした記録は、処理の前（［つるでひっぱる］など）
+        revealed = declared is not None and (kind == "secret_plan_revealed" and e.get("cause") == "effect"
+                                             or kind == "secret_plan_discarded" and prior is not None and prior["kind"] == "secret_plan_revealed")
+        if kind not in DECLARED_FOLLOWERS and not entered_under_gas and not revealed:
             # v0.42: 宣言のすぐあとに、その特殊能力の処理の最初のログ（コイン・入れ替え・手札のトラッシュ・ダメージカウンターをとりのぞく処理）がある
             if declared is not None and not _follows_declaration(state, declared_key, declared[1], declared[2], e):
                 problems.append(

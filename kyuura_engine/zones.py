@@ -798,8 +798,18 @@ def attach_energy_from_hand(state: GameState, player: int, energy: int, pokemon:
     pokemon.energy.append(energy)
 
 
-def attach_trainer(state: GameState, player: int, card: int, pokemon: PokemonInPlay, discard_at_end_of_turn: int | None) -> AttachedTrainer:
-    """使っている最中のトレーナーカードを、場のポケモンにつける（v0.2c。「つけて使う」トレーナー）。
+def discard_unattached_trainer(state: GameState) -> None:
+    """v0.574（docs/face-down-lost-target-v0.574.md）: つける先のうらのカード（マチスの秘策）がトラッシュした「つけて使う」トレーナーを、つけずに持ち主のトラッシュに置く。"""
+    used = state.trainer_in_use
+    if used is None:
+        raise RuntimeError("つける先がいなくなったトレーナーが、使用中ではない（エンジンの不具合）")
+    state.trainer_in_use = None
+    state.players[used.player].discard.append(used.card)
+    state.add_event("discard_trainer", player=used.player, card=used.card)
+
+
+def attach_trainer(state: GameState, player: int, card: int, pokemon: PokemonInPlay, discard_at_end_of_turn: int | None) -> AttachedTrainer | None:
+    """使っている最中のトレーナーカードを、場のポケモンにつける（v0.2c。「つけて使う」トレーナー）。v0.574: つける先のうらのカードがトラッシュしたら、つけずにトラッシュして None。
 
     カードは ``state.trainer_in_use`` から、ついているポケモンの ``trainers`` に移る（同じカードが
     2 か所にある瞬間を作らない）。``discard_at_end_of_turn`` の番の終わりに、エンジンがトラッシュする。
@@ -807,7 +817,11 @@ def attach_trainer(state: GameState, player: int, card: int, pokemon: PokemonInP
     if state.trainer_in_use != TrainerInUse(player, card):
         raise RuntimeError(f"使っている最中でないカード {card} をつけようとした（エンジンの不具合）")
     owner = next(i for i, side in enumerate(state.players) if any(q is pokemon for q in side.in_play()))
-    designate_face_down(state, owner, pokemon, by_player=player, cause="trainer", can_lose=False)  # v0.67: つけるポケモンは効果の対象
+    if designate_face_down(state, owner, pokemon, by_player=player, cause="trainer", can_lose=True) is None:  # v0.67: つけるポケモンは効果の対象
+        # v0.574: おもてにしたら「たねポケモン」でなくトラッシュした。つける先がいない
+        state.add_event("secret_plan_target_lost", player=player, trainer_card=card)
+        discard_unattached_trainer(state)
+        return None
     state.trainer_in_use = None
     attached = AttachedTrainer(card, player, discard_at_end_of_turn)
     pokemon.trainers.append(attached)

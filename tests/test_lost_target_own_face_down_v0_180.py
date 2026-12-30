@@ -13,7 +13,6 @@ E1〜E6）。エンジンの動作・裁定・カードデータは変えない�
 
 from __future__ import annotations
 
-import json
 import unittest
 
 from kyuura_engine import AttachEnergy, UsePokemonPower
@@ -22,9 +21,8 @@ from kyuura_engine import zones as _zones
 from kyuura_engine.cards import load_card_pool
 from kyuura_engine.effects import TEXT_PRE_NEO, card_is_basic_in_text
 from kyuura_engine.engine import apply_command, check_invariants
-from kyuura_engine.errors import IllegalActionError, UnsupportedError
+from kyuura_engine.errors import IllegalActionError
 from kyuura_engine.observation import observe, visible_log
-from kyuura_engine.zones import SECRET_PLAN_LOST_TARGET_CODE
 from tests.helpers import (
     DIGLETT,
     FIRE,
@@ -74,24 +72,26 @@ def public(state):
     return {str(v): (observe(state, v), visible_log(state, v)) for v in (1, None)}
 
 
-class P1RejectionTest(unittest.TestCase):
-    def rejected(self, state, command):
-        before, seen = full(state), public(state)
-        with self.assertRaises(UnsupportedError) as ctx:
-            apply_command(state, command)
-        self.assertEqual(ctx.exception.code, SECRET_PLAN_LOST_TARGET_CODE)
-        self.assertEqual(full(state), before)  # 状態（ログ・決定・番・場）と乱数が変わらない
-        self.assertEqual(public(state), seen)
-        self.assertEqual(check_invariants(state), [])
-        self.assertIsNone(state.decision)
-        self.assertIsNone(_zones.IDENTITY_CONSULTED)  # 確かめのための記録を残さない
-        return ctx.exception
+class P1LostTargetTest(unittest.TestCase):
+    """v0.574（docs/face-down-lost-target-v0.574.md）: 本人のたねでないうらを指定したら、おもてにしてトラッシュし、特殊能力は使ったことになる（v0.573 までは、このコードで断った）。"""
 
-    def assert_no_secret(self, error, card_id):
-        definition = load_card_pool().get(card_id)
-        text = json.dumps([error.code, error.message], ensure_ascii=False)
-        self.assertNotIn(card_id, text)
-        self.assertNotIn(definition.name_ja, text)
+    def lost(self, state, command, fd):
+        before = state.players[0].active.energy
+        after = apply_command(state, command)
+        kinds = [e["kind"] for e in after.log[len(state.log):]]
+        self.assertEqual(kinds, ["secret_plan_revealed", "secret_plan_discarded", "pokemon_power", "secret_plan_target_lost"])
+        self.assertIsNone(after.players[0].find_by_pokemon_id(fd.pokemon_id))
+        self.assertTrue({fd.card, *fd.energy} <= set(after.players[0].discard))  # ついていたエネルギーカードもトラッシュ（つけかえない）
+        self.assertEqual(after.players[0].active.energy, before)
+        self.assertEqual(len(after.power_uses_this_turn), 1)
+        self.assertEqual(check_invariants(after), [])
+        self.assertIsNone(_zones.IDENTITY_CONSULTED)
+
+    def rejected(self, state, command, code):
+        before, seen = full(state), public(state)
+        with self.assertRaises(IllegalActionError) as ctx:
+            apply_command(state, command)
+        self.assertEqual((ctx.exception.code, full(state), public(state)), (code, before, seen))
 
     def test_e1_source_is_own_non_basic_face_down(self):
         """E1: おもての使い手の source に、本人のたねでないうらのカード（energy もそのうらについている。保存済みの s1 の 2 件と同じ形）。"""
@@ -99,19 +99,19 @@ class P1RejectionTest(unittest.TestCase):
             with self.subTest(card=card_id):
                 state, fd, energy = own_face_down(board(hand=(card_id, FIRE)), card_id, FIRE)
                 self.assertIs(card_is_basic_in_text(load_card_pool().get(card_id), TEXT_PRE_NEO), False)
-                error = self.rejected(state, UsePokemonPower(0, charmander(state), 0, source=fd.pokemon_id, energy=energy))
-                self.assert_no_secret(error, card_id)
+                self.lost(state, UsePokemonPower(0, charmander(state), 0, source=fd.pokemon_id, energy=energy), fd)
 
-    def test_e2_only_the_energy_holder_is_own_non_basic_face_down(self):
-        """E2: source はおもてのコラッタ、energy だけが本人のたねでないうらについたカード（energy のついているポケモンの指定）。"""
+    def test_e2_wrong_choices_keep_the_face_down_card(self):
+        """E2: source はおもてのコラッタ、energy は本人のたねでないうらについたカード。使えない指定なので、おもてにせずに断る。使えない種類のエネルギーカードも同じ。"""
         state, _fd, energy = own_face_down(board(hand=(PSYCHIC, FIRE)), PSYCHIC, FIRE)
         rattata = state.players[0].bench[0]
         self.assertFalse(state.is_face_down(rattata))
-        error = self.rejected(state, UsePokemonPower(0, charmander(state), 0, source=rattata.pokemon_id, energy=energy))
-        self.assert_no_secret(error, PSYCHIC)
+        self.rejected(state, UsePokemonPower(0, charmander(state), 0, source=rattata.pokemon_id, energy=energy), "ENERGY_NOT_ATTACHED")
+        state, fd, energy = own_face_down(board(hand=(KADABRA, PSYCHIC)), KADABRA, PSYCHIC)
+        self.rejected(state, UsePokemonPower(0, charmander(state), 0, source=fd.pokemon_id, energy=energy), "WRONG_ENERGY_TYPE")
 
     def test_e5_opponent_face_down_elsewhere_does_not_change_it(self):
-        """E5: 相手の場にも別のうらのカードがあるが、指定は本人のうらだけ。同じコード・状態は変わらない（相手のうらの確かめに入らない）。"""
+        """E5: 相手の場にも別のうらのカードがあるが、指定は本人のうらだけ（相手のうらの確かめに入らない）。"""
         state, fd, energy = own_face_down(board(hand=(KADABRA, FIRE), opponent_hand=(DIGLETT,)), KADABRA, FIRE)
         state = place(opponent_turn(state), DIGLETT, player=1)
         state = opponent_turn(state)
@@ -120,19 +120,10 @@ class P1RejectionTest(unittest.TestCase):
         original = _engine._identity_independent
         try:
             _engine._identity_independent = lambda *a, **k: calls.append(1) or original(*a, **k)
-            error = self.rejected(state, UsePokemonPower(0, charmander(state), 0, source=fd.pokemon_id, energy=energy))
+            self.lost(state, UsePokemonPower(0, charmander(state), 0, source=fd.pokemon_id, energy=energy), fd)
         finally:
             _engine._identity_independent = original
         self.assertEqual(calls, [])
-        self.assert_no_secret(error, KADABRA)
-
-    def test_e6_basic_first_then_non_basic(self):
-        """E6: source に本人のたねのうら（先に指定。おもてにする）、energy に本人のたねでないうらについたカード（後に指定）。このコードで、先におもてにしたたねもふくめ
-        状態は変わらない。"""
-        state, basic, _ = own_face_down(board(hand=(DIGLETT, PSYCHIC, FIRE)), DIGLETT)
-        state, non_basic, energy = own_face_down(state, PSYCHIC, FIRE)
-        self.assertEqual(len(face_down(state)), 2)
-        self.rejected(state, UsePokemonPower(0, charmander(state), 0, source=basic.pokemon_id, energy=energy))
 
 
 class P1BasicContrastTest(unittest.TestCase):

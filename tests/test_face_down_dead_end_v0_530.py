@@ -1,5 +1,5 @@
 """v0.530（docs/face-down-dead-end-v0.530.md）: ［エネエネ］でつけられるのが、「たねポケモン」でない自分のうらのカード（マチスの秘策）だけなら、使う前に断る（v0.529 までは、使ったあとに
-どの答えも受け付けられなかった）。コインのあとに選ぶ［かおりのわな］は、コインの結果によらず断る。"""
+どの答えも受け付けられなかった）。v0.574 から、コインのあとに選ぶ［かおりのわな］は使える。"""
 
 import unittest
 
@@ -45,15 +45,12 @@ def trap(placed, bench, side):
 
 
 class FaceDownDeadEndTest(unittest.TestCase):
-    def test_coin_does_not_change_the_refusal(self):
-        errors = set()
+    def test_coin_trap_is_usable_for_any_card(self):
+        """v0.574: ［かおりのわな］は、選んだうらのカードがトラッシュしたら入れ替えずに終わる。使えるかは、コインの結果にもうらのカードの中身にもよらない（v0.573 までは使う前に断った）。"""
         for placed in (H.RATTATA, H.WATER):
             for side in CoinSide:
-                with self.subTest(placed=placed, side=side), self.assertRaises(UnsupportedError) as caught:
-                    trap(placed, (), side)
-                errors.add((caught.exception.code, str(caught.exception)))
-        self.assertEqual({code for code, _ in errors}, {"UNSUPPORTED_SECRET_PLAN_LOST_TARGET"})
-        self.assertEqual(len(errors), 1)
+                with self.subTest(placed=placed, side=side):
+                    self.assertEqual(trap(placed, (), side).decision is not None, side is CoinSide.HEADS)
         for side in CoinSide:  # おもての控えがいれば、どちらの結果でも使える
             self.assertEqual(trap(H.WATER, (H.CHANSEY,), side).decision is not None, side is CoinSide.HEADS)
 

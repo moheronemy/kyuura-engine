@@ -1058,10 +1058,23 @@ def _settle_move_step(run: AttackRun, index: int, step: tuple, rest: tuple) -> b
     return _apply_move(run, index, live[0], rest)
 
 
+def _face_down_receiver(state: GameState, reaction: tuple) -> tuple[int, PokemonInPlay, bool] | None:
+    """v0.574（docs/face-down-lost-target-v0.574.md）: 場の移動の反応を受けるポケモンがうらのカードなら、(持ち主, ポケモン, バトル場にいるか)。"""
+    found = state.find_pokemon(reaction[5] if reaction[0] == M.MAGMA else reaction[2])
+    return None if found is None or not state.is_face_down(found[1]) else (*found, state.players[found[0]].active is found[1])
+
+
+def _note_lost_receiver(res: Resolution, hidden: tuple[int, PokemonInPlay, bool] | None) -> None:
+    """v0.574: その反応でうらのカードがトラッシュしたら、ワザの残りの要素では対象がいない（``kernel.designate`` と同じ記録）。"""
+    if hidden is not None and res.state.find_pokemon(hidden[1].pokemon_id) is None:
+        res.secret_lost[hidden[1].pokemon_id] = hidden
+
+
 def _apply_move(run: AttackRun, index: int, reaction: tuple, rest: tuple) -> bool:
     """反応 1 つを処理する。決定を出したら True。出さなければ残りの段を状態にもどして False（``settle_moves`` が続ける）。"""
     res, state = run.res, run.state
     kind = reaction[0]
+    hidden = _face_down_receiver(state, reaction)
     if kind in (M.SPIKES, M.HOT_PLATE):
         child = res.open_frame(FrameKind.POWER_DAMAGE, parent=run.fs.frame.id, player=1 - reaction[1], source_pid=reaction[3][0][1],
                                attack_key=run.fs.frame.attack_key)
@@ -1082,6 +1095,7 @@ def _apply_move(run: AttackRun, index: int, reaction: tuple, rest: tuple) -> boo
             M.magma_move(state, reaction, choice)
     else:
         raise RuntimeError(f"ワザの途中に来ない場の移動の反応 {reaction!r}（エンジンの不具合）")
+    _note_lost_receiver(res, hidden)
     state.pending_moves = tuple(rest) + state.pending_moves
     return False
 
@@ -1097,7 +1111,9 @@ def resume_moves(run: AttackRun, index: int, decision: PendingDecision, carried:
     if decision.kind == MAGMA_POOL_ENERGY:
         if choices[0] in tuple(carried.get("unresolved_choices", ())):
             raise UnsupportedError(carried.get("unresolved_code"), carried.get("unresolved_reason"))
+        hidden = _face_down_receiver(run.state, tuple(carried["move_magma"]))
         M.magma_move(run.state, tuple(carried["move_magma"]), choices[0])
+        _note_lost_receiver(run.res, hidden)
         run.state.pending_moves = rest + run.state.pending_moves
         return False
     raise RuntimeError(f"場の移動の反応の決定 {decision.kind} は扱わない（エンジンの不具合）")

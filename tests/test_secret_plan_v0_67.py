@@ -44,7 +44,6 @@ from kyuura_engine.observation import UID_FIELDS, observe, visible_log
 from kyuura_engine.resolution import events, flow, preflight
 from kyuura_engine.rng import rng_fingerprint
 from kyuura_engine.serialize import state_to_dict
-from kyuura_engine.zones import SECRET_PLAN_LOST_TARGET_CODE
 from tests.helpers import (
     ABRA,
     CHARITY,
@@ -314,23 +313,19 @@ class RevealTest(unittest.TestCase):
 
 
 class IdentityIndependenceTest(unittest.TestCase):
-    def test_power_target_on_a_face_down_card_is_refused_for_every_identity(self):
-        """相手の特殊能力の対象（ゲンガーの［のろい］の移動先）にうらのカードを選ぶと、たねポケモンでなければそのあとを扱えないので止める。本当のカードがたねポケモンでも、
-        ありうるカードのどれかで止まるので、同じコード・同じ理由の文で拒否する（受け付けるかが本当のカードで変わらない）。"""
-        results = []
+    def test_power_target_on_a_face_down_card_is_accepted_for_every_identity(self):
+        """相手の特殊能力の対象（ゲンガーの［のろい］の移動先）にうらのカードを選ぶ。v0.574: たねポケモンでなければトラッシュし、ダメージカウンターは動かない（v0.573 までは、どの
+        カードでも同じ理由で断った）。どのカードでも受け付ける。"""
         for card_id in (DIGLETT, FIRE):
             state = place(board(hand=(card_id,), active={"card": HITMONCHAN, "energy": [FIGHTING], "damage": 10},
                                 opponent={"card": GENGAR, "evolved_from": [GASTLY, HAUNTER]}, turn_number=7), card_id)
             state = opponent_turn(state)
             target = face_down(state, 0)[0].pokemon_id
             source = state.players[0].active.pokemon_id
-            before = full(state)
-            with self.assertRaises(UnsupportedError) as ctx:
-                apply_command(state, UsePokemonPower(1, state.players[1].active.pokemon_id, 0, source=source, target=target))
-            self.assertEqual(full(state), before)
-            results.append((ctx.exception.code, ctx.exception.message))
-        self.assertEqual(results[0], results[1])
-        self.assertEqual(results[0][0], SECRET_PLAN_LOST_TARGET_CODE)
+            after = apply_command(state, UsePokemonPower(1, state.players[1].active.pokemon_id, 0, source=source, target=target))
+            kept = after.players[0].find_by_pokemon_id(target)
+            self.assertEqual((kept is not None, after.players[0].active.damage), (card_id == DIGLETT, 0 if card_id == DIGLETT else 10))
+            self.assertEqual(len(after.power_uses_this_turn), 1)
 
     def test_gust_on_a_face_down_card_ends_the_trainer_when_lost(self):
         """突風でうらのカードを選んだら、おもてにする。たねポケモンでなければトラッシュして突風は終わる（入れ替えない）。たねポケモンなら入れ替える。"""
