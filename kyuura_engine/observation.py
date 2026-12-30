@@ -845,6 +845,7 @@ PUBLIC_EVENTS = frozenset({
     "reveal_pokemon", "set_prizes", "shuffle", "sleep_check", "special_condition", "special_condition_prevented", "special_conditions_removed",
     "swap_damage_counters", "swap_prize_with_deck_top", "switch", "switch_declined", "trainer_lock_added", "trainer_lock_removed", "turn_end",
     "turn_start", "type_shift",
+    "type_shift_removed",  # v0.573: 「オールクリア」で消えた、［へんしょく］で変えた色の記録（場のポケモン・色。どれも公開）
     # v0.55: 場のエネルギーカードをはがす（トラッシュ・手札・つけなおし）・入れ替えない・トラッシュと山札を入れ替える・見た山札の残りをトラッシュ（場・トラッシュは公開の情報）
     "trainer_discard_energy", "trainer_return_energy", "trainer_move_energy", "trainer_switch_skipped", "discard_pile_to_deck", "deck_top_to_discard",
     "looked_to_discard",
