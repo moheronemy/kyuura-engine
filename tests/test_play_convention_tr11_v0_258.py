@@ -273,7 +273,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertIn("2026-12-16", convention.content["adoption"])
         self.assertIn((CONV_ID, 1), C.DEFAULT_REGISTRY.implemented_continuations)
         for code in CODES:  # どの停止コードも、続行規約はこの 1 つだけ
-            self.assertEqual([key for key, c in C.CONVENTIONS.items() if code in c.scenes], [(CONV_ID, 1)], code)
+            self.assertEqual([key for key, c in C.CONVENTIONS.items() if code in c.scenes], [(CONV_ID, 1), ("PC-UP-TO-ZERO-CHOICE-ANY-USE", 1)], code)  # v0.564: 場面をすべて持つ規約（TR162。同じ集合には入れない）
 
     def test_existing_sets_and_default_are_unchanged(self):
         for key, digest in EXISTING_SET_DIGESTS.items():

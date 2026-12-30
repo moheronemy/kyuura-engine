@@ -102,7 +102,7 @@ class EarthMoveAuditTest(unittest.TestCase):
 
     def test_audit_reads_the_record(self):
         audit = (ROOT / "tests" / "log_audit.py").read_text(encoding="utf-8")
-        self.assertIn('x.get("convention") in TR11_RULES and x.get("code") == "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE"', audit)
+        self.assertIn('x.get("convention") in ZERO_CHOICE_RULES and x.get("code") == "UNRESOLVED_BENCH_TARGETS_ZERO_CHOICE"', audit)
 
     def test_document(self):
         doc = (ROOT / "docs" / "audit-zero-bench-choice-v0.298.md").read_text(encoding="utf-8")

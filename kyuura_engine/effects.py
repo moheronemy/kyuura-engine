@@ -6711,6 +6711,9 @@ def _retrievable_energy(state: GameState, player: int, excluded: tuple[int, ...]
 _NOT_PLAIN_USE_EVENTS = frozenset({"chaos_check", "chaos_answered", "trainer_reaction_answered"})
 
 
+RETRIEVAL_ANY_USE_PATH = "retrieval_any_use"  # v0.564: 続行規約の経路（エネルギー回収・超エネルギー回収を、ほかのカードを通して使った 0 枚の答え）
+
+
 def retrieval_from_hand(state: GameState, use: TrainerUse) -> bool:
     """v0.195（docs/play-convention-tr4-v0.195.md）: 使用中のトレーナー ``use`` が、手札からの通常の使用か（回収の決定を再開する時点で、状態の値だけで決める。状態を変えない）。
 
@@ -6803,11 +6806,10 @@ class DiscardFromHandThenRetrieveEnergy(TrainerEffect):
         if not choices:
             # v0.195（docs/play-convention-tr4-v0.195.md）: 状態の規約集合にこの場面（停止コード）の続行規約があり、手札からの通常の使用なら、受理して使い終える（費用は
             # もどさない・手札に加えない。このカードは呼ぶ側の使い終える処理で持ち主のトラッシュ）。経路は状態の値で決める（retrieval_from_hand）。ほかは今までどおり止める
-            lookup = None
-            if retrieval_from_hand(state, use):
-                from .conventions import continuation_for, record_application
+            # v0.564（docs/play-convention-tr162-v0.564.md）: ほかの使い方（錯乱ジム・［ちえくらべ］を聞いたあと・サイキックコントロール）は、その経路を持つ続行規約のときだけ
+            from .conventions import continuation_for, continuation_for_path, record_application
 
-                lookup = continuation_for(state, self.ZERO_CHOICE[0])
+            lookup = continuation_for(state, self.ZERO_CHOICE[0]) if retrieval_from_hand(state, use) else continuation_for_path(state, self.ZERO_CHOICE[0], RETRIEVAL_ANY_USE_PATH)
             if lookup is None:
                 raise UnsupportedError(*self.ZERO_CHOICE)
             record_application(state, lookup, player=use.player, available=len(decision.options))
