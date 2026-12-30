@@ -15793,7 +15793,7 @@ def super_transform_target_stops(state: GameState, user: PokemonInPlay, options)
 
 
 def super_transform_reason(state: GameState, pokemon: PokemonInPlay) -> str | None:
-    """v0.124（CR-SUPER-TRANSFORM-REVERT-CONDITIONS）: ［すごいへんしん］の記録のあるポケモンが、もどる場面なら、その理由（``left_active``・``special_condition``・``source_left``）。
+    """v0.124（CR-SUPER-TRANSFORM-REVERT-CONDITIONS）: ［すごいへんしん］の記録のあるポケモンが、もどる場面なら、その理由（``left_active``・``special_condition``・``source_left``。v0.572: 続行規約があれば ``power_suppressed``）。
     もどる場面でなければ None。変身のもとがバトル場とベンチを動くのは場をはなれることではない（p.312）。"""
     record = pokemon.super_transform
     if record is None:
@@ -15809,7 +15809,26 @@ def super_transform_reason(state: GameState, pokemon: PokemonInPlay) -> str | No
             # 変身のもとが［エネエネ］でエネルギーとしてついた（カードは場に残る）。場をはなれたとしてもどすかは決まらない（SV2。``copied_form_problems`` が止める）
             return None
         return "source_left"
+    if super_transform_gassed(state, pokemon) and super_transform_gas_lookup(state) is not None:
+        return "power_suppressed"  # v0.572
     return None
+
+
+GOOP_GAS_REVERT_PATH = "goop_gas"  # v0.572: SV4 の続行規約の経路（まきちらせ!ベトベトガスで［すごいへんしん］の力が消えた）
+
+
+def super_transform_gassed(state: GameState, pokemon: PokemonInPlay) -> bool:
+    """v0.572: ``pokemon`` の［すごいへんしん］の力を、まきちらせ!ベトベトガスが今消しているか。状態を変えない。"""
+    from .continuous import goop_gas_stops
+
+    return goop_gas_stops(state, pokemon.card) and any(isinstance(slot.effect, SuperTransformPower) for slot in card_power_slots(state, pokemon.card))
+
+
+def super_transform_gas_lookup(state: GameState):
+    """v0.572（docs/play-convention-tr170-v0.572.md。SV4。決定用の一覧の AE10）: まきちらせ!ベトベトガスで力が消えたら、変身しているポケモンはメタモンにもどる続行規約（なければ None）。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, SUPER_TRANSFORM_SUPPRESSED_CODE, GOOP_GAS_REVERT_PATH)
 
 
 def super_transform_source_lookup(state: GameState):
@@ -15836,6 +15855,10 @@ def settle_super_transforms(state: GameState) -> None:
         for pokemon in player.in_play():
             reason = super_transform_reason(state, pokemon)
             if reason is not None:
+                if reason == "power_suppressed":
+                    from .conventions import record_application
+
+                    record_application(state, super_transform_gas_lookup(state), player=owner, pokemon_id=pokemon.pokemon_id)  # v0.572
                 pokemon.super_transform = None
                 state.add_event("super_transform_reverted", player=owner, pokemon=pokemon.card, pokemon_id=pokemon.pokemon_id, reason=reason)
                 continue
