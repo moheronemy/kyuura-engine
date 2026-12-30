@@ -297,6 +297,24 @@ def place_of(state: GameState, uid: int) -> str:
     return "unknown"
 
 
+FACE_DOWN_BENCH_PATH = "face_down_bench"  # v0.567: FU6 の続行規約の経路（山札から選んだポケモンを、うらにしてベンチに出す）
+
+
+def _face_down_bench_moves(before: GameState, after: GameState, owner: int) -> tuple[int, ...]:
+    """v0.567: このコマンドで、``owner`` の山札のおもてのカードのうち、うらにしてベンチに出したカードの置き場所（たたきつけろ!挑戦状）へ移ったもの（山札の上からの順）。"""
+    from .state import SET_ASIDE_FACE_DOWN_BENCH
+
+    placed = {uid for group in after.set_aside if group.kind == SET_ASIDE_FACE_DOWN_BENCH and group.owner == owner for uid in group.cards}
+    return tuple(uid for uid in face_up_in_deck(before, owner) if uid in placed)
+
+
+def face_down_bench_continuation(state: GameState):
+    """v0.567（docs/play-convention-tr165-v0.567.md。決定用の一覧の AE8）: FU6 の続行規約（説明がうらにしておくと書くカードは、うらにして置く）の照会。なければ None。状態を変えない。"""
+    from .conventions import continuation_for_path
+
+    return continuation_for_path(state, FACE_UP_DECK_MOVE_CODE, FACE_DOWN_BENCH_PATH)
+
+
 def _looked(event) -> tuple[int, ...]:
     if event["kind"] == "look_at_card":
         return (event["card"],) if event.get("zone") == "deck" else ()
@@ -413,6 +431,8 @@ def command_problem(before: GameState, after: GameState) -> tuple[str, str] | No
                 if case is None or hidden_take_continuation(before, case) is not None:
                     continue  # v0.293: FU3 の続行規約があれば受け付ける（``settle`` が公開のログを書く）
                 return FACE_UP_DECK_HIDDEN_TAKE_CODE, f"プレイヤー {owner} の山札の上から {position + 1} 枚目のおもてのカード: " + FACE_UP_DECK_HIDDEN_TAKE_REASON
+            if uid in _face_down_bench_moves(before, after, owner) and face_down_bench_continuation(before) is not None:
+                continue  # v0.567: 続行規約があれば、うらにして置く（``settle`` が記録を書く）
             return FACE_UP_DECK_MOVE_CODE, f"プレイヤー {owner} の山札の上から {position + 1} 枚目のおもてのカード（行き先 {place}）: " + FACE_UP_DECK_MOVE_REASON
         if any(e["kind"] == "shuffle" and e.get("player") == owner for e in events):
             continue
@@ -456,6 +476,11 @@ def settle(before: GameState, after: GameState) -> None:
         return
     tops = [visible_top(before, owner) for owner in (0, 1)]
     _show_hidden_takes(before, after)
+    for owner in (0, 1):
+        if _face_down_bench_moves(before, after, owner):  # v0.567: 規約を当てた記録（選んだプレイヤーだけ。どのカードかは書かない）
+            from .conventions import record_application
+
+            record_application(after, face_down_bench_continuation(before), player=owner)
     drop_left_marks(after)
     events = after.log[len(before.log):]
     for owner in (0, 1):
