@@ -1,0 +1,48 @@
+{
+ "format": "kyuura-play-convention-tr167/1",
+ "date": "2026-12-30",
+ "document": "docs/play-convention-tr167-v0.569.md",
+ "branch": "claude/ae7-vermilion-gym-failing-attack-v0569",
+ "base_commit": "33d366b",
+ "engine_version": "0.569.0",
+ "decision": {
+  "date": "2026-12-30",
+  "by": "user",
+  "sheet": "docs/play-stop-decision-sheet-v0.562.md",
+  "item": "AE7",
+  "statements": [
+   "案 A: ジムのコインを先に、「かまいたち」のコインをあとに投げる。ワザが失敗したら、「+10」も自分への 10 ダメージもない"
+  ],
+  "vehicle": "continuation_convention"
+ },
+ "convention": {
+  "id": "PC-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT",
+  "version": 1,
+  "layer": "continuation",
+  "approval": "user_agreed",
+  "digest": "sha256:4f906efa68131cbffbe730734be0ebb24b246eb6174bd61aaae3bf0cb5243f55",
+  "scenes": [
+   "UNRESOLVED_VERMILION_GYM_ATTACK_ORDER"
+  ],
+  "paths": [
+   "attack_text_failure"
+  ],
+  "rulings": "VM1",
+  "record_fields": [
+   "player",
+   "source",
+   "pokemon_id",
+   "card"
+  ],
+  "replaces": "PC-VERMILION-GYM-COIN-AFTER-FAILURE-COINS"
+ },
+ "set": {
+  "id": "CS-KYUURA-PLAY-TR167",
+  "version": 1,
+  "digest": "sha256:11606a63c3dff3890b0e501fb28969eedf1f005f396af530b950b5b65f614659",
+  "members": 117,
+  "based_on": "CS-KYUURA-PLAY-TR166@1",
+  "usage": "development",
+  "default_set_changed": false
+ }
+}

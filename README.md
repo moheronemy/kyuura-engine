@@ -64,9 +64,10 @@
 
 <a id="現在の状態"></a>
 
-### 現在の状態（0.568.0。2026-12-30）
+### 現在の状態（0.569.0。2026-12-30）
 
-- **エンジン 0.568.0:** 自分の場のレインボーエネルギーを、控えのカードを選ぶワザや特殊能力でも「○」エネルギーカードとして数え、選べる（決定用の一覧の AE4）。プレイ用の続行規約 `PC-RAINBOW-AS-TYPED-OWN-FIELD@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR166@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr166-v0.568.md](docs/play-convention-tr166-v0.568.md)。
+- **エンジン 0.569.0:** 失敗することがあるワザ「かまいたち」でも、クチバシティジムのコインを投げられる（決定用の一覧の AE7）。プレイ用の続行規約 `PC-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR167@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr167-v0.569.md](docs/play-convention-tr167-v0.569.md)。
+- **0.568.0:** 自分の場のレインボーエネルギーを、控えのカードを選ぶワザや特殊能力でも「○」エネルギーカードとして数え、選べる（決定用の一覧の AE4）。プレイ用の続行規約 `PC-RAINBOW-AS-TYPED-OWN-FIELD@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR166@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr166-v0.568.md](docs/play-convention-tr166-v0.568.md)。
 - **0.567.0:** 「たたきつけろ!挑戦状」で、おもてになっている山札のカードも選べる（決定用の一覧の AE8）。プレイ用の続行規約 `PC-FACE-UP-DECK-CARD-BENCHED-FACE-DOWN@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR165@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr165-v0.567.md](docs/play-convention-tr165-v0.567.md)。
 - **0.566.0:** おもてのカードがある山札を見てもどすとき、おもて・うらを変えない（決定用の一覧の AE2）。プレイ用の続行規約 `PC-FACE-UP-DECK-LOOK-KEEPS-FACING@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR164@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr164-v0.566.md](docs/play-convention-tr164-v0.566.md)。
 - **0.565.0:** ［でんせつのからだ］のポケモンに、お上品攻撃やマチスなど、残りのトレーナーも使える（決定用の一覧の AE1）。プレイ用の続行規約 `PC-LEGEND-BODY-TRAINER-TARGET-ALL@1` を、新しい開発用の集合 `CS-KYUURA-PLAY-TR163@1` に入れました（2026-12-30 に利用者が決めました。公式の裁定ではありません）。この集合を選んだ対戦だけで有効で、既定の集合と今までの集合は、今までどおり止まります。詳しくは [play-convention-tr163-v0.565.md](docs/play-convention-tr163-v0.565.md)。
@@ -806,7 +807,8 @@
 - v0.565: ［でんせつのからだ］のポケモンに、お上品攻撃やマチスなど、残りのトレーナーも使える（LB1）続行規約 `PC-LEGEND-BODY-TRAINER-TARGET-ALL@1` と、開発用の集合 `CS-KYUURA-PLAY-TR163@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr163-v0.565.md](docs/play-convention-tr163-v0.565.md)
 - v0.566: おもてのカードがある山札を見てもどすとき、おもて・うらを変えない（FU5）続行規約 `PC-FACE-UP-DECK-LOOK-KEEPS-FACING@1` と、開発用の集合 `CS-KYUURA-PLAY-TR164@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr164-v0.566.md](docs/play-convention-tr164-v0.566.md)
 - v0.567: 「たたきつけろ!挑戦状」で、おもてになっている山札のカードも選べる（FU6）続行規約 `PC-FACE-UP-DECK-CARD-BENCHED-FACE-DOWN@1` と、開発用の集合 `CS-KYUURA-PLAY-TR165@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr165-v0.567.md](docs/play-convention-tr165-v0.567.md)
-- v0.568（今のエンジンの版。`kyuura_engine` の版は 0.568.0）: 自分の場のレインボーエネルギーを、控えのカードを選ぶワザや特殊能力でも「○」エネルギーカードとして数え、選べる（RB1）続行規約 `PC-RAINBOW-AS-TYPED-OWN-FIELD@1` と、開発用の集合 `CS-KYUURA-PLAY-TR166@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr166-v0.568.md](docs/play-convention-tr166-v0.568.md)
+- v0.568: 自分の場のレインボーエネルギーを、控えのカードを選ぶワザや特殊能力でも「○」エネルギーカードとして数え、選べる（RB1）続行規約 `PC-RAINBOW-AS-TYPED-OWN-FIELD@1` と、開発用の集合 `CS-KYUURA-PLAY-TR166@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr166-v0.568.md](docs/play-convention-tr166-v0.568.md)
+- v0.569（今のエンジンの版。`kyuura_engine` の版は 0.569.0）: 失敗することがあるワザ「かまいたち」でも、クチバシティジムのコインを投げられる（VM1）続行規約 `PC-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT@1` と、開発用の集合 `CS-KYUURA-PLAY-TR167@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr167-v0.569.md](docs/play-convention-tr167-v0.569.md)
 - v0.279（`kyuura_engine` の版は 0.279.0）: 番をまたぐ効果を与えるワザのうち、返す効果・「どくをだす」・相手のワザを使えなくする効果・「おいうち」を、相手のワザとして使えるようにした（エンジンの未対応 `UNSUPPORTED_COPIED_ATTACK`・`UNSUPPORTED_MIRROR_MOVE_ATTACK` の一部。続行規約ではなく、どの集合でも同じ動作）。 文書: [copied-lasting-effects-v0.279.md](docs/copied-lasting-effects-v0.279.md)
 - v0.278（`kyuura_engine` の版は 0.278.0）: オニスズメの「オウムがえし」で、受けたねむり・こんらんを 1 度だけ与える（OM1）続行規約 `PC-MIRROR-MOVE-REFLECT-ONCE@1`・相手のワザで受けたものだけを与える（OM2）続行規約 `PC-MIRROR-MOVE-ATTACK-ONLY@1` と、開発用の集合 `CS-KYUURA-PLAY-TR31@1`（選んだ対戦だけ。既定の集合は今までどおり止まる）。 文書: [play-convention-tr31-v0.278.md](docs/play-convention-tr31-v0.278.md)
 - v0.259（`kyuura_engine` の版は 0.259.0）: 特殊能力で選ぶカードが 0 枚になるとき（PW3）の続行規約 `PC-POWER-ZERO-CARDS@1` と、開発用の集合 `CS-KYUURA-PLAY-TR12@1`（選んだ対戦だけ。0 枚を選べる・山札になければ選ばずに切る・公開の情報でなければ使えない。既定の集合は今までどおり止まる）。0.258.0 の規約の記録の修正。 文書: [play-convention-tr12-v0.259.md](docs/play-convention-tr12-v0.259.md)

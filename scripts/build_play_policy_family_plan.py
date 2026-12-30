@@ -2060,6 +2060,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_RAINBOW_ENERGY_TYPE'],
      'note': 'RB1 の規約に、自分の控え・つけかえる特殊能力・［ガスのからだ］・［いなびかり］の経路を加えたもの'},
 })
+# v0.569（docs/play-convention-tr167-v0.569.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.562.md）の AE7 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT": {'on': '2026-12-30',
+     'by': 'user',
+     'version': '0.569.0',
+     'set': ['CS-KYUURA-PLAY-TR167', 1],
+     'document': 'docs/play-convention-tr167-v0.569.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.562.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-VERMILION-GYM-COIN-BEFORE-ATTACK-TEXT', 1],
+     'scenes': ['UNRESOLVED_VERMILION_GYM_ATTACK_ORDER'],
+     'note': 'VM1 の規約に、ワザの説明が失敗を決めるワザの経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
