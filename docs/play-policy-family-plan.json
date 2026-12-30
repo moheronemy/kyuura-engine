@@ -6542,7 +6542,7 @@
    "mechanisms": [
     "command_rejection"
    ],
-   "reachability": "static_only",
+   "reachability": "constructed_board",
    "whole_game": false,
    "whole_game_basis": null,
    "secret_dependency": null,
@@ -10563,6 +10563,10 @@
     ],
     [
      "PC-DAMAGE-TRIGGERS-OWNER-ORDER-ONE-POKEMON",
+     1
+    ],
+    [
+     "PC-DAMAGE-TRIGGERS-EACH-DAMAGE",
      1
     ]
    ]

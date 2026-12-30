@@ -2328,11 +2328,13 @@ def deferred_order_lookup(res: Resolution, fs: FrameState):
 
 
 SAME_POKEMON_EFFECTS_PATH = "same_pokemon_effects"  # v0.570: C34・C35 の続行規約の経路（1 匹のポケモンに、違う効果が 2 つ以上ある）
+EACH_DAMAGE_PATH = "each_damage"  # v0.571: 同じ規約の経路（1 匹のポケモンの同じ効果が、1 つのワザの別々のダメージで 2 回以上はたらく）
 
 
 def _held_together(res: Resolution, fs: FrameState, pending) -> bool:
     """v0.570（docs/play-convention-tr168-v0.570.md。決定用の一覧の AE5）: 送る効果 ``pending`` を、効果を持つポケモンの重なりから見て、持ち主が選んだ順に処理できるか。どれも違うポケモンの効果なら
-    真（v0.285）。1 匹に違う効果が 2 つ以上あるなら、その経路を持つ続行規約があるとき。同じポケモンの同じ効果が 2 つ以上あるなら偽。状態を変えない。"""
+    真（v0.285）。1 匹に違う効果が 2 つ以上あるなら、その経路を持つ続行規約があるとき。v0.571（docs/play-convention-tr169-v0.571.md。決定用の一覧の AE6）: 同じポケモンの同じ効果が 2 つ以上あるなら、
+    その経路を持つ続行規約があるとき（受けるたびに 1 回ずつ、受けた順にはたらく。HR1 の規約の場面は、今までどおり ``fire_pending``）。状態を変えない。"""
     from ..conventions import continuation_for_path
     from .questions import QUESTIONS
 
@@ -2340,7 +2342,9 @@ def _held_together(res: Resolution, fs: FrameState, pending) -> bool:
     if len({pid for pid, _ in pairs}) == len(pairs):
         return True
     code = QUESTIONS["multiple_deferred_effects"].code
-    return len(set(pairs)) == len(pairs) and continuation_for_path(res.state, code, SAME_POKEMON_EFFECTS_PATH) is not None
+    if len(set(pairs)) < len(pairs) and (_same_effect_for_separate_damages(res, fs, pending) or continuation_for_path(res.state, code, EACH_DAMAGE_PATH) is None):
+        return False
+    return len({pid for pid, _ in pairs}) == len(set(pairs)) or continuation_for_path(res.state, code, SAME_POKEMON_EFFECTS_PATH) is not None
 
 
 RETURNED_DAMAGE_PATH = "returned_damage"  # v0.368: 返すダメージの枠の窓（C34・C35 の続行規約の経路）

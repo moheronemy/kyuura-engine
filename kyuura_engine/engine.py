@@ -7395,12 +7395,14 @@ def _deferred_order_decision_problems(state: GameState, d) -> list[str]:
         problems.append(f"次に処理する送る効果の決定 {d.id} に、続ける要素の位置・選んだ順に処理している印がない")
     if len(pending) < 2 or any(not (isinstance(e, tuple) and len(e) == 4) or e[0] != d.player for e in pending):
         return problems + [f"次に処理する送る効果の決定 {d.id} の運んだ効果 {pending!r} が、決めるプレイヤー {d.player} の 2 つ以上の効果ではない"]
-    from .resolution.kernel import SAME_POKEMON_EFFECTS_PATH, carried_instances, deferred_label
+    from .resolution.kernel import EACH_DAMAGE_PATH, SAME_POKEMON_EFFECTS_PATH, carried_instances, deferred_label
 
     pairs = [(e[1], e[2]) for e in pending]
     holders = tuple(dict.fromkeys(e[1] for e in pending))
-    if len(holders) < len(pairs) and (len(set(pairs)) < len(pairs) or continuation_for_path(state, QUESTIONS["multiple_deferred_effects"].code, SAME_POKEMON_EFFECTS_PATH) is None):
-        problems.append(f"次に処理する送る効果の決定 {d.id} の運んだ効果 {pending!r} に、同じポケモンの効果が 2 つ以上ある")  # v0.570: 違う効果なら、その経路の続行規約があるとき
+    code = QUESTIONS["multiple_deferred_effects"].code
+    if len(holders) < len(set(pairs)) and continuation_for_path(state, code, SAME_POKEMON_EFFECTS_PATH) is None or len(set(pairs)) < len(pairs) and continuation_for_path(state, code, EACH_DAMAGE_PATH) is None:
+        # v0.570: 違う効果なら、その経路の続行規約があるとき。v0.571: 同じ効果でも、その経路の続行規約があるとき
+        problems.append(f"次に処理する送る効果の決定 {d.id} の運んだ効果 {pending!r} に、同じポケモンの効果が 2 つ以上ある")
     if d.kind == DEFERRED_EFFECT:
         # v0.570: 1 匹のポケモンの、違う効果の位置。名前は、今の場の効果の名前
         holder = d.context_value("holder")
@@ -7475,7 +7477,8 @@ def _carried_deferred_problems(state: GameState, d, player: int) -> list[str]:
 
 def _carried_effect_problems(state: GameState, pending, player: int, since_attack) -> list[str]:
     """v0.34: 運んだ送る効果の並び ``pending`` の確かめ（``_carried_deferred_problems``）。``player`` は、そのダメージを与えたプレイヤー（v0.368: 返すダメージなら返す側）。"""
-    from .resolution.kernel import REFLECT_SHIELD_RETURN, carried_instances
+    from .resolution.kernel import EACH_DAMAGE_PATH, REFLECT_SHIELD_RETURN, carried_instances
+    from .resolution.questions import QUESTIONS
 
     problems: list[str] = []
     seen = set()
@@ -7484,7 +7487,7 @@ def _carried_effect_problems(state: GameState, pending, player: int, since_attac
             problems.append(f"運んだ送る効果 {entry!r} の形が正しくない")
             continue
         owner, pokemon_id, name, received = entry
-        if (pokemon_id, name) in seen:
+        if (pokemon_id, name) in seen and continuation_for_path(state, QUESTIONS["multiple_deferred_effects"].code, EACH_DAMAGE_PATH) is None:  # v0.571: 続行規約があれば、受けた数だけある
             problems.append(f"運んだ送る効果 {name}（ポケモン {pokemon_id}）が 2 つ")
         seen.add((pokemon_id, name))
         located = state.find_pokemon(pokemon_id)

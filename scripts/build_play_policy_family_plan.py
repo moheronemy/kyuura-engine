@@ -2086,6 +2086,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS'],
      'note': 'C34・C35 の規約に、1 匹のポケモンの違う効果の経路を加えたもの'},
 })
+# v0.571（docs/play-convention-tr169-v0.571.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.562.md）の AE6 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-DAMAGE-TRIGGERS-EACH-DAMAGE": {'on': '2026-12-30',
+     'by': 'user',
+     'version': '0.571.0',
+     'set': ['CS-KYUURA-PLAY-TR169', 1],
+     'document': 'docs/play-convention-tr169-v0.571.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.562.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-DAMAGE-TRIGGERS-EACH-DAMAGE', 1],
+     'scenes': ['UNRESOLVED_MULTIPLE_DAMAGE_TRIGGERS'],
+     'note': 'C34・C35 の規約に、1 匹のポケモンの同じ効果が 2 回はたらく経路を加えたもの'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）
