@@ -316,7 +316,10 @@ def _deck(state: GameState, owner: int, viewer: int | None) -> dict[str, Any]:
     view["face_up_count"] = len(marked)
     view["face_up_top"] = None if top is None else {"card_id": state.cards[top].card_id}
     if viewer == owner:
-        view["known_face_up"] = [{"position": i, "card_id": state.cards[uid].card_id} for i, uid in enumerate(p.deck) if uid in marked]
+        # v0.566（docs/play-convention-tr164-v0.566.md）: 相手が並べ替えたカードの位置は知らない（位置を None にし、置いた順にならべる。並びから今の順番が分からないように）
+        unknown = faceup.order_unknown_to_owner(state, owner)
+        view["known_face_up"] = [{"position": i, "card_id": state.cards[uid].card_id} for i, uid in enumerate(p.deck) if uid in marked and uid not in unknown]
+        view["known_face_up"] += [{"position": None, "card_id": state.cards[uid].card_id} for uid in state.face_up_deck if uid in unknown]
     return view
 
 

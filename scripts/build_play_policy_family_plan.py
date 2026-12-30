@@ -2021,6 +2021,19 @@ SPEC_ADOPTIONS.update({
      'scenes': ['UNRESOLVED_LEGEND_BODY_TRAINER_TARGET'],
      'note': 'LB1 の規約に、残りのトレーナーの経路を加えたもの'},
 })
+# v0.566（docs/play-convention-tr164-v0.566.md）: 決定用の一覧（docs/play-stop-decision-sheet-v0.562.md）の AE2 の採用（候補ではない）
+SPEC_ADOPTIONS.update({
+    "PC-FACE-UP-DECK-LOOK-KEEPS-FACING": {'on': '2026-12-30',
+     'by': 'user',
+     'version': '0.566.0',
+     'set': ['CS-KYUURA-PLAY-TR164', 1],
+     'document': 'docs/play-convention-tr164-v0.566.md',
+     'spec': 'docs/play-stop-decision-sheet-v0.562.md',
+     'not_recorded_as': '公式の裁定・エラッタ・kyuura の研究上の解決（続行側の集合の規約の採用）',
+     'convention': ['PC-FACE-UP-DECK-LOOK-KEEPS-FACING', 1],
+     'scenes': ['UNRESOLVED_FACE_UP_DECK_LOOK_RETURN'],
+     'note': 'フラッシュのおもての山札を、見てもどす・並べ替える場面'},
+})
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # 区分（利用者の依頼の A〜E。台帳の classification とは別の軸）

@@ -157,6 +157,49 @@ def note_place_top(state: GameState, owner: int, detail: str) -> None:
         record_application(state, place_top_continuation(state), player=owner, available=face_up_count(state, owner))
 
 
+def look_return_continuation(state: GameState):
+    """v0.566（docs/play-convention-tr164-v0.566.md。決定用の一覧の AE2）: FU5 の続行規約（見たカードは、おもて・うらを変えずにもどす）の照会。なければ None。状態を変えない。"""
+    from .conventions import continuation_for
+
+    return continuation_for(state, FACE_UP_DECK_LOOK_RETURN_CODE)
+
+
+def note_look(state: GameState, player: int, owner: int) -> None:
+    """v0.566: ``player`` が ``owner`` の山札の上を見て、もどす・並べ替える処理が、見るログのすぐ前に呼ぶ。おもてのカードがある山札なら、FU5 の続行規約を当てた記録（見るプレイヤー・山札の持ち主。
+    見る範囲におもてのカードがあるかは、並べ替えたあとは公開の情報ではないので、範囲によらずに書く）。規約がなければ書かない（見る範囲にあれば、効果の処理の前に止めている）。"""
+    lookup = look_return_continuation(state) if has_face_up(state, owner) else None
+    if lookup is not None:
+        from .conventions import record_application
+
+        record_application(state, lookup, player=player, target_owner=owner)
+
+
+def _arranged(state: GameState, owner: int) -> dict[int, bool]:
+    """v0.566: ``owner`` のおもてのカードを置いた（``flash_face_up``）あとに、その山札で並べ替えたカード → 最後に並べ替えたのが相手か（持ち主がそのあとに見たカードは偽）。続行規約がなければ空。"""
+    if not has_face_up(state, owner) or look_return_continuation(state) is None:
+        return {}
+    found: dict[int, bool] = {}
+    for i, e in enumerate(state.log):
+        if e["kind"] == "flash_face_up" and e["owner"] == owner or e["kind"] == "shuffle" and e.get("player") == owner:
+            found = {}
+        elif e["kind"] == "arrange_deck_top" and e["owner"] == owner and e["count"] > 1:
+            found.update({uid: e["player"] != owner for uid in e["cards"]})
+        elif e["kind"] == "look_at_deck_top" and e["owner"] == owner and e["player"] == owner:
+            found.update({uid: False for uid in e["cards"] if uid in found})
+    return found
+
+
+def arranged(state: GameState, owner: int) -> bool:
+    """v0.566: おもてのカードを置いたあとに並べ替えた山札か（公開の情報）。うらのカードがあいだに入りうるので、おもてのカードの位置は、公開の枚数だけからは決まらない。"""
+    return bool(_arranged(state, owner))
+
+
+def order_unknown_to_owner(state: GameState, owner: int) -> frozenset[int]:
+    """v0.566: ``owner`` の山札のおもてのカードのうち、相手が並べ替えたので、持ち主が今の位置を知らないもの（いちばん上に見えているカードは除く）。"""
+    moved = _arranged(state, owner)
+    return frozenset(uid for uid in face_up_in_deck(state, owner) if moved.get(uid) and uid != visible_top(state, owner))
+
+
 def _covering(state: GameState, owner: int) -> int:
     """v0.386: おもてのカードの上に続く、続行規約でうらにして置いたカードの枚数（山札の上から、おもてのカードの手前まで）。置いたログのないカードがあれば -1。"""
     deck, marks = state.players[owner].deck, set(state.face_up_deck)
@@ -167,8 +210,8 @@ def _covering(state: GameState, owner: int) -> int:
         above.append(uid)
     if not above:
         return 0
-    placed = {e.get("card") for e in state.log if e["kind"] in PLACE_TOP_EVENTS}
-    return len(above) if place_top_continuation(state) is not None and set(above) <= placed else -1
+    placed = {e.get("card") for e in state.log if e["kind"] in PLACE_TOP_EVENTS} if place_top_continuation(state) is not None else set()
+    return len(above) if set(above) <= placed | set(_arranged(state, owner)) else -1
 
 
 def covering_count(state: GameState, owner: int) -> int:
@@ -178,7 +221,7 @@ def covering_count(state: GameState, owner: int) -> int:
 
 def require_look_without_face_up(state: GameState, owner: int, count: int, detail: str) -> None:
     """山札の上から ``count`` 枚を見てもどす・並べ替える処理の前（FU5）。見る範囲におもてのカードがあれば止める。"""
-    if face_up_within(state, owner, count):
+    if face_up_within(state, owner, count) and look_return_continuation(state) is None:  # v0.566: 続行規約があれば止めない
         raise stop(FACE_UP_DECK_LOOK_RETURN_CODE, detail)
 
 
@@ -378,6 +421,11 @@ def command_problem(before: GameState, after: GameState) -> tuple[str, str] | No
         on_top = next((i for i, uid in enumerate(d1) if uid not in placed), len(d1))
         if on_top and place_top_continuation(before) is not None:
             d1 = d1[on_top:]  # v0.386: 続行規約でうらにして置いたカード。下の並びが変わらないかを確かめる
+        returns = look_return_continuation(before) is not None
+        if returns:  # v0.566: 続行規約で、見たカードを並べ替えてもどした（ログの並びのとおり）
+            for e in events:
+                if e["kind"] == "arrange_deck_top" and e.get("owner") == owner and sorted(kept[:e["count"]]) == sorted(e["cards"]):
+                    kept[:e["count"]] = list(e["cards"])
         if list(d1[:len(kept)]) != kept:
             last_marked = max(d1.index(uid) for uid in marked if uid in remaining) if any(uid in remaining for uid in marked) else -1
             if any(uid not in set(d0) for uid in d1[:last_marked + 1]):
@@ -385,7 +433,7 @@ def command_problem(before: GameState, after: GameState) -> tuple[str, str] | No
             if sorted(d1[:len(kept)]) == sorted(kept):
                 return FACE_UP_DECK_LOOK_RETURN_CODE, f"プレイヤー {owner} の山札: " + FACE_UP_DECK_LOOK_RETURN_REASON
             return FACE_UP_DECK_PATH_CODE, f"プレイヤー {owner} の山札のおもてのカードのある並びが、分類していない形で変わった（エンジンの未対応）"
-        if after.decision is not None:
+        if after.decision is not None or returns:
             continue
         marked_set = set(marked)
         for e in events:
@@ -459,7 +507,9 @@ def prefix_problems(state: GameState) -> list[str]:
         flags = [uid in marks for uid in p.deck]
         count = sum(flags)
         covering = 0 if not count or flags[0] else _covering(state, owner)  # v0.386: 続行規約でうらにして置いたカードが上にある
-        if count and (covering < 0 or flags[covering:covering + count] != [True] * count):
+        moved = _arranged(state, owner) if count else {}  # v0.566: 続行規約で並べ替えたうらのカードは、おもてのカードのあいだにあってよい
+        kept_flags = [flag for uid, flag in zip(p.deck[max(covering, 0):], flags[max(covering, 0):]) if flag or uid not in moved]
+        if count and (covering < 0 or kept_flags[:count] != [True] * count):
             problems.append(f"プレイヤー {owner} の山札のおもてのカードが、上から続く並びになっていない")
         if count > 5:
             problems.append(f"プレイヤー {owner} の山札のおもてのカードが {count} 枚（フラッシュが置くのは 5 枚）")
